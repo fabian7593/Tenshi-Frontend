@@ -1,5 +1,5 @@
 /*
- * Design tokens of Tenshi Web (specs/040-design-system.md, section 2): option A (Neon), dark by default.
+ * Design tokens of Tenshi Frontend (specs/040-design-system.md, section 2): option A (Neon), dark by default.
  * Components use only these names, through the Tailwind utilities of `globals.css`; never a raw color.
  * Theme: no `data-theme` attribute = "system" (follows the operating system); `data-theme="dark|light"` forces one.
  */
@@ -34,6 +34,11 @@
   --shadow-lg: 0 18px 48px rgb(0 0 0 / 0.55);
   --head-shadow: 0 1px 0 #1f2836, 0 18px 40px rgb(56 189 248 / 0.08);
   --overlay: rgb(2 4 8 / 0.7);
+  /* Sidebar and drawer (a template may make it dark inside a light theme) */
+  --sidebar: #0d1117;
+  --sidebar-text: #e6edf5;
+  --sidebar-muted: #8d9aad;
+  --sidebar-accent: #38bdf8;
   /* Brand panel of the auth pages: dark in both themes (it carries the logo glow) */
   --brand-bg: #05070a;
   --brand-text: #e6edf5;
@@ -81,6 +86,10 @@
   --shadow-lg: 0 18px 48px rgb(11 18 32 / 0.16);
   --head-shadow: 0 1px 0 #dce3ec, 0 12px 28px rgb(11 18 32 / 0.06);
   --overlay: rgb(11 18 32 / 0.45);
+  --sidebar: #ffffff;
+  --sidebar-text: #0b1220;
+  --sidebar-muted: #526075;
+  --sidebar-accent: #0369a1;
   --logo-line: #0284c7;
   --logo-glow: rgb(56 189 248 / 0.55);
   --logo-halo: rgb(14 165 233 / 0.18);
@@ -118,6 +127,10 @@
     --shadow-lg: 0 18px 48px rgb(11 18 32 / 0.16);
     --head-shadow: 0 1px 0 #dce3ec, 0 12px 28px rgb(11 18 32 / 0.06);
     --overlay: rgb(11 18 32 / 0.45);
+    --sidebar: #ffffff;
+    --sidebar-text: #0b1220;
+    --sidebar-muted: #526075;
+    --sidebar-accent: #0369a1;
     --logo-line: #0284c7;
     --logo-glow: rgb(56 189 248 / 0.55);
     --logo-halo: rgb(14 165 233 / 0.18);

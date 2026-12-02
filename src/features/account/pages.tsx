@@ -3,7 +3,7 @@ import { LoadError } from "@/components/ui";
 import { getConfig } from "@/lib/config/server";
 import { hasModule } from "@/lib/session";
 import { setPreferenceAction } from "@/features/auth";
-import { loadPasswordPolicy, requireContext } from "@/features/auth/server";
+import { loadFeatures, loadPasswordPolicy, requireContext } from "@/features/auth/server";
 import { LOCALES } from "@/lib/i18n/locale";
 import { listConsents, listIdentities } from "./dal/privacy";
 import { loadProfile } from "./dal/profile";
@@ -34,17 +34,23 @@ export async function ProfilePage() {
 /** `/account/security`: password and two-factor authentication. */
 export async function SecurityPage() {
   const { session } = await requireContext();
-  const status = await twoFactorStatus(session);
+  const features = await loadFeatures();
+  const status = features.TWO_FACTOR ? await twoFactorStatus(session) : null;
   return (
     <>
       <PasswordForm policy={await loadPasswordPolicy()} />
-      {status.ok ? <TwoFactorPanel status={status.value} /> : <LoadError />}
+      {status === null ? null : status.ok ? (
+        <TwoFactorPanel status={status.value} />
+      ) : (
+        <LoadError />
+      )}
     </>
   );
 }
 
 /** `/account/sessions`: where the account is signed in. */
 export async function SessionsPage() {
+  if (!(await loadFeatures()).SESSIONS_PAGE) notFound();
   const { session } = await requireContext();
   const rows = await listSessions(session);
   const { context } = await requireContext();
@@ -69,7 +75,7 @@ export async function ConnectedPage() {
 /** `/account/preferences`: language and theme. */
 export async function PreferencesPage() {
   const { session, context } = await requireContext();
-  const profile = await loadProfile(session);
+  const [profile, features] = await Promise.all([loadProfile(session), loadFeatures()]);
   return (
     <>
       <PreferencesForm
@@ -78,7 +84,7 @@ export async function PreferencesPage() {
         theme={context.theme}
         setPreference={setPreferenceAction}
       />
-      {profile.ok ? (
+      {profile.ok && features.NEWS_PREFERENCES ? (
         <NewsSwitch status={profile.value.emailStatus} enabled={profile.value.newsEmails} />
       ) : null}
     </>
@@ -87,6 +93,7 @@ export async function PreferencesPage() {
 
 /** `/account/privacy`: export, consents and deleting the account. */
 export async function PrivacyPage() {
+  if (!(await loadFeatures()).PRIVACY_PAGE) notFound();
   const { session, context } = await requireContext();
   const [consents, status] = await Promise.all([listConsents(session), twoFactorStatus(session)]);
   if (!consents.ok) return <LoadError />;

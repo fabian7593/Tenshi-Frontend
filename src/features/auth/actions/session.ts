@@ -12,7 +12,7 @@ import { loadSessionContext } from "../dal/context";
 import type { ApiError } from "../dal/sign-in";
 import type { AuthFormState } from "../schemas";
 
-/** IP of the visitor for the rate limits of the backend (see TENSHI_WEB_TRUSTED_PROXY_HOPS). */
+/** IP of the visitor for the rate limits of the backend (see TENSHI_FRONTEND_TRUSTED_PROXY_HOPS). */
 export async function visitorIp(): Promise<string | undefined> {
   return clientIpFrom(await headers(), getConfig().trustedProxyHops);
 }

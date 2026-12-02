@@ -8,6 +8,12 @@ export interface CliIo {
   files: FileSystem;
   /** Downloads a text (http or https), with a deadline and a size cap. */
   fetchText: (url: string) => Promise<string>;
+  /** Asks one question on the terminal; `secret` hides what is typed. Absent when there is no terminal. */
+  ask?: (question: string, options?: { secret?: boolean }) => Promise<string>;
+  /** Reads everything that was piped into the process (for `--api-key-stdin`). */
+  readStdin?: () => Promise<string>;
+  /** Runs a program with extra environment variables (the rest of the environment is kept); returns its exit code. */
+  run?: (file: string, args: readonly string[], env: Readonly<Record<string, string>>) => number;
   /** Runs `npm <args>` and returns its exit code. */
   runNpm: (args: readonly string[]) => number;
 }

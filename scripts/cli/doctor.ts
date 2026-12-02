@@ -1,5 +1,6 @@
 import { ENV_NAMES, parseEnvironment } from "../../src/lib/config/schema";
 import { parseArgs } from "./args";
+import { readConfig } from "./config";
 import type { CliIo } from "./io";
 
 /** Reads `NAME=value` lines (comments and quotes allowed). */
@@ -70,10 +71,26 @@ export function runDoctor(argv: readonly string[], io: CliIo): number {
     }
   }
 
+  // Old names of the variables (phase 1c renamed them): say so instead of ignoring them silently.
+  for (const name of Object.keys(env)) {
+    if (name.startsWith("TENSHI_WEB_")) {
+      io.out(`  RENAMED  ${name}: now ${name.replace("TENSHI_WEB_", "TENSHI_FRONTEND_")}`);
+    }
+  }
+
+  const frontendConfig = readConfig(io);
+  if (frontendConfig.ok) {
+    io.out("Configuration: tenshi-frontend-config.json valid");
+  } else {
+    failed = true;
+    for (const issue of frontendConfig.issues)
+      io.out(`  PROBLEM  tenshi-frontend-config.json ${issue.path}: ${issue.problem}`);
+  }
+
   const version = io.files.read(io.files.join(io.cwd, "contract", "VERSION"));
   io.out(
     version === null
-      ? "Contract: not synced yet (npm run tw -- contract sync)"
+      ? "Contract: not synced yet (npm run tf -- contract sync)"
       : `Contract: backend ${version.trim()}`,
   );
   io.out(failed ? "Result: problems found" : "Result: ready");

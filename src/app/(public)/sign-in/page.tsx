@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SignInForm } from "@/features/auth";
-import { getConfig } from "@/lib/config/server";
+import { loadFeatures } from "@/features/auth/server";
 import { safeReturnTo } from "@/lib/security/return-to";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,6 +21,7 @@ export default async function SignInPage({
 }) {
   const { returnTo, expired, reset, oauth, emailChanged } = await searchParams;
   const safe = safeReturnTo(returnTo, "");
+  const features = await loadFeatures();
   return (
     <SignInForm
       returnTo={safe === "" ? undefined : safe}
@@ -30,7 +31,9 @@ export default async function SignInPage({
         oauth: oauth !== undefined,
         emailChanged: emailChanged !== undefined,
       }}
-      providers={getConfig().oauthProviders}
+      providers={features.oauthProviders}
+      registration={features.REGISTRATION}
+      passwordRecovery={features.PASSWORD_RECOVERY}
     />
   );
 }

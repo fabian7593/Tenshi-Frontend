@@ -1,0 +1,105 @@
+# Configuration
+
+There are two places, and the rule is simple: **the file holds what is shown; the environment holds what is secret.**
+
+| Where                                | What                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `tenshi-frontend-config.json`        | Brand, look, layout, features, languages. Part of it reaches the browser: no secrets |
+| Environment (`.env.local`, the host) | Backend address, API key, session keys, origin, proxies, logs                        |
+
+## `tenshi-frontend-config.json`
+
+Every key has a default, so a small file is enough. The editor completes it from
+`tenshi-frontend-config.schema.json` (generated from the same schema the app uses: `npm run tf -- config schema`).
+
+Layers, from the weakest: the defaults, `tenshi-frontend-config.json`, `tenshi-frontend-config.<env>.json` (the
+environment is `TENSHI_FRONTEND_ENV`), and variables `TENSHI_FRONTEND__SECTION__KEY=value` (two underscores between the
+levels; `true`, `false` and JSON lists are understood). Example:
+`TENSHI_FRONTEND__LAYOUT__MOBILE_NAVIGATION=drawer`.
+
+A key or a value that looks like a secret (an API key, a token, a private key, a JWT) is refused; the message names
+the path and never the value.
+
+### `BRAND`
+
+| Key                                                                    | Values                                      | Meaning                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `NAME`                                                                 | text, 1 to 60 characters (default `Tenshi`) | Name in the title, the logo and the sign-in page                                      |
+| `LOGO`                                                                 | `"diamond"` or a path in `/public`          | The Tenshi mark, or your own                                                          |
+| `TEMPLATE`                                                             | `neon` (default), `halo`, `ink`, `custom`   | Set of tokens, see [templates.md](templates.md)                                       |
+| `COLORS.DARK`, `.LIGHT`                                                | object                                      | Replaces single tokens of the template in that theme                                  |
+| `COLORS.*.ACCENT`                                                      | hex color                                   | The brand color (buttons, links, focus); hover and pressed shades are derived from it |
+| `COLORS.*.ACCENT_2`                                                    | hex color                                   | The second accent                                                                     |
+| `COLORS.*.ON_ACCENT`                                                   | `"auto"` (default) or a hex color           | Text on the accent: `auto` picks black or white by WCAG contrast; a color forces it   |
+| `COLORS.*.BACKGROUND`, `SURFACE`, `TEXT`, `MUTED`, `BORDER`, `SIDEBAR` | hex color                                   | Page, cards, text, secondary text, lines, sidebar                                     |
+| `RADIUS`                                                               | `none`, `sm`, `md`, `lg`, `full`            | Roundness of controls and cards; each template has its own default                    |
+| `DENSITY`                                                              | `comfortable` (default), `compact`          | Size of the text and the spacing                                                      |
+| `FONTS.SANS`                                                           | `inter`                                     | Font of the text                                                                      |
+| `FONTS.DISPLAY`                                                        | `unbounded` (default), `inter`              | Font of the titles                                                                    |
+
+### `THEME`
+
+| Key               | Values                              | Meaning                                                                                                                                         |
+| ----------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MODE`            | `system` (default), `light`, `dark` | `system` follows the device                                                                                                                     |
+| `USER_CAN_CHANGE` | `true` (default), `false`           | `true` shows the theme switcher and saves each person's choice; `false` fixes `MODE` for everybody: no switcher and the saved choice is ignored |
+
+### `LAYOUT`
+
+| Key                       | Values                     | Meaning                                                             |
+| ------------------------- | -------------------------- | ------------------------------------------------------------------- |
+| `MOBILE_NAVIGATION`       | `tabs` (default), `drawer` | Bottom tab bar, or a hamburger button that opens a menu on the left |
+| `SIDEBAR.COLLAPSIBLE`     | `true` (default), `false`  | Shows the button that collapses the sidebar to icons                |
+| `SIDEBAR.START_COLLAPSED` | `true`, `false` (default)  | How the sidebar starts for a person who has not chosen yet          |
+| `BREADCRUMB`              | `true` (default), `false`  | The trail of the page                                               |
+| `COMMAND_PALETTE`         | `true` (default), `false`  | The search button and `Ctrl+K`                                      |
+| `LANGUAGE_SWITCHER`       | `true` (default), `false`  | The language menu                                                   |
+
+### `FEATURES`
+
+`"auto"` (default) follows the backend; `false` hides the feature even if the backend offers it; `true` never forces
+a feature the backend does not have (`config check` warns). The backend decides what exists
+(`GET /app/capabilities` before sign-in, `GET /me/context` after), the file decides what is shown.
+
+| Key                 | Where                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `REGISTRATION`      | The "create account" link and `/register`                                                      |
+| `PASSWORD_RECOVERY` | The "forgot your password" link and its pages                                                  |
+| `TWO_FACTOR`        | The two-factor panel in Account, Security                                                      |
+| `SOCIAL_SIGN_IN`    | The social buttons (the providers come from `TENSHI_FRONTEND_OAUTH_PROVIDERS` and the backend) |
+| `NEWS_PREFERENCES`  | The switch of the news emails in Account, Preferences                                          |
+| `SESSIONS_PAGE`     | `true`/`false` only: Account, Sessions                                                         |
+| `PRIVACY_PAGE`      | `true`/`false` only: Account, Privacy                                                          |
+
+### `I18N`
+
+| Key              | Values               | Meaning                                     |
+| ---------------- | -------------------- | ------------------------------------------- |
+| `DEFAULT_LOCALE` | `en` (default), `es` | Language when the person has not chosen     |
+| `LOCALES`        | list of `en`, `es`   | Languages offered; must include the default |
+
+## Commands
+
+| Command                                 | What it does                                                                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run tf -- config check`            | Validates the file, the secrets rule and the contrast of the template in both themes; shows the text color it picks on the accent |
+| `npm run tf -- config check --backend`  | The same, plus a warning for what you ask and the backend does not offer                                                          |
+| `npm run tf -- config schema [--check]` | Writes (or verifies) the JSON Schema                                                                                              |
+
+## Environment variables
+
+| Variable                             | Meaning                                                                                                                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TENSHI_API_URL`                     | Address of the backend                                                                                                                                                        |
+| `TENSHI_API_KEY`                     | Key of the web for the backend (`x-api-key`). In production at least 32 random characters                                                                                     |
+| `TENSHI_FRONTEND_SESSION_KEYS`       | `id:base64` keys (32 bytes each) that seal the session; the first seals, all open                                                                                             |
+| `TENSHI_FRONTEND_ORIGIN`             | Public origin of the web (https in production, no path)                                                                                                                       |
+| `TENSHI_API_TIMEOUT_MS`              | Deadline of a backend call (default 10000)                                                                                                                                    |
+| `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` | Reverse proxies in front of the web (default 1); the visitor IP is the `X-Forwarded-For` entry that many places from the right                                                |
+| `TENSHI_FRONTEND_OAUTH_PROVIDERS`    | Comma list of `google`, `github`, `linkedin` (default none). Turn on the `oauth` module in the backend and set its `OAUTH.FRONTEND_REDIRECT_URL` to `<origin>/oauth/callback` |
+| `TENSHI_FRONTEND_LOG_LEVEL`          | `error`, `warn`, `info` or `debug`                                                                                                                                            |
+| `TENSHI_FRONTEND_ENV`                | Name of the environment file `tenshi-frontend-config.<env>.json`                                                                                                              |
+| `TENSHI_FRONTEND__SECTION__KEY`      | Overrides one key of the configuration file                                                                                                                                   |
+
+In production the start stops, naming the variables (never their values), when one is missing, short, a development
+value or repeated.

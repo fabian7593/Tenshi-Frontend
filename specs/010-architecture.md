@@ -17,13 +17,13 @@ Versions are pinned exactly at the start of phase 1 to the latest stable release
 | Tables          | Own `DataTable` in `components/ui` (no table library)                                           | The standard of 040 §7 with server state in the URL needs little code; one less dependency |
 | Forms           | react-hook-form + zod 4 (`@hookform/resolvers`)                                                 | Instant feedback in the browser, the same schema on the server                        |
 | i18n            | next-intl, without the locale in the URL                                                        | ICU messages, plurals, server and client                                              |
-| Contract        | `openapi.json` of the backend → generated types and zod schemas (`npm run tw -- contract sync`) | Contract first                                                                        |
+| Contract        | `openapi.json` of the backend → generated types and zod schemas (`npm run tf -- contract sync`) | Contract first                                                                        |
 | Tests           | Vitest + Testing Library, Playwright (Chromium, Firefox, WebKit), axe-core                      | See [060-quality.md](060-quality.md)                                                  |
 | Lint and format | ESLint (flat config, `eslint-config-next`, typescript-eslint, jsx-a11y) + Prettier              | Same linter as the backend; layer rules with `no-restricted-imports`                  |
 
-**License.** Tenshi Web uses Apache-2.0, like the backend. Every dependency above is MIT, Apache-2.0 or ISC, which fit
+**License.** Tenshi Frontend uses Apache-2.0, like the backend. Every dependency above is MIT, Apache-2.0 or ISC, which fit
 it. The shadcn/ui code copied into `src/components/ui` keeps its MIT notice in `THIRD_PARTY_NOTICES.md`. A project
-built on Tenshi Web may replace the UI library with any other (see the constitution, VI.2).
+built on Tenshi Frontend may replace the UI library with any other (see the constitution, VI.2).
 
 ## 2. Folders
 
@@ -116,21 +116,21 @@ the backend).
 | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `TENSHI_API_URL`          | Address of the backend (private network in production)                                                         |
 | `TENSHI_API_KEY`          | Key of the web for the backend (`x-api-key`)                                                                   |
-| `TENSHI_WEB_SESSION_KEYS` | Keys that seal the session cookie, with an id: `v2:<base64>,v1:<base64>`. The first seals; all open (rotation) |
-| `TENSHI_WEB_ORIGIN`       | Public origin of the web (`https://app.example.com`), used by the origin checks                                |
+| `TENSHI_FRONTEND_SESSION_KEYS` | Keys that seal the session cookie, with an id: `v2:<base64>,v1:<base64>`. The first seals; all open (rotation) |
+| `TENSHI_FRONTEND_ORIGIN`       | Public origin of the web (`https://app.example.com`), used by the origin checks                                |
 | `TENSHI_API_TIMEOUT_MS`   | Deadline of a backend call (default 10000)                                                                     |
-| `TENSHI_WEB_TRUSTED_PROXY_HOPS` | Reverse proxies in front of the web (default 1). The visitor IP is the entry of `X-Forwarded-For` that many places from the right; 0 forwards no IP. The leftmost entries are written by the client and never trusted |
-| `TENSHI_WEB_LOG_LEVEL`    | `error`, `warn`, `info`, `debug`                                                                               |
+| `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` | Reverse proxies in front of the web (default 1). The visitor IP is the entry of `X-Forwarded-For` that many places from the right; 0 forwards no IP. The leftmost entries are written by the client and never trusted |
+| `TENSHI_FRONTEND_LOG_LEVEL`    | `error`, `warn`, `info`, `debug`                                                                               |
 
 **Public settings** live in `tenshi-frontend-config.json` (committed, no secrets; see [090](090-configuration-and-templates.md)): name, brand tokens, default locale,
-logo. `npm run tw -- doctor` checks the environment and prints names, never values.
+logo. `npm run tf -- doctor` checks the environment and prints names, never values.
 
 Files: `.env.example` is committed; `.env.local` is ignored; no `.env.production` is committed.
 
 ## 6. Deployment
 
 - `Dockerfile` (multi-stage, `standalone`, non-root user, health check) and `compose.yaml` that starts **Tenshi
-  backend + MariaDB + Tenshi Web** with one command, for trying it locally.
+  backend + MariaDB + Tenshi Frontend** with one command, for trying it locally.
 - Behind a reverse proxy (examples for Nginx and Caddy): HTTPS, `X-Forwarded-Host`, and it strips the
   `x-middleware-subrequest` header.
 - The backend can stay in a private network: only the web reaches it.

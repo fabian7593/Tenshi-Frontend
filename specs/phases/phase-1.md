@@ -12,7 +12,7 @@ Backend 2.1 items needed first: 1, 2 and 3 (1a); 5 (1b); 7 (1c). See [080-backen
 ### Stories
 
 1. As an **operator**, I start the web with `docker compose up` (backend, database and web) or with `npm run dev`
-   next to a running backend, and `npm run tw -- doctor` tells me what is missing without showing values.
+   next to a running backend, and `npm run tf -- doctor` tells me what is missing without showing values.
 2. As a **user**, I sign in with my email and password and land on the area that fits my role.
 3. As a **user with 2FA**, after my password I am asked for the code, and I get in with a valid code.
 4. As a **user**, my session renews by itself while I work, and I am sent to sign-in (and back to my page) when it
@@ -26,7 +26,7 @@ Backend 2.1 items needed first: 1, 2 and 3 (1a); 5 (1b); 7 (1c). See [080-backen
 
 | #   | Criterion                                                                                                                                                                                                                                                                                  | Test    |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| 1   | With a missing or weak `TENSHI_API_KEY`, `TENSHI_WEB_SESSION_KEYS` or `TENSHI_WEB_ORIGIN`, a production start stops with the names of the problems; values are never printed                                                                                                               | U, S    |
+| 1   | With a missing or weak `TENSHI_API_KEY`, `TENSHI_FRONTEND_SESSION_KEYS` or `TENSHI_FRONTEND_ORIGIN`, a production start stops with the names of the problems; values are never printed                                                                                                               | U, S    |
 | 2   | Sign-in with valid credentials sets one `httpOnly`, `SameSite=Lax` cookie (`Secure` and `__Host-` in production) and redirects: platform admins to `/platform`, organization owners and admins to `/org`, everyone else to `/app`                                                          | E, R    |
 | 3   | Wrong credentials show the same message as an unconfirmed account (no account enumeration) and keep the email typed                                                                                                                                                                        | C, E    |
 | 4   | When the backend answers `two_factor_required`, the challenge is kept in a sealed short-lived cookie (5 min) and the code screen appears; a valid code signs in; three wrong codes show the backend message                                                                                | E, R    |
@@ -82,9 +82,9 @@ Backend 2.1 items needed first: 1, 2 and 3 (1a); 5 (1b); 7 (1c). See [080-backen
 
 ### Stories
 
-1. As a **developer**, I run `npm run tw -- contract sync --from=../Tenshi` and get the contract, types and schemas
+1. As a **developer**, I run `npm run tf -- contract sync --from=../Tenshi` and get the contract, types and schemas
    of my backend.
-2. As a **developer**, I run `npm run tw -- generate feature notification --area=platform` and get working list,
+2. As a **developer**, I run `npm run tf -- generate feature notification --area=platform` and get working list,
    detail and form screens with menu entry, permissions, messages and tests.
 3. As an **AI agent**, I read `.tenshi-web/map.md` and use the `tenshi-web-feature` skill to build a feature with
    the scripts, asking the person only for real decisions.

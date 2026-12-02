@@ -3,7 +3,7 @@
 The same idea as the backend: **scripts do the repetitive work, people and agents decide**. A new screen for a
 backend module should take one command and a review, not a long prompt.
 
-## 1. The CLI (`npm run tw -- <command>`)
+## 1. The CLI (`npm run tf -- <command>`)
 
 | Command                                                                                | What it does                                                                                                                                                                                                                                                                                             |
 | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ The answers are saved as a spec file (below), so the same screen can be generate
 | -------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `contract/openapi.json`                | The permission of each operation (`x-permission`) and its module (`x-role-module`) | Nothing                                                                                                                                       |
 | The backend repository next to the web | `.tenshi/map.md` (routes, permissions) and the default roles that the modules seed | **Recommended layout**: both repositories in one folder (`my-saas/tenshi` and `my-saas/tenshi-web`), and the agent with access to that folder |
-| A running backend (development)        | The real roles, including the ones the super admin created (`GET /roles`)          | `npm run tw -- roles` signs in with the development super admin read from `.env.local` (never from arguments)                                 |
+| A running backend (development)        | The real roles, including the ones the super admin created (`GET /roles`)          | `npm run tf -- roles` signs in with the development super admin read from `.env.local` (never from arguments)                                 |
 
 The generator is deterministic: the same contract gives the same files. It writes only `*.generated.ts` files and
 the files that do not exist yet; hand-written files are never overwritten. `--dry-run` prints the plan.

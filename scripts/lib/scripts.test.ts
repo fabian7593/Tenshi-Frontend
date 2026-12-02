@@ -72,22 +72,22 @@ describe("secret scan helpers", () => {
 
   it("makes valid production canaries", () => {
     expect(canaries.NODE_ENV).toBe("production");
-    expect(canaries.TENSHI_WEB_ORIGIN).toBe("http://localhost:4567");
+    expect(canaries.TENSHI_FRONTEND_ORIGIN).toBe("http://localhost:4567");
     expect((canaries.TENSHI_API_KEY ?? "").length).toBeGreaterThanOrEqual(32);
     expect(makeCanaries(1).TENSHI_API_KEY).not.toBe(canaries.TENSHI_API_KEY);
   });
 
   it("lists the values to look for, including each key in base64 and hex", () => {
     const values = secretValues(canaries);
-    expect(values.filter((entry) => entry.name === "TENSHI_WEB_SESSION_KEYS")).toHaveLength(4);
+    expect(values.filter((entry) => entry.name === "TENSHI_FRONTEND_SESSION_KEYS")).toHaveLength(4);
     expect(secretValues({})).toEqual([]);
   });
 
   it("finds names and values and reports names only", () => {
     const apiKey = canaries.TENSHI_API_KEY;
-    const leaks = findLeaks("a.js", `var a="TENSHI_WEB_ORIGIN"; var b="${apiKey}"`, canaries);
+    const leaks = findLeaks("a.js", `var a="TENSHI_FRONTEND_ORIGIN"; var b="${apiKey}"`, canaries);
     expect(leaks).toEqual([
-      { file: "a.js", name: "TENSHI_WEB_ORIGIN", kind: "name" },
+      { file: "a.js", name: "TENSHI_FRONTEND_ORIGIN", kind: "name" },
       { file: "a.js", name: "TENSHI_API_KEY", kind: "value" },
     ]);
     expect(JSON.stringify(leaks)).not.toContain(apiKey);
@@ -96,11 +96,12 @@ describe("secret scan helpers", () => {
 
   it("finds a session key by its hex form", () => {
     const first = secretValues(canaries).find(
-      (entry) => entry.name === "TENSHI_WEB_SESSION_KEYS" && /^[0-9a-f]{64}$/.test(entry.value),
+      (entry) =>
+        entry.name === "TENSHI_FRONTEND_SESSION_KEYS" && /^[0-9a-f]{64}$/.test(entry.value),
     );
     expect(
       findLeaks("a.js", first?.value ?? "", canaries).some(
-        (leak) => leak.name === "TENSHI_WEB_SESSION_KEYS",
+        (leak) => leak.name === "TENSHI_FRONTEND_SESSION_KEYS",
       ),
     ).toBe(true);
   });

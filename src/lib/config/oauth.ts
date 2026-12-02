@@ -21,7 +21,7 @@ export function checkOAuthProviders(
   );
   if (known.length !== names.length) {
     problems.push({
-      name: "TENSHI_WEB_OAUTH_PROVIDERS",
+      name: "TENSHI_FRONTEND_OAUTH_PROVIDERS",
       problem: `must be a comma list of: ${OAUTH_PROVIDERS.join(", ")}`,
     });
   }

@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { CommandPalette, type CommandGroup } from "@/components/ui";
+import { frontendConfig } from "../../../tenshi-web.config";
 import type { ShellGroup } from "./types";
 import { iconFor } from "./icons";
 
@@ -54,6 +55,7 @@ export function CommandCenter({
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (!frontendConfig.LAYOUT.COMMAND_PALETTE) return;
     const onKey = (event: KeyboardEvent) => {
       if (!isPaletteShortcut(event)) return;
       event.preventDefault();

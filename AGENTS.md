@@ -9,7 +9,7 @@ approved spec; every visual change waits for the owner's approval.
 - No user-facing text in code: message keys in `src/messages` and `src/features/*/messages` (English and Spanish).
 - Files under 300 lines, strict TypeScript, no `any`. Exact dependency versions; permissive licenses only.
 - Nothing personal in the repository: no machine paths, accounts or emails; examples use `example.com`.
-- Before finishing: `npm run tw -- check` must pass.
+- Before finishing: `npm run tf -- check` must pass.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

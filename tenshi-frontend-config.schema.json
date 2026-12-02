@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "BRAND": {
+      "default": {
+        "NAME": "Tenshi",
+        "LOGO": "diamond",
+        "TEMPLATE": "neon",
+        "COLORS": {
+          "DARK": {},
+          "LIGHT": {}
+        },
+        "FONTS": {
+          "SANS": "inter",
+          "DISPLAY": "unbounded"
+        }
+      },
+      "type": "object",
+      "properties": {
+        "NAME": {
+          "default": "Tenshi",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "LOGO": {
+          "default": "diamond",
+          "type": "string",
+          "pattern": "^(diamond|\\/[A-Za-z0-9._/-]+)$"
+        },
+        "TEMPLATE": {
+          "default": "neon",
+          "type": "string",
+          "enum": [
+            "neon",
+            "halo",
+            "ink",
+            "custom"
+          ]
+        },
+        "COLORS": {
+          "default": {
+            "DARK": {},
+            "LIGHT": {}
+          },
+          "type": "object",
+          "properties": {
+            "DARK": {
+              "default": {},
+              "type": "object",
+              "properties": {
+                "ACCENT": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "ACCENT_2": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "ON_ACCENT": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "auto"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                      "description": "Hex color"
+                    }
+                  ],
+                  "description": "\"auto\" picks black or white by WCAG contrast; a hex color forces it"
+                },
+                "BACKGROUND": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "SURFACE": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "TEXT": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "MUTED": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "BORDER": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "SIDEBAR": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                }
+              },
+              "additionalProperties": false
+            },
+            "LIGHT": {
+              "default": {},
+              "type": "object",
+              "properties": {
+                "ACCENT": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "ACCENT_2": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "ON_ACCENT": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "auto"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                      "description": "Hex color"
+                    }
+                  ],
+                  "description": "\"auto\" picks black or white by WCAG contrast; a hex color forces it"
+                },
+                "BACKGROUND": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "SURFACE": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "TEXT": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "MUTED": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "BORDER": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                },
+                "SIDEBAR": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                  "description": "Hex color"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "RADIUS": {
+          "type": "string",
+          "enum": [
+            "none",
+            "sm",
+            "md",
+            "lg",
+            "full"
+          ]
+        },
+        "DENSITY": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "comfortable"
+          ]
+        },
+        "FONTS": {
+          "default": {
+            "SANS": "inter",
+            "DISPLAY": "unbounded"
+          },
+          "type": "object",
+          "properties": {
+            "SANS": {
+              "default": "inter",
+              "type": "string",
+              "enum": [
+                "inter"
+              ]
+            },
+            "DISPLAY": {
+              "default": "unbounded",
+              "type": "string",
+              "enum": [
+                "unbounded",
+                "inter"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "THEME": {
+      "default": {
+        "MODE": "system",
+        "USER_CAN_CHANGE": true
+      },
+      "type": "object",
+      "properties": {
+        "MODE": {
+          "default": "system",
+          "type": "string",
+          "enum": [
+            "system",
+            "light",
+            "dark"
+          ]
+        },
+        "USER_CAN_CHANGE": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LAYOUT": {
+      "default": {
+        "MOBILE_NAVIGATION": "tabs",
+        "SIDEBAR": {
+          "COLLAPSIBLE": true,
+          "START_COLLAPSED": false
+        },
+        "BREADCRUMB": true,
+        "COMMAND_PALETTE": true,
+        "LANGUAGE_SWITCHER": true
+      },
+      "type": "object",
+      "properties": {
+        "MOBILE_NAVIGATION": {
+          "default": "tabs",
+          "type": "string",
+          "enum": [
+            "tabs",
+            "drawer"
+          ]
+        },
+        "SIDEBAR": {
+          "default": {
+            "COLLAPSIBLE": true,
+            "START_COLLAPSED": false
+          },
+          "type": "object",
+          "properties": {
+            "COLLAPSIBLE": {
+              "default": true,
+              "type": "boolean"
+            },
+            "START_COLLAPSED": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "BREADCRUMB": {
+          "default": true,
+          "type": "boolean"
+        },
+        "COMMAND_PALETTE": {
+          "default": true,
+          "type": "boolean"
+        },
+        "LANGUAGE_SWITCHER": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FEATURES": {
+      "default": {
+        "REGISTRATION": "auto",
+        "PASSWORD_RECOVERY": "auto",
+        "TWO_FACTOR": "auto",
+        "SOCIAL_SIGN_IN": "auto",
+        "NEWS_PREFERENCES": "auto",
+        "SESSIONS_PAGE": true,
+        "PRIVACY_PAGE": true
+      },
+      "type": "object",
+      "properties": {
+        "REGISTRATION": {
+          "default": "auto",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "auto"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "PASSWORD_RECOVERY": {
+          "default": "auto",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "auto"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "TWO_FACTOR": {
+          "default": "auto",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "auto"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "SOCIAL_SIGN_IN": {
+          "default": "auto",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "auto"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "NEWS_PREFERENCES": {
+          "default": "auto",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "auto"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "SESSIONS_PAGE": {
+          "default": true,
+          "type": "boolean"
+        },
+        "PRIVACY_PAGE": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "I18N": {
+      "default": {
+        "DEFAULT_LOCALE": "en",
+        "LOCALES": [
+          "en",
+          "es"
+        ]
+      },
+      "type": "object",
+      "properties": {
+        "DEFAULT_LOCALE": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+            "en",
+            "es"
+          ]
+        },
+        "LOCALES": {
+          "default": [
+            "en",
+            "es"
+          ],
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

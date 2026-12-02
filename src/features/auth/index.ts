@@ -10,6 +10,7 @@ export { ForgotPasswordForm } from "./components/forgot-form";
 export {
   ConfirmEmailPage,
   ConfirmPage,
+  ForgotPasswordRoute,
   RegisterPage,
   ResetPasswordPage,
   UnsubscribePage,

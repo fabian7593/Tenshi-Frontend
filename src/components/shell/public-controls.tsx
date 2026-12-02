@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { frontendConfig } from "../../../tenshi-web.config";
 import { LanguageMenu } from "./language-menu";
 import { ThemeMenu } from "./theme-menu";
 import type { ShellActions, ShellTheme } from "./types";
@@ -20,8 +21,12 @@ export function PublicControls({
   const [theme, setTheme] = useState(initial);
   return (
     <div className="flex items-center gap-2">
-      <LanguageMenu locale={locale} locales={locales} setPreference={setPreference} />
-      <ThemeMenu theme={theme} onChange={setTheme} setPreference={setPreference} />
+      {frontendConfig.LAYOUT.LANGUAGE_SWITCHER ? (
+        <LanguageMenu locale={locale} locales={locales} setPreference={setPreference} />
+      ) : null}
+      {frontendConfig.THEME.USER_CAN_CHANGE ? (
+        <ThemeMenu theme={theme} onChange={setTheme} setPreference={setPreference} />
+      ) : null}
     </div>
   );
 }

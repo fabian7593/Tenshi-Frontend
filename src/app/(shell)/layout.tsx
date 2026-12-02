@@ -18,7 +18,7 @@ import { allNav } from "@/features/navigation";
 import { LOCALES } from "@/lib/i18n/locale";
 import { filterNav, splitMobile } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
-import { publicConfig } from "../../../tenshi-web.config";
+import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 
 const actions: ShellActions = {
   setPreference: setPreferenceAction,
@@ -81,9 +81,13 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         })),
         theme,
         locale,
-        locales: LOCALES,
+        locales: LOCALES.filter((item) => publicConfig.locales.includes(item)),
         actions,
-        sidebarCollapsed: cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
+        // The cookie is the person's last choice; without one, the project's default applies
+        sidebarCollapsed:
+          cookieStore.get(SIDEBAR_COOKIE)?.value === undefined
+            ? frontendConfig.LAYOUT.SIDEBAR.START_COLLAPSED
+            : cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
       }}
     >
       {children}

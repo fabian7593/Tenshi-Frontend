@@ -140,7 +140,7 @@ export function renderNotices(rows: readonly Direct[]): string {
     ].join("\n");
   return `# Third-party notices
 
-Tenshi Web is licensed under Apache-2.0 (see \`LICENSE\`). It uses the open-source packages below, each under its own
+Tenshi Frontend is licensed under Apache-2.0 (see \`LICENSE\`). It uses the open-source packages below, each under its own
 license. This file is written by \`npm run licenses -- --notices\`; do not edit it by hand.
 
 ## Runtime dependencies

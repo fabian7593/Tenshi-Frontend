@@ -49,7 +49,7 @@ describe("messages", () => {
   it("loads the base messages of every locale and the ones of features", async () => {
     const en = await loadMessages("en");
     const es = await loadMessages("es");
-    expect((en.app as { name: string }).name).toBe("Tenshi Web");
+    expect((en.app as { name: string }).name).toBe("Tenshi Frontend");
     expect((es.common as { signIn: string }).signIn).toBe("Entrar");
     featureLoaders.en = [() => Promise.resolve({ users: { title: "Users" } })];
     try {

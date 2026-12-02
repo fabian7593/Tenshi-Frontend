@@ -142,7 +142,7 @@ describe("getLogger", () => {
     vi.unstubAllEnvs();
   });
   it("is shared and uses the level of the environment", () => {
-    vi.stubEnv("TENSHI_WEB_LOG_LEVEL", "error");
+    vi.stubEnv("TENSHI_FRONTEND_LOG_LEVEL", "error");
     const first = getLogger();
     expect(getLogger()).toBe(first);
   });

@@ -3,6 +3,7 @@
 import { Menu, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, IconButton } from "@/components/ui";
+import { frontendConfig } from "../../../tenshi-web.config";
 import { usePalette } from "./command-center";
 import { LanguageMenu } from "./language-menu";
 import { NotificationsButton } from "./notifications-button";
@@ -26,23 +27,26 @@ export function Topbar({
   const t = useTranslations("shell");
   const palette = usePalette();
   const { actions } = props;
+  const { LAYOUT, THEME } = frontendConfig;
   return (
     <header className="hidden items-center gap-3 border-b border-border bg-surface px-4 py-3 md:flex lg:px-7">
       <IconButton label={t("openMenu")} onClick={onOpenDrawer} className="lg:hidden">
         <Menu aria-hidden="true" />
       </IconButton>
-      <Button
-        variant="secondary"
-        onClick={palette.open}
-        aria-keyshortcuts="Control+K Meta+K"
-        className="min-w-0 max-w-[460px] flex-1 justify-start font-medium text-muted hover:text-text"
-      >
-        <Search aria-hidden="true" />
-        <span className="truncate">{t("searchPlaceholder")}</span>
-        <kbd className="ms-auto rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-semibold text-muted max-lg:hidden">
-          Ctrl K
-        </kbd>
-      </Button>
+      {LAYOUT.COMMAND_PALETTE ? (
+        <Button
+          variant="secondary"
+          onClick={palette.open}
+          aria-keyshortcuts="Control+K Meta+K"
+          className="min-w-0 max-w-[460px] flex-1 justify-start font-medium text-muted hover:text-text"
+        >
+          <Search aria-hidden="true" />
+          <span className="truncate">{t("searchPlaceholder")}</span>
+          <kbd className="ms-auto rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-semibold text-muted max-lg:hidden">
+            Ctrl K
+          </kbd>
+        </Button>
+      ) : null}
       <div className="ms-auto flex items-center gap-2">
         {props.tenancy === "multi" ? (
           <OrgSwitcher
@@ -52,12 +56,16 @@ export function Topbar({
           />
         ) : null}
         <NotificationsButton />
-        <ThemeMenu theme={theme} onChange={onThemeChange} setPreference={actions.setPreference} />
-        <LanguageMenu
-          locale={props.locale}
-          locales={props.locales}
-          setPreference={actions.setPreference}
-        />
+        {THEME.USER_CAN_CHANGE ? (
+          <ThemeMenu theme={theme} onChange={onThemeChange} setPreference={actions.setPreference} />
+        ) : null}
+        {LAYOUT.LANGUAGE_SWITCHER ? (
+          <LanguageMenu
+            locale={props.locale}
+            locales={props.locales}
+            setPreference={actions.setPreference}
+          />
+        ) : null}
         <UserMenu user={props.user} actions={actions} />
       </div>
     </header>

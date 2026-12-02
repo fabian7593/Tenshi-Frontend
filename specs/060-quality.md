@@ -29,7 +29,7 @@ backend).
 
 ## 3. Definition of done (each phase)
 
-1. Every acceptance criterion passes its test; `npm run tw -- check` is green.
+1. Every acceptance criterion passes its test; `npm run tf -- check` is green.
 2. Coverage of `lib/` and `features/*/actions` and `dal` at least 90 %.
 3. Screens checked at all widths and in both themes; axe without violations.
 4. Docs updated (English and Spanish) and the map regenerated.

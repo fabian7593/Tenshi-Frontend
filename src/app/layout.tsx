@@ -1,13 +1,15 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Inter, Unbounded } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Toaster } from "@/components/ui";
+import { themeCss } from "@/lib/design/theme-css";
+import { NONCE_HEADER } from "@/lib/security/nonce";
 import { THEME_COOKIE } from "@/lib/session/cookies";
-import { publicConfig } from "../../tenshi-web.config";
+import { frontendConfig, publicConfig } from "../../tenshi-web.config";
 
 // Self-hosted by next/font at build time: the browser never calls a font server
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -29,20 +31,42 @@ export const viewport: Viewport = {
 };
 
 const THEMES = new Set(["light", "dark"]);
+// Computed once: the configuration does not change while the server runs
+const templateCss = themeCss(frontendConfig.BRAND);
 
-/** Root of every page: language and theme of the visitor, fonts, and the toast queue. */
+/** Root of every page: language, theme and template of the visitor, fonts, and the toast queue. */
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
+  const [locale, cookieStore, requestHeaders] = await Promise.all([
+    getLocale(),
+    cookies(),
+    headers(),
+  ]);
+  const { THEME } = frontendConfig;
   const saved = cookieStore.get(THEME_COOKIE)?.value;
+  // The saved choice counts only when people may change the theme; otherwise THEME.MODE is for everybody
+  const chosen =
+    THEME.USER_CAN_CHANGE && saved !== undefined && THEMES.has(saved) ? saved : undefined;
   // No attribute means "system": the operating system decides
-  const theme = saved !== undefined && THEMES.has(saved) ? saved : undefined;
+  const theme = chosen ?? (THEME.MODE === "system" ? undefined : THEME.MODE);
+  const nonce = requestHeaders.get(NONCE_HEADER) ?? undefined;
   return (
     <html
       lang={locale}
       data-theme={theme}
+      data-template={frontendConfig.BRAND.TEMPLATE}
+      data-density={frontendConfig.BRAND.DENSITY ?? "comfortable"}
       className={`${inter.variable} ${unbounded.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {templateCss === "" ? null : (
+          <style
+            nonce={nonce}
+            suppressHydrationWarning
+            dangerouslySetInnerHTML={{ __html: templateCss }}
+          />
+        )}
+      </head>
       <body>
         <NextIntlClientProvider>
           {children}

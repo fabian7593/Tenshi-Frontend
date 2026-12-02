@@ -27,10 +27,16 @@ export function SignInForm({
   returnTo,
   notice = {},
   providers = [],
+  registration = true,
+  passwordRecovery = true,
 }: {
   returnTo?: string;
   notice?: SignInNotice;
   providers?: readonly string[];
+  /** The backend offers registration and the configuration shows it (`FEATURES.REGISTRATION`). */
+  registration?: boolean;
+  /** The same for "forgot your password" (`FEATURES.PASSWORD_RECOVERY`). */
+  passwordRecovery?: boolean;
 }) {
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(signInAction, {});
@@ -72,9 +78,11 @@ export function SignInForm({
         <Field
           label={t("signIn.password")}
           labelAside={
-            <Link href="/forgot-password" className="text-[13px] font-medium">
-              {t("signIn.forgot")}
-            </Link>
+            passwordRecovery ? (
+              <Link href="/forgot-password" className="text-[13px] font-medium">
+                {t("signIn.forgot")}
+              </Link>
+            ) : undefined
           }
         >
           {(control) => (
@@ -86,12 +94,14 @@ export function SignInForm({
         </Button>
       </form>
       <OAuthButtons providers={providers} />
-      <p className="text-center text-sm text-muted">
-        {t("signIn.noAccount")}{" "}
-        <Link href="/register" className="underline underline-offset-4">
-          {t("signIn.createAccount")}
-        </Link>
-      </p>
+      {registration ? (
+        <p className="text-center text-sm text-muted">
+          {t("signIn.noAccount")}{" "}
+          <Link href="/register" className="underline underline-offset-4">
+            {t("signIn.createAccount")}
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

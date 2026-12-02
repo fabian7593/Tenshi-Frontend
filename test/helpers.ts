@@ -18,8 +18,8 @@ export function productionEnv(
     NODE_ENV: "production",
     TENSHI_API_URL: "http://backend.internal:3000",
     TENSHI_API_KEY: randomBytes(24).toString("hex"),
-    TENSHI_WEB_SESSION_KEYS: `v2:${randomBytes(32).toString("base64")},v1:${randomBytes(32).toString("base64")}`,
-    TENSHI_WEB_ORIGIN: "https://app.example.com",
+    TENSHI_FRONTEND_SESSION_KEYS: `v2:${randomBytes(32).toString("base64")},v1:${randomBytes(32).toString("base64")}`,
+    TENSHI_FRONTEND_ORIGIN: "https://app.example.com",
     ...overrides,
   };
 }

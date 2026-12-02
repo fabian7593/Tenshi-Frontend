@@ -51,7 +51,7 @@ for (const theme of THEMES) {
       await page.context().clearCookies();
       await signIn(page, USERS.owner);
       await expect(page.getByRole("heading", { name: "Your organization" })).toBeVisible();
-      await expect(page).toHaveTitle("Tenshi Web");
+      await expect(page).toHaveTitle("Tenshi");
       await expectNoViolations(page, "organization");
     });
 

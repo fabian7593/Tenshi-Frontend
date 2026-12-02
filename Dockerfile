@@ -1,6 +1,6 @@
-# Tenshi Web image: multi-stage, Next.js standalone output, non-root user, health check.
-#   docker build -t tenshi-web .
-#   docker run -p 3001:3001 --env-file .env tenshi-web      (see .env.example; no secret lives in the image)
+# Tenshi Frontend image: multi-stage, Next.js standalone output, non-root user, health check.
+#   docker build -t tenshi-frontend .
+#   docker run -p 3001:3001 --env-file .env tenshi-frontend     (see .env.example; no secret lives in the image)
 
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app

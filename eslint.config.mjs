@@ -42,6 +42,7 @@ export default tseslint.config(
   {
     ignores: [
       ".next/**",
+      ".next-*/**",
       "coverage/**",
       "node_modules/**",
       "contract/types.generated.ts",

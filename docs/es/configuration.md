@@ -1,0 +1,105 @@
+# Configuración
+
+Hay dos lugares y la regla es simple: **el archivo guarda lo que se muestra; el entorno guarda lo que es secreto.**
+
+| Dónde                               | Qué                                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `tenshi-frontend-config.json`       | Marca, aspecto, estructura, funciones, idiomas. Parte llega al navegador: sin secretos |
+| Entorno (`.env.local`, el servidor) | Dirección del backend, llave de la API, llaves de sesión, origen, proxies, logs        |
+
+## `tenshi-frontend-config.json`
+
+Cada clave tiene valor por defecto, así que basta un archivo pequeño. El editor lo completa con
+`tenshi-frontend-config.schema.json` (generado del mismo esquema que usa la app: `npm run tf -- config schema`).
+
+Las capas, de la más débil: los valores por defecto, `tenshi-frontend-config.json`,
+`tenshi-frontend-config.<entorno>.json` (el entorno es `TENSHI_FRONTEND_ENV`) y las variables
+`TENSHI_FRONTEND__SECCION__CLAVE=valor` (dos guiones bajos entre niveles; se entienden `true`, `false` y listas JSON).
+Ejemplo: `TENSHI_FRONTEND__LAYOUT__MOBILE_NAVIGATION=drawer`.
+
+Una clave o un valor que parece un secreto (una llave de API, un token, una llave privada, un JWT) se rechaza; el mensaje
+nombra la ruta y nunca el valor.
+
+### `BRAND`
+
+| Clave                                                                  | Valores                                           | Significado                                                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `NAME`                                                                 | texto de 1 a 60 caracteres (por defecto `Tenshi`) | Nombre en el título, el logo y la página de entrada                                             |
+| `LOGO`                                                                 | `"diamond"` o una ruta dentro de `/public`        | La marca de Tenshi, o la tuya                                                                   |
+| `TEMPLATE`                                                             | `neon` (por defecto), `halo`, `ink`, `custom`     | Juego de tokens, ver [templates.md](templates.md)                                               |
+| `COLORS.DARK`, `.LIGHT`                                                | objeto                                            | Reemplaza tokens sueltos de la plantilla en ese tema                                            |
+| `COLORS.*.ACCENT`                                                      | color hexadecimal                                 | El color de la marca (botones, enlaces, foco); los tonos de hover y presionado se derivan de él |
+| `COLORS.*.ACCENT_2`                                                    | color hexadecimal                                 | El segundo acento                                                                               |
+| `COLORS.*.ON_ACCENT`                                                   | `"auto"` (por defecto) o un color hexadecimal     | Texto sobre el acento: `auto` elige negro o blanco por contraste WCAG; un color lo fuerza       |
+| `COLORS.*.BACKGROUND`, `SURFACE`, `TEXT`, `MUTED`, `BORDER`, `SIDEBAR` | color hexadecimal                                 | Página, tarjetas, texto, texto secundario, líneas, barra lateral                                |
+| `RADIUS`                                                               | `none`, `sm`, `md`, `lg`, `full`                  | Redondez de controles y tarjetas; cada plantilla trae la suya                                   |
+| `DENSITY`                                                              | `comfortable` (por defecto), `compact`            | Tamaño del texto y de los espacios                                                              |
+| `FONTS.SANS`                                                           | `inter`                                           | Fuente del texto                                                                                |
+| `FONTS.DISPLAY`                                                        | `unbounded` (por defecto), `inter`                | Fuente de los títulos                                                                           |
+
+### `THEME`
+
+| Clave             | Valores                                 | Significado                                                                                                                                            |
+| ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `MODE`            | `system` (por defecto), `light`, `dark` | `system` sigue al dispositivo                                                                                                                          |
+| `USER_CAN_CHANGE` | `true` (por defecto), `false`           | `true` muestra el selector de tema y guarda la elección de cada persona; `false` fija `MODE` para todos: sin selector y se ignora la elección guardada |
+
+### `LAYOUT`
+
+| Clave                     | Valores                        | Significado                                                                        |
+| ------------------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
+| `MOBILE_NAVIGATION`       | `tabs` (por defecto), `drawer` | Barra de pestañas abajo, o un botón de hamburguesa que abre un menú a la izquierda |
+| `SIDEBAR.COLLAPSIBLE`     | `true` (por defecto), `false`  | Muestra el botón que colapsa la barra lateral a iconos                             |
+| `SIDEBAR.START_COLLAPSED` | `true`, `false` (por defecto)  | Cómo empieza la barra para quien aún no eligió                                     |
+| `BREADCRUMB`              | `true` (por defecto), `false`  | El rastro de la página                                                             |
+| `COMMAND_PALETTE`         | `true` (por defecto), `false`  | El botón de búsqueda y `Ctrl+K`                                                    |
+| `LANGUAGE_SWITCHER`       | `true` (por defecto), `false`  | El menú de idioma                                                                  |
+
+### `FEATURES`
+
+`"auto"` (por defecto) sigue al backend; `false` oculta la función aunque el backend la ofrezca; `true` nunca fuerza una
+función que el backend no tiene (`config check` avisa). El backend decide qué existe (`GET /app/capabilities` antes de
+entrar, `GET /me/context` después) y el archivo decide qué se muestra.
+
+| Clave               | Dónde                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| `REGISTRATION`      | El enlace "crear cuenta" y `/register`                                                          |
+| `PASSWORD_RECOVERY` | El enlace "olvidé mi contraseña" y sus páginas                                                  |
+| `TWO_FACTOR`        | El panel de dos factores en Cuenta, Seguridad                                                   |
+| `SOCIAL_SIGN_IN`    | Los botones sociales (los proveedores salen de `TENSHI_FRONTEND_OAUTH_PROVIDERS` y del backend) |
+| `NEWS_PREFERENCES`  | El interruptor de los correos de novedades en Cuenta, Preferencias                              |
+| `SESSIONS_PAGE`     | Solo `true`/`false`: Cuenta, Sesiones                                                           |
+| `PRIVACY_PAGE`      | Solo `true`/`false`: Cuenta, Privacidad                                                         |
+
+### `I18N`
+
+| Clave            | Valores                  | Significado                                       |
+| ---------------- | ------------------------ | ------------------------------------------------- |
+| `DEFAULT_LOCALE` | `en` (por defecto), `es` | Idioma cuando la persona no eligió                |
+| `LOCALES`        | lista de `en`, `es`      | Idiomas ofrecidos; debe incluir el de por defecto |
+
+## Comandos
+
+| Comando                                 | Qué hace                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run tf -- config check`            | Valida el archivo, la regla de secretos y el contraste de la plantilla en ambos temas; muestra el color de texto que elige sobre el acento |
+| `npm run tf -- config check --backend`  | Lo mismo, y un aviso por lo que pides y el backend no ofrece                                                                               |
+| `npm run tf -- config schema [--check]` | Escribe (o verifica) el JSON Schema                                                                                                        |
+
+## Variables de entorno
+
+| Variable                             | Significado                                                                                                                                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TENSHI_API_URL`                     | Dirección del backend                                                                                                                                                                        |
+| `TENSHI_API_KEY`                     | Llave de la web para el backend (`x-api-key`). En producción, al menos 32 caracteres aleatorios                                                                                              |
+| `TENSHI_FRONTEND_SESSION_KEYS`       | Llaves `id:base64` (32 bytes cada una) que sellan la sesión; la primera sella, todas abren                                                                                                   |
+| `TENSHI_FRONTEND_ORIGIN`             | Origen público de la web (https en producción, sin ruta)                                                                                                                                     |
+| `TENSHI_API_TIMEOUT_MS`              | Plazo de una llamada al backend (por defecto 10000)                                                                                                                                          |
+| `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` | Proxies inversos delante de la web (por defecto 1); la IP del visitante es la entrada de `X-Forwarded-For` que está esa cantidad de lugares desde la derecha                                 |
+| `TENSHI_FRONTEND_OAUTH_PROVIDERS`    | Lista separada por comas de `google`, `github`, `linkedin` (por defecto ninguno). Activa el módulo `oauth` en el backend y pon su `OAUTH.FRONTEND_REDIRECT_URL` en `<origen>/oauth/callback` |
+| `TENSHI_FRONTEND_LOG_LEVEL`          | `error`, `warn`, `info` o `debug`                                                                                                                                                            |
+| `TENSHI_FRONTEND_ENV`                | Nombre del archivo de entorno `tenshi-frontend-config.<entorno>.json`                                                                                                                        |
+| `TENSHI_FRONTEND__SECCION__CLAVE`    | Sobrescribe una clave del archivo de configuración                                                                                                                                           |
+
+En producción el arranque se detiene, con los nombres de las variables (nunca sus valores), si alguna falta, es corta,
+es de desarrollo o está repetida.

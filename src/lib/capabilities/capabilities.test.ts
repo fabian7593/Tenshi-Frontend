@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { defaultConfig } from "../frontend-config/schema";
+import { capabilitiesWireSchema, capabilityWarnings, resolveFeatures } from "./index";
+
+const features = defaultConfig().FEATURES;
+const all = capabilitiesWireSchema.parse({
+  registration: true,
+  password_recovery: true,
+  two_factor: true,
+  oauth_providers: ["github", "google"],
+  news_emails: true,
+  languages: ["en", "es"],
+});
+
+describe("resolveFeatures", () => {
+  it("shows what the backend offers when the configuration follows it", () => {
+    const flags = resolveFeatures(features, all, ["github"]);
+    expect(flags).toMatchObject({
+      REGISTRATION: true,
+      PASSWORD_RECOVERY: true,
+      TWO_FACTOR: true,
+      SOCIAL_SIGN_IN: true,
+      NEWS_PREFERENCES: true,
+      oauthProviders: ["github"],
+    });
+  });
+
+  it("hides what the backend does not offer, even when the configuration says true", () => {
+    const flags = resolveFeatures(
+      { ...features, REGISTRATION: true, TWO_FACTOR: true },
+      { ...all, registration: false, two_factor: false, oauth_providers: [] },
+      ["github"],
+    );
+    expect(flags.REGISTRATION).toBe(false);
+    expect(flags.TWO_FACTOR).toBe(false);
+    expect(flags.SOCIAL_SIGN_IN).toBe(false);
+    expect(flags.oauthProviders).toEqual([]);
+  });
+
+  it("hides what the configuration turns off, even when the backend offers it", () => {
+    const flags = resolveFeatures(
+      { ...features, REGISTRATION: false, SESSIONS_PAGE: false, SOCIAL_SIGN_IN: false },
+      all,
+      ["github"],
+    );
+    expect(flags.REGISTRATION).toBe(false);
+    expect(flags.SESSIONS_PAGE).toBe(false);
+    expect(flags.oauthProviders).toEqual([]);
+  });
+
+  it("without an answer from the backend the configuration decides", () => {
+    const flags = resolveFeatures(features, null, ["github"]);
+    expect(flags.REGISTRATION).toBe(true);
+    expect(flags.oauthProviders).toEqual(["github"]);
+    expect(resolveFeatures(features, null).SOCIAL_SIGN_IN).toBe(false);
+    expect(resolveFeatures({ ...features, PASSWORD_RECOVERY: false }, null).PASSWORD_RECOVERY).toBe(
+      false,
+    );
+  });
+
+  it("keeps only the providers both sides know", () => {
+    expect(
+      resolveFeatures(features, { ...all, oauth_providers: ["google"] }, ["github", "google"])
+        .oauthProviders,
+    ).toEqual(["google"]);
+  });
+});
+
+describe("capabilityWarnings", () => {
+  const config = defaultConfig();
+
+  it("is quiet when the configuration follows the backend", () => {
+    expect(capabilityWarnings(config, { ...all, registration: false })).toEqual([]);
+  });
+
+  it("warns about each feature forced on that the backend lacks, and about languages", () => {
+    const warnings = capabilityWarnings(
+      {
+        ...config,
+        FEATURES: { ...config.FEATURES, REGISTRATION: true, SOCIAL_SIGN_IN: true },
+        I18N: { DEFAULT_LOCALE: "en", LOCALES: ["en", "es"] },
+      },
+      { registration: false, oauth_providers: [], languages: ["en"] },
+    );
+    expect(warnings.map((warning) => warning.path)).toEqual([
+      "FEATURES.REGISTRATION",
+      "FEATURES.SOCIAL_SIGN_IN",
+      "I18N.LOCALES",
+    ]);
+  });
+
+  it("does not warn about what the backend did not say", () => {
+    expect(
+      capabilityWarnings({ ...config, FEATURES: { ...config.FEATURES, TWO_FACTOR: true } }, {}),
+    ).toEqual([]);
+  });
+});

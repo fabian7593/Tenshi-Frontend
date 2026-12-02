@@ -21,7 +21,7 @@
   `http://localhost`. Always `httpOnly` and `SameSite=Lax`.
 - **Content**: access token, refresh token, backend session id (`sid`), expiry, active organization, key id.
   **Never a password or a 2FA code.**
-- **Sealing**: AES-256-GCM. Keys come from `TENSHI_WEB_SESSION_KEYS`, each with an id, so keys rotate without
+- **Sealing**: AES-256-GCM. Keys come from `TENSHI_FRONTEND_SESSION_KEYS`, each with an id, so keys rotate without
   signing everybody out. A separate key is derived per purpose with HKDF (session, return path, short-lived flows).
 - **Lifetime**: the backend decides (refresh token). The web adds an absolute cap (default 30 days) and an idle cap.
 - **Renewal**: `proxy.ts` renews the access token when it has less than 60 seconds left, with
@@ -35,12 +35,12 @@
 ## 3. Requests from the browser to the web
 
 - **Server Actions**: Next.js compares `Origin` with the host. The proxy in front must send `X-Forwarded-Host`.
-- **Route handlers that change data**: only `POST`; `Origin` must equal `TENSHI_WEB_ORIGIN`; `Sec-Fetch-Site` must be
+- **Route handlers that change data**: only `POST`; `Origin` must equal `TENSHI_FRONTEND_ORIGIN`; `Sec-Fetch-Site` must be
   `same-origin` (a missing header is refused in production).
 - **Every Server Action** reads the identity from the session, never from the request body, and validates its input
   with zod.
 - **Visitor IP**: the web forwards one IP to the backend, taken from `X-Forwarded-For` counting
-  `TENSHI_WEB_TRUSTED_PROXY_HOPS` entries from the right (the ones the trusted proxies appended). The leftmost entries
+  `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` entries from the right (the ones the trusted proxies appended). The leftmost entries
   are written by the client and are never used, so nobody can dodge the rate limits by inventing an IP.
 - **Several instances of the web**: renewals are single-flight inside one process; across instances the backend's
   `JWT.REFRESH_TOKEN.REUSE_GRACE_SECONDS` (Tenshi 2.1) makes a near-simultaneous refresh of the same token idempotent
@@ -66,7 +66,7 @@ by CORS.
 
 | Client                                                   | Sends `Origin`?                                                                     | What to configure in Tenshi                 |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- |
-| Tenshi Web (BFF)                                         | No: the call goes server to server                                                  | Nothing. `ALLOWED_ORIGINS` can stay empty   |
+| Tenshi Frontend (BFF)                                         | No: the call goes server to server                                                  | Nothing. `ALLOWED_ORIGINS` can stay empty   |
 | Native Android or iOS app                                | No                                                                                  | Nothing for CORS. Its own API key (see 2.1) |
 | Hybrid app in a WebView (Capacitor, Ionic)               | Yes, one fixed origin for every user (`capacitor://localhost`, `https://localhost`) | Add that one origin                         |
 | Another web site that calls the backend from the browser | Yes                                                                                 | Add its exact origin                        |
@@ -88,4 +88,4 @@ an app shares the same origin, so one entry covers all of them, whatever their I
 - `.env.example` with names and harmless values; real values only in the environment.
 - The CI builds with canary values and fails if any server-only name or value appears in `.next/static`, the HTML or
   the RSC payload; source maps are not published.
-- `npm run tw -- doctor` prints names, never values.
+- `npm run tf -- doctor` prints names, never values.

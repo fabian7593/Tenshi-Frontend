@@ -6,6 +6,7 @@ import Link from "next/link";
 import { cn, IconButton, VScroll } from "@/components/ui";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";
+import { frontendConfig } from "../../../tenshi-web.config";
 import type { ShellProps } from "./types";
 
 /** Sidebar of computers (1024 px and up): the areas as sections of one menu; it collapses to icons. */
@@ -24,7 +25,10 @@ export function Sidebar({
     <aside
       data-collapsed={collapsed || undefined}
       className={cn(
-        "sticky top-0 hidden h-dvh flex-col gap-4 overflow-hidden overscroll-contain border-e border-border bg-surface py-5 lg:flex",
+        // The sidebar has its own colors (a template may make it dark inside the light theme): the tokens that
+        // the menu entries use are re-pointed here, so no entry needs to know
+        "sticky top-0 hidden h-dvh flex-col gap-4 overflow-hidden overscroll-contain border-e border-border bg-sidebar py-5 lg:flex",
+        "[--accent:var(--sidebar-accent)] [--accent-soft:color-mix(in_srgb,var(--sidebar-accent)_14%,transparent)] [--surface-2:color-mix(in_srgb,var(--sidebar-text)_6%,transparent)] [--surface-hover:color-mix(in_srgb,var(--sidebar-text)_10%,transparent)] [--text-muted:var(--sidebar-muted)] [--text:var(--sidebar-text)]",
         collapsed ? "items-center px-2" : "px-3.5",
       )}
     >
@@ -40,17 +44,19 @@ export function Sidebar({
           <NavList groups={props.groups} collapsed={collapsed} />
         </nav>
       </VScroll>
-      <div className={cn("flex w-full shrink-0 flex-col gap-1", collapsed && "items-center")}>
-        <IconButton
-          label={collapsed ? t("expandMenu") : t("collapseMenu")}
-          aria-expanded={!collapsed}
-          variant="ghost"
-          onClick={onToggle}
-          className="self-end"
-        >
-          <Toggle aria-hidden="true" />
-        </IconButton>
-      </div>
+      {frontendConfig.LAYOUT.SIDEBAR.COLLAPSIBLE ? (
+        <div className={cn("flex w-full shrink-0 flex-col gap-1", collapsed && "items-center")}>
+          <IconButton
+            label={collapsed ? t("expandMenu") : t("collapseMenu")}
+            aria-expanded={!collapsed}
+            variant="ghost"
+            onClick={onToggle}
+            className="self-end"
+          >
+            <Toggle aria-hidden="true" />
+          </IconButton>
+        </div>
+      ) : null}
     </aside>
   );
 }

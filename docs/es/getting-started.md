@@ -1,0 +1,72 @@
+# Primeros pasos
+
+Tenshi Frontend es la aplicación web del backend de Tenshi. Corre junto a tu backend y muestra lo que el backend
+ofrece.
+
+## Qué necesitas
+
+- Node.js 22.13 o más nuevo.
+- Un backend de Tenshi en marcha, 2.1 o más nuevo (tiene `GET /app/capabilities` y `GET /me/context`).
+- La llave de la API que el backend espera en `x-api-key` (su `SECRET_API_KEY`).
+
+## Tres pasos
+
+```bash
+npm ci                 # 1. instalar
+npm run tf -- init     # 2. responder las preguntas
+npm run dev            # 3. abrir http://localhost:3001/sign-in
+```
+
+En PowerShell hay que poner el doble guion entre comillas: `npm run tf '--' init`.
+
+### Qué hace `init`
+
+1. Pregunta el nombre del proyecto y la dirección del backend, y llama a `GET /app/capabilities` para mostrarte lo que
+   el backend ofrece.
+2. Pregunta la plantilla (`neon`, `halo`, `ink`) y, si quieres, un color de acento.
+3. Pregunta la navegación en el teléfono (`tabs` o `drawer`), el rastro de la página, la paleta de comandos y los
+   selectores de tema y de idioma.
+4. Pregunta qué funciones ocultar aunque el backend las ofrezca.
+5. Escribe `tenshi-frontend-config.json` (solo lo que se aparta de los valores por defecto) y `.env.local` (la
+   dirección, la llave de la API que escribes sin verla, una llave de sesión generada y el origen). Nunca pisa los
+   nombres que `.env.local` ya tiene.
+6. Corre `config check` y compara el resultado con el backend.
+
+Sin preguntas (para un CI o un script):
+
+```bash
+echo "$TENSHI_API_KEY" | npm run tf -- init --yes --api-key-stdin \
+  --backend=http://localhost:3000 --template=halo --mobile-navigation=drawer --hide=REGISTRATION
+npm run tf -- init --yes --answers=answers.json   # el archivo de respuestas nunca lleva un secreto
+```
+
+Todas las banderas: `--name`, `--backend`, `--origin`, `--template`, `--accent`, `--mobile-navigation`, `--breadcrumb`,
+`--command-palette`, `--theme-mode`, `--user-can-change-theme`, `--language-switcher`, `--hide` (lista de funciones
+separada por comas), `--locales`, `--default-locale`, `--force` (sobrescribe un `tenshi-frontend-config.json`
+existente).
+
+## Probar un aspecto antes de elegir
+
+```bash
+npm run tf -- preview --template=ink --mobile-navigation=drawer      # http://localhost:3401
+```
+
+Arranca la app con esa combinación y no toca tu archivo de configuración. La galería de [templates.md](templates.md)
+muestra todas las combinaciones.
+
+## Revisar tu instalación
+
+```bash
+npm run tf -- doctor                   # el entorno: nombres y veredictos, nunca valores
+npm run tf -- config check --backend   # la configuración, y lo que el backend no ofrece
+```
+
+## Todo junto con Docker
+
+`cp .env.example .env`, completa los valores obligatorios y `docker compose up --build` arranca el backend, MariaDB y
+la web. Ver [deployment.md](deployment.md).
+
+## El nombre anterior
+
+El proyecto se llamaba Tenshi Web. Las variables `TENSHI_WEB_*` ahora son `TENSHI_FRONTEND_*` (`doctor` te dice cuáles
+renombrar) y `npm run tw` es un alias temporal de `npm run tf`.

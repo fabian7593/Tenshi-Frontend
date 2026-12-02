@@ -1,6 +1,6 @@
-# Tenshi Web specifications
+# Tenshi Frontend specifications
 
-Tenshi Web is the web application of [Tenshi](https://github.com/fabian7593/Tenshi-Backend): a Next.js front end that
+Tenshi Frontend is the web application of [Tenshi](https://github.com/fabian7593/Tenshi-Backend): a Next.js front end that
 turns every module of the backend into screens, with the same rules (modules, permissions, generated contract).
 
 This folder is the source of truth. **No code is written without an approved spec**, and the code follows the spec,
@@ -37,7 +37,7 @@ constitution ─► spec (what and why) ─► plan (how) ─► tasks ─► co
 
 ## Are the specs part of the product?
 
-People who only run Tenshi Web never need them. They stay in the repository because they are the standard that
+People who only run Tenshi Frontend never need them. They stay in the repository because they are the standard that
 contributors and AI agents follow (the skills read them), and they explain why things are the way they are. User
 documentation lives in `docs/`.
 

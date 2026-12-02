@@ -1,9 +1,11 @@
 .next
+.next-*
 coverage
 node_modules
 package-lock.json
 contract/openapi.json
 contract/types.generated.ts
+tenshi-frontend-config.schema.json
 playwright-report
 test-results
 specs

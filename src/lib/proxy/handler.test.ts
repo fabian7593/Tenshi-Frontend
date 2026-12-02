@@ -13,7 +13,7 @@ const config: WebConfig = parsed.config;
 const devParsed = parseEnvironment({
   ...productionEnv(),
   NODE_ENV: "development",
-  TENSHI_WEB_ORIGIN: "http://localhost:3001",
+  TENSHI_FRONTEND_ORIGIN: "http://localhost:3001",
 });
 if (!devParsed.ok) throw new Error("test environment is not valid");
 

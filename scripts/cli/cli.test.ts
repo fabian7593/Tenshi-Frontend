@@ -30,8 +30,8 @@ describe("doctor", () => {
   const goodEnv = {
     TENSHI_API_URL: "http://localhost:3000",
     TENSHI_API_KEY: "dev-only-key",
-    TENSHI_WEB_SESSION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
-    TENSHI_WEB_ORIGIN: "http://localhost:3001",
+    TENSHI_FRONTEND_SESSION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
+    TENSHI_FRONTEND_ORIGIN: "http://localhost:3001",
   };
 
   it("parses .env files", () => {
@@ -282,7 +282,7 @@ describe("main", () => {
   it("prints help and rejects unknown commands", async () => {
     const none = fakeIo();
     expect(await main([], none.io)).toBe(2);
-    expect(none.out[0]).toContain("npm run tw");
+    expect(none.out[0]).toContain("npm run tf");
     const help = fakeIo();
     expect(await main(["help"], help.io)).toBe(0);
     const unknown = fakeIo();

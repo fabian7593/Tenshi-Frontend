@@ -1,5 +1,5 @@
 {
-  "name": "tenshi-web",
+  "name": "tenshi-frontend",
   "version": "0.1.0",
   "description": "Next.js front end for the Tenshi backend",
   "license": "Apache-2.0",
@@ -20,9 +20,10 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "next build && playwright test",
     "e2e:all": "next build && tsx scripts/e2e-all.ts",
+    "tf": "tsx scripts/tf.ts",
     "tw": "tsx scripts/tw.ts",
     "messages": "tsx scripts/check-messages.ts",
-    "contract:check": "tsx scripts/tw.ts contract sync --check",
+    "contract:check": "tsx scripts/tf.ts contract sync --check",
     "secret-scan": "tsx scripts/secret-scan.ts",
     "licenses": "tsx scripts/check-licenses.ts"
   },

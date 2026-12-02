@@ -5,7 +5,7 @@ export interface OriginCheckInput {
 }
 
 export interface OriginCheckOptions {
-  /** `TENSHI_WEB_ORIGIN`. */
+  /** `TENSHI_FRONTEND_ORIGIN`. */
   expectedOrigin: string;
   production: boolean;
 }

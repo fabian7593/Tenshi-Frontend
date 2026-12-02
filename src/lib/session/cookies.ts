@@ -1,4 +1,4 @@
-/** Cookies of Tenshi Web. Secure origins get the `__Host-` prefix (no Domain, Path=/, Secure). */
+/** Cookies of Tenshi Frontend. Secure origins get the `__Host-` prefix (no Domain, Path=/, Secure). */
 
 export const SESSION_COOKIE = "tenshi_session";
 export const CHALLENGE_COOKIE = "tenshi_2fa";

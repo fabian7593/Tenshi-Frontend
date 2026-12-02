@@ -1,8 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui";
+import { frontendConfig } from "../../../tenshi-web.config";
 import { usePalette } from "./command-center";
 import { Logo } from "./logo";
 import { NotificationsButton } from "./notifications-button";
@@ -18,15 +19,23 @@ export function PhoneBar({
   props,
   theme,
   onThemeChange,
+  onOpenDrawer,
 }: {
   props: ShellProps;
   theme: ShellTheme;
   onThemeChange: (theme: ShellTheme) => void;
+  /** Given only when `LAYOUT.MOBILE_NAVIGATION` is "drawer": shows the hamburger button. */
+  onOpenDrawer?: (() => void) | undefined;
 }) {
   const t = useTranslations("shell");
   const palette = usePalette();
   return (
     <header className="flex items-center gap-2 bg-surface px-4 pt-3.5 md:hidden">
+      {onOpenDrawer === undefined ? null : (
+        <IconButton label={t("openMenu")} variant="filled" tooltip={false} onClick={onOpenDrawer}>
+          <Menu aria-hidden="true" />
+        </IconButton>
+      )}
       <Logo brand={props.brand} size={30} withWordmark={false} />
       <div className="me-auto min-w-0">
         {props.tenancy === "multi" ? (
@@ -38,16 +47,20 @@ export function PhoneBar({
           />
         ) : null}
       </div>
-      <IconButton label={t("search")} variant="filled" tooltip={false} onClick={palette.open}>
-        <Search aria-hidden="true" />
-      </IconButton>
+      {frontendConfig.LAYOUT.COMMAND_PALETTE ? (
+        <IconButton label={t("search")} variant="filled" tooltip={false} onClick={palette.open}>
+          <Search aria-hidden="true" />
+        </IconButton>
+      ) : null}
       <NotificationsButton variant="filled" />
-      <ThemeMenu
-        theme={theme}
-        onChange={onThemeChange}
-        setPreference={props.actions.setPreference}
-        variant="filled"
-      />
+      {frontendConfig.THEME.USER_CAN_CHANGE ? (
+        <ThemeMenu
+          theme={theme}
+          onChange={onThemeChange}
+          setPreference={props.actions.setPreference}
+          variant="filled"
+        />
+      ) : null}
     </header>
   );
 }

@@ -56,6 +56,18 @@ const refuse = (status: number, info: string): Reply => ({
   status,
   body: envelope(status, status === 403 ? "Forbidden" : "Bad Request", null, info),
 });
+/** What the mock backend offers (`GET /app/capabilities`, Tenshi 2.1): everything the web can show. */
+const CAPABILITIES = {
+  registration: true,
+  require_email_confirmation: true,
+  password_recovery: true,
+  two_factor: true,
+  oauth_providers: ["github", "google"],
+  tenancy: "single",
+  sessions: { max_per_user: 0, on_limit: "close_oldest" },
+  news_emails: true,
+  languages: ["en", "es"],
+};
 /** Policy of the mock (`GET /auth/password-policy`): the standard rule plus the two rules only the server can judge. */
 const POLICY = {
   min_length: 8,
@@ -361,6 +373,8 @@ export function createPlatformMock() {
   /** Public routes (no session). `null`: not a route of this file. */
   function publicRoute(call: Call): Reply | null {
     const { method, path, body } = call;
+    if (method === "GET" && path === "/app/capabilities")
+      return ok(CAPABILITIES, "What the backend offers (before the sign-in)");
     if (method === "GET" && path === "/auth/password-policy")
       return ok(POLICY, "Get Entry Successful");
     if (method === "POST" && path === "/auth/register") {

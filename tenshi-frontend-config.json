@@ -1,0 +1,11 @@
+{
+  "$schema": "./tenshi-frontend-config.schema.json",
+  "BRAND": {
+    "NAME": "Tenshi",
+    "LOGO": "diamond",
+    "TEMPLATE": "neon"
+  },
+  "THEME": { "MODE": "system", "USER_CAN_CHANGE": true },
+  "LAYOUT": { "MOBILE_NAVIGATION": "tabs" },
+  "I18N": { "DEFAULT_LOCALE": "en", "LOCALES": ["en", "es"] }
+}

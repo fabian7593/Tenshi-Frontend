@@ -5,6 +5,8 @@ import { useState, type ReactNode } from "react";
 import { cn, Sheet, VScroll } from "@/components/ui";
 import { SIDEBAR_COOKIE } from "@/lib/session/cookies";
 import { CommandCenter } from "./command-center";
+import { frontendConfig } from "../../../tenshi-web.config";
+import { LanguageMenu } from "./language-menu";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";
 import { PhoneBar } from "./phone-bar";
@@ -12,6 +14,7 @@ import { Sidebar } from "./sidebar";
 import { TabBar } from "./tab-bar";
 import { Topbar } from "./topbar";
 import type { ShellProps, ShellTheme } from "./types";
+import { UserMenu } from "./user-menu";
 
 /**
  * The shell of every signed-in page (specs/040-design-system.md, section 4): sidebar on computers, drawer on
@@ -22,7 +25,10 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
   const t = useTranslations("shell");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [theme, setTheme] = useState<ShellTheme>(props.theme);
-  const [collapsed, setCollapsed] = useState(props.sidebarCollapsed === true);
+  const { LAYOUT } = frontendConfig;
+  const drawerMode = LAYOUT.MOBILE_NAVIGATION === "drawer";
+  const [collapsedState, setCollapsed] = useState(props.sidebarCollapsed === true);
+  const collapsed = LAYOUT.SIDEBAR.COLLAPSIBLE && collapsedState;
   const toggleSidebar = () => {
     const next = !collapsed;
     setCollapsed(next);
@@ -53,17 +59,31 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
               setDrawerOpen(true);
             }}
           />
-          <PhoneBar props={props} theme={theme} onThemeChange={setTheme} />
+          <PhoneBar
+            props={props}
+            theme={theme}
+            onThemeChange={setTheme}
+            onOpenDrawer={
+              drawerMode
+                ? () => {
+                    setDrawerOpen(true);
+                  }
+                : undefined
+            }
+          />
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-1 flex-col gap-5 px-4 pb-28 pt-4 outline-none md:px-7 md:py-7"
+            className={cn(
+              "mx-auto flex w-full min-w-0 max-w-[1400px] flex-1 flex-col gap-5 px-4 pt-4 outline-none md:px-7 md:py-7",
+              drawerMode ? "pb-8" : "pb-28",
+            )}
           >
             {children}
           </main>
         </div>
       </div>
-      <TabBar props={props} />
+      {drawerMode ? null : <TabBar props={props} />}
       <Sheet
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
@@ -84,6 +104,21 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
             />
           </nav>
         </VScroll>
+        {drawerMode ? (
+          // Without the "More" sheet of the tab bar, language and account live at the foot of the drawer
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border pt-4 md:hidden">
+            {LAYOUT.LANGUAGE_SWITCHER ? (
+              <LanguageMenu
+                locale={props.locale}
+                locales={props.locales}
+                setPreference={props.actions.setPreference}
+              />
+            ) : (
+              <span />
+            )}
+            <UserMenu user={props.user} actions={props.actions} />
+          </div>
+        ) : null}
       </Sheet>
     </CommandCenter>
   );

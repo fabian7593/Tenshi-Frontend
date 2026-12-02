@@ -187,7 +187,7 @@ describe("signInAction", () => {
     mocks.signIn.mockResolvedValue({ ok: false, error: http(401) });
     await signInAction({}, form(credentials));
     expect(mocks.signIn).toHaveBeenCalledWith(expect.anything(), "203.0.113.9");
-    vi.stubEnv("TENSHI_WEB_TRUSTED_PROXY_HOPS", "0");
+    vi.stubEnv("TENSHI_FRONTEND_TRUSTED_PROXY_HOPS", "0");
     resetConfigForTests();
     await signInAction({}, form(credentials));
     expect(mocks.signIn).toHaveBeenLastCalledWith(expect.anything(), undefined);

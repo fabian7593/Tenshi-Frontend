@@ -13,7 +13,9 @@ export function validateEnvironment(
   try {
     assertValidEnvironment(process.env);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "Invalid configuration of Tenshi Web");
+    console.error(
+      error instanceof Error ? error.message : "Invalid configuration of Tenshi Frontend",
+    );
     exit(1);
   }
 }

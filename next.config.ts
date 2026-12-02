@@ -1,9 +1,25 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { loadFrontendConfig } from "./src/lib/frontend-config/load";
 
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
+// The configuration file is validated at build and at start; an invalid file stops the process with the paths
+// (never values) of the problems.
+const loaded = loadFrontendConfig(process.cwd(), process.env);
+if (!loaded.ok) {
+  const lines = loaded.issues.map((issue) => ` - ${issue.path}: ${issue.problem}`).join("\n");
+  throw new Error(`Invalid tenshi-frontend-config.json:\n${lines}`);
+}
+
+// A second build folder lets the tests and the preview build without touching the one a running `next dev` uses
+const distDir = /^\.next-[a-z0-9-]{1,24}$/.test(process.env.TENSHI_FRONTEND_DIST_DIR ?? "")
+  ? (process.env.TENSHI_FRONTEND_DIST_DIR as string)
+  : ".next";
+
 const nextConfig: NextConfig = {
+  distDir,
+  env: { TENSHI_FRONTEND_CONFIG: JSON.stringify(loaded.config) },
   output: "standalone",
   poweredByHeader: false,
   productionBrowserSourceMaps: false,

@@ -5,7 +5,7 @@ export { OAUTH_PROVIDERS } from "./oauth";
 export type { OAuthProvider } from "./oauth";
 
 /**
- * Environment of Tenshi Web (specs/010-architecture.md, section 5).
+ * Environment of Tenshi Frontend (specs/010-architecture.md, section 5).
  *
  * Pure module: it reads nothing from the process. `parseEnvironment` takes the environment as an
  * argument so the rules can be tested. Problems carry the NAME of the variable and a reason, never a value.
@@ -24,17 +24,17 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 export const ENV_NAMES = [
   "TENSHI_API_URL",
   "TENSHI_API_KEY",
-  "TENSHI_WEB_SESSION_KEYS",
-  "TENSHI_WEB_ORIGIN",
+  "TENSHI_FRONTEND_SESSION_KEYS",
+  "TENSHI_FRONTEND_ORIGIN",
   "TENSHI_API_TIMEOUT_MS",
-  "TENSHI_WEB_TRUSTED_PROXY_HOPS",
-  "TENSHI_WEB_OAUTH_PROVIDERS",
-  "TENSHI_WEB_LOG_LEVEL",
+  "TENSHI_FRONTEND_TRUSTED_PROXY_HOPS",
+  "TENSHI_FRONTEND_OAUTH_PROVIDERS",
+  "TENSHI_FRONTEND_LOG_LEVEL",
 ] as const;
 export type EnvName = (typeof ENV_NAMES)[number];
 
 /** Variables that must be set and strong in production. */
-export const SECRET_NAMES: readonly EnvName[] = ["TENSHI_API_KEY", "TENSHI_WEB_SESSION_KEYS"];
+export const SECRET_NAMES: readonly EnvName[] = ["TENSHI_API_KEY", "TENSHI_FRONTEND_SESSION_KEYS"];
 
 export interface SessionKey {
   id: string;
@@ -133,30 +133,30 @@ function checkOrigin(
 ): { origin: string; secure: boolean } | null {
   const value = emptyToUndefined(raw);
   if (value === undefined) {
-    problems.push({ name: "TENSHI_WEB_ORIGIN", problem: "is missing" });
+    problems.push({ name: "TENSHI_FRONTEND_ORIGIN", problem: "is missing" });
     return null;
   }
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    problems.push({ name: "TENSHI_WEB_ORIGIN", problem: "is not a valid address" });
+    problems.push({ name: "TENSHI_FRONTEND_ORIGIN", problem: "is not a valid address" });
     return null;
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    problems.push({ name: "TENSHI_WEB_ORIGIN", problem: "must be an http or https origin" });
+    problems.push({ name: "TENSHI_FRONTEND_ORIGIN", problem: "must be an http or https origin" });
     return null;
   }
   if (url.origin !== value.replace(/\/+$/, "")) {
     problems.push({
-      name: "TENSHI_WEB_ORIGIN",
+      name: "TENSHI_FRONTEND_ORIGIN",
       problem: "must be only an origin (scheme, host and port), without a path",
     });
     return null;
   }
   if (production && url.protocol !== "https:" && !isLocalOrigin(url)) {
     problems.push({
-      name: "TENSHI_WEB_ORIGIN",
+      name: "TENSHI_FRONTEND_ORIGIN",
       problem: "must be https in production (http is allowed only on localhost)",
     });
     return null;
@@ -198,7 +198,7 @@ function checkSessionKeys(
   problems: ConfigProblem[],
 ): SessionKey[] | null {
   const value = emptyToUndefined(raw);
-  const name = "TENSHI_WEB_SESSION_KEYS";
+  const name = "TENSHI_FRONTEND_SESSION_KEYS";
   if (value === undefined) {
     problems.push({ name, problem: "is missing" });
     return null;
@@ -247,7 +247,7 @@ function checkProxyHops(raw: string | undefined, problems: ConfigProblem[]): num
   const parsed = z.coerce.number().int().min(0).max(10).safeParse(value);
   if (!/^\d+$/.test(value) || !parsed.success) {
     problems.push({
-      name: "TENSHI_WEB_TRUSTED_PROXY_HOPS",
+      name: "TENSHI_FRONTEND_TRUSTED_PROXY_HOPS",
       problem: "must be a whole number between 0 and 10",
     });
     return 1;
@@ -261,7 +261,7 @@ function checkLogLevel(raw: string | undefined, problems: ConfigProblem[]): LogL
   const parsed = z.enum(LOG_LEVELS).safeParse(value);
   if (!parsed.success) {
     problems.push({
-      name: "TENSHI_WEB_LOG_LEVEL",
+      name: "TENSHI_FRONTEND_LOG_LEVEL",
       problem: `must be one of ${LOG_LEVELS.join(", ")}`,
     });
     return "info";
@@ -272,7 +272,7 @@ function checkLogLevel(raw: string | undefined, problems: ConfigProblem[]): LogL
 /** Secrets must not be reused for another purpose. */
 function checkRepeated(env: Env, problems: ConfigProblem[]): void {
   const api = emptyToUndefined(env.TENSHI_API_KEY);
-  const keys = emptyToUndefined(env.TENSHI_WEB_SESSION_KEYS);
+  const keys = emptyToUndefined(env.TENSHI_FRONTEND_SESSION_KEYS);
   if (api === undefined || keys === undefined) return;
   const apiAsBase64 = Buffer.from(api).toString("base64");
   if (
@@ -285,7 +285,7 @@ function checkRepeated(env: Env, problems: ConfigProblem[]): void {
       )
   ) {
     problems.push({
-      name: "TENSHI_WEB_SESSION_KEYS",
+      name: "TENSHI_FRONTEND_SESSION_KEYS",
       problem: "reuses the value of TENSHI_API_KEY",
     });
   }
@@ -298,12 +298,12 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
 
   const apiUrl = checkApiUrl(env.TENSHI_API_URL, problems);
   const apiKey = checkApiKey(env.TENSHI_API_KEY, production, problems);
-  const sessionKeys = checkSessionKeys(env.TENSHI_WEB_SESSION_KEYS, production, problems);
-  const origin = checkOrigin(env.TENSHI_WEB_ORIGIN, production, problems);
+  const sessionKeys = checkSessionKeys(env.TENSHI_FRONTEND_SESSION_KEYS, production, problems);
+  const origin = checkOrigin(env.TENSHI_FRONTEND_ORIGIN, production, problems);
   const apiTimeoutMs = checkTimeout(env.TENSHI_API_TIMEOUT_MS, problems);
-  const trustedProxyHops = checkProxyHops(env.TENSHI_WEB_TRUSTED_PROXY_HOPS, problems);
-  const oauthProviders = checkOAuthProviders(env.TENSHI_WEB_OAUTH_PROVIDERS, problems);
-  const logLevel = checkLogLevel(env.TENSHI_WEB_LOG_LEVEL, problems);
+  const trustedProxyHops = checkProxyHops(env.TENSHI_FRONTEND_TRUSTED_PROXY_HOPS, problems);
+  const oauthProviders = checkOAuthProviders(env.TENSHI_FRONTEND_OAUTH_PROVIDERS, problems);
+  const logLevel = checkLogLevel(env.TENSHI_FRONTEND_LOG_LEVEL, problems);
   if (production) checkRepeated(env, problems);
 
   if (
@@ -341,7 +341,9 @@ export function describeProblems(problems: readonly ConfigProblem[]): string {
 export function assertValidEnvironment(env: Env, options: ParseOptions = {}): WebConfig {
   const result = parseEnvironment(env, options);
   if (!result.ok) {
-    throw new Error(`Invalid configuration of Tenshi Web:\n${describeProblems(result.problems)}`);
+    throw new Error(
+      `Invalid configuration of Tenshi Frontend:\n${describeProblems(result.problems)}`,
+    );
   }
   return result.config;
 }

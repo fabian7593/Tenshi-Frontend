@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
+import { frontendConfig } from "../../../tenshi-web.config";
 import { cn } from "./cn";
 
 export interface BreadcrumbItem {
@@ -23,7 +24,7 @@ export interface Crumbs {
  */
 export function Breadcrumb({ crumbs, className }: { crumbs: Crumbs; className?: string }) {
   const { items } = crumbs;
-  if (items.length === 0) return null;
+  if (items.length === 0 || !frontendConfig.LAYOUT.BREADCRUMB) return null;
   const parent = items.length > 1 ? items[items.length - 2] : undefined;
   return (
     <nav aria-label={crumbs.label} className={cn("text-[13px] text-muted", className)}>

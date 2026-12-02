@@ -44,6 +44,10 @@ jobs:
         run: npm run messages
       - name: The contract is up to date
         run: npm run contract:check
+      - name: The configuration schema is up to date
+        run: npm run tf -- config schema --check
+      - name: The gallery of templates is not older than the templates
+        run: npm run tf -- docs screenshots --check
       - name: Tests with coverage
         run: npm run test:coverage
       - name: Build with canary secrets and scan the output
@@ -76,7 +80,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build the image
-        run: docker build -t tenshi-web-ci .
+        run: docker build -t tenshi-frontend-ci .
       - name: Start it in production mode with generated values and check /api/health
         run: |
           API_KEY=$(openssl rand -hex 24)
@@ -84,16 +88,16 @@ jobs:
           docker run -d --name web -p 3001:3001 \
             -e TENSHI_API_URL=http://backend.invalid:3000 \
             -e TENSHI_API_KEY="$API_KEY" \
-            -e TENSHI_WEB_SESSION_KEYS="$SESSION_KEYS" \
-            -e TENSHI_WEB_ORIGIN=http://localhost:3001 \
-            tenshi-web-ci
+            -e TENSHI_FRONTEND_SESSION_KEYS="$SESSION_KEYS" \
+            -e TENSHI_FRONTEND_ORIGIN=http://localhost:3001 \
+            tenshi-frontend-ci
           curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused --retry-all-errors http://127.0.0.1:3001/api/health
       - name: A production start with a weak configuration stops
         run: |
           if timeout 90 docker run --rm \
             -e TENSHI_API_URL=http://backend.invalid:3000 -e TENSHI_API_KEY=short \
-            -e TENSHI_WEB_SESSION_KEYS=bad -e TENSHI_WEB_ORIGIN=http://example.com \
-            tenshi-web-ci > weak.log 2>&1; then
+            -e TENSHI_FRONTEND_SESSION_KEYS=bad -e TENSHI_FRONTEND_ORIGIN=http://example.com \
+            tenshi-frontend-ci > weak.log 2>&1; then
             echo "The container started with a weak configuration"; exit 1
           fi
           grep -q "TENSHI_API_KEY is shorter than 32 characters" weak.log

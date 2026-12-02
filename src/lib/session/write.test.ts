@@ -52,7 +52,9 @@ describe("cookie writers", () => {
   });
 
   it("uses the plain name on http://localhost and clears with maxAge 0", async () => {
-    arrange(productionEnv({ NODE_ENV: "development", TENSHI_WEB_ORIGIN: "http://localhost:3001" }));
+    arrange(
+      productionEnv({ NODE_ENV: "development", TENSHI_FRONTEND_ORIGIN: "http://localhost:3001" }),
+    );
     await write.writeSessionCookie(
       createSessionData({ accessToken: "a", refreshToken: "r" }, Date.now()),
     );

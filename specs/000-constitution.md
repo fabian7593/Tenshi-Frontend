@@ -1,6 +1,6 @@
 # Constitution
 
-These rules hold for every line of Tenshi Web. Changing one needs an architecture decision record (ADR) approved by
+These rules hold for every line of Tenshi Frontend. Changing one needs an architecture decision record (ADR) approved by
 the owner. Reviews check them first.
 
 ## I. The backend is the source of truth
@@ -34,7 +34,7 @@ screens without a deploy of the web.
 
 ## V. Generated first
 
-Lists, details, forms and their wiring come from the generator (`npm run tw -- generate`). Hand-written code is for
+Lists, details, forms and their wiring come from the generator (`npm run tf -- generate`). Hand-written code is for
 what the generator cannot express, and it lives in files the generator never overwrites. Generated files are
 committed and checked (`--check`) in the CI.
 
