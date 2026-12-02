@@ -1,0 +1,22 @@
+# Instructions for AI agents
+
+The source of truth is `specs/` (start with `specs/README.md` and `specs/000-constitution.md`). No code without an
+approved spec; every visual change waits for the owner's approval.
+
+- Layers (enforced by ESLint): `app` -> `features` -> `components/ui` and `lib`. Only `dal/` imports `lib/tenshi`.
+  Only `components/ui` imports the UI library.
+- Never put a secret in the browser; never store a password or a 2FA code; never hard-code a role id.
+- No user-facing text in code: message keys in `src/messages` and `src/features/*/messages` (English and Spanish).
+- Files under 300 lines, strict TypeScript, no `any`. Exact dependency versions; permissive licenses only.
+- Nothing personal in the repository: no machine paths, accounts or emails; examples use `example.com`.
+- Before finishing: `npm run tw -- check` must pass.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

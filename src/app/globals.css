@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme {
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+}
+
+/* Tailwind names for the semantic tokens (never a raw color in a component) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-surface-hover: var(--surface-hover);
+  --color-danger-hover: var(--danger-hover);
+  --color-accent-2: var(--accent-2);
+  --color-violet: var(--violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-contrast: var(--danger-contrast);
+  --color-info: var(--info);
+  --color-focus: var(--focus);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2-soft: var(--accent-2-soft);
+  --color-violet-soft: var(--violet-soft);
+  --color-overlay: var(--overlay);
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-faint: var(--brand-faint);
+  --color-brand-border: var(--brand-border);
+  --color-brand-accent: var(--brand-accent);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
+  --shadow-glow: var(--glow);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-ui: var(--ease);
+}
+
+/* An element that can be pressed right now: hover and pressed styles apply only to it (specs/040, section 8) */
+@custom-variant live (&:not(:disabled, [aria-disabled='true'], [data-disabled]));
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  a {
+    color: var(--accent);
+  }
+  /* Everything that can be pressed shows a pointer (Tailwind 4 no longer sets it on buttons); disabled shows not-allowed */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="checkbox"],
+  [role="switch"],
+  [role="radio"],
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  [data-disabled],
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--accent-2);
+      text-decoration-line: underline;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Horizontal scrollers never show a scrollbar line (HScroll); nothing else sets overflow-x */
+@utility hscroll {
+  /* A containing block, so the absolutely positioned hidden form controls of Radix (Select) are clipped here and
+     cannot widen the page (WebKit counted the 1px native select that sits at the right edge of the row). */
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Vertical scrollers (VScroll, sheets) scroll but never show a scrollbar line, and never pass the wheel to the page */
+@utility vscroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes tw-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tw-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes tw-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes tw-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tw-slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes tw-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

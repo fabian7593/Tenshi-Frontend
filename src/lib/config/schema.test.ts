@@ -1,0 +1,217 @@
+import { randomBytes } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { productionEnv } from "../../../test/helpers";
+import {
+  assertValidEnvironment,
+  describeProblems,
+  parseEnvironment,
+  parseSessionKeys,
+  type ConfigResult,
+} from "./schema";
+
+const problemsOf = (result: ConfigResult) => (result.ok ? [] : result.problems);
+const names = (result: ConfigResult) => problemsOf(result).map((problem) => problem.name);
+
+describe("parseEnvironment in production", () => {
+  it("accepts strong values and returns the typed configuration", () => {
+    const result = parseEnvironment(productionEnv());
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.config.origin).toBe("https://app.example.com");
+      expect(result.config.secureOrigin).toBe(true);
+      expect(result.config.sessionKeys.map((entry) => entry.id)).toEqual(["v2", "v1"]);
+      expect(result.config.apiTimeoutMs).toBe(10_000);
+      expect(result.config.trustedProxyHops).toBe(1);
+      expect(result.config.logLevel).toBe("info");
+      expect(result.config.production).toBe(true);
+    }
+  });
+
+  it("reports every missing variable by name", () => {
+    const result = parseEnvironment({ NODE_ENV: "production" });
+    expect(names(result).sort()).toEqual([
+      "TENSHI_API_KEY",
+      "TENSHI_API_URL",
+      "TENSHI_WEB_ORIGIN",
+      "TENSHI_WEB_SESSION_KEYS",
+    ]);
+  });
+
+  it("treats blank values as missing", () => {
+    expect(names(parseEnvironment(productionEnv({ TENSHI_API_KEY: "   " })))).toEqual([
+      "TENSHI_API_KEY",
+    ]);
+  });
+
+  it("rejects a short API key, a development one and a key with few different characters", () => {
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_API_KEY: "short" })))[0]?.problem,
+    ).toMatch(/shorter than 32/);
+    expect(
+      problemsOf(
+        parseEnvironment(
+          productionEnv({ TENSHI_API_KEY: "dev-only-change-me-api-key-0000000000" }),
+        ),
+      )[0]?.problem,
+    ).toMatch(/development-only/);
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_API_KEY: "a".repeat(40) })))[0]?.problem,
+    ).toMatch(/not random/);
+  });
+
+  it("rejects session keys that are malformed, short, repeated, development or not random", () => {
+    const good = randomBytes(32).toString("base64");
+    const cases: [string, RegExp][] = [
+      ["nokeyid", /needs an id/],
+      ["v1:***", /not base64/],
+      [`v1:${randomBytes(16).toString("base64")}`, /32 bytes/],
+      [`v1:${good},v1:${randomBytes(32).toString("base64")}`, /repeated key id/],
+      [`v1:${good},v2:${good}`, /same key twice/],
+      [`v1:${Buffer.from("dev-only-".padEnd(32, "x")).toString("base64")}`, /development-only/],
+      [`v1:${Buffer.alloc(32, 7).toString("base64")}`, /not random/],
+    ];
+    for (const [value, expected] of cases) {
+      const result = parseEnvironment(productionEnv({ TENSHI_WEB_SESSION_KEYS: value }));
+      expect(
+        problemsOf(result)
+          .map((problem) => problem.problem)
+          .join(" | "),
+      ).toMatch(expected);
+    }
+  });
+
+  it("rejects a session key that reuses the API key", () => {
+    const apiKey = randomBytes(32).toString("base64");
+    const result = parseEnvironment(
+      productionEnv({ TENSHI_API_KEY: apiKey, TENSHI_WEB_SESSION_KEYS: `v1:${apiKey}` }),
+    );
+    expect(problemsOf(result).some((problem) => /reuses/.test(problem.problem))).toBe(true);
+  });
+
+  it("requires https for the origin except on localhost, and only an origin", () => {
+    expect(
+      problemsOf(
+        parseEnvironment(productionEnv({ TENSHI_WEB_ORIGIN: "http://app.example.com" })),
+      )[0]?.problem,
+    ).toMatch(/https/);
+    expect(parseEnvironment(productionEnv({ TENSHI_WEB_ORIGIN: "http://localhost:3001" })).ok).toBe(
+      true,
+    );
+    expect(
+      problemsOf(
+        parseEnvironment(productionEnv({ TENSHI_WEB_ORIGIN: "https://app.example.com/path" })),
+      )[0]?.problem,
+    ).toMatch(/without a path/);
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_WEB_ORIGIN: "not a url" })))[0]?.problem,
+    ).toMatch(/valid address/);
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_WEB_ORIGIN: "ftp://example.com" })))[0]
+        ?.problem,
+    ).toMatch(/http or https/);
+  });
+
+  it("validates the API address, timeout and log level", () => {
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_API_URL: "ftp://x" })))[0]?.problem,
+    ).toMatch(/http or https/);
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_API_TIMEOUT_MS: "10" })))[0]?.name,
+    ).toBe("TENSHI_API_TIMEOUT_MS");
+    expect(
+      problemsOf(parseEnvironment(productionEnv({ TENSHI_WEB_LOG_LEVEL: "loud" })))[0]?.name,
+    ).toBe("TENSHI_WEB_LOG_LEVEL");
+    const ok = parseEnvironment(
+      productionEnv({
+        TENSHI_API_URL: "https://api.example.com/",
+        TENSHI_API_TIMEOUT_MS: "2500",
+        TENSHI_WEB_LOG_LEVEL: "debug",
+      }),
+    );
+    expect(ok.ok && ok.config.apiUrl).toBe("https://api.example.com");
+    expect(ok.ok && ok.config.apiTimeoutMs).toBe(2500);
+    expect(ok.ok && ok.config.logLevel).toBe("debug");
+  });
+
+  it("validates the trusted proxy hops", () => {
+    const hops = (value: string) =>
+      parseEnvironment(productionEnv({ TENSHI_WEB_TRUSTED_PROXY_HOPS: value }));
+    expect(hops("0").ok && hops("0")).toMatchObject({ config: { trustedProxyHops: 0 } });
+    expect(hops("2").ok && hops("2")).toMatchObject({ config: { trustedProxyHops: 2 } });
+    for (const bad of ["-1", "1.5", "many", "11"]) {
+      expect(problemsOf(hops(bad))[0]?.name).toBe("TENSHI_WEB_TRUSTED_PROXY_HOPS");
+    }
+  });
+
+  it("never puts a value in a message", () => {
+    const secret = "dev-only-this-value-must-not-appear";
+    const result = parseEnvironment(
+      productionEnv({ TENSHI_API_KEY: secret, TENSHI_WEB_SESSION_KEYS: `bad ${secret}` }),
+    );
+    expect(JSON.stringify(problemsOf(result))).not.toContain(secret);
+  });
+});
+
+describe("parseEnvironment in development", () => {
+  it("accepts development values but still needs the variables", () => {
+    const env = {
+      TENSHI_API_URL: "http://localhost:3000",
+      TENSHI_API_KEY: "dev-only-short",
+      TENSHI_WEB_SESSION_KEYS: `v1:${Buffer.alloc(32, 1).toString("base64")}`,
+      TENSHI_WEB_ORIGIN: "http://localhost:3001",
+    };
+    const result = parseEnvironment(env);
+    expect(result.ok && result.config.production).toBe(false);
+    expect(result.ok && result.config.secureOrigin).toBe(false);
+    expect(names(parseEnvironment({}))).toContain("TENSHI_API_KEY");
+  });
+
+  it("can be forced to the production rules", () => {
+    const env = {
+      TENSHI_API_URL: "http://localhost:3000",
+      TENSHI_API_KEY: "dev-only-short",
+      TENSHI_WEB_SESSION_KEYS: `v1:${Buffer.alloc(32, 1).toString("base64")}`,
+      TENSHI_WEB_ORIGIN: "http://localhost:3001",
+    };
+    expect(parseEnvironment(env, { production: true }).ok).toBe(false);
+  });
+});
+
+describe("helpers", () => {
+  it("parseSessionKeys reads ids and keys", () => {
+    const raw = `a:${randomBytes(32).toString("base64")}`;
+    expect(parseSessionKeys(raw).keys[0]?.id).toBe("a");
+    expect(parseSessionKeys("").problems).toHaveLength(1);
+  });
+
+  it("assertValidEnvironment throws with names only", () => {
+    expect(() => assertValidEnvironment({ NODE_ENV: "production" })).toThrow(
+      /TENSHI_API_KEY is missing/,
+    );
+    expect(assertValidEnvironment(productionEnv()).apiUrl).toBe("http://backend.internal:3000");
+  });
+
+  it("describeProblems writes one line per problem", () => {
+    expect(
+      describeProblems([
+        { name: "A", problem: "is missing" },
+        { name: "B", problem: "is short" },
+      ]),
+    ).toBe(" - A is missing\n - B is short");
+  });
+});
+
+describe("TENSHI_WEB_OAUTH_PROVIDERS", () => {
+  const providers = (value: string | undefined) =>
+    parseEnvironment(productionEnv({ TENSHI_WEB_OAUTH_PROVIDERS: value }));
+  it("is empty by default and reads a comma list once, in lowercase", () => {
+    expect(providers(undefined)).toMatchObject({ config: { oauthProviders: [] } });
+    expect(providers(" Google, github ,google")).toMatchObject({
+      config: { oauthProviders: ["google", "github"] },
+    });
+  });
+  it("names the variable, never a value, when a provider is unknown", () => {
+    const result = providers("google,myspace");
+    expect(!result.ok && result.problems[0]?.name).toBe("TENSHI_WEB_OAUTH_PROVIDERS");
+  });
+});

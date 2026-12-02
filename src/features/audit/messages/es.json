@@ -1,0 +1,27 @@
+{
+  "audit": {
+    "nav": {
+      "title": "Auditoría"
+    },
+    "title": "Auditoría",
+    "description": "Qué pasó en la plataforma y quién lo hizo.",
+    "search": "Buscar en el registro",
+    "from": "Desde",
+    "to": "Hasta",
+    "security": "Seguridad",
+    "yes": "Sí",
+    "no": "No",
+    "empty": {
+      "title": "Nada en el registro",
+      "body": "Nada coincide con estos filtros."
+    },
+    "columns": {
+      "when": "Cuándo",
+      "action": "Acción",
+      "entity": "Entidad",
+      "actor": "Quién",
+      "security": "Seguridad",
+      "ip": "IP"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+import { defineConfig, devices } from "@playwright/test";
+import { E2E } from "./e2e/env";
+
+/**
+ * End-to-end tests against a mock backend (e2e/mock-backend). Build first (`npm run build`); `npm run e2e` does it.
+ * Set PLAYWRIGHT_BROWSERS_PATH to where the browsers live; the browsers are never downloaded by this project.
+ * One worker: the tests share one mock backend and reset it before each test.
+ *
+ * Browsers: the CI runs Chromium, Firefox and WebKit on every pull request. On a developer machine only Chromium runs,
+ * which is about three times faster; `npm run e2e:all` (or E2E_ALL_BROWSERS=1) runs the three locally too.
+ */
+const ALL_PROJECTS = [
+  { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+  { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+  { name: "webkit", use: { ...devices["Desktop Safari"] } },
+];
+const allBrowsers = Boolean(process.env.CI) || process.env.E2E_ALL_BROWSERS === "1";
+
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: "**/*.spec.ts",
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? "github" : "list",
+  timeout: 60_000,
+  use: { baseURL: E2E.webOrigin, trace: "retain-on-failure" },
+  projects: allBrowsers
+    ? ALL_PROJECTS
+    : ALL_PROJECTS.filter((project) => project.name === "chromium"),
+  webServer: [
+    {
+      command: "node node_modules/tsx/dist/cli.mjs e2e/mock-backend/main.ts",
+      url: `${E2E.mockUrl}/__calls`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: `node node_modules/next/dist/bin/next start -p ${E2E.webPort}`,
+      url: `${E2E.webOrigin}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: {
+        NODE_ENV: "production",
+        NEXT_TELEMETRY_DISABLED: "1",
+        TENSHI_API_URL: E2E.mockUrl,
+        TENSHI_API_KEY: E2E.apiKey,
+        TENSHI_WEB_SESSION_KEYS: E2E.sessionKeys,
+        TENSHI_WEB_ORIGIN: E2E.webOrigin,
+        TENSHI_API_TIMEOUT_MS: "3000",
+        TENSHI_WEB_TRUSTED_PROXY_HOPS: "1",
+        TENSHI_WEB_OAUTH_PROVIDERS: "google",
+        TENSHI_WEB_LOG_LEVEL: "error",
+      },
+    },
+  ],
+});

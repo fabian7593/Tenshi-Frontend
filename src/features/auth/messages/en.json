@@ -1,0 +1,87 @@
+{
+  "auth": {
+    "signIn": {
+      "emailChanged": "Your email changed. Sign in with the new address.",
+      "resetDone": "Your password was changed. Sign in with the new one."
+    },
+    "errors": {
+      "accountNotConfirmed": "Confirm your email to sign in. We sent you a link when you registered.",
+      "accountLocked": "This account is locked for a while after too many attempts. Try again later.",
+      "accountLockedWait": "This account is locked after too many attempts. Try again in {time}.",
+      "accountLockedDone": "You can try to sign in again now.",
+      "accountSuspended": "This account is suspended. Contact the people who manage the platform.",
+      "oauth": "We could not sign you in with that provider. Try again or use your email."
+    },
+    "fields": {
+      "emailInUse": "That email is already in use.",
+      "sameEmail": "That is already your email.",
+      "required": "This field is required.",
+      "invalidEmail": "Enter a valid email, like you@company.com.",
+      "weakPassword": "The password does not meet every rule below.",
+      "tooLong": "This is too long.",
+      "mismatch": "The two do not match.",
+      "invalidUrl": "Enter a link that starts with https:// or a path that starts with /.",
+      "wrongPassword": "The current password is not correct.",
+      "samePassword": "The new password must be different from the current one."
+    },
+    "confirmEmail": {
+      "successTitle": "Your email changed",
+      "successBody": "Sign in again with the new address.",
+      "expiredTitle": "This link does not work",
+      "expiredBody": "It expired or it was already used. Ask for the change again from your account.",
+      "expiredAction": "Go to your account"
+    },
+    "subscription": {
+      "expiredTitle": "This link does not work",
+      "expiredBody": "It is not valid anymore. Sign in to manage your emails from your account.",
+      "expiredAction": "Sign in",
+      "onTitle": "You receive our news",
+      "onBody": "Emails about your account and security always arrive.",
+      "offTitle": "You will not get news",
+      "offBody": "We stopped the news emails. Account and security emails still arrive.",
+      "unsubscribe": "Unsubscribe",
+      "resubscribe": "Subscribe again",
+      "failed": "We could not save it. Try again."
+    },
+    "resend": {
+      "button": "Resend the confirmation email",
+      "sent": "If that account is waiting to be confirmed, we sent a new link. Check your inbox."
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "It takes a minute. We will email you a link to confirm it.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "doneTitle": "Check your email",
+      "doneBody": "If {email} can be registered, we sent a link to confirm the account. Open it to finish.",
+      "toSignIn": "Go to sign in"
+    },
+    "confirm": {
+      "title": "Confirm your account",
+      "successTitle": "Your account is confirmed",
+      "successBody": "You can sign in now.",
+      "expiredTitle": "This link does not work",
+      "expiredBody": "It expired or it was already used. Create the account again to get a new link.",
+      "expiredAction": "Create an account"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Type your email and we will send you a link to choose a new one.",
+      "submit": "Send the link",
+      "back": "Back to sign in",
+      "doneTitle": "Check your email",
+      "doneBody": "If an account exists for that email, we sent a link to reset the password. It works for a short time."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "You will be signed out everywhere and asked to sign in again.",
+      "password": "New password",
+      "submit": "Change the password",
+      "expiredTitle": "This link does not work",
+      "expiredBody": "It expired or it was already used. Ask for a new one.",
+      "expiredAction": "Ask for a new link"
+    }
+  }
+}

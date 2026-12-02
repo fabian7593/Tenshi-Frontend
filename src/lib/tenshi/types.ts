@@ -1,0 +1,50 @@
+import type { z } from "zod";
+
+/** What went wrong in a call to Tenshi. The browser sees none of the details. */
+export type ApiError =
+  | {
+      kind: "http";
+      status: number;
+      requestId: string;
+      /** Message of the backend envelope (`status.message`), when it had one. */
+      message: string | null;
+      /** Seconds from `Retry-After`, when present (429). */
+      retryAfter: number | null;
+      /** Parsed body of the error answer (untrusted); null when it was not JSON. */
+      body: unknown;
+    }
+  | { kind: "timeout"; requestId: string; timeoutMs: number }
+  | { kind: "network"; requestId: string; message: string }
+  | { kind: "invalid_response"; requestId: string; message: string; status: number | null };
+
+export type ApiErrorKind = ApiError["kind"];
+
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export interface RequestOptions<S extends z.ZodType | undefined = undefined> {
+  method?: HttpMethod;
+  /** Path starting with "/" (for example "/me/context"). */
+  path: string;
+  query?: Readonly<Record<string, string | number | boolean | undefined>>;
+  /** JSON body. */
+  body?: unknown;
+  /** Access token of the user, sent as Bearer. */
+  accessToken?: string;
+  /** IP of the visitor, forwarded in X-Forwarded-For so the backend limits per visitor. */
+  clientIp?: string;
+  /** Request id to follow the call end to end; one is generated when missing. */
+  requestId?: string;
+  /** Overrides the default deadline of the client. */
+  timeoutMs?: number;
+  /** Abort signal of the caller. */
+  signal?: AbortSignal;
+  /**
+   * "manual": a redirect answer is not an error; the Result carries `{ redirect: <Location> }` (the start of a
+   * social sign-in answers 302 to the provider). Default: any redirect is refused.
+   */
+  redirect?: "manual";
+  /** When given, the JSON answer must match it (the Result then carries the parsed value). */
+  schema?: S;
+}
+
+export type Output<S extends z.ZodType | undefined> = S extends z.ZodType ? z.output<S> : unknown;

@@ -1,0 +1,27 @@
+{
+  "audit": {
+    "nav": {
+      "title": "Audit log"
+    },
+    "title": "Audit log",
+    "description": "What happened on the platform, and who did it.",
+    "search": "Search the log",
+    "from": "From",
+    "to": "To",
+    "security": "Security",
+    "yes": "Yes",
+    "no": "No",
+    "empty": {
+      "title": "Nothing in the log",
+      "body": "Nothing matches these filters."
+    },
+    "columns": {
+      "when": "When",
+      "action": "Action",
+      "entity": "Entity",
+      "actor": "Who",
+      "security": "Security",
+      "ip": "IP"
+    }
+  }
+}

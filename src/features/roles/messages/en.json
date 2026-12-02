@@ -1,0 +1,89 @@
+{
+  "roles": {
+    "nav": {
+      "title": "Roles"
+    },
+    "title": "Roles and permissions",
+    "description": "What each kind of user can do.",
+    "search": "Search by name or code",
+    "new": "New role",
+    "newDescription": "Create a role and then choose its permissions.",
+    "open": "Open",
+    "empty": {
+      "title": "No roles",
+      "body": "Nothing matches."
+    },
+    "columns": {
+      "name": "Role",
+      "level": "Level",
+      "permissions": "Permissions",
+      "flags": "Kind"
+    },
+    "everything": "Everything",
+    "public": "Public",
+    "default": "Default",
+    "system": "System",
+    "yes": "Yes",
+    "no": "No",
+    "delete": {
+      "action": "Delete",
+      "title": "Delete the role {name}?",
+      "body": "Users with this role lose it. Type its code to confirm."
+    },
+    "cancel": "Cancel",
+    "deleted": "Role deleted.",
+    "failed": "The change was refused.",
+    "saved": "Saved.",
+    "errors": {
+      "invalid": "Check what you typed and try again.",
+      "forbidden": "You don't have permission to do this.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "unavailable": "The service is not answering. Try again in a moment.",
+      "backend": "The request was refused.",
+      "notFound": "That role does not exist."
+    },
+    "fields": {
+      "invalidCode": "Up to 100 letters, digits or _ . : -",
+      "required": "This field is required.",
+      "tooLong": "This is too long.",
+      "invalidLevel": "A whole number from 1 to 99."
+    },
+    "form": {
+      "code": "Code",
+      "codeHint": "Letters, digits and _ . : - . It cannot change later.",
+      "name": "Name",
+      "description": "Description",
+      "level": "Level",
+      "levelHint": "A role can manage roles below its level (100 is the super admin).",
+      "options": "Options",
+      "isPublic": "Public",
+      "isPublicHint": "People can choose it when they register.",
+      "isDefault": "Default",
+      "isDefaultHint": "New accounts get this role.",
+      "isOrgAssignable": "Organizations can give it",
+      "isOrgAssignableHint": "Owners of organizations may give this role to their members.",
+      "create": "Create role",
+      "save": "Save changes",
+      "back": "Back to roles"
+    },
+    "permissions": {
+      "title": "Permissions",
+      "body": "Grouped by module. Only the modules that are on appear. You can give only permissions you hold.",
+      "selectModule": "Select the module",
+      "scopeOf": "Scope of {key}",
+      "scope": {
+        "all": "All",
+        "own": "Own"
+      },
+      "save": "Save permissions",
+      "saved": "Permissions saved.",
+      "failed": "The permissions were not saved."
+    },
+    "members": {
+      "title": "{count, plural, one {# person has this role} other {# people have this role}}",
+      "none": "Nobody has this role yet.",
+      "list": "People with this role",
+      "seeAll": "See all in Users"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+import type { NextRequest } from "next/server";
+import { refreshTokens } from "@/features/auth/server";
+import { getConfig } from "@/lib/config/server";
+import { handleProxy } from "@/lib/proxy";
+import { generateNonce } from "@/lib/security/nonce";
+import { createRenewer } from "@/lib/session/renew";
+
+const renewer = createRenewer({ refresh: refreshTokens });
+
+/** Nonce and security headers, session renewal and the locale cookie. No interface. */
+export async function proxy(request: NextRequest) {
+  return handleProxy(request, {
+    config: getConfig(),
+    renewer,
+    now: Date.now,
+    nonce: generateNonce,
+  });
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

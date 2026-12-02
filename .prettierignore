@@ -1,0 +1,10 @@
+.next
+coverage
+node_modules
+package-lock.json
+contract/openapi.json
+contract/types.generated.ts
+playwright-report
+test-results
+specs
+THIRD_PARTY_NOTICES.md

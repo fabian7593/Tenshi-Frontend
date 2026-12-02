@@ -1,0 +1,214 @@
+{
+  "app": {
+    "name": "Tenshi Web"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "forbidden": "You don't have access to this page.",
+    "notFound": "This page does not exist.",
+    "tooManyRequests": "Too many requests. Try again in a moment.",
+    "backendUnavailable": "The service is not answering. Try again.",
+    "noAccessTitle": "You don't have access",
+    "noAccessBody": "Your role does not include this page. If you think it should, ask the person who manages your account.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or was moved.",
+    "loadFailedTitle": "We could not load this page",
+    "loadFailedBody": "The service is not answering or something went wrong. Your session is safe: try again.",
+    "reference": "Reference:"
+  },
+  "common": {
+    "tryAgain": "Try again",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "goHome": "Go to the start page"
+  },
+  "ui": {
+    "close": "Close",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "otpDigit": "Digit {index} of {total}",
+    "notifications": "Notifications",
+    "commandTitle": "Command palette",
+    "commandPlaceholder": "Search a screen or run a command",
+    "commandEmpty": "Nothing matches your search.",
+    "typeToConfirm": "Type {text} to confirm",
+    "password": {
+      "title": "Your password needs",
+      "length": "{min} to {max} characters",
+      "upper": "An uppercase letter",
+      "lower": "A lowercase letter",
+      "number": "A number",
+      "symbol": "A symbol, such as ! # $ ? or -",
+      "met": "done",
+      "unmet": "missing",
+      "notPersonal": "Not your name or email",
+      "notCommon": "Not a common password",
+      "rule": {
+        "too_short": "The password is too short.",
+        "too_long": "The password is too long.",
+        "missing_lowercase": "It needs a lowercase letter.",
+        "missing_uppercase": "It needs an uppercase letter.",
+        "missing_digit": "It needs a number.",
+        "missing_symbol": "It needs a symbol.",
+        "contains_personal_info": "It must not contain your name or email.",
+        "common_password": "That password is too common.",
+        "custom_rule": "The password does not meet the rules."
+      }
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page} of {count}",
+      "showing": "Showing {from} to {to} of {total}",
+      "size": "Rows per page",
+      "perPage": "{count} per page"
+    },
+    "stepper": {
+      "label": "Steps"
+    },
+    "table": {
+      "filters": "Filters",
+      "filterAll": "{name}: all",
+      "removeFilter": "Remove the filter {name}: {value}",
+      "clearFilters": "Clear filters",
+      "columns": "Columns",
+      "visibleColumns": "Visible columns",
+      "sortBy": "Sort by",
+      "sortDefault": "Default order",
+      "sortAsc": "{column}, ascending",
+      "sortDesc": "{column}, descending",
+      "actions": "Actions",
+      "rowActions": "Actions for {name}",
+      "selectAll": "Select every row of this page",
+      "selectRow": "Select {name}",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clearSelection": "Clear the selection",
+      "loadMore": "Load more ({shown} of {total})",
+      "noResultsTitle": "No results",
+      "noResultsBody": "Nothing matches your search or filters.",
+      "errorTitle": "We could not load the list",
+      "errorBody": "The service is not answering or something went wrong. Try again.",
+      "tryAgain": "Try again"
+    }
+  },
+  "shell": {
+    "areas": {
+      "app": "Workspace",
+      "org": "Organization",
+      "platform": "Platform",
+      "account": "Account"
+    },
+    "actions": "Actions",
+    "mainMenu": "Main menu",
+    "fullMenu": "Full menu",
+    "more": "More",
+    "breadcrumb": "Breadcrumb",
+    "backTo": "Back to {name}",
+    "home": "Start page",
+    "skipToContent": "Skip to the content",
+    "openMenu": "Open the menu",
+    "search": "Search",
+    "searchPlaceholder": "Search or run a command",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "notifications": "Notifications",
+    "notificationsEmpty": "You are all caught up.",
+    "organization": "Organization",
+    "organizations": "Your organizations",
+    "noOrganization": "No organization",
+    "userMenu": "Menu of {name}",
+    "account": "Account",
+    "signOut": "Sign out",
+    "signOutEverywhere": "Sign out everywhere",
+    "signOutEverywhereTitle": "Sign out of every device?",
+    "signOutEverywhereBody": "Every session of your account ends, including this one. You will need to sign in again.",
+    "cancel": "Cancel",
+    "preferenceNotSaved": "The change is shown here but could not be saved. Try again later.",
+    "collapseMenu": "Collapse the menu",
+    "expandMenu": "Expand the menu"
+  },
+  "auth": {
+    "brand": {
+      "eyebrow": "The AI SaaS framework",
+      "tagline": "Users, organizations, payments and AI agents, ready from day one.",
+      "openSource": "Open source"
+    },
+    "signIn": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to keep building.",
+      "email": "Email",
+      "emailPlaceholder": "you@company.com",
+      "password": "Password",
+      "submit": "Sign in",
+      "expired": "Your sign-in took too long. Start again.",
+      "forgot": "Forgot your password?",
+      "noAccount": "New here?",
+      "createAccount": "Create an account",
+      "or": "or",
+      "withProvider": "Continue with {provider}"
+    },
+    "twoFactor": {
+      "title": "Enter your code",
+      "subtitle": "Open your authenticator app and type the 6-digit code.",
+      "codeLabel": "Verification code",
+      "recoveryLabel": "Recovery code",
+      "useRecovery": "Use a recovery code",
+      "useApp": "Use the code of my app",
+      "submit": "Verify",
+      "cancel": "Use another account"
+    },
+    "errors": {
+      "invalidCredentials": "Email or password incorrect.",
+      "invalidCode": "That code is not right or has expired.",
+      "invalidForm": "Check what you typed and try again.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "unavailable": "The service is not answering. Try again in a moment.",
+      "expired": "Your sign-in took too long. Start again."
+    },
+    "providers": {
+      "google": "Google",
+      "github": "GitHub",
+      "linkedin": "LinkedIn"
+    }
+  },
+  "home": {
+    "nav": {
+      "workspace": "Home",
+      "organization": "Overview",
+      "platform": "Overview"
+    },
+    "greeting": "Hello, {name}",
+    "areas": {
+      "app": {
+        "title": "Your workspace",
+        "description": "What you work with every day will appear here."
+      },
+      "org": {
+        "title": "Your organization",
+        "description": "Members, invitations and settings of your organization."
+      },
+      "platform": {
+        "title": "The platform",
+        "description": "Users, roles, plans and payments of the whole platform."
+      },
+      "account": {
+        "title": "Your account",
+        "description": "Your profile, security and preferences."
+      }
+    },
+    "empty": {
+      "title": "Nothing here yet",
+      "description": "This area is ready. Its screens appear as the modules of your backend are turned on."
+    }
+  }
+}

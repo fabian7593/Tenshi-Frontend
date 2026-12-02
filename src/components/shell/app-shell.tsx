@@ -1,0 +1,90 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState, type ReactNode } from "react";
+import { cn, Sheet, VScroll } from "@/components/ui";
+import { SIDEBAR_COOKIE } from "@/lib/session/cookies";
+import { CommandCenter } from "./command-center";
+import { Logo } from "./logo";
+import { NavList } from "./nav-list";
+import { PhoneBar } from "./phone-bar";
+import { Sidebar } from "./sidebar";
+import { TabBar } from "./tab-bar";
+import { Topbar } from "./topbar";
+import type { ShellProps, ShellTheme } from "./types";
+
+/**
+ * The shell of every signed-in page (specs/040-design-system.md, section 4): sidebar on computers, drawer on
+ * tablets (768 to 1024 px), and the phone structure under 768 px (colored header block, content in cards, bottom tab
+ * bar with "More"). The three layouts are one tree; CSS shows the one that fits the width.
+ */
+export function AppShell({ props, children }: { props: ShellProps; children: ReactNode }) {
+  const t = useTranslations("shell");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [theme, setTheme] = useState<ShellTheme>(props.theme);
+  const [collapsed, setCollapsed] = useState(props.sidebarCollapsed === true);
+  const toggleSidebar = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    // The choice is remembered for the next visit (a plain cookie, it holds no secret)
+    document.cookie = `${SIDEBAR_COOKIE}=${next ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  };
+  return (
+    <CommandCenter groups={props.groups} signOut={props.actions.signOut}>
+      <a
+        href="#main"
+        className="sr-only z-[70] rounded-md bg-accent px-4 py-2 font-semibold text-accent-contrast focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+      >
+        {t("skipToContent")}
+      </a>
+      <div
+        className={cn(
+          "min-h-dvh lg:grid",
+          collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[256px_minmax(0,1fr)]",
+        )}
+      >
+        <Sidebar props={props} collapsed={collapsed} onToggle={toggleSidebar} />
+        <div className="flex min-w-0 flex-col">
+          <Topbar
+            props={props}
+            theme={theme}
+            onThemeChange={setTheme}
+            onOpenDrawer={() => {
+              setDrawerOpen(true);
+            }}
+          />
+          <PhoneBar props={props} theme={theme} onThemeChange={setTheme} />
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-1 flex-col gap-5 px-4 pb-28 pt-4 outline-none md:px-7 md:py-7"
+          >
+            {children}
+          </main>
+        </div>
+      </div>
+      <TabBar props={props} />
+      <Sheet
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        side="left"
+        title={t("mainMenu")}
+        hideTitle
+      >
+        <div className="shrink-0">
+          <Logo brand={props.brand} />
+        </div>
+        <VScroll className="-mx-1 px-1 py-1">
+          <nav aria-label={t("mainMenu")}>
+            <NavList
+              groups={props.groups}
+              onNavigate={() => {
+                setDrawerOpen(false);
+              }}
+            />
+          </nav>
+        </VScroll>
+      </Sheet>
+    </CommandCenter>
+  );
+}

@@ -1,0 +1,90 @@
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { E2E } from "./env";
+import type { CallRecord, MockConfig } from "./mock-backend/server";
+import { TEST_PASSWORD } from "./mock-backend/users";
+
+export const USERS = {
+  client: "ana.client@example.com",
+  superAdmin: "sam.super@example.com",
+  admin: "adam.admin@example.com",
+  owner: "olga.owner@example.com",
+  twoFactor: "tessa.twofactor@example.com",
+} as const;
+
+export async function resetMock(request: APIRequestContext): Promise<void> {
+  await request.post(`${E2E.mockUrl}/__reset`);
+}
+
+export async function configureMock(
+  request: APIRequestContext,
+  config: Partial<MockConfig>,
+): Promise<void> {
+  await request.post(`${E2E.mockUrl}/__config`, { data: config });
+}
+
+export async function mockCalls(request: APIRequestContext): Promise<CallRecord[]> {
+  return (await request.get(`${E2E.mockUrl}/__calls`)).json() as Promise<CallRecord[]>;
+}
+
+/** Fills the sign-in form (English interface) and submits it. */
+export async function submitSignIn(
+  page: Page,
+  email: string,
+  password = TEST_PASSWORD,
+): Promise<void> {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+export async function signIn(page: Page, email: string, path = "/sign-in"): Promise<void> {
+  await page.goto(path);
+  await submitSignIn(page, email);
+  await expect(page).not.toHaveURL(/\/sign-in/);
+  // After a client-side redirect the title arrives a moment later
+  await expect(page).toHaveTitle(/\S/);
+}
+
+/** The visible one of the controls that the shell draws once per layout (phone, tablet and computer). */
+export const visible = (page: Page, role: Parameters<Page["getByRole"]>[0], name: string) =>
+  page.getByRole(role, { name }).and(page.locator(":visible"));
+
+export const THEMES = ["dark", "light"] as const;
+
+export async function useTheme(page: Page, theme: (typeof THEMES)[number]): Promise<void> {
+  await page.context().addCookies([{ name: "tenshi_theme", value: theme, url: E2E.webOrigin }]);
+}
+
+/** The alerts of the page itself (not the route announcer that Next.js keeps for screen readers). */
+export const alerts = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)');
+
+/** The links of the emails that the mock "sent" (the last registration and the last recovery). */
+export async function emailTokens(request: APIRequestContext): Promise<{
+  register: string | null;
+  forgot: string | null;
+  emailChange: string | null;
+  unsubscribe: string;
+  resends: string[];
+}> {
+  return (await request.get(`${E2E.mockUrl}/__tokens`)).json() as Promise<{
+    register: string | null;
+    forgot: string | null;
+    emailChange: string | null;
+    unsubscribe: string;
+    resends: string[];
+  }>;
+}
+
+/** Signs in through the mock directly, so the account has one more session on "another device". */
+export async function openOtherSession(request: APIRequestContext, email: string): Promise<void> {
+  await request.post(`${E2E.mockUrl}/auth/login`, {
+    headers: { "x-api-key": E2E.apiKey },
+    data: { email, password: TEST_PASSWORD },
+  });
+}
+
+/** Opens a page and waits until the browser finished loading it, so the first click already finds React awake. */
+export async function open(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+}

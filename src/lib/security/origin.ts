@@ -1,0 +1,49 @@
+export interface OriginCheckInput {
+  method: string;
+  origin: string | null;
+  secFetchSite: string | null;
+}
+
+export interface OriginCheckOptions {
+  /** `TENSHI_WEB_ORIGIN`. */
+  expectedOrigin: string;
+  production: boolean;
+}
+
+export type OriginDecision =
+  | { allowed: true }
+  | { allowed: false; status: 403 | 405; reason: "method" | "origin" | "fetch_site" };
+
+/**
+ * Rules for route handlers that change data (specs/020-security.md section 3): only POST, `Origin` equal to the
+ * origin of the web, and `Sec-Fetch-Site: same-origin` (a missing header is refused in production).
+ */
+export function checkOrigin(input: OriginCheckInput, options: OriginCheckOptions): OriginDecision {
+  if (input.method.toUpperCase() !== "POST")
+    return { allowed: false, status: 405, reason: "method" };
+  if (input.origin !== options.expectedOrigin)
+    return { allowed: false, status: 403, reason: "origin" };
+  if (input.secFetchSite === null) {
+    return options.production
+      ? { allowed: false, status: 403, reason: "fetch_site" }
+      : { allowed: true };
+  }
+  return input.secFetchSite === "same-origin"
+    ? { allowed: true }
+    : { allowed: false, status: 403, reason: "fetch_site" };
+}
+
+/** The refusal to send, or null when the request may go on. The body never says why. */
+export function guardRouteHandler(request: Request, options: OriginCheckOptions): Response | null {
+  const decision = checkOrigin(
+    {
+      method: request.method,
+      origin: request.headers.get("origin"),
+      secFetchSite: request.headers.get("sec-fetch-site"),
+    },
+    options,
+  );
+  if (decision.allowed) return null;
+  const headers = decision.status === 405 ? { Allow: "POST" } : undefined;
+  return new Response(null, { status: decision.status, headers });
+}

@@ -1,0 +1,201 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { productionEnv } from "../../../../test/helpers";
+import { resetConfigForTests } from "@/lib/config/server";
+import { createSessionData } from "@/lib/session/payload";
+import { resetTenshiForTests } from "@/lib/tenshi/server";
+import { enterOrganization, listOrganizations } from "./organizations";
+import { savePreferences } from "./preferences";
+import { backendInfo, signIn, verifyTwoFactor } from "./sign-in";
+import { logout, logoutAll } from "./sign-out";
+
+const envelopeOf = (data: unknown, status = 200, info: string | null = null) =>
+  Response.json({ status: { id: 1, message: "m", http_code: status }, data, info }, { status });
+const fetchMock = vi.fn<(input: URL | string, init?: RequestInit) => Promise<Response>>();
+
+function arrange() {
+  for (const [name, value] of Object.entries(productionEnv())) vi.stubEnv(name, value);
+  vi.stubGlobal("fetch", fetchMock);
+}
+const session = () => createSessionData({ accessToken: "at-1", refreshToken: "rt-1" }, Date.now());
+const lastCall = () => {
+  const [url, init] = fetchMock.mock.calls.at(-1) ?? [];
+  return {
+    url: String(url),
+    method: init?.method,
+    body: typeof init?.body === "string" ? (JSON.parse(init.body) as unknown) : undefined,
+    headers: new Headers(init?.headers),
+  };
+};
+
+afterEach(() => {
+  resetConfigForTests();
+  resetTenshiForTests();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  fetchMock.mockReset();
+});
+
+describe("signIn", () => {
+  it("posts the credentials in the body and returns the tokens", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf({ access_token: "a", refresh_token: "r" }));
+    const result = await signIn({ email: "ana@example.com", password: "pw" }, "203.0.113.7");
+    expect(result).toEqual({
+      ok: true,
+      value: { step: "tokens", tokens: { accessToken: "a", refreshToken: "r" } },
+    });
+    const call = lastCall();
+    expect(call.url).toBe("http://backend.internal:3000/auth/login");
+    expect(call.method).toBe("POST");
+    expect(call.body).toEqual({ email: "ana@example.com", password: "pw" });
+    expect(call.url).not.toContain("pw");
+    expect(call.headers.get("x-forwarded-for")).toBe("203.0.113.7");
+    expect(call.headers.get("authorization")).toBeNull();
+  });
+
+  it("returns the challenge when the account has 2FA", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(
+      envelopeOf({ two_factor_required: true, challenge: "c-1", expires_in: 300 }),
+    );
+    expect(await signIn({ email: "a@b.co", password: "x" }, undefined)).toEqual({
+      ok: true,
+      value: { step: "two_factor", challenge: "c-1" },
+    });
+  });
+
+  it("passes the failure through (wrong credentials, rate limit, no answer, odd answer)", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf(null, 401));
+    const refused = await signIn({ email: "a@b.co", password: "x" }, undefined);
+    expect(!refused.ok && refused.error).toMatchObject({ kind: "http", status: 401 });
+    fetchMock.mockRejectedValue(new TypeError("down"));
+    const down = await signIn({ email: "a@b.co", password: "x" }, undefined);
+    expect(!down.ok && down.error.kind).toBe("network");
+    fetchMock.mockResolvedValue(envelopeOf({ nothing: true }));
+    const odd = await signIn({ email: "a@b.co", password: "x" }, undefined);
+    expect(!odd.ok && odd.error.kind).toBe("invalid_response");
+  });
+});
+
+describe("verifyTwoFactor", () => {
+  it("sends the challenge and the code and returns the tokens", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf({ access_token: "a2", refresh_token: "r2" }));
+    expect(await verifyTwoFactor({ challenge: "c-1", code: "123456" }, "203.0.113.7")).toEqual({
+      ok: true,
+      value: { accessToken: "a2", refreshToken: "r2" },
+    });
+    expect(lastCall().url).toBe("http://backend.internal:3000/auth/2fa/verify");
+    expect(lastCall().body).toEqual({ challenge: "c-1", code: "123456" });
+  });
+
+  it("returns a wrong code as an error that carries the backend message", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(
+      Response.json(
+        {
+          status: { id: 4, message: "Unauthorized", http_code: 401 },
+          data: null,
+          info: "Incorrect or expired code",
+        },
+        { status: 401 },
+      ),
+    );
+    const result = await verifyTwoFactor({ challenge: "c-1", code: "000000" }, undefined);
+    expect(!result.ok && backendInfo(result.error)).toBe("Incorrect or expired code");
+  });
+});
+
+describe("backendInfo", () => {
+  it("reads `info` only from a backend answer and ignores anything else", () => {
+    const http = (body: unknown) =>
+      ({
+        kind: "http",
+        status: 401,
+        requestId: "r",
+        message: null,
+        retryAfter: null,
+        body,
+      }) as const;
+    expect(backendInfo(http({ info: "Nope" }))).toBe("Nope");
+    expect(backendInfo(http({ info: "" }))).toBeNull();
+    expect(backendInfo(http({ info: "x".repeat(400) }))).toBeNull();
+    expect(backendInfo(http(null))).toBeNull();
+    expect(backendInfo({ kind: "timeout", requestId: "r", timeoutMs: 1 })).toBeNull();
+  });
+});
+
+describe("logout and logoutAll", () => {
+  it("revokes the session with the refresh token in the body and the access token as bearer", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf(null));
+    expect((await logout(session(), "203.0.113.7")).ok).toBe(true);
+    expect(lastCall().url).toBe("http://backend.internal:3000/auth/logout");
+    expect(lastCall().body).toEqual({ refresh_token: "rt-1" });
+    expect(lastCall().headers.get("authorization")).toBe("Bearer at-1");
+    expect(lastCall().url).not.toContain("rt-1");
+  });
+
+  it("ends every session of the user", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf(null));
+    expect((await logoutAll(session(), undefined)).ok).toBe(true);
+    expect(lastCall().url).toBe("http://backend.internal:3000/auth/logout_all");
+    expect(lastCall().headers.get("authorization")).toBe("Bearer at-1");
+  });
+
+  it("reports a failure without throwing", async () => {
+    arrange();
+    fetchMock.mockRejectedValue(new TypeError("down"));
+    expect((await logout(session(), undefined)).ok).toBe(false);
+  });
+});
+
+describe("organizations", () => {
+  it("lists where the user belongs", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(
+      envelopeOf([
+        { organization_id: "o1", name: "Acme", role_code: "org_owner", current: true },
+        { organization_id: 2, name: "Globex" },
+      ]),
+    );
+    expect(await listOrganizations(session())).toEqual({
+      ok: true,
+      value: [
+        { id: "o1", name: "Acme", current: true },
+        { id: "2", name: "Globex", current: false },
+      ],
+    });
+    expect(lastCall().url).toBe("http://backend.internal:3000/me/organizations");
+  });
+
+  it("enters an organization and returns the new tokens", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf({ access_token: "a3", refresh_token: "r3" }));
+    expect(await enterOrganization(session(), "o2")).toEqual({
+      ok: true,
+      value: { accessToken: "a3", refreshToken: "r3" },
+    });
+    expect(lastCall().body).toEqual({ organization_id: "o2" });
+  });
+
+  it("passes failures through", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf(null, 404));
+    expect((await listOrganizations(session())).ok).toBe(false);
+    expect((await enterOrganization(session(), "nope")).ok).toBe(false);
+  });
+});
+
+describe("savePreferences", () => {
+  it("puts the language and theme", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf({ theme: "dark" }));
+    expect((await savePreferences(session(), { theme: "dark", language: "es" })).ok).toBe(true);
+    expect(lastCall().method).toBe("PUT");
+    expect(lastCall().url).toBe("http://backend.internal:3000/me/preferences");
+    expect(lastCall().body).toEqual({ theme: "dark", language: "es" });
+  });
+});

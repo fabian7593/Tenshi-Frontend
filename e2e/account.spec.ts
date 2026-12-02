@@ -1,0 +1,279 @@
+import { expect, test } from "@playwright/test";
+import { E2E } from "./env";
+import {
+  open,
+  USERS,
+  alerts,
+  emailTokens,
+  openOtherSession,
+  resetMock,
+  signIn,
+  visible,
+} from "./helpers";
+import { TEST_CODE, TEST_PASSWORD } from "./mock-backend/users";
+
+test.beforeEach(async ({ request }) => {
+  await resetMock(request);
+});
+
+test.describe("public account flows", () => {
+  test("sign-in links to recovery and registration and offers the provider that is on", async ({
+    page,
+  }) => {
+    await open(page, "/sign-in");
+    await expect(page.getByRole("link", { name: "Forgot your password?" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create an account" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveAttribute(
+      "href",
+      "/oauth/google/start",
+    );
+    await expect(page.getByRole("link", { name: /Continue with GitHub/ })).toHaveCount(0);
+  });
+
+  test("register validates in the browser, then the link of the email confirms the account", async ({
+    page,
+    request,
+  }) => {
+    await open(page, "/register");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("This field is required.").first()).toBeVisible();
+    await page.getByLabel("First name").fill("Nina");
+    await page.getByLabel("Last name").fill("Nuevo");
+    await page.getByLabel("Email").fill("nina@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("weak");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText(/does not meet every rule/)).toBeVisible();
+    await page.getByLabel("Password", { exact: true }).fill("Password1!");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("That password is too common.")).toBeVisible();
+    await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+    for (const rule of [
+      "8 to 128 characters",
+      "An uppercase letter",
+      "A lowercase letter",
+      "A number",
+      "A symbol, such as ! # $ ? or -",
+    ]) {
+      await expect(page.getByText(rule).locator("..")).toHaveAttribute("data-met", "true");
+    }
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+    const { register } = await emailTokens(request);
+    expect(register).not.toBeNull();
+    await open(page, `/confirm/${register ?? ""}`);
+    await expect(page.getByRole("heading", { name: "Your account is confirmed" })).toBeVisible();
+    await open(page, `/confirm/${register ?? ""}`);
+    await expect(page.getByRole("heading", { name: "This link does not work" })).toBeVisible();
+  });
+
+  test("forgot password says the same thing for any email, and the link ends every session", async ({
+    page,
+    request,
+  }) => {
+    for (const email of ["nobody@example.com", USERS.client]) {
+      await open(page, "/forgot-password");
+      await page.getByLabel("Email").fill(email);
+      await page.getByRole("button", { name: "Send the link" }).click();
+      await expect(page.getByText(/If an account exists for that email/)).toBeVisible();
+    }
+    await open(page, "/sign-in");
+    await signIn(page, USERS.client);
+    await open(page, "/forgot-password");
+    const { forgot } = await emailTokens(request);
+    await open(page, `/reset-password/${forgot ?? ""}`);
+    await page.getByLabel("New password", { exact: true }).fill("short");
+    await page.getByRole("button", { name: "Change the password" }).click();
+    await expect(page.getByText(/does not meet every rule/)).toBeVisible();
+    await page.getByLabel("New password", { exact: true }).fill(`${TEST_PASSWORD}-2`);
+    await page.getByRole("button", { name: "Change the password" }).click();
+    await expect(page).toHaveURL(/\/sign-in\?reset=1/);
+    await expect(
+      page.getByText("Your password was changed. Sign in with the new one."),
+    ).toBeVisible();
+    await open(page, `/reset-password/${forgot ?? ""}`);
+    await expect(page.getByRole("heading", { name: "This link does not work" })).toBeVisible();
+    await open(page, "/account");
+    await expect(page).toHaveURL(/\/sign-in/);
+  });
+
+  test("the social sign-in goes through the provider and lands signed in", async ({ page }) => {
+    await open(page, "/sign-in");
+    await page.getByRole("link", { name: "Continue with Google" }).click();
+    await expect(page).toHaveURL(/\/app/);
+    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+  });
+
+  test("the callback refuses a code in a browser that did not start the sign-in", async ({
+    page,
+  }) => {
+    await open(page, `${E2E.webOrigin}/oauth/callback?code=good-code&provider=google`);
+    await expect(page).toHaveURL(/\/sign-in\?oauth=failed/);
+    await expect(alerts(page)).toContainText("We could not sign you in with that provider");
+  });
+});
+
+test.describe("account pages", () => {
+  test("every role edits its own profile (name, phone, language, picture) and it persists", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account");
+    await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+    await expect(page.getByLabel("First name")).toHaveValue("Ana");
+    await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute("readonly");
+    await expect(page.getByText(/cannot edit the profile/)).toHaveCount(0);
+    await page.getByLabel("First name").fill("Anita");
+    await page.getByLabel("Phone").fill("+506 8888 7777");
+    await page.getByLabel("Picture link").fill("javascript:alert(1)");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText(/^Enter a link that starts with https/)).toBeVisible();
+    await page.getByLabel("Picture link").fill("https://example.com/ana.png");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("First name")).toHaveValue("Anita");
+    await expect(page.getByLabel("Phone")).toHaveValue("+506 8888 7777");
+    await expect(page.getByLabel("Picture link")).toHaveValue("https://example.com/ana.png");
+  });
+
+  test("the password needs the current one, shows the rules and says the other sessions closed", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account/security");
+    const current = page.getByLabel("Current password", { exact: true });
+    const next = page.getByLabel("New password", { exact: true });
+    const change = page.getByRole("button", { name: "Change the password" });
+    await current.fill("not-my-password");
+    await next.fill("Newpass1!word");
+    await change.click();
+    await expect(page.getByText("The current password is not correct.")).toBeVisible();
+    await current.fill(TEST_PASSWORD);
+    await next.fill("weak");
+    await change.click();
+    await expect(page.getByText("The password is too short.")).toBeVisible();
+    await next.fill(TEST_PASSWORD);
+    await change.click();
+    await expect(
+      page.getByText("The new password must be different from the current one."),
+    ).toBeVisible();
+    await next.fill("Newpass1!word");
+    await change.click();
+    await expect(page.getByText(/other sessions were closed/)).toBeVisible();
+    await expect(current).toHaveValue("");
+    await expect(page).toHaveURL(/\/account\/security/);
+  });
+  test("2FA: scan, confirm with a code, save the recovery codes, then turn it off with a code", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account/security");
+    await expect(page.getByText("Off", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
+    await expect(page.getByText("JBSWY3DPEHPK3PXP")).toBeVisible();
+    await page.getByLabel("Digit 1 of 6").click();
+    await page.keyboard.type("000000");
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(alerts(page)).toBeVisible();
+    await page.getByLabel("Digit 1 of 6").click();
+    await page.keyboard.type(TEST_CODE);
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page.getByText(/Save these recovery codes now/)).toBeVisible();
+    await expect(page.getByText("ABCD-0000-WXYZ")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Done" })).toBeDisabled();
+    await page.getByLabel("I saved my recovery codes").check();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByText("10 recovery codes left")).toBeVisible();
+    await page.getByRole("button", { name: "Turn off" }).click();
+    const dialog = page.getByRole("dialog", { name: "Turn off two-factor authentication?" });
+    await dialog.getByLabel("Password", { exact: true }).fill("wrong-password");
+    await dialog.getByLabel("Verification code").fill(TEST_CODE);
+    await dialog.getByRole("button", { name: "Turn off" }).click();
+    await expect(dialog.getByRole("alert")).toContainText("Confirm it is you");
+    await dialog.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+    await dialog.getByRole("button", { name: "Turn off" }).click();
+    await expect(page.getByRole("button", { name: "Turn on" })).toBeVisible();
+  });
+
+  test("sessions: the current one is marked and closing another removes it at once", async ({
+    page,
+    request,
+  }) => {
+    await openOtherSession(request, USERS.client);
+    await signIn(page, USERS.client);
+    await open(page, "/account/sessions");
+    const items = page.getByRole("listitem").filter({ hasText: /Mock browser|Other device/ });
+    await expect(items).toHaveCount(2);
+    await expect(page.getByText("This session")).toHaveCount(1);
+    await items.filter({ hasText: "Other device" }).getByRole("button", { name: "Close" }).click();
+    await page
+      .getByRole("dialog", { name: "Close this session?" })
+      .getByRole("button", { name: "Close session" })
+      .click();
+    await expect(items).toHaveCount(1);
+    await expect(page.getByText("Other device")).toHaveCount(0);
+  });
+
+  test("privacy: export, consents and deleting the account with the typed email", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account/privacy");
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download my data" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^personal-data-\d{4}-\d{2}-\d{2}\.json$/);
+    const news = page.getByRole("switch", { name: "News and offers" });
+    await expect(news).toHaveAttribute("aria-checked", "false");
+    await news.click();
+    await expect(news).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: "Delete my account" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+    const confirm = dialog.getByRole("button", { name: "Delete forever" });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByLabel(`Type ${USERS.client} to confirm`).fill(USERS.client);
+    await dialog.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+    await confirm.click();
+    await expect(page).toHaveURL(/\/sign-in/);
+  });
+
+  test("the last super admin cannot delete itself: the backend message is shown", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/account/privacy");
+    await page.getByRole("button", { name: "Delete my account" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+    await dialog.getByLabel(`Type ${USERS.superAdmin} to confirm`).fill(USERS.superAdmin);
+    await dialog.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+    await dialog.getByRole("button", { name: "Delete forever" }).click();
+    await expect(dialog.getByRole("alert")).toContainText(
+      "The last active super admin cannot be deleted",
+    );
+  });
+
+  test("preferences save the theme at once", async ({ page }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account/preferences");
+    await page.getByRole("combobox", { name: "Theme" }).click();
+    await page.getByRole("option", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+});
+
+test("the sidebar collapses to icons and remembers it", async ({ page }) => {
+  test.skip(
+    test.info().project.name === "webkit",
+    "covered in the other two; the cookie check is the same",
+  );
+  await signIn(page, USERS.superAdmin);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await visible(page, "button", "Collapse the menu").click();
+  await expect(page.getByRole("complementary")).toHaveAttribute("data-collapsed", "true");
+  await expect(page.getByRole("link", { name: "Users" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("complementary")).toHaveAttribute("data-collapsed", "true");
+  await visible(page, "button", "Expand the menu").click();
+  await expect(page.getByRole("complementary")).not.toHaveAttribute("data-collapsed", "true");
+});

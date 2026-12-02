@@ -1,0 +1,65 @@
+"use client";
+
+import { Menu, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button, IconButton } from "@/components/ui";
+import { usePalette } from "./command-center";
+import { LanguageMenu } from "./language-menu";
+import { NotificationsButton } from "./notifications-button";
+import { OrgSwitcher } from "./org-switcher";
+import { ThemeMenu } from "./theme-menu";
+import type { ShellProps, ShellTheme } from "./types";
+import { UserMenu } from "./user-menu";
+
+/** Top bar of tablets and computers (768 px and up). Under 1024 px it also holds the button of the drawer. */
+export function Topbar({
+  props,
+  theme,
+  onThemeChange,
+  onOpenDrawer,
+}: {
+  props: ShellProps;
+  theme: ShellTheme;
+  onThemeChange: (theme: ShellTheme) => void;
+  onOpenDrawer: () => void;
+}) {
+  const t = useTranslations("shell");
+  const palette = usePalette();
+  const { actions } = props;
+  return (
+    <header className="hidden items-center gap-3 border-b border-border bg-surface px-4 py-3 md:flex lg:px-7">
+      <IconButton label={t("openMenu")} onClick={onOpenDrawer} className="lg:hidden">
+        <Menu aria-hidden="true" />
+      </IconButton>
+      <Button
+        variant="secondary"
+        onClick={palette.open}
+        aria-keyshortcuts="Control+K Meta+K"
+        className="min-w-0 max-w-[460px] flex-1 justify-start font-medium text-muted hover:text-text"
+      >
+        <Search aria-hidden="true" />
+        <span className="truncate">{t("searchPlaceholder")}</span>
+        <kbd className="ms-auto rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-semibold text-muted max-lg:hidden">
+          Ctrl K
+        </kbd>
+      </Button>
+      <div className="ms-auto flex items-center gap-2">
+        {props.tenancy === "multi" ? (
+          <OrgSwitcher
+            name={props.organizationName}
+            organizations={props.organizations}
+            switchOrganization={actions.switchOrganization}
+          />
+        ) : null}
+        <NotificationsButton />
+        <ThemeMenu theme={theme} onChange={onThemeChange} setPreference={actions.setPreference} />
+        <LanguageMenu
+          locale={props.locale}
+          locales={props.locales}
+          setPreference={actions.setPreference}
+        />
+        <UserMenu user={props.user} actions={actions} />
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,58 @@
+# Tries Tenshi end to end with one command: backend + MariaDB + web.
+#   cp .env.example .env     then fill the values marked REQUIRED (generate them; never commit .env)
+#   docker compose up --build
+# The backend image is built from ../tenshi (next to this repository) or taken from TENSHI_BACKEND_IMAGE.
+# Names of the backend variables: see its docs; the values below are read from your .env.
+
+services:
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: tenshi
+      MARIADB_USER: tenshi
+      MARIADB_PASSWORD: ${TENSHI_DB_PASSWORD:?set TENSHI_DB_PASSWORD in .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ${TENSHI_BACKEND_CONTEXT:-../tenshi}
+    image: ${TENSHI_BACKEND_IMAGE:-tenshi-backend:local}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      TENSHI_DB_HOST: db
+      TENSHI_DB_USER: tenshi
+      TENSHI_DB_NAME: tenshi
+      TENSHI_DB_PASSWORD: ${TENSHI_DB_PASSWORD:?}
+      TENSHI_JWT_MAIN_SECRET: ${TENSHI_JWT_MAIN_SECRET:?set it in .env}
+      TENSHI_JWT_REFRESH_SECRET: ${TENSHI_JWT_REFRESH_SECRET:?set it in .env}
+      TENSHI_JWT_FORGOT_SECRET: ${TENSHI_JWT_FORGOT_SECRET:?set it in .env}
+      TENSHI_JWT_REGISTER_SECRET: ${TENSHI_JWT_REGISTER_SECRET:?set it in .env}
+      TENSHI_SECRET_API_KEY: ${TENSHI_API_KEY:?set TENSHI_API_KEY in .env}
+      TENSHI_SUPER_ADMIN_PASSWORD: ${TENSHI_SUPER_ADMIN_PASSWORD:?set it in .env}
+    expose:
+      - "3000"
+
+  web:
+    build: .
+    depends_on:
+      - backend
+    environment:
+      TENSHI_API_URL: http://backend:3000
+      TENSHI_API_KEY: ${TENSHI_API_KEY:?set TENSHI_API_KEY in .env}
+      TENSHI_WEB_SESSION_KEYS: ${TENSHI_WEB_SESSION_KEYS:?set TENSHI_WEB_SESSION_KEYS in .env}
+      TENSHI_WEB_ORIGIN: ${TENSHI_WEB_ORIGIN:-http://localhost:3001}
+    ports:
+      - "3001:3001"
+
+volumes:
+  db-data:

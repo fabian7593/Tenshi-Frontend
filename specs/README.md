@@ -1,0 +1,53 @@
+# Tenshi Web specifications
+
+Tenshi Web is the web application of [Tenshi](https://github.com/fabian7593/Tenshi-Backend): a Next.js front end that
+turns every module of the backend into screens, with the same rules (modules, permissions, generated contract).
+
+This folder is the source of truth. **No code is written without an approved spec**, and the code follows the spec,
+never the other way around. When they disagree, the spec is fixed first.
+
+## How work flows (spec-driven development)
+
+```
+constitution ─► spec (what and why) ─► plan (how) ─► tasks ─► code ─► verification ─► owner approval
+```
+
+1. **Spec**: user stories and acceptance criteria, written so each criterion becomes a test.
+2. **Plan**: files, components, backend operations used, risks. Lives next to the spec of its phase.
+3. **Tasks**: small steps, each one ends green (typecheck, lint, tests).
+4. **Verification**: an independent review against the spec and the constitution.
+5. **Owner approval**: required for every visual change and every relevant change of behavior. The phase ends with a
+   short summary, how it works, and the app running locally so the owner can try it.
+
+## Index
+
+| File                                                           | What it decides                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------- |
+| [000-constitution.md](000-constitution.md)                     | The rules that never change without an ADR                    |
+| [010-architecture.md](010-architecture.md)                     | Stack, folders, data flow, configuration, deployment          |
+| [020-security.md](020-security.md)                             | Session, BFF, CSRF, CSP, CORS, secrets, threat model          |
+| [030-roles-and-navigation.md](030-roles-and-navigation.md)     | Platform, organization and client areas; how menus are built  |
+| [040-design-system.md](040-design-system.md)                   | Tokens, components, shell, responsive and accessibility rules |
+| [050-tooling-and-generation.md](050-tooling-and-generation.md) | CLI, generator from the OpenAPI, map, skills for agents       |
+| [060-quality.md](060-quality.md)                               | Tests, CI, definition of done, reviews                        |
+| [070-roadmap.md](070-roadmap.md)                               | Phases, deliverables and approval gates                       |
+| [080-backend-2.1.md](080-backend-2.1.md)                       | What the web needs from the backend (Tenshi 2.1)              |
+| [090-configuration-and-templates.md](090-configuration-and-templates.md) | One config file, templates, the installer, the name Tenshi Frontend |
+| [phases/phase-1.md](phases/phase-1.md)                         | Phase 1 in detail: stories and acceptance criteria            |
+
+## Are the specs part of the product?
+
+People who only run Tenshi Web never need them. They stay in the repository because they are the standard that
+contributors and AI agents follow (the skills read them), and they explain why things are the way they are. User
+documentation lives in `docs/`.
+
+## Status
+
+| Phase                                 | State                                                                   |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| 0. Specification and visual direction | Done: direction A with the phone structure of C, approved on 2026-11-30 |
+| 1. Foundation and base                | 1a and 1b approved on 2026-11-30 and 2026-12-01; next: 1c (configuration and templates) |
+| 2. SaaS                               | Not started                                                             |
+| 3. AI                                 | Not started                                                             |
+| 4. Platform operations                | Not started                                                             |
+| 5. Landing                            | Not started                                                             |

@@ -1,0 +1,86 @@
+{
+  "users": {
+    "nav": {
+      "title": "Users"
+    },
+    "title": "Users",
+    "description": "Everyone who has an account on the platform.",
+    "search": "Search by name or email",
+    "new": "New user",
+    "newDescription": "Create an account and choose its role.",
+    "detailDescription": "Account {email}",
+    "empty": {
+      "title": "No users yet",
+      "body": "Create the first one."
+    },
+    "columns": {
+      "name": "User",
+      "role": "Role",
+      "status": "Status",
+      "language": "Language"
+    },
+    "status": {
+      "active": "Active",
+      "pending": "Pending",
+      "suspended": "Deactivated",
+      "closed": "Closed"
+    },
+    "actions": {
+      "open": "Open",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete"
+    },
+    "activated": "Activated.",
+    "deactivated": "Deactivated.",
+    "deleted": "Deleted.",
+    "failed": "The change was refused.",
+    "cancel": "Cancel",
+    "delete": {
+      "title": "{count, plural, one {Delete this user?} other {Delete # users?}}",
+      "body": "Their sessions end and the account is removed. Type the confirmation to go on."
+    },
+    "form": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "role": "Role",
+      "password": "Password",
+      "status": "Status",
+      "create": "Create user",
+      "save": "Save changes",
+      "back": "Back to users"
+    },
+    "saved": "Saved.",
+    "role": {
+      "title": "Role",
+      "body": "Changing the role ends the sessions of the user.",
+      "change": "Change the role",
+      "confirmTitle": "Give the role {role}?",
+      "confirmBody": "The user gets every permission of the role. You can only give roles whose permissions you fully hold."
+    },
+    "roleChanged": "The role changed.",
+    "errors": {
+      "invalid": "Check what you typed and try again.",
+      "forbidden": "You don't have permission to do this.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "unavailable": "The service is not answering. Try again in a moment.",
+      "backend": "The request was refused.",
+      "notFound": "That user does not exist."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "none": "No open sessions.",
+      "unknown": "Unknown device",
+      "close": "Close",
+      "closeAll": "Close all sessions",
+      "closeConfirm": "Close session",
+      "closeTitle": "Close this session?",
+      "closeAllTitle": "Close every session of this user?",
+      "body": "The user will need to sign in again.",
+      "cancel": "Cancel",
+      "closed": "Sessions closed.",
+      "failed": "The sessions were not closed."
+    }
+  }
+}

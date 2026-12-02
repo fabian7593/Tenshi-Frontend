@@ -1,0 +1,176 @@
+{
+  "account": {
+    "nav": {
+      "account": "Account"
+    },
+    "title": "Your account",
+    "description": "Your profile, security and preferences.",
+    "tabs": {
+      "label": "Account sections",
+      "profile": "Profile",
+      "security": "Security",
+      "sessions": "Sessions",
+      "connected": "Connected accounts",
+      "preferences": "Preferences",
+      "privacy": "Privacy"
+    },
+    "status": {
+      "invalid": "Check what you typed and try again.",
+      "forbidden": "You don't have permission to do this.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "unavailable": "The service is not answering. Try again in a moment.",
+      "backend": "The request was refused.",
+      "notAllowed": "Your role does not allow this change.",
+      "saved": "Saved."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "How you appear to others.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "userName": "User name",
+      "phone": "Phone",
+      "save": "Save changes",
+      "email": "Email",
+      "emailHint": "To change it, contact support.",
+      "userNameHint": "It cannot be changed here.",
+      "language": "Language",
+      "avatarUrl": "Picture link",
+      "avatarUrlHint": "A link that starts with https:// or a path that starts with /. Leave it empty to remove the picture."
+    },
+    "email": {
+      "title": "Change your email",
+      "description": "We send a link to the new address. The change happens when you open it.",
+      "newEmail": "New email",
+      "currentPassword": "Current password",
+      "submit": "Send the link",
+      "sent": "We sent a link to the new address. Open it to finish the change.",
+      "pending": "Waiting for you to confirm {email}. Open the link we sent there."
+    },
+    "news": {
+      "title": "News",
+      "description": "Product news and offers. Emails about your account and security always arrive.",
+      "label": "Receive news",
+      "on": "You will receive news.",
+      "off": "You will not receive news.",
+      "failed": "We could not save it. Try again.",
+      "blocked": "We cannot send email to this address. Update your email to receive news."
+    },
+    "password": {
+      "title": "Password",
+      "description": "Choose a strong password you do not use anywhere else.",
+      "new": "New password",
+      "save": "Change the password",
+      "saved": "Your password was changed. Your other sessions were closed.",
+      "current": "Current password"
+    },
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "description": "A code from an app on your phone, asked after your password.",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "recoveryLeft": "{count, plural, one {# recovery code left} other {# recovery codes left}}",
+      "requiredByRole": "Your role requires two-factor authentication.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "stepsLabel": "Setup steps",
+      "steps": {
+        "scan": "Scan",
+        "confirm": "Confirm",
+        "save": "Save"
+      },
+      "startBody": "You will need an authenticator app, like Google Authenticator, Authy or Microsoft Authenticator.",
+      "start": "Continue",
+      "cancel": "Cancel",
+      "scanBody": "Scan the code with your app, or type the key by hand. Then type the 6-digit code the app shows.",
+      "qrAlt": "QR code to add the account to your authenticator app",
+      "manualKey": "Key to type by hand",
+      "copy": "Copy the key",
+      "copied": "Copied.",
+      "copyAll": "Copy the codes",
+      "codeLabel": "Verification code",
+      "confirm": "Turn on",
+      "saveBody": "Save these recovery codes now. Each one works once if you lose your phone. They are not shown again.",
+      "download": "Download",
+      "savedCheck": "I saved my recovery codes",
+      "done": "Done",
+      "disableTitle": "Turn off two-factor authentication?",
+      "disableBody": "Type your password and a code from your app or a recovery code.",
+      "password": "Password",
+      "disableConfirm": "Turn off"
+    },
+    "sessions": {
+      "limitOne": "This platform allows only one session: when you sign in somewhere else, this one is closed.",
+      "limitMany": "This platform allows up to {count} sessions: when you go over, the oldest is closed.",
+      "title": "Your sessions",
+      "description": "Where your account is signed in. Close the ones you do not recognize.",
+      "none": "No sessions",
+      "current": "This session",
+      "unknownDevice": "Unknown device",
+      "lastActivity": "Last activity: {when}",
+      "close": "Close",
+      "closeOthers": "Close all the others",
+      "closed": "Session closed.",
+      "closeTitle": "Close this session?",
+      "closeBody": "The device will need to sign in again.",
+      "closeOthersTitle": "Close every other session?",
+      "closeOthersBody": "Every device except this one will need to sign in again.",
+      "closeConfirm": "Close session",
+      "cancel": "Cancel"
+    },
+    "connected": {
+      "title": "Connected accounts",
+      "description": "Accounts of other services you can use to sign in.",
+      "none": "No connected accounts",
+      "link": "Connect {provider}",
+      "unlink": "Disconnect",
+      "unlinkTitle": "Disconnect {provider}?",
+      "unlinkBody": "You will not be able to sign in with it unless you connect it again.",
+      "cancel": "Cancel"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "description": "They apply at once and follow you to every device.",
+      "language": "Language",
+      "theme": "Theme",
+      "saved": "Preference saved."
+    },
+    "privacy": {
+      "export": {
+        "title": "Export my data",
+        "body": "Download everything the application keeps about you, as a JSON file.",
+        "action": "Download my data"
+      },
+      "consents": {
+        "title": "Consents",
+        "body": "What you agreed to. You can change your mind at any time.",
+        "terms": {
+          "title": "Terms of use",
+          "body": "Rules for using the service."
+        },
+        "privacy": {
+          "title": "Privacy policy",
+          "body": "How your data is handled."
+        },
+        "marketing": {
+          "title": "News and offers",
+          "body": "Emails about novelties. Optional."
+        }
+      },
+      "delete": {
+        "sectionTitle": "Delete my account",
+        "sectionBody": "Close the account and erase your personal data.",
+        "warning": "This cannot be undone. Your personal data is erased and every session ends.",
+        "action": "Delete my account",
+        "title": "Delete your account?",
+        "body": "Type your email exactly to confirm, and your password or a code to prove it is you.",
+        "confirm": "Delete forever",
+        "cancel": "Cancel",
+        "password": "Password",
+        "code": "Code of your app",
+        "codeHint": "Only if you do not type your password.",
+        "failed": "The account was not deleted."
+      }
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "app": {
+    "name": "Tenshi Web"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "forbidden": "No tienes acceso a esta página.",
+    "notFound": "Esta página no existe.",
+    "tooManyRequests": "Demasiadas peticiones. Inténtalo en un momento.",
+    "backendUnavailable": "El servicio no responde. Inténtalo de nuevo.",
+    "noAccessTitle": "No tienes acceso",
+    "noAccessBody": "Tu rol no incluye esta página. Si crees que debería, pídeselo a quien administra tu cuenta.",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundBody": "La página que buscas no existe o se movió.",
+    "loadFailedTitle": "No pudimos cargar esta página",
+    "loadFailedBody": "El servicio no responde o algo salió mal. Tu sesión está a salvo: inténtalo de nuevo.",
+    "reference": "Referencia:"
+  },
+  "common": {
+    "tryAgain": "Intentar de nuevo",
+    "signIn": "Entrar",
+    "signOut": "Salir",
+    "goHome": "Ir a la página de inicio"
+  },
+  "ui": {
+    "close": "Cerrar",
+    "showPassword": "Mostrar la contraseña",
+    "hidePassword": "Ocultar la contraseña",
+    "otpDigit": "Dígito {index} de {total}",
+    "notifications": "Notificaciones",
+    "commandTitle": "Paleta de comandos",
+    "commandPlaceholder": "Busca una pantalla o ejecuta un comando",
+    "commandEmpty": "Nada coincide con tu búsqueda.",
+    "typeToConfirm": "Escribe {text} para confirmar",
+    "password": {
+      "title": "Tu contraseña necesita",
+      "length": "De {min} a {max} caracteres",
+      "upper": "Una letra mayúscula",
+      "lower": "Una letra minúscula",
+      "number": "Un número",
+      "symbol": "Un símbolo, como ! # $ ? o -",
+      "met": "listo",
+      "unmet": "falta",
+      "notPersonal": "Sin tu nombre ni tu correo",
+      "notCommon": "Que no sea una contraseña común",
+      "rule": {
+        "too_short": "La contraseña es demasiado corta.",
+        "too_long": "La contraseña es demasiado larga.",
+        "missing_lowercase": "Necesita una letra minúscula.",
+        "missing_uppercase": "Necesita una letra mayúscula.",
+        "missing_digit": "Necesita un número.",
+        "missing_symbol": "Necesita un símbolo.",
+        "contains_personal_info": "No debe contener tu nombre ni tu correo.",
+        "common_password": "Esa contraseña es demasiado común.",
+        "custom_rule": "La contraseña no cumple las reglas."
+      }
+    },
+    "pagination": {
+      "label": "Paginación",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "page": "Página {page} de {count}",
+      "showing": "Mostrando {from} a {to} de {total}",
+      "size": "Filas por página",
+      "perPage": "{count} por página"
+    },
+    "stepper": {
+      "label": "Pasos"
+    },
+    "table": {
+      "filters": "Filtros",
+      "filterAll": "{name}: todos",
+      "removeFilter": "Quitar el filtro {name}: {value}",
+      "clearFilters": "Limpiar filtros",
+      "columns": "Columnas",
+      "visibleColumns": "Columnas visibles",
+      "sortBy": "Ordenar por",
+      "sortDefault": "Orden por defecto",
+      "sortAsc": "{column}, ascendente",
+      "sortDesc": "{column}, descendente",
+      "actions": "Acciones",
+      "rowActions": "Acciones de {name}",
+      "selectAll": "Seleccionar todas las filas de esta página",
+      "selectRow": "Seleccionar a {name}",
+      "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+      "clearSelection": "Quitar la selección",
+      "loadMore": "Cargar más ({shown} de {total})",
+      "noResultsTitle": "Sin resultados",
+      "noResultsBody": "Nada coincide con tu búsqueda o tus filtros.",
+      "errorTitle": "No pudimos cargar la lista",
+      "errorBody": "El servicio no responde o algo salió mal. Inténtalo de nuevo.",
+      "tryAgain": "Intentar de nuevo"
+    }
+  },
+  "shell": {
+    "areas": {
+      "app": "Espacio de trabajo",
+      "org": "Organización",
+      "platform": "Plataforma",
+      "account": "Cuenta"
+    },
+    "actions": "Acciones",
+    "mainMenu": "Menú principal",
+    "fullMenu": "Menú completo",
+    "more": "Más",
+    "breadcrumb": "Ruta de navegación",
+    "backTo": "Volver a {name}",
+    "home": "Página de inicio",
+    "skipToContent": "Saltar al contenido",
+    "openMenu": "Abrir el menú",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar o ejecutar un comando",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "language": "Idioma",
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "notifications": "Notificaciones",
+    "notificationsEmpty": "Estás al día.",
+    "organization": "Organización",
+    "organizations": "Tus organizaciones",
+    "noOrganization": "Sin organización",
+    "userMenu": "Menú de {name}",
+    "account": "Cuenta",
+    "signOut": "Salir",
+    "signOutEverywhere": "Salir de todos lados",
+    "signOutEverywhereTitle": "¿Salir de todos los dispositivos?",
+    "signOutEverywhereBody": "Se cierran todas las sesiones de tu cuenta, incluida esta. Tendrás que entrar de nuevo.",
+    "cancel": "Cancelar",
+    "preferenceNotSaved": "El cambio se ve aquí pero no se pudo guardar. Inténtalo más tarde.",
+    "collapseMenu": "Contraer el menú",
+    "expandMenu": "Expandir el menú"
+  },
+  "auth": {
+    "brand": {
+      "eyebrow": "El framework SaaS con IA",
+      "tagline": "Usuarios, organizaciones, pagos y agentes de IA listos desde el primer día.",
+      "openSource": "Código abierto"
+    },
+    "signIn": {
+      "title": "Bienvenido de nuevo",
+      "subtitle": "Entra para seguir construyendo.",
+      "email": "Correo",
+      "emailPlaceholder": "tu@empresa.com",
+      "password": "Contraseña",
+      "submit": "Entrar",
+      "expired": "Tu inicio de sesión tardó demasiado. Empieza de nuevo.",
+      "forgot": "¿Olvidaste tu contraseña?",
+      "noAccount": "¿Eres nuevo?",
+      "createAccount": "Crea una cuenta",
+      "or": "o",
+      "withProvider": "Continuar con {provider}"
+    },
+    "twoFactor": {
+      "title": "Escribe tu código",
+      "subtitle": "Abre tu app de autenticación y escribe el código de 6 dígitos.",
+      "codeLabel": "Código de verificación",
+      "recoveryLabel": "Código de recuperación",
+      "useRecovery": "Usar un código de recuperación",
+      "useApp": "Usar el código de mi app",
+      "submit": "Verificar",
+      "cancel": "Usar otra cuenta"
+    },
+    "errors": {
+      "invalidCredentials": "El correo o la contraseña no son correctos.",
+      "invalidCode": "Ese código no es correcto o ya venció.",
+      "invalidForm": "Revisa lo que escribiste e inténtalo de nuevo.",
+      "tooManyRequests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "unavailable": "El servicio no responde. Inténtalo en un momento.",
+      "expired": "Tu inicio de sesión tardó demasiado. Empieza de nuevo."
+    },
+    "providers": {
+      "google": "Google",
+      "github": "GitHub",
+      "linkedin": "LinkedIn"
+    }
+  },
+  "home": {
+    "nav": {
+      "workspace": "Inicio",
+      "organization": "Resumen",
+      "platform": "Resumen"
+    },
+    "greeting": "Hola, {name}",
+    "areas": {
+      "app": {
+        "title": "Tu espacio de trabajo",
+        "description": "Aquí aparecerá lo que usas cada día."
+      },
+      "org": {
+        "title": "Tu organización",
+        "description": "Miembros, invitaciones y ajustes de tu organización."
+      },
+      "platform": {
+        "title": "La plataforma",
+        "description": "Usuarios, roles, planes y pagos de toda la plataforma."
+      },
+      "account": {
+        "title": "Tu cuenta",
+        "description": "Tu perfil, tu seguridad y tus preferencias."
+      }
+    },
+    "empty": {
+      "title": "Aún no hay nada aquí",
+      "description": "Esta área está lista. Sus pantallas aparecen a medida que se activan los módulos de tu backend."
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "auth": {
+    "signIn": {
+      "emailChanged": "Tu correo cambió. Entra con la dirección nueva.",
+      "resetDone": "Tu contraseña cambió. Entra con la nueva."
+    },
+    "errors": {
+      "accountNotConfirmed": "Confirma tu correo para entrar. Te enviamos un enlace cuando te registraste.",
+      "accountLocked": "Esta cuenta está bloqueada un tiempo por demasiados intentos. Inténtalo más tarde.",
+      "accountLockedWait": "Esta cuenta está bloqueada por demasiados intentos. Inténtalo de nuevo en {time}.",
+      "accountLockedDone": "Ya puedes intentar entrar otra vez.",
+      "accountSuspended": "Esta cuenta está suspendida. Habla con quienes administran la plataforma.",
+      "oauth": "No pudimos entrar con ese proveedor. Inténtalo de nuevo o usa tu correo."
+    },
+    "fields": {
+      "emailInUse": "Ese correo ya está en uso.",
+      "sameEmail": "Ese ya es tu correo.",
+      "required": "Este campo es obligatorio.",
+      "invalidEmail": "Escribe un correo válido, como tu@empresa.com.",
+      "weakPassword": "La contraseña no cumple todas las reglas de abajo.",
+      "tooLong": "Es demasiado largo.",
+      "mismatch": "Los dos no coinciden.",
+      "invalidUrl": "Escribe un enlace que empiece con https:// o una ruta que empiece con /.",
+      "wrongPassword": "La contraseña actual no es correcta.",
+      "samePassword": "La contraseña nueva debe ser distinta de la actual."
+    },
+    "confirmEmail": {
+      "successTitle": "Tu correo cambió",
+      "successBody": "Entra de nuevo con la dirección nueva.",
+      "expiredTitle": "Este enlace no funciona",
+      "expiredBody": "Venció o ya se usó. Pide el cambio otra vez desde tu cuenta.",
+      "expiredAction": "Ir a tu cuenta"
+    },
+    "subscription": {
+      "expiredTitle": "Este enlace no funciona",
+      "expiredBody": "Ya no es válido. Entra para manejar tus correos desde tu cuenta.",
+      "expiredAction": "Entrar",
+      "onTitle": "Recibes nuestras novedades",
+      "onBody": "Los correos de tu cuenta y de seguridad siempre llegan.",
+      "offTitle": "No recibirás novedades",
+      "offBody": "Dejamos de enviarte novedades. Los correos de cuenta y seguridad siguen llegando.",
+      "unsubscribe": "Darme de baja",
+      "resubscribe": "Volver a suscribirme",
+      "failed": "No pudimos guardarlo. Inténtalo de nuevo."
+    },
+    "resend": {
+      "button": "Reenviar el correo de confirmación",
+      "sent": "Si esa cuenta espera confirmación, te enviamos un enlace nuevo. Revisa tu bandeja."
+    },
+    "register": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Toma un minuto. Te enviaremos un enlace por correo para confirmarla.",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "submit": "Crear cuenta",
+      "haveAccount": "¿Ya tienes una cuenta?",
+      "doneTitle": "Revisa tu correo",
+      "doneBody": "Si {email} se puede registrar, enviamos un enlace para confirmar la cuenta. Ábrelo para terminar.",
+      "toSignIn": "Ir a entrar"
+    },
+    "confirm": {
+      "title": "Confirma tu cuenta",
+      "successTitle": "Tu cuenta está confirmada",
+      "successBody": "Ya puedes entrar.",
+      "expiredTitle": "Este enlace no sirve",
+      "expiredBody": "Venció o ya se usó. Crea la cuenta de nuevo para recibir otro enlace.",
+      "expiredAction": "Crear una cuenta"
+    },
+    "forgot": {
+      "title": "¿Olvidaste tu contraseña?",
+      "subtitle": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+      "submit": "Enviar el enlace",
+      "back": "Volver a entrar",
+      "doneTitle": "Revisa tu correo",
+      "doneBody": "Si existe una cuenta con ese correo, enviamos un enlace para restablecer la contraseña. Funciona por poco tiempo."
+    },
+    "reset": {
+      "title": "Elige una contraseña nueva",
+      "subtitle": "Se cerrarán todas tus sesiones y tendrás que entrar de nuevo.",
+      "password": "Contraseña nueva",
+      "submit": "Cambiar la contraseña",
+      "expiredTitle": "Este enlace no sirve",
+      "expiredBody": "Venció o ya se usó. Pide uno nuevo.",
+      "expiredAction": "Pedir un enlace nuevo"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
+import { PageHeader, TabNav } from "@/components/ui";
+import { hasModule } from "@/lib/session";
+import { AccountCrumbs } from "./account-crumbs";
+import { requireContext } from "@/features/auth/server";
+
+/** Frame of every account page: the title and the tabs of its sections. */
+export async function AccountLayout({ children }: { children: ReactNode }) {
+  const [t, shell, { context }] = await Promise.all([
+    getTranslations("account"),
+    getTranslations("shell"),
+    requireContext(),
+  ]);
+  const items = [
+    { href: "/account", label: t("tabs.profile"), exact: true },
+    { href: "/account/security", label: t("tabs.security") },
+    { href: "/account/sessions", label: t("tabs.sessions") },
+    ...(hasModule(context, "oauth")
+      ? [{ href: "/account/connected", label: t("tabs.connected") }]
+      : []),
+    { href: "/account/preferences", label: t("tabs.preferences") },
+    { href: "/account/privacy", label: t("tabs.privacy") },
+  ];
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        trail={
+          <AccountCrumbs
+            label={shell("breadcrumb")}
+            area={shell("areas.account")}
+            backLabel={shell("backTo", { name: shell("areas.account") })}
+            tabs={items}
+          />
+        }
+      />
+      <TabNav items={items} label={t("tabs.label")} />
+      <div className="flex max-w-3xl flex-col gap-5">{children}</div>
+    </>
+  );
+}

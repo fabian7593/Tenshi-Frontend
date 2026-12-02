@@ -1,0 +1,176 @@
+{
+  "account": {
+    "nav": {
+      "account": "Cuenta"
+    },
+    "title": "Tu cuenta",
+    "description": "Tu perfil, tu seguridad y tus preferencias.",
+    "tabs": {
+      "label": "Secciones de la cuenta",
+      "profile": "Perfil",
+      "security": "Seguridad",
+      "sessions": "Sesiones",
+      "connected": "Cuentas conectadas",
+      "preferences": "Preferencias",
+      "privacy": "Privacidad"
+    },
+    "status": {
+      "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "tooManyRequests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "unavailable": "El servicio no responde. Inténtalo en un momento.",
+      "backend": "La solicitud fue rechazada.",
+      "notAllowed": "Tu rol no permite este cambio.",
+      "saved": "Guardado."
+    },
+    "profile": {
+      "title": "Perfil",
+      "description": "Cómo te ven los demás.",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "userName": "Nombre de usuario",
+      "phone": "Teléfono",
+      "save": "Guardar cambios",
+      "email": "Correo",
+      "emailHint": "Para cambiarlo, escribe a soporte.",
+      "userNameHint": "No se puede cambiar aquí.",
+      "language": "Idioma",
+      "avatarUrl": "Enlace de la foto",
+      "avatarUrlHint": "Un enlace que empiece con https:// o una ruta que empiece con /. Déjalo vacío para quitar la foto."
+    },
+    "email": {
+      "title": "Cambiar el correo",
+      "description": "Enviamos un enlace al correo nuevo. El cambio ocurre cuando lo abres.",
+      "newEmail": "Correo nuevo",
+      "currentPassword": "Contraseña actual",
+      "submit": "Enviar el enlace",
+      "sent": "Enviamos un enlace al correo nuevo. Ábrelo para terminar el cambio.",
+      "pending": "Esperando que confirmes {email}. Abre el enlace que enviamos allí."
+    },
+    "news": {
+      "title": "Novedades",
+      "description": "Novedades y ofertas. Los correos de tu cuenta y de seguridad siempre llegan.",
+      "label": "Recibir novedades",
+      "on": "Recibirás novedades.",
+      "off": "No recibirás novedades.",
+      "failed": "No pudimos guardarlo. Inténtalo de nuevo.",
+      "blocked": "No podemos enviar correo a esta dirección. Actualiza tu correo para recibir novedades."
+    },
+    "password": {
+      "title": "Contraseña",
+      "description": "Elige una contraseña fuerte que no uses en otro sitio.",
+      "new": "Contraseña nueva",
+      "save": "Cambiar la contraseña",
+      "saved": "Tu contraseña cambió. Se cerraron tus otras sesiones.",
+      "current": "Contraseña actual"
+    },
+    "twoFactor": {
+      "title": "Verificación en dos pasos",
+      "description": "Un código de una app en tu teléfono, que se pide después de tu contraseña.",
+      "statusOn": "Activada",
+      "statusOff": "Desactivada",
+      "recoveryLeft": "{count, plural, one {# código de recuperación} other {# códigos de recuperación}}",
+      "requiredByRole": "Tu rol exige la verificación en dos pasos.",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "stepsLabel": "Pasos de la configuración",
+      "steps": {
+        "scan": "Escanear",
+        "confirm": "Confirmar",
+        "save": "Guardar"
+      },
+      "startBody": "Necesitarás una app de autenticación, como Google Authenticator, Authy o Microsoft Authenticator.",
+      "start": "Continuar",
+      "cancel": "Cancelar",
+      "scanBody": "Escanea el código con tu app, o escribe la clave a mano. Luego escribe el código de 6 dígitos que muestra la app.",
+      "qrAlt": "Código QR para agregar la cuenta a tu app de autenticación",
+      "manualKey": "Clave para escribir a mano",
+      "copy": "Copiar la clave",
+      "copied": "Copiado.",
+      "copyAll": "Copiar los códigos",
+      "codeLabel": "Código de verificación",
+      "confirm": "Activar",
+      "saveBody": "Guarda estos códigos de recuperación ahora. Cada uno sirve una vez si pierdes el teléfono. No se vuelven a mostrar.",
+      "download": "Descargar",
+      "savedCheck": "Guardé mis códigos de recuperación",
+      "done": "Listo",
+      "disableTitle": "¿Desactivar la verificación en dos pasos?",
+      "disableBody": "Escribe tu contraseña y un código de tu app o un código de recuperación.",
+      "password": "Contraseña",
+      "disableConfirm": "Desactivar"
+    },
+    "sessions": {
+      "limitOne": "Esta plataforma permite una sola sesión: al entrar en otro lugar se cierra esta.",
+      "limitMany": "Esta plataforma permite hasta {count} sesiones: al pasarte, se cierra la más vieja.",
+      "title": "Tus sesiones",
+      "description": "Dónde está abierta tu cuenta. Cierra las que no reconozcas.",
+      "none": "Sin sesiones",
+      "current": "Esta sesión",
+      "unknownDevice": "Dispositivo desconocido",
+      "lastActivity": "Última actividad: {when}",
+      "close": "Cerrar",
+      "closeOthers": "Cerrar todas las demás",
+      "closed": "Sesión cerrada.",
+      "closeTitle": "¿Cerrar esta sesión?",
+      "closeBody": "El dispositivo tendrá que entrar de nuevo.",
+      "closeOthersTitle": "¿Cerrar todas las otras sesiones?",
+      "closeOthersBody": "Todos los dispositivos, menos este, tendrán que entrar de nuevo.",
+      "closeConfirm": "Cerrar sesión",
+      "cancel": "Cancelar"
+    },
+    "connected": {
+      "title": "Cuentas conectadas",
+      "description": "Cuentas de otros servicios con las que puedes entrar.",
+      "none": "Sin cuentas conectadas",
+      "link": "Conectar {provider}",
+      "unlink": "Desconectar",
+      "unlinkTitle": "¿Desconectar {provider}?",
+      "unlinkBody": "No podrás entrar con ella hasta que la conectes de nuevo.",
+      "cancel": "Cancelar"
+    },
+    "preferences": {
+      "title": "Preferencias",
+      "description": "Se aplican al instante y te siguen a todos tus dispositivos.",
+      "language": "Idioma",
+      "theme": "Tema",
+      "saved": "Preferencia guardada."
+    },
+    "privacy": {
+      "export": {
+        "title": "Exportar mis datos",
+        "body": "Descarga todo lo que la aplicación guarda sobre ti, en un archivo JSON.",
+        "action": "Descargar mis datos"
+      },
+      "consents": {
+        "title": "Consentimientos",
+        "body": "Lo que aceptaste. Puedes cambiar de opinión cuando quieras.",
+        "terms": {
+          "title": "Términos de uso",
+          "body": "Reglas para usar el servicio."
+        },
+        "privacy": {
+          "title": "Política de privacidad",
+          "body": "Cómo se tratan tus datos."
+        },
+        "marketing": {
+          "title": "Novedades y ofertas",
+          "body": "Correos con novedades. Es opcional."
+        }
+      },
+      "delete": {
+        "sectionTitle": "Borrar mi cuenta",
+        "sectionBody": "Cierra la cuenta y borra tus datos personales.",
+        "warning": "Esto no se puede deshacer. Se borran tus datos personales y se cierran todas las sesiones.",
+        "action": "Borrar mi cuenta",
+        "title": "¿Borrar tu cuenta?",
+        "body": "Escribe tu correo exactamente para confirmar, y tu contraseña o un código para probar que eres tú.",
+        "confirm": "Borrar para siempre",
+        "cancel": "Cancelar",
+        "password": "Contraseña",
+        "code": "Código de tu app",
+        "codeHint": "Solo si no escribes tu contraseña.",
+        "failed": "La cuenta no se borró."
+      }
+    }
+  }
+}

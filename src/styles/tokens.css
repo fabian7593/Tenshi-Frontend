@@ -1,0 +1,142 @@
+/*
+ * Design tokens of Tenshi Web (specs/040-design-system.md, section 2): option A (Neon), dark by default.
+ * Components use only these names, through the Tailwind utilities of `globals.css`; never a raw color.
+ * Theme: no `data-theme` attribute = "system" (follows the operating system); `data-theme="dark|light"` forces one.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #07090d;
+  --surface: #0d1117;
+  --surface-2: #141b26;
+  --border: #1f2836;
+  --text: #e6edf5;
+  --text-muted: #8d9aad;
+  --accent: #38bdf8;
+  --accent-contrast: #04121c;
+  --accent-hover: #7dd3fc;
+  --accent-active: #0ea5e9;
+  --surface-hover: #1b2535;
+  --danger-hover: #ef4444;
+  --accent-2: #f472b6;
+  --violet: #c4b5fd;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --danger-contrast: #04121c;
+  --info: #60a5fa;
+  --focus: #38bdf8;
+  --accent-soft: rgb(56 189 248 / 0.12);
+  --accent-2-soft: rgb(244 114 182 / 0.14);
+  --violet-soft: rgb(196 181 253 / 0.14);
+  --glow: 0 0 0 1px rgb(56 189 248 / 0.5), 0 0 22px rgb(56 189 248 / 0.25);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 18px 48px rgb(0 0 0 / 0.55);
+  --head-shadow: 0 1px 0 #1f2836, 0 18px 40px rgb(56 189 248 / 0.08);
+  --overlay: rgb(2 4 8 / 0.7);
+  /* Brand panel of the auth pages: dark in both themes (it carries the logo glow) */
+  --brand-bg: #05070a;
+  --brand-text: #e6edf5;
+  --brand-muted: #a9b5c6;
+  --brand-faint: #8d9aad;
+  --brand-border: #1f2836;
+  --brand-accent: #38bdf8;
+  /* Logo: sky-blue lines with a blue glow (the brand panel always uses the dark values) */
+  --logo-line: #38bdf8;
+  --logo-glow: rgb(59 130 246 / 0.95);
+  --logo-halo: rgb(56 189 248 / 0.35);
+  --brand-logo-line: #38bdf8;
+  --brand-logo-glow: rgb(59 130 246 / 0.95);
+  --brand-logo-halo: rgb(56 189 248 / 0.35);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --border: #dce3ec;
+  --text: #0b1220;
+  --text-muted: #526075;
+  --accent: #0369a1;
+  --accent-contrast: #ffffff;
+  --accent-hover: #075985;
+  --accent-active: #0c4a6e;
+  --surface-hover: #e2e8f0;
+  --danger-hover: #991b1b;
+  --accent-2: #be185d;
+  --violet: #6d28d9;
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --danger-contrast: #ffffff;
+  --info: #1d4ed8;
+  --focus: #0369a1;
+  --accent-soft: rgb(3 105 161 / 0.08);
+  --accent-2-soft: rgb(190 24 93 / 0.08);
+  --violet-soft: rgb(109 40 217 / 0.08);
+  --glow: 0 0 0 1px rgb(3 105 161 / 0.25), 0 6px 18px rgb(3 105 161 / 0.14);
+  --shadow-sm: 0 1px 2px rgb(11 18 32 / 0.08);
+  --shadow: 0 6px 18px rgb(11 18 32 / 0.1);
+  --shadow-lg: 0 18px 48px rgb(11 18 32 / 0.16);
+  --head-shadow: 0 1px 0 #dce3ec, 0 12px 28px rgb(11 18 32 / 0.06);
+  --overlay: rgb(11 18 32 / 0.45);
+  --logo-line: #0284c7;
+  --logo-glow: rgb(56 189 248 / 0.55);
+  --logo-halo: rgb(14 165 233 / 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f7;
+    --border: #dce3ec;
+    --text: #0b1220;
+    --text-muted: #526075;
+    --accent: #0369a1;
+    --accent-contrast: #ffffff;
+    --accent-hover: #075985;
+    --accent-active: #0c4a6e;
+    --surface-hover: #e2e8f0;
+    --danger-hover: #991b1b;
+    --accent-2: #be185d;
+    --violet: #6d28d9;
+    --success: #047857;
+    --warning: #b45309;
+    --danger: #b91c1c;
+    --danger-contrast: #ffffff;
+    --info: #1d4ed8;
+    --focus: #0369a1;
+    --accent-soft: rgb(3 105 161 / 0.08);
+    --accent-2-soft: rgb(190 24 93 / 0.08);
+    --violet-soft: rgb(109 40 217 / 0.08);
+    --glow: 0 0 0 1px rgb(3 105 161 / 0.25), 0 6px 18px rgb(3 105 161 / 0.14);
+    --shadow-sm: 0 1px 2px rgb(11 18 32 / 0.08);
+    --shadow: 0 6px 18px rgb(11 18 32 / 0.1);
+    --shadow-lg: 0 18px 48px rgb(11 18 32 / 0.16);
+    --head-shadow: 0 1px 0 #dce3ec, 0 12px 28px rgb(11 18 32 / 0.06);
+    --overlay: rgb(11 18 32 / 0.45);
+    --logo-line: #0284c7;
+    --logo-glow: rgb(56 189 248 / 0.55);
+    --logo-halo: rgb(14 165 233 / 0.18);
+  }
+}
+
+:root {
+  /* Radii live in the Tailwind theme (--radius-sm, --radius-md, --radius-lg, --radius-xl, --radius-full) */
+  --radius: var(--radius-md);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+  --duration-slow: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration: 0ms;
+    --duration-slow: 0ms;
+  }
+}

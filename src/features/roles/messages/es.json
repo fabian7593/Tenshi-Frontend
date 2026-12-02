@@ -1,0 +1,89 @@
+{
+  "roles": {
+    "nav": {
+      "title": "Roles"
+    },
+    "title": "Roles y permisos",
+    "description": "Lo que puede hacer cada tipo de usuario.",
+    "search": "Buscar por nombre o código",
+    "new": "Nuevo rol",
+    "newDescription": "Crea un rol y luego elige sus permisos.",
+    "open": "Abrir",
+    "empty": {
+      "title": "No hay roles",
+      "body": "Nada coincide."
+    },
+    "columns": {
+      "name": "Rol",
+      "level": "Nivel",
+      "permissions": "Permisos",
+      "flags": "Tipo"
+    },
+    "everything": "Todo",
+    "public": "Público",
+    "default": "Por defecto",
+    "system": "Del sistema",
+    "yes": "Sí",
+    "no": "No",
+    "delete": {
+      "action": "Borrar",
+      "title": "¿Borrar el rol {name}?",
+      "body": "Los usuarios con este rol lo pierden. Escribe su código para confirmar."
+    },
+    "cancel": "Cancelar",
+    "deleted": "Rol borrado.",
+    "failed": "El cambio fue rechazado.",
+    "saved": "Guardado.",
+    "errors": {
+      "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "tooManyRequests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "unavailable": "El servicio no responde. Inténtalo en un momento.",
+      "backend": "La solicitud fue rechazada.",
+      "notFound": "Ese rol no existe."
+    },
+    "fields": {
+      "invalidCode": "Hasta 100 letras, dígitos o _ . : -",
+      "required": "Este campo es obligatorio.",
+      "tooLong": "Es demasiado largo.",
+      "invalidLevel": "Un número entero de 1 a 99."
+    },
+    "form": {
+      "code": "Código",
+      "codeHint": "Letras, dígitos y _ . : - . No se puede cambiar después.",
+      "name": "Nombre",
+      "description": "Descripción",
+      "level": "Nivel",
+      "levelHint": "Un rol puede gestionar los roles por debajo de su nivel (100 es el super admin).",
+      "options": "Opciones",
+      "isPublic": "Público",
+      "isPublicHint": "Las personas pueden elegirlo al registrarse.",
+      "isDefault": "Por defecto",
+      "isDefaultHint": "Las cuentas nuevas reciben este rol.",
+      "isOrgAssignable": "Las organizaciones pueden darlo",
+      "isOrgAssignableHint": "Los dueños de organizaciones pueden dar este rol a sus miembros.",
+      "create": "Crear rol",
+      "save": "Guardar cambios",
+      "back": "Volver a roles"
+    },
+    "permissions": {
+      "title": "Permisos",
+      "body": "Agrupados por módulo. Solo aparecen los módulos encendidos. Solo puedes dar permisos que tienes.",
+      "selectModule": "Seleccionar el módulo",
+      "scopeOf": "Alcance de {key}",
+      "scope": {
+        "all": "Todos",
+        "own": "Propios"
+      },
+      "save": "Guardar permisos",
+      "saved": "Permisos guardados.",
+      "failed": "No se guardaron los permisos."
+    },
+    "members": {
+      "title": "{count, plural, one {# persona tiene este rol} other {# personas tienen este rol}}",
+      "none": "Nadie tiene este rol todavía.",
+      "list": "Personas con este rol",
+      "seeAll": "Ver todas en Usuarios"
+    }
+  }
+}

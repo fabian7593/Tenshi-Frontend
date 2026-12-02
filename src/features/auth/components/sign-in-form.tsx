@@ -1,0 +1,97 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useActionState } from "react";
+import { Button, Field, InlineAlert, Input, PasswordInput } from "@/components/ui";
+import { signInAction } from "../actions/sign-in";
+import type { AuthFormState } from "../schemas";
+import { AuthTitle } from "./auth-title";
+import { OAuthButtons } from "./oauth-buttons";
+import { ResendConfirmation } from "./resend-confirmation";
+import { LockedCountdown } from "./locked-countdown";
+
+export interface SignInNotice {
+  /** The sign-in took too long (the 2FA step expired). */
+  expired?: boolean;
+  /** The password was just changed. */
+  reset?: boolean;
+  /** The email was just changed (every session was closed). */
+  emailChanged?: boolean;
+  /** A social sign-in failed. */
+  oauth?: boolean;
+}
+
+/** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
+export function SignInForm({
+  returnTo,
+  notice = {},
+  providers = [],
+}: {
+  returnTo?: string;
+  notice?: SignInNotice;
+  providers?: readonly string[];
+}) {
+  const t = useTranslations("auth");
+  const [state, action, pending] = useActionState<AuthFormState, FormData>(signInAction, {});
+  let alert: { tone: "danger" | "success"; text: string } | null = null;
+  if (state.error === "accountLocked") alert = null;
+  else if (state.error !== undefined) alert = { tone: "danger", text: t(`errors.${state.error}`) };
+  else if (notice.reset === true) alert = { tone: "success", text: t("signIn.resetDone") };
+  else if (notice.emailChanged === true)
+    alert = { tone: "success", text: t("signIn.emailChanged") };
+  else if (notice.expired === true) alert = { tone: "danger", text: t("errors.expired") };
+  else if (notice.oauth === true) alert = { tone: "danger", text: t("errors.oauth") };
+  return (
+    <div className="mx-auto flex w-full max-w-[400px] flex-col gap-5">
+      <form action={action} key={state.email ?? ""} className="flex flex-col gap-5">
+        <AuthTitle title={t("signIn.title")} subtitle={t("signIn.subtitle")} />
+        {alert === null ? null : <InlineAlert tone={alert.tone}>{alert.text}</InlineAlert>}
+        {state.error === "accountLocked" ? (
+          <LockedCountdown key={state.email} seconds={state.retryAfter} />
+        ) : null}
+        {state.error === "accountNotConfirmed" && state.email !== undefined ? (
+          <ResendConfirmation email={state.email} />
+        ) : null}
+        {returnTo === undefined ? null : <input type="hidden" name="returnTo" value={returnTo} />}
+        <Field label={t("signIn.email")}>
+          {(control) => (
+            <Input
+              {...control}
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              defaultValue={state.email}
+              placeholder={t("signIn.emailPlaceholder")}
+            />
+          )}
+        </Field>
+        <Field
+          label={t("signIn.password")}
+          labelAside={
+            <Link href="/forgot-password" className="text-[13px] font-medium">
+              {t("signIn.forgot")}
+            </Link>
+          }
+        >
+          {(control) => (
+            <PasswordInput {...control} name="password" required autoComplete="current-password" />
+          )}
+        </Field>
+        <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">
+          {t("signIn.submit")}
+        </Button>
+      </form>
+      <OAuthButtons providers={providers} />
+      <p className="text-center text-sm text-muted">
+        {t("signIn.noAccount")}{" "}
+        <Link href="/register" className="underline underline-offset-4">
+          {t("signIn.createAccount")}
+        </Link>
+      </p>
+    </div>
+  );
+}

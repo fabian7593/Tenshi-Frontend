@@ -1,0 +1,32 @@
+﻿# dependencies and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# tests
+playwright-report/
+test-results/
+.vitest-cache/
+
+# logs and editors
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# generated local helpers
+.tenshi-web/cache/
+
+# Local preview settings of the editor
+.claude/launch.json

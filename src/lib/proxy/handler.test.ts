@@ -1,0 +1,256 @@
+import { NextRequest } from "next/server";
+import { describe, expect, it, vi } from "vitest";
+import { fakeJwt, productionEnv } from "../../../test/helpers";
+import { parseEnvironment, type WebConfig } from "../config/schema";
+import { createSessionData, openSession, sealSession, SESSION_LIMITS } from "../session/payload";
+import { createRenewer, type RefreshFunction } from "../session/renew";
+import { handleProxy } from "./handler";
+
+const clock = 1_700_000_000_000;
+const parsed = parseEnvironment(productionEnv());
+if (!parsed.ok) throw new Error("test environment is not valid");
+const config: WebConfig = parsed.config;
+const devParsed = parseEnvironment({
+  ...productionEnv(),
+  NODE_ENV: "development",
+  TENSHI_WEB_ORIGIN: "http://localhost:3001",
+});
+if (!devParsed.ok) throw new Error("test environment is not valid");
+
+const tokens = (n: number, expIn = 900) => ({
+  accessToken: fakeJwt({ exp: Math.floor(clock / 1000) + expIn, sid: "s" }),
+  refreshToken: `r${n}`,
+});
+const sealed = (data = createSessionData(tokens(0), clock, "es")) =>
+  sealSession(data, config.sessionKeys, clock);
+
+function run(
+  init: {
+    path?: string;
+    headers?: Record<string, string>;
+    cookie?: string;
+    refresh?: RefreshFunction;
+    config?: WebConfig;
+  } = {},
+) {
+  const refresh =
+    init.refresh ?? vi.fn<RefreshFunction>().mockResolvedValue({ kind: "ok", ...tokens(1) });
+  const headers = new Headers(init.headers);
+  if (init.cookie !== undefined) headers.set("cookie", init.cookie);
+  const request = new NextRequest(`https://app.example.com${init.path ?? "/app"}`, { headers });
+  const used = init.config ?? config;
+  return {
+    refresh,
+    response: handleProxy(request, {
+      config: used,
+      renewer: createRenewer({ refresh, now: () => clock }),
+      now: () => clock,
+      nonce: () => "NONCE",
+    }),
+  };
+}
+
+const setCookies = (response: Response) => response.headers.getSetCookie();
+
+describe("security headers and nonce", () => {
+  it("sets every header, the CSP with the nonce, and forwards the nonce to the page", async () => {
+    const response = await run().response;
+    expect(response.headers.get("content-security-policy")).toContain("'nonce-NONCE'");
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(response.headers.get("strict-transport-security")).toContain("max-age=63072000");
+    expect(response.headers.get("x-middleware-request-x-nonce")).toBe("NONCE");
+    expect(response.headers.get("x-middleware-request-x-tenshi-return-to")).toBe("/app");
+    expect(response.headers.get("x-middleware-request-content-security-policy")).toContain(
+      "'nonce-NONCE'",
+    );
+  });
+
+  it("drops headers that only the proxy may set", async () => {
+    const response = await run({
+      path: "/app?x=1",
+      headers: {
+        "x-nonce": "forged",
+        "x-tenshi-return-to": "https://evil.example.com",
+        "x-middleware-subrequest": "middleware",
+      },
+    }).response;
+    expect(response.headers.get("x-middleware-request-x-nonce")).toBe("NONCE");
+    expect(response.headers.get("x-middleware-request-x-tenshi-return-to")).toBe("/app?x=1");
+    expect(response.headers.get("x-middleware-request-x-middleware-subrequest")).toBeNull();
+  });
+
+  it("uses the development policy on a development configuration", async () => {
+    const response = await run({ config: devParsed.config }).response;
+    expect(response.headers.get("content-security-policy")).toContain("unsafe-eval");
+    expect(response.headers.get("strict-transport-security")).toBeNull();
+  });
+});
+
+describe("session", () => {
+  it("does nothing without a cookie", async () => {
+    const { response, refresh } = run();
+    const result = await response;
+    expect(setCookies(result).some((line) => line.startsWith("__Host-tenshi_session"))).toBe(false);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("leaves a fresh session alone", async () => {
+    const { response, refresh } = run({ cookie: `__Host-tenshi_session=${sealed()}` });
+    expect(
+      setCookies(await response).some((line) => line.startsWith("__Host-tenshi_session")),
+    ).toBe(false);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("never forwards an IP written by the client (leftmost entries of X-Forwarded-For)", async () => {
+    const data = createSessionData(tokens(0, 30), clock, "es");
+    const { response, refresh } = run({
+      cookie: `__Host-tenshi_session=${sealed(data)}`,
+      headers: { "x-forwarded-for": "6.6.6.6, 203.0.113.4" },
+    });
+    await response;
+    expect(refresh).toHaveBeenCalledWith("r0", { clientIp: "203.0.113.4" });
+  });
+
+  it("renews an access token with less than 60 seconds left and sets the new cookie, also for the page", async () => {
+    const data = createSessionData(tokens(0, 30), clock, "es");
+    const { response, refresh } = run({
+      cookie: `a=1; __Host-tenshi_session=${sealed(data)}`,
+      headers: { "x-forwarded-for": "203.0.113.4" },
+    });
+    const result = await response;
+    expect(refresh).toHaveBeenCalledWith("r0", { clientIp: "203.0.113.4" });
+    const line = setCookies(result).find((entry) => entry.startsWith("__Host-tenshi_session="));
+    expect(line).toMatch(/HttpOnly/i);
+    expect(line).toMatch(/SameSite=lax/i);
+    expect(line).toMatch(/Secure/i);
+    expect(line).toMatch(/Path=\//);
+    expect(line).not.toMatch(/Domain/i);
+    const value = /__Host-tenshi_session=([^;]+)/.exec(line ?? "")?.[1] ?? "";
+    const opened = openSession(decodeURIComponent(value), config.sessionKeys, clock);
+    expect(opened.ok && opened.value.data.rt).toBe("r1");
+    const forwarded = result.headers.get("x-middleware-request-cookie") ?? "";
+    expect(forwarded).toContain("a=1");
+    expect(forwarded).toContain(`__Host-tenshi_session=${decodeURIComponent(value)}`);
+  });
+
+  it("two requests at once make one call to the backend", async () => {
+    const data = createSessionData(tokens(0, 30), clock);
+    const refresh = vi.fn<RefreshFunction>().mockResolvedValue({ kind: "ok", ...tokens(1) });
+    const renewer = createRenewer({ refresh, now: () => clock });
+    const make = () =>
+      handleProxy(
+        new NextRequest("https://app.example.com/app", {
+          headers: { cookie: `__Host-tenshi_session=${sealed(data)}` },
+        }),
+        {
+          config,
+          renewer,
+          now: () => clock,
+          nonce: () => "N",
+        },
+      );
+    await Promise.all([make(), make()]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("ends the session when the backend refuses: the cookie is cleared and removed from the request", async () => {
+    const data = createSessionData(tokens(0, 30), clock);
+    const result = await run({
+      cookie: `__Host-tenshi_session=${sealed(data)}; a=1`,
+      refresh: () => Promise.resolve({ kind: "rejected" }),
+    }).response;
+    expect(setCookies(result).find((line) => line.startsWith("__Host-tenshi_session="))).toMatch(
+      /Max-Age=0/i,
+    );
+    expect(result.headers.get("x-middleware-request-cookie")).toBe("a=1");
+  });
+
+  it("keeps the session when the backend is down", async () => {
+    const data = createSessionData(tokens(0, 30), clock);
+    const result = await run({
+      cookie: `__Host-tenshi_session=${sealed(data)}`,
+      refresh: () => Promise.resolve({ kind: "unavailable" }),
+    }).response;
+    expect(setCookies(result).some((line) => line.startsWith("__Host-tenshi_session"))).toBe(false);
+  });
+
+  it("clears a cookie that does not open (tampered or expired)", async () => {
+    const result = await run({ cookie: "__Host-tenshi_session=garbage" }).response;
+    expect(setCookies(result).find((line) => line.startsWith("__Host-tenshi_session="))).toMatch(
+      /Max-Age=0/i,
+    );
+  });
+
+  it("ends a session past the idle cap", async () => {
+    const data = createSessionData(tokens(0), clock - SESSION_LIMITS.idleSeconds * 1000 + 1000);
+    const old = sealSession(
+      { ...data, seen: clock - SESSION_LIMITS.idleSeconds * 1000 + 1000 },
+      config.sessionKeys,
+      clock - 10_000,
+    );
+    const result = await handleProxy(
+      new NextRequest("https://app.example.com/app", {
+        headers: { cookie: `__Host-tenshi_session=${old}` },
+      }),
+      {
+        config,
+        renewer: createRenewer({ refresh: vi.fn(), now: () => clock + 2000 }),
+        now: () => clock + 2000,
+        nonce: () => "N",
+      },
+    );
+    expect(result.headers.getSetCookie().some((line) => /Max-Age=0/i.test(line))).toBe(true);
+  });
+
+  it("writes the activity mark again after a few minutes, and re-seals a cookie of an old key", async () => {
+    const data = {
+      ...createSessionData(tokens(0), clock),
+      seen: clock - SESSION_LIMITS.touchEverySeconds * 1000,
+    };
+    const result = await run({ cookie: `__Host-tenshi_session=${sealed(data)}` }).response;
+    expect(setCookies(result).some((line) => line.startsWith("__Host-tenshi_session="))).toBe(true);
+
+    const rotatedKeys = [config.sessionKeys[1] ?? config.sessionKeys[0]!];
+    const oldCookie = sealSession(createSessionData(tokens(0), clock), rotatedKeys, clock);
+    const second = await run({ cookie: `__Host-tenshi_session=${oldCookie}` }).response;
+    expect(setCookies(second).some((line) => line.startsWith("__Host-tenshi_session="))).toBe(true);
+  });
+
+  it("uses the plain cookie name on an http origin", async () => {
+    const httpConfig = devParsed.config;
+    const data = createSessionData(tokens(0, 30), clock);
+    const cookie = sealSession(data, httpConfig.sessionKeys, clock);
+    const result = await run({ config: httpConfig, cookie: `tenshi_session=${cookie}` }).response;
+    const line = setCookies(result).find((entry) => entry.startsWith("tenshi_session="));
+    expect(line).toBeDefined();
+    expect(line).not.toMatch(/Secure/i);
+  });
+});
+
+describe("locale cookie", () => {
+  it("sets the cookie from Accept-Language and leaves a matching one alone", async () => {
+    const first = await run({ headers: { "accept-language": "es-CR,es;q=0.9" } }).response;
+    expect(setCookies(first).find((line) => line.startsWith("tenshi_locale="))).toMatch(
+      /^tenshi_locale=es;.*Max-Age=31536000/i,
+    );
+    const second = await run({ cookie: "tenshi_locale=es", headers: { "accept-language": "es" } })
+      .response;
+    expect(setCookies(second).some((line) => line.startsWith("tenshi_locale="))).toBe(false);
+  });
+
+  it("makes the preference of the user win over the cookie", async () => {
+    const result = await run({ cookie: `tenshi_locale=en; __Host-tenshi_session=${sealed()}` })
+      .response;
+    expect(setCookies(result).find((line) => line.startsWith("tenshi_locale="))).toMatch(
+      /^tenshi_locale=es/,
+    );
+  });
+
+  it("defaults to English", async () => {
+    const result = await run().response;
+    expect(setCookies(result).find((line) => line.startsWith("tenshi_locale="))).toMatch(
+      /^tenshi_locale=en/,
+    );
+  });
+});

@@ -1,0 +1,251 @@
+import { expect, test, type Page } from "@playwright/test";
+import { USERS, open, alerts, resetMock, signIn } from "./helpers";
+import { TEST_PASSWORD } from "./mock-backend/users";
+
+test.beforeEach(async ({ request }) => {
+  await resetMock(request);
+});
+
+const rowsOf = (page: Page) => page.getByRole("table", { name: "Users" }).getByRole("row");
+const search = (page: Page) => page.getByRole("searchbox", { name: "Search by name or email" });
+
+test.describe("users table", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/users");
+  });
+
+  test("shows the table with pagination from the server", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
+    await expect(rowsOf(page)).toHaveCount(26);
+    await expect(page.getByText("Showing 1 to 25 of 50")).toBeVisible();
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByText("Showing 26 to 50 of 50")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Showing 26 to 50 of 50")).toBeVisible();
+  });
+
+  test("search, filters, sort and size live in the URL and survive a reload", async ({ page }) => {
+    await search(page).fill("persona07");
+    await expect(page).toHaveURL(/q=persona07/);
+    await expect(rowsOf(page)).toHaveCount(2);
+    await search(page).fill("");
+    await expect(page).not.toHaveURL(/q=/);
+    await page.getByRole("combobox", { name: "Role" }).click();
+    await page.getByRole("option", { name: "Administrator", exact: true }).click();
+    await expect(page).toHaveURL(/role_code=admin/);
+    await expect(page.getByRole("button", { name: /Remove the filter Role/ })).toContainText(
+      "Administrator",
+    );
+    await page.getByRole("columnheader", { name: "User" }).getByRole("button").click();
+    await expect(page).toHaveURL(/sort=first_name&order=asc/);
+    await expect(page.getByRole("columnheader", { name: "User" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    await page.reload();
+    await expect(page.getByRole("button", { name: /Remove the filter Role/ })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "User" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page).not.toHaveURL(/role_code/);
+  });
+
+  test("shows 'no results' with Clear filters", async ({ page }) => {
+    await search(page).fill("zzzz-nothing");
+    await expect(page.getByRole("heading", { name: "No results" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear filters" }).last().click();
+    await expect(rowsOf(page)).toHaveCount(26);
+  });
+
+  test("hides a column with the columns menu, in the URL", async ({ page }) => {
+    await page.getByRole("button", { name: "Columns" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Language" }).click();
+    await expect(page).toHaveURL(/hide=language/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("columnheader", { name: "Language" })).toHaveCount(0);
+  });
+
+  test("selects rows and deactivates them in bulk", async ({ page }) => {
+    await search(page).fill("persona02");
+    await expect(rowsOf(page)).toHaveCount(2);
+    await page.getByRole("checkbox", { name: /Select .*Persona02/ }).check();
+    await expect(page.getByRole("status")).toContainText("1 selected");
+    await page.getByRole("button", { name: "Deactivate" }).click();
+    await expect(page.getByText("Deactivated.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Users" }).getByText("Deactivated")).toBeVisible();
+  });
+});
+
+test.describe("users: create, edit, role, sessions, delete", () => {
+  test("creates a user (the password rules are checked), edits it and deletes it with the typed email", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/users/new");
+    await page.getByLabel("First name").fill("Zoe");
+    await page.getByLabel("Last name").fill("Zapata");
+    await page.getByLabel("Email").fill("zoe.zapata@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("weak");
+    await page.getByRole("button", { name: "Create user" }).click();
+    await expect(alerts(page).first()).toBeVisible();
+    await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+    await page.getByRole("button", { name: "Create user" }).click();
+    await expect(page).toHaveURL(/\/platform\/users\/n-/);
+    await expect(page.getByRole("heading", { name: "Zoe Zapata" })).toBeVisible();
+    await page.getByLabel("First name").fill("Zoé");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+    await page.getByRole("combobox", { name: "Role" }).last().click();
+    await page.getByRole("option", { name: "Administrator", exact: true }).click();
+    await page.getByRole("button", { name: "Change the role" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Change the role" }).click();
+    await expect(page.getByText("The role changed.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Mock browser")).toBeVisible();
+    await page.getByRole("button", { name: "Close all sessions" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Close session" }).click();
+    await expect(page.getByText("Sessions closed.", { exact: true })).toBeVisible();
+
+    await open(page, "/platform/users?q=zapata");
+    await page.getByRole("button", { name: /Actions for Zoé Zapata/ }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete this user?" });
+    await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
+    await dialog
+      .getByLabel("Type zoe.zapata@example.com to confirm")
+      .fill("zoe.zapata@example.com");
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByRole("heading", { name: "No results" })).toBeVisible();
+  });
+
+  test("shows the refusal of the backend when the role is above the actor (anti-escalation)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.admin);
+    await open(page, "/platform/users?q=persona02");
+    await page
+      .getByRole("link", { name: /Persona02/ })
+      .first()
+      .click();
+    await page.getByRole("combobox", { name: "Role" }).last().click();
+    await page.getByRole("option", { name: "Super administrator" }).click();
+    await page.getByRole("button", { name: "Change the role" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Change the role" }).click();
+    await expect(
+      page.getByText("You cannot give a role whose permissions you do not fully hold"),
+    ).toBeVisible();
+  });
+});
+
+test.describe("roles and permissions", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.superAdmin);
+  });
+
+  test("lists the roles, creates one and edits its permissions grouped by module", async ({
+    page,
+  }) => {
+    await open(page, "/platform/roles");
+    await expect(
+      page.getByRole("table", { name: "Roles and permissions" }).getByRole("row"),
+    ).toHaveCount(4);
+    await page.getByRole("link", { name: "New role" }).first().click();
+    await page.getByLabel("Code").fill("auditor");
+    await page.getByLabel("Name").fill("Auditor");
+    await page.getByLabel("Level").fill("20");
+    await page.getByRole("button", { name: "Create role" }).click();
+    await expect(page).toHaveURL(/\/platform\/roles\/auditor/);
+    await expect(page.getByRole("region", { name: "audit" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "users" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "credits" })).toHaveCount(0);
+    await page.getByRole("checkbox", { name: /audit.get_all/ }).check();
+    await page.getByRole("button", { name: "Save permissions" }).click();
+    await expect(page.getByText("Permissions saved.", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("checkbox", { name: /audit.get_all/ })).toBeChecked();
+  });
+
+  test("shows the refusal when a permission is not fully held, and who has the role", async ({
+    page,
+  }) => {
+    await open(page, "/platform/roles/admin");
+    await page.getByRole("checkbox", { name: /billing.refund/ }).check();
+    await page.getByRole("button", { name: "Save permissions" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "billing.refund" })).toBeVisible();
+    await expect(page.getByText(/people have this role|person has this role/)).toBeVisible();
+  });
+
+  test("deletes a custom role only with its code typed", async ({ page }) => {
+    await open(page, "/platform/roles/new");
+    await page.getByLabel("Code").fill("temp_role");
+    await page.getByLabel("Name").fill("Temp");
+    await page.getByLabel("Level").fill("5");
+    await page.getByRole("button", { name: "Create role" }).click();
+    await expect(page).toHaveURL(/\/platform\/roles\/temp_role/);
+    await open(page, "/platform/roles");
+    await page.getByRole("button", { name: "Actions for Temp" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
+    await dialog.getByLabel("Type temp_role to confirm").fill("temp_role");
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText("Role deleted.", { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("audit log", () => {
+  test("filters by security and by date, in the URL", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/audit");
+    await expect(page.getByText("Showing 1 to 25 of 30")).toBeVisible();
+    await page.getByRole("combobox", { name: "Security" }).click();
+    await page.getByRole("option", { name: "Yes", exact: true }).click();
+    await expect(page).toHaveURL(/security=true/);
+    await expect(page.getByText("Showing 1 to 10 of 10")).toBeVisible();
+    await page.getByLabel("From").fill("2026-11-02");
+    await expect(page).toHaveURL(/from=2026-11-02/);
+    await page.reload();
+    await expect(page.getByRole("button", { name: /Remove the filter Security/ })).toBeVisible();
+    await expect(page.getByLabel("From")).toHaveValue("2026-11-02");
+  });
+});
+
+test.describe("phone cards", () => {
+  test("users become cards with search, filters, a sort menu and Load more", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/users");
+    const cards = page.getByRole("list", { name: "Users" }).locator("visible=true");
+    await expect(cards.getByRole("listitem")).toHaveCount(25);
+    await expect(page.getByRole("table")).toBeHidden();
+    await page.getByRole("combobox", { name: "Sort by" }).click();
+    await page.getByRole("option", { name: "User, ascending" }).click();
+    await expect(page).toHaveURL(/sort=first_name&order=asc/);
+    await page.getByRole("button", { name: /Load more/ }).click();
+    await expect(page).toHaveURL(/size=50/);
+    await expect(cards.getByRole("listitem")).toHaveCount(50);
+    await page.getByRole("searchbox", { name: "Search by name or email" }).fill("persona03");
+    await expect(cards.getByRole("listitem")).toHaveCount(1);
+  });
+});
+
+test("a client does not get the platform pages", async ({ page }) => {
+  await signIn(page, USERS.client);
+  for (const path of [
+    "/platform/users",
+    "/platform/roles",
+    "/platform/audit",
+    "/platform/users/new",
+  ]) {
+    await open(page, path);
+    await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
+  }
+});
