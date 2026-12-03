@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { planFeature, registerMessages, stringControl, registerNav, roleReport } from "./generate";
+import {
+  planFeature,
+  registerMessages,
+  stringControl,
+  registerNav,
+  roleReport,
+  untranslatedKeys,
+} from "./generate";
 
 const doc = {
   paths: {
@@ -309,5 +316,143 @@ describe("generated files", () => {
     });
     expect(report.holders.b).toEqual(["admin"]);
     expect(report.lacking.viewer).toEqual(["b"]);
+  });
+});
+
+describe("field help and read-only fields when editing", () => {
+  const helpDoc = {
+    paths: crudDoc.paths,
+    components: {
+      schemas: {
+        Thing: {
+          properties: {
+            id: { type: "integer" },
+            name: { type: "string" },
+            code: {
+              type: "string",
+              description:
+                "Unique key of the thing, used by the system and by every integration that refers to it.",
+              example: "WELCOME",
+            },
+            kind: { type: "string", description: "Kind of thing.", example: "<kind>" },
+          },
+        },
+        ThingInput: {
+          properties: {
+            name: { type: "string", maxLength: 50, description: "Name", title: "Thing name" },
+            code: {
+              type: "string",
+              maxLength: 50,
+              description:
+                "Unique key of the thing, used by the system and by every integration that refers to it.",
+              example: "WELCOME",
+            },
+            kind: {
+              type: "string",
+              maxLength: 50,
+              description: "Kind of thing.",
+              example: "<kind>",
+            },
+          },
+        },
+        ThingCreateInput: {
+          properties: {
+            name: { type: "string", maxLength: 50 },
+            code: {
+              type: "string",
+              maxLength: 50,
+              description:
+                "Unique key of the thing, used by the system and by every integration that refers to it.",
+              example: "WELCOME",
+            },
+          },
+        },
+      },
+    },
+  };
+  // Create accepts `code`; edit (ThingEditInput) does not.
+  const editInput = { properties: { name: { type: "string", maxLength: 50 } } };
+  const paths = {
+    ...helpDoc.paths,
+    "/Thing/add": {
+      post: {
+        ...crudDoc.paths["/Thing/add"].post,
+        requestBody: {
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/ThingCreateInput" } },
+          },
+        },
+      },
+    },
+    "/Thing/edit": {
+      put: {
+        ...crudDoc.paths["/Thing/edit"].put,
+        requestBody: {
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/ThingEditInput" } },
+          },
+        },
+      },
+    },
+  };
+  const files = planFeature(
+    {
+      paths,
+      components: { schemas: { ...helpDoc.components.schemas, ThingEditInput: editInput } },
+    },
+    { module: "thing", kind: "crud", area: "platform" },
+  );
+  const content = (suffix: string): string =>
+    files.find((f) => f.path.endsWith(suffix))?.content ?? "";
+
+  it("writes help and examples (not markers) to the messages, and copies them to Spanish", () => {
+    const en = JSON.parse(content("messages/en.json")) as {
+      thing: Record<string, Record<string, string>>;
+    };
+    const es = JSON.parse(content("messages/es.json")) as {
+      thing: Record<string, Record<string, string>>;
+    };
+    expect(en.thing.help?.code).toBe(
+      "Unique key of the thing, used by the system and by every integration that refers to it.",
+    );
+    expect(en.thing.help?.kind).toBeUndefined(); // a short description is already the label
+    expect(en.thing.examples).toEqual({ code: "WELCOME" });
+    expect(es.thing.help?.code).toBe(en.thing.help?.code);
+    expect(en.thing.helpMore).toBe("More about {field}");
+    expect(es.thing.exampleWord).toBe("Ejemplo");
+    expect(untranslatedKeys(content("messages/es.json"))).toContain("help.code");
+    expect(untranslatedKeys(content("messages/es.json"))).toContain("examples.code");
+  });
+
+  it("shows the info-tip in the form and the detail", () => {
+    expect(content("thing-form.generated.tsx")).toContain('help={t("help.code")}');
+    expect(content("thing-form.generated.tsx")).toContain('example={t("examples.code")}');
+    expect(content("thing-form.generated.tsx")).not.toContain('t("examples.kind")');
+    expect(content("crud-pages.generated.tsx")).toContain("<InfoTip");
+    expect(content("crud-pages.generated.tsx")).toContain('help: t("help.code")');
+  });
+
+  it("shows a create-only field as read-only text when editing", () => {
+    const form = content("thing-form.generated.tsx");
+    expect(form).toContain("row === undefined ? (");
+    expect(form).toContain('t("fields.code")');
+    expect(form).toContain("String(row.code");
+    expect(form).not.toContain("String(row.name");
+  });
+});
+
+describe("helpFields in the spec", () => {
+  it("wires the info-tip for fields without a contract description, except the no-example ones", () => {
+    const files = planFeature(crudDoc, {
+      module: "thing",
+      kind: "crud",
+      area: "platform",
+      helpFields: ["note", "active"],
+      helpNoExample: ["active"],
+    });
+    const form = files.find((f) => f.path.endsWith("thing-form.generated.tsx"))?.content ?? "";
+    expect(form).toContain('help={t("help.note")}');
+    expect(form).toContain('example={t("examples.note")}');
+    expect(form).not.toContain('example={t("examples.active")}');
   });
 });

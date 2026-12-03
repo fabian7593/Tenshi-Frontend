@@ -25,6 +25,8 @@ export { ErrorState } from "./error-state";
 export { Field } from "./field";
 export type { FieldControlProps } from "./field";
 export { HScroll } from "./h-scroll";
+export { InfoTip } from "./info-tip";
+export type { InfoTipProps } from "./info-tip";
 export { VScroll } from "./v-scroll";
 export { IconButton } from "./icon-button";
 export { LoadError } from "./load-error";

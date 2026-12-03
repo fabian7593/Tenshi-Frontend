@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Button, Card, CardContent, LoadError, PageHeader } from "@/components/ui";
+import { Button, Card, CardContent, InfoTip, LoadError, PageHeader } from "@/components/ui";
 import { can } from "@/lib/session";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { getNotification } from "./dal/notification.generated";
@@ -60,14 +60,34 @@ export async function NotificationDetailPage({ id }: { id: string }) {
   const row = found.value;
   const t = await getTranslations("notification");
   const format = await getFormatter();
-  const fields: { name: string; value: string }[] = [
+  const fields: { name: string; value: string; help?: string; example?: string }[] = [
     { name: "id", value: String(row.id ?? "") },
-    { name: "code", value: row.code ?? "" },
-    { name: "type", value: row.type ?? "" },
-    { name: "subject", value: row.subject ?? "" },
-    { name: "email_message", value: row.email_message ?? "" },
-    { name: "notification_message", value: row.notification_message ?? "" },
-    { name: "another_message", value: row.another_message ?? "" },
+    { name: "code", value: row.code ?? "", help: t("help.code"), example: t("examples.code") },
+    { name: "type", value: row.type ?? "", help: t("help.type"), example: t("examples.type") },
+    {
+      name: "subject",
+      value: row.subject ?? "",
+      help: t("help.subject"),
+      example: t("examples.subject"),
+    },
+    {
+      name: "email_message",
+      value: row.email_message ?? "",
+      help: t("help.email_message"),
+      example: t("examples.email_message"),
+    },
+    {
+      name: "notification_message",
+      value: row.notification_message ?? "",
+      help: t("help.notification_message"),
+      example: t("examples.notification_message"),
+    },
+    {
+      name: "another_message",
+      value: row.another_message ?? "",
+      help: t("help.another_message"),
+      example: t("examples.another_message"),
+    },
     {
       name: "required_send_email",
       value:
@@ -76,11 +96,32 @@ export async function NotificationDetailPage({ id }: { id: string }) {
           : row.required_send_email === false
             ? t("no")
             : "",
+      help: t("help.required_send_email"),
     },
-    { name: "email_template", value: row.email_template ?? "" },
-    { name: "action_text", value: row.action_text ?? "" },
-    { name: "action_url", value: row.action_url ?? "" },
-    { name: "language", value: row.language ?? "" },
+    {
+      name: "email_template",
+      value: row.email_template ?? "",
+      help: t("help.email_template"),
+      example: t("examples.email_template"),
+    },
+    {
+      name: "action_text",
+      value: row.action_text ?? "",
+      help: t("help.action_text"),
+      example: t("examples.action_text"),
+    },
+    {
+      name: "action_url",
+      value: row.action_url ?? "",
+      help: t("help.action_url"),
+      example: t("examples.action_url"),
+    },
+    {
+      name: "language",
+      value: row.language ?? "",
+      help: t("help.language"),
+      example: t("examples.language"),
+    },
     {
       name: "text_from_email_message_json",
       value:
@@ -89,6 +130,7 @@ export async function NotificationDetailPage({ id }: { id: string }) {
           : row.text_from_email_message_json === false
             ? t("no")
             : "",
+      help: t("help.text_from_email_message_json"),
     },
     {
       name: "created_date",
@@ -126,7 +168,17 @@ export async function NotificationDetailPage({ id }: { id: string }) {
           <dl className="grid max-w-3xl gap-x-6 gap-y-4 sm:grid-cols-[minmax(10rem,14rem)_1fr]">
             {fields.map((field) => (
               <Fragment key={field.name}>
-                <dt className="text-sm font-semibold text-muted">{t(`fields.${field.name}`)}</dt>
+                <dt className="flex items-center gap-1.5 text-sm font-semibold text-muted">
+                  {t(`fields.${field.name}`)}
+                  {field.help === undefined ? null : (
+                    <InfoTip
+                      label={t("helpMore", { field: t(`fields.${field.name}`) })}
+                      help={field.help}
+                      example={field.example}
+                      exampleLabel={t("exampleWord")}
+                    />
+                  )}
+                </dt>
                 <dd className="whitespace-pre-wrap break-words text-[15px]">
                   {field.value === "" ? (
                     <>

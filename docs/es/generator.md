@@ -46,6 +46,18 @@ Solo se reescriben los archivos `*.generated.*`; el resto se escribe solo si no 
 
 En inglés la etiqueta de un campo (columnas, formularios, detalle) es el `x-label` del contrato; si no hay, el `title`; si no, una `description` corta (60 caracteres como máximo); si no, el nombre humanizado. En español el generador escribe el nombre humanizado y **no traduce**: abre `src/features/<módulo>/messages/es.json` y cambia a mano los textos de `columns` y `fields` (y `errors.reasons`). Nunca se reescriben.
 
+### Ayuda en cada campo
+
+Un campo cuya propiedad del contrato trae `description` lleva un botón ⓘ junto a su etiqueta (formularios y detalle). Se abre con el mouse, el teclado y un toque, y muestra la ayuda y el `example` de la propiedad (un marcador como `"<code>"` se ignora). Los textos van a `help.<campo>` y `examples.<campo>` en los mensajes; en español el generador copia el texto en inglés e imprime las claves por traducir.
+
+Mientras el backend no describa sus campos, lístalos en el archivo de spec y escribe los textos a mano en los dos archivos de mensajes:
+
+```json
+{ "helpFields": ["code", "type"], "helpNoExample": ["type"] }
+```
+
+Un campo que está en la entrada de crear y no en la de editar (por ejemplo un código que no puede cambiar) se muestra como texto de solo lectura en el formulario de editar.
+
 ### Límite conocido
 
 Documentos no se puede generar: en el contrato `GET /Document/get_all` devuelve `data: {}` sin esquema de fila. El backend debe tiparlo; el generador lo avisa y no escribe nada.
@@ -64,4 +76,4 @@ En `.claude/skills/`: `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tens
 
 ## Página de componentes (solo desarrollo)
 
-`/dev/components` muestra cada componente con sus estados, en claro y oscuro. Responde 404 en producción salvo que se defina `TENSHI_FRONTEND_COMPONENTS_PAGE=1` (las pruebas end-to-end lo definen).
+`/dev/components` muestra cada componente con sus estados, agrupados en acciones, formularios, datos, feedback, navegación y capas, con un índice a la izquierda (un menú en el teléfono) y arriba botones para cambiar el tema y la plantilla. Responde 404 en producción salvo que se defina `TENSHI_FRONTEND_COMPONENTS_PAGE=1` (las pruebas end-to-end lo definen).

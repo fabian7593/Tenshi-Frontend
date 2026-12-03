@@ -1,10 +1,10 @@
 {
   "notification": {
     "nav": {
-      "title": "Notification"
+      "title": "Notificaciones"
     },
-    "title": "Notification",
-    "description": "Lo de notification en la plataforma.",
+    "title": "Notificaciones",
+    "description": "Las plantillas de las notificaciones y correos que envía la plataforma.",
     "search": "Buscar",
     "yes": "Sí",
     "no": "No",
@@ -13,28 +13,56 @@
       "body": "Nada coincide con estos filtros."
     },
     "columns": {
-      "code": "Code",
-      "type": "Type",
-      "subject": "Subject",
-      "email_message": "Email message",
-      "notification_message": "Notification message"
+      "code": "Código",
+      "type": "Tipo",
+      "subject": "Asunto",
+      "email_message": "Mensaje del correo",
+      "notification_message": "Mensaje en la app"
     },
     "fields": {
-      "action_text": "Action text",
-      "action_url": "Action url",
-      "another_message": "Another message",
-      "code": "Code",
-      "created_date": "Created date",
-      "email_message": "Email message",
-      "email_template": "Email template",
+      "action_text": "Texto del botón",
+      "action_url": "Enlace de la acción",
+      "another_message": "Mensaje adicional",
+      "code": "Código",
+      "created_date": "Creada",
+      "email_message": "Mensaje del correo",
+      "email_template": "Plantilla del correo",
       "id": "Id",
-      "is_deleted": "Is deleted",
-      "language": "Language",
-      "notification_message": "Notification message",
-      "required_send_email": "Required send email",
-      "subject": "Subject",
-      "text_from_email_message_json": "Text from email message json",
-      "type": "Type"
+      "is_deleted": "Eliminada",
+      "language": "Idioma",
+      "notification_message": "Mensaje en la app",
+      "required_send_email": "Enviar también por correo",
+      "subject": "Asunto",
+      "text_from_email_message_json": "Textos desde emailMessages.json",
+      "type": "Tipo"
+    },
+    "helpMore": "Más sobre {field}",
+    "exampleWord": "Ejemplo",
+    "help": {
+      "code": "Nombre único de esta notificación. El sistema lo usa para encontrarla, por eso no puede repetirse.",
+      "type": "El grupo al que pertenece la notificación: APPOINTMENT, APPOINTMENT_CREDIT, GENERAL o SYSTEM.",
+      "subject": "El título de la notificación y el asunto del correo. Puedes escribir el texto, o el nombre de un mensaje de emailMessages.json.",
+      "email_message": "El cuerpo del correo. Puedes escribir el texto, o el nombre de un mensaje de emailMessages.json.",
+      "another_message": "Un texto extra para tus propias pantallas. No se usa en el correo.",
+      "notification_message": "El texto que se muestra en la app. No se usa en el correo.",
+      "required_send_email": "Actívalo para enviar también esta notificación por correo.",
+      "text_from_email_message_json": "Si está activo, el asunto y el mensaje del correo no se toman de este registro: se buscan en emailMessages.json por el nombre que se envía con la notificación, en el idioma de la persona que la recibe. Si está apagado, se usan tal cual el asunto y el mensaje escritos aquí.",
+      "email_template": "El diseño del correo a usar, escrito sin la extensión .html. Déjalo vacío para usar el diseño por defecto.",
+      "action_url": "A dónde va la persona al hacer clic en la notificación o en el botón del correo.",
+      "action_text": "El texto del botón del correo. Déjalo vacío si el correo no lleva botón.",
+      "language": "El idioma de la notificación, por ejemplo en o es. Déjalo vacío para usar el idioma de la configuración."
+    },
+    "examples": {
+      "code": "bienvenida_usuario",
+      "type": "GENERAL",
+      "subject": "Te damos la bienvenida a la plataforma",
+      "email_message": "Hola, tu cuenta ya está lista.",
+      "another_message": "¡Bienvenido! Tu cuenta ya está lista.",
+      "notification_message": "Tu cuenta ya está lista.",
+      "email_template": "notificationEmail",
+      "action_url": "https://example.com/inicio",
+      "action_text": "Empezar",
+      "language": "es"
     },
     "new": "Nuevo registro",
     "newDescription": "Completa los campos y guarda.",

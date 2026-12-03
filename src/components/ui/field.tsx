@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { cn } from "./cn";
+import { InfoTip } from "./info-tip";
 
 /** What a control needs to be tied to its label, help and error. */
 export interface FieldControlProps {
@@ -18,12 +19,30 @@ export interface FieldProps {
   error?: ReactNode;
   /** Something at the right of the label (for example a "Forgot it?" link). */
   labelAside?: ReactNode;
+  /** Info-tip content: what the field means. Needs `helpLabel`. */
+  help?: ReactNode;
+  /** Info-tip example value. */
+  example?: ReactNode;
+  /** Translated texts of the info-tip: button name and the word "Example". */
+  helpLabel?: string;
+  exampleLabel?: string;
   className?: string;
   children: (control: FieldControlProps) => ReactNode;
 }
 
 /** Label, control, help and error of one form field, wired with ids and ARIA. */
-export function Field({ label, hint, error, labelAside, className, children }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  labelAside,
+  help,
+  example,
+  helpLabel,
+  exampleLabel,
+  className,
+  children,
+}: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -34,9 +53,14 @@ export function Field({ label, hint, error, labelAside, className, children }: F
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-semibold">
-          {label}
-        </label>
+        <span className="flex items-center gap-1.5">
+          <label htmlFor={id} className="text-sm font-semibold">
+            {label}
+          </label>
+          {help === undefined || helpLabel === undefined ? null : (
+            <InfoTip label={helpLabel} help={help} example={example} exampleLabel={exampleLabel} />
+          )}
+        </span>
         {labelAside}
       </div>
       {children({

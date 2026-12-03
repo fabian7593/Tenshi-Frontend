@@ -13,6 +13,10 @@ export interface FeatureSpec {
   /** Operation ids ("GET /Notification/get_all") to include; empty means all that the kind allows. */
   operations?: string[];
   list?: { columns?: string[]; search?: string };
+  /** Fields that get an info-tip even if the contract has no `description` yet; their texts are written by hand in `messages/*.json` (`help.<field>`, `examples.<field>`). */
+  helpFields?: string[];
+  /** Fields of `helpFields` that have no example text. */
+  helpNoExample?: string[];
 }
 
 export interface PlannedFile {
@@ -29,6 +33,7 @@ interface SchemaProp {
   title?: string;
   description?: string;
   "x-label"?: string;
+  example?: unknown;
   enum?: unknown[];
 }
 interface SchemaObject {
@@ -388,6 +393,38 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
       `/** \`${getOp.key}\`: one row by id. */\nexport async function get${P}(\n  session: SessionData,\n  id: string,\n): Promise<Result<${P}Row, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(getOp.path)},\n    accessToken: session.at,\n    query: { id },\n    schema: envelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return { ok: true, value: result.value.data };\n}`,
     );
 
+  /** Info-tip texts: `description` is the help (unless it already is the label) and `example` its example (never a marker like "<code>"). */
+  const helpTexts: Record<string, { help: string; example?: string }> = {};
+  for (const f of Object.keys(fieldProps).sort((a, b) => a.localeCompare(b))) {
+    const p = fieldProps[f];
+    if (p === undefined || scalar(p) === "unknown") continue;
+    const description = p.description?.trim() ?? "";
+    if (spec.helpFields?.includes(f) === true) {
+      // Texts written by hand: the generator only wires them (placeholder text if the message file is new).
+      helpTexts[f] = {
+        help: description === "" ? labelOf(f, p, "en") : description,
+        ...(spec.helpNoExample?.includes(f) === true ? {} : { example: "" }),
+      };
+      continue;
+    }
+    if (description === "" || description === labelOf(f, p, "en")) continue;
+    const ex = p.example;
+    const exampleText =
+      (typeof ex === "string" || typeof ex === "number") && !/^<.*>$/.test(String(ex))
+        ? String(ex)
+        : undefined;
+    helpTexts[f] = {
+      help: description,
+      ...(exampleText === undefined ? {} : { example: exampleText }),
+    };
+  }
+  /** Props that put the info-tip next to a label (empty when the field has no help). */
+  const helpProps = (f: string): string => {
+    const h = helpTexts[f];
+    if (h === undefined) return "";
+    return ` help={t("help.${f}")}${h.example === undefined ? "" : ` example={t("examples.${f}")}`} helpLabel={t("helpMore", { field: t("fields.${f}") })} exampleLabel={t("exampleWord")}`;
+  };
+
   const messages = (lang: "en" | "es") =>
     JSON.stringify(
       {
@@ -414,6 +451,15 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
                     .sort((a, b) => a.localeCompare(b))
                     .filter((f) => scalar(fieldProps[f] ?? {}) !== "unknown")
                     .map((f) => [f, labelOf(f, fieldProps[f], lang)]),
+                ),
+                helpMore: lang === "en" ? "More about {field}" : "Más sobre {field}",
+                exampleWord: lang === "en" ? "Example" : "Ejemplo",
+                // Spanish starts as a copy of the English text: translate it by hand (the generator prints the keys).
+                help: Object.fromEntries(Object.entries(helpTexts).map(([f, h]) => [f, h.help])),
+                examples: Object.fromEntries(
+                  Object.entries(helpTexts).flatMap(([f, h]) =>
+                    h.example === undefined || h.example === "" ? [] : [[f, h.example]],
+                  ),
                 ),
                 new: lang === "en" ? "New record" : "Nuevo registro",
                 newDescription:
@@ -561,8 +607,33 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     }),
   );
   const crudTestImports = formMutations.map((m) => m.inputName).join(", ");
-  const formBody = submitFields
-    .map((f) => {
+  // A field of the create form that the edit operation does not accept shows as read-only text when editing.
+  const readOnlyNames = new Set(
+    canCreate && canEdit
+      ? createM.fields
+          .filter((f) => !editM.fields.some((e) => e.name === f.name))
+          .map((f) => f.name)
+      : [],
+  );
+  const readOnlyField = (f: FormField, create: string): string => {
+    const raw = `row.${f.name}`;
+    const shown =
+      f.kind === "switch"
+        ? `${raw} === true ? t("yes") : ${raw} === false ? t("no") : ""`
+        : `String(${raw} ?? "")`;
+    return L(
+      "          {row === undefined ? (",
+      create,
+      "          ) : (",
+      '            <div className="flex flex-col gap-2">',
+      `              <span className="text-sm font-semibold">{t("fields.${f.name}")}</span>`,
+      '              <p className="break-words text-[15px]">{(' + shown + ') || "—"}</p>',
+      "            </div>",
+      "          )}",
+    );
+  };
+  const formBodyOf = (f: FormField): string => {
+    {
       const label = `t("fields.${f.name}")`;
       const err = `fieldError("${f.name}")`;
       const dflt = `row?.${f.name} ?? ""`;
@@ -576,7 +647,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
         );
       if (f.kind === "select")
         return L(
-          `          <Field label={${label}} error={${err}}>`,
+          `          <Field label={${label}} error={${err}}${helpProps(f.name)}>`,
           `            {(control) => (`,
           `              <Select id={control.id} label={${label}} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={${JSON.stringify(f.options ?? [])}.map((value) => ({ value, label: value }))} />`,
           `            )}`,
@@ -587,11 +658,14 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           ? `<Textarea {...control} name="${f.name}" defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`
           : `<Input {...control} name="${f.name}"${f.kind === "number" ? ' type="number"' : f.inputType === undefined ? "" : ` type="${f.inputType}"`} defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`;
       return L(
-        `          <Field label={${label}} error={${err}}>`,
+        `          <Field label={${label}} error={${err}}${helpProps(f.name)}>`,
         `            {(control) => ${control}}`,
         `          </Field>`,
       );
-    })
+    }
+  };
+  const formBody = submitFields
+    .map((f) => (readOnlyNames.has(f.name) ? readOnlyField(f, formBodyOf(f)) : formBodyOf(f)))
     .join("\n");
   const switches = submitFields.filter((f) => f.kind === "switch");
   const stateful = submitFields.filter((f) => f.kind === "switch" || f.kind === "select");
@@ -729,7 +803,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     canEdit ? 'import Link from "next/link";' : "",
     detailOn ? 'import { notFound } from "next/navigation";' : "",
     `import { ${detailOn && rowFields.some((f) => (props[f]?.format ?? "") === "date-time") ? "getFormatter, " : ""}getTranslations } from "next-intl/server";`,
-    `import { ${canEdit ? "Button, " : ""}${detailOn ? "Card, CardContent, LoadError, " : ""}PageHeader } from "@/components/ui";`,
+    `import { ${canEdit ? "Button, " : ""}${detailOn ? "Card, CardContent, InfoTip, LoadError, " : ""}PageHeader } from "@/components/ui";`,
     'import { can } from "@/lib/session";',
     'import { NoAccess, openPage, pageCrumbs } from "@/features/home";',
     detailOn ? `import { get${P} } from "./dal/${spec.module}.generated";` : "",
@@ -800,8 +874,11 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           rowFields.some((f) => (props[f]?.format ?? "") === "date-time")
             ? "  const format = await getFormatter();"
             : "",
-          "  const fields: { name: string; value: string }[] = [",
-          ...rowFields.map((f) => `    { name: ${q(f)}, value: ${valueOf(f)} },`),
+          "  const fields: { name: string; value: string; help?: string; example?: string }[] = [",
+          ...rowFields.map((f) => {
+            const h = helpTexts[f];
+            return `    { name: ${q(f)}, value: ${valueOf(f)}${h === undefined ? "" : `, help: t("help.${f}")${h.example === undefined ? "" : `, example: t("examples.${f}")`}`} },`;
+          }),
           "  ];",
           scalar(props[columns[0] ?? idField] ?? {}) === "string"
             ? `  const title = row.${columns[0] ?? idField} ?? t("detailTitle");`
@@ -836,7 +913,17 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           '          <dl className="grid max-w-3xl gap-x-6 gap-y-4 sm:grid-cols-[minmax(10rem,14rem)_1fr]">',
           "            {fields.map((field) => (",
           "              <Fragment key={field.name}>",
-          '                <dt className="text-sm font-semibold text-muted">{t(`fields.${field.name}`)}</dt>',
+          '                <dt className="flex items-center gap-1.5 text-sm font-semibold text-muted">',
+          "                  {t(`fields.${field.name}`)}",
+          "                  {field.help === undefined ? null : (",
+          "                    <InfoTip",
+          '                      label={t("helpMore", { field: t(`fields.${field.name}`) })}',
+          "                      help={field.help}",
+          "                      example={field.example}",
+          '                      exampleLabel={t("exampleWord")}',
+          "                    />",
+          "                  )}",
+          "                </dt>",
           '                <dd className="whitespace-pre-wrap break-words text-[15px]">',
           '                  {field.value === "" ? (',
           "                    <>",
@@ -1111,6 +1198,18 @@ const csv = (text: string): string[] =>
     .map((s) => s.trim())
     .filter((s) => s !== "");
 
+/** Keys of a feature's messages file whose Spanish text is still the English copy (`help.*`, `examples.*`). */
+export function untranslatedKeys(json: string): string[] {
+  const root = Object.values(JSON.parse(json) as Record<string, Record<string, unknown>>)[0] ?? {};
+  const keys: string[] = [];
+  for (const group of ["help", "examples"]) {
+    const block = root[group];
+    if (typeof block === "object" && block !== null)
+      keys.push(...Object.keys(block).map((k) => `${group}.${k}`));
+  }
+  return keys;
+}
+
 /** `generate feature <module> [--kind= --area= --icon= --spec=file --dry-run --defaults]`. */
 export async function runGenerate(argv: readonly string[], io: CliIo): Promise<number> {
   const [what, module, ...rest] = argv;
@@ -1194,6 +1293,11 @@ export async function runGenerate(argv: readonly string[], io: CliIo): Promise<n
     const action = exists && !file.overwrite ? "skip (exists)" : exists ? "overwrite" : "create";
     io.out(`${dry ? "[dry-run] " : ""}${action}  ${file.path}`);
     if (!dry && !(exists && !file.overwrite)) io.files.write(full, file.content);
+    if (file.path.endsWith("/messages/es.json") && !(exists && !file.overwrite)) {
+      const keys = untranslatedKeys(file.content);
+      if (keys.length > 0)
+        io.out(`  translate by hand in ${file.path} (copied from English): ${keys.join(", ")}`);
+    }
   }
   const registrations: [string, (text: string, m: string) => string][] = [
     ["src/features/navigation.ts", registerNav],

@@ -95,6 +95,8 @@ export function OtpInput({
             boxes.current[index] = node;
           }}
           value={digit}
+          // One character wide by nature: without it each box asks for ~20 characters and stretches a grid parent
+          size={1}
           inputMode="numeric"
           autoComplete={index === 0 ? "one-time-code" : "off"}
           pattern="[0-9]"

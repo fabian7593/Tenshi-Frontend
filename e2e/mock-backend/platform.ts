@@ -249,7 +249,7 @@ export function createPlatformMock() {
     notifications = Array.from({ length: 12 }, (_, index) => ({
       id: index + 1,
       code: `notice_${String(index + 1).padStart(2, "0")}`,
-      type: index % 2 === 0 ? "email" : "push",
+      type: index % 2 === 0 ? "GENERAL" : "SYSTEM",
       subject: `Subject ${String(index + 1)}`,
       email_message: `Message ${String(index + 1)}`,
       language: "en",

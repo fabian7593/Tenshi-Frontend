@@ -46,6 +46,18 @@ Only `*.generated.*` files are rewritten; the rest are written only when they do
 
 In English the label of a field (columns, forms, detail) is the contract `x-label`, else `title`, else a short `description` (60 characters at most), else the humanized name. In Spanish the generator writes the humanized name and does **not** translate: open `src/features/<module>/messages/es.json` and change the texts under `columns` and `fields` (and `errors.reasons`) by hand. They are never rewritten.
 
+### Help on each field
+
+A field whose contract property has a `description` gets an ⓘ button next to its label (forms and detail). It opens with the mouse, the keyboard and a tap, and shows the help and the `example` of the property (a placeholder such as `"<code>"` is ignored). The texts go to `help.<field>` and `examples.<field>` in the messages; in Spanish the generator copies the English text and prints the keys to translate.
+
+While the backend does not describe its fields, list them in the spec file and write the texts by hand in both message files:
+
+```json
+{ "helpFields": ["code", "type"], "helpNoExample": ["type"] }
+```
+
+A field that the create input has and the edit input does not (for example a code that cannot change) shows as read-only text in the edit form.
+
 ### Known limit
 
 Documents cannot be generated: in the contract `GET /Document/get_all` answers `data: {}` without a row schema. The backend must type it; the generator says so and writes nothing.
@@ -64,4 +76,4 @@ In `.claude/skills/`: `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tens
 
 ## Components page (development only)
 
-`/dev/components` shows every component with its states, in light and dark. It answers 404 in production unless `TENSHI_FRONTEND_COMPONENTS_PAGE=1` is set (the end-to-end tests set it).
+`/dev/components` shows every component with its states, grouped in actions, forms, data, feedback, navigation and layers, with an index on the left (a menu on a phone) and buttons on top to switch the theme and the template. It answers 404 in production unless `TENSHI_FRONTEND_COMPONENTS_PAGE=1` is set (the end-to-end tests set it).

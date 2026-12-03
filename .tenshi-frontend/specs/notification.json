@@ -1,5 +1,23 @@
 {
   "module": "notification",
   "kind": "crud",
-  "area": "platform"
+  "area": "platform",
+  "helpFields": [
+    "code",
+    "type",
+    "subject",
+    "email_message",
+    "another_message",
+    "notification_message",
+    "required_send_email",
+    "text_from_email_message_json",
+    "email_template",
+    "action_url",
+    "action_text",
+    "language"
+  ],
+  "helpNoExample": [
+    "required_send_email",
+    "text_from_email_message_json"
+  ]
 }

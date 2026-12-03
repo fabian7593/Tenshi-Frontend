@@ -56,12 +56,26 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
             <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert>
           ) : null}
           {row === undefined ? null : <input type="hidden" name="id" value={String(row.id)} />}
-          <Field label={t("fields.code")} error={fieldError("code")}>
+          <Field
+            label={t("fields.code")}
+            error={fieldError("code")}
+            help={t("help.code")}
+            example={t("examples.code")}
+            helpLabel={t("helpMore", { field: t("fields.code") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Input {...control} name="code" defaultValue={row?.code ?? ""} maxLength={60} />
             )}
           </Field>
-          <Field label={t("fields.subject")} error={fieldError("subject")}>
+          <Field
+            label={t("fields.subject")}
+            error={fieldError("subject")}
+            help={t("help.subject")}
+            example={t("examples.subject")}
+            helpLabel={t("helpMore", { field: t("fields.subject") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -71,7 +85,14 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               />
             )}
           </Field>
-          <Field label={t("fields.email_message")} error={fieldError("email_message")}>
+          <Field
+            label={t("fields.email_message")}
+            error={fieldError("email_message")}
+            help={t("help.email_message")}
+            example={t("examples.email_message")}
+            helpLabel={t("helpMore", { field: t("fields.email_message") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Textarea
                 {...control}
@@ -81,12 +102,23 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               />
             )}
           </Field>
-          <Field label={t("fields.type")} error={fieldError("type")}>
+          <Field
+            label={t("fields.type")}
+            error={fieldError("type")}
+            help={t("help.type")}
+            example={t("examples.type")}
+            helpLabel={t("helpMore", { field: t("fields.type") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => <Input {...control} name="type" defaultValue={row?.type ?? ""} />}
           </Field>
           <Field
             label={t("fields.notification_message")}
             error={fieldError("notification_message")}
+            help={t("help.notification_message")}
+            example={t("examples.notification_message")}
+            helpLabel={t("helpMore", { field: t("fields.notification_message") })}
+            exampleLabel={t("exampleWord")}
           >
             {(control) => (
               <Textarea
@@ -97,7 +129,14 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               />
             )}
           </Field>
-          <Field label={t("fields.another_message")} error={fieldError("another_message")}>
+          <Field
+            label={t("fields.another_message")}
+            error={fieldError("another_message")}
+            help={t("help.another_message")}
+            example={t("examples.another_message")}
+            helpLabel={t("helpMore", { field: t("fields.another_message") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Textarea
                 {...control}
@@ -121,7 +160,14 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               onCheckedChange={setRequiredSendEmail}
             />
           </div>
-          <Field label={t("fields.email_template")} error={fieldError("email_template")}>
+          <Field
+            label={t("fields.email_template")}
+            error={fieldError("email_template")}
+            help={t("help.email_template")}
+            example={t("examples.email_template")}
+            helpLabel={t("helpMore", { field: t("fields.email_template") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -131,7 +177,14 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               />
             )}
           </Field>
-          <Field label={t("fields.action_text")} error={fieldError("action_text")}>
+          <Field
+            label={t("fields.action_text")}
+            error={fieldError("action_text")}
+            help={t("help.action_text")}
+            example={t("examples.action_text")}
+            helpLabel={t("helpMore", { field: t("fields.action_text") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Textarea
                 {...control}
@@ -141,7 +194,14 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               />
             )}
           </Field>
-          <Field label={t("fields.action_url")} error={fieldError("action_url")}>
+          <Field
+            label={t("fields.action_url")}
+            error={fieldError("action_url")}
+            help={t("help.action_url")}
+            example={t("examples.action_url")}
+            helpLabel={t("helpMore", { field: t("fields.action_url") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -168,7 +228,14 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
               onCheckedChange={setTextFromEmailMessageJson}
             />
           </div>
-          <Field label={t("fields.language")} error={fieldError("language")}>
+          <Field
+            label={t("fields.language")}
+            error={fieldError("language")}
+            help={t("help.language")}
+            example={t("examples.language")}
+            helpLabel={t("helpMore", { field: t("fields.language") })}
+            exampleLabel={t("exampleWord")}
+          >
             {(control) => (
               <Input
                 {...control}
