@@ -4,6 +4,10 @@ import { checkBackend, runConfig } from "./config";
 import { runContract } from "./contract";
 import { runDoctor } from "./doctor";
 import { runDocs } from "./docs";
+import { runGenerate } from "./generate";
+import { runMap } from "./map";
+import { runRoles } from "./roles";
+import { runGenerateScreen } from "./screen";
 import { runInit } from "./init";
 import { runPreview } from "./preview";
 import type { CliIo } from "./io";
@@ -27,8 +31,14 @@ const HELP = `Tenshi Frontend CLI: npm run tf -- <command>  (tw is a temporary a
   contract sync --url=<address>               the same, from a running backend
   contract sync --check [--from=|--url=]      fail when contract/ is old
   check [--keep-going]                        everything the CI runs
-  generate ...                                planned for phase 1c
-  map                                         planned for phase 1c`;
+  generate feature <module> [--kind=read-only|detail|dashboard|crud|wizard] [--area=app|org|platform]
+           [--spec=<file>] [--dry-run] [--defaults]
+                                              the screens of a backend module, from the contract (asks first)
+  generate screen <module>/<name> --kind=list|detail|form|wizard|dashboard [--dry-run]
+                                              one screen added to an existing feature
+  map [--check]                               write (or verify) .tenshi-frontend/map.md and map.json
+  roles                                       read the roles of the development backend into .tenshi-frontend/roles.json
+                                              (credentials from .env.local, never from arguments)`;
 
 /** Entry of the CLI. Returns the exit code. */
 export async function main(argv: readonly string[], io: CliIo): Promise<number> {
@@ -52,9 +62,11 @@ export async function main(argv: readonly string[], io: CliIo): Promise<number> 
     case "check":
       return runCheck(rest, io);
     case "generate":
+      return rest[0] === "screen" ? runGenerateScreen(rest.slice(1), io) : runGenerate(rest, io);
     case "map":
-      io.err(`"${command}" arrives with phase 1c (generator and map).`);
-      return 2;
+      return runMap(rest, io);
+    case "roles":
+      return runRoles(io);
     case undefined:
     case "help":
       io.out(HELP);

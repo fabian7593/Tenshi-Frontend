@@ -17,6 +17,7 @@ export const CHECK_STEPS: readonly CheckStep[] = [
   { name: "contract", npm: ["run", "contract:check"] },
   { name: "config schema", npm: ["run", "tf", "--", "config", "schema", "--check"] },
   { name: "gallery", npm: ["run", "tf", "--", "docs", "screenshots", "--check"] },
+  { name: "map", npm: ["run", "tf", "--", "map", "--check"] },
   { name: "tests", npm: ["run", "test:coverage"] },
   { name: "build and secret scan", npm: ["run", "secret-scan"] },
 ];

@@ -27,7 +27,7 @@ Thumbs.db
 .vscode/
 
 # generated local helpers
-.tenshi-web/cache/
+.tenshi-frontend/cache/
 
 # Local preview settings of the editor
 .claude/launch.json

@@ -86,7 +86,7 @@ Backend 2.1 items needed first: 1, 2 and 3 (1a); 5 (1b); 7 (1c). See [080-backen
    of my backend.
 2. As a **developer**, I run `npm run tf -- generate feature notification --area=platform` and get working list,
    detail and form screens with menu entry, permissions, messages and tests.
-3. As an **AI agent**, I read `.tenshi-web/map.md` and use the `tenshi-web-feature` skill to build a feature with
+3. As an **AI agent**, I read `.tenshi-frontend/map.md` and use the `tenshi-frontend-feature` skill to build a feature with
    the scripts, asking the person only for real decisions.
 
 ### Acceptance criteria

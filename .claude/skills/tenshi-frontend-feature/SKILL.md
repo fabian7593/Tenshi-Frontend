@@ -1,0 +1,18 @@
+---
+name: tenshi-frontend-feature
+description: Build the screens of a backend module in Tenshi Frontend. Use when the user asks for a new module, list, CRUD, detail or dashboard screen for a backend module. Reads the map and the contract, asks what the screen is for, runs `generate feature`, adjusts with a spec file, adds hand-written pieces only where needed, runs `check`.
+---
+
+# Feature of a backend module
+
+Every step is a command that also works by hand.
+
+1. Know what exists: `npm run tf -- map` then read `.tenshi-frontend/map.md`. If the backend changed, use the `tenshi-frontend-contract` skill first.
+2. Know who can see it: `npm run tf -- roles` (reads the development super admin from `.env.local`; never pass credentials as arguments). It writes `.tenshi-frontend/roles.json`; the generator then lists the roles that hold each `x-permission`.
+3. **Ask the person** (do not guess): what the screen is for (`read-only`, `detail`, `dashboard`, `crud`, `wizard`; read-only uses only GET), which operations, the area (`app`, `org`, `platform`), who sees it, the columns.
+4. Plan without writing: `npx tsx scripts/tf.ts generate feature <module> --kind=<kind> --area=<area> --defaults --dry-run`. (`npm run` swallows some flags on Windows PowerShell; `npx tsx scripts/tf.ts` does not.)
+5. Generate: the same command without `--dry-run`. Answers are saved in `.tenshi-frontend/specs/<module>.json`; regenerate later with `--spec=.tenshi-frontend/specs/<module>.json`.
+6. `crud` also generates the create and edit forms, the detail page (`/[id]`, needs the contract `GET .../get`), the delete confirmation, and hides each piece without its permission; `detail` generates the detail page. English labels come from the contract `x-label`/`title`; translate the Spanish ones by hand in `messages/es.json` (never rewritten). Only `*.generated.*` files are rewritten. Put business rules and hand-written UI in other files; never edit generated ones.
+7. Run `npm run tf -- map`, then `npm run tf -- check`. Show the screen to the owner (visual approval) before moving on.
+
+Never: text in code (messages in `en.json` and `es.json`), role ids, secrets in the browser.

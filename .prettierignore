@@ -10,3 +10,4 @@ playwright-report
 test-results
 specs
 THIRD_PARTY_NOTICES.md
+.tenshi-frontend

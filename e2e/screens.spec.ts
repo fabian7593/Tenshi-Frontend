@@ -23,6 +23,10 @@ const SIGNED_IN = [
   "/platform/roles/admin",
   "/platform/roles/new",
   "/platform/audit",
+  "/platform/notification",
+  "/platform/notification/new",
+  "/platform/notification/1",
+  "/platform/notification/1/edit",
 ];
 
 async function publicPages(
@@ -79,6 +83,11 @@ for (const theme of THEMES) {
       await page.getByRole("menuitem", { name: "Delete" }).click();
       await expect(page.getByRole("dialog", { name: "Delete this user?" })).toBeVisible();
       await expectNoViolations(page, "delete user dialog", true);
+      await page.keyboard.press("Escape");
+      await open(page, "/platform/notification/1");
+      await page.getByRole("button", { name: "Delete" }).click();
+      await expect(page.getByRole("dialog", { name: "Delete this record?" })).toBeVisible();
+      await expectNoViolations(page, "delete record dialog", true);
       await page.keyboard.press("Escape");
       await open(page, "/account/privacy");
       await page.getByRole("button", { name: "Delete my account" }).click();

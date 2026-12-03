@@ -1,0 +1,67 @@
+# Generator and skills
+
+A new screen for a backend module takes one command and a review. Scripts do the repetitive work; people and agents decide.
+
+All commands work by hand. On Windows PowerShell `npm run` swallows some flags, so the examples use `npx tsx scripts/tf.ts` (the same as `npm run tf --`).
+
+## Know the backend
+
+| Command                                     | Does                                                                                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `npm run tf -- contract sync --from=<path>` | Copies `openapi.json` into `contract/` and generates types and zod schemas                                                    |
+| `npm run tf -- map`                         | Writes `.tenshi-frontend/map.md` and `map.json`: features, routes, permissions, backend operations, tests. `--check` verifies |
+| `npm run tf -- roles`                       | Reads the roles of the development backend into `.tenshi-frontend/roles.json`                                                 |
+
+`roles` signs in as the development super admin with `TENSHI_DEV_ADMIN_EMAIL` and `TENSHI_DEV_ADMIN_PASSWORD` from `.env.local` (or the environment), never from arguments, and prints no value. A test fails when the map is old: run `map` after adding a feature, a route or a test.
+
+## Generate a feature
+
+```
+npx tsx scripts/tf.ts generate feature <module> [--kind=read-only|detail|dashboard|crud|wizard]
+  [--area=app|org|platform] [--spec=<file>] [--dry-run] [--defaults]
+```
+
+On a terminal it asks first: what the screen is for, which operations, the area and the columns. It lists every operation with its `x-permission` and, when `roles.json` exists, the roles that hold it. A read-only screen uses only the `GET` operations. The answers are saved in `.tenshi-frontend/specs/<module>.json`; generate again with `--spec=` and no questions. `--defaults` skips the questions.
+
+It writes, from the contract:
+
+- zod schemas, the DAL call of the list and (for `crud`) one call per write operation, and Server Actions that check the permission with `can`;
+- the list page with the standard `DataTable`, the route, `nav.ts` with the permissions, messages in English and Spanish, and tests;
+- the registration of the menu entries and messages.
+
+Only `*.generated.*` files are rewritten; the rest are written only when they do not exist. The result is deterministic. A module (tag) with several resources gives one screen per resource: the one of its `get_all`.
+
+### What `crud` and `detail` add
+
+- **Create and edit forms** (`components/<module>-form.generated.tsx`, routes `/new` and `/[id]/edit`) built from the `*Input` schema of the contract with the `src/components/ui` fields, in the same style as the profile and password forms: text, long text, number and switch fields, `required` and `maxLength` from the contract (including `allOf` with extra `required`). Empty required fields are refused before the call.
+- **Backend refusals**: a 4xx answer with `data.field` shows its `info` under that field; with `data.reason` the text comes from `errors.reasons.<reason>` in the messages (add your own there), and without a known reason the backend `info` shows on top.
+- **Detail page** (`/[id]`) with the `GET .../get` operation by id: every field of the row, with Edit and Delete only for who can.
+- **Delete confirmation** (`components/<module>-delete.generated.tsx`): the existing `ConfirmDialog`, clear text, destructive button, loading state, and an error message if it fails.
+- **Permissions**: every Server Action checks `can(...)`, and every piece (New button, row menu, Edit, Delete, each route) is hidden when the user lacks the permission.
+- Messages in `en` and `es` (`fields`, `form`, `delete`, `errors`, `new`) and unit tests of the generated input schemas.
+
+`detail` generates only the detail page; `crud` also generates the forms when the contract has the write operations (`POST .../add`, `PUT .../edit`, `DELETE .../delete`). The edit form needs the `get` operation. `messages/*.json` are written only when they do not exist: to get new keys in a feature generated before, delete its two message files and generate again.
+
+### Labels
+
+In English the label of a field (columns, forms, detail) is the contract `x-label`, else `title`, else a short `description` (60 characters at most), else the humanized name. In Spanish the generator writes the humanized name and does **not** translate: open `src/features/<module>/messages/es.json` and change the texts under `columns` and `fields` (and `errors.reasons`) by hand. They are never rewritten.
+
+### Known limit
+
+Documents cannot be generated: in the contract `GET /Document/get_all` answers `data: {}` without a row schema. The backend must type it; the generator says so and writes nothing.
+
+## One more screen
+
+```
+npx tsx scripts/tf.ts generate screen <module>/<name> --kind=list|detail|form|wizard|dashboard [--dry-run]
+```
+
+Creates the screen and its route in an existing feature and adds its `title` and `description` to both message files.
+
+## Skills for AI agents
+
+In `.claude/skills/`: `tenshi-frontend-feature`, `tenshi-frontend-screen`, `tenshi-frontend-contract`, `tenshi-frontend-review` and `tenshi-frontend-ui-check`. Each step is one of the commands above; the skill asks the person when a decision is theirs. `AGENTS.md` holds the standard in short form.
+
+## Components page (development only)
+
+`/dev/components` shows every component with its states, in light and dark. It answers 404 in production unless `TENSHI_FRONTEND_COMPONENTS_PAGE=1` is set (the end-to-end tests set it).

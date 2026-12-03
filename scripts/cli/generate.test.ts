@@ -1,0 +1,313 @@
+import { describe, expect, it } from "vitest";
+import { planFeature, registerMessages, stringControl, registerNav, roleReport } from "./generate";
+
+const doc = {
+  paths: {
+    "/Thing/get_all": {
+      get: {
+        tags: ["thing"],
+        "x-permission": "thing.get_all",
+        responses: {
+          "200": {
+            content: {
+              "application/json": {
+                schema: { properties: { data: { items: { $ref: "#/components/schemas/Thing" } } } },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/Thing/delete": { delete: { tags: ["thing"], "x-permission": "thing.delete" } },
+  },
+  components: {
+    schemas: {
+      Thing: {
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string" },
+          note: { type: ["string", "null"] },
+        },
+      },
+    },
+  },
+};
+
+describe("planFeature", () => {
+  it("is deterministic and read-only uses only GET permissions", () => {
+    const spec = { module: "thing", kind: "read-only" as const, area: "platform" as const };
+    const a = planFeature(doc, spec);
+    expect(planFeature(doc, spec)).toEqual(a);
+    const nav = a.find((f) => f.path.endsWith("nav.generated.ts"));
+    expect(nav?.content).toContain('["thing.get_all"]');
+    expect(nav?.content).not.toContain("thing.delete");
+    expect(a.find((f) => f.path.endsWith("schemas.generated.ts"))?.content).toContain(
+      "z.string().nullish()",
+    );
+  });
+
+  it("fails when there is no list operation", () => {
+    expect(() =>
+      planFeature({ paths: {} }, { module: "x", kind: "read-only", area: "app" }),
+    ).toThrow();
+  });
+});
+
+const crudDoc = {
+  paths: {
+    ...doc.paths,
+    "/Thing/get": {
+      get: {
+        tags: ["thing"],
+        "x-permission": "thing.get_by_id",
+        parameters: [{ name: "id", in: "query" }],
+      },
+    },
+    "/Thing/add": {
+      post: {
+        tags: ["thing"],
+        "x-permission": "thing.create",
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                allOf: [{ $ref: "#/components/schemas/ThingInput" }, { required: ["name"] }],
+              },
+            },
+          },
+        },
+      },
+    },
+    "/Thing/edit": {
+      put: {
+        tags: ["thing"],
+        "x-permission": "thing.update",
+        parameters: [{ name: "id", in: "query" }],
+        requestBody: {
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/ThingInput" } },
+          },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      ...doc.components.schemas,
+      ThingInput: {
+        properties: {
+          name: { type: "string", maxLength: 50, title: "Thing name" },
+          note: { type: ["string", "null"], maxLength: 500 },
+          active: { type: "boolean" },
+          status: { type: "string", enum: ["draft", "live"] },
+          site_url: { type: ["string", "null"], maxLength: 800 },
+          contact_email: { type: ["string", "null"] },
+          email_message: { type: "string", maxLength: 100 },
+          is_deleted: { type: "boolean" },
+        },
+      },
+    },
+  },
+};
+
+describe("crud: forms, detail and delete confirmation", () => {
+  const spec = { module: "thing", kind: "crud" as const, area: "platform" as const };
+  const files = planFeature(crudDoc, spec);
+  const content = (suffix: string): string =>
+    files.find((f) => f.path.endsWith(suffix))?.content ?? "";
+
+  it("generates the form, the detail pages, the delete dialog and the routes", () => {
+    const paths = files.map((f) => f.path);
+    for (const wanted of [
+      "src/features/thing/components/thing-form.generated.tsx",
+      "src/features/thing/components/thing-delete.generated.tsx",
+      "src/features/thing/crud-pages.generated.tsx",
+      "src/app/(shell)/platform/thing/new/page.tsx",
+      "src/app/(shell)/platform/thing/[id]/page.tsx",
+      "src/app/(shell)/platform/thing/[id]/edit/page.tsx",
+    ])
+      expect(paths).toContain(wanted);
+    for (const file of files) if (file.overwrite) expect(file.path).toMatch(/\.generated\./);
+    expect(planFeature(crudDoc, spec)).toEqual(files);
+  });
+
+  it("builds the input schemas from the contract: required from allOf, max length, nullable", () => {
+    const schemas = content("schemas.generated.ts");
+    expect(schemas).toContain('name: z.string().trim().min(1, "required").max(50, "tooLong")');
+    expect(schemas).toContain('note: z.string().max(500, "tooLong").nullish()');
+    expect(schemas).toContain("active: z.boolean().nullish()");
+    expect(schemas).toContain("export const thingEditInput");
+  });
+
+  it("passes the id and the body to edit, and shows backend reasons", () => {
+    expect(content("dal/thing.generated.ts")).toContain("query: { id },\n    body,");
+    const actions = content("actions.generated.ts");
+    expect(actions).toContain('can(access.context, "thing.update")');
+    expect(actions).toContain("fieldErrorsOf(parsed.error)");
+    expect(actions).toContain("shortText(data?.reason)");
+    expect(actions).toContain("shortText(data?.field)");
+    expect(actions).toContain("editThingFormAction");
+  });
+
+  it("hides every piece without its permission", () => {
+    const detail = content("crud-pages.generated.tsx");
+    expect(detail).toContain('can(access.context, "thing.create")');
+    expect(detail).toContain('can(access.context, "thing.get_by_id")');
+    expect(detail).toContain('can(access.context, "thing.update") ? (');
+    expect(detail).toContain('can(access.context, "thing.delete") ? <ThingDeleteButton');
+    const list = content("pages.generated.tsx");
+    expect(list).toContain('create: can(access.context, "thing.create")');
+    expect(content("thing-table.generated.tsx")).toContain("can.create");
+  });
+
+  it("asks before deleting, with a destructive button and a loading state", () => {
+    const dialog = content("thing-delete.generated.tsx");
+    expect(dialog).toContain("<ConfirmDialog");
+    expect(dialog).toContain("pending={pending}");
+    expect(dialog).toContain("deleteThingAction(id)");
+  });
+
+  it("uses the contract title for the English label and the humanized name in Spanish", () => {
+    const en = JSON.parse(content("messages/en.json")) as {
+      thing: { fields: Record<string, string>; delete: { title: string } };
+    };
+    const es = JSON.parse(content("messages/es.json")) as {
+      thing: { fields: Record<string, string>; delete: { title: string } };
+    };
+    expect(en.thing.fields.name).toBe("Thing name");
+    expect(es.thing.fields.name).toBe("Name");
+    expect(en.thing.delete.title).toBe("Delete this record?");
+    expect(es.thing.delete.title).toBe("¿Eliminar este registro?");
+  });
+
+  it("tests the generated input schemas", () => {
+    const test = content("thing.generated.test.ts");
+    expect(test).toContain("thingAddInput.safeParse(input)");
+    expect(test).toContain("thingEditInput.safeParse(input)");
+  });
+
+  it("chooses the control by the contract: one line up to 255, url, email, enum", () => {
+    expect(stringControl("note", { maxLength: 255 }).kind).toBe("text");
+    expect(stringControl("note", {}).kind).toBe("text");
+    expect(stringControl("note", { maxLength: 256 }).kind).toBe("textarea");
+    expect(stringControl("action_url", { maxLength: 800 })).toEqual({
+      kind: "text",
+      inputType: "url",
+    });
+    expect(stringControl("url", {}).inputType).toBe("url");
+    expect(stringControl("email", {}).inputType).toBe("email");
+    expect(stringControl("contact_email", {}).inputType).toBe("email");
+    expect(stringControl("email_message", {}).inputType).toBeUndefined();
+    expect(stringControl("email_template", {}).inputType).toBeUndefined();
+    expect(stringControl("status", { enum: ["a", "b"] })).toEqual({
+      kind: "select",
+      options: ["a", "b"],
+    });
+    const form = content("thing-form.generated.tsx");
+    expect(form).toContain('name="site_url" type="url"');
+    expect(form).toContain('name="contact_email" type="email"');
+    expect(form).not.toMatch(/name="email_message" type=/);
+    expect(form).toContain("<Select");
+    expect(form).toContain('options={["draft","live"]');
+  });
+
+  it("orders the form: required first, then the order of the contract", () => {
+    const form = content("thing-form.generated.tsx");
+    const at = (name: string): number => form.search(new RegExp(`name="${name}"`));
+    // required: name, email_message?  Only `name` is required (allOf); the rest follow the contract order
+    expect(at("name")).toBeLessThan(at("note"));
+    expect(at("note")).toBeLessThan(at("site_url"));
+    expect(at("site_url")).toBeLessThan(at("contact_email"));
+    expect(at("contact_email")).toBeLessThan(at("email_message"));
+  });
+
+  it("gives the tab a title and shows an empty value as a dash", () => {
+    const pages = content("crud-pages.generated.tsx");
+    expect(pages).toContain("export async function ThingTabTitle");
+    expect(pages).toContain('t("emptyValue")');
+    expect(pages).toContain("—");
+    const routes = files.filter((f) => f.path.endsWith("/page.tsx") && f.path.includes("thing/"));
+    for (const route of routes.filter((r) => !r.path.endsWith("thing/page.tsx")))
+      expect(route.content).toContain("generateMetadata");
+    const en = JSON.parse(content("messages/en.json")) as { thing: { emptyValue: string } };
+    expect(en.thing.emptyValue).toBe("Empty");
+  });
+
+  it("a detail screen has the detail page and no forms", () => {
+    const detailOnly = planFeature(crudDoc, { ...spec, kind: "detail" });
+    const paths = detailOnly.map((f) => f.path);
+    expect(paths).toContain("src/app/(shell)/platform/thing/[id]/page.tsx");
+    expect(paths).not.toContain("src/app/(shell)/platform/thing/new/page.tsx");
+    expect(paths.some((p) => p.endsWith("form.generated.tsx"))).toBe(false);
+  });
+
+  it("without get the screen has the create form and no detail", () => {
+    const rest = Object.fromEntries(
+      Object.entries(crudDoc.paths).filter(([path]) => path !== "/Thing/get"),
+    ) as typeof crudDoc.paths;
+    const noGet = planFeature({ ...crudDoc, paths: rest }, spec).map((f) => f.path);
+    expect(noGet).toContain("src/app/(shell)/platform/thing/new/page.tsx");
+    expect(noGet).not.toContain("src/app/(shell)/platform/thing/[id]/edit/page.tsx");
+  });
+});
+
+describe("generated files", () => {
+  const spec = { module: "thing", kind: "crud" as const, area: "platform" as const };
+  const paths = planFeature(doc, spec).map((f) => f.path);
+
+  it("plans the page, table, route, test and actions, and only overwrites generated files", () => {
+    expect(paths).toContain("src/features/thing/pages.generated.tsx");
+    expect(paths).toContain("src/features/thing/components/thing-table.generated.tsx");
+    expect(paths).toContain("src/app/(shell)/platform/thing/page.tsx");
+    expect(paths).toContain("src/features/thing/actions.generated.ts");
+    for (const file of planFeature(doc, spec))
+      if (file.overwrite) expect(file.path).toMatch(/\.generated\./);
+  });
+
+  it("checks the permission in every action", () => {
+    const actions = planFeature(doc, spec).find((f) => f.path.endsWith("actions.generated.ts"));
+    expect(actions?.content).toContain('can(access.context, "thing.delete")');
+  });
+
+  it("registers a feature once", () => {
+    const nav = 'import { a } from "./a/nav";\n\nexport const allNav = [...aNav];\n';
+    const once = registerNav(nav, "thing");
+    expect(once).toContain("...thingNav]");
+    expect(registerNav(once, "thing")).toBe(once);
+    const msgs = "  en: [\n    x,\n  ],\n  es: [\n    y,\n  ],\n";
+    const done = registerMessages(msgs, "thing");
+    expect(done).toContain("thing/messages/en.json");
+    expect(done).toContain("thing/messages/es.json");
+    expect(registerMessages(done, "thing")).toBe(done);
+  });
+
+  it("registers in an array that prettier wrapped, and refuses an untyped list", () => {
+    const wrapped = "export const allNav = [\n  ...aNav,\n  ...bNav,\n];\n";
+    expect(registerNav(wrapped, "thing")).toContain("...bNav, ...thingNav];");
+    const untyped = {
+      paths: {
+        "/X/get_all": {
+          get: {
+            tags: ["x"],
+            "x-permission": "x.get_all",
+            responses: { "200": { content: { "application/json": { schema: {} } } } },
+          },
+        },
+      },
+    };
+    expect(() => planFeature(untyped, { module: "x", kind: "read-only", area: "app" })).toThrow(
+      /untyped/,
+    );
+  });
+
+  it("reports which roles hold a permission and which lack one", () => {
+    const report = roleReport(["a", "b"], {
+      roles: [
+        { name: "admin", permissions: ["a", "b"] },
+        { name: "viewer", permissions: ["a"] },
+      ],
+    });
+    expect(report.holders.b).toEqual(["admin"]);
+    expect(report.lacking.viewer).toEqual(["b"]);
+  });
+});

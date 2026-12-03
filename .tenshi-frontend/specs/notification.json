@@ -1,0 +1,5 @@
+{
+  "module": "notification",
+  "kind": "crud",
+  "area": "platform"
+}

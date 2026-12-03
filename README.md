@@ -39,6 +39,7 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [Security](docs/en/security.md)                       | [Seguridad](docs/es/security.md)                             |
 | [Deployment](docs/en/deployment.md)                   | [Despliegue](docs/es/deployment.md)                          |
 | [Testing](docs/en/testing.md)                         | [Pruebas](docs/es/testing.md)                                |
+| [Generator and skills](docs/en/generator.md)          | [Generador y skills](docs/es/generator.md)                   |
 
 ## Commands
 
@@ -51,6 +52,8 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | `npm run tf -- docs screenshots`               | Takes the gallery of templates                                             |
 | `npm run tf -- doctor`                         | Checks the environment (names only, never values)                          |
 | `npm run tf -- contract sync --from=<backend>` | Copies `openapi.json` and generates the types                              |
+| `npm run tf -- map` / `roles`                  | The map of the web; the roles of the development backend                   |
+| `npx tsx scripts/tf.ts generate feature <m>`   | The screens of a backend module, from the contract (asks first)            |
 | `npm run tf -- check`                          | Everything the CI runs                                                     |
 | `npm run e2e`                                  | Builds and runs Playwright against a mock backend                          |
 

@@ -12,7 +12,7 @@ const badgeVariants = cva(
         pink: "bg-accent-2-soft text-accent-2",
         violet: "bg-violet-soft text-violet",
         success: "bg-success/8 text-success",
-        warning: "bg-warning/5 text-warning",
+        warning: "bg-warning/10 text-text",
         danger: "bg-danger/8 text-danger",
       },
     },

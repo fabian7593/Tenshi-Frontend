@@ -78,4 +78,4 @@ Examples use `example.com` and invented data.
 ## XII. Token economy
 
 Scripts before prompts: the generator, the project map and the checks exist so that people and AI agents read less
-and write less. An agent reads `.tenshi-web/map.md` before reading code.
+and write less. An agent reads `.tenshi-frontend/map.md` before reading code.

@@ -17,7 +17,7 @@ export interface MockUser {
 
 const base = {
   ui: [],
-  modules: ["users", "documents", "roles", "audit", "privacy"],
+  modules: ["users", "documents", "roles", "audit", "privacy", "notification"],
   twoFactor: false,
   organizations: [],
 };
@@ -33,6 +33,11 @@ const platformPermissions: Record<string, "all" | "own"> = {
   "session.read": "all",
   "session.revoke": "all",
   "audit.get_all": "all",
+  "notification.get_all": "all",
+  "notification.get_by_id": "all",
+  "notification.create": "all",
+  "notification.update": "all",
+  "notification.delete": "all",
 };
 
 export const USERS: readonly MockUser[] = [
@@ -72,6 +77,14 @@ export const USERS: readonly MockUser[] = [
       { id: "org-2", name: "Globex", role: "org_owner" },
     ],
     permissions: { "organization_member.get_all": "all" },
+  },
+  {
+    ...base,
+    email: "rita.reader@example.com",
+    name: "Rita Reader",
+    role: { code: "admin", name: "Administrator", level: 80, system_key: "admin" },
+    tenancy: "single",
+    permissions: { "notification.get_all": "all", "notification.get_by_id": "all" },
   },
   {
     ...base,

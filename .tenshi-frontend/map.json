@@ -1,0 +1,164 @@
+[
+  {
+    "name": "account",
+    "routes": [
+      "/account",
+      "/account/connected",
+      "/account/preferences",
+      "/account/privacy",
+      "/account/security",
+      "/account/sessions"
+    ],
+    "permissions": [],
+    "operations": [
+      "DELETE /privacy/account",
+      "GET /auth/2fa/status",
+      "GET /auth/oauth/identities",
+      "GET /me/profile",
+      "GET /me/sessions",
+      "GET /privacy/consents",
+      "GET /privacy/export",
+      "POST /auth/2fa/confirm",
+      "POST /auth/2fa/disable",
+      "POST /auth/2fa/setup",
+      "POST /me/email",
+      "POST /me/password",
+      "POST /privacy/consents",
+      "PUT /me/profile"
+    ],
+    "tests": [
+      "account/actions/account-actions.test.ts",
+      "account/components/account-1b2.test.tsx",
+      "account/components/account.test.tsx"
+    ]
+  },
+  {
+    "name": "audit",
+    "routes": [
+      "/platform/audit"
+    ],
+    "permissions": [
+      "audit.get_all"
+    ],
+    "operations": [
+      "GET /audit"
+    ],
+    "tests": []
+  },
+  {
+    "name": "auth",
+    "routes": [
+      "/[area]/[[...path]]",
+      "/confirm-email/[token]",
+      "/confirm/[token]",
+      "/forgot-password",
+      "/page.tsx",
+      "/register",
+      "/reset-password/[token]",
+      "/sign-in",
+      "/two-factor",
+      "/unsubscribe/[token]"
+    ],
+    "permissions": [],
+    "operations": [
+      "GET /app/capabilities",
+      "GET /auth/password-policy",
+      "GET /me/context",
+      "GET /me/organizations",
+      "POST /auth/2fa/verify",
+      "POST /auth/login",
+      "POST /auth/logout",
+      "POST /auth/logout_all",
+      "POST /auth/oauth/exchange",
+      "POST /auth/refresh_token",
+      "POST /auth/register",
+      "POST /auth/resend_confirmation",
+      "POST /forgot_password",
+      "POST /me/organization",
+      "PUT /me/preferences"
+    ],
+    "tests": [
+      "auth/actions/actions.test.ts",
+      "auth/components/account-forms.test.tsx",
+      "auth/components/forms.test.tsx",
+      "auth/dal/auth-dal.test.ts",
+      "auth/dal/dal.test.ts"
+    ]
+  },
+  {
+    "name": "home",
+    "routes": [
+      "/[area]/[[...path]]"
+    ],
+    "permissions": [],
+    "operations": [],
+    "tests": [
+      "home/home.test.tsx",
+      "home/nav.test.ts"
+    ]
+  },
+  {
+    "name": "notification",
+    "routes": [
+      "/platform/notification",
+      "/platform/notification/[id]",
+      "/platform/notification/[id]/edit",
+      "/platform/notification/new"
+    ],
+    "permissions": [
+      "notification.create",
+      "notification.delete",
+      "notification.get_all",
+      "notification.get_by_id",
+      "notification.update"
+    ],
+    "operations": [
+      "DELETE /Notification/delete",
+      "GET /Notification/get",
+      "GET /Notification/get_all",
+      "POST /Notification/add",
+      "PUT /Notification/edit"
+    ],
+    "tests": [
+      "notification/notification.generated.test.ts"
+    ]
+  },
+  {
+    "name": "roles",
+    "routes": [
+      "/platform/roles",
+      "/platform/roles/[code]",
+      "/platform/roles/new"
+    ],
+    "permissions": [
+      "role.get_all",
+      "role.manage",
+      "user.get_all"
+    ],
+    "operations": [],
+    "tests": [
+      "roles/components/roles.test.tsx"
+    ]
+  },
+  {
+    "name": "users",
+    "routes": [
+      "/platform/users",
+      "/platform/users/[id]",
+      "/platform/users/new"
+    ],
+    "permissions": [
+      "role.assign",
+      "session.read",
+      "session.revoke",
+      "user.create",
+      "user.delete",
+      "user.get_all",
+      "user.update"
+    ],
+    "operations": [],
+    "tests": [
+      "users/actions/users-actions.test.ts"
+    ]
+  }
+]

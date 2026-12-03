@@ -44,6 +44,7 @@ export default defineConfig({
       env: {
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
+        TENSHI_FRONTEND_COMPONENTS_PAGE: "1",
         TENSHI_API_URL: E2E.mockUrl,
         TENSHI_API_KEY: E2E.apiKey,
         TENSHI_FRONTEND_SESSION_KEYS: E2E.sessionKeys,

@@ -19,12 +19,13 @@ test.describe("users table", () => {
   test("shows the table with pagination from the server", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
     await expect(rowsOf(page)).toHaveCount(26);
-    await expect(page.getByText("Showing 1 to 25 of 50")).toBeVisible();
+    // 45 generated people + the 6 mock accounts (one more, Rita Reader, came with the notification tests)
+    await expect(page.getByText("Showing 1 to 25 of 51")).toBeVisible();
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText("Showing 26 to 50 of 50")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 51")).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Showing 26 to 50 of 50")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 51")).toBeVisible();
   });
 
   test("search, filters, sort and size live in the URL and survive a reload", async ({ page }) => {
@@ -215,6 +216,92 @@ test.describe("audit log", () => {
     await page.reload();
     await expect(page.getByRole("button", { name: /Remove the filter Security/ })).toBeVisible();
     await expect(page.getByLabel("From")).toHaveValue("2026-11-02");
+  });
+});
+
+test.describe("generated feature: notification", () => {
+  test("lists the rows of the contract, searches, and refuses a user without the permission", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification");
+    await expect(page.getByRole("heading", { name: "Notification", level: 1 })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "notice_01", exact: true })).toBeVisible();
+    await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
+  });
+
+  test("a client does not see the screen", async ({ page }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/platform/notification");
+    await expect(page.getByText("notice_01", { exact: true })).toHaveCount(0);
+  });
+
+  test("creates, shows, edits and deletes a record, with the backend refusals in the field", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification");
+    await page.getByRole("link", { name: "New record" }).click();
+    await expect(page.getByRole("heading", { name: "New record", level: 1 })).toBeVisible();
+
+    // The contract requires code, subject and email message: empty fields are refused before the call
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByText("Check the highlighted fields.")).toBeVisible();
+
+    // The backend refuses a repeated code with data.field: the message appears under that field
+    await page.getByLabel("Code", { exact: true }).fill("notice_01");
+    await page.getByLabel("Subject", { exact: true }).fill("Welcome");
+    await page.getByLabel("Email message", { exact: true }).fill("Hello there");
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByText("That code is already in use")).toBeVisible();
+
+    await page.getByLabel("Code", { exact: true }).fill("notice_new");
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect(page).toHaveURL(/\/platform\/notification$/);
+    await expect(page.getByText("Showing 1 to 13 of 13")).toBeVisible();
+
+    // Detail: every field of the contract
+    await open(page, "/platform/notification/13");
+    await expect(page.getByRole("heading", { name: "notice_new", level: 1 })).toBeVisible();
+    await expect(page.getByText("Hello there")).toBeVisible();
+
+    // Edit
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page.getByLabel("Subject", { exact: true })).toHaveValue("Welcome");
+    await page.getByLabel("Subject", { exact: true }).fill("Welcome back");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(/\/platform\/notification\/13$/);
+    await expect(page.getByText("Welcome back")).toBeVisible();
+
+    // Delete, asking first: cancelling keeps it, confirming removes it
+    await page.getByRole("button", { name: "Delete" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete this record?" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    await expect(page).toHaveURL(/\/platform\/notification$/);
+    await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "notice_new", exact: true })).toHaveCount(0);
+  });
+
+  test("a user who can only read has no create, edit or delete", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page, USERS.reader);
+    await open(page, "/platform/notification");
+    await expect(page.getByRole("cell", { name: "notice_01", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "New record" })).toHaveCount(0);
+    await open(page, "/platform/notification/1");
+    await expect(page.getByRole("heading", { name: "notice_01", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+    await open(page, "/platform/notification/new");
+    await expect(page.getByRole("button", { name: "Create" })).toHaveCount(0);
+    await open(page, "/platform/notification/1/edit");
+    await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
   });
 });
 

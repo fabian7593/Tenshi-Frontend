@@ -1,0 +1,69 @@
+{
+  "notification": {
+    "nav": {
+      "title": "Notification"
+    },
+    "title": "Notification",
+    "description": "Lo de notification en la plataforma.",
+    "search": "Buscar",
+    "yes": "Sí",
+    "no": "No",
+    "empty": {
+      "title": "Aún no hay nada",
+      "body": "Nada coincide con estos filtros."
+    },
+    "columns": {
+      "code": "Code",
+      "type": "Type",
+      "subject": "Subject",
+      "email_message": "Email message",
+      "notification_message": "Notification message"
+    },
+    "fields": {
+      "action_text": "Action text",
+      "action_url": "Action url",
+      "another_message": "Another message",
+      "code": "Code",
+      "created_date": "Created date",
+      "email_message": "Email message",
+      "email_template": "Email template",
+      "id": "Id",
+      "is_deleted": "Is deleted",
+      "language": "Language",
+      "notification_message": "Notification message",
+      "required_send_email": "Required send email",
+      "subject": "Subject",
+      "text_from_email_message_json": "Text from email message json",
+      "type": "Type"
+    },
+    "new": "Nuevo registro",
+    "newDescription": "Completa los campos y guarda.",
+    "editTitle": "Editar registro",
+    "detailTitle": "Registro",
+    "emptyValue": "Vacío",
+    "detailDescription": "Todo lo guardado de este registro.",
+    "actions": {
+      "open": "Abrir",
+      "edit": "Editar"
+    },
+    "form": {
+      "create": "Crear",
+      "save": "Guardar cambios",
+      "cancel": "Cancelar"
+    },
+    "delete": {
+      "action": "Eliminar",
+      "title": "¿Eliminar este registro?",
+      "body": "Saldrá de la lista. Desde aquí no se puede deshacer.",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "forbidden": "No tienes permiso para hacer esto.",
+      "invalid": "Revisa los campos marcados.",
+      "unavailable": "El servicio no respondió. Inténtalo de nuevo en un momento.",
+      "backend": "El servidor rechazó el cambio.",
+      "notFound": "Este registro ya no existe.",
+      "reasons": {}
+    }
+  }
+}

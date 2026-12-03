@@ -197,6 +197,8 @@ const names = ["Ana", "Beto", "Carla", "Diego", "Elena", "Fabio", "Gina", "Hugo"
 
 export function createPlatformMock() {
   let rows: Row[] = [];
+  /** Rows of the generated `notification` feature (phase 1d); `reset` fills them again. */
+  let notifications: Record<string, unknown>[] = [];
   let roles: Role[] = [];
   let audit: {
     id: number;
@@ -244,6 +246,16 @@ export function createPlatformMock() {
     selfExtras = new Map();
     passwords = new Map();
     failedCurrent = new Map();
+    notifications = Array.from({ length: 12 }, (_, index) => ({
+      id: index + 1,
+      code: `notice_${String(index + 1).padStart(2, "0")}`,
+      type: index % 2 === 0 ? "email" : "push",
+      subject: `Subject ${String(index + 1)}`,
+      email_message: `Message ${String(index + 1)}`,
+      language: "en",
+      required_send_email: index % 2 === 0,
+      created_date: "2026-01-15T10:00:00Z",
+    }));
     rows = Array.from({ length: 45 }, (_, index) => ({
       id: `u-${index + 1}`,
       first_name: names[index % names.length] ?? "Pat",
@@ -831,6 +843,59 @@ export function createPlatformMock() {
       const dir = query.get("order") === "asc" ? 1 : -1;
       list = [...list].sort((a, b) =>
         a.created_date < b.created_date ? -dir : a.created_date > b.created_date ? dir : 0,
+      );
+      const size = Number(query.get("size") ?? 50);
+      const number = Number(query.get("page") ?? 1);
+      return page(list.slice((number - 1) * size, number * size), list.length, number, size);
+    }
+    // Generated feature `notification` (phase 1d): a list that the generated page reads.
+    const noticeId = Number(query.get("id"));
+    const noticeAt = notifications.findIndex((row) => row.id === noticeId);
+    const noticeCodeTaken = (code: unknown, except: number) =>
+      notifications.some((row) => row.code === code && row.id !== except);
+    const codeTaken = (): Reply => ({
+      status: 400,
+      body: envelope(
+        400,
+        "Bad Request",
+        { reason: "code_taken", field: "code" },
+        "That code is already in use",
+      ),
+    });
+    if (method === "GET" && path === "/Notification/get") {
+      const found = notifications[noticeAt];
+      return found === undefined ? refuse(400, "Notification not found") : ok(found);
+    }
+    if (method === "POST" && path === "/Notification/add") {
+      if (noticeCodeTaken(body.code, 0)) return codeTaken();
+      const created = {
+        id: Math.max(0, ...notifications.map((row) => Number(row.id))) + 1,
+        type: "email",
+        language: "en",
+        required_send_email: false,
+        created_date: "2026-02-01T10:00:00Z",
+        ...body,
+      };
+      notifications.push(created);
+      return ok(created);
+    }
+    if (method === "PUT" && path === "/Notification/edit") {
+      const found = notifications[noticeAt];
+      if (found === undefined) return refuse(400, "Notification not found");
+      if (noticeCodeTaken(body.code, noticeId)) return codeTaken();
+      Object.assign(found, body);
+      return ok(found);
+    }
+    if (method === "DELETE" && path === "/Notification/delete") {
+      if (notifications[noticeAt] === undefined) return refuse(400, "Notification not found");
+      const [removed] = notifications.splice(noticeAt, 1);
+      return ok(removed);
+    }
+    if (method === "GET" && path === "/Notification/get_all") {
+      const all = notifications;
+      const q = (query.get("q") ?? "").toLowerCase();
+      const list = all.filter(
+        (row) => q === "" || `${String(row.code)} ${String(row.subject)}`.includes(q),
       );
       const size = Number(query.get("size") ?? 50);
       const number = Number(query.get("page") ?? 1);

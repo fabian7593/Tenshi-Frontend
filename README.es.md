@@ -40,6 +40,7 @@ Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=ha
 | [Seguridad](docs/es/security.md)                             | [Security](docs/en/security.md)                       |
 | [Despliegue](docs/es/deployment.md)                          | [Deployment](docs/en/deployment.md)                   |
 | [Pruebas](docs/es/testing.md)                                | [Testing](docs/en/testing.md)                         |
+| [Generador y skills](docs/es/generator.md)                   | [Generator and skills](docs/en/generator.md)          |
 
 ## Comandos
 
@@ -52,6 +53,8 @@ Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=ha
 | `npm run tf -- docs screenshots`               | Toma la galería de plantillas                                               |
 | `npm run tf -- doctor`                         | Revisa el entorno (solo nombres, nunca valores)                             |
 | `npm run tf -- contract sync --from=<backend>` | Copia `openapi.json` y genera los tipos                                     |
+| `npm run tf -- map` / `roles`                  | El mapa de la web; los roles del backend de desarrollo                      |
+| `npx tsx scripts/tf.ts generate feature <m>`   | Las pantallas de un módulo del backend, desde el contrato (pregunta antes)  |
 | `npm run tf -- check`                          | Todo lo que corre el CI                                                     |
 | `npm run e2e`                                  | Compila y corre Playwright contra un backend falso                          |
 

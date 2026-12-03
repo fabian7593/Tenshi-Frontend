@@ -271,11 +271,14 @@ describe("main", () => {
     expect(await main(["contract"], contract.io)).toBe(2);
   });
 
-  it("leaves generate and map for phase 1c", async () => {
-    for (const command of ["generate", "map"]) {
+  it("answers with the usage when generate has no module or screen", async () => {
+    for (const args of [
+      ["generate", "feature"],
+      ["generate", "screen"],
+    ]) {
       const { io, err } = fakeIo();
-      expect(await main([command, "feature"], io)).toBe(2);
-      expect(err[0]).toContain("phase 1c");
+      expect(await main(args, io)).toBe(2);
+      expect(err[0]).toContain("Usage: generate");
     }
   });
 

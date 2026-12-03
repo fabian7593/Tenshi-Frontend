@@ -1,0 +1,69 @@
+{
+  "notification": {
+    "nav": {
+      "title": "Notification"
+    },
+    "title": "Notification",
+    "description": "The notification of the platform.",
+    "search": "Search",
+    "yes": "Yes",
+    "no": "No",
+    "empty": {
+      "title": "Nothing here yet",
+      "body": "Nothing matches these filters."
+    },
+    "columns": {
+      "code": "Code",
+      "type": "Type",
+      "subject": "Subject",
+      "email_message": "Email message",
+      "notification_message": "Notification message"
+    },
+    "fields": {
+      "action_text": "Action text",
+      "action_url": "Action url",
+      "another_message": "Another message",
+      "code": "Code",
+      "created_date": "Created date",
+      "email_message": "Email message",
+      "email_template": "Email template",
+      "id": "Id",
+      "is_deleted": "Is deleted",
+      "language": "Language",
+      "notification_message": "Notification message",
+      "required_send_email": "Required send email",
+      "subject": "Subject",
+      "text_from_email_message_json": "Text from email message json",
+      "type": "Type"
+    },
+    "new": "New record",
+    "newDescription": "Fill in the fields and save.",
+    "editTitle": "Edit record",
+    "detailTitle": "Record",
+    "emptyValue": "Empty",
+    "detailDescription": "Everything saved about this record.",
+    "actions": {
+      "open": "Open",
+      "edit": "Edit"
+    },
+    "form": {
+      "create": "Create",
+      "save": "Save changes",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete this record?",
+      "body": "It will be removed from the list. This cannot be undone from here.",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "forbidden": "You do not have permission to do this.",
+      "invalid": "Check the highlighted fields.",
+      "unavailable": "The service did not answer. Try again in a moment.",
+      "backend": "The server refused the change.",
+      "notFound": "This record no longer exists.",
+      "reasons": {}
+    }
+  }
+}

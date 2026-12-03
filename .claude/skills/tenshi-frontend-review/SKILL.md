@@ -1,0 +1,14 @@
+---
+name: tenshi-frontend-review
+description: Review a phase of Tenshi Frontend against the specs and the constitution, as an independent reviewer. Use when a phase or a feature is finished, before the commit.
+---
+
+# Review
+
+Do not review your own work in the same context; start from the diff and the specs.
+
+1. Read `specs/000-constitution.md`, the spec of the phase (`specs/phases/`) and `specs/070-roadmap.md`.
+2. See the change: `git status` and `git diff`.
+3. Check: layers (ESLint passes), no secrets or machine paths, no text in code, English and Spanish complete, permissions checked in every Server Action, files under 300 lines, tests for what was added.
+4. Run: `npm run tf -- check` and `npm run e2e` (Chromium).
+5. Report findings by severity with file and line. Do not fix what the owner has not asked for.
