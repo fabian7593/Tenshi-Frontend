@@ -67,7 +67,15 @@ const CAPABILITIES = {
   sessions: { max_per_user: 0, on_limit: "close_oldest" },
   news_emails: true,
   languages: ["en", "es"],
+  notifications: {
+    types: ["GENERAL", "SYSTEM", "SECURITY", "BILLING"],
+    email_templates: ["activeAccountPage", "confirmAccount"],
+    languages: ["en", "es"],
+  },
 };
+/** Types a notification accepts (`NOTIFICATIONS.TYPES`) and how many test sends a minute the backend allows. */
+const NOTICE_TYPES = CAPABILITIES.notifications.types;
+const SEND_TEST_LIMIT = 5;
 /** Policy of the mock (`GET /auth/password-policy`): the standard rule plus the two rules only the server can judge. */
 const POLICY = {
   min_length: 8,
@@ -199,6 +207,9 @@ export function createPlatformMock() {
   let rows: Row[] = [];
   /** Rows of the generated `notification` feature (phase 1d); `reset` fills them again. */
   let notifications: Record<string, unknown>[] = [];
+  /** The bell of the person who is signed in (`/usernotification/*`), the newest first; `reset` fills it again. */
+  let bell: Record<string, unknown>[] = [];
+  let sendTests = 0;
   let roles: Role[] = [];
   let audit: {
     id: number;
@@ -246,14 +257,30 @@ export function createPlatformMock() {
     selfExtras = new Map();
     passwords = new Map();
     failedCurrent = new Map();
+    sendTests = 0;
+    bell = Array.from({ length: 14 }, (_, index) => ({
+      id: 100 + index,
+      notification_code: `notice_${String((index % 12) + 1).padStart(2, "0")}`,
+      type: index % 2 === 0 ? "GENERAL" : "SECURITY",
+      subject: `Bell ${String(index + 1)}`,
+      notification_message: `Bell message ${String(index + 1)}`,
+      action_url:
+        index === 0 ? "/account/security" : index === 1 ? "https://example.com/away" : null,
+      action_text: null,
+      is_read: index >= 11,
+      created_date: new Date(Date.UTC(2026, 10, 30, 12) - index * 3_600_000).toISOString(),
+    }));
     notifications = Array.from({ length: 12 }, (_, index) => ({
       id: index + 1,
       code: `notice_${String(index + 1).padStart(2, "0")}`,
       type: index % 2 === 0 ? "GENERAL" : "SYSTEM",
+      is_system: index === 0,
       subject: `Subject ${String(index + 1)}`,
       email_message: `Message ${String(index + 1)}`,
       language: "en",
-      required_send_email: index % 2 === 0,
+      // Like the real backend: TINYINT columns answer 0 / 1, not true / false (is_system is a real boolean).
+      required_send_email: index % 2 === 0 ? 1 : 0,
+      text_from_email_message_json: 0,
       created_date: "2026-01-15T10:00:00Z",
     }));
     rows = Array.from({ length: 45 }, (_, index) => ({
@@ -866,30 +893,77 @@ export function createPlatformMock() {
       const found = notifications[noticeAt];
       return found === undefined ? refuse(400, "Notification not found") : ok(found);
     }
+    const reasonOf = (reason: string, field: string, info: string): Reply => ({
+      status: 400,
+      body: envelope(400, "Bad Request", { reason, field }, info),
+    });
+    /** What the real backend reads back from MariaDB: the TINYINT flags as 0 / 1. */
+    const tinyints = <T extends Record<string, unknown>>(row: T): T => {
+      for (const flag of ["required_send_email", "text_from_email_message_json"])
+        (row as Record<string, unknown>)[flag] =
+          row[flag] === true || row[flag] === 1 || row[flag] === "1" ? 1 : 0;
+      return row;
+    };
+    const badType = (type: unknown) =>
+      type !== undefined && type !== null && !NOTICE_TYPES.includes(String(type));
     if (method === "POST" && path === "/Notification/add") {
+      if (badType(body.type)) return reasonOf("invalid_type", "type", "Invalid notification type");
       if (noticeCodeTaken(body.code, 0)) return codeTaken();
       const created = {
         id: Math.max(0, ...notifications.map((row) => Number(row.id))) + 1,
-        type: "email",
+        type: "GENERAL",
+        is_system: false,
         language: "en",
-        required_send_email: false,
         created_date: "2026-02-01T10:00:00Z",
         ...body,
       };
-      notifications.push(created);
+      notifications.push(tinyints(created));
       return ok(created);
     }
     if (method === "PUT" && path === "/Notification/edit") {
       const found = notifications[noticeAt];
       if (found === undefined) return refuse(400, "Notification not found");
-      if (noticeCodeTaken(body.code, noticeId)) return codeTaken();
-      Object.assign(found, body);
+      if (badType(body.type)) return reasonOf("invalid_type", "type", "Invalid notification type");
+      if (body.code !== undefined && body.code !== found.code)
+        return reasonOf("code_immutable", "code", "The code cannot be changed");
+      tinyints(Object.assign(found, body));
       return ok(found);
     }
     if (method === "DELETE" && path === "/Notification/delete") {
-      if (notifications[noticeAt] === undefined) return refuse(400, "Notification not found");
+      const target = notifications[noticeAt];
+      if (target === undefined) return refuse(400, "Notification not found");
+      if (target.is_system === true)
+        return reasonOf("system_notification", "code", "A system notification cannot be deleted");
       const [removed] = notifications.splice(noticeAt, 1);
       return ok(removed);
+    }
+    if (method === "POST" && path === "/Notification/send_test") {
+      const target = notifications.find((row) => row.code === body.code);
+      if (target === undefined) return refuse(400, "Notification not found");
+      sendTests += 1;
+      if (sendTests > SEND_TEST_LIMIT) return refuse(429, "Too many tests, try again in a minute");
+      return ok({
+        code: target.code,
+        channels: Number(target.required_send_email) === 1 ? ["email", "in_app"] : ["in_app"],
+      });
+    }
+    if (method === "GET" && path === "/usernotification/mine") {
+      const size = Number(query.get("size") ?? 10);
+      const number = Number(query.get("page") ?? 1);
+      return page(bell.slice((number - 1) * size, number * size), bell.length, number, size);
+    }
+    if (method === "GET" && path === "/usernotification/unread_count")
+      return ok({ unread: bell.filter((row) => row.is_read !== true).length });
+    if (method === "PUT" && path === "/usernotification/mark_read") {
+      const mine = bell.find((row) => row.id === Number(query.get("id")));
+      if (mine === undefined) return refuse(404, "Does not exist");
+      mine.is_read = true;
+      return ok(mine);
+    }
+    if (method === "PUT" && path === "/usernotification/read_all") {
+      const marked = bell.filter((row) => row.is_read !== true).length;
+      for (const row of bell) row.is_read = true;
+      return ok({ marked });
     }
     if (method === "GET" && path === "/Notification/get_all") {
       const all = notifications;

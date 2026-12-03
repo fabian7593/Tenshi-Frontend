@@ -5,3 +5,4 @@ export {
   NotificationDetailPage,
   NotificationEditPage,
 } from "./crud-pages.generated";
+export { NotificationsInboxPage } from "./inbox-page";

@@ -34,13 +34,14 @@
       "required_send_email": "Enviar también por correo",
       "subject": "Asunto",
       "text_from_email_message_json": "Textos desde emailMessages.json",
-      "type": "Tipo"
+      "type": "Tipo",
+      "is_system": "Del sistema"
     },
     "helpMore": "Más sobre {field}",
     "exampleWord": "Ejemplo",
     "help": {
       "code": "Nombre único de esta notificación. El sistema lo usa para encontrarla, por eso no puede repetirse.",
-      "type": "El grupo al que pertenece la notificación: APPOINTMENT, APPOINTMENT_CREDIT, GENERAL o SYSTEM.",
+      "type": "El grupo al que pertenece la notificación. La lista viene de la configuración: GENERAL, SYSTEM, SECURITY y BILLING por defecto.",
       "subject": "El título de la notificación y el asunto del correo. Puedes escribir el texto, o el nombre de un mensaje de emailMessages.json.",
       "email_message": "El cuerpo del correo. Puedes escribir el texto, o el nombre de un mensaje de emailMessages.json.",
       "another_message": "Un texto extra para tus propias pantallas. No se usa en el correo.",
@@ -50,7 +51,8 @@
       "email_template": "El diseño del correo a usar, escrito sin la extensión .html. Déjalo vacío para usar el diseño por defecto.",
       "action_url": "A dónde va la persona al hacer clic en la notificación o en el botón del correo.",
       "action_text": "El texto del botón del correo. Déjalo vacío si el correo no lleva botón.",
-      "language": "El idioma de la notificación, por ejemplo en o es. Déjalo vacío para usar el idioma de la configuración."
+      "language": "El idioma de la notificación, por ejemplo en o es. Déjalo vacío para usar el idioma de la configuración.",
+      "is_system": "Sí = la plataforma la necesita: puedes editar sus textos, pero no borrarla."
     },
     "examples": {
       "code": "bienvenida_usuario",
@@ -66,9 +68,11 @@
     },
     "new": "Nuevo registro",
     "newDescription": "Completa los campos y guarda.",
+    "requiredNote": "Los campos con * son obligatorios.",
     "editTitle": "Editar registro",
     "detailTitle": "Registro",
     "emptyValue": "Vacío",
+    "protected": "Sistema",
     "detailDescription": "Todo lo guardado de este registro.",
     "actions": {
       "open": "Abrir",
@@ -87,11 +91,44 @@
     },
     "errors": {
       "forbidden": "No tienes permiso para hacer esto.",
-      "invalid": "Revisa los campos marcados.",
+      "invalid": "No se guardó: completa o corrige los campos marcados.",
       "unavailable": "El servicio no respondió. Inténtalo de nuevo en un momento.",
       "backend": "El servidor rechazó el cambio.",
       "notFound": "Este registro ya no existe.",
-      "reasons": {}
+      "reasons": {
+        "invalid_type": "Este tipo no está en la lista que acepta el servidor. Elige uno de la lista.",
+        "code_immutable": "El código de una notificación no se puede cambiar después de crearla.",
+        "system_notification": "Las notificaciones del sistema no se pueden eliminar."
+      }
+    },
+    "sendTest": {
+      "action": "Enviarme una de prueba",
+      "done": "Prueba enviada",
+      "via": "Enviada por {channels}",
+      "and": "y en",
+      "channel": {
+        "email": "correo",
+        "app": "la app"
+      },
+      "error": {
+        "forbidden": "No tienes permiso para enviar pruebas.",
+        "invalid": "Esta notificación no se puede enviar.",
+        "notFound": "Esta notificación ya no existe.",
+        "rateLimited": "Demasiadas pruebas. Espera un minuto e inténtalo de nuevo.",
+        "unavailable": "No se pudo enviar la prueba. Inténtalo de nuevo en un momento."
+      }
+    },
+    "bell": {
+      "read": "leída",
+      "unread": "sin leer",
+      "title": "Notificaciones",
+      "description": "Todo lo que se te envió, lo más nuevo primero.",
+      "markAll": "Marcar todas como leídas",
+      "emptyTitle": "Estás al día",
+      "emptyBody": "Las notificaciones nuevas aparecerán aquí.",
+      "error": "No se pudieron cargar las notificaciones.",
+      "retry": "Reintentar",
+      "list": "Tus notificaciones"
     }
   }
 }

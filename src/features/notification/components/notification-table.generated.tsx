@@ -4,7 +4,7 @@
 import { Inbox, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Button, DropdownMenuItem, DataTable, type DataColumn } from "@/components/ui";
+import { Badge, Button, DropdownMenuItem, DataTable, type DataColumn } from "@/components/ui";
 import type { TableState } from "@/lib/table";
 import { NOTIFICATION_TABLE, type NotificationRow } from "../schemas.generated";
 
@@ -30,7 +30,16 @@ export function NotificationTable({
       sortKey: "code",
       fixed: true,
       card: "title",
-      cell: (row) => row.code ?? "",
+      cell: (row) => (
+        <>
+          {row.code ?? ""}
+          {row.is_system === true ? (
+            <Badge tone="accent" className="ms-2">
+              {t("protected")}
+            </Badge>
+          ) : null}
+        </>
+      ),
     },
     {
       id: "type",

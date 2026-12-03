@@ -34,13 +34,14 @@
       "required_send_email": "Required send email",
       "subject": "Subject",
       "text_from_email_message_json": "Text from email message json",
-      "type": "Type"
+      "type": "Type",
+      "is_system": "System"
     },
     "helpMore": "More about {field}",
     "exampleWord": "Example",
     "help": {
       "code": "Unique name of this notification. The system uses it to find the notification, so it cannot repeat.",
-      "type": "The group this notification belongs to: APPOINTMENT, APPOINTMENT_CREDIT, GENERAL or SYSTEM.",
+      "type": "The group this notification belongs to. The list comes from the configuration: GENERAL, SYSTEM, SECURITY and BILLING by default.",
       "subject": "The title of the notification and the subject line of the email. You can write the text, or the name of a message from emailMessages.json.",
       "email_message": "The body of the email. You can write the text, or the name of a message from emailMessages.json.",
       "another_message": "An extra text for your own screens. It is not used in the email.",
@@ -50,7 +51,8 @@
       "email_template": "The email design to use, written without the .html extension. Leave empty to use the default design.",
       "action_url": "Where the person goes when they click the notification or the button of the email.",
       "action_text": "The text of the button in the email. Leave empty if the email has no button.",
-      "language": "The language of the notification, for example en or es. Leave empty to use the language set in the configuration."
+      "language": "The language of the notification, for example en or es. Leave empty to use the language set in the configuration.",
+      "is_system": "Yes = the platform needs it: you can edit its texts but not delete it."
     },
     "examples": {
       "code": "welcome_user",
@@ -66,9 +68,11 @@
     },
     "new": "New record",
     "newDescription": "Fill in the fields and save.",
+    "requiredNote": "Fields marked with * are required.",
     "editTitle": "Edit record",
     "detailTitle": "Record",
     "emptyValue": "Empty",
+    "protected": "System",
     "detailDescription": "Everything saved about this record.",
     "actions": {
       "open": "Open",
@@ -87,11 +91,44 @@
     },
     "errors": {
       "forbidden": "You do not have permission to do this.",
-      "invalid": "Check the highlighted fields.",
+      "invalid": "It was not saved: fill in or fix the highlighted fields.",
       "unavailable": "The service did not answer. Try again in a moment.",
       "backend": "The server refused the change.",
       "notFound": "This record no longer exists.",
-      "reasons": {}
+      "reasons": {
+        "invalid_type": "This type is not in the list the server accepts. Pick one from the list.",
+        "code_immutable": "The code of a notification cannot be changed after it is created.",
+        "system_notification": "System notifications cannot be deleted."
+      }
+    },
+    "sendTest": {
+      "action": "Send me a test",
+      "done": "Test sent",
+      "via": "Sent by {channels}",
+      "and": "and",
+      "channel": {
+        "email": "email",
+        "app": "the app"
+      },
+      "error": {
+        "forbidden": "You do not have permission to send tests.",
+        "invalid": "This notification cannot be sent.",
+        "notFound": "This notification no longer exists.",
+        "rateLimited": "Too many tests. Wait a minute and try again.",
+        "unavailable": "The test could not be sent. Try again in a moment."
+      }
+    },
+    "bell": {
+      "read": "read",
+      "unread": "unread",
+      "title": "Notifications",
+      "description": "Everything that was sent to you, the newest first.",
+      "markAll": "Mark all as read",
+      "emptyTitle": "You are all caught up",
+      "emptyBody": "New notifications will show up here.",
+      "error": "The notifications could not be loaded.",
+      "retry": "Try again",
+      "list": "Your notifications"
     }
   }
 }

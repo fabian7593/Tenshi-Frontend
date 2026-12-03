@@ -128,13 +128,12 @@ export async function addNotificationFormAction(
 
 function valuesOfEdit(formData: FormData): Record<string, unknown> {
   return {
-    code: textOf(formData.get("code")) === "" ? undefined : textOf(formData.get("code")),
+    type: textOf(formData.get("type")) === "" ? undefined : textOf(formData.get("type")),
     subject: textOf(formData.get("subject")) === "" ? undefined : textOf(formData.get("subject")),
     email_message:
       textOf(formData.get("email_message")) === ""
         ? undefined
         : textOf(formData.get("email_message")),
-    type: textOf(formData.get("type")) === "" ? undefined : textOf(formData.get("type")),
     notification_message:
       textOf(formData.get("notification_message")) === ""
         ? undefined
@@ -150,8 +149,8 @@ function valuesOfEdit(formData: FormData): Record<string, unknown> {
       textOf(formData.get("action_text")) === "" ? null : textOf(formData.get("action_text")),
     action_url:
       textOf(formData.get("action_url")) === "" ? null : textOf(formData.get("action_url")),
-    text_from_email_message_json: formData.get("text_from_email_message_json") === "on",
     language: textOf(formData.get("language")) === "" ? null : textOf(formData.get("language")),
+    text_from_email_message_json: formData.get("text_from_email_message_json") === "on",
   };
 }
 

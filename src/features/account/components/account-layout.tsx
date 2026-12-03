@@ -20,6 +20,7 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
     ...(hasModule(context, "oauth")
       ? [{ href: "/account/connected", label: t("tabs.connected") }]
       : []),
+    { href: "/account/notifications", label: t("tabs.notifications") },
     { href: "/account/preferences", label: t("tabs.preferences") },
     ...(features.PRIVACY_PAGE ? [{ href: "/account/privacy", label: t("tabs.privacy") }] : []),
   ];

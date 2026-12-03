@@ -14,6 +14,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
   useRouter: () => ({ push: navigation.push, refresh: navigation.refresh }),
 }));
+vi.mock("@/features/notification/bell-actions", () => ({
+  unreadCountAction: () => Promise.resolve(0),
+  loadBellAction: () => Promise.resolve({ ok: true, unread: 0, items: [], total: 0 }),
+  readAllAction: () => Promise.resolve(true),
+  markReadAction: () => Promise.resolve(true),
+}));
 vi.mock("next/link", () => ({
   default: ({
     href,
@@ -254,10 +260,14 @@ describe("AppShell top bar", () => {
     });
   });
 
-  it("opens the notifications list, which is empty for now", async () => {
+  it("opens the notifications list: empty state and the link to all of them", async () => {
     const { user } = renderShell(makeProps());
     await user.click(screen.getAllByRole("button", { name: "Notifications" })[0] as HTMLElement);
-    expect(screen.getByText("You are all caught up.")).toBeInTheDocument();
+    expect(await screen.findByText("You are all caught up.")).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "View all" })).toHaveAttribute(
+      "href",
+      "/account/notifications",
+    );
   });
 });
 

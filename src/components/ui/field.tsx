@@ -9,6 +9,7 @@ export interface FieldControlProps {
   id: string;
   "aria-describedby": string | undefined;
   "aria-invalid": true | undefined;
+  "aria-required": true | undefined;
 }
 
 export interface FieldProps {
@@ -26,6 +27,8 @@ export interface FieldProps {
   /** Translated texts of the info-tip: button name and the word "Example". */
   helpLabel?: string;
   exampleLabel?: string;
+  /** The field must be filled in: a * after the label and `aria-required` on the control. */
+  required?: boolean;
   className?: string;
   children: (control: FieldControlProps) => ReactNode;
 }
@@ -40,6 +43,7 @@ export function Field({
   example,
   helpLabel,
   exampleLabel,
+  required = false,
   className,
   children,
 }: FieldProps) {
@@ -57,6 +61,12 @@ export function Field({
           <label htmlFor={id} className="text-sm font-semibold">
             {label}
           </label>
+          {/* Outside the label: the name of the field stays its label; aria-required tells screen readers. */}
+          {required ? (
+            <span aria-hidden="true" className="-ml-1 text-sm font-semibold text-danger">
+              *
+            </span>
+          ) : null}
           {help === undefined || helpLabel === undefined ? null : (
             <InfoTip label={helpLabel} help={help} example={example} exampleLabel={exampleLabel} />
           )}
@@ -67,6 +77,7 @@ export function Field({
         id,
         "aria-describedby": describedBy,
         "aria-invalid": hasError ? true : undefined,
+        "aria-required": required ? true : undefined,
       })}
       {hint === undefined ? null : (
         <p id={hintId} className="text-[13px] text-muted">

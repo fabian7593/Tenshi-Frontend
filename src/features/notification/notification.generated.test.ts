@@ -19,6 +19,7 @@ describe("notification (generated)", () => {
       email_message: "sample",
       email_template: "sample",
       id: 1,
+      is_system: true,
       language: "sample",
       notification_message: "sample",
       required_send_email: true,
@@ -58,20 +59,19 @@ describe("notification (generated)", () => {
 
   it("edit: accepts a filled form and refuses a missing required field", () => {
     const input = {
-      code: "sample",
+      type: "sample",
       subject: "sample",
       email_message: "sample",
-      type: "sample",
       notification_message: "sample",
       another_message: "sample",
       required_send_email: true,
       email_template: "sample",
       action_text: "sample",
       action_url: "sample",
-      text_from_email_message_json: true,
       language: "sample",
+      text_from_email_message_json: true,
     };
     expect(notificationEditInput.safeParse(input).success).toBe(true);
-    expect(notificationEditInput.safeParse({ ...input, code: undefined }).success).toBe(true);
+    expect(notificationEditInput.safeParse({ ...input, type: undefined }).success).toBe(true);
   });
 });

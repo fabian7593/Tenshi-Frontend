@@ -20,8 +20,25 @@ export const capabilitiesWireSchema = z.object({
     .optional(),
   news_emails: z.boolean().optional(),
   languages: z.array(z.string()).optional(),
+  notifications: z
+    .object({
+      types: z.array(z.string()).optional(),
+      email_templates: z.array(z.string()).optional(),
+      languages: z.array(z.string()).optional(),
+    })
+    .optional(),
 });
 export type Capabilities = z.infer<typeof capabilitiesWireSchema>;
+
+/** A list of strings at a dotted path of the capabilities (`notifications.languages`); empty when it is not there. */
+export function capabilityList(capabilities: Capabilities | null, path: string): string[] {
+  let node: unknown = capabilities;
+  for (const key of path.split(".")) {
+    if (typeof node !== "object" || node === null) return [];
+    node = (node as Record<string, unknown>)[key];
+  }
+  return Array.isArray(node) ? node.filter((v): v is string => typeof v === "string") : [];
+}
 
 export interface FeatureFlags {
   REGISTRATION: boolean;

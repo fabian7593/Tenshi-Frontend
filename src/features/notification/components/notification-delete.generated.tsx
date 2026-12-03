@@ -36,7 +36,11 @@ export function NotificationDeleteButton({ id }: { id: string }) {
             router.refresh();
             return;
           }
-          setError(t(`errors.${result.error}`));
+          const reasons = t.raw("errors.reasons") as Record<string, string>;
+          setError(
+            (result.reason === undefined ? undefined : reasons[result.reason]) ??
+              t(`errors.${result.error}`),
+          );
         });
       }}
     />

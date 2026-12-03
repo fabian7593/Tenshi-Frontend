@@ -436,8 +436,8 @@ describe("field help and read-only fields when editing", () => {
     const form = content("thing-form.generated.tsx");
     expect(form).toContain("row === undefined ? (");
     expect(form).toContain('t("fields.code")');
-    expect(form).toContain("String(row.code");
-    expect(form).not.toContain("String(row.name");
+    expect(form).toContain("row.code ??");
+    expect(form).not.toContain("row.name ??");
   });
 });
 
@@ -454,5 +454,96 @@ describe("helpFields in the spec", () => {
     expect(form).toContain('help={t("help.note")}');
     expect(form).toContain('example={t("examples.note")}');
     expect(form).not.toContain('example={t("examples.active")}');
+  });
+});
+
+describe("select options, system rows and reasons", () => {
+  const withReadOnly = {
+    ...crudDoc,
+    components: {
+      schemas: {
+        ...crudDoc.components.schemas,
+        Thing: {
+          properties: {
+            ...crudDoc.components.schemas.Thing.properties,
+            is_system: { type: "boolean" },
+            language: { type: ["string", "null"] },
+          },
+        },
+        ThingInput: {
+          properties: {
+            ...crudDoc.components.schemas.ThingInput.properties,
+            language: { type: ["string", "null"], maxLength: 10 },
+            token: { type: "string", readOnly: true },
+          },
+        },
+      },
+    },
+  };
+  const files = planFeature(withReadOnly, {
+    module: "thing",
+    kind: "crud",
+    area: "platform",
+    fieldOptions: { language: "capabilities:notifications.languages" },
+    protectedWhen: "is_system",
+    reasons: { invalid_type: { en: "Bad type.", es: "Tipo malo." } },
+  });
+  const content = (suffix: string): string =>
+    files.find((f) => f.path.endsWith(suffix))?.content ?? "";
+
+  it("takes the options of a field from the capabilities, with an empty option when optional", () => {
+    const form = content("thing-form.generated.tsx");
+    expect(form).toContain("capOptions.language");
+    expect(form).toContain("optionsOf(capOptions.language ?? [], row?.language, true)");
+    expect(content("crud-pages.generated.tsx")).toContain(
+      'capabilityList(await loadCapabilities(), "notifications.languages")',
+    );
+  });
+
+  it("leaves out the fields the contract marks readOnly", () => {
+    expect(content("schemas.generated.ts")).not.toContain("token:");
+    expect(content("thing-form.generated.tsx")).not.toContain('name="token"');
+  });
+
+  it("hides delete and shows a System badge on protected rows", () => {
+    expect(content("crud-pages.generated.tsx")).toContain("row.is_system !== true");
+    expect(content("crud-pages.generated.tsx")).toContain("<Badge");
+    expect(content("thing-table.generated.tsx")).toContain("row.is_system === true");
+    const es = JSON.parse(content("messages/es.json")) as { thing: Record<string, unknown> };
+    expect(es.thing.protected).toBe("Sistema");
+  });
+
+  it("writes the reasons of the spec to the messages and uses them in the form and the delete dialog", () => {
+    const en = JSON.parse(content("messages/en.json")) as {
+      thing: { errors: { reasons: Record<string, string> } };
+    };
+    expect(en.thing.errors.reasons).toEqual({ invalid_type: "Bad type." });
+    expect(content("thing-delete.generated.tsx")).toContain("reasons[result.reason]");
+    expect(content("thing-form.generated.tsx")).toContain("reasons[state.reason]");
+  });
+
+  it("refuses a protectedWhen field that the row does not have", () => {
+    expect(() =>
+      planFeature(crudDoc, {
+        module: "thing",
+        kind: "crud",
+        area: "platform",
+        protectedWhen: "zzz",
+      }),
+    ).toThrow(/protectedWhen/);
+  });
+});
+
+describe("detailActions in the spec", () => {
+  it("adds a hand-written button to the detail header, for who can edit", () => {
+    const files = planFeature(crudDoc, {
+      module: "thing",
+      kind: "crud",
+      area: "platform",
+      detailActions: [{ component: "PingButton", file: "ping-button", permission: "update" }],
+    });
+    const pages = files.find((f) => f.path.endsWith("crud-pages.generated.tsx"))?.content ?? "";
+    expect(pages).toContain('import { PingButton } from "./components/ping-button";');
+    expect(pages).toContain('can(access.context, "thing.update") ? <PingButton id={id} />');
   });
 });

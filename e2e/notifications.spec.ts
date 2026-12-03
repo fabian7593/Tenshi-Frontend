@@ -1,0 +1,140 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoViolations } from "./axe";
+import { THEMES, USERS, open, resetMock, signIn, useTheme } from "./helpers";
+
+test.beforeEach(async ({ request, page }) => {
+  await resetMock(request);
+  await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+const bell = (page: Page) => page.getByRole("button", { name: /^Notifications/ }).first();
+
+test.describe("the bell", () => {
+  test("shows the count with a 9+ cap, the last 10, and marks one and all as read", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification");
+    await expect(page.getByTestId("bell-count").first()).toHaveAttribute("data-count", "9+");
+    await expect(bell(page)).toHaveAccessibleName("Notifications, 11 unread");
+    await bell(page).click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem", { name: /^Bell/ })).toHaveCount(10);
+    await expect(menu.getByRole("menuitem", { name: /Bell 3.*unread/ })).toBeVisible();
+
+    // An item without an address is marked read and stays
+    await menu.getByRole("menuitem", { name: /Bell 3/ }).click();
+    await expect(menu.getByRole("menuitem", { name: /Bell 3.*, read$/ })).toBeVisible();
+
+    await menu.getByRole("menuitem", { name: "Mark all as read" }).click();
+    await expect(menu.getByRole("menuitem", { name: "Mark all as read" })).toBeDisabled();
+    await expect(page.getByTestId("bell-count")).toHaveCount(0);
+
+    await menu.getByRole("menuitem", { name: "View all" }).click();
+    await expect(page).toHaveURL(/\/account\/notifications$/);
+    await expect(
+      page.getByRole("list", { name: "Your notifications" }).getByRole("listitem"),
+    ).toHaveCount(10);
+    await expect(page.getByText("Showing 1 to 10 of 14")).toBeVisible();
+  });
+
+  test("opens an internal address, and never follows an external one", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification");
+    await bell(page).click();
+    await page
+      .getByRole("menu")
+      .getByRole("menuitem", { name: /^Bell 2 / })
+      .click();
+    await expect(page).toHaveURL(/\/platform\/notification$/);
+    await page
+      .getByRole("menu")
+      .getByRole("menuitem", { name: /^Bell 1 / })
+      .click();
+    await expect(page).toHaveURL(/\/account\/security$/);
+  });
+
+  test("the full list is paginated and has its own empty and read states", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/account/notifications?page=2&size=10");
+    await expect(
+      page.getByRole("list", { name: "Your notifications" }).getByRole("listitem"),
+    ).toHaveCount(4);
+    await page.getByRole("button", { name: "Mark all as read" }).click();
+    await expect(page.getByRole("button", { name: "Mark all as read" })).toBeDisabled();
+  });
+
+  for (const theme of THEMES) {
+    test(`has no accessibility violations (${theme})`, async ({ page }) => {
+      await signIn(page, USERS.superAdmin);
+      await open(page, "/account/notifications");
+      await useTheme(page, theme);
+      await expectNoViolations(page, `notifications page ${theme}`);
+      await bell(page).click();
+      await expect(page.getByRole("menu").getByRole("menuitem", { name: /^Bell/ })).toHaveCount(10);
+      await expectNoViolations(page, `bell open ${theme}`, true);
+    });
+  }
+});
+
+test.describe("notification screens of the 2.1 backend", () => {
+  test("sends a test with its channels and explains the rate limit", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification/3");
+    const send = page.getByRole("button", { name: "Send me a test" });
+    await send.click();
+    await expect(page.getByText("Sent by email and the app")).toBeVisible();
+    for (let count = 0; count < 4; count += 1) {
+      await expect(send).toBeEnabled();
+      await send.click();
+    }
+    await expect(send).toBeEnabled();
+    await send.click();
+    await expect(page.getByText("Too many tests. Wait a minute and try again.")).toBeVisible();
+  });
+
+  test("a reader cannot send a test", async ({ page }) => {
+    await signIn(page, USERS.reader);
+    await open(page, "/platform/notification/3");
+    await expect(page.getByRole("heading", { name: "notice_03", level: 1 })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send me a test" })).toHaveCount(0);
+  });
+
+  test("a system notification shows its badge and cannot be deleted", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification");
+    await expect(page.getByText("System", { exact: true }).first()).toBeVisible();
+    await open(page, "/platform/notification/1");
+    await expect(page.getByText("System", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+    await open(page, "/platform/notification/2");
+    await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
+  });
+
+  test("the code is read-only when editing and the type is a select", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/notification/2/edit");
+    await expect(page.getByLabel("Code", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("notice_02", { exact: true })).toBeVisible();
+    await page.getByRole("combobox", { name: "Type" }).click();
+    await expect(page.getByRole("option")).toHaveText(["GENERAL", "SYSTEM", "SECURITY", "BILLING"]);
+    await page.getByRole("option", { name: "SECURITY" }).click();
+    await page.getByRole("combobox", { name: "Email template" }).click();
+    await page.getByRole("option", { name: "confirmAccount" }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(/\/platform\/notification\/2$/);
+    await expect(page.getByText("SECURITY", { exact: true })).toBeVisible();
+    await expect(page.getByText("confirmAccount", { exact: true })).toBeVisible();
+  });
+
+  for (const theme of THEMES) {
+    test(`detail and edit have no accessibility violations (${theme})`, async ({ page }) => {
+      await signIn(page, USERS.superAdmin);
+      await open(page, "/platform/notification/1");
+      await useTheme(page, theme);
+      await expectNoViolations(page, `notification detail ${theme}`);
+      await open(page, "/platform/notification/1/edit");
+      await expectNoViolations(page, `notification edit ${theme}`);
+    });
+  }
+});

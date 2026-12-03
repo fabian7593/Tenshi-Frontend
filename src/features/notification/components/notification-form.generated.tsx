@@ -11,6 +11,7 @@ import {
   Field,
   InlineAlert,
   Input,
+  Select,
   Switch,
   Textarea,
   submitKeeping,
@@ -22,25 +23,52 @@ import {
 } from "../actions.generated";
 import type { NotificationRow } from "../schemas.generated";
 
+const NONE = "__none";
+/** Options of a select that the backend offers; keeps a saved value that is no longer offered. */
+function optionsOf(list: readonly string[], current: string | null | undefined, empty: boolean) {
+  const values =
+    current !== undefined && current !== null && current !== "" && !list.includes(current)
+      ? [...list, current]
+      : list;
+  return [
+    ...(empty ? [{ value: NONE, label: "—" }] : []),
+    ...values.map((value) => ({ value, label: value })),
+  ];
+}
+
 /** The notification form: creates a record, or edits `row`. Backend refusals show in the field or on top. */
-export function NotificationForm({ row }: { row?: NotificationRow }) {
+export function NotificationForm({
+  row,
+  capOptions,
+}: {
+  row?: NotificationRow;
+  capOptions: Record<string, string[]>;
+}) {
   const t = useTranslations("notification");
   const codes = useTranslations("auth.fields");
   const [state, action, pending] = useActionState<GeneratedState, FormData>(
     row === undefined ? addNotificationFormAction : editNotificationFormAction,
     {},
   );
+  const [type, setType] = useState(row?.type ?? "GENERAL");
   const [requiredSendEmail, setRequiredSendEmail] = useState(row?.required_send_email ?? false);
+  const [emailTemplate, setEmailTemplate] = useState(row?.email_template ?? NONE);
   const [textFromEmailMessageJson, setTextFromEmailMessageJson] = useState(
     row?.text_from_email_message_json ?? false,
   );
+  const [language, setLanguage] = useState(row?.language ?? NONE);
+  const reasons = t.raw("errors.reasons") as Record<string, string>;
   const fieldError = (name: string): string | undefined => {
     const code = state.fields?.[name];
     if (code !== undefined) return codes(code as never);
-    if (state.field === name) return state.info ?? t("errors.backend");
+    if (state.field === name)
+      return (
+        (state.reason === undefined ? undefined : reasons[state.reason]) ??
+        state.info ??
+        t("errors.backend")
+      );
     return undefined;
   };
-  const reasons = t.raw("errors.reasons") as Record<string, string>;
   const top = state.error !== undefined && state.error !== "invalid" && state.field === undefined;
   const message = state.reason === undefined ? undefined : reasons[state.reason];
   return (
@@ -55,22 +83,30 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
           {state.error === "invalid" ? (
             <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert>
           ) : null}
+          <p className="text-[13px] text-muted">{t("requiredNote")}</p>
           {row === undefined ? null : <input type="hidden" name="id" value={String(row.id)} />}
-          <Field
-            label={t("fields.code")}
-            error={fieldError("code")}
-            help={t("help.code")}
-            example={t("examples.code")}
-            helpLabel={t("helpMore", { field: t("fields.code") })}
-            exampleLabel={t("exampleWord")}
-          >
-            {(control) => (
-              <Input {...control} name="code" defaultValue={row?.code ?? ""} maxLength={60} />
-            )}
-          </Field>
+          {row === undefined ? (
+            <Field
+              label={t("fields.code")}
+              error={fieldError("code")}
+              required
+              help={t("help.code")}
+              example={t("examples.code")}
+              helpLabel={t("helpMore", { field: t("fields.code") })}
+              exampleLabel={t("exampleWord")}
+            >
+              {(control) => <Input {...control} name="code" defaultValue={""} maxLength={60} />}
+            </Field>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">{t("fields.code")}</span>
+              <p className="break-words text-[15px]">{(row.code ?? "") || "—"}</p>
+            </div>
+          )}
           <Field
             label={t("fields.subject")}
             error={fieldError("subject")}
+            required
             help={t("help.subject")}
             example={t("examples.subject")}
             helpLabel={t("helpMore", { field: t("fields.subject") })}
@@ -88,6 +124,7 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
           <Field
             label={t("fields.email_message")}
             error={fieldError("email_message")}
+            required
             help={t("help.email_message")}
             example={t("examples.email_message")}
             helpLabel={t("helpMore", { field: t("fields.email_message") })}
@@ -110,7 +147,19 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
             helpLabel={t("helpMore", { field: t("fields.type") })}
             exampleLabel={t("exampleWord")}
           >
-            {(control) => <Input {...control} name="type" defaultValue={row?.type ?? ""} />}
+            {(control) => (
+              <Select
+                id={control.id}
+                label={t("fields.type")}
+                name="type"
+                value={type}
+                onValueChange={setType}
+                options={["GENERAL", "SYSTEM", "SECURITY", "BILLING"].map((value) => ({
+                  value,
+                  label: value,
+                }))}
+              />
+            )}
           </Field>
           <Field
             label={t("fields.notification_message")}
@@ -169,12 +218,20 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
             exampleLabel={t("exampleWord")}
           >
             {(control) => (
-              <Input
-                {...control}
-                name="email_template"
-                defaultValue={row?.email_template ?? ""}
-                maxLength={100}
-              />
+              <>
+                <input
+                  type="hidden"
+                  name="email_template"
+                  value={emailTemplate === NONE ? "" : emailTemplate}
+                />
+                <Select
+                  id={control.id}
+                  label={t("fields.email_template")}
+                  value={emailTemplate}
+                  onValueChange={setEmailTemplate}
+                  options={optionsOf(capOptions.email_template ?? [], row?.email_template, true)}
+                />
+              </>
             )}
           </Field>
           <Field
@@ -237,12 +294,16 @@ export function NotificationForm({ row }: { row?: NotificationRow }) {
             exampleLabel={t("exampleWord")}
           >
             {(control) => (
-              <Input
-                {...control}
-                name="language"
-                defaultValue={row?.language ?? ""}
-                maxLength={10}
-              />
+              <>
+                <input type="hidden" name="language" value={language === NONE ? "" : language} />
+                <Select
+                  id={control.id}
+                  label={t("fields.language")}
+                  value={language}
+                  onValueChange={setLanguage}
+                  options={optionsOf(capOptions.language ?? [], row?.language, true)}
+                />
+              </>
             )}
           </Field>
           <div className="flex gap-2">

@@ -84,7 +84,7 @@ for (const theme of THEMES) {
       await expect(page.getByRole("dialog", { name: "Delete this user?" })).toBeVisible();
       await expectNoViolations(page, "delete user dialog", true);
       await page.keyboard.press("Escape");
-      await open(page, "/platform/notification/1");
+      await open(page, "/platform/notification/2");
       await page.getByRole("button", { name: "Delete" }).click();
       await expect(page.getByRole("dialog", { name: "Delete this record?" })).toBeVisible();
       await expectNoViolations(page, "delete record dialog", true);

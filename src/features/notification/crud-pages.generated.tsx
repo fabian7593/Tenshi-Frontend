@@ -3,7 +3,10 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Button, Card, CardContent, InfoTip, LoadError, PageHeader } from "@/components/ui";
+import { SendTestButton } from "./components/send-test-button";
+import { capabilityList } from "@/lib/capabilities";
+import { loadCapabilities } from "@/features/auth/server";
+import { Badge, Button, Card, CardContent, InfoTip, LoadError, PageHeader } from "@/components/ui";
 import { can } from "@/lib/session";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { getNotification } from "./dal/notification.generated";
@@ -41,7 +44,12 @@ export async function NotificationNewPage() {
         description={t("newDescription")}
         crumbs={await pageCrumbs("/platform/notification", t("new"))}
       />
-      <NotificationForm />
+      <NotificationForm
+        capOptions={{
+          email_template: capabilityList(await loadCapabilities(), "notifications.email_templates"),
+          language: capabilityList(await loadCapabilities(), "notifications.languages"),
+        }}
+      />
     </>
   );
 }
@@ -133,6 +141,11 @@ export async function NotificationDetailPage({ id }: { id: string }) {
       help: t("help.text_from_email_message_json"),
     },
     {
+      name: "is_system",
+      value: row.is_system === true ? t("yes") : row.is_system === false ? t("no") : "",
+      help: t("help.is_system"),
+    },
+    {
       name: "created_date",
       value:
         row.created_date === null || row.created_date === undefined
@@ -157,12 +170,14 @@ export async function NotificationDetailPage({ id }: { id: string }) {
                 <Link href={`/platform/notification/${id}/edit`}>{t("actions.edit")}</Link>
               </Button>
             ) : null}
-            {can(access.context, "notification.delete") ? (
+            {can(access.context, "notification.update") ? <SendTestButton id={id} /> : null}
+            {can(access.context, "notification.delete") && row.is_system !== true ? (
               <NotificationDeleteButton id={id} />
             ) : null}
           </>
         }
       />
+      {row.is_system === true ? <Badge tone="accent">{t("protected")}</Badge> : null}
       <Card>
         <CardContent>
           <dl className="grid max-w-3xl gap-x-6 gap-y-4 sm:grid-cols-[minmax(10rem,14rem)_1fr]">
@@ -216,7 +231,13 @@ export async function NotificationEditPage({ id }: { id: string }) {
         title={t("editTitle")}
         crumbs={await pageCrumbs("/platform/notification", t("editTitle"))}
       />
-      <NotificationForm row={found.value} />
+      <NotificationForm
+        row={found.value}
+        capOptions={{
+          email_template: capabilityList(await loadCapabilities(), "notifications.email_templates"),
+          language: capabilityList(await loadCapabilities(), "notifications.languages"),
+        }}
+      />
     </>
   );
 }

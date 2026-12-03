@@ -12,7 +12,8 @@
       "sessions": "Sesiones",
       "connected": "Cuentas conectadas",
       "preferences": "Preferencias",
-      "privacy": "Privacidad"
+      "privacy": "Privacidad",
+      "notifications": "Notificaciones"
     },
     "status": {
       "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",

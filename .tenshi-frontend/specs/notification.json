@@ -19,5 +19,31 @@
   "helpNoExample": [
     "required_send_email",
     "text_from_email_message_json"
+  ],
+  "fieldOptions": {
+    "email_template": "capabilities:notifications.email_templates",
+    "language": "capabilities:notifications.languages"
+  },
+  "protectedWhen": "is_system",
+  "reasons": {
+    "invalid_type": {
+      "en": "This type is not in the list the server accepts. Pick one from the list.",
+      "es": "Este tipo no estÃ¡ en la lista que acepta el servidor. Elige uno de la lista."
+    },
+    "code_immutable": {
+      "en": "The code of a notification cannot be changed after it is created.",
+      "es": "El cÃ³digo de una notificaciÃ³n no se puede cambiar despuÃ©s de crearla."
+    },
+    "system_notification": {
+      "en": "System notifications cannot be deleted.",
+      "es": "Las notificaciones del sistema no se pueden eliminar."
+    }
+  },
+  "detailActions": [
+    {
+      "component": "SendTestButton",
+      "file": "send-test-button",
+      "permission": "update"
+    }
   ]
 }

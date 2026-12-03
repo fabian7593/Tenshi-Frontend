@@ -17,6 +17,17 @@ export interface FeatureSpec {
   helpFields?: string[];
   /** Fields of `helpFields` that have no example text. */
   helpNoExample?: string[];
+  /** Form fields whose options come from `GET /app/capabilities`: `{ "language": "capabilities:notifications.languages" }`. */
+  fieldOptions?: Record<string, string>;
+  /** A row field (`is_system`): when it is true the row cannot be deleted and shows a "System" badge. */
+  protectedWhen?: string;
+  /**
+   * Hand-written buttons for the detail header: `component` is exported by `./components/<file>`, gets the id of the
+   * row (`id`) and is shown only to who holds `permission` ("update" means the permission of the edit operation).
+   */
+  detailActions?: { component: string; file: string; permission: string }[];
+  /** Texts of `data.reason` values of the backend (`invalid_type`), when the contract does not document them. */
+  reasons?: Record<string, { en: string; es: string }>;
 }
 
 export interface PlannedFile {
@@ -35,6 +46,7 @@ interface SchemaProp {
   "x-label"?: string;
   example?: unknown;
   enum?: unknown[];
+  readOnly?: boolean;
 }
 interface SchemaObject {
   properties?: Record<string, SchemaProp>;
@@ -164,6 +176,8 @@ interface FormField {
   inputType?: "url" | "email";
   /** Values of a contract `enum` (a select). */
   options?: string[];
+  /** Path in `GET /app/capabilities` that gives the options (`notifications.languages`). */
+  optionsFrom?: string;
 }
 
 /** One line unless the contract allows more than 255 characters; `*_url` is a URL, `email`/`*_email` an address. */
@@ -200,13 +214,20 @@ function scalar(prop: SchemaProp): "string" | "number" | "boolean" | "unknown" {
   return "unknown";
 }
 
-function zodFor(prop: SchemaProp, required: boolean): string {
+/**
+ * A boolean as the backend sends it. MySQL and MariaDB keep booleans in TINYINT columns and many entities
+ * answer them as 0 / 1 even when the contract says boolean: the row accepts both and always gives a boolean.
+ */
+const WIRE_BOOLEAN = "z.union([z.boolean(), z.literal(0), z.literal(1)]).transform(Boolean)";
+
+/** Zod type of one property. `fromBackend` = a row the backend answers (lenient with 0 / 1 booleans). */
+function zodFor(prop: SchemaProp, required: boolean, fromBackend = false): string {
   const types = Array.isArray(prop.type) ? (prop.type as string[]) : [String(prop.type)];
   const nullable = types.includes("null");
   const base = {
     string: "z.string()",
     number: "z.number()",
-    boolean: "z.boolean()",
+    boolean: fromBackend ? WIRE_BOOLEAN : "z.boolean()",
     unknown: "z.unknown()",
   }[scalar(prop)];
   if (!required || nullable) return scalar(prop) === "unknown" ? base : `${base}.nullish()`;
@@ -265,7 +286,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
   const listPermission = list.permission === "" ? requires : [list.permission];
   const idField = fields.includes("id") ? "id" : (columns[0] ?? "id");
   const wire = fields
-    .map((f) => `  ${f}: ${zodFor(props[f] ?? {}, row?.required?.includes(f) ?? false)},`)
+    .map((f) => `  ${f}: ${zodFor(props[f] ?? {}, row?.required?.includes(f) ?? false, true)},`)
     .join("\n");
   const sample = fields
     .map((f) => [f, sampleFor(props[f] ?? {})] as const)
@@ -311,6 +332,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
       const required = new Set([...(input.required ?? []), ...(body?.required ?? [])]);
       const lines = Object.keys(inputProps)
         .sort((a, b) => a.localeCompare(b))
+        .filter((f) => inputProps[f]?.readOnly !== true)
         .map((f) => {
           const prop = inputProps[f] ?? {};
           fieldProps[f] = { ...prop, ...fieldProps[f] };
@@ -319,9 +341,14 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
             return `  ${f}: ${zodFor(prop, required.has(f))},`;
           const types = Array.isArray(prop.type) ? (prop.type as string[]) : [String(prop.type)];
           const control = kind === "string" ? stringControl(f, prop) : null;
+          const optionsFrom = spec.fieldOptions?.[f]?.replace(/^capabilities:/, "");
           const field: FormField = {
             name: f,
-            kind: control?.kind ?? (kind === "number" ? "number" : "switch"),
+            kind:
+              optionsFrom !== undefined && kind === "string"
+                ? "select"
+                : (control?.kind ?? (kind === "number" ? "number" : "switch")),
+            ...(optionsFrom === undefined || kind !== "string" ? {} : { optionsFrom }),
             required: required.has(f) && !types.includes("null"),
             nullable: types.includes("null"),
             ...(prop.maxLength === undefined ? {} : { max: prop.maxLength }),
@@ -388,6 +415,15 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
   const canEdit = editM !== undefined && editM.fields.length > 0 && detailOn;
   const canDelete = deleteM !== undefined;
   const hasPages = detailOn || canCreate;
+  const guard = spec.protectedWhen;
+  if (guard !== undefined && props[guard] === undefined)
+    throw new Error(`protectedWhen "${guard}" is not a field of the ${spec.module} row.`);
+  /** Fields of the form whose options are read from the backend capabilities. */
+  const capFields = [createM, editM]
+    .flatMap((m) => m?.fields ?? [])
+    .filter((f) => f.optionsFrom !== undefined)
+    .filter((f, i, all) => all.findIndex((o) => o.name === f.name) === i);
+  const capOptionsExpr = `{ ${capFields.map((f) => `${f.name}: capabilityList(await loadCapabilities(), ${JSON.stringify(f.optionsFrom)})`).join(", ")} }`;
   if (detailOn)
     dalFns.unshift(
       `/** \`${getOp.key}\`: one row by id. */\nexport async function get${P}(\n  session: SessionData,\n  id: string,\n): Promise<Result<${P}Row, ApiError>> {\n  const result = await tenshi().request({\n    path: ${JSON.stringify(getOp.path)},\n    accessToken: session.at,\n    query: { id },\n    schema: envelope(${M}Wire),\n  });\n  if (!result.ok) return result;\n  return { ok: true, value: result.value.data };\n}`,
@@ -464,9 +500,16 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
                 new: lang === "en" ? "New record" : "Nuevo registro",
                 newDescription:
                   lang === "en" ? "Fill in the fields and save." : "Completa los campos y guarda.",
+                requiredNote:
+                  lang === "en"
+                    ? "Fields marked with * are required."
+                    : "Los campos con * son obligatorios.",
                 editTitle: lang === "en" ? "Edit record" : "Editar registro",
                 detailTitle: lang === "en" ? "Record" : "Registro",
                 emptyValue: lang === "en" ? "Empty" : "Vacío",
+                ...(spec.protectedWhen === undefined
+                  ? {}
+                  : { protected: lang === "en" ? "System" : "Sistema" }),
                 detailDescription:
                   lang === "en"
                     ? "Everything saved about this record."
@@ -495,7 +538,9 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
                       ? "You do not have permission to do this."
                       : "No tienes permiso para hacer esto.",
                   invalid:
-                    lang === "en" ? "Check the highlighted fields." : "Revisa los campos marcados.",
+                    lang === "en"
+                      ? "It was not saved: fill in or fix the highlighted fields."
+                      : "No se guardó: completa o corrige los campos marcados.",
                   unavailable:
                     lang === "en"
                       ? "The service did not answer. Try again in a moment."
@@ -506,7 +551,12 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
                       : "El servidor rechazó el cambio.",
                   notFound:
                     lang === "en" ? "This record no longer exists." : "Este registro ya no existe.",
-                  reasons: {},
+                  reasons: Object.fromEntries(
+                    Object.entries(spec.reasons ?? {}).map(([reason, text]) => [
+                      reason,
+                      text[lang],
+                    ]),
+                  ),
                 },
               }
             : {}),
@@ -527,7 +577,11 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
   const tableColumns = columns
     .map((c, index) =>
       index === 0
-        ? `    {\n      id: "${c}",\n      header: t("columns.${c}"),\n      sortKey: "${c}",\n      fixed: true,\n      card: "title",\n      cell: (row) => ${cell(c)},\n    },`
+        ? `    {\n      id: "${c}",\n      header: t("columns.${c}"),\n      sortKey: "${c}",\n      fixed: true,\n      card: "title",\n      cell: (row) => ${
+            spec.protectedWhen === undefined
+              ? cell(c)
+              : `(\n        <>\n          {${cell(c)}}\n          {row.${spec.protectedWhen} === true ? (\n            <Badge tone="accent" className="ms-2">\n              {t("protected")}\n            </Badge>\n          ) : null}\n        </>\n      )`
+          },\n    },`
         : `    {\n      id: "${c}",\n      header: t("columns.${c}"),\n      sortKey: "${c}",\n      priority: ${Math.min(index + 1, 4)},\n      cell: (row) => ${cell(c)},\n    },`,
     )
     .join("\n");
@@ -620,7 +674,9 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     const shown =
       f.kind === "switch"
         ? `${raw} === true ? t("yes") : ${raw} === false ? t("no") : ""`
-        : `String(${raw} ?? "")`;
+        : scalar(fieldProps[f.name] ?? {}) === "string"
+          ? `${raw} ?? ""`
+          : `String(${raw} ?? "")`;
     return L(
       "          {row === undefined ? (",
       create,
@@ -635,7 +691,8 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
   const formBodyOf = (f: FormField): string => {
     {
       const label = `t("fields.${f.name}")`;
-      const err = `fieldError("${f.name}")`;
+      // A required field says so in its label (the * and aria-required), before anyone tries to save.
+      const err = `fieldError("${f.name}")}${f.required ? " required" : ""}`;
       const dflt = `row?.${f.name} ?? ""`;
       if (f.kind === "switch")
         return L(
@@ -645,9 +702,20 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           `            <Switch label={${label}} checked={${camel(f.name)}} onCheckedChange={set${pascal(f.name)}} />`,
           `          </div>`,
         );
+      if (f.kind === "select" && f.optionsFrom !== undefined)
+        return L(
+          `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
+          `            {(control) => (`,
+          `              <>`,
+          `                <input type="hidden" name="${f.name}" value={${camel(f.name)} === NONE ? "" : ${camel(f.name)}} />`,
+          `                <Select id={control.id} label={${label}} value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={optionsOf(capOptions.${f.name} ?? [], row?.${f.name}, ${f.required ? "false" : "true"})} />`,
+          `              </>`,
+          `            )}`,
+          `          </Field>`,
+        );
       if (f.kind === "select")
         return L(
-          `          <Field label={${label}} error={${err}}${helpProps(f.name)}>`,
+          `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
           `            {(control) => (`,
           `              <Select id={control.id} label={${label}} name="${f.name}" value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={${JSON.stringify(f.options ?? [])}.map((value) => ({ value, label: value }))} />`,
           `            )}`,
@@ -658,14 +726,19 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           ? `<Textarea {...control} name="${f.name}" defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`
           : `<Input {...control} name="${f.name}"${f.kind === "number" ? ' type="number"' : f.inputType === undefined ? "" : ` type="${f.inputType}"`} defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`;
       return L(
-        `          <Field label={${label}} error={${err}}${helpProps(f.name)}>`,
+        `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
         `            {(control) => ${control}}`,
         `          </Field>`,
       );
     }
   };
   const formBody = submitFields
-    .map((f) => (readOnlyNames.has(f.name) ? readOnlyField(f, formBodyOf(f)) : formBodyOf(f)))
+    .map((f) =>
+      readOnlyNames.has(f.name)
+        ? // Inside the `row === undefined` branch there is no row to read a default from.
+          readOnlyField(f, formBodyOf(f).replaceAll(`row?.${f.name} ?? ""`, '""'))
+        : formBodyOf(f),
+    )
     .join("\n");
   const switches = submitFields.filter((f) => f.kind === "switch");
   const stateful = submitFields.filter((f) => f.kind === "switch" || f.kind === "select");
@@ -691,26 +764,43 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     `import { ${formActionImports} } from "../actions.generated";`,
     `import type { ${P}Row } from "../schemas.generated";`,
     "",
+    capFields.length === 0
+      ? ""
+      : L(
+          'const NONE = "__none";',
+          "/** Options of a select that the backend offers; keeps a saved value that is no longer offered. */",
+          "function optionsOf(list: readonly string[], current: string | null | undefined, empty: boolean) {",
+          '  const values = current !== undefined && current !== null && current !== "" && !list.includes(current) ? [...list, current] : list;',
+          '  return [...(empty ? [{ value: NONE, label: "—" }] : []), ...values.map((value) => ({ value, label: value }))];',
+          "}",
+          "",
+        ),
     `/** The ${spec.module} form: creates a record, or edits \`row\`. Backend refusals show in the field or on top. */`,
-    `export function ${P}Form({ row }: { row?: ${P}Row }) {`,
+    capFields.length === 0
+      ? `export function ${P}Form({ row }: { row?: ${P}Row }) {`
+      : `export function ${P}Form({ row, capOptions }: { row?: ${P}Row; capOptions: Record<string, string[]> }) {`,
     `  const t = useTranslations("${spec.module}");`,
     '  const codes = useTranslations("auth.fields");',
     `  const [state, action, pending] = useActionState<GeneratedState, FormData>(${formAction}, {});`,
     ...stateful.map(
       (f) =>
         `  const [${camel(f.name)}, set${pascal(f.name)}] = useState(${
-          f.kind === "select"
-            ? `row?.${f.name} ?? ${q(f.options?.[0] ?? "")}`
-            : `row?.${f.name} ?? false`
+          f.optionsFrom !== undefined
+            ? f.required
+              ? `row?.${f.name} ?? capOptions.${f.name}?.[0] ?? ""`
+              : `row?.${f.name} ?? NONE`
+            : f.kind === "select"
+              ? `row?.${f.name} ?? ${q(f.options?.[0] ?? "")}`
+              : `row?.${f.name} ?? false`
         });`,
     ),
+    '  const reasons = t.raw("errors.reasons") as Record<string, string>;',
     "  const fieldError = (name: string): string | undefined => {",
     "    const code = state.fields?.[name];",
     "    if (code !== undefined) return codes(code as never);",
-    '    if (state.field === name) return state.info ?? t("errors.backend");',
+    '    if (state.field === name) return (state.reason === undefined ? undefined : reasons[state.reason]) ?? state.info ?? t("errors.backend");',
     "    return undefined;",
     "  };",
-    '  const reasons = t.raw("errors.reasons") as Record<string, string>;',
     '  const top = state.error !== undefined && state.error !== "invalid" && state.field === undefined;',
     "  const message =",
     "    state.reason === undefined ? undefined : reasons[state.reason];",
@@ -720,6 +810,9 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     '        <form onSubmit={submitKeeping(action)} className="flex max-w-xl flex-col gap-5">',
     '          {top ? <InlineAlert tone="danger">{message ?? state.info ?? t(`errors.${state.error as string}`)}</InlineAlert> : null}',
     '          {state.error === "invalid" ? <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert> : null}',
+    ...(submitFields.some((f) => f.required)
+      ? ['          <p className="text-[13px] text-muted">{t("requiredNote")}</p>']
+      : []),
     `          {row === undefined ? null : <input type="hidden" name="id" value={String(row.${idField})} />}`,
     formBody,
     '          <div className="flex gap-2">',
@@ -779,7 +872,8 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           "            router.refresh();",
           "            return;",
           "          }",
-          "          setError(t(`errors.${result.error}`));",
+          '          const reasons = t.raw("errors.reasons") as Record<string, string>;',
+          "          setError((result.reason === undefined ? undefined : reasons[result.reason]) ?? t(`errors.${result.error}`));",
           "        });",
           "      }}",
           "    />",
@@ -803,7 +897,13 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     canEdit ? 'import Link from "next/link";' : "",
     detailOn ? 'import { notFound } from "next/navigation";' : "",
     `import { ${detailOn && rowFields.some((f) => (props[f]?.format ?? "") === "date-time") ? "getFormatter, " : ""}getTranslations } from "next-intl/server";`,
-    `import { ${canEdit ? "Button, " : ""}${detailOn ? "Card, CardContent, InfoTip, LoadError, " : ""}PageHeader } from "@/components/ui";`,
+    ...(detailOn ? (spec.detailActions ?? []) : []).map(
+      (a) => `import { ${a.component} } from "./components/${a.file}";`,
+    ),
+    capFields.length === 0
+      ? ""
+      : 'import { capabilityList } from "@/lib/capabilities";\nimport { loadCapabilities } from "@/features/auth/server";',
+    `import { ${guard !== undefined && detailOn ? "Badge, " : ""}${canEdit ? "Button, " : ""}${detailOn ? "Card, CardContent, InfoTip, LoadError, " : ""}PageHeader } from "@/components/ui";`,
     'import { can } from "@/lib/session";',
     'import { NoAccess, openPage, pageCrumbs } from "@/features/home";',
     detailOn ? `import { get${P} } from "./dal/${spec.module}.generated";` : "",
@@ -850,7 +950,9 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           '        description={t("newDescription")}',
           `        crumbs={await pageCrumbs("${base}", t("new"))}`,
           "      />",
-          `      <${P}Form />`,
+          capFields.length === 0
+            ? `      <${P}Form />`
+            : `      <${P}Form capOptions={${capOptionsExpr}} />`,
           "    </>",
           "  );",
           "}",
@@ -900,14 +1002,21 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
                 "            ) : null}",
               )
             : "",
+          ...(spec.detailActions ?? []).map(
+            (a) =>
+              `            {can(access.context, ${q(a.permission === "update" ? (editM?.op.permission ?? "") : a.permission)}) ? <${a.component} id={id} /> : null}`,
+          ),
           canDelete
             ? L(
-                `            {can(access.context, ${q(deleteM.op.permission)}) ? <${P}DeleteButton id={id} /> : null}`,
+                `            {can(access.context, ${q(deleteM.op.permission)})${guard === undefined ? "" : ` && row.${guard} !== true`} ? <${P}DeleteButton id={id} /> : null}`,
               )
             : "",
           "          </>",
           "        }",
           "      />",
+          guard === undefined
+            ? ""
+            : `      {row.${guard} === true ? <Badge tone="accent">{t("protected")}</Badge> : null}`,
           "      <Card>",
           "        <CardContent>",
           '          <dl className="grid max-w-3xl gap-x-6 gap-y-4 sm:grid-cols-[minmax(10rem,14rem)_1fr]">',
@@ -964,7 +1073,9 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           '        title={t("editTitle")}',
           `        crumbs={await pageCrumbs("${base}", t("editTitle"))}`,
           "      />",
-          `      <${P}Form row={found.value} />`,
+          capFields.length === 0
+            ? `      <${P}Form row={found.value} />`
+            : `      <${P}Form row={found.value} capOptions={${capOptionsExpr}} />`,
           "    </>",
           "  );",
           "}",
@@ -1091,7 +1202,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     {
       path: `${dir}/components/${spec.module}-table.generated.tsx`,
       overwrite: true,
-      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "next/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\nimport { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => String(row.${idField})}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
+      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "next/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\nimport { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => String(row.${idField})}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
     },
     {
       path: `${dir}/pages.generated.tsx`,

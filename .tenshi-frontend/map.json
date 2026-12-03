@@ -100,6 +100,7 @@
   {
     "name": "notification",
     "routes": [
+      "/account/notifications",
       "/platform/notification",
       "/platform/notification/[id]",
       "/platform/notification/[id]/edit",
@@ -116,10 +117,16 @@
       "DELETE /Notification/delete",
       "GET /Notification/get",
       "GET /Notification/get_all",
+      "GET /usernotification/mine",
+      "GET /usernotification/unread_count",
       "POST /Notification/add",
-      "PUT /Notification/edit"
+      "POST /Notification/send_test",
+      "PUT /Notification/edit",
+      "PUT /usernotification/mark_read",
+      "PUT /usernotification/read_all"
     ],
     "tests": [
+      "notification/bell-url.test.ts",
       "notification/notification.generated.test.ts"
     ]
   },

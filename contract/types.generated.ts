@@ -768,7 +768,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /confirmation_register/{registerToken} */
+        /**
+         * Confirm the account with the token of the confirmation email
+         * @description Public. Answers JSON when the client sends Accept: application/json (a page of the front end that opens the link of the email); without it, the page of today while SERVER.IS_DEBUGGING and JSON otherwise. The link works once. With EMAIL.LINKS.MODE "frontend" (the default) the email leads to the front end, which calls this route.
+         */
         get: operations["getConfirmationRegisterByRegisterToken"];
         put?: never;
         post?: never;
@@ -1851,7 +1854,11 @@ export interface paths {
          * @description Needs the current password (a wrong one answers 400 data { reason: "current_password_wrong" } and counts for the lock like the login). The new address must be a valid email (400 data { field: "new_email", reason: "invalid_email" }), different from the current one (400 data { reason: "same_as_current_email" }) and not in use (409 data { reason: "email_in_use" }). The email does not change yet: a single-use link, valid AUTH.EMAIL_CHANGE_TTL_MINUTES minutes and stored only as a hash, goes to the NEW address, and a notice goes to the OLD one. A second request replaces the first. GET /me/profile shows the waiting address as pending_email.
          */
         post: operations["postMeEmail"];
-        delete?: never;
+        /**
+         * Cancel my pending email change
+         * @description Clears the address that waits for its link (pending_email) and its token, so the link sent to it stops working. It answers 200 with pending_email null also when there was nothing pending.
+         */
+        delete: operations["deleteMeEmail"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2291,6 +2298,23 @@ export interface paths {
         get: operations["getNotificationGetByCode"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/Notification/send_test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /Notification/send_test */
+        post: operations["postNotificationSendTest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3952,6 +3976,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/usernotification/mark_read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** PUT /usernotification/mark_read */
+        put: operations["putUsernotificationMarkRead"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usernotification/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /usernotification/mine */
+        get: operations["getUsernotificationMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usernotification/read_all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** PUT /usernotification/read_all */
+        put: operations["putUsernotificationReadAll"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usernotification/unread_count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /usernotification/unread_count */
+        get: operations["getUsernotificationUnreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{id}/role": {
         parameters: {
             query?: never;
@@ -4011,7 +4103,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /verify_forgot_password/{forgotPassToken} */
+        /**
+         * Check the token of the forgot password email
+         * @description Public. Redirects to the reset password page of the front end; with Accept: application/json it answers { reset_url } instead of the redirect.
+         */
         get: operations["getVerifyForgotPasswordByForgotPassToken"];
         put?: never;
         post?: never;
@@ -4250,35 +4345,205 @@ export interface components {
             ip_address?: string | null;
         };
         Notification: {
-            id?: number;
+            /**
+             * @description Identifier of the notification.
+             * @example 3
+             */
+            readonly id?: number;
+            /**
+             * @description Unique code that identifies the notification. Other code refers to it, so it cannot change after it was created.
+             * @example PASSWORD_CHANGED
+             */
             code?: string;
-            type?: string;
+            /**
+             * @description Category of the notification. One of NOTIFICATIONS.TYPES of the configuration.
+             * @example SECURITY
+             * @enum {string}
+             */
+            type?: "GENERAL" | "SYSTEM" | "SECURITY" | "BILLING";
+            /**
+             * @description Subject of the email, or the name of a text of the email messages file.
+             * @example Your password was changed
+             */
             subject?: string;
+            /**
+             * @description Body of the email, or the name of a text of the email messages file.
+             * @example We changed the password of your account.
+             */
             email_message?: string;
+            /**
+             * @description Short text the bell of the front end shows.
+             * @example Your password was changed
+             */
             notification_message?: string;
+            /**
+             * @description Extra text for the front end. The email does not use it.
+             * @example If it was not you, contact support.
+             */
             another_message?: string;
+            /**
+             * @description true = sending this notification also sends an email.
+             * @example true
+             */
             required_send_email?: boolean;
+            /**
+             * @description Name of the email template to use, or null for a plain text email.
+             * @example notification
+             */
             email_template?: string | null;
+            /**
+             * @description Text of the button of the email.
+             * @example Review my account
+             */
             action_text?: string | null;
+            /**
+             * @description Address the user opens when clicking the notification or the button of the email.
+             * @example https://example.com/account/security
+             */
             action_url?: string | null;
+            /**
+             * @description Language of the texts (a two-letter code).
+             * @example en
+             */
             language?: string | null;
+            /**
+             * @description true = subject and messages are names of the email messages file, not plain texts.
+             * @example false
+             */
             text_from_email_message_json?: boolean;
-            /** Format: date-time */
-            created_date?: string;
+            /**
+             * @description true = the framework needs it: its texts can be edited but it cannot be deleted.
+             * @example false
+             */
+            readonly is_system?: boolean;
+            /**
+             * Format: date-time
+             * @description When it was created.
+             * @example 2026-01-15T10:30:00.000Z
+             */
+            readonly created_date?: string;
         };
-        NotificationInput: {
-            code?: string;
+        NotificationEditInput: {
+            /**
+             * @description Category of the notification. One of NOTIFICATIONS.TYPES of the configuration.
+             * @example SECURITY
+             * @enum {string}
+             */
+            type?: "GENERAL" | "SYSTEM" | "SECURITY" | "BILLING";
+            /**
+             * @description Subject of the email, or the name of a text of the email messages file.
+             * @example Your password was changed
+             */
             subject?: string;
+            /**
+             * @description Body of the email, or the name of a text of the email messages file.
+             * @example We changed the password of your account.
+             */
             email_message?: string;
-            type?: string;
+            /**
+             * @description Short text the bell of the front end shows.
+             * @example Your password was changed
+             */
             notification_message?: string;
+            /**
+             * @description Extra text for the front end. The email does not use it.
+             * @example If it was not you, contact support.
+             */
             another_message?: string;
+            /**
+             * @description true = sending this notification also sends an email.
+             * @example true
+             */
             required_send_email?: boolean;
+            /**
+             * @description Name of the email template to use, or null for a plain text email.
+             * @example notification
+             */
             email_template?: string | null;
+            /**
+             * @description Text of the button of the email.
+             * @example Review my account
+             */
             action_text?: string | null;
+            /**
+             * @description Address the user opens when clicking the notification or the button of the email.
+             * @example https://example.com/account/security
+             */
             action_url?: string | null;
+            /**
+             * @description Language of the texts (a two-letter code).
+             * @example en
+             */
+            language?: string | null;
+            /**
+             * @description true = subject and messages are names of the email messages file, not plain texts.
+             * @example false
+             */
             text_from_email_message_json?: boolean;
             is_deleted?: boolean;
+        };
+        NotificationInput: {
+            /**
+             * @description Unique code that identifies the notification. Other code refers to it, so it cannot change after it was created.
+             * @example PASSWORD_CHANGED
+             */
+            code?: string;
+            /**
+             * @description Subject of the email, or the name of a text of the email messages file.
+             * @example Your password was changed
+             */
+            subject?: string;
+            /**
+             * @description Body of the email, or the name of a text of the email messages file.
+             * @example We changed the password of your account.
+             */
+            email_message?: string;
+            /**
+             * @description Category of the notification. One of NOTIFICATIONS.TYPES of the configuration.
+             * @example SECURITY
+             * @enum {string}
+             */
+            type?: "GENERAL" | "SYSTEM" | "SECURITY" | "BILLING";
+            /**
+             * @description Short text the bell of the front end shows.
+             * @example Your password was changed
+             */
+            notification_message?: string;
+            /**
+             * @description Extra text for the front end. The email does not use it.
+             * @example If it was not you, contact support.
+             */
+            another_message?: string;
+            /**
+             * @description true = sending this notification also sends an email.
+             * @example true
+             */
+            required_send_email?: boolean;
+            /**
+             * @description Name of the email template to use, or null for a plain text email.
+             * @example notification
+             */
+            email_template?: string | null;
+            /**
+             * @description Text of the button of the email.
+             * @example Review my account
+             */
+            action_text?: string | null;
+            /**
+             * @description Address the user opens when clicking the notification or the button of the email.
+             * @example https://example.com/account/security
+             */
+            action_url?: string | null;
+            /**
+             * @description true = subject and messages are names of the email messages file, not plain texts.
+             * @example false
+             */
+            text_from_email_message_json?: boolean;
+            is_deleted?: boolean;
+            /**
+             * @description Language of the texts (a two-letter code).
+             * @example en
+             */
             language?: string | null;
         };
         Organization: {
@@ -5611,7 +5876,23 @@ export interface operations {
                      *         "languages": [
                      *           "en",
                      *           "es"
-                     *         ]
+                     *         ],
+                     *         "notifications": {
+                     *           "types": [
+                     *             "GENERAL",
+                     *             "SYSTEM",
+                     *             "SECURITY",
+                     *             "BILLING"
+                     *           ],
+                     *           "email_templates": [
+                     *             "activeAccountPage",
+                     *             "confirmAccount"
+                     *           ],
+                     *           "languages": [
+                     *             "en",
+                     *             "es"
+                     *           ]
+                     *         }
                      *       },
                      *       "info": "What the backend offers (before the sign-in)"
                      *     }
@@ -5634,6 +5915,15 @@ export interface operations {
                             };
                             news_emails?: boolean;
                             languages?: string[];
+                            /** @description What a front end needs for the screens of the notifications */
+                            notifications?: {
+                                /** @description NOTIFICATIONS.TYPES: the types a notification accepts */
+                                types?: string[];
+                                /** @description The emails of the catalog and the HTML templates of the project: the values of email_template */
+                                email_templates?: string[];
+                                /** @description The languages the server has texts for */
+                                languages?: string[];
+                            };
                         };
                         info?: string | null;
                     };
@@ -6954,7 +7244,7 @@ export interface operations {
                      *         "profile_picture_url": "<profile_picture_url>",
                      *         "account_status": "<account_status>"
                      *       },
-                     *       "info": "GET /confirmation_register/{registerToken}"
+                     *       "info": "Confirm the account with the token of the confirmation email"
                      *     }
                      */
                     "application/json": {
@@ -7845,13 +8135,27 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "id": 0,
+                     *         "name": null,
+                     *         "code": "<code>",
+                     *         "file_name": "<file_name>",
+                     *         "type": "<type>",
+                     *         "extension": "<extension>",
+                     *         "description": "<description>",
+                     *         "url": "<url>",
+                     *         "id_for_table": 0,
+                     *         "table": "<table>",
+                     *         "user_id": "<user_id>",
+                     *         "is_public": false,
+                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *       },
                      *       "info": "Upload a document (a form with the file and its data)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"];
                         info?: string | null;
                     };
                 };
@@ -7887,13 +8191,27 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "id": 0,
+                     *         "name": null,
+                     *         "code": "<code>",
+                     *         "file_name": "<file_name>",
+                     *         "type": "<type>",
+                     *         "extension": "<extension>",
+                     *         "description": "<description>",
+                     *         "url": "<url>",
+                     *         "id_for_table": 0,
+                     *         "table": "<table>",
+                     *         "user_id": "<user_id>",
+                     *         "is_public": false,
+                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *       },
                      *       "info": "DELETE /Document/delete"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"];
                         info?: string | null;
                     };
                 };
@@ -7999,13 +8317,27 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "id": 0,
+                     *         "name": null,
+                     *         "code": "<code>",
+                     *         "file_name": "<file_name>",
+                     *         "type": "<type>",
+                     *         "extension": "<extension>",
+                     *         "description": "<description>",
+                     *         "url": "<url>",
+                     *         "id_for_table": 0,
+                     *         "table": "<table>",
+                     *         "user_id": "<user_id>",
+                     *         "is_public": false,
+                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *       },
                      *       "info": "GET /Document/file"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"];
                         info?: string | null;
                     };
                 };
@@ -8050,7 +8382,23 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": [
+                     *         {
+                     *           "id": 0,
+                     *           "name": null,
+                     *           "code": "<code>",
+                     *           "file_name": "<file_name>",
+                     *           "type": "<type>",
+                     *           "extension": "<extension>",
+                     *           "description": "<description>",
+                     *           "url": "<url>",
+                     *           "id_for_table": 0,
+                     *           "table": "<table>",
+                     *           "user_id": "<user_id>",
+                     *           "is_public": false,
+                     *           "created_date": "2026-01-01T00:00:00.000Z"
+                     *         }
+                     *       ],
                      *       "info": "GET /Document/get_all",
                      *       "pagination": {
                      *         "total": 1,
@@ -8062,7 +8410,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -8097,13 +8445,27 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "id": 0,
+                     *         "name": null,
+                     *         "code": "<code>",
+                     *         "file_name": "<file_name>",
+                     *         "type": "<type>",
+                     *         "extension": "<extension>",
+                     *         "description": "<description>",
+                     *         "url": "<url>",
+                     *         "id_for_table": 0,
+                     *         "table": "<table>",
+                     *         "user_id": "<user_id>",
+                     *         "is_public": false,
+                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *       },
                      *       "info": "GET /Document/get_by_code"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"];
                         info?: string | null;
                     };
                 };
@@ -8146,7 +8508,23 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": [
+                     *         {
+                     *           "id": 0,
+                     *           "name": null,
+                     *           "code": "<code>",
+                     *           "file_name": "<file_name>",
+                     *           "type": "<type>",
+                     *           "extension": "<extension>",
+                     *           "description": "<description>",
+                     *           "url": "<url>",
+                     *           "id_for_table": 0,
+                     *           "table": "<table>",
+                     *           "user_id": "<user_id>",
+                     *           "is_public": false,
+                     *           "created_date": "2026-01-01T00:00:00.000Z"
+                     *         }
+                     *       ],
                      *       "info": "GET /Document/get_by_filters",
                      *       "pagination": {
                      *         "total": 1,
@@ -8158,7 +8536,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -8193,13 +8571,27 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "id": 0,
+                     *         "name": null,
+                     *         "code": "<code>",
+                     *         "file_name": "<file_name>",
+                     *         "type": "<type>",
+                     *         "extension": "<extension>",
+                     *         "description": "<description>",
+                     *         "url": "<url>",
+                     *         "id_for_table": 0,
+                     *         "table": "<table>",
+                     *         "user_id": "<user_id>",
+                     *         "is_public": false,
+                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *       },
                      *       "info": "GET /Document/signed_url"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Document"];
                         info?: string | null;
                     };
                 };
@@ -10649,6 +11041,48 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    deleteMeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "pending_email": null
+                     *       },
+                     *       "info": "Cancel my pending email change"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            pending_email?: string | null;
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMeEmailConfirmByToken: {
         parameters: {
             query?: never;
@@ -11761,19 +12195,19 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "code": "<code>",
-                 *       "subject": "<subject>",
-                 *       "email_message": "<email_message>",
-                 *       "type": "<type>",
-                 *       "notification_message": "<notification_message>",
-                 *       "another_message": "<another_message>",
-                 *       "required_send_email": false,
-                 *       "email_template": "<email_template>",
-                 *       "action_text": "<action_text>",
-                 *       "action_url": "<action_url>",
+                 *       "code": "PASSWORD_CHANGED",
+                 *       "subject": "Your password was changed",
+                 *       "email_message": "We changed the password of your account.",
+                 *       "type": "SECURITY",
+                 *       "notification_message": "Your password was changed",
+                 *       "another_message": "If it was not you, contact support.",
+                 *       "required_send_email": true,
+                 *       "email_template": "notification",
+                 *       "action_text": "Review my account",
+                 *       "action_url": "https://example.com/account/security",
                  *       "text_from_email_message_json": false,
                  *       "is_deleted": false,
-                 *       "language": "<language>"
+                 *       "language": "en"
                  *     }
                  */
                 "application/json": components["schemas"]["NotificationInput"] & Record<string, never>;
@@ -11794,20 +12228,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "code": "<code>",
-                     *         "type": "<type>",
-                     *         "subject": "<subject>",
-                     *         "email_message": "<email_message>",
-                     *         "notification_message": "<notification_message>",
-                     *         "another_message": "<another_message>",
-                     *         "required_send_email": false,
-                     *         "email_template": "<email_template>",
-                     *         "action_text": "<action_text>",
-                     *         "action_url": "<action_url>",
-                     *         "language": "<language>",
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
                      *         "text_from_email_message_json": false,
-                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *         "is_system": false,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "POST /Notification/add"
                      *     }
@@ -11851,20 +12286,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "code": "<code>",
-                     *         "type": "<type>",
-                     *         "subject": "<subject>",
-                     *         "email_message": "<email_message>",
-                     *         "notification_message": "<notification_message>",
-                     *         "another_message": "<another_message>",
-                     *         "required_send_email": false,
-                     *         "email_template": "<email_template>",
-                     *         "action_text": "<action_text>",
-                     *         "action_url": "<action_url>",
-                     *         "language": "<language>",
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
                      *         "text_from_email_message_json": false,
-                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *         "is_system": false,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "DELETE /Notification/delete"
                      *     }
@@ -11897,22 +12333,21 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "code": "<code>",
-                 *       "subject": "<subject>",
-                 *       "email_message": "<email_message>",
-                 *       "type": "<type>",
-                 *       "notification_message": "<notification_message>",
-                 *       "another_message": "<another_message>",
-                 *       "required_send_email": false,
-                 *       "email_template": "<email_template>",
-                 *       "action_text": "<action_text>",
-                 *       "action_url": "<action_url>",
+                 *       "type": "SECURITY",
+                 *       "subject": "Your password was changed",
+                 *       "email_message": "We changed the password of your account.",
+                 *       "notification_message": "Your password was changed",
+                 *       "another_message": "If it was not you, contact support.",
+                 *       "required_send_email": true,
+                 *       "email_template": "notification",
+                 *       "action_text": "Review my account",
+                 *       "action_url": "https://example.com/account/security",
+                 *       "language": "en",
                  *       "text_from_email_message_json": false,
-                 *       "is_deleted": false,
-                 *       "language": "<language>"
+                 *       "is_deleted": false
                  *     }
                  */
-                "application/json": components["schemas"]["NotificationInput"];
+                "application/json": components["schemas"]["NotificationEditInput"];
             };
         };
         responses: {
@@ -11930,20 +12365,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "code": "<code>",
-                     *         "type": "<type>",
-                     *         "subject": "<subject>",
-                     *         "email_message": "<email_message>",
-                     *         "notification_message": "<notification_message>",
-                     *         "another_message": "<another_message>",
-                     *         "required_send_email": false,
-                     *         "email_template": "<email_template>",
-                     *         "action_text": "<action_text>",
-                     *         "action_url": "<action_url>",
-                     *         "language": "<language>",
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
                      *         "text_from_email_message_json": false,
-                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *         "is_system": false,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "PUT /Notification/edit"
                      *     }
@@ -11988,20 +12424,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "code": "<code>",
-                     *         "type": "<type>",
-                     *         "subject": "<subject>",
-                     *         "email_message": "<email_message>",
-                     *         "notification_message": "<notification_message>",
-                     *         "another_message": "<another_message>",
-                     *         "required_send_email": false,
-                     *         "email_template": "<email_template>",
-                     *         "action_text": "<action_text>",
-                     *         "action_url": "<action_url>",
-                     *         "language": "<language>",
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
                      *         "text_from_email_message_json": false,
-                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *         "is_system": false,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "GET /Notification/get"
                      *     }
@@ -12054,20 +12491,21 @@ export interface operations {
                      *       },
                      *       "data": [
                      *         {
-                     *           "id": 0,
-                     *           "code": "<code>",
-                     *           "type": "<type>",
-                     *           "subject": "<subject>",
-                     *           "email_message": "<email_message>",
-                     *           "notification_message": "<notification_message>",
-                     *           "another_message": "<another_message>",
-                     *           "required_send_email": false,
-                     *           "email_template": "<email_template>",
-                     *           "action_text": "<action_text>",
-                     *           "action_url": "<action_url>",
-                     *           "language": "<language>",
+                     *           "id": 3,
+                     *           "code": "PASSWORD_CHANGED",
+                     *           "type": "SECURITY",
+                     *           "subject": "Your password was changed",
+                     *           "email_message": "We changed the password of your account.",
+                     *           "notification_message": "Your password was changed",
+                     *           "another_message": "If it was not you, contact support.",
+                     *           "required_send_email": true,
+                     *           "email_template": "notification",
+                     *           "action_text": "Review my account",
+                     *           "action_url": "https://example.com/account/security",
+                     *           "language": "en",
                      *           "text_from_email_message_json": false,
-                     *           "created_date": "2026-01-01T00:00:00.000Z"
+                     *           "is_system": false,
+                     *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
                      *       "info": "GET /Notification/get_all",
@@ -12117,20 +12555,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "code": "<code>",
-                     *         "type": "<type>",
-                     *         "subject": "<subject>",
-                     *         "email_message": "<email_message>",
-                     *         "notification_message": "<notification_message>",
-                     *         "another_message": "<another_message>",
-                     *         "required_send_email": false,
-                     *         "email_template": "<email_template>",
-                     *         "action_text": "<action_text>",
-                     *         "action_url": "<action_url>",
-                     *         "language": "<language>",
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
                      *         "text_from_email_message_json": false,
-                     *         "created_date": "2026-01-01T00:00:00.000Z"
+                     *         "is_system": false,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "GET /Notification/get_by_code"
                      *     }
@@ -12142,6 +12581,83 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postNotificationSendTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "code": "PASSWORD_CHANGED",
+                 *       "subject": "Your password was changed",
+                 *       "email_message": "We changed the password of your account.",
+                 *       "type": "SECURITY",
+                 *       "notification_message": "Your password was changed",
+                 *       "another_message": "If it was not you, contact support.",
+                 *       "required_send_email": true,
+                 *       "email_template": "notification",
+                 *       "action_text": "Review my account",
+                 *       "action_url": "https://example.com/account/security",
+                 *       "text_from_email_message_json": false,
+                 *       "is_deleted": false,
+                 *       "language": "en"
+                 *     }
+                 */
+                "application/json": components["schemas"]["NotificationInput"] & Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
+                     *         "text_from_email_message_json": false,
+                     *         "is_system": false,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "POST /Notification/send_test"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["Notification"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -17899,6 +18415,218 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    putUsernotificationMarkRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "user_send_id": null,
+                 *       "user_receive_id": null,
+                 *       "notification_code": null,
+                 *       "is_read": null,
+                 *       "subject": null,
+                 *       "payload": null,
+                 *       "another_message": null,
+                 *       "email_message": null,
+                 *       "notification_message": null
+                 *     }
+                 */
+                "application/json": {
+                    user_send_id?: unknown;
+                    user_receive_id?: unknown;
+                    notification_code?: unknown;
+                    is_read?: unknown;
+                    subject?: unknown;
+                    payload?: unknown;
+                    another_message?: unknown;
+                    email_message?: unknown;
+                    notification_message?: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "PUT /usernotification/mark_read"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getUsernotificationMine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "GET /usernotification/mine"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putUsernotificationReadAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "user_send_id": null,
+                 *       "user_receive_id": null,
+                 *       "notification_code": null,
+                 *       "is_read": null,
+                 *       "subject": null,
+                 *       "payload": null,
+                 *       "another_message": null,
+                 *       "email_message": null,
+                 *       "notification_message": null
+                 *     }
+                 */
+                "application/json": {
+                    user_send_id?: unknown;
+                    user_receive_id?: unknown;
+                    notification_code?: unknown;
+                    is_read?: unknown;
+                    subject?: unknown;
+                    payload?: unknown;
+                    another_message?: unknown;
+                    email_message?: unknown;
+                    notification_message?: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "PUT /usernotification/read_all"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getUsernotificationUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "GET /usernotification/unread_count"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     putUsersByIdRole: {
         parameters: {
             query?: never;
@@ -18125,7 +18853,7 @@ export interface operations {
                      *         "profile_picture_url": "<profile_picture_url>",
                      *         "account_status": "<account_status>"
                      *       },
-                     *       "info": "GET /verify_forgot_password/{forgotPassToken}"
+                     *       "info": "Check the token of the forgot password email"
                      *     }
                      */
                     "application/json": {

@@ -11,11 +11,21 @@ export const notificationWire = z.object({
   email_message: z.string().nullish(),
   email_template: z.string().nullish(),
   id: z.number().nullish(),
+  is_system: z
+    .union([z.boolean(), z.literal(0), z.literal(1)])
+    .transform(Boolean)
+    .nullish(),
   language: z.string().nullish(),
   notification_message: z.string().nullish(),
-  required_send_email: z.boolean().nullish(),
+  required_send_email: z
+    .union([z.boolean(), z.literal(0), z.literal(1)])
+    .transform(Boolean)
+    .nullish(),
   subject: z.string().nullish(),
-  text_from_email_message_json: z.boolean().nullish(),
+  text_from_email_message_json: z
+    .union([z.boolean(), z.literal(0), z.literal(1)])
+    .transform(Boolean)
+    .nullish(),
   type: z.string().nullish(),
 });
 
@@ -48,7 +58,7 @@ export const notificationAddInput = z.object({
   required_send_email: z.boolean().nullish(),
   subject: z.string().trim().min(1, "required").max(100, "tooLong"),
   text_from_email_message_json: z.boolean().nullish(),
-  type: z.string().nullish(),
+  type: z.string().max(40, "tooLong").nullish(),
 });
 export type NotificationAddInput = z.infer<typeof notificationAddInput>;
 
@@ -56,7 +66,6 @@ export const notificationEditInput = z.object({
   action_text: z.string().max(400, "tooLong").nullish(),
   action_url: z.string().max(800, "tooLong").nullish(),
   another_message: z.string().max(800, "tooLong").nullish(),
-  code: z.string().max(60, "tooLong").nullish(),
   email_message: z.string().max(800, "tooLong").nullish(),
   email_template: z.string().max(100, "tooLong").nullish(),
   is_deleted: z.boolean().nullish(),
@@ -65,6 +74,6 @@ export const notificationEditInput = z.object({
   required_send_email: z.boolean().nullish(),
   subject: z.string().max(100, "tooLong").nullish(),
   text_from_email_message_json: z.boolean().nullish(),
-  type: z.string().nullish(),
+  type: z.string().max(40, "tooLong").nullish(),
 });
 export type NotificationEditInput = z.infer<typeof notificationEditInput>;

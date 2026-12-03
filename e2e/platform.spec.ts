@@ -227,7 +227,7 @@ test.describe("generated feature: notification", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/notification");
     await expect(page.getByRole("heading", { name: "Notification", level: 1 })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "notice_01", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^notice_01/ })).toBeVisible();
     await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
   });
 
@@ -248,7 +248,10 @@ test.describe("generated feature: notification", () => {
 
     // The contract requires code, subject and email message: empty fields are refused before the call
     await page.getByRole("button", { name: "Create" }).click();
-    await expect(page.getByText("Check the highlighted fields.")).toBeVisible();
+    await expect(
+      page.getByText("It was not saved: fill in or fix the highlighted fields."),
+    ).toBeVisible();
+    await expect(page.getByText("Fields marked with * are required.")).toBeVisible();
 
     // The backend refuses a repeated code with data.field: the message appears under that field
     await page.getByLabel("Code", { exact: true }).fill("notice_01");
@@ -292,7 +295,7 @@ test.describe("generated feature: notification", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.reader);
     await open(page, "/platform/notification");
-    await expect(page.getByRole("cell", { name: "notice_01", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^notice_01/ })).toBeVisible();
     await expect(page.getByRole("link", { name: "New record" })).toHaveCount(0);
     await open(page, "/platform/notification/1");
     await expect(page.getByRole("heading", { name: "notice_01", level: 1 })).toBeVisible();

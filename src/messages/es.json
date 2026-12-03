@@ -135,7 +135,13 @@
     "cancel": "Cancelar",
     "preferenceNotSaved": "El cambio se ve aquí pero no se pudo guardar. Inténtalo más tarde.",
     "collapseMenu": "Contraer el menú",
-    "expandMenu": "Expandir el menú"
+    "expandMenu": "Expandir el menú",
+    "notificationsUnread": "Notificaciones, {count} sin leer",
+    "markAllRead": "Marcar todas como leídas",
+    "notificationsError": "No se pudieron cargar las notificaciones.",
+    "notificationsRetry": "Reintentar",
+    "notificationsLoading": "Cargando…",
+    "viewAll": "Ver todas"
   },
   "auth": {
     "brand": {

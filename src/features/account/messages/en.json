@@ -12,7 +12,8 @@
       "sessions": "Sessions",
       "connected": "Connected accounts",
       "preferences": "Preferences",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "notifications": "Notifications"
     },
     "status": {
       "invalid": "Check what you typed and try again.",
