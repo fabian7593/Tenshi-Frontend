@@ -70,6 +70,65 @@ for (const theme of THEMES) {
       await expect(page.locator(":focus-visible")).toHaveCount(1);
     });
 
+    test("the new components work with mouse and keyboard", async ({ page }) => {
+      // radio: arrow keys move and select
+      await page.getByRole("radio", { name: "Free" }).focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(page.getByRole("radio", { name: "Pro" })).toBeChecked();
+      // combobox: type, Enter
+      await page.getByRole("combobox", { name: "Country", exact: true }).click();
+      await page.getByPlaceholder("Search country").fill("per");
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("combobox", { name: "Country", exact: true })).toContainText(
+        "Peru",
+      );
+      // date
+      await page.getByLabel("Due date").fill("2026-12-03");
+      await expect(page.getByLabel("Due date")).toHaveValue("2026-12-03");
+      // money formats on blur
+      const price = page.getByRole("textbox", { name: "Price (money)" });
+      await price.fill("2500");
+      await price.blur();
+      await expect(price).toHaveValue("$2,500.00");
+      // chips input
+      const tags = page.getByRole("textbox", { name: "Tags (chips input)" });
+      await tags.fill("newtag");
+      await tags.press("Enter");
+      await page.getByRole("button", { name: "Remove newtag" }).click();
+      await expect(page.getByRole("button", { name: "Remove newtag" })).toHaveCount(0);
+      // upload: a wrong type is refused, a good file is listed
+      const input = page.getByTestId("file-upload-input");
+      await input.setInputFiles({
+        name: "x.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("x"),
+      });
+      await expect(page.getByText("x.txt is not a PDF or PNG")).toBeVisible();
+      await input.setInputFiles({
+        name: "ok.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("x"),
+      });
+      await expect(page.getByText("ok.pdf", { exact: true })).toBeVisible();
+      // copy
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.getByRole("button", { name: "Copy", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+      // banner closes
+      await page.getByRole("button", { name: "Dismiss banner" }).click();
+      await expect(page.getByText("Scheduled maintenance")).toHaveCount(0);
+      // tabs and accordion
+      await page.getByRole("tab", { name: "Billing" }).click();
+      await expect(page.getByText("Billing content.")).toBeVisible();
+      await page.getByRole("button", { name: "Can I cancel?" }).click();
+      await expect(page.getByText("Yes, at any time.")).toBeVisible();
+      // progress, stat card and description list are there
+      await expect(page.getByRole("progressbar", { name: "Upload", exact: true })).toBeVisible();
+      await expect(page.getByText("Revenue")).toBeVisible();
+      await expect(page.locator("dl dd", { hasText: "ana@example.com" }).last()).toBeVisible();
+      await expectNoViolations(page, `components-new-${theme}`);
+    });
+
     test("the layers open: dialog, confirmation and side panel", async ({ page }) => {
       await page.getByRole("button", { name: "Open dialog" }).click();
       await expect(page.getByRole("dialog", { name: "A dialog" })).toBeVisible();

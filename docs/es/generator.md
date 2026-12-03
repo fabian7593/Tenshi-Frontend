@@ -58,6 +58,46 @@ Mientras el backend no describa sus campos, lístalos en el archivo de spec y es
 
 Un campo que está en la entrada de crear y no en la de editar (por ejemplo un código que no puede cambiar) se muestra como texto de solo lectura en el formulario de editar.
 
+### Más opciones de la spec
+
+Todas viven en `.tenshi-frontend/specs/<módulo>.json`. Ejemplo (`notification.json`):
+
+```json
+{
+  "module": "notification",
+  "kind": "crud",
+  "area": "platform",
+  "fieldOptions": {
+    "email_template": "capabilities:notifications.email_templates",
+    "language": "capabilities:notifications.languages"
+  },
+  "protectedWhen": "is_system",
+  "reasons": {
+    "code_immutable": {
+      "en": "The code cannot be changed after it is created.",
+      "es": "El código no se puede cambiar después de crearlo."
+    }
+  },
+  "detailActions": [
+    { "component": "SendTestButton", "file": "send-test-button", "permission": "update" }
+  ]
+}
+```
+
+- **`fieldOptions`**: `"<campo>": "capabilities:<ruta>"` convierte un campo de texto en un select cuyas opciones salen de `/app/capabilities` (la ruta lleva puntos, por ejemplo `notifications.languages`). Un campo opcional lleva una opción vacía; un valor guardado que ya no se ofrece se conserva.
+- **`protectedWhen`**: nombre de un campo booleano de la fila (por ejemplo `is_system`). Esas filas muestran la insignia «Sistema» en la tabla y el detalle, y no tienen Eliminar.
+- **`reasons`**: textos de los códigos `data.reason` que manda el backend (el contrato no los documenta). Van a `errors.reasons.<reason>` en los dos archivos de mensajes; el formulario los muestra bajo el campo y el diálogo de borrar también.
+- **`detailActions`**: botones escritos a mano que se colocan en el detalle. `component` es el nombre exportado, `file` el archivo en `components/` y `permission` la operación que debe estar permitida (`update` es el permiso de editar).
+
+### Campos obligatorios y errores
+
+- Los campos obligatorios llevan `*` junto a la etiqueta (fuera del `<label>`, para que el nombre accesible quede limpio) y `aria-required`. El formulario muestra la nota `requiredNote` («Los campos con * son obligatorios»).
+- Un guardado rechazado muestra arriba `errors.invalid` («No se guardó: completa o corrige los campos marcados») además del mensaje bajo cada campo.
+
+### Booleanos en el cable
+
+MySQL y MariaDB responden `TINYINT` como `0`/`1` aunque el contrato diga boolean. Los esquemas de fila generados usan `WIRE_BOOLEAN`, que acepta `true`/`false` y `0`/`1`, para que una lista no deje de cargar por eso.
+
 ### Límite conocido
 
 Documentos no se puede generar: en el contrato `GET /Document/get_all` devuelve `data: {}` sin esquema de fila. El backend debe tiparlo; el generador lo avisa y no escribe nada.

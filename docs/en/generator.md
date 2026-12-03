@@ -58,6 +58,46 @@ While the backend does not describe its fields, list them in the spec file and w
 
 A field that the create input has and the edit input does not (for example a code that cannot change) shows as read-only text in the edit form.
 
+### More spec options
+
+All of them live in `.tenshi-frontend/specs/<module>.json`. Example (`notification.json`):
+
+```json
+{
+  "module": "notification",
+  "kind": "crud",
+  "area": "platform",
+  "fieldOptions": {
+    "email_template": "capabilities:notifications.email_templates",
+    "language": "capabilities:notifications.languages"
+  },
+  "protectedWhen": "is_system",
+  "reasons": {
+    "code_immutable": {
+      "en": "The code cannot be changed after it is created.",
+      "es": "El código no se puede cambiar después de crearlo."
+    }
+  },
+  "detailActions": [
+    { "component": "SendTestButton", "file": "send-test-button", "permission": "update" }
+  ]
+}
+```
+
+- **`fieldOptions`**: `"<field>": "capabilities:<path>"` turns a text field into a select whose options come from `/app/capabilities` (the path is dotted, for example `notifications.languages`). An optional field gets an empty option; a saved value that is no longer offered is kept.
+- **`protectedWhen`**: name of a boolean field of the row (for example `is_system`). Those rows show a "System" badge in the table and the detail, and have no Delete.
+- **`reasons`**: texts for the `data.reason` codes the backend sends (the contract does not document them). They go to `errors.reasons.<reason>` in both message files; the form shows them under the field and the delete dialog shows them too.
+- **`detailActions`**: hand-written buttons placed in the detail page. `component` is the exported name, `file` the file in `components/`, and `permission` the operation that must be allowed (`update` is the edit permission).
+
+### Required fields and errors
+
+- Required fields show `*` next to the label (outside the `<label>`, so the accessible name stays clean) and carry `aria-required`. The form shows the note `requiredNote` ("Fields marked with * are required").
+- A refused save shows `errors.invalid` on top ("Not saved: fill in or fix the marked fields") besides the message under each field.
+
+### Booleans on the wire
+
+MySQL and MariaDB answer `TINYINT` as `0`/`1` although the contract says boolean. The generated row schemas use `WIRE_BOOLEAN`, which accepts `true`/`false` and `0`/`1`, so a list does not fail to load because of it.
+
 ### Known limit
 
 Documents cannot be generated: in the contract `GET /Document/get_all` answers `data: {}` without a row schema. The backend must type it; the generator says so and writes nothing.

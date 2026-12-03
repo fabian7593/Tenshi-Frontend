@@ -24,6 +24,7 @@ import {
 import { parseTableState, type TableSpec } from "@/lib/table";
 
 import { Row, Section } from "./parts";
+import { DataMore, FormsMore } from "./sections-more";
 
 interface Person {
   id: string;
@@ -110,6 +111,7 @@ export function FormsSection() {
         <Checkbox label="Checked" defaultChecked />
         <Checkbox label="Disabled" disabled />
       </Row>
+      <FormsMore />
     </Section>
   );
 }
@@ -147,6 +149,7 @@ export function DataSection() {
         </CardHeader>
         <CardContent>Content of a card.</CardContent>
       </Card>
+      <DataMore />
     </Section>
   );
 }

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui";
 
 import { Row, Section } from "./parts";
+import { FeedbackMore, NavigationMore } from "./sections-more";
 
 export function ActionsSection() {
   const variants = ["primary", "secondary", "ghost", "danger"] as const;
@@ -152,6 +153,7 @@ export function FeedbackSection() {
         reference="REF-1234"
         referenceLabel="Reference"
       />
+      <FeedbackMore />
     </Section>
   );
 }
@@ -204,6 +206,7 @@ export function NavigationSection() {
         Content of tab {tab}.
       </div>
       <Stepper steps={steps} current={1} label="Steps" />
+      <NavigationMore />
     </Section>
   );
 }
