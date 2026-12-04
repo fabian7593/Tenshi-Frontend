@@ -7,16 +7,23 @@ license. This file is written by `npm run licenses -- --notices`; do not edit it
 
 | Package | Version | License |
 |---------|---------|---------|
+| @radix-ui/react-accordion | 1.3.1 | MIT |
 | @radix-ui/react-avatar | 1.3.1 | MIT |
 | @radix-ui/react-dialog | 1.3.1 | MIT |
 | @radix-ui/react-dropdown-menu | 2.2.1 | MIT |
+| @radix-ui/react-popover | 1.3.1 | MIT |
+| @radix-ui/react-progress | 1.2.1 | MIT |
+| @radix-ui/react-radio-group | 1.5.1 | MIT |
 | @radix-ui/react-select | 2.4.1 | MIT |
 | @radix-ui/react-slot | 1.5.0 | MIT |
+| @radix-ui/react-tabs | 1.2.1 | MIT |
 | @radix-ui/react-toast | 1.3.1 | MIT |
 | @radix-ui/react-tooltip | 1.4.1 | MIT |
 | class-variance-authority | 0.7.1 | Apache-2.0 |
 | clsx | 2.1.1 | MIT |
 | cmdk | 1.1.1 | MIT |
+| country-flag-icons | 1.6.20 | MIT |
+| libphonenumber-js | 1.13.18 | MIT |
 | lucide-react | 1.84.0 | ISC |
 | next | 16.4.6 | MIT |
 | next-intl | 4.16.2 | MIT |

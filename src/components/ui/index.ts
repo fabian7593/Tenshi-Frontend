@@ -56,6 +56,8 @@ export { Textarea } from "./textarea";
 export { RadioGroup } from "./radio-group";
 export type { RadioOption, RadioGroupProps } from "./radio-group";
 export { Combobox } from "./combobox";
+export { PhoneInput } from "./phone-input";
+export type { PhoneInputProps } from "./phone-input";
 export type { ComboboxProps } from "./combobox";
 export { DatePicker } from "./date-picker";
 export { Tabs } from "./tabs";

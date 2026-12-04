@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Field } from "./field";
@@ -40,7 +40,9 @@ describe("InfoTip", () => {
     await userEvent.hover(screen.getByRole("button", { name: "More about A" }));
     expect(screen.getByRole("note")).toBeInTheDocument();
     await userEvent.unhover(screen.getByRole("button", { name: "More about A" }));
-    expect(screen.queryByRole("note")).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole("note")).toBeNull();
+    });
     await userEvent.click(screen.getByRole("button", { name: "More about A" }));
     await userEvent.click(screen.getByRole("button", { name: "other" }));
     expect(screen.queryByRole("note")).toBeNull();

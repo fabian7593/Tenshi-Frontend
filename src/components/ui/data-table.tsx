@@ -16,7 +16,7 @@ import { Button } from "./button";
 import { ColumnsMenu } from "./data-table-columns";
 import { TableGrid } from "./data-table-grid";
 import type { DataTableProps } from "./data-table-types";
-import { CardList, FilterBar, SearchBox, SkeletonCards } from "./data-table-parts";
+import { CardList, FilterBar, SearchBox } from "./data-table-parts";
 import { EmptyState } from "./empty-state";
 import { ErrorState } from "./error-state";
 import { Pagination } from "./pagination";
@@ -93,7 +93,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   }
 
   let body: ReactNode;
-  if (!pending && rows.length === 0) {
+  if (rows.length === 0) {
     body = filtering ? (
       <EmptyState
         icon={SearchX}
@@ -131,11 +131,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
           />
         </div>
         <div className="md:hidden">
-          {pending ? (
-            <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-hidden="true">
-              <SkeletonCards />
-            </ul>
-          ) : (
+          <div
+            className={pending ? "pointer-events-none opacity-50 transition-opacity" : undefined}
+          >
             <CardList
               label={label}
               rows={rows}
@@ -146,7 +144,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               onToggle={toggle}
               rowActions={props.rowActions}
             />
-          )}
+          </div>
           {rows.length < total ? (
             <Button
               variant="secondary"

@@ -48,7 +48,7 @@ export function CommandPalette({ open, onOpenChange, groups, onSelect }: Command
                 className="h-14 w-full bg-transparent text-[15px] text-text placeholder:text-muted outline-none"
               />
             </div>
-            <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
+            <Command.List className="max-h-[50dvh] overflow-y-auto scroll-thin p-2">
               <Command.Empty className="px-3 py-8 text-center text-sm text-muted">
                 {t("commandEmpty")}
               </Command.Empty>

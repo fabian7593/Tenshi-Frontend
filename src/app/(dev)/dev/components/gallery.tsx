@@ -228,7 +228,7 @@ export function Gallery({
         <nav
           ref={nav}
           aria-label="Components index"
-          className="sticky top-[var(--gallery-top,7rem)] hidden max-h-[calc(100dvh-var(--gallery-top,7rem)-1rem)] w-60 shrink-0 self-start overflow-y-auto overscroll-contain lg:block"
+          className="sticky top-[var(--gallery-top,7rem)] hidden max-h-[calc(100dvh-var(--gallery-top,7rem)-1rem)] w-60 shrink-0 self-start overflow-y-auto overscroll-contain scroll-thin lg:block"
         >
           <IndexLinks active={active} onPick={pick} />
         </nav>

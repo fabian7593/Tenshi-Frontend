@@ -3,7 +3,7 @@
 import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
-import { Button, Field, Input, Select } from "@/components/ui";
+import { Button, Field, Input, PhoneInput, Select } from "@/components/ui";
 import type { Profile } from "../dal/profile";
 import { saveProfileAction } from "../actions/profile";
 import type { AccountState } from "../schemas";
@@ -65,11 +65,10 @@ export function ProfileForm({
           </Field>
           <Field label={t("profile.phone")} error={message("phone")}>
             {(control) => (
-              <Input
+              <PhoneInput
                 {...control}
                 name="phone"
-                type="tel"
-                autoComplete="tel"
+                label={t("profile.phone")}
                 defaultValue={profile.phone}
               />
             )}

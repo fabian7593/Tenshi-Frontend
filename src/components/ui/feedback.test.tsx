@@ -277,23 +277,23 @@ describe("HScroll", () => {
   };
 
   it("uses the scroller class that hides the scrollbar and is not focusable when everything fits", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <HScroll label="Filters">
         <span>one</span>
       </HScroll>,
     );
-    const scroller = container.firstElementChild as HTMLElement;
+    const scroller = container.querySelector(".hscroll") as HTMLElement;
     expect(scroller).toHaveClass("hscroll");
     expect(scroller).not.toHaveAttribute("tabindex");
   });
 
   it("becomes keyboard reachable, named and faded at the edge that has more content", async () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <HScroll label="Filters">
         <span>wide</span>
       </HScroll>,
     );
-    const scroller = container.firstElementChild as HTMLElement;
+    const scroller = container.querySelector(".hscroll") as HTMLElement;
     act(() => {
       measure(scroller, 1000, 300, 0);
       scroller.dispatchEvent(new Event("scroll"));

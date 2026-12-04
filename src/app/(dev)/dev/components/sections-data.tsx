@@ -30,6 +30,8 @@ const COUNTRIES = [
   { value: "co", label: "Colombia" },
 ];
 
+import { PhoneShowcase } from "./sections-phone";
+
 export function FormsSection() {
   const [on, setOn] = useState(true);
   const [kind, setKind] = useState("general");
@@ -159,6 +161,7 @@ export function FormsSection() {
           </Field>
         </Variant>
       </Showcase>
+      <PhoneShowcase />
       <Showcase id="radio">
         <Variant label="Normal" narrow>
           <Field label="Plan" required>

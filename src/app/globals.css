@@ -123,12 +123,44 @@
   }
 }
 
-/* Horizontal scrollers never show a scrollbar line (HScroll); nothing else sets overflow-x */
+/* The one scrollbar of the project: thin, a handle in the border color (muted on hover), a transparent track.
+   Light and dark and the three templates follow the tokens. It is for containers that show their bar (the index,
+   lists of menus and comboboxes). The side menu, the sheets and the tables keep it hidden (decision of the owner). */
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  &:hover {
+    scrollbar-color: var(--text-muted) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+    background: transparent;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+    background-clip: content-box;
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+/* Horizontal scrollers never show a scrollbar line (HScroll): arrows, drag, fades and the wheel move them. */
 @utility hscroll {
   /* A containing block, so the absolutely positioned hidden form controls of Radix (Select) are clipped here and
      cannot widen the page (WebKit counted the 1px native select that sits at the right edge of the row). */
   position: relative;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
   &::-webkit-scrollbar {

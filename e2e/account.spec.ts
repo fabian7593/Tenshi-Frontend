@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { E2E } from "./env";
 import {
   open,
@@ -123,7 +123,7 @@ test.describe("account pages", () => {
     await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute("readonly");
     await expect(page.getByText(/cannot edit the profile/)).toHaveCount(0);
     await page.getByLabel("First name").fill("Anita");
-    await page.getByLabel("Phone").fill("+506 8888 7777");
+    await page.getByLabel("Phone", { exact: true }).fill("8888 7777");
     await page.getByLabel("Picture link").fill("javascript:alert(1)");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText(/^Enter a link that starts with https/)).toBeVisible();
@@ -132,7 +132,7 @@ test.describe("account pages", () => {
     await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("First name")).toHaveValue("Anita");
-    await expect(page.getByLabel("Phone")).toHaveValue("+506 8888 7777");
+    await expect(page.getByLabel("Phone", { exact: true })).toHaveValue("8888 7777");
     await expect(page.getByLabel("Picture link")).toHaveValue("https://example.com/ana.png");
   });
 

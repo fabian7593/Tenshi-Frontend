@@ -55,6 +55,17 @@
         "custom_rule": "La contraseña no cumple las reglas."
       }
     },
+    "scroll": {
+      "previous": "Desplazar a la izquierda",
+      "next": "Desplazar a la derecha"
+    },
+    "phone": {
+      "country": "País del teléfono",
+      "search": "Buscar país o código",
+      "noResults": "No se encontró el país",
+      "number": "Número de teléfono",
+      "invalid": "Escribe un teléfono válido para {country}."
+    },
     "pagination": {
       "label": "Paginación",
       "previous": "Página anterior",

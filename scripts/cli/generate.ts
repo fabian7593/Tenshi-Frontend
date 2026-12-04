@@ -173,7 +173,7 @@ interface FormField {
   nullable: boolean;
   max?: number;
   /** `type` of the one-line input (`url`, `email`). */
-  inputType?: "url" | "email";
+  inputType?: "url" | "email" | "tel";
   /** Values of a contract `enum` (a select). */
   options?: string[];
   /** Path in `GET /app/capabilities` that gives the options (`notifications.languages`). */
@@ -184,11 +184,20 @@ interface FormField {
 export function stringControl(
   name: string,
   prop: SchemaProp,
-): { kind: "text" | "textarea" | "select"; inputType?: "url" | "email"; options?: string[] } {
+): {
+  kind: "text" | "textarea" | "select";
+  inputType?: "url" | "email" | "tel";
+  options?: string[];
+} {
   const options = (prop.enum ?? []).filter((v): v is string => typeof v === "string");
   if (options.length > 0) return { kind: "select", options };
   if (name === "url" || name.endsWith("_url")) return { kind: "text", inputType: "url" };
   if (name === "email" || name.endsWith("_email")) return { kind: "text", inputType: "email" };
+  if (
+    prop.format === "tel" ||
+    /^(phone|telefono|tel|mobile)$|_(phone|telefono|tel|mobile)$/.test(name)
+  )
+    return { kind: "text", inputType: "tel" };
   if ((prop.maxLength ?? 0) > 255) return { kind: "textarea" };
   return { kind: "text" };
 }
@@ -722,9 +731,11 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
           `          </Field>`,
         );
       const control =
-        f.kind === "textarea"
-          ? `<Textarea {...control} name="${f.name}" defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`
-          : `<Input {...control} name="${f.name}"${f.kind === "number" ? ' type="number"' : f.inputType === undefined ? "" : ` type="${f.inputType}"`} defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`;
+        f.kind === "text" && f.inputType === "tel"
+          ? `<PhoneInput {...control} name="${f.name}" label={${label}} defaultValue={${dflt}} />`
+          : f.kind === "textarea"
+            ? `<Textarea {...control} name="${f.name}" defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`
+            : `<Input {...control} name="${f.name}"${f.kind === "number" ? ' type="number"' : f.inputType === undefined ? "" : ` type="${f.inputType}"`} defaultValue={${dflt}}${f.max === undefined ? "" : ` maxLength={${String(f.max)}}`} />`;
       return L(
         `          <Field label={${label}} error={${err}${helpProps(f.name)}>`,
         `            {(control) => ${control}}`,
@@ -760,7 +771,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     'import { useTranslations } from "next-intl";',
     'import Link from "next/link";',
     "import { useActionState" + (stateful.length > 0 ? ", useState" : "") + ' } from "react";',
-    `import { Button, Card, CardContent, Field, InlineAlert, ${submitFields.some((f) => f.kind === "text" || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
+    `import { Button, Card, CardContent, Field, InlineAlert, ${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
     `import { ${formActionImports} } from "../actions.generated";`,
     `import type { ${P}Row } from "../schemas.generated";`,
     "",

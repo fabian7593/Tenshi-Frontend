@@ -122,7 +122,7 @@ export function NotificationsButton({ variant = "default" }: { variant?: "defaul
             {t("markAllRead")}
           </DropdownMenuItem>
         </div>
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-96 overflow-y-auto scroll-thin">
           {failed ? (
             <div className="flex flex-col items-center gap-2 px-3 py-6 text-center text-sm text-muted">
               <p role="alert">{t("notificationsError")}</p>

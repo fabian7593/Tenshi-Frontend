@@ -55,6 +55,17 @@
         "custom_rule": "The password does not meet the rules."
       }
     },
+    "scroll": {
+      "previous": "Scroll left",
+      "next": "Scroll right"
+    },
+    "phone": {
+      "country": "Phone country",
+      "search": "Search country or code",
+      "noResults": "No country found",
+      "number": "Phone number",
+      "invalid": "Enter a valid phone number for {country}."
+    },
     "pagination": {
       "label": "Pagination",
       "previous": "Previous page",

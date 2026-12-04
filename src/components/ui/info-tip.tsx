@@ -1,6 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "./cn";
 
@@ -28,67 +29,87 @@ export function InfoTip({
   className,
 }: InfoTipProps) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLSpanElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const popId = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
+  const show = () => {
+    if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  // A short delay lets the pointer travel from the button to the note without closing it.
+  const hideSoon = () => {
+    if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => {
+      setOpen(false);
+    }, 120);
+  };
+  useEffect(
+    () => () => {
+      if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   return (
-    // Mouse handlers only add hover; the button inside is the real control (focus, tap, Esc).
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <span
-      ref={rootRef}
-      className={cn("relative inline-flex", className)}
-      onMouseEnter={() => {
-        setOpen(true);
-      }}
-      onMouseLeave={() => {
-        setOpen(false);
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <button
-        type="button"
-        aria-label={label}
-        aria-expanded={open}
-        aria-controls={open ? popId : undefined}
-        onFocus={() => {
-          setOpen(true);
-        }}
-        onClick={() => {
-          setOpen(true);
-        }}
-        className={cn(
-          "inline-flex size-5 items-center justify-center rounded-full text-muted outline-none",
-          "transition-colors duration-[var(--duration)] hover:text-text active:scale-95",
-          "focus-visible:ring-2 focus-visible:ring-ring",
-        )}
-      >
-        <Info aria-hidden className="size-4" />
-      </button>
-      {open ? (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Anchor asChild>
+        {/* Mouse handlers only add hover; the button inside is the real control (focus, tap, Esc). */}
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <span
+          ref={anchorRef}
+          className={cn("relative inline-flex", className)}
+          onMouseEnter={show}
+          onMouseLeave={hideSoon}
+          onBlur={(event) => {
+            const next = event.relatedTarget as Node | null;
+            if (
+              !event.currentTarget.contains(next) &&
+              !document.getElementById(popId)?.contains(next)
+            )
+              setOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            aria-label={label}
+            aria-expanded={open}
+            aria-controls={open ? popId : undefined}
+            onFocus={show}
+            onClick={show}
+            className={cn(
+              "inline-flex size-5 items-center justify-center rounded-full text-muted outline-none",
+              "transition-colors duration-[var(--duration)] hover:text-text active:scale-95",
+              "focus-visible:ring-2 focus-visible:ring-ring",
+            )}
+          >
+            <Info aria-hidden className="size-4" />
+          </button>
+        </span>
+      </Popover.Anchor>
+      <Popover.Portal>
+        <Popover.Content
           id={popId}
           role="note"
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          collisionPadding={12}
+          avoidCollisions
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+          }}
+          onInteractOutside={(event) => {
+            if (anchorRef.current?.contains(event.target as Node)) event.preventDefault();
+          }}
+          onMouseEnter={show}
+          onMouseLeave={hideSoon}
           className={cn(
-            "absolute left-0 top-full z-50 mt-1.5 flex w-64 max-w-[80vw] flex-col gap-1 rounded-sm border border-border",
-            "bg-surface-2 px-3 py-2 text-xs font-normal text-text shadow-card",
+            "z-[80] flex w-64 max-w-[min(16rem,calc(100vw-1.5rem))] flex-col gap-1 rounded-sm border border-border",
+            "bg-surface-2 px-3 py-2 text-xs font-normal text-text shadow-card outline-none",
             "animate-[tw-fade-in_var(--duration)_var(--ease)]",
           )}
         >
@@ -98,8 +119,8 @@ export function InfoTip({
               {exampleLabel}: <span className="font-mono text-text">{example}</span>
             </span>
           )}
-        </span>
-      ) : null}
-    </span>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

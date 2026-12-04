@@ -68,6 +68,12 @@ export const GROUPS: readonly GalleryGroup[] = [
       item("otp", "One-time code", "OtpInput", "Six boxes for a code, with paste and arrows."),
       item("select", "Select", "Select", "Pick one value from a short list."),
       item("combobox", "Combobox", "Combobox", "Pick one value from a long list by typing."),
+      item(
+        "phone",
+        "Phone input",
+        "PhoneInput",
+        "A phone number with country, flag and E.164 value.",
+      ),
       item("radio", "Radio group", "RadioGroup", "Pick one option when all must be visible."),
       item("checkbox", "Checkbox", "Checkbox", "A yes or no that is saved with the form."),
       item("switch", "Switch", "Switch", "A setting that applies right away."),

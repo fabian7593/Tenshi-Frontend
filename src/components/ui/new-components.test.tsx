@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import { renderIntl } from "../../../test/render";
 import { describe, expect, it, vi } from "vitest";
 import {
   Accordion,
@@ -98,7 +99,7 @@ describe("DatePicker", () => {
 
 describe("Tabs", () => {
   it("shows the content of the chosen tab and moves with arrows", async () => {
-    render(
+    renderIntl(
       <Tabs
         label="Sections"
         items={[

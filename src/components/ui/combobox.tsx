@@ -73,7 +73,7 @@ export function Combobox({
               aria-label={searchPlaceholder}
               className="h-11 w-full border-b border-border bg-transparent px-3 text-sm text-text outline-none placeholder:text-muted/80"
             />
-            <Command.List className="max-h-60 overflow-y-auto p-1">
+            <Command.List className="max-h-60 overflow-y-auto scroll-thin p-1">
               <Command.Empty className="px-3 py-4 text-center text-sm text-muted">
                 {emptyText}
               </Command.Empty>

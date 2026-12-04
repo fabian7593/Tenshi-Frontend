@@ -6,7 +6,7 @@ import type { TableState } from "@/lib/table";
 import { Checkbox } from "./checkbox";
 import { cn } from "./cn";
 import { HeaderCell } from "./data-table-columns";
-import { RowMenu, SkeletonRows } from "./data-table-parts";
+import { RowMenu } from "./data-table-parts";
 import { PRIORITY_CLASS, type DataColumn } from "./data-table-types";
 import { HScroll } from "./h-scroll";
 
@@ -46,7 +46,7 @@ export function TableGrid<T>({
   const t = useTranslations("ui.table");
   const selectedCount = rows.filter((row) => chosen.has(rowId(row))).length;
   return (
-    <HScroll label={label} className="rounded-lg border border-border bg-surface">
+    <HScroll label={label} wheel={false} className="rounded-lg border border-border bg-surface">
       <table aria-label={label} aria-busy={pending} className="w-full border-collapse text-sm">
         <thead>
           <tr className="text-start text-[13px] text-muted">
@@ -75,12 +75,14 @@ export function TableGrid<T>({
             )}
           </tr>
         </thead>
-        <tbody>
-          {pending ? (
-            <SkeletonRows
-              columns={visible.length + (selectable ? 1 : 0) + (rowActions === undefined ? 0 : 1)}
-            />
-          ) : (
+        <tbody
+          className={cn(
+            "transition-opacity duration-[var(--duration)]",
+            pending && "pointer-events-none opacity-50",
+          )}
+        >
+          {
+            // While the next page loads, the rows stay (dimmed): the table keeps its height and does not jump.
             rows.map((row) => {
               const id = rowId(row);
               return (
@@ -116,7 +118,7 @@ export function TableGrid<T>({
                 </tr>
               );
             })
-          )}
+          }
         </tbody>
       </table>
     </HScroll>

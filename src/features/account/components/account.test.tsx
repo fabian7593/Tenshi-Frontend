@@ -71,7 +71,7 @@ describe("ProfileForm and PasswordForm", () => {
     await user.type(screen.getByLabelText("Phone"), "88887777");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     const data = actions.profile.mock.calls[0]?.[1] as FormData;
-    expect(data.get("phone")).toBe("88887777");
+    expect(data.get("phone")).toBe("+50688887777");
     expect(data.get("language")).toBe("en");
     expect(data.has("bio")).toBe(false);
     expect(await screen.findByText(/^Enter a link that starts with https/)).toBeInTheDocument();
