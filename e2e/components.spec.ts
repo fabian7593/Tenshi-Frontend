@@ -150,7 +150,7 @@ test.describe("the index of the components page", () => {
     const index = page.getByRole("navigation", { name: "Components index" });
     await expect(index).toBeVisible();
     for (const group of GROUPS) {
-      await index.getByRole("link", { name: group }).click();
+      await index.getByRole("link", { name: group, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`#${group.toLowerCase()}$`));
       await expect(page.getByRole("heading", { name: group, level: 2 })).toBeInViewport();
     }
@@ -167,6 +167,66 @@ test.describe("the index of the components page", () => {
     });
   }
 
+  test("scrolling to a component marks it in the index", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/dev/components");
+    const index = page.getByRole("navigation", { name: "Components index" });
+    await page.locator("#combobox").scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const top = document.getElementById("combobox")?.getBoundingClientRect().top ?? 0;
+      window.scrollBy(0, top - 70);
+    });
+    await expect(index.getByRole("link", { name: "Combobox", exact: true })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(index.getByRole("link", { name: "Forms", exact: true })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(index.getByRole("link", { name: "Combobox", exact: true })).toBeInViewport();
+    await expect(page).toHaveURL(/#combobox$/);
+  });
+
+  for (const width of [1280, 390]) {
+    test(`at ${width}px a clicked title is not hidden under the bar`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/dev/components");
+      const open = async () => {
+        if (width < 1024) {
+          await page.getByRole("button", { name: "Index" }).click();
+          return page.getByRole("navigation", { name: "Components menu" });
+        }
+        return page.getByRole("navigation", { name: "Components index" });
+      };
+      for (const [link, id] of [
+        ["Layers", "layers"],
+        ["Stepper", "stepper"],
+        ["Combobox", "combobox"],
+      ] as const) {
+        await (await open()).getByRole("link", { name: link, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`#${id}$`));
+        const target = page.locator(id === "layers" ? "h2#layers" : `#${id}`);
+        await expect(target).toBeInViewport();
+        await page.waitForTimeout(300);
+        const gap = await target.evaluate((el) => {
+          const bar = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+          return el.getBoundingClientRect().top - bar;
+        });
+        expect(gap).toBeGreaterThanOrEqual(0);
+      }
+    });
+  }
+
+  test("every component of the page has its own titled card", async ({ page }) => {
+    await page.goto("/dev/components");
+    const cards = page.locator("article[data-showcase]");
+    expect(await cards.count()).toBeGreaterThanOrEqual(44);
+    for (const card of await cards.all()) {
+      await expect(card.getByRole("heading", { level: 3 }).first()).toBeAttached();
+    }
+  });
+
   test("on a phone the index is a menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/dev/components");
@@ -175,7 +235,7 @@ test.describe("the index of the components page", () => {
       await page.getByRole("button", { name: "Index" }).click();
       await page
         .getByRole("navigation", { name: "Components menu" })
-        .getByRole("link", { name: group })
+        .getByRole("link", { name: group, exact: true })
         .click();
       await expect(page).toHaveURL(new RegExp(`#${group.toLowerCase()}$`));
       await expect(page.getByRole("heading", { name: group, level: 2 })).toBeInViewport();
