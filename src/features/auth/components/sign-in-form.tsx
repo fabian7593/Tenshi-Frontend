@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field, InlineAlert, Input, PasswordInput } from "@/components/ui";
+import type { OAuthErrorCode } from "@/lib/config/oauth";
 import { signInAction } from "../actions/sign-in";
 import type { AuthFormState } from "../schemas";
 import { AuthTitle } from "./auth-title";
@@ -18,8 +19,8 @@ export interface SignInNotice {
   reset?: boolean;
   /** The email was just changed (every session was closed). */
   emailChanged?: boolean;
-  /** A social sign-in failed. */
-  oauth?: boolean;
+  /** A social sign-in failed: the code of the closed list (`generic` for any other). */
+  oauth?: OAuthErrorCode | "generic";
   /** The person just left a company (the sessions in it ended). */
   left?: boolean;
 }
@@ -50,7 +51,8 @@ export function SignInForm({
     alert = { tone: "success", text: t("signIn.emailChanged") };
   else if (notice.left === true) alert = { tone: "success", text: t("signIn.left") };
   else if (notice.expired === true) alert = { tone: "danger", text: t("errors.expired") };
-  else if (notice.oauth === true) alert = { tone: "danger", text: t("errors.oauth") };
+  else if (notice.oauth !== undefined)
+    alert = { tone: "danger", text: t(`oauthErrors.${notice.oauth}`) };
   return (
     <div className="mx-auto flex w-full max-w-[400px] flex-col gap-5">
       <form action={action} key={state.email ?? ""} className="flex flex-col gap-5">

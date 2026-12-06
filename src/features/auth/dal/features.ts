@@ -3,6 +3,7 @@ import { cache } from "react";
 import {
   capabilitiesWireSchema,
   resolveFeatures,
+  resolveOAuthProviders,
   resolveSaas,
   type Capabilities,
   type FeatureFlags,
@@ -35,6 +36,17 @@ export async function loadFeatures(): Promise<FeatureFlags> {
   return resolveFeatures(
     frontendConfig.FEATURES,
     await loadCapabilities(),
+    getConfig().oauthProviders,
+  );
+}
+
+/**
+ * The login providers of the backend (`oauth_providers` of the capabilities), narrowed by the optional list of the
+ * environment. The one list for the buttons, the start of a login and the page of connected accounts.
+ */
+export async function loadOAuthProviders(): Promise<string[]> {
+  return resolveOAuthProviders(
+    (await loadCapabilities())?.oauth_providers,
     getConfig().oauthProviders,
   );
 }

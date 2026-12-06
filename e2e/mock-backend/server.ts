@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { createCompaniesMock } from "./companies";
+import { createOAuthMock } from "./oauth";
 import { createPlatformMock, type Reply } from "./platform";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
 
@@ -68,6 +69,7 @@ export function createMockBackend(options: MockOptions) {
   const preferences = new Map<string, Record<string, unknown>>();
   const platform = createPlatformMock();
   const companies = createCompaniesMock();
+  const oauth = createOAuthMock();
 
   const issue = (session: Session) => {
     const accessToken = `${part({ alg: "none", typ: "JWT" })}.${part({
@@ -156,6 +158,8 @@ export function createMockBackend(options: MockOptions) {
     const url = new URL(request.url ?? "/", "http://mock.local");
     const path = url.pathname;
     const method = request.method ?? "GET";
+    /** Where the browser reaches this mock: the fake provider pages are on it. */
+    const origin = `http://${request.headers.host ?? "127.0.0.1"}`;
 
     // Control routes of the tests (not part of the Tenshi API)
     if (path === "/__calls") return send(response, 200, calls);
@@ -167,6 +171,7 @@ export function createMockBackend(options: MockOptions) {
       preferences.clear();
       platform.reset();
       companies.reset();
+      oauth.reset();
       Object.assign(config, { accessTtl: 900, rotate: true, down: false, maxSessions: 0 });
       return send(response, 200, { ok: true });
     }
@@ -181,12 +186,24 @@ export function createMockBackend(options: MockOptions) {
       return send(response, done ? 200 : 404, { ok: done });
     }
     if (path === "/__tokens") return send(response, 200, platform.tokens());
+    // The page of the fake provider and the callback of the backend, in one step: the browser ends on the web
     if (path === "/__provider") {
-      response.writeHead(302, {
-        location: `${options.webOrigin ?? ""}/oauth/callback?code=good-code&provider=google`,
-      });
+      const target = oauth.callback(url.searchParams.get("s") ?? "", options.webOrigin ?? "");
+      if (target === null) {
+        response.writeHead(404).end();
+        return;
+      }
+      response.writeHead(302, { location: target });
       response.end();
       return;
+    }
+    // What the fake provider does next: an error code, the account it signs in, or a code of another browser
+    if (path === "/__oauth") {
+      const body = await readBody(request);
+      if (typeof body.error === "string" || body.error === null) oauth.scenario.error = body.error;
+      if (typeof body.user === "string") oauth.scenario.user = body.user;
+      if (typeof body.foreign === "boolean") oauth.scenario.foreign = body.foreign;
+      return send(response, 200, oauth.scenario);
     }
     if (path === "/__config") {
       Object.assign(config, await readBody(request));
@@ -236,12 +253,16 @@ export function createMockBackend(options: MockOptions) {
       });
       response.end(value.body === null ? "" : JSON.stringify(value.body));
     };
+    const oauthStart = /^\/auth\/oauth\/([^/]+)\/start$/.exec(path);
+    if (method === "GET" && oauthStart)
+      return reply(oauth.start(oauthStart[1] ?? "", url.searchParams.get("client_state"), origin));
     const publicReply = platform.publicRoute(call);
     if (publicReply !== null) return reply(publicReply);
     if (method === "POST" && path === "/auth/oauth/exchange") {
-      const user = findUser("ana.client@example.com");
-      if (body.code !== "good-code" || user === undefined)
-        return unauthorized(response, record, "The login code expired or was already used");
+      const outcome = oauth.exchange(body);
+      if ("status" in outcome) return reply(outcome);
+      const user = findUser(outcome.email);
+      if (user === undefined) return reply({ status: 401, body: null });
       const tokens = issue(startSession(user));
       return send(
         response,
@@ -387,6 +408,16 @@ export function createMockBackend(options: MockOptions) {
       target.revoked = true;
       return send(response, 200, envelope(200, "Success", null), record);
     }
+    if (method === "GET" && path === "/auth/oauth/identities")
+      return reply(oauth.identities(session.user.email));
+    if (method === "POST" && path === "/auth/oauth/link/confirm")
+      return reply(oauth.confirm(body, session.sid, session.user.email));
+    const oauthLink = /^\/auth\/oauth\/([^/]+)\/link$/.exec(path);
+    if (method === "POST" && oauthLink)
+      return reply(oauth.link(oauthLink[1] ?? "", session.sid, origin));
+    const oauthUnlink = /^\/auth\/oauth\/([^/]+)$/.exec(path);
+    if (method === "DELETE" && oauthUnlink)
+      return reply(oauth.unlink(session.user.email, oauthUnlink[1] ?? ""));
     const companyReply = companies.route(call, {
       user: session.user,
       organizationId: session.org,

@@ -48,6 +48,15 @@ describe("resolveFeatures", () => {
     expect(flags.oauthProviders).toEqual([]);
   });
 
+  it("shows every provider of the backend when there is no list, also one the project registered", () => {
+    const flags = resolveFeatures(features, {
+      ...all,
+      oauth_providers: ["google", "keycloak", "Bad Name", "link", "google"],
+    });
+    expect(flags.oauthProviders).toEqual(["google", "keycloak"]);
+    expect(flags.SOCIAL_SIGN_IN).toBe(true);
+  });
+
   it("without an answer from the backend the configuration decides", () => {
     const flags = resolveFeatures(features, null, ["github"]);
     expect(flags.REGISTRATION).toBe(true);

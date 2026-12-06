@@ -76,6 +76,14 @@ export async function emailTokens(request: APIRequestContext): Promise<{
   }>;
 }
 
+/** What the fake provider of the mock does next: an error code, the account it signs in, or a foreign code. */
+export async function configureOAuth(
+  request: APIRequestContext,
+  scenario: { error?: string | null; user?: string; foreign?: boolean },
+): Promise<void> {
+  await request.post(`${E2E.mockUrl}/__oauth`, { data: scenario });
+}
+
 /** Signs in through the mock directly, so the account has one more session on "another device". */
 export async function openOtherSession(request: APIRequestContext, email: string): Promise<void> {
   await request.post(`${E2E.mockUrl}/auth/login`, {

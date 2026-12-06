@@ -60,7 +60,10 @@
       "invitedBy": "{name} invited you",
       "invitedByAs": "{name} invited you as {role}",
       "expires": "Expires {date}",
-      "joinCompany": "Join {name}"
+      "joinCompany": "Join {name}",
+      "signedOutBody": "Sign in, or create an account, with the email the invitation was sent to. Then you can join the company.",
+      "signedOutSignIn": "Sign in",
+      "signedOutRegister": "Create an account"
     },
     "companiesTab": {
       "mineTitle": "Your companies",

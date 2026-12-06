@@ -27,7 +27,9 @@ test.describe("public account flows", () => {
       "href",
       "/oauth/google/start",
     );
-    await expect(page.getByRole("link", { name: /Continue with GitHub/ })).toHaveCount(0);
+    // Every provider the backend lists, also the ones of the project; the web has no list of its own
+    await expect(page.getByRole("link", { name: "Continue with GitHub" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Continue with LinkedIn/ })).toHaveCount(0);
   });
 
   test("register validates in the browser, then the link of the email confirms the account", async ({

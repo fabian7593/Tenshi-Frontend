@@ -10,8 +10,22 @@
       "accountLocked": "This account is locked for a while after too many attempts. Try again later.",
       "accountLockedWait": "This account is locked after too many attempts. Try again in {time}.",
       "accountLockedDone": "You can try to sign in again now.",
-      "accountSuspended": "This account is suspended. Contact the people who manage the platform.",
-      "oauth": "We could not sign you in with that provider. Try again or use your email."
+      "accountSuspended": "This account is suspended. Contact the people who manage the platform."
+    },
+    "oauthErrors": {
+      "generic": "We could not sign you in with that provider. Try again or use your email.",
+      "access_denied": "You cancelled the sign-in with that provider. Try again whenever you want.",
+      "email_missing": "That provider did not share an email address, and we need one. Use another way to sign in.",
+      "email_not_verified": "That provider has not verified your email yet. Verify it there and try again.",
+      "signup_disabled": "New accounts cannot be created with a provider here. Ask for an invitation or sign in with your email.",
+      "identity_in_use": "That account of the provider already belongs to another user.",
+      "provider_already_linked": "Your account already has an account of that provider. Disconnect it first to connect another.",
+      "account_disabled": "This account is suspended or closed. Contact the people who manage the platform.",
+      "link_session_mismatch": "That link was started from another session. Start it again from this one.",
+      "invalid_code": "The link expired or was already used. Try again.",
+      "not_configured": "Sign-in with that provider is not available right now.",
+      "disabled": "Sign-in with that provider is not available right now.",
+      "unknown_provider": "Sign-in with that provider is not available right now."
     },
     "fields": {
       "emailInUse": "That email is already in use.",

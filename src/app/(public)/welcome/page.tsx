@@ -6,6 +6,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("organizations.welcome"))("title") };
 }
 
-export default function WelcomeRoute() {
-  return <WelcomePage />;
+export default async function WelcomeRoute({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauth?: string }>;
+}) {
+  const { oauth } = await searchParams;
+  return <WelcomePage oauth={oauth} />;
 }

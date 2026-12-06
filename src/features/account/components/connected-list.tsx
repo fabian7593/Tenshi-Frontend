@@ -3,9 +3,18 @@
 import { Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Button, ConfirmDialog, EmptyState, toast } from "@/components/ui";
+import {
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  InlineAlert,
+  ProviderIcon,
+  toast,
+} from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import type { OAuthErrorCode } from "@/lib/config/oauth";
+import { useProviderLabel } from "@/lib/i18n/use-provider-label";
 import { linkIdentityAction, unlinkIdentityAction } from "../actions/privacy";
 import { SectionCard } from "./section-card";
 
@@ -13,13 +22,17 @@ import { SectionCard } from "./section-card";
 export function ConnectedList({
   identities,
   available,
+  notice,
 }: {
   identities: readonly { provider: string; email: string }[];
-  /** Providers the operator turned on and that are not linked yet. */
+  /** Providers the backend offers that are not linked yet. */
   available: readonly string[];
+  /** What the return from the provider said: a provider just linked, or the code of the error (closed list). */
+  notice?: { linked: string } | { error: OAuthErrorCode | "generic" };
 }) {
   const t = useTranslations("account.connected");
-  const names = useTranslations("auth.providers");
+  const auth = useTranslations("auth");
+  const names = useProviderLabel();
   const status = useTranslations("account.status");
   const [unlinking, setUnlinking] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -32,6 +45,11 @@ export function ConnectedList({
   };
   return (
     <SectionCard title={t("title")} description={t("description")}>
+      {notice === undefined ? null : "linked" in notice ? (
+        <InlineAlert tone="success">{t("linked", { provider: names(notice.linked) })}</InlineAlert>
+      ) : (
+        <InlineAlert tone="danger">{auth(`oauthErrors.${notice.error}`)}</InlineAlert>
+      )}
       {identities.length === 0 ? (
         <EmptyState icon={Link2} title={t("none")} />
       ) : (
@@ -42,7 +60,10 @@ export function ConnectedList({
               className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2 p-4"
             >
               <div className="flex flex-col">
-                <span className="font-semibold">{names(item.provider)}</span>
+                <span className="flex items-center gap-2 font-semibold">
+                  <ProviderIcon name={item.provider} />
+                  {names(item.provider)}
+                </span>
                 <span className="text-[13px] text-muted">{item.email}</span>
               </div>
               <Button
@@ -71,6 +92,7 @@ export function ConnectedList({
                 });
               }}
             >
+              <ProviderIcon name={provider} />
               {t("link", { provider: names(provider) })}
             </Button>
           ))}

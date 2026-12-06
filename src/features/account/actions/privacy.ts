@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { clearSessionCookie } from "@/lib/session/write";
+import { isOAuthProviderName } from "@/lib/config/oauth";
+import { clearSessionCookie, writeOAuthPending } from "@/lib/session/write";
 import { deleteAccount, linkIdentity, setConsent, unlinkIdentity } from "../dal/privacy";
 import { CONSENT_VERSION, consentSchema, deleteAccountSchema, type AccountState } from "../schemas";
 import { z } from "zod";
@@ -48,15 +49,19 @@ export async function deleteAccountAction(
   return redirect("/sign-in");
 }
 
-const providerSchema = z.string().regex(/^[a-z]{2,20}$/);
+const providerSchema = z.string().refine(isOAuthProviderName);
 
-/** Starts linking a provider: the browser goes to the page of the provider. */
+/**
+ * Starts linking a provider: the browser goes to the page of the provider. The mark tells the callback that a link was
+ * started here, so a refusal of the provider comes back to this account's page and not to the sign-in.
+ */
 export async function linkIdentityAction(provider: string): Promise<AccountState> {
   const access = await actionContext();
   const parsed = providerSchema.safeParse(provider);
   if (access === null || !parsed.success) return { error: "invalid" };
   const result = await linkIdentity(access.session, parsed.data);
   if (!result.ok) return stateOf(result.error);
+  await writeOAuthPending({ kind: "link" });
   return redirect(result.value);
 }
 

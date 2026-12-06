@@ -10,8 +10,22 @@
       "accountLocked": "Esta cuenta está bloqueada un tiempo por demasiados intentos. Inténtalo más tarde.",
       "accountLockedWait": "Esta cuenta está bloqueada por demasiados intentos. Inténtalo de nuevo en {time}.",
       "accountLockedDone": "Ya puedes intentar entrar otra vez.",
-      "accountSuspended": "Esta cuenta está suspendida. Habla con quienes administran la plataforma.",
-      "oauth": "No pudimos entrar con ese proveedor. Inténtalo de nuevo o usa tu correo."
+      "accountSuspended": "Esta cuenta está suspendida. Habla con quienes administran la plataforma."
+    },
+    "oauthErrors": {
+      "generic": "No pudimos entrar con ese proveedor. Inténtalo de nuevo o usa tu correo.",
+      "access_denied": "Cancelaste el inicio de sesión con ese proveedor. Inténtalo de nuevo cuando quieras.",
+      "email_missing": "Ese proveedor no compartió un correo y lo necesitamos. Usa otra forma de entrar.",
+      "email_not_verified": "Ese proveedor todavía no verificó tu correo. Verifícalo allí e inténtalo de nuevo.",
+      "signup_disabled": "Aquí no se pueden crear cuentas nuevas con un proveedor. Pide una invitación o entra con tu correo.",
+      "identity_in_use": "Esa cuenta del proveedor ya pertenece a otra persona.",
+      "provider_already_linked": "Tu cuenta ya tiene una cuenta de ese proveedor. Desconéctala primero para conectar otra.",
+      "account_disabled": "Esta cuenta está suspendida o cerrada. Habla con quienes administran la plataforma.",
+      "link_session_mismatch": "Ese enlace se inició desde otra sesión. Vuelve a iniciarlo desde esta.",
+      "invalid_code": "El enlace venció o ya se usó. Inténtalo de nuevo.",
+      "not_configured": "Entrar con ese proveedor no está disponible por ahora.",
+      "disabled": "Entrar con ese proveedor no está disponible por ahora.",
+      "unknown_provider": "Entrar con ese proveedor no está disponible por ahora."
     },
     "fields": {
       "emailInUse": "Ese correo ya está en uso.",

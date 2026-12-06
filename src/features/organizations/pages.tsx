@@ -2,10 +2,12 @@ import { Hourglass } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Button, EmptyState, PageHeader, Tabs } from "@/components/ui";
+import { oauthErrorCode } from "@/lib/config/oauth";
 import { can, landingPath, needsCompany } from "@/lib/session";
+import { readSession } from "@/lib/session/server";
 import { readClosingHidden, readInvitationToken } from "@/lib/session/write";
 import { signOutAction, switchOrganizationAction } from "@/features/auth";
-import { listOrganizations, requireContext } from "@/features/auth/server";
+import { listOrganizations, loadFeatures, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import {
   closeCompanyAction,
@@ -23,6 +25,7 @@ import { ClosingBanner } from "./components/closing-banner";
 import { CompanyNameForm } from "./components/company-name-form";
 import { DangerZone } from "./components/danger-zone";
 import { InvitationCard, InvitationList } from "./components/invitation-card";
+import { SignedOutInvitation } from "./components/signed-out-invitation";
 import { listMyInvitations, previewClose } from "./dal/company";
 import { canHideClosing, isClosingHidden } from "./closing-hidden";
 
@@ -31,9 +34,20 @@ import { canHideClosing, isClosingHidden } from "./closing-hidden";
  * for the account (the one opened from an email link, then the list of the backend) sit above the form. When the
  * account may not create companies (invite-only apps) it says it waits for one.
  */
-export async function WelcomePage() {
-  const { session, context } = await requireContext();
+export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
   const token = await readInvitationToken();
+  // Not signed in, with the link of an invitation in hand: sign in (or create the account) to join
+  if (token !== null && (await readSession()) === null) {
+    const features = await loadFeatures();
+    return (
+      <SignedOutInvitation
+        providers={features.oauthProviders}
+        registration={features.REGISTRATION}
+        oauthError={oauth === undefined ? undefined : oauthErrorCode(oauth)}
+      />
+    );
+  }
+  const { session, context } = await requireContext();
   // Whoever already works in a company (or runs the platform) has nothing to do here, unless an invitation waits
   if (!needsCompany(context) && token === null) return redirect(landingPath(context));
   const [t, listed] = await Promise.all([

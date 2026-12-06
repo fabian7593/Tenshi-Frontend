@@ -93,17 +93,38 @@ describe("cookie writers", () => {
 });
 
 describe("the mark of a social sign-in", () => {
-  it("is written for ten minutes, httpOnly, and works once", async () => {
+  const state = "abcdefghijklmnopqrstuvwxyz012345";
+  it("keeps the client state and the page, for ten minutes, httpOnly, and works once", async () => {
     arrange();
-    await write.writeOAuthPending();
+    await write.writeOAuthPending({ kind: "login", clientState: state, returnTo: "/welcome" });
     expect(jar.get("__Host-tenshi_oauth")?.options).toMatchObject({
       httpOnly: true,
       sameSite: "lax",
       maxAge: 600,
     });
-    expect(await write.consumeOAuthPending()).toBe(true);
+    expect(await write.consumeOAuthPending()).toEqual({
+      kind: "login",
+      clientState: state,
+      returnTo: "/welcome",
+    });
     expect(jar.get("__Host-tenshi_oauth")?.options).toMatchObject({ maxAge: 0 });
     jar.delete("__Host-tenshi_oauth");
-    expect(await write.consumeOAuthPending()).toBe(false);
+    expect(await write.consumeOAuthPending()).toBeNull();
+  });
+
+  it("remembers a link without data", async () => {
+    arrange();
+    await write.writeOAuthPending({ kind: "link" });
+    expect(await write.consumeOAuthPending()).toEqual({ kind: "link" });
+  });
+
+  it("reads only what it writes: a bad state, a page outside the list or another shape is ignored", () => {
+    expect(write.parseOAuthPending(JSON.stringify({ k: "login", s: "short" }))).toBeNull();
+    expect(write.parseOAuthPending("1")).toBeNull();
+    expect(write.parseOAuthPending("not json")).toBeNull();
+    expect(write.parseOAuthPending(JSON.stringify({ k: "other" }))).toBeNull();
+    expect(
+      write.parseOAuthPending(JSON.stringify({ k: "login", s: state, r: "https://evil.example" })),
+    ).toEqual({ kind: "login", clientState: state, returnTo: null });
   });
 });

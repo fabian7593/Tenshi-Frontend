@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { resolveOAuthProviders } from "../config/oauth";
 import type { FrontendConfig } from "../frontend-config/schema";
+
+export { resolveOAuthProviders };
 
 /**
  * What the backend offers (`GET /app/capabilities`, public, Tenshi 2.1) against what the project wants to show
@@ -74,15 +77,12 @@ type FeatureConfig = FrontendConfig["FEATURES"];
 export function resolveFeatures(
   features: FeatureConfig,
   capabilities: Capabilities | null,
-  /** Providers the web is configured for (environment); the backend list narrows them when it sends one. */
-  configuredProviders: readonly string[] = [],
+  /** Optional allow-list of the environment: with one, only the providers of the backend that are also in it. */
+  allowedProviders: readonly string[] | null = null,
 ): FeatureFlags {
   const allowed = (setting: boolean | "auto", offered: boolean | undefined): boolean =>
     setting !== false && offered !== false;
-  const providers =
-    capabilities?.oauth_providers === undefined
-      ? configuredProviders
-      : configuredProviders.filter((name) => capabilities.oauth_providers?.includes(name));
+  const providers = resolveOAuthProviders(capabilities?.oauth_providers, allowedProviders);
   const social = allowed(features.SOCIAL_SIGN_IN, providers.length > 0);
   return {
     REGISTRATION: allowed(features.REGISTRATION, capabilities?.registration),

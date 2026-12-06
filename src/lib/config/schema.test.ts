@@ -206,14 +206,17 @@ describe("helpers", () => {
 describe("TENSHI_FRONTEND_OAUTH_PROVIDERS", () => {
   const providers = (value: string | undefined) =>
     parseEnvironment(productionEnv({ TENSHI_FRONTEND_OAUTH_PROVIDERS: value }));
-  it("is empty by default and reads a comma list once, in lowercase", () => {
-    expect(providers(undefined)).toMatchObject({ config: { oauthProviders: [] } });
-    expect(providers(" Google, github ,google")).toMatchObject({
-      config: { oauthProviders: ["google", "github"] },
+  it("is optional (no list) and reads a comma list once, in lowercase", () => {
+    expect(providers(undefined)).toMatchObject({ config: { oauthProviders: null } });
+    expect(providers("  ")).toMatchObject({ config: { oauthProviders: null } });
+    expect(providers(" Google, github ,google, keycloak")).toMatchObject({
+      config: { oauthProviders: ["google", "github", "keycloak"] },
     });
   });
-  it("names the variable, never a value, when a provider is unknown", () => {
-    const result = providers("google,myspace");
+  it("names the variable, never a value, when a name is not a valid provider name", () => {
+    const result = providers("google,My Space");
     expect(!result.ok && result.problems[0]?.name).toBe("TENSHI_FRONTEND_OAUTH_PROVIDERS");
+    expect(!result.ok && JSON.stringify(result.problems)).not.toContain("My Space");
+    expect(providers("google,link").ok).toBe(false);
   });
 });

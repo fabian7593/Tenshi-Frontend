@@ -14,7 +14,9 @@ import {
   PasswordInput,
   useRuleMessages,
 } from "@/components/ui";
+import type { OAuthErrorCode } from "@/lib/config/oauth";
 import { registerAction } from "../actions/register";
+import { OAuthButtons } from "./oauth-buttons";
 import { DEFAULT_PASSWORD_POLICY, type PasswordPolicy } from "@/lib/validation";
 import { registerSchemaFor, type AuthFormState } from "../schemas";
 import { AuthTitle } from "./auth-title";
@@ -22,7 +24,17 @@ import { ResendConfirmation } from "./resend-confirmation";
 import { useClientValidation } from "./use-client-validation";
 
 /** Register: name, email and a password with a checklist that ticks itself. Ends with "check your email". */
-export function RegisterForm({ policy }: { policy?: PasswordPolicy }) {
+export function RegisterForm({
+  policy,
+  providers = [],
+  oauthError,
+}: {
+  policy?: PasswordPolicy;
+  /** Login providers the backend offers: the same buttons as the sign-in page, with the "or". */
+  providers?: readonly string[];
+  /** A social sign-in that started here failed: the code of the closed list. */
+  oauthError?: OAuthErrorCode | "generic";
+}) {
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(registerAction, {});
   const [password, setPassword] = useState("");
@@ -68,9 +80,11 @@ export function RegisterForm({ policy }: { policy?: PasswordPolicy }) {
       className="mx-auto flex w-full max-w-[400px] flex-col gap-5"
     >
       <AuthTitle title={t("register.title")} subtitle={t("register.subtitle")} />
-      {state.error === undefined ? null : (
+      {state.error !== undefined ? (
         <InlineAlert tone="danger">{t(`errors.${state.error}`)}</InlineAlert>
-      )}
+      ) : oauthError !== undefined ? (
+        <InlineAlert tone="danger">{t(`oauthErrors.${oauthError}`)}</InlineAlert>
+      ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t("register.firstName")} error={fieldError("firstName")}>
           {(control) => (
@@ -124,6 +138,7 @@ export function RegisterForm({ policy }: { policy?: PasswordPolicy }) {
       <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">
         {t("register.submit")}
       </Button>
+      <OAuthButtons providers={providers} returnTo="/register" />
       <p className="text-center text-sm text-muted">
         {t("register.haveAccount")}{" "}
         <Link href="/sign-in" className="underline underline-offset-4">

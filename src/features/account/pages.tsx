@@ -1,9 +1,14 @@
 import { notFound } from "next/navigation";
 import { LoadError } from "@/components/ui";
-import { getConfig } from "@/lib/config/server";
+import { oauthErrorCode } from "@/lib/config/oauth";
 import { hasModule } from "@/lib/session";
 import { setPreferenceAction } from "@/features/auth";
-import { loadFeatures, loadPasswordPolicy, requireContext } from "@/features/auth/server";
+import {
+  loadFeatures,
+  loadOAuthProviders,
+  loadPasswordPolicy,
+  requireContext,
+} from "@/features/auth/server";
 import { LOCALES } from "@/lib/i18n/locale";
 import { listConsents, listIdentities } from "./dal/privacy";
 import { loadProfile } from "./dal/profile";
@@ -62,14 +67,28 @@ export async function SessionsPage() {
 }
 
 /** `/account/connected`: linked providers (only with the oauth module on). */
-export async function ConnectedPage() {
+export async function ConnectedPage({
+  oauth,
+  connected,
+}: {
+  /** `?oauth=`: the code of a refused link (closed list). */
+  oauth?: string;
+  /** `?connected=`: the provider the link just made; only believed when the account really has it. */
+  connected?: string;
+} = {}) {
   const { session, context } = await requireContext();
   if (!hasModule(context, "oauth")) notFound();
-  const identities = await listIdentities(session);
+  const [identities, offered] = await Promise.all([listIdentities(session), loadOAuthProviders()]);
   if (!identities.ok) return <LoadError />;
   const linked = new Set(identities.value.map((item) => item.provider));
-  const available = getConfig().oauthProviders.filter((provider) => !linked.has(provider));
-  return <ConnectedList identities={identities.value} available={available} />;
+  const available = offered.filter((provider) => !linked.has(provider));
+  const notice =
+    oauth !== undefined
+      ? { error: oauthErrorCode(oauth) }
+      : connected !== undefined && linked.has(connected)
+        ? { linked: connected }
+        : undefined;
+  return <ConnectedList identities={identities.value} available={available} notice={notice} />;
 }
 
 /** `/account/preferences`: language and theme. */

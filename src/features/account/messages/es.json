@@ -126,6 +126,7 @@
       "description": "Cuentas de otros servicios con las que puedes entrar.",
       "none": "Sin cuentas conectadas",
       "link": "Conectar {provider}",
+      "linked": "Conectaste {provider}.",
       "unlink": "Desconectar",
       "unlinkTitle": "¿Desconectar {provider}?",
       "unlinkBody": "No podrás entrar con ella hasta que la conectes de nuevo.",

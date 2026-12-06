@@ -47,6 +47,7 @@ export { DataTable } from "./data-table";
 export type { DataColumn, DataFilter, DataTableProps } from "./data-table-types";
 export { Pagination } from "./pagination";
 export { PasswordChecklist, useRuleMessages } from "./password-checklist";
+export { ProviderIcon } from "./provider-icon";
 export { Stepper } from "./stepper";
 export { submitKeeping } from "./submit-keeping";
 export { Switch } from "./switch";

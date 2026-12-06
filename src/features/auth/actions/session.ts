@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
-import { safeReturnTo } from "@/lib/security/return-to";
+import { RETURN_TO_PREFIXES, safeReturnTo } from "@/lib/security/return-to";
 import { createSessionData, type Tokens } from "@/lib/session/payload";
 import { landingPath } from "@/lib/session/context";
 import { writeLocaleCookie, writeSessionCookie, writeThemeCookie } from "@/lib/session/write";
@@ -30,7 +30,12 @@ export function errorState(error: ApiError, whenRefused: AuthFormState["error"])
  * Opens the session with the tokens of the backend: writes the sealed cookie, keeps the language and theme of the
  * user, and goes to the page asked for (a safe `returnTo`) or to the area that fits the role.
  */
-export async function startSession(tokens: Tokens, returnTo: string | null): Promise<never> {
+export async function startSession(
+  tokens: Tokens,
+  returnTo: string | null,
+  /** Pages besides the areas of the application that `returnTo` may name (the invitation page). */
+  extraPaths: readonly string[] = [],
+): Promise<never> {
   const session = createSessionData(tokens, Date.now());
   const context = await loadSessionContext(session);
   if (context.ok) {
@@ -42,5 +47,5 @@ export async function startSession(tokens: Tokens, returnTo: string | null): Pro
   }
   await writeSessionCookie(session);
   const landing = context.ok ? landingPath(context.value) : "/app";
-  return redirect(safeReturnTo(returnTo, landing));
+  return redirect(safeReturnTo(returnTo, landing, [...RETURN_TO_PREFIXES, ...extraPaths]));
 }

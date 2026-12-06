@@ -71,6 +71,7 @@
       "POST /auth/logout",
       "POST /auth/logout_all",
       "POST /auth/oauth/exchange",
+      "POST /auth/oauth/link/confirm",
       "POST /auth/refresh_token",
       "POST /auth/register",
       "POST /auth/resend_confirmation",
@@ -83,7 +84,8 @@
       "auth/components/account-forms.test.tsx",
       "auth/components/forms.test.tsx",
       "auth/dal/auth-dal.test.ts",
-      "auth/dal/dal.test.ts"
+      "auth/dal/dal.test.ts",
+      "auth/oauth-messages.test.ts"
     ]
   },
   {

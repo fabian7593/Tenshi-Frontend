@@ -1,4 +1,5 @@
 import { EMAIL_REGEX } from "../../src/lib/validation";
+import { OAUTH_PROVIDERS } from "./oauth";
 import { TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, USERS, type MockUser } from "./users";
 
 /** Data and routes of phase 1b for the mock backend: users, roles, permissions, audit, 2FA, privacy, recovery. */
@@ -62,7 +63,7 @@ const CAPABILITIES = {
   require_email_confirmation: true,
   password_recovery: true,
   two_factor: true,
-  oauth_providers: ["github", "google"],
+  oauth_providers: OAUTH_PROVIDERS,
   tenancy: "single",
   saas: {
     shape: "team",
@@ -504,9 +505,6 @@ export function createPlatformMock() {
         body: envelope(200, "Success", { email: entry.email }),
         headers: { "x-end-sessions": entry.email },
       };
-    }
-    if (method === "GET" && /^\/auth\/oauth\/[a-z]+\/start$/.test(path)) {
-      return { status: 302, body: null, headers: { location: "http://127.0.0.1:4010/__provider" } };
     }
     return null;
   }

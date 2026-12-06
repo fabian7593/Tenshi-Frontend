@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { oauthErrorCode } from "@/lib/config/oauth";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
 import {
@@ -42,9 +43,16 @@ export async function ResetPasswordPage({ token }: { token: string }) {
 }
 
 /** `/register`: the form with the checklist of the password policy of the backend. */
-export async function RegisterPage() {
-  if (!(await loadFeatures()).REGISTRATION) notFound();
-  return <RegisterForm policy={await loadPasswordPolicy(await ip())} />;
+export async function RegisterPage({ oauth }: { oauth?: string } = {}) {
+  const features = await loadFeatures();
+  if (!features.REGISTRATION) notFound();
+  return (
+    <RegisterForm
+      policy={await loadPasswordPolicy(await ip())}
+      providers={features.oauthProviders}
+      oauthError={oauth === undefined ? undefined : oauthErrorCode(oauth)}
+    />
+  );
 }
 
 /** `/confirm-email/[token]`: the link sent to the new address finishes the change of email. */

@@ -56,6 +56,7 @@ export const USERS: readonly MockUser[] = [
     ...base,
     email: "ana.client@example.com",
     name: "Ana Rojas",
+    modules: [...base.modules, "oauth"],
     role: { code: "client", name: "Client", level: 10, system_key: "client" },
     tenancy: "single",
     permissions: { "document.get_one": "own", "user.update": "all" },

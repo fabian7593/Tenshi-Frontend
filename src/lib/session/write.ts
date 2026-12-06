@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { getConfig } from "../config/server";
+import { oauthReturnPath, type OAuthReturnPath } from "../config/oauth";
 import {
   CHALLENGE_COOKIE,
   clearingCookieOptions,
@@ -119,24 +120,65 @@ export async function clearInvitationToken(): Promise<void> {
 
 const OAUTH_PENDING_SECONDS = 10 * 60;
 
-/** Marks that this browser started a social sign-in (ten minutes). It holds no data. */
-export async function writeOAuthPending(): Promise<void> {
+/** What the browser kept when it started a social sign-in or a link (see `writeOAuthPending`). */
+export type OAuthPending =
+  | {
+      kind: "login";
+      /** The random value that ties the login to this browser (sent again to the exchange). */
+      clientState: string;
+      /** The page the person came from (closed list), or null for the plain sign-in. */
+      returnTo: OAuthReturnPath | null;
+    }
+  | { kind: "link" };
+
+/** The value of `client_state` the backend accepts: 16 to 128 URL-safe characters. */
+export const CLIENT_STATE = /^[A-Za-z0-9._~-]{16,128}$/;
+
+/** Reads the value of the cookie; anything that is not exactly what `writeOAuthPending` writes is `null`. */
+export function parseOAuthPending(raw: string | undefined): OAuthPending | null {
+  if (raw === undefined || raw === "" || raw.length > 400) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof value !== "object" || value === null) return null;
+  const item = value as Record<string, unknown>;
+  if (item.k === "link") return { kind: "link" };
+  if (item.k !== "login" || typeof item.s !== "string" || !CLIENT_STATE.test(item.s)) return null;
+  return {
+    kind: "login",
+    clientState: item.s,
+    returnTo: oauthReturnPath(typeof item.r === "string" ? item.r : null),
+  };
+}
+
+/**
+ * Marks that this browser started a social sign-in or a link (ten minutes, httpOnly, works once). A login keeps the
+ * `client_state` that ties it to this browser and the page it came from; a link only says that it is a link.
+ */
+export async function writeOAuthPending(pending: OAuthPending): Promise<void> {
   const config = getConfig();
+  const value =
+    pending.kind === "link"
+      ? { k: "link" }
+      : { k: "login", s: pending.clientState, r: pending.returnTo ?? undefined };
   (await cookies()).set(
     cookieName(OAUTH_COOKIE, config.secureOrigin),
-    "1",
+    JSON.stringify(value),
     sealedCookieOptions(config.secureOrigin, OAUTH_PENDING_SECONDS),
   );
 }
 
-/** True when this browser started a social sign-in; the mark is removed either way (it works once). */
-export async function consumeOAuthPending(): Promise<boolean> {
+/** What this browser started (or null); the mark is removed either way (it works once). */
+export async function consumeOAuthPending(): Promise<OAuthPending | null> {
   const config = getConfig();
   const store = await cookies();
   const name = cookieName(OAUTH_COOKIE, config.secureOrigin);
-  const present = store.get(name)?.value === "1";
+  const pending = parseOAuthPending(store.get(name)?.value);
   store.set(name, "", clearingCookieOptions(config.secureOrigin));
-  return present;
+  return pending;
 }
 
 /** Cookie of the hidden closing notice of one company; the id is reduced to safe characters for the name. */

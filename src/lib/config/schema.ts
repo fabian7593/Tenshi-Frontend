@@ -1,8 +1,5 @@
 import { z } from "zod";
-import { checkOAuthProviders, type OAuthProvider } from "./oauth";
-
-export { OAUTH_PROVIDERS } from "./oauth";
-export type { OAuthProvider } from "./oauth";
+import { checkOAuthProviders } from "./oauth";
 
 /**
  * Environment of Tenshi Frontend (specs/010-architecture.md, section 5).
@@ -51,8 +48,11 @@ export interface WebConfig {
   apiTimeoutMs: number;
   /** Reverse proxies in front of the web: the visitor IP is that many entries from the right of X-Forwarded-For. */
   trustedProxyHops: number;
-  /** Social sign-in providers to offer on the sign-in page (empty: none). Their backend module must be on. */
-  oauthProviders: readonly OAuthProvider[];
+  /**
+   * Allow-list of social sign-in providers (optional). `null`: no list, the web shows every provider that
+   * `GET /app/capabilities` offers. With a list, only the providers in both.
+   */
+  oauthProviders: readonly string[] | null;
   logLevel: LogLevel;
   production: boolean;
 }

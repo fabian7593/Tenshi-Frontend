@@ -6,6 +6,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("auth.register"))("title") };
 }
 
-export default function RegisterRoute() {
-  return <RegisterPage />;
+export default async function RegisterRoute({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauth?: string }>;
+}) {
+  const { oauth } = await searchParams;
+  return <RegisterPage oauth={oauth} />;
 }

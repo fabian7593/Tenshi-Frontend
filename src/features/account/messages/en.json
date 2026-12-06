@@ -126,6 +126,7 @@
       "description": "Accounts of other services you can use to sign in.",
       "none": "No connected accounts",
       "link": "Connect {provider}",
+      "linked": "You connected {provider}.",
       "unlink": "Disconnect",
       "unlinkTitle": "Disconnect {provider}?",
       "unlinkBody": "You will not be able to sign in with it unless you connect it again.",

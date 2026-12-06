@@ -25,7 +25,6 @@ const identitiesSchema = envelope(
   ),
 );
 const linkSchema = envelope(z.object({ authorization_url: z.string().min(1) }));
-
 export interface Consent {
   type: string;
   active: boolean;

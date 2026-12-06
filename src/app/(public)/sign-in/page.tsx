@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SignInForm } from "@/features/auth";
 import { loadFeatures } from "@/features/auth/server";
+import { oauthErrorCode } from "@/lib/config/oauth";
 import { safeReturnTo } from "@/lib/security/return-to";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,7 @@ export default async function SignInPage({
       notice={{
         expired: expired !== undefined,
         reset: reset !== undefined,
-        oauth: oauth !== undefined,
+        oauth: oauth === undefined ? undefined : oauthErrorCode(oauth),
         emailChanged: emailChanged !== undefined,
         left: left !== undefined,
       }}

@@ -51,7 +51,6 @@ export default defineConfig({
         TENSHI_FRONTEND_ORIGIN: E2E.webOrigin,
         TENSHI_API_TIMEOUT_MS: "3000",
         TENSHI_FRONTEND_TRUSTED_PROXY_HOPS: "1",
-        TENSHI_FRONTEND_OAUTH_PROVIDERS: "google",
         TENSHI_FRONTEND_LOG_LEVEL: "error",
       },
     },

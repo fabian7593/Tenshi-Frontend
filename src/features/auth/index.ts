@@ -4,6 +4,7 @@ export { signOutAction, signOutEverywhereAction } from "./actions/sign-out";
 export { setPreferenceAction } from "./actions/preferences";
 export { switchOrganizationAction } from "./actions/organization";
 export { SignInForm } from "./components/sign-in-form";
+export { OAuthButtons } from "./components/oauth-buttons";
 export type { SignInNotice } from "./components/sign-in-form";
 export { TwoFactorForm } from "./components/two-factor-form";
 export { ForgotPasswordForm } from "./components/forgot-form";
