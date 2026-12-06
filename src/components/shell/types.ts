@@ -5,7 +5,13 @@ import type { NavArea, NavEntry } from "@/lib/session";
 export type ShellEntry = Pick<
   NavEntry,
   "id" | "area" | "labelKey" | "icon" | "href" | "order" | "mobile"
->;
+> & {
+  /** The tabs inside this entry's page: the entry stays lit on them, and the command palette lists them too. */
+  pageTabs?: readonly ShellTab[];
+};
+
+/** A tab inside the page of a menu entry (it is not in the menu itself). */
+export type ShellTab = Pick<NavEntry, "id" | "labelKey" | "icon" | "href">;
 
 export interface ShellGroup {
   area: NavArea;

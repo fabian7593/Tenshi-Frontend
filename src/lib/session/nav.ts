@@ -24,6 +24,11 @@ export interface NavEntry {
   order: number;
   /** On a phone: "tab" (bottom bar, at most four) or "more". */
   mobile: "tab" | "more";
+  /**
+   * Id of the entry whose page shows this one as a tab (for example the members tab inside the company page). The menu
+   * shows only that entry, lit on all its tabs; this entry still decides who may open its own page.
+   */
+  parent?: string;
 }
 
 export interface NavGroup {
@@ -47,9 +52,14 @@ export function isEntryVisible(entry: NavEntry, context: SessionContext): boolea
 
 const byOrder = (a: NavEntry, b: NavEntry): number => a.order - b.order || a.id.localeCompare(b.id);
 
-/** Keeps the visible entries, grouped by area (in the order of NAV_AREAS) and sorted. Empty areas are dropped. */
+/**
+ * The menu: the visible entries, grouped by area (in the order of NAV_AREAS) and sorted. Empty areas are dropped, and
+ * so are the tabs (`parent`): their page is reached through the parent entry.
+ */
 export function filterNav(entries: readonly NavEntry[], context: SessionContext): NavGroup[] {
-  const visible = entries.filter((entry) => isEntryVisible(entry, context));
+  const visible = entries.filter(
+    (entry) => entry.parent === undefined && isEntryVisible(entry, context),
+  );
   return NAV_AREAS.map((area) => ({
     area,
     entries: visible.filter((entry) => entry.area === area).sort(byOrder),
@@ -63,6 +73,17 @@ export function splitMobile(groups: readonly NavGroup[]): { tabs: NavEntry[]; mo
   const tabs = candidates.slice(0, MAX_MOBILE_TABS);
   const tabIds = new Set(tabs.map((entry) => entry.id));
   return { tabs, more: all.filter((entry) => !tabIds.has(entry.id)) };
+}
+
+/** The tabs inside the page of `entry` (the entries whose `parent` is it) that this user may open, sorted. */
+export function tabsOf(
+  entries: readonly NavEntry[],
+  entry: Pick<NavEntry, "id">,
+  context: SessionContext,
+): NavEntry[] {
+  return entries
+    .filter((other) => other.parent === entry.id && isEntryVisible(other, context))
+    .sort(byOrder);
 }
 
 /** The same filter for a page: may this user open `href`? Used for "no access" on a hidden route. */

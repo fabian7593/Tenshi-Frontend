@@ -117,7 +117,7 @@ test.describe("the table does not jump when paging", () => {
     }, 10);
     await next.click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText("Showing 26 to 50 of 58")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 60")).toBeVisible();
     clearInterval(sample);
     // Let the last sampled measurement finish before the test ends
     await page.waitForTimeout(150);

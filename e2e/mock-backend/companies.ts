@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Call, Reply } from "./platform";
+import { effectiveOf } from "./roles";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -34,8 +35,10 @@ interface Company {
   subscriptionStatus: string | null;
   /** Last day already paid; the closing waits for it. */
   paidUntil: string | null;
+  /** The plan limit `members` (active members plus pending invitations); `null`: no cap. */
+  seatLimit: number | null;
 }
-interface Invitation {
+export interface Invitation {
   id: number;
   token: string;
   email: string;
@@ -45,28 +48,53 @@ interface Invitation {
   invitedBy: string;
   expiresAt: string;
   used: boolean;
+  /** Who accepted it (an email), once used. */
+  acceptedBy?: string;
+  canceled?: boolean;
+  resendCount?: number;
+  createdDate?: string;
+  /** The email of whoever invited (the name shows in `invitedBy`). */
+  invitedByEmail?: string;
   /** The company has no free seat: accepting answers `402 seats_limit`. */
   noSeats?: boolean;
 }
-interface Member {
+export interface Member {
+  id: number;
   email: string;
   organizationId: string;
   role: string;
+  status: "active" | "removed";
+  createdDate: string;
+  /** Names for a member that is not one of the mock users (the list shows the ones of the account). */
+  firstName?: string;
+  lastName?: string;
+  /** The account is gone: the row comes with no names and no email, as in the backend. */
+  deleted?: boolean;
 }
 
 const SEED_COMPANIES: Record<string, Omit<Company, "id" | "name" | "status" | "closesAt">> = {
-  "org-1": { planName: "Pro", subscriptionStatus: "active", paidUntil: "2027-02-28T23:59:59.000Z" },
-  "org-2": { planName: "Free", subscriptionStatus: null, paidUntil: null },
-  "org-3": { planName: "Free", subscriptionStatus: null, paidUntil: null },
-  "org-5": { planName: "Pro", subscriptionStatus: "active", paidUntil: "2027-01-31T23:59:59.000Z" },
+  "org-1": {
+    planName: "Pro",
+    subscriptionStatus: "active",
+    paidUntil: "2027-02-28T23:59:59.000Z",
+    seatLimit: 8,
+  },
+  "org-2": { planName: "Free", subscriptionStatus: null, paidUntil: null, seatLimit: 3 },
+  "org-3": { planName: "Free", subscriptionStatus: null, paidUntil: null, seatLimit: null },
+  "org-5": {
+    planName: "Pro",
+    subscriptionStatus: "active",
+    paidUntil: "2027-01-31T23:59:59.000Z",
+    seatLimit: null,
+  },
 };
 
-const envelope = (status: number, message: string, data: unknown, info: string | null) => ({
+export const envelope = (status: number, message: string, data: unknown, info: string | null) => ({
   status: { id: status === 200 ? 1 : status, message, http_code: status },
   data,
   info,
 });
-const ok = (data: unknown, info = "Success"): Reply => ({
+export const ok = (data: unknown, info = "Success"): Reply => ({
   status: 200,
   body: envelope(200, "Success", data, info),
 });
@@ -77,11 +105,15 @@ const STATUS_TEXT: Record<number, string> = {
   404: "Not Found",
   409: "Conflict",
 };
-const refuse = (status: number, reason: string, extra: Record<string, unknown> = {}): Reply => ({
+export const refuse = (
+  status: number,
+  reason: string,
+  extra: Record<string, unknown> = {},
+): Reply => ({
   status,
   body: envelope(status, STATUS_TEXT[status] ?? "Bad Request", { reason, ...extra }, HIDDEN_INFO),
 });
-const invalid = (field: string, code: string, params?: Record<string, number>): Reply => ({
+export const invalid = (field: string, code: string, params?: Record<string, number>): Reply => ({
   status: 400,
   body: envelope(
     400,
@@ -90,7 +122,7 @@ const invalid = (field: string, code: string, params?: Record<string, number>): 
     HIDDEN_INFO,
   ),
 });
-const forbidden = (): Reply => ({
+export const forbidden = (): Reply => ({
   status: 403,
   body: envelope(403, "Forbidden", null, HIDDEN_INFO),
 });
@@ -105,10 +137,25 @@ export function createCompaniesMock() {
   let companies = new Map<string, Company>();
   let members: Member[] = [];
   let invitations: Invitation[] = [];
+  let nextMemberId = 1;
+  const addMember = (email: string, organizationId: string, role: string): Member => {
+    const member: Member = {
+      id: nextMemberId,
+      email,
+      organizationId,
+      role,
+      status: "active",
+      createdDate: "2026-11-20T10:30:00.000Z",
+    };
+    nextMemberId += 1;
+    members.push(member);
+    return member;
+  };
 
   const reset = () => {
     companies = new Map();
     members = [];
+    nextMemberId = 1;
     invitations = [
       {
         id: 12,
@@ -144,12 +191,53 @@ export function createCompaniesMock() {
         expiresAt: "2027-02-10T10:30:00.000Z",
         used: false,
       },
-    ];
+      // History of Acme: one accepted, one expired and one canceled (they hold no seat)
+      {
+        id: 15,
+        token: "inv-accepted-token-abcdefghijk",
+        email: "sol.support@example.com",
+        organizationId: "org-1",
+        roleCode: "support",
+        roleName: "Support",
+        invitedBy: "Olga Owner",
+        expiresAt: "2026-11-25T10:30:00.000Z",
+        used: true,
+        acceptedBy: "sol.support@example.com",
+      },
+      {
+        id: 16,
+        token: "inv-expired-token-abcdefghijkl",
+        email: "late.reply@example.com",
+        organizationId: "org-1",
+        roleCode: "member",
+        roleName: "Member",
+        invitedBy: "Olga Owner",
+        expiresAt: "2026-11-01T10:30:00.000Z",
+        used: false,
+      },
+      {
+        id: 17,
+        token: "inv-canceled-token-abcdefghijk",
+        email: "changed.mind@example.com",
+        organizationId: "org-1",
+        roleCode: "member",
+        roleName: "Member",
+        invitedBy: "Olga Owner",
+        expiresAt: "2027-02-10T10:30:00.000Z",
+        used: false,
+        canceled: true,
+      },
+    ].map((item) => ({
+      createdDate: "2026-11-20T10:30:00.000Z",
+      invitedByEmail:
+        item.invitedBy === "Omar Owner" ? "omar.owner@example.com" : "olga.owner@example.com",
+      ...item,
+    }));
     const names: Record<string, string> = {};
     for (const user of USERS) {
       for (const item of user.organizations) {
         names[item.id] = item.name;
-        members.push({ email: user.email, organizationId: item.id, role: item.role });
+        addMember(user.email, item.id, item.role);
       }
     }
     for (const [id, name] of Object.entries(names)) {
@@ -158,7 +246,12 @@ export function createCompaniesMock() {
         name,
         status: "active",
         closesAt: null,
-        ...(SEED_COMPANIES[id] ?? { planName: "Free", subscriptionStatus: null, paidUntil: null }),
+        ...(SEED_COMPANIES[id] ?? {
+          planName: "Free",
+          subscriptionStatus: null,
+          paidUntil: null,
+          seatLimit: null,
+        }),
       });
     }
   };
@@ -170,7 +263,10 @@ export function createCompaniesMock() {
   };
   const membershipsOf = (email: string) =>
     members.filter(
-      (member) => member.email === email && active(member.organizationId) !== undefined,
+      (member) =>
+        member.email === email &&
+        member.status === "active" &&
+        active(member.organizationId) !== undefined,
     );
   const ownedBy = (email: string) =>
     membershipsOf(email).filter((member) => member.role === "owner").length;
@@ -190,12 +286,19 @@ export function createCompaniesMock() {
     return "organization_limit";
   };
 
+  /** pending, accepted, canceled or expired (worked out from the date, as the backend does). */
+  const statusOf = (item: Invitation): "pending" | "accepted" | "canceled" | "expired" => {
+    if (item.used) return "accepted";
+    if (item.canceled === true) return "canceled";
+    return Date.parse(item.expiresAt) <= Date.now() ? "expired" : "pending";
+  };
+
   /** The invitations waiting for the email of the account: none when the email is not proven (as the backend). */
   const pendingFor = (user: MockUser): Invitation[] =>
     user.tenancy === "multi" && user.emailVerified === true
       ? invitations.filter(
           (item) =>
-            !item.used &&
+            statusOf(item) === "pending" &&
             item.email === user.email &&
             !members.some(
               (m) => m.email === user.email && m.organizationId === item.organizationId,
@@ -204,7 +307,7 @@ export function createCompaniesMock() {
       : [];
 
   const countMembers = (id: string) =>
-    members.filter((member) => member.organizationId === id).length;
+    members.filter((member) => member.organizationId === id && member.status === "active").length;
 
   const rowOf = (company: Company) => ({
     id: company.id,
@@ -217,8 +320,51 @@ export function createCompaniesMock() {
     updated_date: "2026-01-15T10:30:00.000Z",
   });
 
+  /** The role and permissions a person has in a company (`/me/context`, and the permission of each route). */
+  const effective = (user: MockUser, organizationId: string | null) =>
+    effectiveOf(
+      user,
+      organizationId,
+      membershipsOf(user.email).find((item) => item.organizationId === organizationId)?.role ??
+        null,
+    );
+
   return {
     reset,
+    effective,
+    /** What the member routes (`members.ts`) work on. */
+    store: {
+      members: () => members,
+      invitations: () => invitations,
+      company: (id: string) => companies.get(id),
+      addMember,
+      statusOf,
+      countMembers,
+      active: (id: string) => active(id),
+    },
+    /** Test control: adds `count` generated members (Person 01, Person 02...) and, when asked, one deleted account. */
+    addPeople(id: string, count: number, deleted: boolean): boolean {
+      if (companies.get(id) === undefined) return false;
+      for (let index = 1; index <= count; index += 1) {
+        const number = String(index).padStart(2, "0");
+        const member = addMember(`person${number}@example.com`, id, "member");
+        member.firstName = "Person";
+        member.lastName = number;
+        member.createdDate = `2026-10-${String((index % 28) + 1).padStart(2, "0")}T10:30:00.000Z`;
+      }
+      if (deleted) {
+        const member = addMember("gone@example.com", id, "member");
+        member.deleted = true;
+      }
+      return true;
+    },
+    /** Test control: the plan limit of a company's seats (`null`: no cap). */
+    setSeatLimit(id: string, limit: number | null): boolean {
+      const company = companies.get(id);
+      if (company === undefined) return false;
+      company.seatLimit = limit;
+      return true;
+    },
     canCreate,
     createDenied,
     /** `pending_invitations` of `/me/context`. */
@@ -269,7 +415,8 @@ export function createCompaniesMock() {
         if (trimmed === "Weird Co") return invalid("name", "brand_new_code");
         return trimmed;
       };
-      const allowed = (permission: string) => who.user.permissions[permission] !== undefined;
+      const allowed = (permission: string) =>
+        effective(who.user, who.organizationId).permissions[permission] !== undefined;
 
       if (method === "POST" && path === "/organization/add") {
         if (who.user.tenancy !== "multi" || who.user.canCreateCompany === false)
@@ -287,9 +434,10 @@ export function createCompaniesMock() {
           planName: "Free",
           subscriptionStatus: null,
           paidUntil: null,
+          seatLimit: 3,
         };
         companies.set(id, company);
-        members.push({ email: who.user.email, organizationId: id, role: "owner" });
+        addMember(who.user.email, id, "owner");
         return ok({ ...rowOf(company), created_by: who.user.email }, "Create an organization");
       }
 
@@ -403,6 +551,8 @@ export function createCompaniesMock() {
       /** Joins with an invitation; the checks and the answer are the same with the token or with the id. */
       const join = (invitation: Invitation): Reply => {
         if (invitation.used) return refuse(409, "invitation_used");
+        if (invitation.canceled === true) return refuse(409, "invitation_revoked");
+        if (statusOf(invitation) === "expired") return refuse(409, "invitation_expired");
         if (invitation.noSeats === true)
           return refuse(402, "seats_limit", {
             metric: "members",
@@ -413,11 +563,8 @@ export function createCompaniesMock() {
             upgrade_available: false,
           });
         invitation.used = true;
-        members.push({
-          email: who.user.email,
-          organizationId: invitation.organizationId,
-          role: invitation.roleCode,
-        });
+        invitation.acceptedBy = who.user.email;
+        addMember(who.user.email, invitation.organizationId, invitation.roleCode);
         return ok(
           { organization_id: invitation.organizationId, role_code: invitation.roleCode },
           "The invited user joins the organization",
@@ -489,3 +636,5 @@ export function createCompaniesMock() {
     },
   };
 }
+
+export type CompaniesMock = ReturnType<typeof createCompaniesMock>;

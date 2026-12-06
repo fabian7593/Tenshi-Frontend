@@ -70,7 +70,7 @@ const CAPABILITIES = {
     signup_creates_organization: false,
     users_can_create_organizations: true,
     max_owned_organizations: 2,
-    seats: false,
+    seats: true,
     org_custom_roles: false,
     org_branding: "off",
     sub_accounts: false,

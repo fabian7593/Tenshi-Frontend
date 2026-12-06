@@ -8,7 +8,7 @@ import { useState } from "react";
 import { cn, Sheet, VScroll } from "@/components/ui";
 import { iconFor } from "./icons";
 import { LanguageMenu } from "./language-menu";
-import { isActive, NavList } from "./nav-list";
+import { isEntryActive, NavList } from "./nav-list";
 import type { ShellProps } from "./types";
 import { UserMenu } from "./user-menu";
 
@@ -27,7 +27,7 @@ export function TabBar({ props }: { props: ShellProps }) {
       >
         {props.tabs.map((entry) => {
           const Icon = iconFor(entry.icon);
-          const active = isActive(pathname, entry.href, true);
+          const active = isEntryActive(pathname, entry);
           return (
             <Link
               key={entry.id}

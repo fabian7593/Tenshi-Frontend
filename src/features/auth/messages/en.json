@@ -3,6 +3,7 @@
     "signIn": {
       "emailChanged": "Your email changed. Sign in with the new address.",
       "left": "You are no longer in that company. Sign in to continue.",
+      "transferred": "The company now belongs to someone else. Sign in again to continue with your new role.",
       "resetDone": "Your password was changed. Sign in with the new one."
     },
     "errors": {

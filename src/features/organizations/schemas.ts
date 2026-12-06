@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ErrorView } from "@/lib/api-error";
+import type { InvitationDelivery } from "./invitations-rules";
 
 /** Name of a company: 1 to 150 characters (`OrganizationInput.name`). */
 export const COMPANY_NAME_MAX = 150;
@@ -14,6 +15,16 @@ export interface CompanyState {
   view?: ErrorView;
   /** A closing was scheduled: the last paid day (ISO date), when the backend says one. */
   closesAt?: string | null;
+}
+
+/**
+ * Result of an action on the people of the company (change a role, remove, hand over, invite, send again, cancel): done,
+ * or the codes of what failed. An invitation that was made or sent again also carries its link, shown once.
+ */
+export interface MemberState {
+  ok?: true;
+  view?: ErrorView;
+  delivery?: InvitationDelivery;
 }
 
 /** A failed check of our own, in the same shape as a refusal of the backend, so one translator writes the text. */

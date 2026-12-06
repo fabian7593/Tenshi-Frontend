@@ -23,6 +23,8 @@ export interface SignInNotice {
   oauth?: OAuthErrorCode | "generic";
   /** The person just left a company (the sessions in it ended). */
   left?: boolean;
+  /** The person just handed their company over: the sessions in it ended, and they enter again with their new role. */
+  transferred?: boolean;
 }
 
 /** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
@@ -50,6 +52,7 @@ export function SignInForm({
   else if (notice.emailChanged === true)
     alert = { tone: "success", text: t("signIn.emailChanged") };
   else if (notice.left === true) alert = { tone: "success", text: t("signIn.left") };
+  else if (notice.transferred === true) alert = { tone: "success", text: t("signIn.transferred") };
   else if (notice.expired === true) alert = { tone: "danger", text: t("errors.expired") };
   else if (notice.oauth !== undefined)
     alert = { tone: "danger", text: t(`oauthErrors.${notice.oauth}`) };

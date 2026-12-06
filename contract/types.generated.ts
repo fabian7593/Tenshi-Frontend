@@ -583,7 +583,7 @@ export interface paths {
         };
         /**
          * Start a social login (302 to the provider)
-         * @description Public (no API key, no JWT): a link the browser opens. Answers 302 to the login page of the provider. Optional query ?client_state=: a random value of 16 to 128 characters (A-Z a-z 0-9 . _ ~ -) that the client keeps (sessionStorage) and sends again to POST /auth/oauth/exchange; it ties the login to the browser that began it (only its SHA-256 is stored, and it is never sent to the provider). Tenshi Frontend always sends it. Errors: 404 data { reason: "unknown_provider" | "disabled" }, 503 "not_configured", 400 "invalid_client_state".
+         * @description Public (no API key, no JWT): a link the browser opens. Answers 302 to the login page of the provider. Required query ?client_state=: a random value of 16 to 128 characters (A-Z a-z 0-9 . _ ~ -) that the client makes, keeps (a web page: sessionStorage; an app or a CLI: memory or its secure storage) and sends again to POST /auth/oauth/exchange; it ties the login to the client that began it (only its SHA-256 is stored, and it is never sent to the provider). Tenshi Frontend always sends it. Errors: 404 data { reason: "unknown_provider" | "disabled" }, 503 "not_configured", 400 "invalid_client_state" (missing or not valid).
          */
         get: operations["getAuthOauthByProviderStart"];
         put?: never;
@@ -605,7 +605,7 @@ export interface paths {
         put?: never;
         /**
          * Exchange the code of a social login for the tokens
-         * @description Public (API key, no JWT). The code works once and lives OAUTH.EXCHANGE_CODE_TTL_SECONDS. When the login began with ?client_state=, the same value must be sent as client_state: another value, or none, answers 401 like a wrong code (and burns the code). A login that began without client_state works as in 2.0. With 2FA on it answers the challenge of POST /auth/2fa/verify. Errors: 401 data { reason: "invalid_code" }, 400 for a body without code.
+         * @description Public (API key, no JWT). The code works once and lives OAUTH.EXCHANGE_CODE_TTL_SECONDS. The client_state is required and must be the same value the client gave to start: another value, or none, answers 401 like a wrong code (and burns the code). With 2FA on it answers the challenge of POST /auth/2fa/verify. Errors: 401 data { reason: "invalid_code" }, 400 for a body without code.
          */
         post: operations["postAuthOauthExchange"];
         delete?: never;
@@ -2580,7 +2580,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The invitations of the active organization (status: pending, accepted, expired or canceled) */
+        /**
+         * The invitations of the active organization (status: pending, accepted, expired or canceled)
+         * @description invited_by is the id of who invited and invited_by_name their first and last name (null when nobody did or the account no longer exists). There is no search or order by the name.
+         */
         get: operations["getOrganizationInvitationGetAll"];
         put?: never;
         post?: never;
@@ -2685,7 +2688,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The members of the active organization */
+        /**
+         * The members of the active organization, with their name and email (searched, sorted and paged in the database)
+         * @description Each row has first_name, last_name and email of the account (null when it no longer exists). ?q searches first_name, last_name and email (each one on its own). ?sort= takes id, user_id, role_code, status, last_used_at, created_date, name (first name, then last name) or email. Without ?status= only the active and suspended members are listed (the total and the pages count only them); ?status=removed lists the removed ones (the history). Needs organization.member_read.
+         */
         get: operations["getOrganizationMemberGetAll"];
         put?: never;
         post?: never;
@@ -3608,7 +3614,7 @@ export interface paths {
         /**
          * Deprecated: get a new access token with the refresh token in the URL
          * @deprecated
-         * @description Use POST /auth/refresh_token: a token in the URL ends up in access logs. It answers the headers Deprecation and Link while AUTH.LEGACY_GET_REFRESH is on (the default in 2.x) and 404 when it is off. Removed in 3.0.
+         * @description Use POST /auth/refresh_token: a token in the URL ends up in access logs. It answers the headers Deprecation and Link while AUTH.LEGACY_GET_REFRESH is on (off by default, for apps of 1.x) and 404 when it is off. Removed in 3.0.
          */
         get: operations["getRefreshTokenByRefreshToken"];
         put?: never;
@@ -5307,11 +5313,19 @@ export interface components {
             revoked_date: string | null;
             /** Format: date-time */
             created_date: string;
+            /** @description First and last name of who invited; null when nobody did or the account no longer exists (only in get and get_all) */
+            invited_by_name: string | null;
         };
         OrganizationMember: {
             id: number;
             organization_id: string;
             user_id: string;
+            /** @description From the account (users); null when the account no longer exists */
+            first_name: string | null;
+            /** @description From the account (users); null when the account no longer exists */
+            last_name: string | null;
+            /** @description From the account (users); null when the account no longer exists */
+            email: string | null;
             role_code: string;
             /** @enum {string} */
             status: "active" | "suspended" | "removed";
@@ -7614,8 +7628,8 @@ export interface operations {
     };
     getAuthOauthByProviderStart: {
         parameters: {
-            query?: {
-                client_state?: string;
+            query: {
+                client_state: string;
             };
             header?: never;
             path: {
@@ -7672,8 +7686,8 @@ export interface operations {
                  */
                 "application/json": {
                     code: string;
-                    /** @description The client_state given to start (required when the login was tied to the browser) */
-                    client_state?: string;
+                    /** @description The client_state given to start */
+                    client_state: string;
                 };
             };
         };
@@ -14541,7 +14555,8 @@ export interface operations {
                      *         "accepted_by": null,
                      *         "accepted_date": null,
                      *         "revoked_date": "2026-01-16T10:30:00.000Z",
-                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "invited_by_name": "Ana Rojas"
                      *       },
                      *       "info": "Cancel a pending invitation",
                      *       "pagination": {
@@ -14611,7 +14626,8 @@ export interface operations {
                      *         "accepted_by": null,
                      *         "accepted_date": null,
                      *         "revoked_date": null,
-                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "invited_by_name": "Ana Rojas"
                      *       },
                      *       "info": "One invitation of the active organization",
                      *       "pagination": {
@@ -14684,7 +14700,8 @@ export interface operations {
                      *           "accepted_by": null,
                      *           "accepted_date": null,
                      *           "revoked_date": null,
-                     *           "created_date": "2026-01-15T10:30:00.000Z"
+                     *           "created_date": "2026-01-15T10:30:00.000Z",
+                     *           "invited_by_name": "Ana Rojas"
                      *         }
                      *       ],
                      *       "info": "The invitations of the active organization (status: pending, accepted, expired or canceled)",
@@ -14714,8 +14731,9 @@ export interface operations {
     postOrganizationMemberByIdTransferOwnership: {
         parameters: {
             query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date";
+                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
                 order?: "asc" | "desc";
+                q?: string;
                 role_code?: string;
                 status?: string;
                 user_id?: string;
@@ -14758,6 +14776,9 @@ export interface operations {
                      *         "id": 0,
                      *         "organization_id": "<organization_id>",
                      *         "user_id": "<user_id>",
+                     *         "first_name": "<first_name>",
+                     *         "last_name": "<last_name>",
+                     *         "email": "<email>",
                      *         "role_code": "<role_code>",
                      *         "status": "<status>",
                      *         "added_by": "<added_by>",
@@ -14792,8 +14813,9 @@ export interface operations {
     postOrganizationMemberAdd: {
         parameters: {
             query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date";
+                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
                 order?: "asc" | "desc";
+                q?: string;
                 role_code?: string;
                 status?: string;
                 user_id?: string;
@@ -14838,6 +14860,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "first_name": "Ana",
+                     *         "last_name": "Rojas",
+                     *         "email": "ana.rojas@example.com",
                      *         "role_code": "member",
                      *         "status": "active",
                      *         "added_by": null,
@@ -14871,8 +14896,9 @@ export interface operations {
     deleteOrganizationMemberDelete: {
         parameters: {
             query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date";
+                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
                 order?: "asc" | "desc";
+                q?: string;
                 role_code?: string;
                 status?: string;
                 user_id?: string;
@@ -14902,6 +14928,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "first_name": "Ana",
+                     *         "last_name": "Rojas",
+                     *         "email": "ana.rojas@example.com",
                      *         "role_code": "member",
                      *         "status": "removed",
                      *         "added_by": null,
@@ -14935,8 +14964,9 @@ export interface operations {
     putOrganizationMemberEdit: {
         parameters: {
             query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date";
+                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
                 order?: "asc" | "desc";
+                q?: string;
                 role_code?: string;
                 status?: string;
                 user_id?: string;
@@ -14979,6 +15009,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "first_name": "Ana",
+                     *         "last_name": "Rojas",
+                     *         "email": "ana.rojas@example.com",
                      *         "role_code": "member",
                      *         "status": "active",
                      *         "added_by": null,
@@ -15013,8 +15046,9 @@ export interface operations {
         parameters: {
             query: {
                 id: string | number;
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date";
+                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
                 order?: "asc" | "desc";
+                q?: string;
                 role_code?: string;
                 status?: string;
                 user_id?: string;
@@ -15044,6 +15078,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "first_name": "Ana",
+                     *         "last_name": "Rojas",
+                     *         "email": "ana.rojas@example.com",
                      *         "role_code": "member",
                      *         "status": "active",
                      *         "added_by": null,
@@ -15080,8 +15117,9 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date";
+                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
                 order?: "asc" | "desc";
+                q?: string;
                 role_code?: string;
                 status?: string;
                 user_id?: string;
@@ -15112,6 +15150,9 @@ export interface operations {
                      *           "id": 7,
                      *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "first_name": "Ana",
+                     *           "last_name": "Rojas",
+                     *           "email": "ana.rojas@example.com",
                      *           "role_code": "member",
                      *           "status": "active",
                      *           "added_by": null,
@@ -15120,7 +15161,7 @@ export interface operations {
                      *           "updated_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "The members of the active organization",
+                     *       "info": "The members of the active organization, with their name and email (searched, sorted and paged in the database)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,

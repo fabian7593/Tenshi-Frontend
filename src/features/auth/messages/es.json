@@ -3,6 +3,7 @@
     "signIn": {
       "emailChanged": "Tu correo cambió. Entra con la dirección nueva.",
       "left": "Ya no estás en esa empresa. Entra para continuar.",
+      "transferred": "La empresa ahora es de otra persona. Entra de nuevo para seguir con tu nuevo rol.",
       "resetDone": "Tu contraseña cambió. Entra con la nueva."
     },
     "errors": {

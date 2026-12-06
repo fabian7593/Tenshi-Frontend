@@ -2,7 +2,9 @@
   "organizations": {
     "nav": {
       "title": "Companies",
-      "settings": "Company settings"
+      "settings": "Company settings",
+      "members": "Members",
+      "invitations": "Invitations"
     },
     "title": "Companies",
     "description": "Every company of the platform, with its plan and members.",
@@ -76,7 +78,6 @@
     "settings": {
       "title": "Company settings",
       "description": "Settings of {name}.",
-      "tabs": "Company settings sections",
       "general": "General",
       "danger": "Danger zone",
       "save": "Save",
@@ -114,6 +115,118 @@
         "scheduleFor": "Schedule closing for {date}",
         "canUndo": "You can undo it until {date}.",
         "cannotUndo": "This cannot be undone."
+      }
+    },
+    "area": {
+      "tabs": "Company sections",
+      "description": "People, invitations and settings of {name}",
+      "members": "Members",
+      "invitations": "Invitations",
+      "settings": "Settings"
+    },
+    "members": {
+      "title": "Members",
+      "search": "Search members",
+      "you": "You",
+      "suspended": "Suspended",
+      "deletedAccount": "Deleted account",
+      "higherRole": "Higher role",
+      "cancel": "Cancel",
+      "columns": { "name": "Member", "email": "Email", "role": "Role", "since": "Member since" },
+      "empty": { "title": "No members", "body": "Nobody matches this search." },
+      "alone": {
+        "title": "Only you are here",
+        "body": "Invite your team: they get an email with a link to join {name}."
+      },
+      "actions": {
+        "changeRole": "Change role",
+        "transfer": "Hand over the company",
+        "remove": "Remove from company"
+      },
+      "changeRole": {
+        "title": "Change the role of {name}",
+        "body": "You can only give roles below yours. The change applies at once and {name} signs in again.",
+        "role": "Role",
+        "pick": "Pick a role",
+        "save": "Save role",
+        "noRoles": "This company has no role you can give.",
+        "done": "Role changed."
+      },
+      "remove": {
+        "title": "Remove {name}?",
+        "body": "{name} loses access to {company} at once. Their account stays as it is and they can be invited again.",
+        "confirm": "Remove",
+        "done": "Member removed."
+      }
+    },
+    "transfer": {
+      "title": "Hand {company} over to {name}",
+      "body": "{name} becomes the owner of {company}",
+      "effectOwner": "{name} can close the company, manage billing and hand it over again.",
+      "effectYou": "You stay in the company with the role you choose below. You cannot take the ownership back unless {name} hands it over.",
+      "effectSignIn": "Your session in this company ends: you sign in again with your new role.",
+      "roleLabel": "Your role afterwards",
+      "roleHint": "If you let the system choose, you become an administrator when this company has that role, and a member when it does not.",
+      "roleDefault": "Let the system choose",
+      "confirm": "Hand over",
+      "done": "Company handed over."
+    },
+    "seats": {
+      "invite": "Invite",
+      "usedOf": "{used} of {limit} seats",
+      "split": "{members, plural, one {# member} other {# members}} + {invited, plural, one {# invited} other {# invited}}",
+      "barLabel": "Seats in use",
+      "noLimitTitle": "{used} in use",
+      "noLimitBody": "Your plan has no seat limit.",
+      "fullTitle": "Your plan is full.",
+      "fullBody": "All {limit} seats are in use, counting the invitations waiting. Cancel an invitation or remove a member to free a seat, or change plan.",
+      "lastBody": "One seat left on your plan. After it, free a seat or change plan to invite more people."
+    },
+    "invitations": {
+      "title": "Invitations",
+      "search": "Search by email",
+      "otherRole": "Another role",
+      "inviteTitle": "Invite someone",
+      "columns": {
+        "email": "Email",
+        "status": "State",
+        "role": "Role",
+        "invitedBy": "Invited by",
+        "expires": "Expires"
+      },
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "expired": "Expired",
+        "canceled": "Canceled"
+      },
+      "actions": { "resend": "Send again", "revoke": "Cancel invitation" },
+      "revoke": {
+        "title": "Cancel the invitation to {email}?",
+        "body": "Its link stops working and its seat is free again.",
+        "confirm": "Cancel invitation",
+        "cancel": "Keep it"
+      },
+      "empty": {
+        "title": "No invitations yet",
+        "body": "The people you invite appear here with their state."
+      },
+      "delivery": {
+        "sent": "Invitation sent to {email}.",
+        "created": "Invitation for {email} is ready.",
+        "linkHint": "You can also share this link yourself. It is shown only now.",
+        "copy": "Copy link",
+        "copied": "Copied"
+      },
+      "form": {
+        "email": "Email",
+        "emailPlaceholder": "name@example.com",
+        "role": "Role",
+        "roleHint": "Only roles below yours.",
+        "sendEmail": "Send the invitation by email",
+        "sendEmailHint": "Turn it off to share the link yourself.",
+        "submit": "Send invitation",
+        "noRoles": "This company has no role you can give yet."
       }
     },
     "closing": {

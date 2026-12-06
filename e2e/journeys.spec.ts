@@ -29,7 +29,7 @@ test.describe("sign-in", () => {
     for (const [email, area] of [
       [USERS.client, "/app"],
       [USERS.superAdmin, "/platform"],
-      [USERS.owner, "/org"],
+      [USERS.owner, "/org/members"],
     ] as const) {
       setCookies.length = 0;
       await signIn(page, email);
@@ -211,10 +211,12 @@ test.describe("menu and access", () => {
     const entries = (await menu.getByRole("link").allTextContents()).map((text) => text.trim());
     expect(entries).toEqual(expect.arrayContaining(["Home", "Account"]));
     expect(entries).not.toContain("Overview");
-    for (const path of ["/platform", "/org"]) {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
-    }
+    expect(entries).not.toContain("Company");
+    await page.goto("/platform");
+    await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
+    // A single-company app has no company area at all
+    const response = await page.goto("/org");
+    expect(response?.status()).toBe(404);
   });
 
   test("the super admin sees the platform and the owner sees the organization with a switcher", async ({
@@ -224,7 +226,7 @@ test.describe("menu and access", () => {
     await expect(page.getByRole("heading", { name: "The platform" })).toBeVisible();
     await page.context().clearCookies();
     await signIn(page, USERS.owner);
-    await expect(page.getByRole("heading", { name: "Your organization" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Acme Inc.", level: 1 })).toBeVisible();
     await visible(page, "button", "Company: Acme Inc.").click();
     await expect(page.getByRole("menuitemradio", { name: /Globex/ })).toBeVisible();
     await page.getByRole("menuitemradio", { name: /Globex/ }).click();
@@ -245,7 +247,7 @@ test.describe("menu and access", () => {
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Command palette" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("option")).toHaveCount(5); // Home, Overview, Company settings, Account, Sign out
+    await expect(dialog.getByRole("option")).toHaveCount(7); // Home, Company and its tabs (Members, Invitations, Company settings), Account, Sign out
     await page.keyboard.type("account");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/account$/);

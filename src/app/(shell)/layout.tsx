@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import {
   AppShell,
   type ShellActions,
+  type ShellEntry,
   type ShellOrganization,
   type ShellTheme,
 } from "@/components/shell";
@@ -18,7 +19,7 @@ import { listOrganizations, requireContext } from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
 import { ClosingNotice, createCompanyAction } from "@/features/organizations";
 import { LOCALES } from "@/lib/i18n/locale";
-import { can, filterNav, needsCompany, splitMobile } from "@/lib/session";
+import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 
@@ -38,19 +39,24 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
 
   // Plain data only: the `visible` rule of an entry is a function and stays on the server
-  const groups = filterNav(allNav, context).map((group) => ({
-    area: group.area,
-    entries: group.entries.map(({ id, area, labelKey, icon, href, order, mobile }) => ({
-      id,
-      area,
-      labelKey,
-      icon,
-      href,
-      order,
-      mobile,
+  const toShell = ({ id, area, labelKey, icon, href, order, mobile }: NavEntry): ShellEntry => ({
+    id,
+    area,
+    labelKey,
+    icon,
+    href,
+    order,
+    mobile,
+    pageTabs: tabsOf(allNav, { id }, context).map((tab) => ({
+      id: tab.id,
+      labelKey: tab.labelKey,
+      icon: tab.icon,
+      href: tab.href,
     })),
-  }));
-  const { tabs } = splitMobile(filterNav(allNav, context));
+  });
+  const menu = filterNav(allNav, context);
+  const groups = menu.map((group) => ({ area: group.area, entries: group.entries.map(toShell) }));
+  const { tabs } = splitMobile(menu);
 
   let organizations: ShellOrganization[] = [];
   if (context.tenancy === "multi") {
@@ -92,15 +98,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         pendingInvitations: context.tenancy === "multi" ? context.pendingInvitations : 0,
         allCompaniesHref,
         groups,
-        tabs: tabs.map(({ id, area, labelKey, icon, href, order, mobile }) => ({
-          id,
-          area,
-          labelKey,
-          icon,
-          href,
-          order,
-          mobile,
-        })),
+        tabs: tabs.map(toShell),
         theme,
         locale,
         locales: LOCALES.filter((item) => publicConfig.locales.includes(item)),

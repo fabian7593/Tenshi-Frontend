@@ -136,6 +136,15 @@ export function RowMenu({ label, children }: { label: string; children: ReactNod
   );
 }
 
+/**
+ * The menu of a row, or nothing when the row has no actions for this person (the caller returns `null`): an empty
+ * menu would only open a box with nothing in it.
+ */
+export function RowActions({ label, actions }: { label: string; actions: ReactNode }) {
+  if (actions === null || actions === undefined || actions === false) return null;
+  return <RowMenu label={label}>{actions}</RowMenu>;
+}
+
 /** Rows that look like the table while the next page comes. */
 export function SkeletonRows({ columns, rows = 6 }: { columns: number; rows?: number }) {
   return (
@@ -212,7 +221,7 @@ export function CardList<T>({
               )}
               <div className="min-w-0 flex-1 text-[15px] font-semibold">{title?.cell(row)}</div>
               {rowActions === undefined ? null : (
-                <RowMenu label={rowLabel(row)}>{rowActions(row)}</RowMenu>
+                <RowActions label={rowLabel(row)} actions={rowActions(row)} />
               )}
             </div>
             <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">

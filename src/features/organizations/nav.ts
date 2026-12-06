@@ -2,12 +2,37 @@ import type { NavEntry } from "@/lib/session";
 import { organizationsNav as generatedNav } from "./nav.generated";
 
 /**
- * The company list of the platform (generated) and the settings of the company the person works in: everyone who is
- * inside a company sees it, because leaving a company is for every member. What each tab lets do is decided by the
- * permissions (`organization.update`, `organization.close`) and, in the end, by the backend.
+ * The company list of the platform (generated) and the tabs of the company page (Members, Invitations and Settings).
+ * The tabs are not menu entries: the menu shows one "Company" entry (`org.home`), lit on every tab. Each tab still
+ * closes its own page: members need `organization.member_read`, invitations `organization.invite`, and the settings
+ * are for everyone inside a company, because leaving a company is for every member. In the end the backend decides.
  */
 export const organizationsNav: NavEntry[] = [
   ...generatedNav,
+  {
+    id: "org.members",
+    area: "org",
+    labelKey: "organizations.nav.members",
+    icon: "users",
+    href: "/org/members",
+    requires: { anyOf: ["organization.member_read"] },
+    visible: (context) => context.tenancy === "multi" && context.organization !== null,
+    order: 10,
+    mobile: "more",
+    parent: "org.home",
+  },
+  {
+    id: "org.invitations",
+    area: "org",
+    labelKey: "organizations.nav.invitations",
+    icon: "users",
+    href: "/org/invitations",
+    requires: { anyOf: ["organization.invite"] },
+    visible: (context) => context.tenancy === "multi" && context.organization !== null,
+    order: 20,
+    mobile: "more",
+    parent: "org.home",
+  },
   {
     id: "org.settings",
     area: "org",
@@ -17,5 +42,6 @@ export const organizationsNav: NavEntry[] = [
     visible: (context) => context.tenancy === "multi" && context.organization !== null,
     order: 90,
     mobile: "more",
+    parent: "org.home",
   },
 ];

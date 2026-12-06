@@ -292,7 +292,7 @@
   "home": {
     "nav": {
       "workspace": "Home",
-      "organization": "Overview",
+      "organization": "Company",
       "platform": "Overview"
     },
     "greeting": "Hello, {name}",

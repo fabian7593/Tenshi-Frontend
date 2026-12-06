@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui";
 import { AppShell } from "./app-shell";
 import { applyTheme } from "./theme-menu";
 import { isPaletteShortcut } from "./command-center";
-import { isActive } from "./nav-list";
+import { isActive, isEntryActive } from "./nav-list";
 import type { ShellActions, ShellProps } from "./types";
 
 const navigation = vi.hoisted(() => ({ pathname: "/app", push: vi.fn(), refresh: vi.fn() }));
@@ -54,7 +54,17 @@ const entry = (
 ) => ({ id, area, labelKey, icon, href, order: 0, mobile: "tab" }) as const;
 
 const home = entry("app.home", "app", "home.nav.workspace", "/app", "home");
-const org = entry("org.home", "org", "home.nav.organization", "/org", "building");
+const org = {
+  ...entry("org.home", "org", "home.nav.organization", "/org", "building"),
+  pageTabs: [
+    {
+      id: "org.members",
+      labelKey: "organizations.nav.members",
+      icon: "users",
+      href: "/org/members",
+    },
+  ],
+};
 const account = entry("account.home", "account", "account.nav.account", "/account", "user");
 
 function makeActions(): ShellActions {
@@ -108,6 +118,12 @@ describe("helpers", () => {
     expect(isActive("/org/members", "/org", true)).toBe(false);
     expect(isActive("/org/members", "/org", false)).toBe(true);
     expect(isActive("/organization", "/org", false)).toBe(false);
+    const company = { href: "/org", pageTabs: [{ href: "/org/members" }] };
+    expect(isEntryActive("/org", company)).toBe(true);
+    expect(isEntryActive("/org/members", company)).toBe(true);
+    expect(isEntryActive("/org/members/5", company)).toBe(true);
+    expect(isEntryActive("/org/billing", company)).toBe(false);
+    expect(isEntryActive("/org/members", { href: "/org" })).toBe(false);
   });
 
   it("applies a theme at once: no attribute means system", () => {
@@ -139,9 +155,21 @@ describe("AppShell menu", () => {
       "aria-current",
       "page",
     );
-    expect(within(menu).getByRole("link", { name: "Overview" })).not.toHaveAttribute(
+    expect(within(menu).getByRole("link", { name: "Company" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps one entry lit on the tabs inside its page, which are not in the menu", () => {
+    navigation.pathname = "/org/members";
+    renderShell(makeProps());
+    const menu = within(screen.getByRole("complementary")).getByRole("navigation", {
+      name: "Main menu",
+    });
+    expect(within(menu).getByRole("link", { name: "Company" })).toHaveAttribute(
       "aria-current",
+      "page",
     );
+    expect(within(menu).getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(within(menu).queryByRole("link", { name: "Members" })).not.toBeInTheDocument();
   });
 
   it("speaks the language of the messages", () => {
@@ -177,7 +205,7 @@ describe("AppShell menu", () => {
     await user.click(within(tabBar).getByRole("button", { name: "More" }));
     const sheet = screen.getByRole("dialog", { name: "More" });
     expect(within(sheet).getByRole("navigation", { name: "Full menu" })).toBeInTheDocument();
-    await user.click(within(sheet).getByRole("link", { name: "Overview" }));
+    await user.click(within(sheet).getByRole("link", { name: "Company" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "More" })).not.toBeInTheDocument();
     });
@@ -312,10 +340,10 @@ describe("command palette of the shell", () => {
       within(dialog)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Home", "Overview", "Account", "Sign out"]);
-    await user.type(within(dialog).getByRole("combobox"), "overview");
+    ).toEqual(["Home", "Company", "Members", "Account", "Sign out"]);
+    await user.type(within(dialog).getByRole("combobox"), "members");
     await user.keyboard("{Enter}");
-    expect(navigation.push).toHaveBeenCalledWith("/org");
+    expect(navigation.push).toHaveBeenCalledWith("/org/members");
   });
 
   it("runs sign out from the palette and opens from the search button", async () => {

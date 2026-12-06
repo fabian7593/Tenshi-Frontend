@@ -12,6 +12,17 @@ export function isActive(pathname: string, href: string, exact: boolean): boolea
   return pathname === href || (!exact && pathname.startsWith(`${href}/`));
 }
 
+/** True when the entry is the current page: its own page, or a tab inside it (and the pages under that tab). */
+export function isEntryActive(
+  pathname: string,
+  entry: { href: string; pageTabs?: readonly { href: string }[] },
+): boolean {
+  return (
+    isActive(pathname, entry.href, true) ||
+    (entry.pageTabs ?? []).some((tab) => isActive(pathname, tab.href, false))
+  );
+}
+
 /** The menu: one list per area with its heading. Used by the sidebar and by the drawer. */
 export function NavList({
   groups,
@@ -25,7 +36,6 @@ export function NavList({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
-  const homes = new Set(groups.flatMap((group) => group.entries).map((entry) => entry.href));
   return (
     <div className="flex flex-col gap-5">
       {groups.map((group) => {
@@ -53,7 +63,7 @@ export function NavList({
             <ul aria-labelledby={headingId} className="m-0 flex list-none flex-col gap-0.5 p-0">
               {group.entries.map((entry) => {
                 const Icon = iconFor(entry.icon);
-                const active = isActive(pathname, entry.href, homes.has(entry.href));
+                const active = isEntryActive(pathname, entry);
                 const label = t(entry.labelKey);
                 const link = (
                   <Link

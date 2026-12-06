@@ -205,7 +205,7 @@ test.describe("companies", () => {
     await open(page, "/org/settings");
     await expect(page.getByTestId("closing-banner")).toHaveCount(0);
     // The danger zone keeps telling the state
-    await page.getByRole("tab", { name: "Danger zone" }).click();
+    await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
     await expect(page.getByTestId("close-scheduled")).toBeVisible();
     // Another closing date brings the notice back
     await scheduleHooli(request, 40);
@@ -267,7 +267,7 @@ test.describe("companies", () => {
   }) => {
     await signIn(page, ACCOUNTS.closer);
     await open(page, "/org/settings");
-    await page.getByRole("tab", { name: "Danger zone" }).click();
+    await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
     const effects = page.getByTestId("close-effects");
     await expect(effects).toContainText("It closes on");
     await expect(effects).toContainText("Charges stop today");
@@ -299,7 +299,7 @@ test.describe("companies", () => {
   }) => {
     await signIn(page, USERS.owner);
     await open(page, "/org/settings");
-    await page.getByRole("tab", { name: "Danger zone" }).click();
+    await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
     await page.getByLabel("Type Acme Inc. to confirm").fill("Acme Inc.");
     await page.getByRole("button", { name: /^Schedule closing for/ }).click();
     await expect(page.getByTestId("close-scheduled")).toBeVisible();
@@ -324,7 +324,7 @@ test.describe("companies", () => {
   test("a member leaves the company and goes back to sign in", async ({ page }) => {
     await signIn(page, ACCOUNTS.member);
     await open(page, "/org/settings");
-    await page.getByRole("tab", { name: "Danger zone" }).click();
+    await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Schedule closing/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Leave company" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Leave", exact: true }).click();
@@ -335,7 +335,10 @@ test.describe("companies", () => {
   test("the owner does not leave: the danger zone only offers to close", async ({ page }) => {
     await signIn(page, USERS.owner);
     await open(page, "/org/settings");
-    await page.getByRole("tab", { name: "Danger zone" }).click();
+    // General and Danger zone are sections one below the other, not a second row of tabs
+    await expect(page.getByRole("heading", { name: "General" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
+    await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /^Schedule closing|^Close now/ }).first(),
     ).toBeVisible();

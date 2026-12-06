@@ -301,3 +301,31 @@ Tenshi follows the same rules:
 5. **Sign-up in the team shape.** Recommendation:
    - right after sign-up, one onboarding step asks the company name and creates it;
    - someone who arrives with an invitation skips it and joins that company.
+
+## 14. Implementation notes, phase 2a.2 (members, invitations, seats, hand-over)
+
+Built 2026-12-05 in `src/features/organizations`, with `/org/members` and `/org/invitations` beside `/org/settings`.
+
+- **Names and emails come from the backend (phase 2a.2b).** Each member row has `first_name`, `last_name` and `email`
+  (`null` when the account was deleted), and each invitation has `invited_by_name`. The screen shows first and last name;
+  without them the email; for a deleted account the words "Deleted account" (never an id). The invitations column
+  "Invited by" shows `invited_by_name`, empty when `null`.
+- **Search, order and pages are done by the backend.** `/org/members` sends `page`, `size`, `sort`, `order`, `q` and
+  `role_code` (`toBackendQuery`) and reads `pagination.total`; it never loads the whole company. `q` looks in first name,
+  last name and email. The table orders by `name` (first, then last name), `email` and `created_date` ("Member since").
+  There is no order by role: the backend orders by role code, not by the name a person reads. The role filter stays.
+  Without `status` the backend lists only `active` and `suspended`, and the total counts only them.
+- **What used the whole list before.** The seats meter counts members as `used` of `/me/usage` minus the pending
+  invitations (both from the backend). "Only you are here" needs `total` 1, that member being the person, and no search
+  or filter on the list.
+- **Seats** come from the `members` metric of `GET /me/usage` and count active members plus pending invitations, as the
+  backend does. A late `402 seats_limit` is shown with the web's own text under `errors.reason.seats_limit`.
+- **Hand-over** (`POST /organization_member/{id}/transfer_ownership`, body `previous_owner_role`): the backend ends the
+  sessions of the old owner in that company (`x-end-sessions-in`). The action tries to re-enter the company; when it
+  cannot, the cookie is cleared and the person lands on sign-in with a notice. The role selector lists only roles the
+  company has below the owner; "let the system choose" omits the field.
+- **Resend** uses the real route `POST /organization_invitation/{id}/resend` (request B3 is met), not delete plus add.
+  The invitation link is shown once (create or resend); it cannot be copied later.
+- **Skipped on purpose:** counters on the tabs (they would cost one more call per page), an Upgrade link in the seats
+  card (plans arrive in 2b), and "add an existing user" (`POST /organization_member/add`), which becomes a question for 2a.4.
+- **Roles** never assume a role named admin: the rules compare `systemKey` and levels only, and the mock company has none.

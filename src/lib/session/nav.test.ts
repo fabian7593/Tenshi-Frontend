@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeContext } from "../../../test/helpers";
-import { canOpen, filterNav, isEntryVisible, splitMobile, type NavEntry } from "./nav";
+import { canOpen, filterNav, isEntryVisible, splitMobile, tabsOf, type NavEntry } from "./nav";
 
 const entry = (id: string, extra: Partial<NavEntry> = {}): NavEntry => ({
   id,
@@ -81,6 +81,24 @@ describe("filterNav", () => {
       makeContext(),
     );
     expect(groups[0]?.entries.map((item) => item.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("leaves the tabs of a page out of the menu; tabsOf lists the ones this user may open", () => {
+    const company = entry("company", { href: "/org" });
+    const tabs = [
+      entry("settings", { href: "/org/settings", parent: "company", order: 90 }),
+      entry("people", { href: "/org/people", parent: "company", order: 10 }),
+      entry("secret", { href: "/org/secret", parent: "company", requires: { anyOf: ["x"] } }),
+    ];
+    const context = makeContext();
+    const groups = filterNav([company, ...tabs], context);
+    expect(groups.flatMap((group) => group.entries.map((item) => item.id))).toEqual(["company"]);
+    expect(tabsOf([company, ...tabs], company, context).map((item) => item.id)).toEqual([
+      "people",
+      "settings",
+    ]);
+    // The tab still closes its own page
+    expect(canOpen([company, ...tabs], context, "/org/secret")).toBe(false);
   });
 });
 

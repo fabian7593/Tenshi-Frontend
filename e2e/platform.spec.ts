@@ -20,12 +20,12 @@ test.describe("users table", () => {
     await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
     await expect(rowsOf(page)).toHaveCount(26);
     // 45 generated people + the 6 mock accounts (one more, Rita Reader, came with the notification tests)
-    await expect(page.getByText("Showing 1 to 25 of 58")).toBeVisible();
+    await expect(page.getByText("Showing 1 to 25 of 60")).toBeVisible();
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText("Showing 26 to 50 of 58")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 60")).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Showing 26 to 50 of 58")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 60")).toBeVisible();
   });
 
   test("search, filters, sort and size live in the URL and survive a reload", async ({ page }) => {

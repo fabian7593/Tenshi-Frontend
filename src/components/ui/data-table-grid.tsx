@@ -6,7 +6,7 @@ import type { TableState } from "@/lib/table";
 import { Checkbox } from "./checkbox";
 import { cn } from "./cn";
 import { HeaderCell } from "./data-table-columns";
-import { RowMenu } from "./data-table-parts";
+import { RowActions } from "./data-table-parts";
 import { PRIORITY_CLASS, type DataColumn } from "./data-table-types";
 import { HScroll } from "./h-scroll";
 
@@ -112,7 +112,7 @@ export function TableGrid<T>({
                   ))}
                   {rowActions === undefined ? null : (
                     <td className="px-2 py-1.5 text-end">
-                      <RowMenu label={rowLabel(row)}>{rowActions(row)}</RowMenu>
+                      <RowActions label={rowLabel(row)} actions={rowActions(row)} />
                     </td>
                   )}
                 </tr>

@@ -5,8 +5,10 @@ export { PublicControls } from "./public-controls";
 export type {
   ShellActions,
   ShellCreateState,
+  ShellEntry,
   ShellOrganization,
   ShellProps,
+  ShellTab,
   ShellTheme,
   ShellUser,
 } from "./types";

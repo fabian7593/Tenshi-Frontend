@@ -82,6 +82,24 @@ The shell joins the entries of every feature, drops the ones whose module is off
 groups them by area and sorts them. **The same filter runs on the server for the page**, so a hidden entry is also a
 closed door.
 
+**Tabs inside a page (`parent`).** When one page holds several tabs (the company page: Members, Invitations,
+Settings), the menu shows **one** entry and the tabs live inside the page. Each tab is still an entry, with
+`parent` set to the id of the menu entry:
+
+```ts
+{ id: "org.members", area: "org", labelKey: "organizations.nav.members", icon: "users",
+  href: "/org/members", requires: { anyOf: ["organization.member_read"] },
+  order: 10, mobile: "more", parent: "org.home" }
+```
+
+- The menu and the phone tab bar leave it out; the parent entry stays lit on every tab (and the pages under it).
+- The command palette (Ctrl/Cmd + K) still lists it, after its parent, if the user may open it.
+- Its `requires` and `visible` still close its own page: without `organization.member_read`, `/org/members` answers
+  "no access" even though the company entry is visible.
+
+Which one do I pick? A screen people open every day on its own goes in the menu (no `parent`). Screens that are parts of
+one place (the people, the invitations and the settings of a company) are tabs of that place (`parent`).
+
 ## 5. Organization switcher
 
 In multi-tenant mode the top bar shows the active organization and the others of the user

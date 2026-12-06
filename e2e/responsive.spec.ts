@@ -47,7 +47,7 @@ for (const width of WIDTHS) {
       page,
     }) => {
       await signIn(page, USERS.owner);
-      await expect(page.getByRole("heading", { name: "Your organization" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Acme Inc.", level: 1 })).toBeVisible();
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       expect(await cutOff(page)).toEqual([]);
 
@@ -58,6 +58,7 @@ for (const width of WIDTHS) {
       const menuButton = page.getByRole("button", { name: "Open the menu" });
       if (width < 768) {
         // Phone: header block, tab bar with "More", no sidebar, no top bar
+        // Home, Company (its tabs live inside the page) and Account
         await expect(tabBar.getByRole("link")).toHaveCount(3);
         await expect(tabBar.getByRole("button", { name: "More" })).toBeVisible();
         await expect(sidebar).toBeHidden();
@@ -77,11 +78,11 @@ for (const width of WIDTHS) {
         await menuButton.click();
         const drawer = page.getByRole("dialog", { name: "Main menu" });
         await expect(drawer).toBeVisible();
-        await expect(drawer.getByRole("link", { name: "Overview" })).toBeVisible();
+        await expect(drawer.getByRole("link", { name: "Company" })).toBeVisible();
       } else {
         await expect(sidebar).toBeVisible();
         await expect(menuButton).toBeHidden();
-        await expect(page.getByRole("link", { name: "Overview" }).first()).toBeVisible();
+        await expect(page.getByRole("link", { name: "Company" }).first()).toBeVisible();
       }
     });
   });

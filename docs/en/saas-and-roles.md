@@ -4,9 +4,9 @@ What the web follows when the product is a SaaS: which kind of SaaS it is, how o
 the ladder of roles, roles per company, seats, and how errors reach a person. The full design is in
 [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Status.** The backend part is ready (Tenshi 2.1j). Phase 2a.1 (bases and companies) is done: the error texts, the
-> kind of SaaS, and the company screens below. The members, invitations and seats (2a.2) and the roles of the company
-> (2a.3) come next, then 2b to 2d (billing), and 2e (branding and agency). Each phase updates this page with its screens.
+> **Status.** The backend part is ready (Tenshi 2.1j). Phases 2a.1 (bases and companies) and 2a.2 (members, invitations,
+> seats and the hand-over of the company) are done: the screens are below. The roles of the company (2a.3) come next,
+> then 2b to 2d (billing), and 2e (branding and agency). Each phase updates this page with its screens.
 
 ## Screens of phase 2a.1
 
@@ -15,10 +15,10 @@ the ladder of roles, roles per company, seats, and how errors reach a person. Th
 | Create your company | `/welcome`                          | One step for an account with no company. The invitations that wait for the account sit above the form: the one opened from an email link (its token waits in a cookie) and the list of `GET /me/invitations` (company, who invited, role, when it expires, and a Join button that calls `POST /me/invitations/{id}/accept`, enters the company and goes to the start page). When the account may not create companies it says it waits for an invitation. |
 | Company switcher    | top bar (a bottom sheet on a phone) | Companies with the role in each, the current one marked, "New company" (or a notice when the limit is reached), and "All companies" for who holds `organization.get_all`.                                                                                                                                                                                                                                                                                 |
 | Companies tab       | `/account/companies` (Account)      | Multi-tenant apps only (a 404 otherwise), between Connected and Notifications. **Your companies** (the list of the switcher: role, the current one marked, **Enter** on the others) and **Pending invitations** (the same list and action as the welcome screen; without any, one short line). The tab carries the number of pending invitations with an accessible name. The entry of the switcher goes to `/account/companies#invitations`.             |
-| Company settings    | `/org/settings`                     | Tabs **General** (rename) and **Danger zone** (leave, close). No branding yet.                                                                                                                                                                                                                                                                                                                                                                            |
+| Company settings    | `/org/settings`                     | Two sections, one below the other: **General** (rename) and **Danger zone** (leave, close). Not tabs: the company page already has its tabs on top. No branding yet.                                                                                                                                                                                                                                                                                      |
 | Close a company     | Danger zone                         | Cards with icons: what closing does (`close_preview`: the date, that charges stop, who loses access, the credits that are lost as a warning, that the data is kept) beside a card in line where the name is typed. It schedules the closing for the last paid day or closes at once. A scheduled closing shows as a card with the days left and Undo.                                                                                                     |
 | Closing banner      | every company page                  | Shown to every member while a closing is scheduled (the date comes in `/me/context`, `organization.closes_at`). Only who holds `organization.close` gets the Undo button.                                                                                                                                                                                                                                                                                 |
-| Leave a company     | Danger zone                         | Any member. The last owner gets `last_owner` and must hand the ownership over first (that screen is phase 2a.2). Leaving ends the sessions there: the person signs in again.                                                                                                                                                                                                                                                                              |
+| Leave a company     | Danger zone                         | Any member. The last owner gets `last_owner` and must hand the ownership over first (Members, row menu, Hand the company over). Leaving ends the sessions there: the person signs in again.                                                                                                                                                                                                                                                               |
 | All companies       | `/platform/organizations`           | Generated list of every company of the platform.                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Notes. The backend takes only a `name` for a company (no slug). The list of invitations of an account (`GET /me/invitations`)
@@ -26,6 +26,42 @@ is only filled when the email of the account is proven; otherwise it is empty an
 (`/accept-invitation/<token>`) is the way in: it keeps the token in a cookie and goes to `/welcome`, where the card does not
 show the company name. The web never compares role codes: whether it may create a company, and why not
 (`create_organization_denied`: `organization_limit` or `creation_not_allowed`), comes from `/me/context`.
+
+## Screens of phase 2a.2
+
+The company area is `/org`, with tabs **Members**, **Invitations** and **Settings**. Each tab appears only for who holds
+its permission (`organization.member_read`, `organization.invite`; Settings for any member of a company). `/org` goes to
+the first tab the person can open. The menu has **one** entry, **Company**, lit on every tab; the tabs are not menu
+entries (they are declared with `parent: "org.home"`, see `specs/030-roles-and-navigation.md`), but the command palette
+still lists them and each one still closes its page to whoever lacks its permission. Nothing of this exists in `single` or `personal` mode: the routes answer 404 and the
+menu has no entry. Nobody has to hold a role called "admin": the screens use only the roles the company really has, the
+level of the person and the permissions of `/me/context`.
+
+| Screen                | Where                 | What it does                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Members               | `/org/members`        | The seats meter with **Invite** on top, then a table with search, sort (name, email, member since), a filter by role and pages. The row of the person says "You". Who holds `organization.member_manage` gets a menu per row.                                                                                                                                                                       |
+| Change role           | row menu              | Offers only the roles the company has, that can be assigned and that sit below the person (`GET /organization_role/get_all` already lists only those below, plus their own). It sends `PUT /organization_member/edit?id=` with the `role_code`. A role at or above the person never shows; if the backend still refuses, the error text of the reason is shown.                                     |
+| Remove                | row menu              | Asks first (`DELETE /organization_member/delete?id=`). The owner row has no menu, and nobody removes themselves (they use Leave in Settings).                                                                                                                                                                                                                                                       |
+| Hand the company over | row menu              | Only the owner, to another active member (`organization.transfer`). A window explains the effect, lets the owner pick **the role they keep afterwards** (`previous_owner_role`; "Let the system choose" sends nothing) and asks to type the company name. After it the old owner's session in that company ends, so the web goes to sign-in with a notice, then they enter again with the new role. |
+| Seats meter           | top of Members        | "N of M seats", split into members and invitations waiting, with a striped bar. Seats come from the `members` metric of `GET /me/usage`. On the last seat it warns; when full, **Invite** is disabled with the reason. With no limit it says how many are in use. A `402 seats_limit` from the backend shows the text of the web, never the backend text.                                           |
+| Invitations           | `/org/invitations`    | The form (email, a role below the person, "send the invitation by email") and the table of the invitations of the company with their state: **Pending**, **Accepted**, **Expired**, **Canceled**. Pending ones can be sent again (`POST /organization_invitation/{id}/resend`) or canceled (`DELETE`, after a confirmation).                                                                        |
+| Invitation link       | after invite / resend | When the email is not sent, or after sending again, the link (`accept_url`) appears once with **Copy link**. The backend shows it only that once, so later it cannot be copied: send again to get a new one.                                                                                                                                                                                        |
+| Only you are here     | `/org/members`        | When the person is alone, a card with the invite form, so the first teammate takes one step.                                                                                                                                                                                                                                                                                                        |
+
+Notes.
+
+- Each member shows first name, last name and email. If the person has no name, the email takes its place. If the account
+  was deleted, the row says **Deleted account**. An id is never shown.
+- The server does the search, the order and the pages. The page asks for one page at a time, so a company with thousands
+  of people stays fast. The search looks in first name, last name and email. You can order by name, email and member
+  since. There is no order by role, because the server orders by role code, not by the name you read.
+- Example: with 64 people and 25 per page, page 2 shows people 26 to 50. Type `sol` in the search and the server answers
+  with only the people who match, with the right total.
+- The invitations table has the column **Invited by**, with the name of the person who sent it. It is empty when there
+  is none.
+- A person without `member_manage` sees the list but no menu. Without `member_read` the tab does not exist and the route
+  shows the no-access page.
+- Adding an existing user directly (`POST /organization_member/add`) is not in this phase; it goes with 2a.4.
 
 ## The shape of the SaaS
 

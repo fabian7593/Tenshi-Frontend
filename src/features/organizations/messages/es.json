@@ -2,7 +2,9 @@
   "organizations": {
     "nav": {
       "title": "Empresas",
-      "settings": "Ajustes de la empresa"
+      "settings": "Ajustes de la empresa",
+      "members": "Miembros",
+      "invitations": "Invitaciones"
     },
     "title": "Empresas",
     "description": "Todas las empresas de la plataforma, con su plan y sus miembros.",
@@ -76,7 +78,6 @@
     "settings": {
       "title": "Ajustes de la empresa",
       "description": "Ajustes de {name}.",
-      "tabs": "Secciones de los ajustes de la empresa",
       "general": "General",
       "danger": "Zona de peligro",
       "save": "Guardar",
@@ -114,6 +115,118 @@
         "scheduleFor": "Programar el cierre para el {date}",
         "canUndo": "Puedes deshacerlo hasta el {date}.",
         "cannotUndo": "Esto no se puede deshacer."
+      }
+    },
+    "area": {
+      "tabs": "Secciones de la empresa",
+      "description": "Personas, invitaciones y ajustes de {name}",
+      "members": "Miembros",
+      "invitations": "Invitaciones",
+      "settings": "Ajustes"
+    },
+    "members": {
+      "title": "Miembros",
+      "search": "Buscar miembros",
+      "you": "Tú",
+      "suspended": "Suspendido",
+      "deletedAccount": "Cuenta borrada",
+      "higherRole": "Rol superior",
+      "cancel": "Cancelar",
+      "columns": { "name": "Miembro", "email": "Correo", "role": "Rol", "since": "Miembro desde" },
+      "empty": { "title": "Sin miembros", "body": "Nadie coincide con esta búsqueda." },
+      "alone": {
+        "title": "Solo estás tú",
+        "body": "Invita a tu equipo: recibirán un correo con un enlace para unirse a {name}."
+      },
+      "actions": {
+        "changeRole": "Cambiar rol",
+        "transfer": "Traspasar la empresa",
+        "remove": "Quitar de la empresa"
+      },
+      "changeRole": {
+        "title": "Cambiar el rol de {name}",
+        "body": "Solo puedes dar roles por debajo del tuyo. El cambio se aplica al instante y {name} vuelve a entrar.",
+        "role": "Rol",
+        "pick": "Elige un rol",
+        "save": "Guardar rol",
+        "noRoles": "Esta empresa no tiene ningún rol que puedas dar.",
+        "done": "Rol cambiado."
+      },
+      "remove": {
+        "title": "¿Quitar a {name}?",
+        "body": "{name} pierde el acceso a {company} al instante. Su cuenta no cambia y se le puede volver a invitar.",
+        "confirm": "Quitar",
+        "done": "Miembro quitado."
+      }
+    },
+    "transfer": {
+      "title": "Traspasar {company} a {name}",
+      "body": "{name} pasa a ser el dueño de {company}",
+      "effectOwner": "{name} puede cerrar la empresa, gestionar los cobros y volver a traspasarla.",
+      "effectYou": "Sigues en la empresa con el rol que elijas abajo. No puedes recuperar la propiedad a menos que {name} te la traspase.",
+      "effectSignIn": "Tu sesión en esta empresa termina: vuelves a entrar con tu nuevo rol.",
+      "roleLabel": "Tu rol después",
+      "roleHint": "Si dejas que el sistema elija, quedas como administrador si la empresa tiene ese rol, y como miembro si no lo tiene.",
+      "roleDefault": "Que el sistema elija",
+      "confirm": "Traspasar",
+      "done": "Empresa traspasada."
+    },
+    "seats": {
+      "invite": "Invitar",
+      "usedOf": "{used} de {limit} asientos",
+      "split": "{members, plural, one {# miembro} other {# miembros}} + {invited, plural, one {# invitado} other {# invitados}}",
+      "barLabel": "Asientos en uso",
+      "noLimitTitle": "{used} en uso",
+      "noLimitBody": "Tu plan no tiene tope de asientos.",
+      "fullTitle": "Tu plan está lleno.",
+      "fullBody": "Los {limit} asientos están en uso, contando las invitaciones pendientes. Cancela una invitación o quita a un miembro para liberar un asiento, o cambia de plan.",
+      "lastBody": "Queda un asiento en tu plan. Después, libera uno o cambia de plan para invitar a más personas."
+    },
+    "invitations": {
+      "title": "Invitaciones",
+      "search": "Buscar por correo",
+      "otherRole": "Otro rol",
+      "inviteTitle": "Invitar a alguien",
+      "columns": {
+        "email": "Correo",
+        "status": "Estado",
+        "role": "Rol",
+        "invitedBy": "Invitó",
+        "expires": "Vence"
+      },
+      "status": {
+        "pending": "Pendiente",
+        "accepted": "Aceptada",
+        "expired": "Vencida",
+        "canceled": "Cancelada"
+      },
+      "actions": { "resend": "Enviar de nuevo", "revoke": "Cancelar invitación" },
+      "revoke": {
+        "title": "¿Cancelar la invitación a {email}?",
+        "body": "Su enlace deja de funcionar y su asiento queda libre.",
+        "confirm": "Cancelar invitación",
+        "cancel": "Conservarla"
+      },
+      "empty": {
+        "title": "Aún no hay invitaciones",
+        "body": "Las personas que invites aparecen aquí con su estado."
+      },
+      "delivery": {
+        "sent": "Invitación enviada a {email}.",
+        "created": "La invitación para {email} está lista.",
+        "linkHint": "También puedes compartir este enlace tú. Solo se muestra ahora.",
+        "copy": "Copiar enlace",
+        "copied": "Copiado"
+      },
+      "form": {
+        "email": "Correo",
+        "emailPlaceholder": "nombre@example.com",
+        "role": "Rol",
+        "roleHint": "Solo roles por debajo del tuyo.",
+        "sendEmail": "Enviar la invitación por correo",
+        "sendEmailHint": "Apágalo para compartir el enlace tú.",
+        "submit": "Enviar invitación",
+        "noRoles": "Esta empresa aún no tiene ningún rol que puedas dar."
       }
     },
     "closing": {

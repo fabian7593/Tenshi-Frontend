@@ -90,7 +90,7 @@ skeleton chip). Phone: switcher is a bottom sheet from the top bar chip.
 
 | Screen | Endpoints | Permission | G / H | Notes |
 | ------ | --------- | ---------- | ----- | ----- |
-| Members | `GET /organization_member/get_all`, `PUT /organization_member/edit`, `DELETE /organization_member/delete` | `organization.member_read`, `organization.member_manage` | generated | Role select limited to roles with `is_org_assignable` and level below the actor. The owner row has no remove. |
+| Members | `GET /organization_member/get_all`, `PUT /organization_member/edit`, `DELETE /organization_member/delete` | `organization.member_read`, `organization.member_manage` | generated | Role select limited to roles with `is_org_assignable` and level below the actor. The owner row has no remove. Search (`q`), order (name, email, member since), role filter and pages are done by the backend. |
 | Add member (existing user) | `POST /organization_member/add` | `organization.member_manage` | generated form | Used by the super admin or when the user already exists. |
 | Invitations | `GET /organization_invitation/get_all`, `POST .../add`, `DELETE .../delete`, `GET .../get` | `organization.invite` | generated + hand "copy link" | States: pending, accepted, expired. Resend = delete + add (see request B3). |
 | Accept invitation (public page) | `POST /organization_invitation/accept` | token in link, session required | hand | If signed out: sign in or register, then accept and switch into the company. Invalid/expired token has its own state. |
@@ -343,3 +343,12 @@ Minimum needed, with the reason. None of them blocks 2a.
 - A redirect return is not a payment confirmation: the return page trusts only the backend status.
 - Context size: the contract carries few typed responses (B6); until it does, generated screens use the examples and
   the contract check is the safety net.
+
+## Status notes
+
+- **2a.2 (2026-12-05):** members, invitations, seats meter and company hand-over are built under `/org`; see section 14
+  of spec 110 for the decisions and the backend request (names and emails in member rows). Suite 2a of section 6 is
+  covered by `e2e/members.spec.ts` (invite, accept as a new user, role change, remove, transfer, seats cap, permissions,
+  phone width).
+- **2a.2b (2026-12-06):** the member list is searched, ordered and paged by the backend, with first name, last name and
+  email in each row, and invitations show who invited (`invited_by_name`); see section 14 of spec 110.

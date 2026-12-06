@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { createCompaniesMock } from "./companies";
+import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createPlatformMock, type Reply } from "./platform";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
@@ -69,6 +70,7 @@ export function createMockBackend(options: MockOptions) {
   const preferences = new Map<string, Record<string, unknown>>();
   const platform = createPlatformMock();
   const companies = createCompaniesMock();
+  const people = createMembersMock(companies);
   const oauth = createOAuthMock();
 
   const issue = (session: Session) => {
@@ -126,14 +128,16 @@ export function createMockBackend(options: MockOptions) {
 
   const contextOf = (session: Session) => {
     const organization = companies.contextOrganization(session.user.email, session.org);
+    // The role and permissions are the ones of the person in the company they work in
+    const effective = companies.effective(session.user, session.org);
     return {
       user: { id: session.user.email, email: session.user.email, name: session.user.name },
-      role: session.user.role,
+      role: effective.role,
       organization,
       can_create_organization: companies.canCreate(session.user),
       create_organization_denied: companies.createDenied(session.user),
       pending_invitations: companies.pendingInvitations(session.user),
-      permissions: Object.entries(session.user.permissions).map(([key, scope]) => ({ key, scope })),
+      permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
       ui: session.user.ui,
       modules: session.user.modules,
       tenancy: session.user.tenancy,
@@ -182,6 +186,25 @@ export function createMockBackend(options: MockOptions) {
         String(body.id),
         typeof body.paid_until === "string" ? body.paid_until : null,
         body.schedule === true,
+      );
+      return send(response, done ? 200 : 404, { ok: done });
+    }
+    // Sets the plan limit of the seats of a company (`limit` null: no cap)
+    if (path === "/__seats") {
+      const body = await readBody(request);
+      const done = companies.setSeatLimit(
+        String(body.id),
+        typeof body.limit === "number" ? body.limit : null,
+      );
+      return send(response, done ? 200 : 404, { ok: done });
+    }
+    // Adds `count` generated members to a company, and a member whose account was deleted when `deleted` is true
+    if (path === "/__people") {
+      const body = await readBody(request);
+      const done = companies.addPeople(
+        String(body.id),
+        typeof body.count === "number" ? Math.min(200, body.count) : 0,
+        body.deleted === true,
       );
       return send(response, done ? 200 : 404, { ok: done });
     }
@@ -238,10 +261,12 @@ export function createMockBackend(options: MockOptions) {
       // A company closed or left: the sessions inside it end (one person, or all of them)
       const endedIn = value.headers?.["x-end-sessions-in"];
       if (endedIn !== undefined) {
-        const [organizationId, email] = endedIn.split("|");
-        for (const other of sessions.values())
-          if (other.org === organizationId && (email === undefined || other.user.email === email))
-            other.revoked = true;
+        for (const entry of endedIn.split(",")) {
+          const [organizationId, email] = entry.split("|");
+          for (const other of sessions.values())
+            if (other.org === organizationId && (email === undefined || other.user.email === email))
+              other.revoked = true;
+        }
       }
       record.status = value.status;
       response.writeHead(value.status, {
@@ -423,6 +448,12 @@ export function createMockBackend(options: MockOptions) {
       organizationId: session.org,
     });
     if (companyReply !== null) return reply(companyReply);
+    const peopleReply = people.route(call, {
+      user: session.user,
+      organizationId: session.org,
+      origin: options.webOrigin ?? origin,
+    });
+    if (peopleReply !== null) return reply(peopleReply);
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);
     if (method === "GET" && path === "/me/context") {

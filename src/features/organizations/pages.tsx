@@ -1,14 +1,15 @@
 import { Hourglass } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
-import { Button, EmptyState, PageHeader, Tabs } from "@/components/ui";
+import { Button, Card, CardContent, EmptyState } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { can, landingPath, needsCompany } from "@/lib/session";
 import { readSession } from "@/lib/session/server";
 import { readClosingHidden, readInvitationToken } from "@/lib/session/write";
 import { signOutAction, switchOrganizationAction } from "@/features/auth";
 import { listOrganizations, loadFeatures, requireContext } from "@/features/auth/server";
-import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { NoAccess, openPage } from "@/features/home";
+import { OrgFrame } from "./org-pages";
 import {
   closeCompanyAction,
   createCompanyAction,
@@ -180,7 +181,10 @@ function daysUntil(iso: string | null): number | null {
   return Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000));
 }
 
-/** `/org/settings`: General (the name) and Danger zone (leave, close and undo). No branding in this phase. */
+/**
+ * `/org/settings`: two sections one below the other, General (the name) and Danger zone (leave, close and undo). They
+ * are not tabs: the company page already has its tabs on top. No branding in this phase.
+ */
 export async function CompanySettingsPage() {
   const access = await openPage("/org/settings");
   if (access === null) return <NoAccess />;
@@ -190,57 +194,51 @@ export async function CompanySettingsPage() {
   const t = await getTranslations("organizations.settings");
   const canEdit = can(context, "organization.update");
   const canClose = can(context, "organization.close");
+  // The owner does not leave: it hands the company over or closes it
+  const canLeave = context.role.systemKey !== "owner";
   const preview = canClose ? await previewClose(session, organization.id) : null;
   const closesAt = preview !== null && preview.ok ? preview.value.closesAt : null;
   const daysLeft = daysUntil(closesAt);
   return (
-    <>
-      <PageHeader
-        title={t("title")}
-        description={t("description", { name: organization.name })}
-        crumbs={await pageCrumbs("/org/settings")}
-      />
-      <Tabs
-        label={t("tabs")}
-        items={[
-          {
-            value: "general",
-            label: t("general"),
-            content: (
-              <div className="flex max-w-md flex-col gap-4">
-                {canEdit ? null : <p className="text-sm text-muted">{t("readOnly")}</p>}
-                <CompanyNameForm
-                  action={renameCompanyAction}
-                  initialName={organization.name}
-                  submitLabel={t("save")}
-                  successLabel={t("saved")}
-                  readOnly={!canEdit}
-                />
-              </div>
-            ),
-          },
-          {
-            value: "danger",
-            label: t("danger"),
-            content: (
-              <DangerZone
-                companyName={organization.name}
-                preview={preview !== null && preview.ok ? preview.value : null}
-                previewFailed={preview !== null && !preview.ok}
-                daysLeft={daysLeft}
-                canClose={canClose}
-                canLeave={context.role.systemKey !== "owner"}
-                actions={{
-                  close: closeCompanyAction,
-                  undo: undoCloseAction,
-                  leave: leaveCompanyAction,
-                }}
-              />
-            ),
-          },
-        ]}
-      />
-    </>
+    <OrgFrame href="/org/settings" context={context}>
+      <section aria-labelledby="settings-general" className="flex flex-col gap-3">
+        <h2 id="settings-general" className="font-display text-lg font-semibold">
+          {t("general")}
+        </h2>
+        <Card className="max-w-[560px]">
+          <CardContent className="flex flex-col gap-4">
+            {canEdit ? null : <p className="m-0 text-sm text-muted">{t("readOnly")}</p>}
+            <CompanyNameForm
+              action={renameCompanyAction}
+              initialName={organization.name}
+              submitLabel={t("save")}
+              successLabel={t("saved")}
+              readOnly={!canEdit}
+            />
+          </CardContent>
+        </Card>
+      </section>
+      {canClose || canLeave ? (
+        <section aria-labelledby="settings-danger" className="flex flex-col gap-3">
+          <h2 id="settings-danger" className="font-display text-lg font-semibold">
+            {t("danger")}
+          </h2>
+          <DangerZone
+            companyName={organization.name}
+            preview={preview !== null && preview.ok ? preview.value : null}
+            previewFailed={preview !== null && !preview.ok}
+            daysLeft={daysLeft}
+            canClose={canClose}
+            canLeave={canLeave}
+            actions={{
+              close: closeCompanyAction,
+              undo: undoCloseAction,
+              leave: leaveCompanyAction,
+            }}
+          />
+        </section>
+      ) : null}
+    </OrgFrame>
   );
 }
 

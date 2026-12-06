@@ -72,11 +72,14 @@ export function CommandCenter({
       ...groups.map((group) => ({
         id: group.area,
         heading: t(`shell.areas.${group.area}`),
-        items: group.entries.map((entry) => ({
-          id: entry.href,
-          label: t(entry.labelKey),
-          icon: iconFor(entry.icon),
-        })),
+        // The tabs inside a page are screens too: the palette lists them after their entry
+        items: group.entries
+          .flatMap((entry) => [entry, ...(entry.pageTabs ?? [])])
+          .map((entry) => ({
+            id: entry.href,
+            label: t(entry.labelKey),
+            icon: iconFor(entry.icon),
+          })),
       })),
       {
         id: "actions",

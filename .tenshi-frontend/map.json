@@ -137,6 +137,9 @@
     "name": "organizations",
     "routes": [
       "/account/companies",
+      "/org",
+      "/org/invitations",
+      "/org/members",
       "/org/settings",
       "/platform/organizations",
       "/welcome"
@@ -144,15 +147,23 @@
     "permissions": [
       "organization.close",
       "organization.get_all",
+      "organization.invite",
+      "organization.member_manage",
+      "organization.member_read",
+      "organization.transfer",
       "organization.update"
     ],
     "operations": [
+      "GET /me/usage",
       "GET /organization/get_all"
     ],
     "tests": [
       "organizations/closing-hidden.test.ts",
       "organizations/components/company-list.test.tsx",
-      "organizations/organizations.generated.test.ts"
+      "organizations/invitations-rules.test.ts",
+      "organizations/members-rules.test.ts",
+      "organizations/organizations.generated.test.ts",
+      "organizations/seat-meter.test.ts"
     ]
   },
   {
