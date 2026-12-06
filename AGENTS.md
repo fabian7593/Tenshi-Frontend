@@ -9,7 +9,11 @@ approved spec; every visual change waits for the owner's approval.
 - No user-facing text in code: message keys in `src/messages` and `src/features/*/messages` (English and Spanish).
 - Files under 300 lines, strict TypeScript, no `any`. Exact dependency versions; permissive licenses only.
 - Nothing personal in the repository: no machine paths, accounts or emails; examples use `example.com`.
-- Before finishing: `npm run tf -- check` must pass.
+- Before finishing: `npm run tf -- check` must pass, and the docs in English and Spanish, the spec and the map say
+  what changed, in detail (constitution XIV: the public site and the video tutorials are made from the docs).
+- Everything is per project (constitution XIII): a feature says how it is turned on and off and how it behaves with
+  and without companies. This is a first release: no notes about older versions, no paths kept for compatibility.
+- Clear code over clever code (constitution XV): code a junior developer can read and debug.
 - Screens of a backend module: do not write them by hand. `npm run tf -- map`, then
   `npx tsx scripts/tf.ts generate feature <module>` (asks first; `--dry-run` shows the plan), and
   `generate screen <module>/<name>` for one more screen. Never edit `*.generated.*`: change the spec in

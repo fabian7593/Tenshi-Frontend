@@ -79,3 +79,25 @@ Examples use `example.com` and invented data.
 
 Scripts before prompts: the generator, the project map and the checks exist so that people and AI agents read less
 and write less. An agent reads `.tenshi-frontend/map.md` before reading code.
+
+## XIII. A template, configured per project
+
+Tenshi Frontend is a starting point for many kinds of products, not one product. Companies (multi-tenant), the shapes
+of SaaS (personal, team, agency), roles per company, seats, payments and AI are chosen when a project starts and can
+change later; many projects are a plain SaaS with no companies at all. Every feature says how it is turned on and off,
+and how it behaves in each mode, and the web adapts to what the backend offers (`GET /app/capabilities`,
+`/me/context`) instead of assuming it.
+
+## XIV. Documented as it is built
+
+A change is not finished until its documentation is: the docs in English and Spanish (what it does, how to configure
+it, an example), the spec it follows, and the project map. The docs must stand on their own, at the level of detail of
+a tutorial: the public site of Tenshi and its video tutorials are made from them, by people and by AI agents. Tenshi
+Frontend and Tenshi 2.1 are a first release: there is nothing to keep compatible with, so the docs describe how things
+work, not how they changed.
+
+## XV. Clear code over clever code
+
+Known design patterns, a clear architecture and the right data structures, written so that a junior developer can read
+it, follow it and debug it: small functions with names that say what they do, one way to do each thing, comments that
+say why.
