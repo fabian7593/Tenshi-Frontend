@@ -114,7 +114,7 @@ test.describe("companies", () => {
     await expect(page.getByText("You have an invitation")).toHaveCount(0);
   });
 
-  test("an account that created its own company still reaches its invitations from the switcher", async ({
+  test("an account that created its own company reaches its invitations from the switcher and joins one", async ({
     page,
   }) => {
     await signIn(page, ACCOUNTS.invited);
@@ -131,16 +131,35 @@ test.describe("companies", () => {
     const entry = page.getByRole("menuitem", { name: /Pending invitations/ });
     await expect(entry).toContainText("2");
     await entry.click();
-    await expect(page).toHaveURL(/\/invitations$/);
-    await expect(page.getByRole("heading", { name: "Invitations" })).toBeVisible();
+    // The entry of the switcher leads to the tab Companies of the account, at the invitations
+    await expect(page).toHaveURL(/\/account\/companies#invitations$/);
+    await expect(
+      page.getByRole("link", { name: "Companies (2 pending invitations)" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("tab-badge")).toHaveText("2");
+    await expect(page.getByRole("heading", { name: "Pending invitations (2)" })).toBeVisible();
     const rows = page.getByTestId("my-invitation");
     await expect(rows).toHaveCount(2);
     await rows.first().getByRole("button", { name: "Join Acme Inc." }).click();
     await expect(page).toHaveURL(/\/app$/);
     await expect(switcher(page, "Acme Inc.")).toBeVisible();
+    // Account, Companies: both companies, the current one marked, and one invitation still waits
+    await open(page, "/account");
+    await page.getByRole("link", { name: "Companies (1 pending invitation)" }).click();
+    await expect(page).toHaveURL(/\/account\/companies$/);
+    const mine = page.getByTestId("my-company");
+    await expect(mine).toHaveCount(2);
+    await expect(mine.filter({ hasText: "Acme Inc." })).toContainText("Current");
+    await expect(mine.filter({ hasText: "Acme Inc." }).getByRole("button")).toHaveCount(0);
+    await expect(mine.filter({ hasText: "Ivan Labs" })).toContainText("Owner");
+    await expect(page.getByRole("heading", { name: "Pending invitations (1)" })).toBeVisible();
+    // Enter changes the company, as the switcher does
+    await page.getByRole("button", { name: "Enter Ivan Labs" }).click();
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(switcher(page, "Ivan Labs")).toBeVisible();
   });
 
-  test("an account without invitations has no entry, no dot, and a friendly empty page", async ({
+  test("an account without invitations has no entry, no dot, no number and a short line", async ({
     page,
   }) => {
     await signIn(page, ACCOUNTS.owner1);
@@ -149,10 +168,25 @@ test.describe("companies", () => {
     await switcher(page, "Initech").click();
     await expect(page.getByRole("menuitem", { name: /Pending invitations/ })).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await open(page, "/invitations");
-    await expect(page.getByText("No pending invitations")).toBeVisible();
+    await open(page, "/account");
+    await page.getByRole("link", { name: "Companies", exact: true }).click();
+    await expect(page).toHaveURL(/\/account\/companies$/);
+    await expect(page.getByTestId("tab-badge")).toHaveCount(0);
+    await expect(page.getByTestId("no-invitations")).toHaveText("You have no pending invitations.");
+    await expect(page.getByTestId("my-company")).toContainText("Initech");
+    await expect(page.getByTestId("my-company")).toContainText("Current");
+    // The page of the old route is gone
+    expect((await page.request.get("/invitations")).status()).toBe(404);
   });
 
+  test("a single-tenant account has no Companies tab and the route is a 404", async ({ page }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account");
+    await expect(page.getByRole("link", { name: "Security" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Companies/ })).toHaveCount(0);
+    const response = await page.goto("/account/companies");
+    expect(response?.status()).toBe(404);
+  });
   test("the closing notice has an X that hides it for that date, and it stays hidden on reload", async ({
     page,
     request,

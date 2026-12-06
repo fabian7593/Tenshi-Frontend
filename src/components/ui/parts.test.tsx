@@ -180,6 +180,25 @@ describe("TabNav", () => {
     expect(screen.getByRole("link", { name: "Profile" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("navigation", { name: "Account sections" })).toBeInTheDocument();
   });
+
+  it("shows a count on a tab, with a name a screen reader can read, and none without it", () => {
+    renderIntl(
+      <TabNav
+        label="Account sections"
+        items={[
+          { href: "/account", label: "Profile", exact: true },
+          {
+            href: "/account/companies",
+            label: "Companies",
+            badge: { count: 2, label: "Companies (2 pending invitations)" },
+          },
+        ]}
+      />,
+    );
+    const tab = screen.getByRole("link", { name: "Companies (2 pending invitations)" });
+    expect(within(tab).getByTestId("tab-badge")).toHaveTextContent("2");
+    expect(screen.getByRole("link", { name: "Profile" }).querySelector("[data-testid]")).toBeNull();
+  });
 });
 
 describe("ConfirmDialog with typed confirmation", () => {

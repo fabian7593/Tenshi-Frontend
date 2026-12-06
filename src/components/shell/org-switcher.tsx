@@ -190,7 +190,7 @@ export function OrgSwitcher({
             </ul>
             {pendingInvitations > 0 ? (
               <Link
-                href="/invitations"
+                href="/account/companies#invitations"
                 onClick={() => {
                   setSheetOpen(false);
                 }}
@@ -246,7 +246,7 @@ export function OrgSwitcher({
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/invitations">
+                  <Link href="/account/companies#invitations">
                     <MailOpen aria-hidden="true" />
                     <span className="flex-1">{t("company.invitations")}</span>
                     <Badge tone="accent">{pendingInvitations}</Badge>

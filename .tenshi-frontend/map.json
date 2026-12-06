@@ -29,6 +29,7 @@
     "tests": [
       "account/actions/account-actions.test.ts",
       "account/components/account-1b2.test.tsx",
+      "account/components/account-layout.test.tsx",
       "account/components/account.test.tsx"
     ]
   },
@@ -133,7 +134,7 @@
   {
     "name": "organizations",
     "routes": [
-      "/invitations",
+      "/account/companies",
       "/org/settings",
       "/platform/organizations",
       "/welcome"
@@ -148,6 +149,7 @@
     ],
     "tests": [
       "organizations/closing-hidden.test.ts",
+      "organizations/components/company-list.test.tsx",
       "organizations/organizations.generated.test.ts"
     ]
   },

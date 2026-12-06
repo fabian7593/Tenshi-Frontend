@@ -1,11 +1,11 @@
-import { Hourglass, MailOpen } from "lucide-react";
+import { Hourglass } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Button, EmptyState, PageHeader, Tabs } from "@/components/ui";
 import { can, landingPath, needsCompany } from "@/lib/session";
 import { readClosingHidden, readInvitationToken } from "@/lib/session/write";
-import { signOutAction } from "@/features/auth";
-import { requireContext } from "@/features/auth/server";
+import { signOutAction, switchOrganizationAction } from "@/features/auth";
+import { listOrganizations, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import {
   closeCompanyAction,
@@ -18,6 +18,7 @@ import {
   hideClosingNoticeAction,
   undoCloseAction,
 } from "./actions/company";
+import { CompanyList, type CompanyListItem } from "./components/company-list";
 import { ClosingBanner } from "./components/closing-banner";
 import { CompanyNameForm } from "./components/company-name-form";
 import { DangerZone } from "./components/danger-zone";
@@ -106,30 +107,55 @@ export async function WelcomePage() {
 }
 
 /**
- * `/invitations`: the invitations waiting for an account that already has a company (the same list as the welcome
- * screen). Joining one enters that company. Without any, a friendly empty state.
+ * `/account/companies`: the tab "Companies" of the account (multi-tenant only). The companies of the person (the same
+ * list as the switcher) and, below, the invitations that wait for the account, the same list as the welcome screen.
+ * Joining one enters that company. The switcher links to the `#invitations` anchor.
  */
-export async function InvitationsPage() {
+export async function AccountCompaniesPage() {
   const { session, context } = await requireContext();
-  if (context.tenancy !== "multi") return <NoAccess />;
-  const [t, items] = await Promise.all([
-    getTranslations("organizations.invitations"),
+  if (context.tenancy !== "multi") notFound();
+  const [t, listed, mine] = await Promise.all([
+    getTranslations("organizations.companiesTab"),
     listMyInvitations(session),
+    listOrganizations(session),
   ]);
+  let companies: CompanyListItem[] = mine.ok ? mine.value : [];
+  if (context.organization !== null && companies.every((item) => !item.current)) {
+    companies = [
+      ...companies,
+      {
+        id: context.organization.id,
+        name: context.organization.name,
+        role: context.organization.role,
+        current: true,
+      },
+    ];
+  }
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-        crumbs={await pageCrumbs("/app", t("title"))}
-      />
-      <div className="flex max-w-[560px] flex-col gap-3" data-testid="invitations-page">
-        {items.length === 0 ? (
-          <EmptyState icon={MailOpen} title={t("emptyTitle")} description={t("emptyBody")} />
+      <section aria-labelledby="my-companies-title" className="flex flex-col gap-3">
+        <h2 id="my-companies-title" className="font-display text-lg font-semibold">
+          {t("mineTitle")}
+        </h2>
+        <CompanyList items={companies} enter={switchOrganizationAction} />
+      </section>
+      <section
+        id="invitations"
+        aria-labelledby="pending-title"
+        className="flex scroll-mt-6 flex-col gap-3"
+      >
+        <h2 id="pending-title" className="font-display text-lg font-semibold">
+          {t("pendingTitle")}
+          {listed.length > 0 ? ` (${String(listed.length)})` : ""}
+        </h2>
+        {listed.length === 0 ? (
+          <p className="m-0 text-sm text-muted" data-testid="no-invitations">
+            {t("none")}
+          </p>
         ) : (
-          <InvitationList items={items} join={joinMyInvitationAction} />
+          <InvitationList items={listed} join={joinMyInvitationAction} />
         )}
-      </div>
+      </section>
     </>
   );
 }

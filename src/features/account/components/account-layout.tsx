@@ -20,6 +20,22 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
     ...(hasModule(context, "oauth")
       ? [{ href: "/account/connected", label: t("tabs.connected") }]
       : []),
+    ...(context.tenancy === "multi"
+      ? [
+          {
+            href: "/account/companies",
+            label: t("tabs.companies"),
+            ...(context.pendingInvitations > 0
+              ? {
+                  badge: {
+                    count: context.pendingInvitations,
+                    label: t("tabs.companiesPending", { count: context.pendingInvitations }),
+                  },
+                }
+              : {}),
+          },
+        ]
+      : []),
     { href: "/account/notifications", label: t("tabs.notifications") },
     { href: "/account/preferences", label: t("tabs.preferences") },
     ...(features.PRIVACY_PAGE ? [{ href: "/account/privacy", label: t("tabs.privacy") }] : []),

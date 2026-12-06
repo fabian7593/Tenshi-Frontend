@@ -62,11 +62,13 @@
       "expires": "Vence el {date}",
       "joinCompany": "Unirme a {name}"
     },
-    "invitations": {
-      "title": "Invitaciones",
-      "description": "Las empresas que te invitaron. Únete a una y cambias a ella.",
-      "emptyTitle": "No tienes invitaciones pendientes",
-      "emptyBody": "Cuando alguien te invite a una empresa, aparecerá aquí."
+    "companiesTab": {
+      "mineTitle": "Tus empresas",
+      "current": "Actual",
+      "enter": "Entrar",
+      "enterCompany": "Entrar a {name}",
+      "pendingTitle": "Invitaciones pendientes",
+      "none": "No tienes invitaciones pendientes."
     },
     "settings": {
       "title": "Ajustes de la empresa",

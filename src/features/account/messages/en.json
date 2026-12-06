@@ -11,6 +11,8 @@
       "security": "Security",
       "sessions": "Sessions",
       "connected": "Connected accounts",
+      "companies": "Companies",
+      "companiesPending": "Companies ({count, plural, one {# pending invitation} other {# pending invitations}})",
       "preferences": "Preferences",
       "privacy": "Privacy",
       "notifications": "Notifications"

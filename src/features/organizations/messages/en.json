@@ -62,11 +62,13 @@
       "expires": "Expires {date}",
       "joinCompany": "Join {name}"
     },
-    "invitations": {
-      "title": "Invitations",
-      "description": "Companies that invited you. Join one and you switch to it.",
-      "emptyTitle": "No pending invitations",
-      "emptyBody": "When someone invites you to a company, it will show up here."
+    "companiesTab": {
+      "mineTitle": "Your companies",
+      "current": "Current",
+      "enter": "Enter",
+      "enterCompany": "Enter {name}",
+      "pendingTitle": "Pending invitations",
+      "none": "You have no pending invitations."
     },
     "settings": {
       "title": "Company settings",
