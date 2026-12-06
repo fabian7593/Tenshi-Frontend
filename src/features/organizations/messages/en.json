@@ -80,6 +80,7 @@
       "description": "Settings of {name}.",
       "general": "General",
       "danger": "Danger zone",
+      "dangerBody": "Careful: these actions change your access or the whole company.",
       "save": "Save",
       "saved": "Saved.",
       "readOnly": "Only the people who manage the company can change its name."

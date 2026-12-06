@@ -338,6 +338,7 @@ test.describe("companies", () => {
     // General and Danger zone are sections one below the other, not a second row of tabs
     await expect(page.getByRole("heading", { name: "General" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
+    await expect(page.getByTestId("danger-section")).toContainText("Careful");
     await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /^Schedule closing|^Close now/ }).first(),

@@ -80,6 +80,7 @@
       "description": "Ajustes de {name}.",
       "general": "General",
       "danger": "Zona de peligro",
+      "dangerBody": "Cuidado: estas acciones cambian tu acceso o toda la empresa.",
       "save": "Guardar",
       "saved": "Guardado.",
       "readOnly": "Solo quienes administran la empresa pueden cambiar su nombre."

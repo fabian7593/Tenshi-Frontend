@@ -1,4 +1,4 @@
-import { Hourglass } from "lucide-react";
+import { AlertTriangle, Hourglass } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Button, Card, CardContent, EmptyState } from "@/components/ui";
@@ -219,10 +219,22 @@ export async function CompanySettingsPage() {
         </Card>
       </section>
       {canClose || canLeave ? (
-        <section aria-labelledby="settings-danger" className="flex flex-col gap-3">
-          <h2 id="settings-danger" className="font-display text-lg font-semibold">
-            {t("danger")}
-          </h2>
+        // A line and a red heading set it apart, so nobody takes it for part of General
+        <section
+          aria-labelledby="settings-danger"
+          className="mt-4 flex flex-col gap-3 border-t border-border pt-8"
+          data-testid="danger-section"
+        >
+          <div className="flex flex-col gap-1">
+            <h2
+              id="settings-danger"
+              className="m-0 flex items-center gap-2 font-display text-lg font-semibold text-danger"
+            >
+              <AlertTriangle className="size-5 shrink-0" aria-hidden="true" />
+              {t("danger")}
+            </h2>
+            <p className="m-0 text-sm text-muted">{t("dangerBody")}</p>
+          </div>
           <DangerZone
             companyName={organization.name}
             preview={preview !== null && preview.ok ? preview.value : null}
