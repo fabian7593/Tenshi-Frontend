@@ -1,10 +1,11 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
-import { createCompaniesMock } from "./companies";
+import { createCompaniesMock, forbidden, invalid, ok, refuse } from "./companies";
 import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createPlatformMock, type Reply } from "./platform";
 import { setCustomRoles } from "./roles";
+import { createSupportMock, supportAccess, type Visit } from "./support";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
 
 export interface MockOptions {
@@ -51,7 +52,22 @@ interface Session {
   user: MockUser;
   org: string | null;
   revoked: boolean;
+  /** Set when the session is a support visit of the platform inside `org`. */
+  visit?: Visit;
 }
+
+/** The routes a person may use to leave a suspended company, or to end or switch out of a support visit. */
+const SWITCH_OUT = [
+  { method: "GET", path: "/me/context" },
+  { method: "GET", path: "/me/organizations" },
+  { method: "POST", path: "/me/organization" },
+];
+/** What a support visit in `write` mode may never do (`organization.transfer` and `organization.close`). */
+const NEVER_BY_SUPPORT = [
+  { method: "DELETE", path: "/organization/delete" },
+  { method: "POST", path: "/organization/close_undo" },
+  { method: "POST", path: /^\/organization_member\/[^/]+\/transfer_ownership$/ },
+];
 
 const envelope = (status: number, message: string, data: unknown, info: string | null = null) => ({
   status: { id: status === 200 ? 1 : status, message, http_code: status },
@@ -73,6 +89,7 @@ export function createMockBackend(options: MockOptions) {
   const companies = createCompaniesMock();
   const people = createMembersMock(companies);
   const oauth = createOAuthMock();
+  const support = createSupportMock();
 
   const issue = (session: Session) => {
     const accessToken = `${part({ alg: "none", typ: "JWT" })}.${part({
@@ -86,12 +103,13 @@ export function createMockBackend(options: MockOptions) {
     return { accessToken, refreshToken };
   };
 
-  const startSession = (user: MockUser, org: string | null = null): Session => {
+  const startSession = (user: MockUser, org: string | null = null, visit?: Visit): Session => {
     const session: Session = {
       sid: randomBytes(6).toString("hex"),
       user,
       org: org ?? companies.firstOrganizationOf(user.email),
       revoked: false,
+      ...(visit === undefined ? {} : { visit }),
     };
     sessions.set(session.sid, session);
     return session;
@@ -114,6 +132,101 @@ export function createMockBackend(options: MockOptions) {
     }
   };
 
+  const visitEnded: Reply = {
+    status: 401,
+    body: envelope(
+      401,
+      "Unauthorized",
+      { reason: "support_visit_ended" },
+      "INTERNAL-ONLY visit over",
+    ),
+  };
+  const isRoute = (
+    list: readonly { method: string; path: string | RegExp }[],
+    method: string,
+    path: string,
+  ): boolean =>
+    list.some(
+      (item) =>
+        item.method === method &&
+        (typeof item.path === "string" ? item.path === path : item.path.test(path)),
+    );
+
+  /** The door of the platform before any route: a support visit (its mode and its end) and a suspended company. */
+  const doorOf = (session: Session, method: string, path: string): Reply | null => {
+    const visit = session.visit;
+    if (visit !== undefined) {
+      if (support.isOver(visit)) return visitEnded;
+      const reads = method === "GET" || method === "HEAD";
+      const leaving =
+        path === "/organization/support_session/end" || isRoute(SWITCH_OUT, method, path);
+      if (support.modeOf(visit) === "read" && !reads && !leaving)
+        return refuse(403, "support_read_only");
+      if (isRoute(NEVER_BY_SUPPORT, method, path)) return refuse(403, "support_not_allowed");
+      return null;
+    }
+    if (
+      session.org !== null &&
+      companies.statusOf(session.org) === "suspended" &&
+      !isRoute(SWITCH_OUT, method, path)
+    )
+      return refuse(403, "organization_suspended");
+    return null;
+  };
+
+  /** `POST /organization/support_session`: new tokens inside the company, marked as a visit. */
+  const beginVisit = (session: Session, id: string, body: Record<string, unknown>): Reply => {
+    if (supportAccess() === "off") return refuse(404, "not_found");
+    const allowed =
+      companies.effective(session.user, null).permissions["organization.support_access"] !==
+      undefined;
+    if (!allowed || session.visit !== undefined) return forbidden();
+    const status = companies.statusOf(id);
+    if (status === null) return refuse(404, "not_found");
+    if (status === "closed") return refuse(409, "organization_closed");
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (reason === "") return invalid("reason", "required");
+    if (reason.length < 3) return invalid("reason", "too_short", { min: 3 });
+    if (reason.length > 500) return invalid("reason", "too_long", { max: 500 });
+    const visit = support.begin({
+      organizationId: id,
+      userEmail: session.user.email,
+      userName: session.user.name,
+      reason,
+    });
+    session.revoked = true;
+    const tokens = issue(startSession(session.user, id, visit));
+    return ok(
+      {
+        access_token: tokens.accessToken,
+        refresh_token: tokens.refreshToken,
+        screens_access: [],
+        organization_id: id,
+        organization_role: "org_owner",
+        support: {
+          visit_id: visit.id,
+          mode: visit.mode,
+          reason,
+          until: support.iso(visit.endsAt),
+        },
+      },
+      "Enter a company as support (the platform super admin)",
+    );
+  };
+
+  /** `POST /organization/support_session/end`: new tokens without a company. */
+  const endVisit = (session: Session): Reply => {
+    if (supportAccess() === "off") return refuse(404, "not_found");
+    if (session.visit === undefined) return refuse(409, "not_in_support");
+    support.end(session.visit);
+    session.revoked = true;
+    const tokens = issue(startSession(session.user, null));
+    return ok(
+      { access_token: tokens.accessToken, refresh_token: tokens.refreshToken },
+      "End the support visit of this session",
+    );
+  };
+
   const readBody = async (request: IncomingMessage): Promise<Record<string, unknown>> => {
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);
@@ -128,9 +241,13 @@ export function createMockBackend(options: MockOptions) {
   };
 
   const contextOf = (session: Session) => {
-    const organization = companies.contextOrganization(session.user.email, session.org);
-    // The role and permissions are the ones of the person in the company they work in
-    const effective = companies.effective(session.user, session.org);
+    const visit = session.visit;
+    const organization =
+      visit !== undefined && session.org !== null
+        ? companies.supportOrganization(session.org)
+        : companies.contextOrganization(session.user.email, session.org);
+    // The role and permissions are the ones of the person in the company they work in (a visit: the owner's)
+    const effective = companies.effective(session.user, session.org, visit !== undefined);
     return {
       user: { id: session.user.email, email: session.user.email, name: session.user.name },
       role: effective.role,
@@ -138,6 +255,15 @@ export function createMockBackend(options: MockOptions) {
       can_create_organization: companies.canCreate(session.user),
       create_organization_denied: companies.createDenied(session.user),
       pending_invitations: companies.pendingInvitations(session.user),
+      support:
+        visit === undefined
+          ? null
+          : {
+              mode: support.modeOf(visit),
+              until: support.iso(visit.endsAt),
+              reason: visit.reason,
+              organization_id: visit.organizationId,
+            },
       permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
       ui: session.user.ui,
       modules: session.user.modules,
@@ -176,6 +302,7 @@ export function createMockBackend(options: MockOptions) {
       preferences.clear();
       platform.reset();
       companies.reset();
+      support.reset();
       oauth.reset();
       Object.assign(config, { accessTtl: 900, rotate: true, down: false, maxSessions: 0 });
       return send(response, 200, { ok: true });
@@ -233,6 +360,20 @@ export function createMockBackend(options: MockOptions) {
       Object.assign(config, await readBody(request));
       return send(response, 200, config);
     }
+    // What the project allows as support (`access`: off, read or write) and minutes to move the clock of the visits forward
+    if (path === "/__support") {
+      const body = await readBody(request);
+      return send(response, 200, support.control(body));
+    }
+    // Adds a membership (for a test that needs a person inside two companies), as `{email, id, role}`
+    if (path === "/__member") {
+      const body = await readBody(request);
+      const user = findUser(String(body.email));
+      const done =
+        user !== undefined &&
+        companies.addPerson(user.email, String(body.id), String(body.role ?? "member"));
+      return send(response, done ? 200 : 404, { ok: done });
+    }
     // Turns `ORG_CUSTOM_ROLES` on or off (the roles of a company can be edited, or they are fixed)
     if (path === "/__custom_roles") {
       const body = await readBody(request);
@@ -270,9 +411,13 @@ export function createMockBackend(options: MockOptions) {
       if (endedIn !== undefined) {
         for (const entry of endedIn.split(",")) {
           const [organizationId, email] = entry.split("|");
-          for (const other of sessions.values())
+          for (const other of sessions.values()) {
+            // A suspension leaves the visits of the platform alone (they may still look at the company)
+            if (other.visit !== undefined && value.headers?.["x-keep-support"] !== undefined)
+              continue;
             if (other.org === organizationId && (email === undefined || other.user.email === email))
               other.revoked = true;
+          }
         }
       }
       record.status = value.status;
@@ -380,6 +525,8 @@ export function createMockBackend(options: MockOptions) {
       const session = entry === undefined ? undefined : sessions.get(entry.sid);
       if (entry === undefined || session === undefined || session.revoked)
         return unauthorized(response, record);
+      if (session.visit !== undefined && support.isOver(session.visit))
+        return send(response, visitEnded.status, visitEnded.body, record);
       if (config.rotate && entry.used) {
         session.revoked = true; // reuse of an old token: the whole session is revoked
         return unauthorized(response, record);
@@ -409,6 +556,33 @@ export function createMockBackend(options: MockOptions) {
 
     const session = sessionOf(request);
     if (session === null) return unauthorized(response, record);
+
+    // The door of the platform (support visits and suspended companies), before any route
+    const door = doorOf(session, method, path);
+    if (door !== null) return reply(door);
+    if (method === "POST" && path === "/organization/support_session") {
+      const outcome = beginVisit(session, url.searchParams.get("id") ?? "", body);
+      return reply(outcome);
+    }
+    if (method === "POST" && path === "/organization/support_session/end") {
+      const outcome = endVisit(session);
+      return reply(outcome);
+    }
+    if (method === "GET" && path === "/organization/support_visits") {
+      const can =
+        companies.effective(session.user, session.org, session.visit !== undefined).permissions[
+          "organization.update"
+        ] !== undefined;
+      if (!can || session.org === null)
+        return reply({ status: 403, body: envelope(403, "Forbidden", null, "Forbidden") });
+      return reply(
+        support.list(
+          session.org,
+          Math.max(1, Number(url.searchParams.get("page") ?? 1) || 1),
+          Math.min(200, Math.max(1, Number(url.searchParams.get("size") ?? 50) || 50)),
+        ),
+      );
+    }
 
     if (method === "GET" && path === "/me/sessions") {
       const own = [...sessions.values()].filter(
@@ -453,11 +627,13 @@ export function createMockBackend(options: MockOptions) {
     const companyReply = companies.route(call, {
       user: session.user,
       organizationId: session.org,
+      support: session.visit !== undefined,
     });
     if (companyReply !== null) return reply(companyReply);
     const peopleReply = people.route(call, {
       user: session.user,
       organizationId: session.org,
+      support: session.visit !== undefined,
       origin: options.webOrigin ?? origin,
     });
     if (peopleReply !== null) return reply(peopleReply);
@@ -500,8 +676,13 @@ export function createMockBackend(options: MockOptions) {
       );
     }
     if (method === "POST" && path === "/me/organization") {
-      if (!companies.canEnter(session.user.email, body.organization_id))
+      if (!companies.canEnter(session.user.email, body.organization_id)) {
+        // A company that is suspended is there, but nobody enters it
+        if (companies.isMemberOf(session.user.email, body.organization_id))
+          return reply(refuse(403, "organization_suspended"));
         return send(response, 404, envelope(404, "Not Found", null), record);
+      }
+      if (session.visit !== undefined) support.end(session.visit);
       session.revoked = true;
       const tokens = issue(startSession(session.user, String(body.organization_id)));
       return send(

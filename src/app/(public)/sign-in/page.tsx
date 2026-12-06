@@ -20,9 +20,11 @@ export default async function SignInPage({
     emailChanged?: string;
     left?: string;
     transferred?: string;
+    support?: string;
   }>;
 }) {
-  const { returnTo, expired, reset, oauth, emailChanged, left, transferred } = await searchParams;
+  const { returnTo, expired, reset, oauth, emailChanged, left, transferred, support } =
+    await searchParams;
   const safe = safeReturnTo(returnTo, "");
   const features = await loadFeatures();
   return (
@@ -35,6 +37,7 @@ export default async function SignInPage({
         emailChanged: emailChanged !== undefined,
         left: left !== undefined,
         transferred: transferred !== undefined,
+        support: support === "ended" || support === "suspended" ? support : undefined,
       }}
       providers={features.oauthProviders}
       registration={features.REGISTRATION}

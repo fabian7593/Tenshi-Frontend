@@ -30,6 +30,7 @@ import {
 } from "../roles-rules";
 import { DeleteRoleDialog, ResetRoleDialog } from "./role-dialogs";
 import { RolePermissions } from "./role-permissions";
+import { useSupportBlock } from "./support-mode";
 
 type Open = "reset" | "delete" | null;
 
@@ -61,6 +62,7 @@ export function RoleEditor({
   const [open, setOpen] = useState<Open>(null);
   const [dialogError, setDialogError] = useState<string | undefined>(undefined);
   const [pending, startTransition] = useTransition();
+  const supportBlock = useSupportBlock("organization.role_manage");
 
   const kind = role?.kind ?? "own";
   const levelFree = kind === "own";
@@ -232,6 +234,8 @@ export function RoleEditor({
                 </span>
                 <Button
                   variant="secondary"
+                  disabled={supportBlock !== null}
+                  title={supportBlock ?? undefined}
                   onClick={() => {
                     setOpen("reset");
                   }}
@@ -250,7 +254,8 @@ export function RoleEditor({
                   </span>
                   <Button
                     variant="danger"
-                    disabled={role.membersCount > 0}
+                    disabled={role.membersCount > 0 || supportBlock !== null}
+                    title={supportBlock ?? undefined}
                     onClick={() => {
                       setOpen("delete");
                     }}
@@ -273,7 +278,13 @@ export function RoleEditor({
         <Button asChild variant="secondary">
           <Link href="/org/roles">{t("cancel")}</Link>
         </Button>
-        <Button variant="primary" loading={pending && open === null} onClick={save}>
+        <Button
+          variant="primary"
+          loading={pending && open === null}
+          disabled={supportBlock !== null}
+          title={supportBlock ?? undefined}
+          onClick={save}
+        >
           {role === null ? t("create") : t("save")}
         </Button>
       </div>

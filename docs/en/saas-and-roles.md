@@ -4,10 +4,10 @@ What the web follows when the product is a SaaS: which kind of SaaS it is, how o
 the ladder of roles, roles per company, seats, and how errors reach a person. The full design is in
 [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Status.** The backend part is ready (Tenshi 2.1j). Phases 2a.1 (bases and companies), 2a.2 (members, invitations,
-> seats and the hand-over of the company) and 2a.3 (the roles of the company) are done: the screens are below. The
-> console of the super admin (2a.4) comes next, then 2b to 2d (billing), and 2e (branding and agency). Each phase updates
-> this page with its screens.
+> **Status.** The backend part is ready (Tenshi 2.1: companies, roles and the platform console). Phases 2a.1 (bases and companies), 2a.2 (members, invitations,
+> seats and the hand-over of the company), 2a.3 (the roles of the company) and 2a.4 (the console of the super admin for
+> companies) are done: the screens are below. Then come 2b to 2d (billing) and 2e (branding and agency). Each phase
+> updates this page with its screens.
 
 ## Screens of phase 2a.1
 
@@ -20,7 +20,7 @@ the ladder of roles, roles per company, seats, and how errors reach a person. Th
 | Close a company     | Danger zone                         | Cards with icons: what closing does (`close_preview`: the date, that charges stop, who loses access, the credits that are lost as a warning, that the data is kept) beside a card in line where the name is typed. It schedules the closing for the last paid day or closes at once. A scheduled closing shows as a card with the days left and Undo.                                                                                                     |
 | Closing banner      | every company page                  | Shown to every member while a closing is scheduled (the date comes in `/me/context`, `organization.closes_at`). Only who holds `organization.close` gets the Undo button.                                                                                                                                                                                                                                                                                 |
 | Leave a company     | Danger zone                         | Any member. The last owner gets `last_owner` and must hand the ownership over first (Members, row menu, Hand the company over). Leaving ends the sessions there: the person signs in again.                                                                                                                                                                                                                                                               |
-| All companies       | `/platform/organizations`           | Generated list of every company of the platform.                                                                                                                                                                                                                                                                                                                                                                                                          |
+| All companies       | `/platform/organizations`           | The console of the platform for companies (2a.4, below).                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Notes. The backend takes only a `name` for a company (no slug). The list of invitations of an account (`GET /me/invitations`)
 is only filled when the email of the account is proven; otherwise it is empty and the link of the invitation email
@@ -139,6 +139,73 @@ the role has the new permissions on their next request, with no new sign-in.
 Errors on this screen come as codes and the web writes the text: `custom_roles_disabled`, `role_in_use`, `code_taken`,
 `not_editable`, `not_customized`, `roles_limit`, `permission_not_held`, `scope_not_held`, `forbidden_level`. The `info`
 of the backend never reaches the screen.
+
+## Screens of phase 2a.4: the console of the companies
+
+The super admin runs the companies of the platform from `/platform/organizations`. It exists only in a multi-company
+app (`single` and `personal` answer 404) and only for who holds `organization.get_all`; a company admin does not see it,
+not even in the switcher. Hiding and disabling are a comfort: the backend checks every call again.
+
+| Screen           | Where                           | What it does                                                                                                                                                                                                                                                      |
+| ---------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The list         | `/platform/organizations`       | Search by name, a filter by status (**Active**, **Suspended**, **Closed**), sort, and pages (the server does all of it). Each row: name (a link), plan, status as a badge (a scheduled closing adds "Closing on ..."), members.                                   |
+| The detail       | `/platform/organizations/[id]`  | A full page: name, status (a suspended company shows since when and **the reason**), plan, subscription, members and creation date. Buttons per permission and status: **Enter as support**, **Rename**, **Suspend** or **Reactivate**. Closing is below, in red. |
+| Rename           | dialog of the detail            | The same form as in Settings, for the company of the page (`PUT /organization/edit?id=`).                                                                                                                                                                         |
+| Suspend          | dialog of the detail            | A reason of 3 to 500 characters and one line with what happens: nobody enters, the sessions close, billing pauses and the owner gets an email with the reason. A company that is already suspended answers `already_suspended`.                                   |
+| Reactivate       | confirmation of the detail      | One question and one button. The company works again and the days it was suspended are given back to the paid period.                                                                                                                                             |
+| Close and undo   | "Closing" section of the detail | The same panel as the owner has in Settings (it is one component): the preview from the backend, the name typed to confirm, and **Undo closing** when it is scheduled. Needs `organization.close`.                                                                |
+| Enter as support | dialog of the detail            | A reason is required (3 to 500 characters; the owner can read it). The dialog says the mode (view only, or view and act) and that the visit ends on its own. After it the session switches like the company switcher does and goes to the company.                |
+
+There is **no delete button** (a company is closed, never deleted) and **no "add person" button** (people join by
+invitation only; support enters the company instead).
+
+**What a suspended company looks like for its people.** Nobody can enter it. In the switcher and in **My account >
+Companies** it shows the mark **Suspended** and cannot be chosen; the owner also reads the reason. If a person was inside
+when it was suspended, their next request takes them out (the backend ends the sessions and answers
+`organization_suspended` to a token that slipped through) and they sign in again, now into another company. If it was
+their only company, they land on the welcome screen, which says **"Acme is suspended: nobody can enter it until the
+platform reactivates it"** (with the reason for the owner) instead of "waiting for an invitation".
+
+**Support visits.** Support is the super admin working inside a company, with no membership: it takes no seat and is not
+in the list of members. It holds the permissions of the owner, with two limits that never change: it cannot hand the
+company over (`organization.transfer`) and it cannot close it (`organization.close`).
+
+- **The banner.** On every page of the company, while the visit lasts: "You are in Acme Inc. as support · view only ·
+  ends at 3:40 PM", the reason, and **Leave support**. It cannot be dismissed. The hour is written in the language and
+  the time zone of the browser. **Leave support** returns to the console.
+- **View only (`read`).** Every button that changes something is off, with the reason "Support mode: view only" (invite,
+  change role, remove, rename, roles, close). If a change is forced anyway (an edited request), the backend answers
+  `403 support_read_only` and the web shows its own text.
+- **View and act (`write`).** The same screens work, except handing the company over and closing it: those buttons are
+  off with "Support mode: handing the company over and closing it are not allowed" (`support_not_allowed` if forced).
+- **When it ends.** A visit ends with **Leave support**, when its time runs out, when support is turned off, or when the
+  person switches company. After the time, the next request answers `401 support_visit_ended`. The platform session
+  does not survive the end of a visit (the tokens were the visit's), so the web goes to **sign-in with a notice** and,
+  once the person is in, to the console of the companies.
+- **What the company sees.** In **Settings > Support visits** (only who holds `organization.update`): who entered (the
+  name, never the email), when, for how long, in which mode and the reason. With no visits, the section says what it is for.
+  When the project turns support off, the section is not drawn even though the backend still answers (it is history).
+
+**Which one do I choose?** (a decision per product, in `TENANCY.SUPPORT_ACCESS`; `saas.support_access` of
+`/app/capabilities` tells the web)
+
+- **`off`.** Nobody of the platform enters a company. Pick it when your customers handle data that not even your own team
+  may open: a clinic or a payroll tool. The console still lists, renames, suspends and closes; there is no support
+  button, no banner and no visits section.
+- **`read`** (the default). Support looks and changes nothing. Pick it for most products: a customer writes "my invoices
+  do not load", the agent enters, sees the same screen, and asks the owner to fix it or explains what to do. Nothing can
+  be broken by mistake.
+- **`write`.** Support acts as the owner, except handing over and closing. Pick it when customers expect you to fix
+  things for them: an agency tool where support imports the data of a new client or repairs a wrong role. Every change
+  is audited with "via support" and the visit.
+
+The length of a visit is `TENANCY.SUPPORT_SESSION_MINUTES` (60 by default). The backend sends it as
+`saas.support_session_minutes` of `/app/capabilities`, so the dialog says the exact minutes before you enter, and the
+banner shows the real end hour.
+
+Errors on these screens come as codes and the web writes the text: `organization_suspended`, `already_suspended`,
+`not_suspended`, `organization_closed`, `support_read_only`, `support_not_allowed`, `support_visit_ended`,
+`not_in_support`. The `info` of the backend never reaches the screen.
 
 ## The shape of the SaaS
 

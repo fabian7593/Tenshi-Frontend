@@ -4,10 +4,10 @@ Lo que la web sigue cuando el producto es un SaaS: qué tipo de SaaS es, cómo u
 empresas, la escalera de roles, los roles por empresa, los asientos y cómo llegan los errores a una persona. El diseño
 completo está en [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Estado.** La parte del backend está lista (Tenshi 2.1j). Las fases 2a.1 (bases y empresas), 2a.2 (miembros,
-> invitaciones, asientos y el traspaso de la empresa) y 2a.3 (los roles de la empresa) están hechas: las pantallas están
-> abajo. La consola del super admin (2a.4) viene después, luego 2b a 2d (cobros) y 2e (marca y agencia). Cada fase
-> actualiza esta página con sus pantallas.
+> **Estado.** La parte del backend está lista (Tenshi 2.1: empresas, roles y la consola de plataforma). Las fases 2a.1 (bases y empresas), 2a.2 (miembros,
+> invitaciones, asientos y el traspaso de la empresa), 2a.3 (los roles de la empresa) y 2a.4 (la consola del super admin
+> para empresas) están hechas: las pantallas están abajo. Después vienen 2b a 2d (cobros) y 2e (marca y agencia). Cada
+> fase actualiza esta página con sus pantallas.
 
 ## Pantallas de la fase 2a.1
 
@@ -20,7 +20,7 @@ completo está en [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-sh
 | Cerrar una empresa    | Zona de peligro                               | Tarjetas con íconos: qué hace cerrar (`close_preview`: la fecha, que los cobros se detienen, quién pierde el acceso, los créditos que se pierden como advertencia, que los datos se conservan) junto a una tarjeta en línea donde se escribe el nombre. Programa el cierre para el último día pagado o cierra de inmediato. Un cierre programado se ve como una tarjeta con los días que faltan y Deshacer.                                   |
 | Aviso de cierre       | cada página de la empresa                     | Lo ve todo miembro mientras haya un cierre programado (la fecha viene en `/me/context`, `organization.closes_at`). Solo quien tiene `organization.close` recibe el botón Deshacer.                                                                                                                                                                                                                                                            |
 | Salir de una empresa  | Zona de peligro                               | Cualquier miembro. El último propietario recibe `last_owner` y debe pasar la propiedad antes (Miembros, menú de la fila, Pasar la empresa). Al salir terminan las sesiones allí: la persona entra de nuevo.                                                                                                                                                                                                                                   |
-| Todas las empresas    | `/platform/organizations`                     | Lista generada de todas las empresas de la plataforma.                                                                                                                                                                                                                                                                                                                                                                                        |
+| Todas las empresas    | `/platform/organizations`                     | La consola de la plataforma para empresas (2a.4, abajo).                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Notas. El backend solo recibe un `name` para una empresa (sin slug). La lista de invitaciones de una cuenta
 (`GET /me/invitations`) solo trae algo si el email de la cuenta está comprobado; si no, viene vacía y el enlace del correo
@@ -139,6 +139,73 @@ persona que tiene el rol recibe los permisos nuevos en su siguiente petición, s
 Los errores de esta pantalla llegan como códigos y la web escribe el texto: `custom_roles_disabled`, `role_in_use`,
 `code_taken`, `not_editable`, `not_customized`, `roles_limit`, `permission_not_held`, `scope_not_held`,
 `forbidden_level`. El `info` del backend nunca llega a la pantalla.
+
+## Pantallas de la fase 2a.4: la consola de las empresas
+
+El super admin maneja las empresas de la plataforma desde `/platform/organizations`. Existe solo en una app con varias
+empresas (`single` y `personal` responden 404) y solo para quien tiene `organization.get_all`; un admin de empresa no la
+ve, ni siquiera en el selector. Ocultar y deshabilitar es comodidad: el backend revisa cada llamada de nuevo.
+
+| Pantalla            | Dónde                          | Qué hace                                                                                                                                                                                                                                                                                |
+| ------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La lista            | `/platform/organizations`      | Búsqueda por nombre, filtro por estado (**Activa**, **Suspendida**, **Cerrada**), orden y páginas (todo lo hace el servidor). Cada fila: nombre (un enlace), plan, estado como etiqueta (un cierre programado suma «Cierra el ...») y miembros.                                         |
+| El detalle          | `/platform/organizations/[id]` | Una página completa: nombre, estado (una empresa suspendida muestra desde cuándo y **el motivo**), plan, suscripción, miembros y fecha de creación. Botones según permiso y estado: **Entrar como soporte**, **Renombrar**, **Suspender** o **Reactivar**. El cierre va abajo, en rojo. |
+| Renombrar           | diálogo del detalle            | El mismo formulario de Ajustes, para la empresa de la página (`PUT /organization/edit?id=`).                                                                                                                                                                                            |
+| Suspender           | diálogo del detalle            | Un motivo de 3 a 500 caracteres y una línea con lo que pasa: nadie entra, las sesiones se cierran, el cobro se pausa y el dueño recibe un correo con el motivo. Una empresa ya suspendida responde `already_suspended`.                                                                 |
+| Reactivar           | confirmación del detalle       | Una pregunta y un botón. La empresa vuelve a funcionar y los días que estuvo suspendida se devuelven al período pagado.                                                                                                                                                                 |
+| Cerrar y deshacer   | sección «Cierre» del detalle   | El mismo panel que tiene el dueño en Ajustes (es un solo componente): la vista previa del backend, el nombre escrito para confirmar y **Deshacer el cierre** cuando está programado. Necesita `organization.close`.                                                                     |
+| Entrar como soporte | diálogo del detalle            | Pide un motivo (3 a 500 caracteres; el dueño puede leerlo). El diálogo dice el modo (solo ver, o ver y actuar) y que la visita termina sola. Después la sesión cambia como lo hace el selector de empresa y va a la empresa.                                                            |
+
+**No hay botón para borrar** (una empresa se cierra, nunca se borra) **ni botón para agregar gente** (la gente entra solo
+por invitación; soporte entra a la empresa).
+
+**Cómo se ve una empresa suspendida para su gente.** Nadie puede entrar. En el selector y en **Mi cuenta > Empresas**
+muestra la marca **Suspendida** y no se puede elegir; el dueño además lee el motivo. Si alguien estaba adentro cuando se
+suspendió, su siguiente petición lo saca (el backend cierra las sesiones y responde `organization_suspended` a un token
+que se coló) y vuelve a iniciar sesión, ahora en otra empresa. Si era su única empresa, cae en la pantalla de
+bienvenida, que dice **«Acme está suspendida: nadie puede entrar hasta que la plataforma la reactive»** (con el motivo
+para el dueño) en vez de «esperando una invitación».
+
+**Visitas de soporte.** Soporte es el super admin trabajando dentro de una empresa, sin membresía: no ocupa asiento y no
+sale en la lista de miembros. Tiene los permisos del dueño, con dos límites que nunca cambian: no puede traspasar la
+empresa (`organization.transfer`) ni cerrarla (`organization.close`).
+
+- **El banner.** En cada página de la empresa mientras dura la visita: «Estás en Acme Inc. como soporte · solo ver ·
+  termina a las 15:40», el motivo y **Salir de soporte**. No se puede descartar. La hora se escribe en el idioma y la zona
+  horaria del navegador. **Salir de soporte** vuelve a la consola.
+- **Solo ver (`read`).** Todo botón que cambia algo queda apagado, con el motivo «Modo soporte: solo ver» (invitar,
+  cambiar rol, quitar, renombrar, roles, cerrar). Si alguien fuerza un cambio igual (una petición editada), el backend
+  responde `403 support_read_only` y la web muestra su propio texto.
+- **Ver y actuar (`write`).** Las mismas pantallas funcionan, salvo traspasar la empresa y cerrarla: esos botones quedan
+  apagados con «Modo soporte: no se permite traspasar la empresa ni cerrarla» (`support_not_allowed` si se fuerza).
+- **Cuándo termina.** Una visita termina con **Salir de soporte**, cuando se acaba su tiempo, cuando se apaga el soporte
+  o cuando la persona cambia de empresa. Pasado el tiempo, la siguiente petición responde `401 support_visit_ended`. La
+  sesión de plataforma no sobrevive al fin de la visita (los tokens eran los de la visita), así que la web va a **iniciar
+  sesión con un aviso** y, al entrar, a la consola de las empresas.
+- **Qué ve la empresa.** En **Ajustes > Visitas de soporte** (solo quien tiene `organization.update`): quién entró (el
+  nombre, nunca el correo), cuándo, cuánto duró, en qué modo y el motivo. Sin visitas, la sección explica para qué sirve.
+  Cuando el proyecto apaga el soporte, la sección no se dibuja aunque el backend siga respondiendo (es historial).
+
+**¿Cuál elijo?** (una decisión por producto, en `TENANCY.SUPPORT_ACCESS`; `saas.support_access` de `/app/capabilities`
+se lo dice a la web)
+
+- **`off`.** Nadie de la plataforma entra a una empresa. Elígelo cuando tus clientes manejan datos que ni tu propio
+  equipo debe abrir: una clínica o una herramienta de nómina. La consola igual lista, renombra, suspende y cierra; no hay
+  botón de soporte, ni banner, ni sección de visitas.
+- **`read`** (el valor por defecto). Soporte mira y no cambia nada. Elígelo para la mayoría de los productos: un cliente
+  escribe «no me cargan las facturas», el agente entra, ve la misma pantalla y le pide al dueño que lo arregle o le
+  explica qué hacer. Nada se puede romper por error.
+- **`write`.** Soporte actúa como el dueño, salvo traspasar y cerrar. Elígelo cuando los clientes esperan que les
+  arregles las cosas: una herramienta de agencia donde soporte importa los datos de un cliente nuevo o corrige un rol
+  equivocado. Cada cambio queda en la auditoría con «vía soporte» y la visita.
+
+La duración de una visita es `TENANCY.SUPPORT_SESSION_MINUTES` (60 por defecto). El backend la manda como
+`saas.support_session_minutes` de `/app/capabilities`, así el diálogo dice los minutos exactos antes de entrar, y el
+banner muestra la hora real de fin.
+
+Los errores de estas pantallas llegan como códigos y la web escribe el texto: `organization_suspended`,
+`already_suspended`, `not_suspended`, `organization_closed`, `support_read_only`, `support_not_allowed`,
+`support_visit_ended`, `not_in_support`. El `info` del backend nunca llega a la pantalla.
 
 ## El tipo de SaaS
 

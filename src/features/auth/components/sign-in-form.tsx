@@ -25,6 +25,8 @@ export interface SignInNotice {
   left?: boolean;
   /** The person just handed their company over: the sessions in it ended, and they enter again with their new role. */
   transferred?: boolean;
+  /** The visit of the platform to a company ran out of time, or the company was suspended while the person was in it. */
+  support?: "ended" | "suspended";
 }
 
 /** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
@@ -53,6 +55,8 @@ export function SignInForm({
     alert = { tone: "success", text: t("signIn.emailChanged") };
   else if (notice.left === true) alert = { tone: "success", text: t("signIn.left") };
   else if (notice.transferred === true) alert = { tone: "success", text: t("signIn.transferred") };
+  else if (notice.support !== undefined)
+    alert = { tone: "danger", text: t(`signIn.support.${notice.support}`) };
   else if (notice.expired === true) alert = { tone: "danger", text: t("errors.expired") };
   else if (notice.oauth !== undefined)
     alert = { tone: "danger", text: t(`oauthErrors.${notice.oauth}`) };

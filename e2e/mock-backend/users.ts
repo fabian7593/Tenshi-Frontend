@@ -186,7 +186,14 @@ export const USERS: readonly MockUser[] = [
     name: "Sue Super",
     role: { code: "super_admin", name: "Super admin", level: 100, system_key: "super_admin" },
     tenancy: "multi",
-    permissions: { ...platformPermissions, "organization.get_all": "all" },
+    permissions: {
+      ...platformPermissions,
+      "organization.get_all": "all",
+      "organization.update": "all",
+      "organization.close": "all",
+      "organization.suspend": "all",
+      "organization.support_access": "all",
+    },
     ui: ["ui.users"],
   },
 ];

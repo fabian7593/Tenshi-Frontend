@@ -140,6 +140,12 @@ async function takeCombination(
 }
 
 mkdirSync(join(root, GALLERY_DIR), { recursive: true });
+// `next dev` with its own build folder writes that folder into tsconfig.json and may touch next-env.d.ts: both are put
+// back as they were when the gallery is done
+const KEPT = ["tsconfig.json", "next-env.d.ts"].map((file) => {
+  const path = join(root, file);
+  return { path, text: existsSync(path) ? readFileSync(path, "utf8") : null };
+});
 const mock = createMockBackend({ apiKey: E2E.apiKey, webOrigin: ORIGIN });
 await mock.listen(MOCK_PORT);
 const browser = await chromium.launch();
@@ -177,5 +183,6 @@ try {
 } finally {
   await browser.close();
   await mock.close();
+  for (const { path, text } of KEPT) if (text !== null) writeFileSync(path, text);
 }
 process.exitCode = failed ? 1 : 0;

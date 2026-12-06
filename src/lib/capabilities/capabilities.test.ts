@@ -121,4 +121,22 @@ describe("resolveSaas", () => {
       seats: false,
     });
   });
+
+  it("reads what the platform may do as support, and is off when the backend says nothing", async () => {
+    const { resolveSaas } = await import("./index");
+    expect(resolveSaas("team", null).supportAccess).toBe("off");
+    expect(resolveSaas("team", { saas: { shape: "team" } }).supportAccess).toBe("off");
+    for (const access of ["off", "read", "write"] as const)
+      expect(
+        resolveSaas("team", { saas: { shape: "team", support_access: access } }).supportAccess,
+      ).toBe(access);
+  });
+
+  it("reads how long a support visit lasts, and uses the backend default when it says nothing", async () => {
+    const { resolveSaas } = await import("./index");
+    expect(resolveSaas("team", null).supportMinutes).toBe(60);
+    expect(
+      resolveSaas("team", { saas: { shape: "team", support_session_minutes: 15 } }).supportMinutes,
+    ).toBe(15);
+  });
 });

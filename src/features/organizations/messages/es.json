@@ -52,7 +52,10 @@
       "waitingEmptyTitle": "Aún no tienes empresa",
       "waitingEmptyBody": "Pide al propietario de tu empresa que te invite y abre el enlace del correo.",
       "waitingForYou": "Te esperan",
-      "orStart": "o empieza la tuya"
+      "orStart": "o empieza la tuya",
+      "suspendedTitle": "{name} está suspendida",
+      "suspendedBody": "Nadie puede entrar hasta que la plataforma la reactive.",
+      "suspendedReason": "Motivo: {reason}"
     },
     "invitation": {
       "title": "Tienes una invitación",
@@ -73,6 +76,8 @@
       "current": "Actual",
       "enter": "Entrar",
       "enterCompany": "Entrar a {name}",
+      "suspended": "Suspendida",
+      "suspendedReason": "Motivo: {reason}",
       "pendingTitle": "Invitaciones pendientes",
       "none": "No tienes invitaciones pendientes."
     },
@@ -315,6 +320,114 @@
         "deleteDone": "Rol borrado.",
         "catalogFailedTitle": "No pudimos cargar los permisos",
         "catalogFailedBody": "Inténtalo de nuevo en un momento."
+      }
+    },
+    "console": {
+      "title": "Empresas",
+      "description": "Todas las empresas de la plataforma. Abre una para verla, renombrarla, suspenderla o entrar como soporte.",
+      "search": "Buscar empresas",
+      "noPlan": "Sin plan",
+      "empty": {
+        "title": "No hay empresas",
+        "body": "Ninguna empresa coincide con esta búsqueda o filtro."
+      },
+      "columns": {
+        "name": "Empresa",
+        "plan": "Plan",
+        "status": "Estado",
+        "members": "Miembros"
+      },
+      "status": {
+        "active": "Activa",
+        "suspended": "Suspendida",
+        "closed": "Cerrada",
+        "closingOn": "Cierra el {date}"
+      },
+      "subscription": {
+        "active": "Activa",
+        "trialing": "Prueba",
+        "past_due": "Pago vencido"
+      },
+      "actions": {
+        "open": "Abrir",
+        "support": "Entrar como soporte",
+        "rename": "Renombrar",
+        "suspend": "Suspender",
+        "reactivate": "Reactivar"
+      },
+      "detail": {
+        "tabTitle": "Empresa",
+        "description": "El estado de esta empresa y lo que puedes hacer con ella.",
+        "status": "Estado",
+        "plan": "Plan",
+        "subscription": "Suscripción",
+        "noSubscription": "Ninguna",
+        "members": "Miembros",
+        "created": "Creada",
+        "suspended": "Suspendida.",
+        "suspendedOn": "Suspendida el {date}.",
+        "suspendedReason": "Motivo: {reason}",
+        "closing": "Cierre"
+      },
+      "reasonLabel": "Motivo",
+      "reasonDialog": {
+        "cancel": "Cancelar"
+      },
+      "rename": {
+        "title": "Renombrar empresa",
+        "body": "El nuevo nombre lo ve cada miembro de la empresa.",
+        "save": "Guardar nombre"
+      },
+      "suspend": {
+        "title": "Suspender {name}",
+        "effects": "Nadie de la empresa podrá entrar, sus sesiones se cierran, los cobros se pausan y el dueño recibe un correo con el motivo.",
+        "hint": "De 3 a 500 caracteres. El dueño lo recibe por correo.",
+        "confirm": "Suspender empresa"
+      },
+      "reactivate": {
+        "title": "¿Reactivar {name}?",
+        "body": "La empresa vuelve a funcionar y los cobros se reanudan. Los días que estuvo suspendida se devuelven al período pagado.",
+        "confirm": "Reactivar"
+      },
+      "support": {
+        "title": "Entrar a {name} como soporte",
+        "mode": {
+          "read": "Solo ver: puedes mirar todo, pero no se puede cambiar nada.",
+          "write": "Ver y actuar: puedes cambiar cosas como el dueño, menos traspasar la empresa o cerrarla."
+        },
+        "rules": "La visita termina sola a los {minutes} minutos, queda en la auditoría y el dueño de la empresa puede verla.",
+        "reasonLabel": "Motivo de la visita",
+        "hint": "De 3 a 500 caracteres. El dueño puede leerlo.",
+        "confirm": "Entrar a la empresa"
+      }
+    },
+    "support": {
+      "readOnly": "Modo soporte: solo ver",
+      "notAllowed": "Modo soporte: no se permite traspasar la empresa ni cerrarla",
+      "banner": {
+        "in": "Estás en {name} como soporte",
+        "mode": {
+          "read": "solo ver",
+          "write": "ver y actuar"
+        },
+        "ends": "termina a las {time}",
+        "reason": "Motivo: {reason}",
+        "leave": "Salir de soporte"
+      },
+      "visits": {
+        "title": "Visitas de soporte",
+        "body": "A veces el equipo de la plataforma entra a tu empresa para resolver una consulta. Cada visita aparece aquí: quién entró, por qué, cuánto duró y si solo pudo mirar o también actuar.",
+        "emptyTitle": "Aún no hay visitas",
+        "emptyBody": "Nadie de la plataforma ha entrado a esta empresa.",
+        "failed": "No pudimos cargar las visitas. Inténtalo de nuevo en un momento.",
+        "unnamed": "Soporte de la plataforma",
+        "inProgress": "en curso",
+        "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+        "latest": "Se muestran las últimas {count} visitas.",
+        "mode": {
+          "read": "Solo ver",
+          "write": "Ver y actuar"
+        }
       }
     },
     "closing": {

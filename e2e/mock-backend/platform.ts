@@ -1,6 +1,7 @@
 import { EMAIL_REGEX } from "../../src/lib/validation";
 import { OAUTH_PROVIDERS } from "./oauth";
 import { customRolesOn } from "./roles";
+import { supportAccess, VISIT_MINUTES } from "./support";
 import { TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, USERS, type MockUser } from "./users";
 
 /** Data and routes of phase 1b for the mock backend: users, roles, permissions, audit, 2FA, privacy, recovery. */
@@ -427,7 +428,15 @@ export function createPlatformMock() {
     const { method, path, body } = call;
     if (method === "GET" && path === "/app/capabilities")
       return ok(
-        { ...CAPABILITIES, saas: { ...CAPABILITIES.saas, org_custom_roles: customRolesOn() } },
+        {
+          ...CAPABILITIES,
+          saas: {
+            ...CAPABILITIES.saas,
+            org_custom_roles: customRolesOn(),
+            support_access: supportAccess(),
+            support_session_minutes: VISIT_MINUTES,
+          },
+        },
         "What the backend offers (before the sign-in)",
       );
     if (method === "GET" && path === "/auth/password-policy")

@@ -30,6 +30,10 @@ export interface ShellOrganization {
   /** Code of the role of the person in that company (empty when the backend does not say). */
   role?: string;
   current: boolean;
+  /** The platform suspended the company: it is listed with a mark and cannot be entered. */
+  suspended?: boolean;
+  /** Why it is suspended, when the backend tells this person (the owner); `null` or missing otherwise. */
+  suspendedReason?: string | null;
 }
 
 /** State of the "new company" form of the switcher: nothing yet, or the codes of what failed. */

@@ -288,6 +288,13 @@ export function effectiveOf(
     organizationId === null || membershipRole === null
       ? undefined
       : roleOf(organizationId, membershipRole);
+  // A company person outside every company (they left it, or it is suspended or closed) has the platform role of the
+  // account, as the backend does: a customer, who lands on the welcome screen
+  if (user.tenancy === "multi" && organizationId === null && user.organizations.length > 0)
+    return {
+      role: { code: "client", name: "Client", level: 10, system_key: "client" },
+      permissions: {},
+    };
   if (user.tenancy !== "multi" || role === undefined)
     return { role: user.role, permissions: user.permissions };
   return {

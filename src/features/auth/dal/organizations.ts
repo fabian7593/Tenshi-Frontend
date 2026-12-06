@@ -10,6 +10,10 @@ const organizationsSchema = envelope(
       name: z.string(),
       role_code: z.string().nullish(),
       current: z.boolean().nullish(),
+      /** Backend 2.1 (platform console): `suspended` when the platform stopped the company (switching into it answers 403). */
+      status: z.enum(["active", "suspended"]).nullish(),
+      /** Only the owner of the company is told why. */
+      suspended_reason: z.string().nullish(),
     }),
   ),
 );
@@ -23,6 +27,10 @@ export interface OrganizationChoice {
   /** Code of the role of the person in that company. */
   role: string;
   current: boolean;
+  /** The platform suspended the company: it is listed, but nobody enters it. */
+  suspended: boolean;
+  /** Why, when the person is the owner (the backend tells nobody else); `null` otherwise. */
+  suspendedReason: string | null;
 }
 
 /** `GET /me/organizations`: where the user belongs (multi-tenant mode). */
@@ -42,6 +50,8 @@ export async function listOrganizations(
       name: item.name,
       role: item.role_code ?? "",
       current: item.current === true,
+      suspended: item.status === "suspended",
+      suspendedReason: item.suspended_reason ?? null,
     })),
   };
 }

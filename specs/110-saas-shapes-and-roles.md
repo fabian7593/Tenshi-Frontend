@@ -371,3 +371,40 @@ Built 2026-12-06 in `src/features/organizations`, with `/org/roles`, `/org/roles
   below plus their own, so the web never compares role codes.
 - **Mock.** `e2e/mock-backend` keeps the copies, the own roles and the deleted ones per company in memory
   (`/__custom_roles` turns `ORG_CUSTOM_ROLES` on and off) and applies the rules of the real routes.
+## 16. Implementation notes, phase 2a.4 (the console of the companies)
+
+Built 2026-12-06 in `src/features/organizations` (`console-rules.ts`, `console-pages.tsx`, `settings-page.tsx`,
+`dal/console.ts`, `actions/console.ts`) with `/platform/organizations` and `/platform/organizations/[id]`. Backend 2.1 (platform console).
+
+- **Hand-written, not generated.** The generated list of the companies was replaced (its spec and the `*.generated.*`
+  files were deleted): it needs a filter by status, a link to the detail and badges that the generator does not draw. The
+  menu entry moved to `nav.ts` (`organization.get_all`).
+- **404 where there are no companies.** `single` and `personal` answer 404 for the console, as the other company screens do.
+- **Rules in one pure file.** `companyActions` (which button for a status and the permissions), `blockedBySupport` (what
+  a visit blocks) and the time helpers are in `console-rules.ts` and tested without a page. The actions re-check the
+  permission and the id (`COMPANY_ID`) and the backend decides.
+- **One closing panel.** `ClosePanel` is shared by the owner (Settings, `DangerZone`) and the platform (detail): the same
+  preview, typed name and undo. The platform variant checks the typed name against the name the backend sent.
+- **Support is a session, not a membership.** Starting a visit takes the new tokens and writes the session cookie like the
+  company switcher does (`createSessionData` and `writeSessionCookie`, keeping `created`). `/me/context.support` gives
+  `mode`, `until`, `reason` and `organization_id`; the shell layout draws the banner from it and wraps the pages in
+  `SupportModeProvider`, so a client component asks `useSupportBlock(permission)` for the reason to disable itself.
+- **The mode decides in the page, the backend decides for real.** `read` turns off every change with "Support mode: view
+  only"; `write` turns off only `organization.transfer` and `organization.close`. A forced request reaches the backend and
+  gets `403 support_read_only` or `support_not_allowed`; the web shows its own text (the e2e edits a form to prove it).
+- **A visit that ends.** `401 support_visit_ended` on the context call sends the person to `/sign-in?support=ended` with a
+  notice and `returnTo=/platform/organizations`: after the visit the tokens are the visit's and there is no platform
+  session to go back to. This is a decision for the owner (the alternative needs a backend answer with new tokens).
+- **A suspended company.** The backend ends the sessions at the suspension; a token that slipped answers `403
+  organization_suspended` on the context call, and the web goes to `/sign-in?support=suspended`. The switcher and
+  **My account > Companies** show **Suspended** (disabled, not enterable); only the owner receives `suspended_reason`.
+  An account whose only company is suspended lands on the welcome screen (the login enters no suspended company), which
+  shows a warning per suspended company (the reason only for the owner) instead of the "waiting for an invitation" block.
+- **Visits in Settings.** The section appears with `organization.update` and `support_access` not `off`. The endpoint still
+  answers with support off (it is history), but the web hides the section. It lists the latest 25 visits.
+- **The length of a visit** comes in `saas.support_session_minutes` of `/app/capabilities` (`SUPPORT_SESSION_MINUTES`,
+  60 when the backend does not say): the dialog says the exact minutes and the banner shows the real end hour.
+- **Mock.** `e2e/mock-backend/support.ts` keeps the visits and a clock the tests can move (`/__support` sets
+  `support_access` and advances minutes; `/__member` adds a membership). The mock suspends, reactivates (409s), reads and
+  renames by id, closes another company, ends the sessions of a suspended company and applies the door of the real
+  backend: `403 support_read_only`, `403 support_not_allowed`, `401 support_visit_ended` and `403 organization_suspended`.

@@ -3,6 +3,10 @@
     "signIn": {
       "emailChanged": "Tu correo cambió. Entra con la dirección nueva.",
       "left": "Ya no estás en esa empresa. Entra para continuar.",
+      "support": {
+        "ended": "Tu visita de soporte terminó. Entra de nuevo para volver a las empresas.",
+        "suspended": "La empresa en la que estabas fue suspendida. Se cerró tu sesión."
+      },
       "transferred": "La empresa ahora es de otra persona. Entra de nuevo para seguir con tu nuevo rol.",
       "resetDone": "Tu contraseña cambió. Entra con la nueva."
     },

@@ -29,8 +29,11 @@ export const HIDDEN_INFO = "INTERNAL-ONLY uq_organizations_name violated";
 interface Company {
   id: string;
   name: string;
-  status: "active" | "closing_scheduled" | "closed";
+  /** As the backend: a scheduled closing keeps the company `active` and sets `closesAt` (`closing_at`). */
+  status: "active" | "suspended" | "closed";
   closesAt: string | null;
+  suspendedAt: string | null;
+  suspendedReason: string | null;
   planName: string;
   subscriptionStatus: string | null;
   /** Last day already paid; the closing waits for it. */
@@ -72,7 +75,10 @@ export interface Member {
   deleted?: boolean;
 }
 
-const SEED_COMPANIES: Record<string, Omit<Company, "id" | "name" | "status" | "closesAt">> = {
+const SEED_COMPANIES: Record<
+  string,
+  Omit<Company, "id" | "name" | "status" | "closesAt" | "suspendedAt" | "suspendedReason">
+> = {
   "org-1": {
     planName: "Pro",
     subscriptionStatus: "active",
@@ -131,6 +137,8 @@ export interface CompanyCall {
   user: MockUser;
   /** The company the session works in. */
   organizationId: string | null;
+  /** The session is a support visit of the platform (it has the permissions of the owner, and no membership). */
+  support?: boolean;
 }
 
 export function createCompaniesMock() {
@@ -247,6 +255,8 @@ export function createCompaniesMock() {
         name,
         status: "active",
         closesAt: null,
+        suspendedAt: null,
+        suspendedReason: null,
         ...(SEED_COMPANIES[id] ?? {
           planName: "Free",
           subscriptionStatus: null,
@@ -268,6 +278,11 @@ export function createCompaniesMock() {
         member.email === email &&
         member.status === "active" &&
         active(member.organizationId) !== undefined,
+    );
+  /** The companies a person can work in: a suspended one is listed but cannot be entered. */
+  const enterableOf = (email: string) =>
+    membershipsOf(email).filter(
+      (member) => companies.get(member.organizationId)?.status === "active",
     );
   const ownedBy = (email: string) =>
     membershipsOf(email).filter((member) => member.role === "owner").length;
@@ -314,6 +329,10 @@ export function createCompaniesMock() {
     id: company.id,
     name: company.name,
     status: company.status,
+    closing_at: company.closesAt,
+    suspended_at: company.suspendedAt,
+    suspended_reason: company.suspendedReason,
+    plan_code: company.planName.toLowerCase(),
     plan_name: company.planName,
     members_count: countMembers(company.id),
     subscription_status: company.subscriptionStatus,
@@ -322,12 +341,14 @@ export function createCompaniesMock() {
   });
 
   /** The role and permissions a person has in a company (`/me/context`, and the permission of each route). */
-  const effective = (user: MockUser, organizationId: string | null) =>
+  const effective = (user: MockUser, organizationId: string | null, support = false) =>
     effectiveOf(
       user,
       organizationId,
-      membershipsOf(user.email).find((item) => item.organizationId === organizationId)?.role ??
-        null,
+      support
+        ? "owner"
+        : (membershipsOf(user.email).find((item) => item.organizationId === organizationId)?.role ??
+            null),
     );
 
   return {
@@ -359,6 +380,12 @@ export function createCompaniesMock() {
       }
       return true;
     },
+    /** Test control: makes a person a member of a company. */
+    addPerson(email: string, id: string, role: string): boolean {
+      if (companies.get(id) === undefined) return false;
+      addMember(email, id, role);
+      return true;
+    },
     /** Test control: the plan limit of a company's seats (`null`: no cap). */
     setSeatLimit(id: string, limit: number | null): boolean {
       const company = companies.get(id);
@@ -375,20 +402,32 @@ export function createCompaniesMock() {
       const company = companies.get(id);
       if (company === undefined) return false;
       company.paidUntil = paidUntil;
-      if (schedule && paidUntil !== null) {
-        company.status = "closing_scheduled";
-        company.closesAt = paidUntil;
-      }
+      if (schedule && paidUntil !== null) company.closesAt = paidUntil;
       return true;
     },
     /** Where the user belongs: `GET /me/organizations`. */
     organizationsOf: (email: string, current: string | null) =>
-      membershipsOf(email).map((member) => ({
-        organization_id: member.organizationId,
-        name: companies.get(member.organizationId)?.name ?? "",
-        role_code: member.role,
-        current: member.organizationId === current,
-      })),
+      membershipsOf(email).map((member) => {
+        const company = companies.get(member.organizationId);
+        return {
+          organization_id: member.organizationId,
+          name: company?.name ?? "",
+          role_code: member.role,
+          current: member.organizationId === current,
+          status: company?.status ?? "active",
+          // Only the owner learns why (the rest only see that it is suspended)
+          suspended_reason: member.role === "owner" ? (company?.suspendedReason ?? null) : null,
+        };
+      }),
+    /** The status of a company, or null when it does not exist. */
+    statusOf: (id: string): Company["status"] | null => companies.get(id)?.status ?? null,
+    /** The company of a support visit: it has no membership, so it is read straight from the table. */
+    supportOrganization: (id: string) => {
+      const company = companies.get(id);
+      return company === undefined
+        ? null
+        : { id, name: company.name, role: "owner", closes_at: company.closesAt };
+    },
     /** The company the context shows, or null when the account is in none. */
     contextOrganization: (email: string, id: string | null) => {
       const member = membershipsOf(email).find((item) => item.organizationId === id);
@@ -401,9 +440,12 @@ export function createCompaniesMock() {
       };
     },
     firstOrganizationOf: (email: string): string | null =>
-      membershipsOf(email)[0]?.organizationId ?? null,
-    canEnter: (email: string, id: unknown): boolean =>
+      enterableOf(email)[0]?.organizationId ?? null,
+    /** Whether the person belongs to the company (suspended or not). */
+    isMemberOf: (email: string, id: unknown): boolean =>
       typeof id === "string" && membershipsOf(email).some((item) => item.organizationId === id),
+    canEnter: (email: string, id: unknown): boolean =>
+      typeof id === "string" && enterableOf(email).some((item) => item.organizationId === id),
 
     /** The routes of the companies; `null` when the call is not one of them. */
     route(call: Call, who: CompanyCall): Reply | null {
@@ -417,7 +459,8 @@ export function createCompaniesMock() {
         return trimmed;
       };
       const allowed = (permission: string) =>
-        effective(who.user, who.organizationId).permissions[permission] !== undefined;
+        effective(who.user, who.organizationId, who.support === true).permissions[permission] !==
+        undefined;
 
       if (method === "POST" && path === "/organization/add") {
         if (who.user.tenancy !== "multi" || who.user.canCreateCompany === false)
@@ -432,6 +475,8 @@ export function createCompaniesMock() {
           name: named,
           status: "active",
           closesAt: null,
+          suspendedAt: null,
+          suspendedReason: null,
           planName: "Free",
           subscriptionStatus: null,
           paidUntil: null,
@@ -444,7 +489,14 @@ export function createCompaniesMock() {
 
       if (method === "PUT" && path === "/organization/edit") {
         if (!allowed("organization.update")) return forbidden();
-        const company = who.organizationId === null ? undefined : active(who.organizationId);
+        // `?id=` names another company: only the platform may (the rest get a plain 404)
+        const asked = query.get("id");
+        if (asked !== null && asked !== who.organizationId && !isSuper(who.user))
+          return refuse(404, "not_found");
+        const key = asked ?? who.organizationId;
+        const found = key === null ? undefined : companies.get(key);
+        if (found === undefined) return refuse(404, "not_found");
+        const company = active(found.id);
         if (company === undefined) return refuse(409, "organization_closed");
         const named = name(body.name);
         if (typeof named !== "string") return named;
@@ -452,15 +504,67 @@ export function createCompaniesMock() {
         return ok(rowOf(company), "Rename the organization");
       }
 
+      /** The company of `?id=`: one the person belongs to, or any of them for the platform. */
       const target = (): Company | Reply => {
-        const company = companies.get(query.get("id") ?? "");
+        const company = companies.get(query.get("id") ?? who.organizationId ?? "");
         if (
           company === undefined ||
-          !members.some((m) => m.organizationId === company.id && m.email === who.user.email)
+          !(
+            isSuper(who.user) ||
+            members.some((m) => m.organizationId === company.id && m.email === who.user.email)
+          )
         )
           return refuse(400, "not_found");
         return company;
       };
+
+      if (method === "GET" && path === "/organization/get") {
+        const company = companies.get(query.get("id") ?? who.organizationId ?? "");
+        const platform =
+          effective(who.user, null).permissions["organization.get_all"] !== undefined;
+        const own = company !== undefined && company.id === who.organizationId;
+        if (company === undefined || !(platform || (own && company.status !== "closed")))
+          return refuse(404, "not_found");
+        const owner = members.some(
+          (m) =>
+            m.organizationId === company.id && m.email === who.user.email && m.role === "owner",
+        );
+        const row = rowOf(company);
+        return ok(
+          platform || owner ? row : { ...row, suspended_reason: null },
+          "Get an organization",
+        );
+      }
+
+      if (
+        method === "POST" &&
+        (path === "/organization/suspend" || path === "/organization/reactivate")
+      ) {
+        if (!allowed("organization.suspend")) return forbidden();
+        const company = target();
+        if (!("planName" in company)) return refuse(404, "not_found");
+        if (company.status === "closed") return refuse(409, "organization_closed");
+        if (path === "/organization/reactivate") {
+          if (company.status !== "suspended") return refuse(409, "not_suspended");
+          company.status = "active";
+          company.suspendedAt = null;
+          company.suspendedReason = null;
+          return ok(rowOf(company), "Reactivate an organization");
+        }
+        if (company.status === "suspended") return refuse(409, "already_suspended");
+        const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+        if (reason === "") return invalid("reason", "required");
+        if (reason.length < 3) return invalid("reason", "too_short", { min: 3 });
+        if (reason.length > 500) return invalid("reason", "too_long", { max: 500 });
+        company.status = "suspended";
+        company.suspendedAt = new Date().toISOString();
+        company.suspendedReason = reason;
+        // Every session of the company ends, except the support visits (those may still look at it)
+        return {
+          ...ok(rowOf(company), "Suspend an organization"),
+          headers: { "x-end-sessions-in": company.id, "x-keep-support": "1" },
+        };
+      }
 
       if (method === "GET" && path === "/organization/close_preview") {
         if (!allowed("organization.close")) return forbidden();
@@ -479,7 +583,7 @@ export function createCompaniesMock() {
             members_losing_access: countMembers(company.id),
             plan_code: company.planName.toLowerCase(),
             subscription_status: company.subscriptionStatus,
-            already_scheduled: company.status === "closing_scheduled",
+            already_scheduled: company.closesAt !== null,
           },
           "What closing the organization would do",
         );
@@ -489,15 +593,14 @@ export function createCompaniesMock() {
         if (!allowed("organization.close")) return forbidden();
         const company = target();
         if (!("planName" in company)) return company;
-        if (company.status === "closing_scheduled") return refuse(409, "closing_scheduled");
         if (company.status === "closed") return refuse(409, "organization_closed");
+        if (company.closesAt !== null) return refuse(409, "closing_scheduled");
         if (company.paidUntil !== null) {
-          company.status = "closing_scheduled";
           company.closesAt = company.paidUntil;
           return ok(
             {
               id: company.id,
-              status: "closing_scheduled",
+              status: company.status,
               closes_at: company.closesAt,
               sessions_ended: 0,
               credits_lost: 0,
@@ -525,8 +628,7 @@ export function createCompaniesMock() {
         if (!allowed("organization.close")) return forbidden();
         const company = target();
         if (!("planName" in company)) return company;
-        if (company.status !== "closing_scheduled") return refuse(409, "closing_not_scheduled");
-        company.status = "active";
+        if (company.closesAt === null) return refuse(409, "closing_not_scheduled");
         company.closesAt = null;
         return ok(rowOf(company), "Undo a scheduled closing");
       }
@@ -616,6 +718,8 @@ export function createCompaniesMock() {
         if (!allowed("organization.get_all")) return forbidden();
         const q = (query.get("q") ?? "").toLowerCase();
         const status = query.get("status");
+        if (status !== null && status !== "" && !["active", "suspended", "closed"].includes(status))
+          return invalid("status", "invalid");
         const sort = query.get("sort") ?? "name";
         const dir = query.get("order") === "desc" ? -1 : 1;
         let rows = [...companies.values()]

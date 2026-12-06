@@ -1,18 +1,27 @@
 import type { NavEntry } from "@/lib/session";
-import { organizationsNav as generatedNav } from "./nav.generated";
 
 /** The tab "Roles" of the company page: it exists only where each company edits its roles (`org_custom_roles`). */
 export const ROLES_TAB_ID = "org.roles";
 
 /**
- * The company list of the platform (generated) and the tabs of the company page (Members, Invitations, Roles and
+ * The company list of the platform and the tabs of the company page (Members, Invitations, Roles and
  * Settings). The tabs are not menu entries: the menu shows one "Company" entry (`org.home`), lit on every tab. Each tab
  * still closes its own page: members need `organization.member_read`, invitations `organization.invite`, roles
  * `organization.role_manage`, and the settings are for everyone inside a company, because leaving a company is for
  * every member. In the end the backend decides.
  */
 export const organizationsNav: NavEntry[] = [
-  ...generatedNav,
+  {
+    id: "platform.organizations",
+    area: "platform",
+    labelKey: "organizations.nav.title",
+    icon: "building",
+    href: "/platform/organizations",
+    module: "organizations",
+    requires: { anyOf: ["organization.get_all"] },
+    order: 50,
+    mobile: "more",
+  },
   {
     id: "org.members",
     area: "org",

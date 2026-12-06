@@ -29,6 +29,8 @@ export const capabilitiesWireSchema = z.object({
       org_custom_roles: z.boolean().optional(),
       org_branding: z.enum(["off", "basic", "white_label"]).optional(),
       sub_accounts: z.boolean().optional(),
+      support_access: z.enum(["off", "read", "write"]).optional(),
+      support_session_minutes: z.number().int().positive().optional(),
     })
     .optional(),
   sessions: z
@@ -112,6 +114,10 @@ export interface SaasFlags {
   seats: boolean;
   customRoles: boolean;
   branding: "off" | "basic" | "white_label";
+  /** What the platform may do on a support visit (`TENANCY.SUPPORT_ACCESS`); `off`: no button, banner or visits list. */
+  supportAccess: "off" | "read" | "write";
+  /** How long a support visit lasts at most (`TENANCY.SUPPORT_SESSION_MINUTES`; 60, the backend default, when it does not say). */
+  supportMinutes: number;
 }
 
 /**
@@ -136,6 +142,8 @@ export function resolveSaas(
     seats: saas?.seats ?? false,
     customRoles: saas?.org_custom_roles ?? false,
     branding: saas?.org_branding ?? "off",
+    supportAccess: saas?.support_access ?? "off",
+    supportMinutes: saas?.support_session_minutes ?? 60,
   };
 }
 

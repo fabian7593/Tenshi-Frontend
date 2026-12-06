@@ -21,6 +21,28 @@ describe("CompanyList", () => {
     expect(enter).toHaveBeenCalledWith("o2");
   });
 
+  it("marks a suspended company, hides Enter and tells the owner the reason", () => {
+    const enter = vi.fn(() => Promise.resolve());
+    renderIntl(
+      <CompanyList
+        items={[
+          {
+            id: "o3",
+            name: "Globex",
+            role: "owner",
+            current: false,
+            suspended: true,
+            suspendedReason: "Unpaid invoice",
+          },
+        ]}
+        enter={enter}
+      />,
+    );
+    expect(screen.getByText("Suspended")).toBeInTheDocument();
+    expect(screen.getByTestId("suspended-reason")).toHaveTextContent("Reason: Unpaid invoice");
+    expect(screen.queryByRole("button", { name: "Enter Globex" })).toBeNull();
+  });
+
   it("speaks Spanish", () => {
     renderIntl(<CompanyList items={items} enter={vi.fn(() => Promise.resolve())} />, {
       locale: "es",

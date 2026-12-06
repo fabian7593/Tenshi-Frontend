@@ -52,7 +52,8 @@
       "type": "Type",
       "level": "Level",
       "token": "Invitation code",
-      "organization_id": "Company"
+      "organization_id": "Company",
+      "reason": "Reason"
     },
     "reason": {
       "invalid": "Check what you typed and try again.",
@@ -93,7 +94,14 @@
       "platform_permission": "That permission is not for companies and cannot be given.",
       "system_role": "That is a system role and cannot be changed.",
       "unknown_role": "That role does not exist.",
-      "unknown_permission": "That permission does not exist."
+      "unknown_permission": "That permission does not exist.",
+      "organization_suspended": "This company is suspended by the platform. Nobody can enter it until it is reactivated.",
+      "already_suspended": "That company is already suspended.",
+      "not_suspended": "That company is not suspended.",
+      "support_read_only": "Support mode: view only. This change was not made.",
+      "support_not_allowed": "Support mode does not allow handing a company over or closing it.",
+      "support_visit_ended": "The support visit ended.",
+      "not_in_support": "This session is not a support visit."
     }
   },
   "common": {
@@ -231,7 +239,9 @@
       "cancel": "Cancel",
       "all": "All companies",
       "limit": "You reached the limit of companies you can create.",
-      "invitations": "Pending invitations"
+      "invitations": "Pending invitations",
+      "suspended": "Suspended",
+      "suspendedReason": "Reason: {reason}"
     },
     "pendingInvitations": "{count, plural, one {# pending invitation} other {# pending invitations}}",
     "userMenu": "Menu of {name}",

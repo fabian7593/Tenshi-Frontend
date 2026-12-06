@@ -52,7 +52,8 @@
       "type": "Tipo",
       "level": "Nivel",
       "token": "Código de invitación",
-      "organization_id": "Empresa"
+      "organization_id": "Empresa",
+      "reason": "Motivo"
     },
     "reason": {
       "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
@@ -93,7 +94,14 @@
       "platform_permission": "Ese permiso no es para empresas y no se puede dar.",
       "system_role": "Ese es un rol del sistema y no se puede cambiar.",
       "unknown_role": "Ese rol no existe.",
-      "unknown_permission": "Ese permiso no existe."
+      "unknown_permission": "Ese permiso no existe.",
+      "organization_suspended": "La plataforma suspendió esta empresa. Nadie puede entrar hasta que se reactive.",
+      "already_suspended": "Esa empresa ya está suspendida.",
+      "not_suspended": "Esa empresa no está suspendida.",
+      "support_read_only": "Modo soporte: solo ver. No se hizo este cambio.",
+      "support_not_allowed": "El modo soporte no permite traspasar una empresa ni cerrarla.",
+      "support_visit_ended": "La visita de soporte terminó.",
+      "not_in_support": "Esta sesión no es una visita de soporte."
     }
   },
   "common": {
@@ -231,7 +239,9 @@
       "cancel": "Cancelar",
       "all": "Todas las empresas",
       "limit": "Llegaste al límite de empresas que puedes crear.",
-      "invitations": "Invitaciones pendientes"
+      "invitations": "Invitaciones pendientes",
+      "suspended": "Suspendida",
+      "suspendedReason": "Motivo: {reason}"
     },
     "pendingInvitations": "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}",
     "userMenu": "Menú de {name}",

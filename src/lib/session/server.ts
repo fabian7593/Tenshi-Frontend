@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { reasonOfError } from "../api-error";
+import type { ApiError } from "../tenshi";
 import { getConfig } from "../config/server";
 import type { Result } from "../result";
 import { buildSignInPath } from "../security/return-to";
@@ -28,6 +30,11 @@ export async function requireSession(): Promise<SessionData> {
   return redirect(buildSignInPath(headerStore.get(RETURN_TO_HEADER)));
 }
 
+/** The stable code of the refusal (`data.reason`), when the failure of the context call carries one. */
+function endedReason(error: { kind: string }): string | null {
+  return error.kind === "http" ? reasonOfError(error as ApiError) : null;
+}
+
 export type ContextLoader = (
   session: SessionData,
 ) => Promise<Result<SessionContext, { kind: string }>>;
@@ -49,8 +56,18 @@ export async function requireContext(
   const result = await loadOnce(loader, session);
   if (result.ok) return { session, context: result.value };
   if ("status" in result.error && result.error.status === 401) {
+    // A visit of the platform that ran out of time: it signs in again, and lands on the console of the companies
+    if (endedReason(result.error) === "support_visit_ended")
+      return redirect("/sign-in?support=ended&returnTo=%2Fplatform%2Forganizations");
     const headerStore = await headers();
     return redirect(buildSignInPath(headerStore.get(RETURN_TO_HEADER)));
   }
+  // A token that slipped into a company the platform just suspended: the person is told why they are out
+  if (
+    "status" in result.error &&
+    result.error.status === 403 &&
+    endedReason(result.error) === "organization_suspended"
+  )
+    return redirect("/sign-in?support=suspended");
   throw new ContextUnavailableError(result.error.kind);
 }

@@ -67,6 +67,28 @@ describe("context", () => {
     expect(meContextSchema.safeParse({ ...wire, pending_invitations: -1 }).success).toBe(false);
   });
 
+  it("reads a support visit, and none when the session is a normal one", () => {
+    expect(contextFromWire(meContextSchema.parse(wire)).support).toBeNull();
+    const context = contextFromWire(
+      meContextSchema.parse({
+        ...wire,
+        support: {
+          mode: "read",
+          until: "2026-12-10T15:40:00.000Z",
+          reason: "Ticket 4821",
+          organization_id: "org-1",
+        },
+      }),
+    );
+    expect(context.support).toEqual({
+      mode: "read",
+      until: "2026-12-10T15:40:00.000Z",
+      reason: "Ticket 4821",
+      organizationId: "org-1",
+    });
+    expect(contextFromWire(meContextSchema.parse({ ...wire, support: null })).support).toBeNull();
+  });
+
   it("rejects an invalid answer", () => {
     expect(meContextSchema.safeParse({ ...wire, tenancy: "x" }).success).toBe(false);
   });

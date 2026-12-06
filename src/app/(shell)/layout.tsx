@@ -17,7 +17,14 @@ import {
 } from "@/features/auth";
 import { listOrganizations, loadSaas, requireContext } from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
-import { ClosingNotice, createCompanyAction, navFor } from "@/features/organizations";
+import {
+  ClosingNotice,
+  createCompanyAction,
+  endSupportAction,
+  navFor,
+  SupportBanner,
+  SupportModeProvider,
+} from "@/features/organizations";
 import { LOCALES } from "@/lib/i18n/locale";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
@@ -112,8 +119,19 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
             : cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
       }}
     >
-      <ClosingNotice />
-      {children}
+      <SupportModeProvider mode={context.support?.mode ?? null}>
+        {context.support === null || context.organization === null ? null : (
+          <SupportBanner
+            companyName={context.organization.name}
+            mode={context.support.mode}
+            until={context.support.until}
+            reason={context.support.reason}
+            leave={endSupportAction}
+          />
+        )}
+        <ClosingNotice />
+        {children}
+      </SupportModeProvider>
     </AppShell>
   );
 }

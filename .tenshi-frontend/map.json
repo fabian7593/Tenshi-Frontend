@@ -145,6 +145,7 @@
       "/org/roles/new",
       "/org/settings",
       "/platform/organizations",
+      "/platform/organizations/[id]",
       "/welcome"
     ],
     "permissions": [
@@ -158,15 +159,15 @@
       "organization.update"
     ],
     "operations": [
-      "GET /me/usage",
-      "GET /organization/get_all"
+      "GET /me/usage"
     ],
     "tests": [
       "organizations/closing-hidden.test.ts",
       "organizations/components/company-list.test.tsx",
+      "organizations/components/support-banner.test.tsx",
+      "organizations/console-rules.test.ts",
       "organizations/invitations-rules.test.ts",
       "organizations/members-rules.test.ts",
-      "organizations/organizations.generated.test.ts",
       "organizations/roles-rules.test.ts",
       "organizations/seat-meter.test.ts"
     ]

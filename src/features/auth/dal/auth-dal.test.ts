@@ -140,13 +140,42 @@ describe("organizations", () => {
       envelopeOf([
         { organization_id: "o1", name: "Acme", role_code: "org_owner", current: true },
         { organization_id: 2, name: "Globex" },
+        {
+          organization_id: "o3",
+          name: "Initech",
+          role_code: "owner",
+          status: "suspended",
+          suspended_reason: "Unpaid invoice",
+        },
       ]),
     );
     expect(await listOrganizations(session())).toEqual({
       ok: true,
       value: [
-        { id: "o1", name: "Acme", role: "org_owner", current: true },
-        { id: "2", name: "Globex", role: "", current: false },
+        {
+          id: "o1",
+          name: "Acme",
+          role: "org_owner",
+          current: true,
+          suspended: false,
+          suspendedReason: null,
+        },
+        {
+          id: "2",
+          name: "Globex",
+          role: "",
+          current: false,
+          suspended: false,
+          suspendedReason: null,
+        },
+        {
+          id: "o3",
+          name: "Initech",
+          role: "owner",
+          current: false,
+          suspended: true,
+          suspendedReason: "Unpaid invoice",
+        },
       ],
     });
     expect(lastCall().url).toBe("http://backend.internal:3000/me/organizations");

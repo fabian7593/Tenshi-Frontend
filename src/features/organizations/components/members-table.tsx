@@ -17,6 +17,7 @@ import { changeRoleAction, removeMemberAction, transferOwnershipAction } from ".
 import { MEMBERS_TABLE, type RoleOption } from "../members-rules";
 import type { MemberState } from "../schemas";
 import { ChangeRoleDialog, RemoveMemberDialog, TransferDialog } from "./member-dialogs";
+import { useSupportBlock } from "./support-mode";
 
 /** One row of the table as the server worked it out: names, the role the person may see, and what they may do. */
 export interface MemberView {
@@ -63,6 +64,9 @@ export function MembersTable({
   const [open, setOpen] = useState<Open>(null);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [pending, startTransition] = useTransition();
+  // A support visit that only looks, or that may not hand the company over, sees those items turned off
+  const manageBlock = useSupportBlock("organization.member_manage");
+  const transferBlock = useSupportBlock("organization.transfer");
 
   const close = () => {
     setOpen(null);
@@ -155,6 +159,8 @@ export function MembersTable({
                   <>
                     {row.canManage ? (
                       <DropdownMenuItem
+                        disabled={manageBlock !== null}
+                        title={manageBlock ?? undefined}
                         onSelect={() => {
                           setOpen({ kind: "role", row });
                         }}
@@ -164,6 +170,8 @@ export function MembersTable({
                     ) : null}
                     {row.canTransfer ? (
                       <DropdownMenuItem
+                        disabled={transferBlock !== null}
+                        title={transferBlock ?? undefined}
                         onSelect={() => {
                           setOpen({ kind: "transfer", row });
                         }}
@@ -174,6 +182,8 @@ export function MembersTable({
                     {row.canManage ? (
                       <DropdownMenuItem
                         danger
+                        disabled={manageBlock !== null}
+                        title={manageBlock ?? undefined}
                         onSelect={() => {
                           setOpen({ kind: "remove", row });
                         }}

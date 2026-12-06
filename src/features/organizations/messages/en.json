@@ -52,7 +52,10 @@
       "waitingEmptyTitle": "No company yet",
       "waitingEmptyBody": "Ask the owner of your company to invite you, then open the link in the email.",
       "waitingForYou": "Waiting for you",
-      "orStart": "or start your own"
+      "orStart": "or start your own",
+      "suspendedTitle": "{name} is suspended",
+      "suspendedBody": "Nobody can enter it until the platform reactivates it.",
+      "suspendedReason": "Reason: {reason}"
     },
     "invitation": {
       "title": "You have an invitation",
@@ -73,6 +76,8 @@
       "current": "Current",
       "enter": "Enter",
       "enterCompany": "Enter {name}",
+      "suspended": "Suspended",
+      "suspendedReason": "Reason: {reason}",
       "pendingTitle": "Pending invitations",
       "none": "You have no pending invitations."
     },
@@ -315,6 +320,114 @@
         "deleteDone": "Role deleted.",
         "catalogFailedTitle": "We could not load the permissions",
         "catalogFailedBody": "Try again in a moment."
+      }
+    },
+    "console": {
+      "title": "Companies",
+      "description": "Every company of the platform. Open one to see it, rename it, suspend it or enter it as support.",
+      "search": "Search companies",
+      "noPlan": "No plan",
+      "empty": {
+        "title": "No companies found",
+        "body": "No company matches this search or filter."
+      },
+      "columns": {
+        "name": "Company",
+        "plan": "Plan",
+        "status": "Status",
+        "members": "Members"
+      },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "closed": "Closed",
+        "closingOn": "Closing on {date}"
+      },
+      "subscription": {
+        "active": "Active",
+        "trialing": "Trial",
+        "past_due": "Payment overdue"
+      },
+      "actions": {
+        "open": "Open",
+        "support": "Enter as support",
+        "rename": "Rename",
+        "suspend": "Suspend",
+        "reactivate": "Reactivate"
+      },
+      "detail": {
+        "tabTitle": "Company",
+        "description": "The state of this company and what you can do with it.",
+        "status": "Status",
+        "plan": "Plan",
+        "subscription": "Subscription",
+        "noSubscription": "None",
+        "members": "Members",
+        "created": "Created",
+        "suspended": "Suspended.",
+        "suspendedOn": "Suspended on {date}.",
+        "suspendedReason": "Reason: {reason}",
+        "closing": "Closing"
+      },
+      "reasonLabel": "Reason",
+      "reasonDialog": {
+        "cancel": "Cancel"
+      },
+      "rename": {
+        "title": "Rename company",
+        "body": "The new name shows for every member of the company.",
+        "save": "Save name"
+      },
+      "suspend": {
+        "title": "Suspend {name}",
+        "effects": "Nobody in the company can enter, their sessions close, billing pauses and the owner gets an email with the reason.",
+        "hint": "3 to 500 characters. The owner receives it by email.",
+        "confirm": "Suspend company"
+      },
+      "reactivate": {
+        "title": "Reactivate {name}?",
+        "body": "The company works again and billing resumes. The days it was suspended are given back to the paid period.",
+        "confirm": "Reactivate"
+      },
+      "support": {
+        "title": "Enter {name} as support",
+        "mode": {
+          "read": "View only: you can look at everything, but nothing can be changed.",
+          "write": "View and act: you can change things like the owner, except hand the company over or close it."
+        },
+        "rules": "The visit ends on its own after {minutes} minutes, is recorded in the audit and the owner of the company can see it.",
+        "reasonLabel": "Reason for the visit",
+        "hint": "3 to 500 characters. The owner can read it.",
+        "confirm": "Enter company"
+      }
+    },
+    "support": {
+      "readOnly": "Support mode: view only",
+      "notAllowed": "Support mode: handing the company over and closing it are not allowed",
+      "banner": {
+        "in": "You are in {name} as support",
+        "mode": {
+          "read": "view only",
+          "write": "view and act"
+        },
+        "ends": "ends at {time}",
+        "reason": "Reason: {reason}",
+        "leave": "Leave support"
+      },
+      "visits": {
+        "title": "Support visits",
+        "body": "Sometimes the platform team enters your company to answer a question. Every visit is listed here: who entered, why, for how long and whether they could only look or also act.",
+        "emptyTitle": "No visits yet",
+        "emptyBody": "Nobody from the platform has entered this company.",
+        "failed": "We could not load the visits. Try again in a moment.",
+        "unnamed": "Platform support",
+        "inProgress": "in progress",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "latest": "Showing the latest {count} visits.",
+        "mode": {
+          "read": "View only",
+          "write": "View and act"
+        }
       }
     },
     "closing": {

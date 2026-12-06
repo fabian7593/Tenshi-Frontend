@@ -154,9 +154,13 @@ export function createMembersMock(companies: CompaniesMock) {
             item.status === "active",
         );
       const myRole = me === undefined ? undefined : roleOf(organizationId, me.role);
-      const permissions = companies.effective(who.user, organizationId).permissions;
+      const permissions = companies.effective(
+        who.user,
+        organizationId,
+        who.support === true,
+      ).permissions;
       const allowed = (key: string) => permissions[key] !== undefined;
-      const level = myRole?.level ?? 0;
+      const level = myRole?.level ?? (who.support === true ? OWNER.level : 0);
       const company = store.company(organizationId);
 
       if (method === "GET" && path === "/me/usage") {

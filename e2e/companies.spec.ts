@@ -349,8 +349,8 @@ test.describe("companies", () => {
   test("the super admin sees every company and a member does not", async ({ page }) => {
     await signIn(page, ACCOUNTS.superMulti);
     await open(page, "/platform/organizations");
-    await expect(page.getByRole("cell", { name: "Acme Inc." })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "Hooli" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Acme Inc.", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Hooli", exact: true })).toBeVisible();
     await visible(page, "button", "Company: No company").click();
     await expect(page.getByRole("menuitem", { name: "All companies" })).toBeVisible();
     await page.context().clearCookies();

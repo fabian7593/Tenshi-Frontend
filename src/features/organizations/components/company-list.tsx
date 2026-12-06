@@ -11,6 +11,10 @@ export interface CompanyListItem {
   /** Code of the role of the person in that company (empty when the backend does not say). */
   role?: string;
   current: boolean;
+  /** The platform suspended the company: it shows a mark and cannot be entered. */
+  suspended?: boolean;
+  /** Why, when the backend tells this person (the owner). */
+  suspendedReason?: string | null;
 }
 
 /**
@@ -52,8 +56,15 @@ export function CompanyList({
             <div className="min-w-0 flex-1 basis-48">
               <b className="block break-words">{item.name}</b>
               {role === null ? null : <div className="text-xs text-muted">{role}</div>}
+              {item.suspended === true && item.suspendedReason ? (
+                <div className="mt-1 break-words text-xs text-muted" data-testid="suspended-reason">
+                  {t("suspendedReason", { reason: item.suspendedReason })}
+                </div>
+              ) : null}
             </div>
-            {item.current ? (
+            {item.suspended === true ? (
+              <Badge tone="warning">{t("suspended")}</Badge>
+            ) : item.current ? (
               <Badge tone="accent" aria-current="true">
                 <Check className="me-1 size-3.5" aria-hidden="true" />
                 {t("current")}

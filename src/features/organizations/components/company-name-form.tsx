@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Button, Field, InlineAlert, Input, submitKeeping } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { COMPANY_NAME_MAX, type CompanyState } from "../schemas";
@@ -16,16 +16,22 @@ export function CompanyNameForm({
   submitLabel,
   successLabel,
   readOnly = false,
+  onSaved,
 }: {
   action: (previous: CompanyState, formData: FormData) => Promise<CompanyState>;
   initialName?: string;
   submitLabel: string;
   successLabel?: string;
   readOnly?: boolean;
+  /** Called once the action says it is done (a dialog closes itself with it). */
+  onSaved?: () => void;
 }) {
   const t = useTranslations("organizations.fields");
   const errors = useErrorText();
   const [state, formAction, pending] = useActionState<CompanyState, FormData>(action, {});
+  useEffect(() => {
+    if (state.ok === true) onSaved?.();
+  }, [state, onSaved]);
   const nameIssue = state.view?.issues?.find((issue) => issue.field === "name");
   const fieldError = nameIssue === undefined ? undefined : errors.issueText(nameIssue, t("name"));
   const notice =

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ErrorView } from "@/lib/api-error";
+import { REASON_MAX, REASON_MIN } from "./console-rules";
 import type { InvitationDelivery } from "./invitations-rules";
 
 /** Name of a company: 1 to 150 characters (`OrganizationInput.name`). */
@@ -45,6 +46,28 @@ export function nameIssue(code: "required" | "too_long"): ErrorView {
       },
     ],
   };
+}
+
+/**
+ * Checks the reason typed in a dialog of the console (suspend, enter as support): 3 to 500 characters once trimmed.
+ * The error is already an `ErrorView` of the field `reason`.
+ */
+export function readReason(
+  value: FormDataEntryValue | null,
+): { ok: true; reason: string } | { ok: false; view: ErrorView } {
+  const reason = typeof value === "string" ? value.trim() : "";
+  const refuse = (code: "required" | "too_short" | "too_long", params?: Record<string, number>) =>
+    ({
+      ok: false,
+      view: {
+        kind: "refused",
+        issues: [{ field: "reason", code, ...(params === undefined ? {} : { params }) }],
+      },
+    }) as const;
+  if (reason === "") return refuse("required");
+  if (reason.length < REASON_MIN) return refuse("too_short", { min: REASON_MIN });
+  if (reason.length > REASON_MAX) return refuse("too_long", { max: REASON_MAX });
+  return { ok: true, reason };
 }
 
 /** Checks the name typed in a form; the error is already an `ErrorView`. */

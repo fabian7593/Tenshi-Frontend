@@ -23,6 +23,7 @@ import {
   type InvitationStatus,
 } from "../invitations-rules";
 import { DeliveryNotice } from "./invite-form";
+import { useSupportBlock } from "./support-mode";
 
 /** One row of the invitation table, worked out on the server (names of roles, who invited). */
 export interface InvitationView {
@@ -64,6 +65,7 @@ export function InvitationsTable({
   const [revoking, setRevoking] = useState<InvitationView | null>(null);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [delivery, setDelivery] = useState<InvitationDelivery | null>(null);
+  const inviteBlock = useSupportBlock("organization.invite");
 
   const resend = (row: InvitationView) => {
     setFailure(undefined);
@@ -150,6 +152,8 @@ export function InvitationsTable({
             <>
               {row.canResend ? (
                 <DropdownMenuItem
+                  disabled={inviteBlock !== null}
+                  title={inviteBlock ?? undefined}
                   onSelect={() => {
                     resend(row);
                   }}
@@ -160,6 +164,8 @@ export function InvitationsTable({
               {canRevoke(row) ? (
                 <DropdownMenuItem
                   danger
+                  disabled={inviteBlock !== null}
+                  title={inviteBlock ?? undefined}
                   onSelect={() => {
                     setFailure(undefined);
                     setRevoking(row);

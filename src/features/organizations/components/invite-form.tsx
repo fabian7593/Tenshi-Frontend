@@ -18,6 +18,7 @@ import { inviteAction } from "../actions/invitations";
 import type { InvitationDelivery } from "../invitations-rules";
 import type { RoleOption } from "../members-rules";
 import type { MemberState } from "../schemas";
+import { useSupportBlock } from "./support-mode";
 
 /** What an invitation or a new send answers: a link to copy, shown once (the backend keeps only a hash of it). */
 export function DeliveryNotice({ delivery }: { delivery: InvitationDelivery }) {
@@ -61,7 +62,10 @@ export function InviteForm({
   const [state, formAction, pending] = useActionState<MemberState, FormData>(inviteAction, {});
   const [role, setRole] = useState(roles[roles.length - 1]?.code ?? "");
   const formRef = useRef<HTMLFormElement>(null);
-  const off = disabledReason !== undefined || roles.length === 0;
+  // A support visit that only looks turns the form off too
+  const supportBlock = useSupportBlock("organization.invite");
+  const reason = disabledReason ?? supportBlock ?? undefined;
+  const off = reason !== undefined || roles.length === 0;
   const issue = (field: string) => state.view?.issues?.find((item) => item.field === field);
   const emailIssue = issue("email");
   const roleIssue = issue("role_code");
@@ -76,9 +80,7 @@ export function InviteForm({
   }, [delivery]);
   return (
     <div className="flex flex-col gap-4" id="invite">
-      {disabledReason === undefined ? null : (
-        <InlineAlert tone="warning">{disabledReason}</InlineAlert>
-      )}
+      {reason === undefined ? null : <InlineAlert tone="warning">{reason}</InlineAlert>}
       {roles.length === 0 ? <InlineAlert tone="info">{t("noRoles")}</InlineAlert> : null}
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
       {delivery === undefined ? null : <DeliveryNotice delivery={delivery} />}

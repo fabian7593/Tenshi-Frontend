@@ -55,12 +55,19 @@ export async function addCompany(
   return { ok: true, value: { id: String(result.value.data.id) } };
 }
 
-/** `PUT /organization/edit`: renames the company the session works in. */
+/**
+ * `PUT /organization/edit`: renames the company the session works in, or (with `id`) another one: only the platform may
+ * rename another company; for anyone else the backend answers 404.
+ */
 export async function renameCompany(
   session: SessionData,
   name: string,
+  id?: string,
 ): Promise<Result<true, ApiError>> {
-  const result = await call(session, "PUT", "/organization/edit", anyData, { body: { name } });
+  const result = await call(session, "PUT", "/organization/edit", anyData, {
+    body: { name },
+    ...(id === undefined ? {} : { query: { id } }),
+  });
   return result.ok ? { ok: true, value: true } : result;
 }
 

@@ -81,7 +81,7 @@ because it is a flow, not CRUD.
 | Company settings | `PUT /organization/edit`, `GET /me/context` | `organization.update` | generated form | Name and the fields of `OrganizationInput`. |
 | Transfer ownership | `POST /organization_member/{id}/transfer_ownership` | `organization.transfer` (owner) | hand | Typed confirmation of the company name; the old owner becomes admin. |
 | Close company | `DELETE /organization/delete` | `organization.close` (owner) | hand | Typed confirmation; explains what is lost (members, wallet). Active subscription must be canceled first (check in 2a with the backend, see Q8 and request B7). |
-| Companies (platform) | `GET /organization/get_all` | `organization.get_all` | generated list + hand detail | Search, plan, status, members count, wallet. "Open as" is out of scope. |
+| Companies (platform) | `GET /organization/get_all` | `organization.get_all` | hand list + hand detail (2a.4) | Search, status filter, plan, members, detail with rename, suspend and reactivate (with a reason), close and undo, and **Enter as support** (`POST /organization/support_session`, a banner and a visits section; `TENANCY.SUPPORT_ACCESS`). See spec 110 section 16. |
 
 States: empty (no company yet: create one), error (slug taken: field error from the backend), loading (switcher shows a
 skeleton chip). Phone: switcher is a bottom sheet from the top bar chip.

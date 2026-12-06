@@ -1,6 +1,10 @@
-export { OrganizationsPage } from "./pages.generated";
+export { CompaniesPage, CompanyDetailPage } from "./console-pages";
 export { navFor, organizationsNav } from "./nav";
-export { AccountCompaniesPage, ClosingNotice, CompanySettingsPage, WelcomePage } from "./pages";
+export { AccountCompaniesPage, ClosingNotice, WelcomePage } from "./pages";
+export { CompanySettingsPage } from "./settings-page";
 export { createCompanyAction } from "./actions/company";
+export { endSupportAction } from "./actions/console";
 export { InvitationsPage, MembersPage, OrgHomePage } from "./org-pages";
 export { RoleEditorPage, RolesPage } from "./roles-pages";
+export { SupportBanner } from "./components/support-banner";
+export { SupportModeProvider } from "./components/support-mode";

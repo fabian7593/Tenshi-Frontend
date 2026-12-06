@@ -3,12 +3,11 @@
 import { Building2, Check, ChevronDown, Layers, MailOpen, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import {
   Button,
   Badge,
   cn,
-  Dialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -17,14 +16,10 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Field,
-  InlineAlert,
-  Input,
   Sheet,
-  submitKeeping,
 } from "@/components/ui";
-import { useErrorText } from "@/lib/api-error/use-error-text";
-import type { ShellActions, ShellCreateState, ShellOrganization } from "./types";
+import { NewCompanyDialog, SuspendedReason } from "./company-parts";
+import type { ShellActions, ShellOrganization } from "./types";
 
 export interface OrgSwitcherProps {
   name: string | null;
@@ -39,54 +34,6 @@ export interface OrgSwitcherProps {
   filled?: boolean;
   /** `sheet`: a bottom sheet (phones). Otherwise a menu under the button. */
   mode?: "menu" | "sheet";
-}
-
-/** The new-company dialog of the switcher: one field, the same action as the welcome screen. */
-function NewCompanyDialog({
-  open,
-  onOpenChange,
-  createCompany,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  createCompany: NonNullable<ShellActions["createCompany"]>;
-}) {
-  const t = useTranslations("shell.company");
-  const errors = useErrorText();
-  const [state, action, pending] = useActionState<ShellCreateState, FormData>(createCompany, {});
-  const nameIssue = state.view?.issues?.find((issue) => issue.field === "name");
-  const fieldError = nameIssue === undefined ? undefined : errors.issueText(nameIssue, t("name"));
-  const notice =
-    state.view !== undefined && nameIssue === undefined ? errors.text(state.view) : undefined;
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t("newTitle")}
-      description={t("newBody")}
-    >
-      <form onSubmit={submitKeeping(action)} className="flex flex-col gap-4" noValidate>
-        {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
-        <Field label={t("name")} error={fieldError} required>
-          {(control) => <Input {...control} name="name" autoComplete="organization" />}
-        </Field>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              onOpenChange(false);
-            }}
-          >
-            {t("cancel")}
-          </Button>
-          <Button type="submit" variant="primary" loading={pending}>
-            {t("create")}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
-  );
 }
 
 /**
@@ -170,17 +117,25 @@ export function OrgSwitcher({
                   <button
                     type="button"
                     aria-current={organization.current ? "true" : undefined}
+                    disabled={organization.suspended === true}
                     onClick={() => {
                       setSheetOpen(false);
                       choose(organization.id);
                     }}
                     className={cn(
-                      "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-start text-sm transition-colors duration-[var(--duration)] hover:bg-surface-hover active:bg-surface-2",
+                      "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start text-sm transition-colors duration-[var(--duration)] hover:bg-surface-hover active:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent",
                       organization.current && "bg-accent-soft font-semibold",
                     )}
                   >
-                    <span className="min-w-0 flex-1 truncate">{organization.name}</span>
-                    <span className="text-xs text-muted">{roleLabel(organization.role)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{organization.name}</span>
+                      <SuspendedReason organization={organization} />
+                    </span>
+                    {organization.suspended === true ? (
+                      <Badge tone="warning">{t("company.suspended")}</Badge>
+                    ) : (
+                      <span className="text-xs text-muted">{roleLabel(organization.role)}</span>
+                    )}
                     {organization.current ? (
                       <Check className="size-4 text-accent" aria-hidden="true" />
                     ) : null}
@@ -236,9 +191,22 @@ export function OrgSwitcher({
             <DropdownMenuLabel>{t("organizations")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={current?.id ?? ""} onValueChange={choose}>
               {organizations.map((organization) => (
-                <DropdownMenuRadioItem key={organization.id} value={organization.id}>
-                  <span className="min-w-0 flex-1 truncate">{organization.name}</span>
-                  <span className="ms-3 text-xs text-muted">{roleLabel(organization.role)}</span>
+                <DropdownMenuRadioItem
+                  key={organization.id}
+                  value={organization.id}
+                  disabled={organization.suspended === true}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{organization.name}</span>
+                    <SuspendedReason organization={organization} />
+                  </span>
+                  {organization.suspended === true ? (
+                    <Badge tone="warning" className="ms-3">
+                      {t("company.suspended")}
+                    </Badge>
+                  ) : (
+                    <span className="ms-3 text-xs text-muted">{roleLabel(organization.role)}</span>
+                  )}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

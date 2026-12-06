@@ -3,11 +3,27 @@ import { z } from "zod";
 /** Session context (specs/030-roles-and-navigation.md, section 3). Roles are never compared by id. */
 export type SystemKey = "super_admin" | "admin" | "client" | "owner";
 
+/** What a support visit may do: `read` only looks, `write` acts like the owner except handing over and closing. */
+export type SupportMode = "read" | "write";
+
+export interface SupportVisit {
+  mode: SupportMode;
+  /** When the visit ends (ISO date). */
+  until: string;
+  reason: string;
+  organizationId: string;
+}
+
 export interface SessionContext {
   user: { id: string; email: string; name: string };
   role: { code: string; name: string; level: number; systemKey: SystemKey | null };
   /** Multi-tenant only; `null` when the account is not working inside a company yet. */
   organization: { id: string; name: string; role: string; closesAt: string | null } | null;
+  /**
+   * The session is a support visit (the platform entered the company, it is not a member): the mode, the end time and
+   * the reason. `null` in a normal session. The banner on every page comes from it.
+   */
+  support: SupportVisit | null;
   /** The account may start a company now (platform role, the switch and the limit; always false in single mode). */
   canCreateOrganization: boolean;
   /** Why not, when the backend says (`organization_limit`, `creation_not_allowed`); `null` when it may. */
@@ -49,6 +65,15 @@ export const meContextSchema = z.object({
       closes_at: z.string().nullish(),
     })
     .nullable(),
+  /** Backend 2.1 (platform console): set when this session is a support visit; `null` in a normal session. */
+  support: z
+    .object({
+      mode: z.enum(["read", "write"]),
+      until: z.string(),
+      reason: z.string(),
+      organization_id: z.union([z.string(), z.number()]),
+    })
+    .nullish(),
   /** Backend 2.1j: whether this account may create a company now. */
   can_create_organization: z.boolean().optional(),
   create_organization_denied: z.enum(["organization_limit", "creation_not_allowed"]).nullish(),
@@ -83,6 +108,15 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
             name: wire.organization.name ?? "",
             role: wire.organization.role,
             closesAt: wire.organization.closes_at ?? null,
+          },
+    support:
+      wire.support === null || wire.support === undefined
+        ? null
+        : {
+            mode: wire.support.mode,
+            until: wire.support.until,
+            reason: wire.support.reason,
+            organizationId: String(wire.support.organization_id),
           },
     canCreateOrganization: wire.can_create_organization === true,
     createOrganizationDenied: wire.create_organization_denied ?? null,

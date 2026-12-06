@@ -2006,7 +2006,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The organizations where the user is an active member */
+        /**
+         * The organizations where the user is an active member
+         * @description A company the platform suspended is listed with status suspended (switching into it answers 403 organization_suspended); suspended_reason is told to its owner only.
+         */
         get: operations["getMeOrganizations"];
         put?: never;
         post?: never;
@@ -2911,8 +2914,31 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Rename the active organization */
+        /**
+         * Rename the active organization (the super admin may rename any one with ?id=)
+         * @description Without ?id= it renames the active organization. With the id of another one only the platform super admin may: anyone else gets 404 not_found, like close_preview. The audit event says via platform when the super admin renames another company. A closed company cannot be renamed (409 organization_closed).
+         */
         put: operations["putOrganizationEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One organization, with the same row as get_all (members, plan, subscription state, credits, closing and suspension)
+         * @description The platform (organization.get_all) reads any company. Anyone else may read only their active company: any other id, and an id that does not exist, answers 404 not_found (the rule of close_preview). suspended_reason is shown to the platform and to the owner of the company only.
+         */
+        get: operations["getOrganizationGet"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2929,11 +2955,111 @@ export interface paths {
         };
         /**
          * Every organization of the platform, with its members, plan, subscription state and credit balance
-         * @description The numbers are read with grouped queries for the page (never one per row). credit_balance is only present when the credits module is on.
+         * @description The numbers are read with grouped queries for the page (never one per row). credit_balance is only present when the credits module is on. ?status= takes active, suspended or closed; suspended_at and suspended_reason say when and why the platform suspended a company.
          */
         get: operations["getOrganizationGetAll"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reactivate a suspended company (the platform super admin)
+         * @description Billing runs again and gives the paid days back: the end of the paid period moves forward by the time the company was suspended (paid until 2026-12-31, suspended 12-10, reactivated 12-15: paid until 2027-01-05). A past_due subscription stays past_due and its dunning resumes. The owner gets an email. 409 with reason not_suspended or organization_closed; 404 when the company does not exist.
+         */
+        post: operations["postOrganizationReactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/support_session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enter a company as support (the platform super admin)
+         * @description Answers new tokens like POST /me/organization, marked as a support visit: no membership is made (no seat, not in the list of members). Inside, support has the permissions of the owner role. Mode read (TENANCY.SUPPORT_ACCESS = read): only GET and HEAD answer; anything else is 403 support_read_only, except ending the visit and the /me switch routes. Mode write: everything except organization.transfer and organization.close (403 support_not_allowed); every change is audited with via support and the visit id. The visit ends at its time (TENANCY.SUPPORT_SESSION_MINUTES; a refresh after it answers 401 support_visit_ended), with POST /organization/support_session/end, or when switching company. The super admin holds one open visit at a time. 404 while TENANCY.SUPPORT_ACCESS is off; 409 organization_closed for a closed company; an active or suspended one may be visited. Both settings are deployment config, never a screen.
+         */
+        post: operations["postOrganizationSupportSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/support_session/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End the support visit of this session
+         * @description Answers new tokens without a company (like POST /me/organization with organization_id null). 409 not_in_support when the session is not a visit; 404 while TENANCY.SUPPORT_ACCESS is off. Allowed in mode read too.
+         */
+        post: operations["postOrganizationSupportSessionEnd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/support_visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who entered the active company as support, newest first
+         * @description For whoever holds organization.update in the active company. Shows the name (never the email) of who entered, the reason, the mode and the times. Paged. It stays readable while TENANCY.SUPPORT_ACCESS is off, as a history.
+         */
+        get: operations["getOrganizationSupportVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suspend a company (the platform super admin)
+         * @description Every session of the company ends; switching into it answers 403 organization_suspended and sign-in and refresh skip it; its tokens get 403 organization_suspended at the door (except /me/context, /me/organizations, /me/organization and support visits). Billing pauses (module billing): no renewal, no retry, no dunning email, no expiry; the credits are kept. A scheduled closing stays scheduled. The owner gets an email with the reason. 409 with reason already_suspended or organization_closed; 404 when the company does not exist. Nothing is deleted.
+         */
+        post: operations["postOrganizationSuspend"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4921,6 +5047,9 @@ export interface components {
             /** Format: date-time */
             closing_at?: string | null;
             /** Format: date-time */
+            suspended_at?: string | null;
+            suspended_reason?: string | null;
+            /** Format: date-time */
             created_date?: string;
             /** Format: date-time */
             updated_date?: string;
@@ -5052,6 +5181,22 @@ export interface components {
                  */
                 closes_at: string | null;
             } | null;
+            /** @description Set when this session is a support visit (the platform super admin entered the company with POST /organization/support_session): show a banner with the reason and the end time. null in a normal session. */
+            support: {
+                /**
+                 * @description read: only reading answers; write: everything except handing the company over and closing it
+                 * @enum {string}
+                 */
+                mode: "read" | "write";
+                /**
+                 * Format: date-time
+                 * @description When the visit ends; after it the tokens answer 401 support_visit_ended
+                 */
+                until: string;
+                /** @description The reason the visit was opened with */
+                reason: string;
+                organization_id: string;
+            } | null;
             permissions: {
                 key: string;
                 /** @enum {string} */
@@ -5098,6 +5243,13 @@ export interface components {
         };
         MyOrganization: {
             organization_id: string;
+            /**
+             * @description suspended: the platform stopped the company; it is listed so the person knows why they cannot enter, but switching into it answers 403 organization_suspended
+             * @enum {string}
+             */
+            status: "active" | "suspended";
+            /** @description Why it is suspended; only the owner of the company is told (null for everyone else and when it is not suspended) */
+            suspended_reason: string | null;
             name: string;
             /** @description Its role in that organization */
             role_code: string;
@@ -5394,8 +5546,11 @@ export interface components {
             /** @description The id of the organization (the org claim of the tokens) */
             id: string;
             name: string;
-            /** @enum {string} */
-            status: "active" | "closed";
+            /**
+             * @description suspended: the platform stopped it (nobody can enter, billing is paused) until it is reactivated
+             * @enum {string}
+             */
+            status: "active" | "suspended" | "closed";
             /** @description The user that created it (its first owner) */
             created_by: string | null;
             /** Format: date-time */
@@ -5405,6 +5560,13 @@ export interface components {
              * @description The last paid day when a closing is scheduled; null: none
              */
             closing_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the platform suspended it; null: it is not suspended
+             */
+            suspended_at: string | null;
+            /** @description Why the platform suspended it; null: it is not suspended (hidden from people who are not the platform or the owner) */
+            suspended_reason: string | null;
             /** Format: date-time */
             created_date: string;
             /** Format: date-time */
@@ -5450,8 +5612,11 @@ export interface components {
             /** @description The id of the organization (the org claim of the tokens) */
             id: string;
             name: string;
-            /** @enum {string} */
-            status: "active" | "closed";
+            /**
+             * @description suspended: the platform stopped it (nobody can enter, billing is paused) until it is reactivated
+             * @enum {string}
+             */
+            status: "active" | "suspended" | "closed";
             /** @description The user that created it (its first owner) */
             created_by: string | null;
             /** Format: date-time */
@@ -5461,6 +5626,13 @@ export interface components {
              * @description The last paid day when a closing is scheduled; null: none
              */
             closing_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the platform suspended it; null: it is not suspended
+             */
+            suspended_at: string | null;
+            /** @description Why the platform suspended it; null: it is not suspended (hidden from people who are not the platform or the owner) */
+            suspended_reason: string | null;
             /** Format: date-time */
             created_date: string;
             /** Format: date-time */
@@ -5477,6 +5649,74 @@ export interface components {
             subscription_status: "trialing" | "active" | "past_due" | null;
             /** @description Credits left; only present when the credits module is on (null: it never had a wallet) */
             credit_balance?: number | null;
+        };
+        OrganizationReactivateResult: {
+            id: string;
+            /** @enum {string} */
+            status: "active";
+            /** @description true when a paused subscription runs again */
+            billing_resumed: boolean;
+            /** @description The days the paid period moved forward (the time it was suspended); 0 without billing */
+            days_given_back: number;
+        };
+        OrganizationSupportSession: {
+            access_token: string;
+            refresh_token: string;
+            /** @description The screens of the owner role (the visit has the permissions of the owner) */
+            screens_access: string[] | null;
+            organization_id: string;
+            /** @description The role the visit works with: the owner's */
+            organization_role: string;
+            support: {
+                visit_id: string;
+                /**
+                 * @description read: only reading answers; write: everything except handing the company over and closing it
+                 * @enum {string}
+                 */
+                mode: "read" | "write";
+                reason: string;
+                /**
+                 * Format: date-time
+                 * @description When the visit ends (TENANCY.SUPPORT_SESSION_MINUTES)
+                 */
+                until: string;
+            };
+        };
+        OrganizationSupportVisit: {
+            id: string;
+            organization_id: string;
+            /** @description The name (never the email) of who entered; null when the account has no name */
+            user_name: string | null;
+            reason: string;
+            /**
+             * @description read: only reading answers; write: everything except handing the company over and closing it
+             * @enum {string}
+             */
+            mode: "read" | "write";
+            /** Format: date-time */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description When the visit was to end
+             */
+            ends_at: string;
+            /**
+             * Format: date-time
+             * @description When it ended (by hand, by its time, or because the company was suspended or closed); null while it is open
+             */
+            ended_at: string | null;
+        };
+        OrganizationSuspendResult: {
+            id: string;
+            /** @enum {string} */
+            status: "suspended";
+            /** Format: date-time */
+            suspended_at: string;
+            suspended_reason: string;
+            /** @description The sessions of the company that ended (every member's) */
+            sessions_ended: number;
+            /** @description true when a subscription was paused (false: billing is off or the company has none) */
+            billing_paused: boolean;
         };
         PlanPriceAdmin: {
             id: number;
@@ -6886,6 +7126,8 @@ export interface operations {
                      *           "seats": false,
                      *           "org_custom_roles": false,
                      *           "members_direct_add": false,
+                     *           "support_access": "off",
+                     *           "support_session_minutes": 60,
                      *           "org_branding": "off",
                      *           "sub_accounts": false
                      *         },
@@ -6943,6 +7185,13 @@ export interface operations {
                                 org_custom_roles: boolean;
                                 /** @description POST /organization_member/add works (the company adds an existing account without an invitation); false = it answers 404 and people join by invitation */
                                 members_direct_add: boolean;
+                                /**
+                                 * @description What the platform super admin may do on a support visit inside a company (POST /organization/support_session): off = the support routes answer 404, read = it sees and changes nothing, write = it acts like the owner except handing the company over and closing it. Always off in single mode
+                                 * @enum {string}
+                                 */
+                                support_access: "off" | "read" | "write";
+                                /** @description How long a support visit lasts at most, in minutes (TENANCY.SUPPORT_SESSION_MINUTES): after it the visit ends on its own */
+                                support_session_minutes: number;
                                 /**
                                  * @description Reserved (2.1l)
                                  * @enum {string}
@@ -11726,6 +11975,7 @@ export interface operations {
                      *           "role": "admin",
                      *           "closes_at": null
                      *         },
+                     *         "support": null,
                      *         "can_create_organization": true,
                      *         "create_organization_denied": null,
                      *         "pending_invitations": 0,
@@ -12376,6 +12626,8 @@ export interface operations {
                      *         "created_by": "<created_by>",
                      *         "closed_date": "2026-01-01T00:00:00.000Z",
                      *         "closing_at": "2026-01-01T00:00:00.000Z",
+                     *         "suspended_at": "2026-01-01T00:00:00.000Z",
+                     *         "suspended_reason": "<suspended_reason>",
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
@@ -12474,7 +12726,9 @@ export interface operations {
                      *           "name": "Example Inc.",
                      *           "role_code": "owner",
                      *           "last_used_at": "2026-12-01T09:00:00.000Z",
-                     *           "current": true
+                     *           "current": true,
+                     *           "status": "active",
+                     *           "suspended_reason": null
                      *         }
                      *       ],
                      *       "info": "The organizations where the user is an active member"
@@ -15699,6 +15953,8 @@ export interface operations {
                      *         "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "closed_date": null,
                      *         "closing_at": null,
+                     *         "suspended_at": null,
+                     *         "suspended_reason": null,
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
@@ -15869,7 +16125,9 @@ export interface operations {
     };
     putOrganizationEdit: {
         parameters: {
-            query?: never;
+            query?: {
+                id?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -15905,10 +16163,12 @@ export interface operations {
                      *         "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "closed_date": null,
                      *         "closing_at": null,
+                     *         "suspended_at": null,
+                     *         "suspended_reason": null,
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "Rename the active organization"
+                     *       "info": "Rename the active organization (the super admin may rename any one with ?id=)"
                      *     }
                      */
                     "application/json": {
@@ -15921,6 +16181,63 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationGet: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "name": "Example Inc.",
+                     *         "status": "suspended",
+                     *         "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "closed_date": null,
+                     *         "closing_at": null,
+                     *         "suspended_at": "2026-12-10T08:00:00.000Z",
+                     *         "suspended_reason": "Chargeback under review",
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-12-10T08:00:00.000Z",
+                     *         "members_count": 4,
+                     *         "plan_code": "pro",
+                     *         "plan_name": "Pro",
+                     *         "subscription_status": "active",
+                     *         "credit_balance": 120
+                     *       },
+                     *       "info": "One organization, with the same row as get_all (members, plan, subscription state, credits, closing and suspension)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationListRow"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -15964,6 +16281,8 @@ export interface operations {
                      *           "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "closed_date": null,
                      *           "closing_at": null,
+                     *           "suspended_at": null,
+                     *           "suspended_reason": null,
                      *           "created_date": "2026-01-15T10:30:00.000Z",
                      *           "updated_date": "2026-01-15T10:30:00.000Z",
                      *           "members_count": 4,
@@ -15987,6 +16306,305 @@ export interface operations {
                         data: components["schemas"]["OrganizationListRow"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationReactivate: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "<name>"
+                 *     }
+                 */
+                "application/json": components["schemas"]["OrganizationInput"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "status": "active",
+                     *         "billing_resumed": true,
+                     *         "days_given_back": 5
+                     *       },
+                     *       "info": "Reactivate a suspended company (the platform super admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationReactivateResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationSupportSession: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Ticket 4821: the invoices do not load"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description Trimmed; 3 to 500 characters */
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "access_token": "eyJhbGciOi...",
+                     *         "refresh_token": "eyJhbGciOi...",
+                     *         "screens_access": [
+                     *           "ui.organizations"
+                     *         ],
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "organization_role": "org_owner",
+                     *         "support": {
+                     *           "visit_id": "3f1c7a9e-6b2d-4e8a-9c41-5d7e0a2b9f10",
+                     *           "mode": "read",
+                     *           "reason": "Ticket 4821: the invoices do not load",
+                     *           "until": "2026-12-10T09:00:00.000Z"
+                     *         }
+                     *       },
+                     *       "info": "Enter a company as support (the platform super admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationSupportSession"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationSupportSessionEnd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "<name>"
+                 *     }
+                 */
+                "application/json": components["schemas"]["OrganizationInput"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "access_token": "eyJhbGciOi...",
+                     *         "refresh_token": "eyJhbGciOi...",
+                     *         "screens_access": [],
+                     *         "organization_id": null,
+                     *         "organization_role": null
+                     *       },
+                     *       "info": "End the support visit of this session"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            access_token: string;
+                            refresh_token: string;
+                            screens_access: string[] | null;
+                            organization_id: null;
+                            organization_role: null;
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationSupportVisits: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": "3f1c7a9e-6b2d-4e8a-9c41-5d7e0a2b9f10",
+                     *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "user_name": "Ana Soporte",
+                     *           "reason": "Ticket 4821: the invoices do not load",
+                     *           "mode": "read",
+                     *           "started_at": "2026-12-10T08:00:00.000Z",
+                     *           "ends_at": "2026-12-10T09:00:00.000Z",
+                     *           "ended_at": "2026-12-10T08:20:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Who entered the active company as support, newest first"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationSupportVisit"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationSuspend: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Chargeback under review"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description Trimmed; 3 to 500 characters */
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "status": "suspended",
+                     *         "suspended_at": "2026-12-10T08:00:00.000Z",
+                     *         "suspended_reason": "Chargeback under review",
+                     *         "sessions_ended": 6,
+                     *         "billing_paused": true
+                     *       },
+                     *       "info": "Suspend a company (the platform super admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationSuspendResult"];
+                        info?: string | null;
                     };
                 };
             };
