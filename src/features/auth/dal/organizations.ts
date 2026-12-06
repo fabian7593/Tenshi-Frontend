@@ -20,6 +20,8 @@ const tokensSchema = envelope(
 export interface OrganizationChoice {
   id: string;
   name: string;
+  /** Code of the role of the person in that company. */
+  role: string;
   current: boolean;
 }
 
@@ -38,6 +40,7 @@ export async function listOrganizations(
     value: result.value.data.map((item) => ({
       id: String(item.organization_id),
       name: item.name,
+      role: item.role_code ?? "",
       current: item.current === true,
     })),
   };

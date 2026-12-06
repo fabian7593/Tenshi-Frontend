@@ -2,6 +2,7 @@
 
 import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
@@ -23,10 +24,11 @@ import { USER_STATUSES, type UsersState } from "../schemas";
 
 function Notice({ state, saved }: { state: UsersState; saved?: string }) {
   const t = useTranslations("users.errors");
+  const errors = useErrorText();
   if (state.ok === true && saved !== undefined)
     return <InlineAlert tone="success">{saved}</InlineAlert>;
   if (state.error === undefined) return null;
-  return <InlineAlert tone="danger">{state.backendMessage ?? t(state.error)}</InlineAlert>;
+  return <InlineAlert tone="danger">{errors.orElse(state.backend, t(state.error))}</InlineAlert>;
 }
 
 /** Create a user (`user` undefined) or edit one. The role of an existing user changes in its own card. */

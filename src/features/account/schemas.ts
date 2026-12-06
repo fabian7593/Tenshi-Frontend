@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ErrorView } from "@/lib/api-error";
 import {
   passwordServerField,
   textField as required,
@@ -80,8 +81,8 @@ export interface AccountState {
   fields?: FieldErrors;
   /** The rules of the password policy the backend says failed. */
   passwordRules?: readonly PolicyRuleCode[];
-  /** Text the backend gave for a refusal (shown as it is: it says what to fix). */
-  backendMessage?: string;
+  /** The stable codes of a refusal (`data.reason`, `data.errors`); the form writes its own text for them. */
+  backend?: ErrorView;
   /** Data of a step that goes on (for example the QR of the 2FA setup). */
   setup?: { qr: string; secret: string };
   recoveryCodes?: readonly string[];

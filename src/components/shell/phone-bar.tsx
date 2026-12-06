@@ -43,6 +43,12 @@ export function PhoneBar({
             name={props.organizationName}
             organizations={props.organizations}
             switchOrganization={props.actions.switchOrganization}
+            createCompany={props.actions.createCompany}
+            canCreateCompany={props.canCreateCompany === true}
+            companyLimitReached={props.companyLimitReached === true}
+            pendingInvitations={props.pendingInvitations ?? 0}
+            allCompaniesHref={props.allCompaniesHref ?? null}
+            mode="sheet"
             filled
           />
         ) : null}

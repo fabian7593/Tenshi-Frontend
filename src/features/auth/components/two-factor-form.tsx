@@ -11,8 +11,7 @@ export function TwoFactorForm() {
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(verifyCodeAction, {});
   const [recovery, setRecovery] = useState(false);
-  const error =
-    state.error === undefined ? null : (state.backendMessage ?? t(`errors.${state.error}`));
+  const error = state.error === undefined ? null : t(`errors.${state.error}`);
   return (
     <div className="mx-auto flex w-full max-w-[400px] flex-col gap-5">
       <form action={action} className="flex flex-col gap-5">

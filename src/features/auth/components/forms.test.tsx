@@ -97,19 +97,6 @@ describe("TwoFactorForm", () => {
     expect(screen.getAllByRole("textbox")).toHaveLength(6);
   });
 
-  it("shows the message of the backend for a wrong code", async () => {
-    actions.verify.mockResolvedValue({
-      error: "invalidCode",
-      backendMessage: "Incorrect or expired code",
-    });
-    const { user } = renderIntl(<TwoFactorForm />);
-    await user.keyboard("000000");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect or expired code");
-    const formData = actions.verify.mock.calls[0]?.[1] as FormData;
-    expect(formData.get("code")).toBe("000000");
-  });
-
   it("falls back to its own message and offers another account", async () => {
     actions.verify.mockResolvedValue({ error: "invalidCode" });
     const { user } = renderIntl(<TwoFactorForm />);

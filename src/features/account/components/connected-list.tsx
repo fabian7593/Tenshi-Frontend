@@ -4,6 +4,8 @@ import { Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button, ConfirmDialog, EmptyState, toast } from "@/components/ui";
+import type { ErrorView } from "@/lib/api-error";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import { linkIdentityAction, unlinkIdentityAction } from "../actions/privacy";
 import { SectionCard } from "./section-card";
 
@@ -21,8 +23,12 @@ export function ConnectedList({
   const status = useTranslations("account.status");
   const [unlinking, setUnlinking] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const fail = (result: { backendMessage?: string; error?: string }) => {
-    toast({ title: result.backendMessage ?? status("unavailable"), tone: "danger" });
+  const errors = useErrorText();
+  const fail = (result: { backend?: ErrorView; error?: string }) => {
+    toast({
+      title: result.backend === undefined ? status("unavailable") : errors.text(result.backend),
+      tone: "danger",
+    });
   };
   return (
     <SectionCard title={t("title")} description={t("description")}>

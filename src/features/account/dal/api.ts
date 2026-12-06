@@ -31,10 +31,3 @@ export async function authed<S extends z.ZodType>(
     schema,
   });
 }
-
-/** Message the backend gave in `info` of a refusal (it says what to fix), or null. */
-export function infoOf(error: ApiError): string | null {
-  if (error.kind !== "http") return null;
-  const parsed = z.object({ info: z.string().min(1).max(300) }).safeParse(error.body);
-  return parsed.success ? parsed.data.info : null;
-}

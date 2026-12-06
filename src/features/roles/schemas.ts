@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ErrorView } from "@/lib/api-error";
 import type { TableSpec } from "@/lib/table";
 
 export const ROLES_TABLE: TableSpec = {
@@ -35,5 +36,5 @@ export interface RolesState {
   ok?: boolean;
   error?: RolesError;
   fields?: Partial<Record<string, string>>;
-  backendMessage?: string;
+  backend?: ErrorView;
 }

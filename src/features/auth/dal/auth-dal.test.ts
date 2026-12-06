@@ -5,7 +5,7 @@ import { createSessionData } from "@/lib/session/payload";
 import { resetTenshiForTests } from "@/lib/tenshi/server";
 import { enterOrganization, listOrganizations } from "./organizations";
 import { savePreferences } from "./preferences";
-import { backendInfo, signIn, verifyTwoFactor } from "./sign-in";
+import { signIn, verifyTwoFactor } from "./sign-in";
 import { logout, logoutAll } from "./sign-out";
 
 const envelopeOf = (data: unknown, status = 200, info: string | null = null) =>
@@ -103,26 +103,7 @@ describe("verifyTwoFactor", () => {
       ),
     );
     const result = await verifyTwoFactor({ challenge: "c-1", code: "000000" }, undefined);
-    expect(!result.ok && backendInfo(result.error)).toBe("Incorrect or expired code");
-  });
-});
-
-describe("backendInfo", () => {
-  it("reads `info` only from a backend answer and ignores anything else", () => {
-    const http = (body: unknown) =>
-      ({
-        kind: "http",
-        status: 401,
-        requestId: "r",
-        message: null,
-        retryAfter: null,
-        body,
-      }) as const;
-    expect(backendInfo(http({ info: "Nope" }))).toBe("Nope");
-    expect(backendInfo(http({ info: "" }))).toBeNull();
-    expect(backendInfo(http({ info: "x".repeat(400) }))).toBeNull();
-    expect(backendInfo(http(null))).toBeNull();
-    expect(backendInfo({ kind: "timeout", requestId: "r", timeoutMs: 1 })).toBeNull();
+    expect(!result.ok && result.error.kind === "http" && result.error.status).toBe(401);
   });
 });
 
@@ -164,8 +145,8 @@ describe("organizations", () => {
     expect(await listOrganizations(session())).toEqual({
       ok: true,
       value: [
-        { id: "o1", name: "Acme", current: true },
-        { id: "2", name: "Globex", current: false },
+        { id: "o1", name: "Acme", role: "org_owner", current: true },
+        { id: "2", name: "Globex", role: "", current: false },
       ],
     });
     expect(lastCall().url).toBe("http://backend.internal:3000/me/organizations");

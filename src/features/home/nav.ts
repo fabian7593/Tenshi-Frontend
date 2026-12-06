@@ -2,9 +2,12 @@ import type { NavEntry, SessionContext } from "@/lib/session";
 
 /** Who sees which area (specs/030-roles-and-navigation.md, sections 1 and 2). Uses system keys, never role ids. */
 export const sees = {
+  /** Anyone who works inside a company (a member sees at least its settings, to leave it). */
   organization: (context: SessionContext): boolean =>
     context.tenancy === "multi" &&
-    (context.role.systemKey === "owner" || context.role.systemKey === "admin"),
+    (context.organization !== null ||
+      context.role.systemKey === "owner" ||
+      context.role.systemKey === "admin"),
   platform: (context: SessionContext): boolean =>
     context.role.systemKey === "super_admin" ||
     (context.role.systemKey === "admin" && context.tenancy === "single"),

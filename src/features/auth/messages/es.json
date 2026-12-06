@@ -2,6 +2,7 @@
   "auth": {
     "signIn": {
       "emailChanged": "Tu correo cambió. Entra con la dirección nueva.",
+      "left": "Ya no estás en esa empresa. Entra para continuar.",
       "resetDone": "Tu contraseña cambió. Entra con la nueva."
     },
     "errors": {
@@ -22,6 +23,7 @@
       "mismatch": "Los dos no coinciden.",
       "invalidUrl": "Escribe un enlace que empiece con https:// o una ruta que empiece con /.",
       "wrongPassword": "La contraseña actual no es correcta.",
+      "confirmFailed": "Esa contraseña o ese código no es correcto.",
       "samePassword": "La contraseña nueva debe ser distinta de la actual."
     },
     "confirmEmail": {

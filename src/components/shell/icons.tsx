@@ -3,6 +3,7 @@ import {
   Home,
   LayoutDashboard,
   Menu,
+  Settings,
   ScrollText,
   ShieldCheck,
   User,
@@ -19,6 +20,7 @@ const icons: Record<string, LucideIcon> = {
   users: Users,
   shield: ShieldCheck,
   scroll: ScrollText,
+  settings: Settings,
 };
 
 export function iconFor(name: string): LucideIcon {

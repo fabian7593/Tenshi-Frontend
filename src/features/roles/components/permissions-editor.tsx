@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import { useMemo, useState, useTransition } from "react";
 import {
   Badge,
@@ -34,6 +35,7 @@ export function PermissionsEditor({
   editable: boolean;
 }) {
   const t = useTranslations("roles.permissions");
+  const errors = useErrorText();
   const shown = (key: string) =>
     catalog.some(
       (entry) => entry.key === key && (entry.module === "core" || modules.includes(entry.module)),
@@ -69,7 +71,7 @@ export function PermissionsEditor({
       setMessage(
         result.ok === true
           ? { tone: "success", text: t("saved") }
-          : { tone: "danger", text: result.backendMessage ?? t("failed") },
+          : { tone: "danger", text: errors.orElse(result.backend, t("failed")) },
       );
     });
   };

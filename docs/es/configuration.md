@@ -71,6 +71,14 @@ entrar, `GET /me/context` después) y el archivo decide qué se muestra.
 | `SESSIONS_PAGE`     | Solo `true`/`false`: Cuenta, Sesiones                                                           |
 | `PRIVACY_PAGE`      | Solo `true`/`false`: Cuenta, Privacidad                                                         |
 
+### `SAAS`
+
+| Clave   | Valores                                  | Significado                                                                                                                                                                                                                   |
+| ------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SHAPE` | `auto` (por defecto), `personal`, `team` | El tipo de SaaS que sigue la web cuando el backend no lo dice (manda `saas.shape` de `GET /app/capabilities`). `personal`: una cuenta, sin empresas. `team`: empresas. `auto`: `team` en modo multiempresa, `personal` si no. |
+
+El backend siempre decide lo que una persona puede hacer (crear una empresa, el límite de empresas, los puestos); esta clave solo cubre a un backend más viejo. `config check` avisa si no coincide con el backend.
+
 ### `I18N`
 
 | Clave            | Valores                  | Significado                                       |

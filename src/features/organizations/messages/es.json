@@ -1,0 +1,121 @@
+{
+  "organizations": {
+    "nav": {
+      "title": "Empresas",
+      "settings": "Ajustes de la empresa"
+    },
+    "title": "Empresas",
+    "description": "Todas las empresas de la plataforma, con su plan y sus miembros.",
+    "search": "Buscar empresas",
+    "yes": "Sí",
+    "no": "No",
+    "empty": {
+      "title": "Aún no hay empresas",
+      "body": "Ninguna empresa coincide con estos filtros."
+    },
+    "columns": {
+      "name": "Empresa",
+      "plan_name": "Plan",
+      "status": "Estado",
+      "members_count": "Miembros",
+      "subscription_status": "Suscripción"
+    },
+    "values": {
+      "none": "Ninguno",
+      "status": {
+        "active": "Activa",
+        "closing_scheduled": "Cierra pronto",
+        "closed": "Cerrada"
+      },
+      "subscription_status": {
+        "active": "Activa",
+        "trialing": "En prueba",
+        "past_due": "Pago atrasado",
+        "canceled": "Cancelada",
+        "expired": "Vencida"
+      }
+    },
+    "fields": {
+      "name": "Nombre de la empresa"
+    },
+    "welcome": {
+      "title": "Crea tu empresa",
+      "subtitle": "Ponle un nombre. Después podrás invitar a tu equipo.",
+      "create": "Crear empresa",
+      "signOut": "Cerrar sesión",
+      "waitingTitle": "Esperando una invitación",
+      "waitingBody": "Esta aplicación no te deja crear una empresa. Puedes unirte a una si alguien te invita.",
+      "limitBody": "Llegaste al límite de empresas que puedes crear.",
+      "waitingEmptyTitle": "Aún no tienes empresa",
+      "waitingEmptyBody": "Pide al propietario de tu empresa que te invite y abre el enlace del correo.",
+      "waitingForYou": "Te esperan",
+      "orStart": "o empieza la tuya"
+    },
+    "invitation": {
+      "title": "Tienes una invitación",
+      "body": "Alguien te invitó a unirte a su empresa. Únete, o crea la tuya abajo.",
+      "join": "Unirme",
+      "dismiss": "Ahora no",
+      "asRole": "Te invitó como {role}",
+      "invitedBy": "{name} te invitó",
+      "invitedByAs": "{name} te invitó como {role}",
+      "expires": "Vence el {date}",
+      "joinCompany": "Unirme a {name}"
+    },
+    "invitations": {
+      "title": "Invitaciones",
+      "description": "Las empresas que te invitaron. Únete a una y cambias a ella.",
+      "emptyTitle": "No tienes invitaciones pendientes",
+      "emptyBody": "Cuando alguien te invite a una empresa, aparecerá aquí."
+    },
+    "settings": {
+      "title": "Ajustes de la empresa",
+      "description": "Ajustes de {name}.",
+      "tabs": "Secciones de los ajustes de la empresa",
+      "general": "General",
+      "danger": "Zona de peligro",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "readOnly": "Solo quienes administran la empresa pueden cambiar su nombre."
+    },
+    "danger": {
+      "cancel": "Cancelar",
+      "leave": {
+        "title": "Salir de esta empresa",
+        "body": "Pierdes el acceso a ella. Tu cuenta y tus otras empresas siguen igual.",
+        "button": "Salir de la empresa",
+        "confirmTitle": "¿Salir de {name}?",
+        "confirmBody": "Cerraremos tu sesión y no podrás volver a menos que alguien te invite otra vez.",
+        "confirm": "Salir"
+      },
+      "close": {
+        "title": "Cerrar {name}",
+        "previewFailed": "No pudimos revisar qué pasaría al cerrarla. Inténtalo en un momento.",
+        "undo": "Deshacer el cierre",
+        "effect": {
+          "later": "Se cierra el {date}, el último día que pagaste.",
+          "now": "Se cierra ahora.",
+          "charges": "Los cobros se detienen hoy. No se te cobrará de nuevo.",
+          "membersLater": "{count, plural, one {# persona pierde el acceso el {date}.} other {# personas pierden el acceso el {date}.}}",
+          "membersNow": "{count, plural, one {# persona pierde el acceso ahora.} other {# personas pierden el acceso ahora.}}",
+          "credits": "{count, plural, one {Se pierde # crédito.} other {Se pierden # créditos.}}",
+          "data": "Los datos se conservan, pero nadie puede entrar."
+        },
+        "now": "Cerrar ahora",
+        "badge": "Cierre programado",
+        "scheduledTitle": "{name} se cierra el {date}",
+        "scheduledBody": "{count, plural, =0 {Último día. Los cobros ya se detuvieron. Hasta entonces todo funciona como siempre.} one {Falta # día. Los cobros ya se detuvieron. Hasta entonces todo funciona como siempre.} other {Faltan # días. Los cobros ya se detuvieron. Hasta entonces todo funciona como siempre.}}",
+        "scheduledNoDays": "Los cobros ya se detuvieron. Hasta entonces todo funciona como siempre.",
+        "scheduleFor": "Programar el cierre para el {date}",
+        "canUndo": "Puedes deshacerlo hasta el {date}.",
+        "cannotUndo": "Esto no se puede deshacer."
+      }
+    },
+    "closing": {
+      "on": "{name} se cierra el {date}.",
+      "undo": "Deshacer el cierre",
+      "charges": "Los cobros se detuvieron.",
+      "hide": "Ocultar aviso"
+    }
+  }
+}

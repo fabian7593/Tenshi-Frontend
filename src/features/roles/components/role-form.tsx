@@ -2,6 +2,7 @@
 
 import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import Link from "next/link";
 import { useActionState } from "react";
 import {
@@ -21,6 +22,7 @@ import type { RolesState } from "../schemas";
 /** Create a role, or edit the details of one (its code never changes). */
 export function RoleForm({ role, canManage }: { role?: Role; canManage: boolean }) {
   const t = useTranslations("roles");
+  const errors = useErrorText();
   const [state, action, pending] = useActionState<RolesState, FormData>(
     role === undefined ? createRoleAction : updateRoleAction,
     {},
@@ -37,7 +39,7 @@ export function RoleForm({ role, canManage }: { role?: Role; canManage: boolean 
           {state.ok === true ? <InlineAlert tone="success">{t("saved")}</InlineAlert> : null}
           {state.error === undefined ? null : (
             <InlineAlert tone="danger">
-              {state.backendMessage ?? t(`errors.${state.error}`)}
+              {errors.orElse(state.backend, t(`errors.${state.error}`))}
             </InlineAlert>
           )}
           <Field label={t("form.code")} hint={t("form.codeHint")} error={error("code")}>

@@ -12,6 +12,7 @@ export type FieldCode =
   | "mismatch"
   | "invalidUrl"
   | "wrongPassword"
+  | "confirmFailed"
   | "samePassword"
   | "emailInUse"
   | "sameEmail";

@@ -40,7 +40,7 @@ export const NOTIFICATION_COLUMNS = [
 ] as const;
 
 export const NOTIFICATION_TABLE: TableSpec = {
-  sorts: ["code", "type", "subject", "email_message", "notification_message"],
+  sorts: ["code", "type", "subject"],
   filters: [],
   defaultSort: { sort: "code", order: "asc" },
 };

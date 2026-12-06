@@ -2,6 +2,7 @@
   "auth": {
     "signIn": {
       "emailChanged": "Your email changed. Sign in with the new address.",
+      "left": "You are no longer in that company. Sign in to continue.",
       "resetDone": "Your password was changed. Sign in with the new one."
     },
     "errors": {
@@ -22,6 +23,7 @@
       "mismatch": "The two do not match.",
       "invalidUrl": "Enter a link that starts with https:// or a path that starts with /.",
       "wrongPassword": "The current password is not correct.",
+      "confirmFailed": "That password or code is not right.",
       "samePassword": "The new password must be different from the current one."
     },
     "confirmEmail": {

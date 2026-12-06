@@ -4,6 +4,7 @@ import { Monitor } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Badge, Button, ConfirmDialog, EmptyState, toast } from "@/components/ui";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import { closeOtherSessionsAction, closeSessionAction } from "../actions/sessions";
 import type { SessionRow } from "../dal/security";
 import { SectionCard } from "./section-card";
@@ -21,6 +22,7 @@ export function SessionsList({
 }) {
   const t = useTranslations("account.sessions");
   const status = useTranslations("account.status");
+  const errors = useErrorText();
   const format = useFormatter();
   const [target, setTarget] = useState<Target>(null);
   const [pending, startTransition] = useTransition();
@@ -37,7 +39,10 @@ export function SessionsList({
       if (result.ok === true) toast({ title: t("closed"), tone: "success" });
       else
         toast({
-          title: result.backendMessage ?? status(result.error ?? "unavailable"),
+          title:
+            result.backend === undefined
+              ? status(result.error ?? "unavailable")
+              : errors.text(result.backend),
           tone: "danger",
         });
     });

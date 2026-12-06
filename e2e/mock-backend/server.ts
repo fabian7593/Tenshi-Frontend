@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
+import { createCompaniesMock } from "./companies";
 import { createPlatformMock, type Reply } from "./platform";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
 
@@ -66,6 +67,7 @@ export function createMockBackend(options: MockOptions) {
   const challenges = new Map<string, { user: MockUser; wrong: number }>();
   const preferences = new Map<string, Record<string, unknown>>();
   const platform = createPlatformMock();
+  const companies = createCompaniesMock();
 
   const issue = (session: Session) => {
     const accessToken = `${part({ alg: "none", typ: "JWT" })}.${part({
@@ -83,7 +85,7 @@ export function createMockBackend(options: MockOptions) {
     const session: Session = {
       sid: randomBytes(6).toString("hex"),
       user,
-      org: org ?? user.organizations[0]?.id ?? null,
+      org: org ?? companies.firstOrganizationOf(user.email),
       revoked: false,
     };
     sessions.set(session.sid, session);
@@ -121,11 +123,14 @@ export function createMockBackend(options: MockOptions) {
   };
 
   const contextOf = (session: Session) => {
-    const organization = session.user.organizations.find((item) => item.id === session.org) ?? null;
+    const organization = companies.contextOrganization(session.user.email, session.org);
     return {
       user: { id: session.user.email, email: session.user.email, name: session.user.name },
       role: session.user.role,
       organization,
+      can_create_organization: companies.canCreate(session.user),
+      create_organization_denied: companies.createDenied(session.user),
+      pending_invitations: companies.pendingInvitations(session.user),
       permissions: Object.entries(session.user.permissions).map(([key, scope]) => ({ key, scope })),
       ui: session.user.ui,
       modules: session.user.modules,
@@ -161,8 +166,19 @@ export function createMockBackend(options: MockOptions) {
       challenges.clear();
       preferences.clear();
       platform.reset();
+      companies.reset();
       Object.assign(config, { accessTtl: 900, rotate: true, down: false, maxSessions: 0 });
       return send(response, 200, { ok: true });
+    }
+    // Sets the last paid day of a company, and schedules its closing for that day when `schedule` is true
+    if (path === "/__paid_until") {
+      const body = await readBody(request);
+      const done = companies.setPaidUntil(
+        String(body.id),
+        typeof body.paid_until === "string" ? body.paid_until : null,
+        body.schedule === true,
+      );
+      return send(response, done ? 200 : 404, { ok: done });
     }
     if (path === "/__tokens") return send(response, 200, platform.tokens());
     if (path === "/__provider") {
@@ -202,6 +218,14 @@ export function createMockBackend(options: MockOptions) {
     const reply = (value: Reply) => {
       const ended = value.headers?.["x-end-sessions"];
       if (ended !== undefined) endSessionsOf(ended);
+      // A company closed or left: the sessions inside it end (one person, or all of them)
+      const endedIn = value.headers?.["x-end-sessions-in"];
+      if (endedIn !== undefined) {
+        const [organizationId, email] = endedIn.split("|");
+        for (const other of sessions.values())
+          if (other.org === organizationId && (email === undefined || other.user.email === email))
+            other.revoked = true;
+      }
       record.status = value.status;
       response.writeHead(value.status, {
         "content-type": "application/json",
@@ -363,6 +387,11 @@ export function createMockBackend(options: MockOptions) {
       target.revoked = true;
       return send(response, 200, envelope(200, "Success", null), record);
     }
+    const companyReply = companies.route(call, {
+      user: session.user,
+      organizationId: session.org,
+    });
+    if (companyReply !== null) return reply(companyReply);
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);
     if (method === "GET" && path === "/me/context") {
@@ -394,20 +423,18 @@ export function createMockBackend(options: MockOptions) {
       );
     }
     if (method === "GET" && path === "/me/organizations") {
-      const list = session.user.organizations.map((item) => ({
-        organization_id: item.id,
-        name: item.name,
-        role_code: item.role,
-        current: item.id === session.org,
-      }));
-      return send(response, 200, envelope(200, "Success", list), record);
+      return send(
+        response,
+        200,
+        envelope(200, "Success", companies.organizationsOf(session.user.email, session.org)),
+        record,
+      );
     }
     if (method === "POST" && path === "/me/organization") {
-      const target = session.user.organizations.find((item) => item.id === body.organization_id);
-      if (target === undefined)
+      if (!companies.canEnter(session.user.email, body.organization_id))
         return send(response, 404, envelope(404, "Not Found", null), record);
       session.revoked = true;
-      const tokens = issue(startSession(session.user, target.id));
+      const tokens = issue(startSession(session.user, String(body.organization_id)));
       return send(
         response,
         200,

@@ -131,6 +131,27 @@
     ]
   },
   {
+    "name": "organizations",
+    "routes": [
+      "/invitations",
+      "/org/settings",
+      "/platform/organizations",
+      "/welcome"
+    ],
+    "permissions": [
+      "organization.close",
+      "organization.get_all",
+      "organization.update"
+    ],
+    "operations": [
+      "GET /organization/get_all"
+    ],
+    "tests": [
+      "organizations/closing-hidden.test.ts",
+      "organizations/organizations.generated.test.ts"
+    ]
+  },
+  {
     "name": "roles",
     "routes": [
       "/platform/roles",

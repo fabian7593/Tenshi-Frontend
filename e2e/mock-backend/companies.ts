@@ -1,0 +1,491 @@
+import { randomUUID } from "node:crypto";
+import type { Call, Reply } from "./platform";
+import { USERS, type MockUser } from "./users";
+
+/**
+ * The companies of the mock backend, answering like Tenshi 2.1j: create, rename, close (preview, schedule, undo),
+ * leave, join with an invitation, the list of the platform and the limits. Test-only; the state is rebuilt by `reset`.
+ * The `info` of every answer is on purpose a text that must never reach a screen.
+ */
+
+/** The most companies an account may own (`TENANCY.MAX_OWNED_ORGANIZATIONS`). */
+export const MAX_OWNED = 2;
+/** The token of the invitation of Ivan, as the web gets it in the link of the email. */
+export const INVITATION = {
+  token: "inv-good-token-abcdefghijkl",
+  email: "ivan.invited@example.com",
+  organizationId: "org-1",
+};
+/** The invitation of Wes, whose email is not proven: his list is empty and only the link (the token) lets him in. */
+export const UNPROVEN_INVITATION = {
+  token: "inv-unproven-token-abcdefghij",
+  email: "wes.waiting@example.com",
+  organizationId: "org-1",
+};
+/** The `info` of the refusals: developer text, never shown (the tests look for it on the screen). */
+export const HIDDEN_INFO = "INTERNAL-ONLY uq_organizations_name violated";
+
+interface Company {
+  id: string;
+  name: string;
+  status: "active" | "closing_scheduled" | "closed";
+  closesAt: string | null;
+  planName: string;
+  subscriptionStatus: string | null;
+  /** Last day already paid; the closing waits for it. */
+  paidUntil: string | null;
+}
+interface Invitation {
+  id: number;
+  token: string;
+  email: string;
+  organizationId: string;
+  roleCode: string;
+  roleName: string;
+  invitedBy: string;
+  expiresAt: string;
+  used: boolean;
+  /** The company has no free seat: accepting answers `402 seats_limit`. */
+  noSeats?: boolean;
+}
+interface Member {
+  email: string;
+  organizationId: string;
+  role: string;
+}
+
+const SEED_COMPANIES: Record<string, Omit<Company, "id" | "name" | "status" | "closesAt">> = {
+  "org-1": { planName: "Pro", subscriptionStatus: "active", paidUntil: "2027-02-28T23:59:59.000Z" },
+  "org-2": { planName: "Free", subscriptionStatus: null, paidUntil: null },
+  "org-3": { planName: "Free", subscriptionStatus: null, paidUntil: null },
+  "org-5": { planName: "Pro", subscriptionStatus: "active", paidUntil: "2027-01-31T23:59:59.000Z" },
+};
+
+const envelope = (status: number, message: string, data: unknown, info: string | null) => ({
+  status: { id: status === 200 ? 1 : status, message, http_code: status },
+  data,
+  info,
+});
+const ok = (data: unknown, info = "Success"): Reply => ({
+  status: 200,
+  body: envelope(200, "Success", data, info),
+});
+const STATUS_TEXT: Record<number, string> = {
+  400: "Bad Request",
+  402: "Payment Required",
+  403: "Forbidden",
+  404: "Not Found",
+  409: "Conflict",
+};
+const refuse = (status: number, reason: string, extra: Record<string, unknown> = {}): Reply => ({
+  status,
+  body: envelope(status, STATUS_TEXT[status] ?? "Bad Request", { reason, ...extra }, HIDDEN_INFO),
+});
+const invalid = (field: string, code: string, params?: Record<string, number>): Reply => ({
+  status: 400,
+  body: envelope(
+    400,
+    "Bad Request",
+    { errors: [{ field, code, ...(params === undefined ? {} : { params }) }] },
+    HIDDEN_INFO,
+  ),
+});
+const forbidden = (): Reply => ({
+  status: 403,
+  body: envelope(403, "Forbidden", null, HIDDEN_INFO),
+});
+
+export interface CompanyCall {
+  user: MockUser;
+  /** The company the session works in. */
+  organizationId: string | null;
+}
+
+export function createCompaniesMock() {
+  let companies = new Map<string, Company>();
+  let members: Member[] = [];
+  let invitations: Invitation[] = [];
+
+  const reset = () => {
+    companies = new Map();
+    members = [];
+    invitations = [
+      {
+        id: 12,
+        token: INVITATION.token,
+        email: INVITATION.email,
+        organizationId: INVITATION.organizationId,
+        roleCode: "member",
+        roleName: "Member",
+        invitedBy: "Olga Owner",
+        expiresAt: "2027-02-10T10:30:00.000Z",
+        used: false,
+      },
+      {
+        id: 13,
+        token: "inv-full-token-abcdefghijklmn",
+        email: INVITATION.email,
+        organizationId: "org-3",
+        roleCode: "member",
+        roleName: "",
+        invitedBy: "Omar Owner",
+        expiresAt: "2027-02-12T10:30:00.000Z",
+        used: false,
+        noSeats: true,
+      },
+      {
+        id: 14,
+        token: UNPROVEN_INVITATION.token,
+        email: UNPROVEN_INVITATION.email,
+        organizationId: UNPROVEN_INVITATION.organizationId,
+        roleCode: "member",
+        roleName: "Member",
+        invitedBy: "Olga Owner",
+        expiresAt: "2027-02-10T10:30:00.000Z",
+        used: false,
+      },
+    ];
+    const names: Record<string, string> = {};
+    for (const user of USERS) {
+      for (const item of user.organizations) {
+        names[item.id] = item.name;
+        members.push({ email: user.email, organizationId: item.id, role: item.role });
+      }
+    }
+    for (const [id, name] of Object.entries(names)) {
+      companies.set(id, {
+        id,
+        name,
+        status: "active",
+        closesAt: null,
+        ...(SEED_COMPANIES[id] ?? { planName: "Free", subscriptionStatus: null, paidUntil: null }),
+      });
+    }
+  };
+  reset();
+
+  const active = (id: string): Company | undefined => {
+    const company = companies.get(id);
+    return company === undefined || company.status === "closed" ? undefined : company;
+  };
+  const membershipsOf = (email: string) =>
+    members.filter(
+      (member) => member.email === email && active(member.organizationId) !== undefined,
+    );
+  const ownedBy = (email: string) =>
+    membershipsOf(email).filter((member) => member.role === "owner").length;
+  const isSuper = (user: MockUser) => user.role.system_key === "super_admin";
+
+  /** `can_create_organization` of `/me/context`. */
+  const canCreate = (user: MockUser): boolean => {
+    if (user.tenancy !== "multi") return false;
+    if (user.canCreateCompany === false) return false;
+    return isSuper(user) || ownedBy(user.email) < MAX_OWNED;
+  };
+
+  /** `create_organization_denied` of `/me/context`: why `can_create_organization` is false. */
+  const createDenied = (user: MockUser): "organization_limit" | "creation_not_allowed" | null => {
+    if (canCreate(user)) return null;
+    if (user.tenancy !== "multi" || user.canCreateCompany === false) return "creation_not_allowed";
+    return "organization_limit";
+  };
+
+  /** The invitations waiting for the email of the account: none when the email is not proven (as the backend). */
+  const pendingFor = (user: MockUser): Invitation[] =>
+    user.tenancy === "multi" && user.emailVerified === true
+      ? invitations.filter(
+          (item) =>
+            !item.used &&
+            item.email === user.email &&
+            !members.some(
+              (m) => m.email === user.email && m.organizationId === item.organizationId,
+            ),
+        )
+      : [];
+
+  const countMembers = (id: string) =>
+    members.filter((member) => member.organizationId === id).length;
+
+  const rowOf = (company: Company) => ({
+    id: company.id,
+    name: company.name,
+    status: company.status,
+    plan_name: company.planName,
+    members_count: countMembers(company.id),
+    subscription_status: company.subscriptionStatus,
+    created_date: "2026-01-15T10:30:00.000Z",
+    updated_date: "2026-01-15T10:30:00.000Z",
+  });
+
+  return {
+    reset,
+    canCreate,
+    createDenied,
+    /** `pending_invitations` of `/me/context`. */
+    pendingInvitations: (user: MockUser): number => pendingFor(user).length,
+    /** Test control: sets the last paid day of a company (and schedules its closing when asked). */
+    setPaidUntil(id: string, paidUntil: string | null, schedule: boolean): boolean {
+      const company = companies.get(id);
+      if (company === undefined) return false;
+      company.paidUntil = paidUntil;
+      if (schedule && paidUntil !== null) {
+        company.status = "closing_scheduled";
+        company.closesAt = paidUntil;
+      }
+      return true;
+    },
+    /** Where the user belongs: `GET /me/organizations`. */
+    organizationsOf: (email: string, current: string | null) =>
+      membershipsOf(email).map((member) => ({
+        organization_id: member.organizationId,
+        name: companies.get(member.organizationId)?.name ?? "",
+        role_code: member.role,
+        current: member.organizationId === current,
+      })),
+    /** The company the context shows, or null when the account is in none. */
+    contextOrganization: (email: string, id: string | null) => {
+      const member = membershipsOf(email).find((item) => item.organizationId === id);
+      if (member === undefined) return null;
+      return {
+        id: member.organizationId,
+        name: companies.get(member.organizationId)?.name ?? null,
+        role: member.role,
+        closes_at: companies.get(member.organizationId)?.closesAt ?? null,
+      };
+    },
+    firstOrganizationOf: (email: string): string | null =>
+      membershipsOf(email)[0]?.organizationId ?? null,
+    canEnter: (email: string, id: unknown): boolean =>
+      typeof id === "string" && membershipsOf(email).some((item) => item.organizationId === id),
+
+    /** The routes of the companies; `null` when the call is not one of them. */
+    route(call: Call, who: CompanyCall): Reply | null {
+      const { method, path, body, query } = call;
+      const name = (value: unknown): string | Reply => {
+        if (typeof value !== "string" || value.trim() === "") return invalid("name", "required");
+        const trimmed = value.trim();
+        if (trimmed.length > 150) return invalid("name", "too_long", { max: 150 });
+        if (trimmed === "Duplicate Co") return invalid("name", "duplicate");
+        if (trimmed === "Weird Co") return invalid("name", "brand_new_code");
+        return trimmed;
+      };
+      const allowed = (permission: string) => who.user.permissions[permission] !== undefined;
+
+      if (method === "POST" && path === "/organization/add") {
+        if (who.user.tenancy !== "multi" || who.user.canCreateCompany === false)
+          return refuse(403, "creation_not_allowed");
+        if (!isSuper(who.user) && ownedBy(who.user.email) >= MAX_OWNED)
+          return refuse(409, "organization_limit");
+        const named = name(body.name);
+        if (typeof named !== "string") return named;
+        const id = `org-${randomUUID().slice(0, 8)}`;
+        const company: Company = {
+          id,
+          name: named,
+          status: "active",
+          closesAt: null,
+          planName: "Free",
+          subscriptionStatus: null,
+          paidUntil: null,
+        };
+        companies.set(id, company);
+        members.push({ email: who.user.email, organizationId: id, role: "owner" });
+        return ok({ ...rowOf(company), created_by: who.user.email }, "Create an organization");
+      }
+
+      if (method === "PUT" && path === "/organization/edit") {
+        if (!allowed("organization.update")) return forbidden();
+        const company = who.organizationId === null ? undefined : active(who.organizationId);
+        if (company === undefined) return refuse(409, "organization_closed");
+        const named = name(body.name);
+        if (typeof named !== "string") return named;
+        company.name = named;
+        return ok(rowOf(company), "Rename the organization");
+      }
+
+      const target = (): Company | Reply => {
+        const company = companies.get(query.get("id") ?? "");
+        if (
+          company === undefined ||
+          !members.some((m) => m.organizationId === company.id && m.email === who.user.email)
+        )
+          return refuse(400, "not_found");
+        return company;
+      };
+
+      if (method === "GET" && path === "/organization/close_preview") {
+        if (!allowed("organization.close")) return forbidden();
+        const company = target();
+        if (!("planName" in company)) return company;
+        const later = company.paidUntil !== null;
+        return ok(
+          {
+            organization_id: company.id,
+            closing: later ? "at_period_end" : "now",
+            reason: later ? "paid_period" : "no_paid_period",
+            closes_at: later ? company.paidUntil : null,
+            paid_until: company.paidUntil,
+            recurring_charge_active: later,
+            credits_lost: later ? 120 : null,
+            members_losing_access: countMembers(company.id),
+            plan_code: company.planName.toLowerCase(),
+            subscription_status: company.subscriptionStatus,
+            already_scheduled: company.status === "closing_scheduled",
+          },
+          "What closing the organization would do",
+        );
+      }
+
+      if (method === "DELETE" && path === "/organization/delete") {
+        if (!allowed("organization.close")) return forbidden();
+        const company = target();
+        if (!("planName" in company)) return company;
+        if (company.status === "closing_scheduled") return refuse(409, "closing_scheduled");
+        if (company.status === "closed") return refuse(409, "organization_closed");
+        if (company.paidUntil !== null) {
+          company.status = "closing_scheduled";
+          company.closesAt = company.paidUntil;
+          return ok(
+            {
+              id: company.id,
+              status: "closing_scheduled",
+              closes_at: company.closesAt,
+              sessions_ended: 0,
+              credits_lost: 0,
+            },
+            "Close the organization",
+          );
+        }
+        company.status = "closed";
+        return {
+          ...ok(
+            {
+              id: company.id,
+              status: "closed",
+              closes_at: null,
+              sessions_ended: 1,
+              credits_lost: 0,
+            },
+            "Close the organization",
+          ),
+          headers: { "x-end-sessions-in": company.id },
+        };
+      }
+
+      if (method === "POST" && path === "/organization/close_undo") {
+        if (!allowed("organization.close")) return forbidden();
+        const company = target();
+        if (!("planName" in company)) return company;
+        if (company.status !== "closing_scheduled") return refuse(409, "closing_not_scheduled");
+        company.status = "active";
+        company.closesAt = null;
+        return ok(rowOf(company), "Undo a scheduled closing");
+      }
+
+      if (method === "POST" && path === "/me/organization/leave") {
+        const id =
+          typeof body.organization_id === "string" ? body.organization_id : who.organizationId;
+        const member = members.find(
+          (item) => item.organizationId === id && item.email === who.user.email,
+        );
+        if (id === null || member === undefined) return refuse(403, "not_member");
+        const owners = members.filter(
+          (item) => item.organizationId === id && item.role === "owner",
+        );
+        if (member.role === "owner" && owners.length === 1) return refuse(409, "last_owner");
+        members = members.filter((item) => item !== member);
+        return {
+          ...ok({ organization_id: id, left: true }, "Leave a company"),
+          headers: { "x-end-sessions-in": `${id}|${who.user.email}` },
+        };
+      }
+
+      /** Joins with an invitation; the checks and the answer are the same with the token or with the id. */
+      const join = (invitation: Invitation): Reply => {
+        if (invitation.used) return refuse(409, "invitation_used");
+        if (invitation.noSeats === true)
+          return refuse(402, "seats_limit", {
+            metric: "members",
+            limit: 10,
+            used: 10,
+            members: 8,
+            invitations: 2,
+            upgrade_available: false,
+          });
+        invitation.used = true;
+        members.push({
+          email: who.user.email,
+          organizationId: invitation.organizationId,
+          role: invitation.roleCode,
+        });
+        return ok(
+          { organization_id: invitation.organizationId, role_code: invitation.roleCode },
+          "The invited user joins the organization",
+        );
+      };
+
+      if (method === "POST" && path === "/organization_invitation/accept") {
+        const token = typeof body.token === "string" ? body.token : "";
+        if (token.length < 20) return invalid("token", token === "" ? "required" : "invalid");
+        const invitation = invitations.find((item) => item.token === token);
+        if (invitation === undefined) return refuse(400, "not_found");
+        if (invitation.used) return refuse(409, "invitation_used");
+        if (who.user.email !== invitation.email) return refuse(403, "invitation_email");
+        return join(invitation);
+      }
+
+      // The invitations waiting for the email of the account: only when that email is proven (else an empty list)
+      if (method === "GET" && path === "/me/invitations") {
+        const list = pendingFor(who.user);
+        return ok(
+          list.map((item) => ({
+            id: item.id,
+            organization_id: item.organizationId,
+            organization_name: companies.get(item.organizationId)?.name ?? "",
+            role_code: item.roleCode,
+            role_name: item.roleName === "" ? null : item.roleName,
+            invited_by_name: item.invitedBy,
+            expires_at: item.expiresAt,
+          })),
+          "The invitations waiting for you",
+        );
+      }
+
+      const mine = /^\/me\/invitations\/([^/]+)\/accept$/.exec(path);
+      if (method === "POST" && mine !== null) {
+        const invitation = invitations.find((item) => String(item.id) === mine[1]);
+        // Another email, or an email not proven, is a plain not found
+        if (
+          invitation === undefined ||
+          invitation.email !== who.user.email ||
+          who.user.emailVerified !== true
+        )
+          return refuse(404, "not_found");
+        return join(invitation);
+      }
+
+      if (method === "GET" && path === "/organization/get_all") {
+        if (!allowed("organization.get_all")) return forbidden();
+        const q = (query.get("q") ?? "").toLowerCase();
+        const status = query.get("status");
+        const sort = query.get("sort") ?? "name";
+        const dir = query.get("order") === "desc" ? -1 : 1;
+        let rows = [...companies.values()]
+          .filter((company) => q === "" || company.name.toLowerCase().includes(q))
+          .filter((company) => status === null || status === "" || company.status === status)
+          .map(rowOf);
+        const key =
+          sort === "status" ? "status" : sort === "created_date" ? "created_date" : "name";
+        rows = rows.sort((a, b) => dir * a[key].localeCompare(b[key]));
+        return {
+          status: 200,
+          body: {
+            ...envelope(200, "Success", rows, "Every organization of the platform"),
+            pagination: { total: rows.length, page: 1, size: 50, total_pages: 1 },
+          },
+        };
+      }
+      return null;
+    },
+  };
+}

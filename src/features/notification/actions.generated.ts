@@ -6,6 +6,7 @@ import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { redirect } from "next/navigation";
 import type { ApiError } from "@/lib/tenshi";
+import { errorViewOf, type ApiIssue } from "@/lib/api-error";
 import { fieldErrorsOf } from "@/lib/validation";
 import {
   deleteNotification,
@@ -16,38 +17,26 @@ import { notificationAddInput, notificationEditInput } from "./schemas.generated
 
 const ID_PATTERN = /^[\w-]{1,100}$/;
 
-/** What an action answers: `ok`, or an error with what the backend said (`data.reason`, `data.field`, `info`). */
+/** What an action answers: `ok`, or an error with the stable codes of the backend (`data.reason`, `data.field`, `data.errors`). */
 export type GeneratedState = {
   ok?: true;
   error?: "invalid" | "forbidden" | "unavailable" | "backend" | "notFound";
   fields?: Partial<Record<string, string>>;
   reason?: string;
   field?: string;
-  info?: string;
+  issues?: readonly ApiIssue[];
 };
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-const shortText = (value: unknown): string | undefined =>
-  typeof value === "string" && value.length > 0 && value.length <= 300 ? value : undefined;
-
-/** Turns a failed call into a state; a 4xx keeps the machine-readable reason of the backend. */
+/** Turns a failed call into a state; a 4xx keeps the stable codes of the backend, never its `info` (spec 110, section 11). */
 function failureOf(error: ApiError): GeneratedState {
-  if (error.kind !== "http") return { error: "unavailable" };
-  if (error.status === 404) return { error: "notFound" };
-  if (error.status >= 500 || error.status === 429) return { error: "unavailable" };
-  const top = recordOf(error.body);
-  const data = recordOf(top?.data);
-  const reason = shortText(data?.reason);
-  const field = shortText(data?.field);
-  const info = shortText(top?.info);
+  const view = errorViewOf(error);
+  if (view.kind === "notFound") return { error: "notFound" };
+  if (view.kind === "unavailable" || view.kind === "tooMany") return { error: "unavailable" };
   return {
-    error: error.status === 403 ? "forbidden" : "backend",
-    ...(reason === undefined ? {} : { reason }),
-    ...(field === undefined ? {} : { field }),
-    ...(info === undefined ? {} : { info }),
+    error: view.kind === "forbidden" ? "forbidden" : "backend",
+    ...(view.reason === undefined ? {} : { reason: view.reason }),
+    ...(view.field === undefined ? {} : { field: view.field }),
+    ...(view.issues === undefined ? {} : { issues: view.issues }),
   };
 }
 

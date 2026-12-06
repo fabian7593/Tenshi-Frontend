@@ -14,6 +14,7 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/roles/messages/en.json")).default,
     async () => (await import("../features/audit/messages/en.json")).default,
     async () => (await import("../features/notification/messages/en.json")).default,
+    async () => (await import("../features/organizations/messages/en.json")).default,
   ],
   es: [
     async () => (await import("../features/auth/messages/es.json")).default,
@@ -22,5 +23,6 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/roles/messages/es.json")).default,
     async () => (await import("../features/audit/messages/es.json")).default,
     async () => (await import("../features/notification/messages/es.json")).default,
+    async () => (await import("../features/organizations/messages/es.json")).default,
   ],
 };

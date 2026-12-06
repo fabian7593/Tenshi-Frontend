@@ -44,3 +44,10 @@ Como la configuración se lee al compilar y al arrancar, **reinicia el servidor*
 - Los componentes usan tokens, nunca un color suelto.
 - Una página nunca llama al backend desde el navegador; lo hacen las Server Actions y los Server Components.
 - Los textos viven en `messages/{en,es}.json`; `npm run messages` falla si a un idioma le falta uno.
+- **Los errores son códigos, las palabras son nuestras.** El `info` del backend es texto en inglés para
+  desarrolladores: la web lee `data.reason` y `data.errors[{ field, code, params? }]` y muestra su propio texto de
+  `messages/{en,es}.json`, debajo del campo cuando lo hay. Nunca muestra `info` ni el nombre de un campo o de una
+  columna. Un código desconocido recibe el error genérico con una forma de intentar otra vez. Ver
+  [Tipos de SaaS, empresas y roles](saas-and-roles.md#los-errores-que-lee-una-persona).
+  _Pendiente conocido, se cierra en la fase 2a:_ algunas pantallas de la fase 1 todavía leen `info` (los formularios
+  de la cuenta, el paso de 2FA, el registro y la recuperación); pasan a los códigos.

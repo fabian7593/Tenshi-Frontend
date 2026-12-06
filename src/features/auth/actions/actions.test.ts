@@ -207,14 +207,13 @@ describe("verifyCodeAction", () => {
     expect(mocks.verifyTwoFactor).not.toHaveBeenCalled();
   });
 
-  it("shows the backend message for a wrong code", async () => {
+  it("answers a wrong code with its own message key and never the text of the backend", async () => {
     mocks.verifyTwoFactor.mockResolvedValue({
       ok: false,
       error: http(401, { info: "Incorrect or expired code" }),
     });
     expect(await verifyCodeAction({}, form({ code: "000000" }))).toEqual({
       error: "invalidCode",
-      backendMessage: "Incorrect or expired code",
     });
     mocks.verifyTwoFactor.mockResolvedValue({ ok: false, error: http(401) });
     expect(await verifyCodeAction({}, form({ code: "000000" }))).toEqual({ error: "invalidCode" });

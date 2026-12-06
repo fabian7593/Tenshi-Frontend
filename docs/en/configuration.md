@@ -71,6 +71,14 @@ a feature the backend does not have (`config check` warns). The backend decides 
 | `SESSIONS_PAGE`     | `true`/`false` only: Account, Sessions                                                         |
 | `PRIVACY_PAGE`      | `true`/`false` only: Account, Privacy                                                          |
 
+### `SAAS`
+
+| Key     | Values                               | Meaning                                                                                                                                                                                                                             |
+| ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SHAPE` | `auto` (default), `personal`, `team` | The kind of SaaS the web follows when the backend does not say (`saas.shape` of `GET /app/capabilities` wins). `personal`: one account, no companies. `team`: companies. `auto`: `team` in multi-tenant mode, `personal` otherwise. |
+
+The backend always decides what a person may do (creating a company, the limit of companies, seats); this key only fills the gap of an older backend. `config check` warns when it disagrees with the backend.
+
 ### `I18N`
 
 | Key              | Values               | Meaning                                     |

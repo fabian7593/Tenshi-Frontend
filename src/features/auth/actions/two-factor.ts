@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { clearChallengeCookie, readChallengeCookie } from "@/lib/session/write";
-import { backendInfo, verifyTwoFactor } from "../dal/sign-in";
+import { verifyTwoFactor } from "../dal/sign-in";
 import { codeSchema, type AuthFormState } from "../schemas";
 import { errorState, startSession, visitorIp } from "./session";
 
@@ -23,9 +23,7 @@ export async function verifyCodeAction(
   );
   if (!result.ok) {
     // The challenge is single use: after too many wrong codes the backend ends it and the user starts again
-    const state = errorState(result.error, "invalidCode");
-    const message = backendInfo(result.error);
-    return message === null ? state : { ...state, backendMessage: message };
+    return errorState(result.error, "invalidCode");
   }
   await clearChallengeCookie();
   return startSession(result.value, challenge.returnTo);

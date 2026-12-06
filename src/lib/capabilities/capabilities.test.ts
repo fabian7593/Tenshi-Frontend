@@ -95,3 +95,21 @@ describe("capabilityWarnings", () => {
     ).toEqual([]);
   });
 });
+
+describe("resolveSaas", () => {
+  it("follows the backend, then the setting, then the mode of the tenancy", async () => {
+    const { resolveSaas } = await import("./index");
+    expect(resolveSaas("auto", null).shape).toBe("personal");
+    expect(resolveSaas("team", null)).toMatchObject({ shape: "team", companies: true });
+    expect(resolveSaas("auto", { tenancy: "multi" }).shape).toBe("team");
+    const offered = resolveSaas("personal", {
+      saas: { shape: "team", users_can_create_organizations: false, max_owned_organizations: 3 },
+    });
+    expect(offered).toMatchObject({
+      shape: "team",
+      usersCanCreateCompanies: false,
+      maxOwnedCompanies: 3,
+      seats: false,
+    });
+  });
+});

@@ -51,7 +51,13 @@ export async function disableTwoFactorAction(
   });
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error) };
   const result = await disableTwoFactor(access.session, parsed.data);
-  if (!result.ok) return stateOf(result.error);
+  if (!result.ok) {
+    // The backend answers a wrong password or code with a plain 400/401 and no reason code
+    const error = result.error;
+    if (error.kind === "http" && (error.status === 400 || error.status === 401))
+      return { fields: { password: "confirmFailed" } };
+    return stateOf(error);
+  }
   revalidatePath("/account/security");
   return { ok: true };
 }

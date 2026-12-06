@@ -20,6 +20,8 @@ export interface SignInNotice {
   emailChanged?: boolean;
   /** A social sign-in failed. */
   oauth?: boolean;
+  /** The person just left a company (the sessions in it ended). */
+  left?: boolean;
 }
 
 /** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
@@ -46,6 +48,7 @@ export function SignInForm({
   else if (notice.reset === true) alert = { tone: "success", text: t("signIn.resetDone") };
   else if (notice.emailChanged === true)
     alert = { tone: "success", text: t("signIn.emailChanged") };
+  else if (notice.left === true) alert = { tone: "success", text: t("signIn.left") };
   else if (notice.expired === true) alert = { tone: "danger", text: t("errors.expired") };
   else if (notice.oauth === true) alert = { tone: "danger", text: t("errors.oauth") };
   return (

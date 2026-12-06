@@ -4,6 +4,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import {
   Button,
   Card,
@@ -46,6 +47,7 @@ export function NotificationForm({
 }) {
   const t = useTranslations("notification");
   const codes = useTranslations("auth.fields");
+  const errors = useErrorText();
   const [state, action, pending] = useActionState<GeneratedState, FormData>(
     row === undefined ? addNotificationFormAction : editNotificationFormAction,
     {},
@@ -61,15 +63,21 @@ export function NotificationForm({
   const fieldError = (name: string): string | undefined => {
     const code = state.fields?.[name];
     if (code !== undefined) return codes(code as never);
+    const issue = state.issues?.find((item) => item.field === name);
+    if (issue !== undefined)
+      return errors.issueText(issue, t.has(`fields.${name}`) ? t(`fields.${name}`) : undefined);
     if (state.field === name)
       return (
-        (state.reason === undefined ? undefined : reasons[state.reason]) ??
-        state.info ??
-        t("errors.backend")
+        (state.reason === undefined ? undefined : reasons[state.reason]) ?? t("errors.backend")
       );
     return undefined;
   };
-  const top = state.error !== undefined && state.error !== "invalid" && state.field === undefined;
+  const wrong = state.error === "invalid" || state.issues !== undefined;
+  const top =
+    state.error !== undefined &&
+    state.error !== "invalid" &&
+    state.field === undefined &&
+    state.issues === undefined;
   const message = state.reason === undefined ? undefined : reasons[state.reason];
   return (
     <Card>
@@ -77,12 +85,10 @@ export function NotificationForm({
         <form onSubmit={submitKeeping(action)} className="flex max-w-xl flex-col gap-5">
           {top ? (
             <InlineAlert tone="danger">
-              {message ?? state.info ?? t(`errors.${state.error as string}`)}
+              {message ?? t(`errors.${state.error as string}`)}
             </InlineAlert>
           ) : null}
-          {state.error === "invalid" ? (
-            <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert>
-          ) : null}
+          {wrong ? <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert> : null}
           <p className="text-[13px] text-muted">{t("requiredNote")}</p>
           {row === undefined ? null : <input type="hidden" name="id" value={String(row.id)} />}
           {row === undefined ? (

@@ -1,0 +1,121 @@
+{
+  "organizations": {
+    "nav": {
+      "title": "Companies",
+      "settings": "Company settings"
+    },
+    "title": "Companies",
+    "description": "Every company of the platform, with its plan and members.",
+    "search": "Search companies",
+    "yes": "Yes",
+    "no": "No",
+    "empty": {
+      "title": "No companies yet",
+      "body": "No company matches these filters."
+    },
+    "columns": {
+      "name": "Company",
+      "plan_name": "Plan",
+      "status": "Status",
+      "members_count": "Members",
+      "subscription_status": "Subscription"
+    },
+    "values": {
+      "none": "None",
+      "status": {
+        "active": "Active",
+        "closing_scheduled": "Closing soon",
+        "closed": "Closed"
+      },
+      "subscription_status": {
+        "active": "Active",
+        "trialing": "Trial",
+        "past_due": "Payment overdue",
+        "canceled": "Canceled",
+        "expired": "Expired"
+      }
+    },
+    "fields": {
+      "name": "Company name"
+    },
+    "welcome": {
+      "title": "Create your company",
+      "subtitle": "Give it a name. You can invite your team afterwards.",
+      "create": "Create company",
+      "signOut": "Sign out",
+      "waitingTitle": "Waiting for an invitation",
+      "waitingBody": "This app does not let you create a company. You can join one if someone invites you.",
+      "limitBody": "You reached the limit of companies you can create.",
+      "waitingEmptyTitle": "No company yet",
+      "waitingEmptyBody": "Ask the owner of your company to invite you, then open the link in the email.",
+      "waitingForYou": "Waiting for you",
+      "orStart": "or start your own"
+    },
+    "invitation": {
+      "title": "You have an invitation",
+      "body": "Someone invited you to join their company. Join it, or create your own below.",
+      "join": "Join",
+      "dismiss": "Not now",
+      "asRole": "Invited you as {role}",
+      "invitedBy": "{name} invited you",
+      "invitedByAs": "{name} invited you as {role}",
+      "expires": "Expires {date}",
+      "joinCompany": "Join {name}"
+    },
+    "invitations": {
+      "title": "Invitations",
+      "description": "Companies that invited you. Join one and you switch to it.",
+      "emptyTitle": "No pending invitations",
+      "emptyBody": "When someone invites you to a company, it will show up here."
+    },
+    "settings": {
+      "title": "Company settings",
+      "description": "Settings of {name}.",
+      "tabs": "Company settings sections",
+      "general": "General",
+      "danger": "Danger zone",
+      "save": "Save",
+      "saved": "Saved.",
+      "readOnly": "Only the people who manage the company can change its name."
+    },
+    "danger": {
+      "cancel": "Cancel",
+      "leave": {
+        "title": "Leave this company",
+        "body": "You lose access to it. Your account and your other companies stay as they are.",
+        "button": "Leave company",
+        "confirmTitle": "Leave {name}?",
+        "confirmBody": "You will be signed out and you will not be able to come back unless someone invites you again.",
+        "confirm": "Leave"
+      },
+      "close": {
+        "title": "Close {name}",
+        "previewFailed": "We could not check what closing would do. Try again in a moment.",
+        "undo": "Undo closing",
+        "effect": {
+          "later": "It closes on {date}, the last day you paid for.",
+          "now": "It closes now.",
+          "charges": "Charges stop today. You will not be charged again.",
+          "membersLater": "{count, plural, one {# person loses access on {date}.} other {# people lose access on {date}.}}",
+          "membersNow": "{count, plural, one {# person loses access now.} other {# people lose access now.}}",
+          "credits": "{count, plural, one {# credit is lost.} other {# credits are lost.}}",
+          "data": "The data is kept, but nobody can enter."
+        },
+        "now": "Close now",
+        "badge": "Closing scheduled",
+        "scheduledTitle": "{name} closes on {date}",
+        "scheduledBody": "{count, plural, =0 {Last day. Charges already stopped. Until then everything works as usual.} one {# day left. Charges already stopped. Until then everything works as usual.} other {# days left. Charges already stopped. Until then everything works as usual.}}",
+        "scheduledNoDays": "Charges already stopped. Until then everything works as usual.",
+        "scheduleFor": "Schedule closing for {date}",
+        "canUndo": "You can undo it until {date}.",
+        "cannotUndo": "This cannot be undone."
+      }
+    },
+    "closing": {
+      "on": "{name} closes on {date}.",
+      "undo": "Undo closing",
+      "charges": "Charges stopped.",
+      "hide": "Hide notice"
+    }
+  }
+}

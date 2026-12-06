@@ -119,10 +119,12 @@ describe("profile and password", () => {
     mocks.saveProfile.mockResolvedValueOnce(
       http(400, { info: "Bad phone", data: { field: "phone_number" } }),
     );
-    expect(await saveProfileAction({}, form({ firstName: "Ana", lastName: "Rojas" }))).toEqual({
+    const refused = await saveProfileAction({}, form({ firstName: "Ana", lastName: "Rojas" }));
+    expect(refused).toMatchObject({
       error: "backend",
-      backendMessage: "Bad phone",
+      backend: { kind: "refused", field: "phone_number" },
     });
+    expect(JSON.stringify(refused)).not.toContain("Bad phone");
     mocks.saveProfile.mockResolvedValueOnce({
       ok: false,
       error: { kind: "network", requestId: "r", message: "x" },
@@ -146,22 +148,27 @@ describe("profile and password", () => {
       password: "abc",
     });
     mocks.changePassword.mockResolvedValueOnce(
-      http(400, { info: "The current password is not correct" }),
+      http(400, {
+        info: "The current password is not correct",
+        data: { reason: "current_password_wrong" },
+      }),
     );
     expect(await changePasswordAction({}, form(both))).toEqual({
       fields: { currentPassword: "wrongPassword" },
     });
     mocks.changePassword.mockResolvedValueOnce(
-      http(400, { info: "The new password must be different from the current one" }),
+      http(400, {
+        info: "The new password must be different from the current one",
+        data: { reason: "same_as_current" },
+      }),
     );
     expect(await changePasswordAction({}, form(both))).toEqual({
       fields: { password: "samePassword" },
     });
     mocks.changePassword.mockResolvedValueOnce(http(400, { info: "Refused text" }));
-    expect(await changePasswordAction({}, form(both))).toEqual({
-      error: "backend",
-      backendMessage: "Refused text",
-    });
+    const refusedText = await changePasswordAction({}, form(both));
+    expect(refusedText.error).toBe("backend");
+    expect(JSON.stringify(refusedText)).not.toContain("Refused text");
     mocks.changePassword.mockResolvedValueOnce(http(429));
     expect((await changePasswordAction({}, form(both))).error).toBe("tooManyRequests");
     expect((await changePasswordAction({}, form({ password: "abc" }))).fields).toEqual({
@@ -185,14 +192,14 @@ describe("delete account", () => {
 
   it("shows the backend message (last super admin) and otherwise ends the session", async () => {
     mocks.deleteAccount.mockResolvedValueOnce(
-      http(400, { info: "The last active super admin cannot be deleted" }),
+      http(409, {
+        info: "The last active super admin cannot be deleted",
+        data: { reason: "last_super_admin" },
+      }),
     );
     expect(
       await deleteAccountAction({}, form({ confirmation: "user@example.com", password: "pw" })),
-    ).toEqual({
-      error: "backend",
-      backendMessage: "The last active super admin cannot be deleted",
-    });
+    ).toMatchObject({ error: "backend", backend: { kind: "refused", reason: "last_super_admin" } });
     mocks.deleteAccount.mockResolvedValueOnce({ ok: true, value: null });
     await expect(
       deleteAccountAction({}, form({ confirmation: "user@example.com", code: "123456" })),
@@ -260,9 +267,10 @@ describe("two-factor", () => {
       recoveryCodes: ["A-B-C"],
     });
     mocks.confirmTwoFactor.mockResolvedValueOnce(http(401, { info: "Incorrect" }));
-    expect((await confirmTwoFactorAction({}, form({ code: "123456" }))).backendMessage).toBe(
-      "Incorrect",
-    );
+    // The text of the API never gets to the form: only its stable codes do
+    const refused = await confirmTwoFactorAction({}, form({ code: "123456" }));
+    expect(refused.error).toBe("backend");
+    expect(JSON.stringify(refused)).not.toContain("Incorrect");
   });
 
   it("turns off only with the password and a code", async () => {

@@ -1,63 +1,292 @@
 "use client";
 
-import { Building2, ChevronDown } from "lucide-react";
+import { Building2, Check, ChevronDown, Layers, MailOpen, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import Link from "next/link";
+import { useActionState, useState, useTransition } from "react";
 import {
   Button,
+  Badge,
+  cn,
+  Dialog,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Field,
+  InlineAlert,
+  Input,
+  Sheet,
+  submitKeeping,
 } from "@/components/ui";
-import type { ShellActions, ShellOrganization } from "./types";
+import { useErrorText } from "@/lib/api-error/use-error-text";
+import type { ShellActions, ShellCreateState, ShellOrganization } from "./types";
 
-/** Organization switcher (multi-tenant only): switching asks the backend for new tokens. */
+export interface OrgSwitcherProps {
+  name: string | null;
+  organizations: readonly ShellOrganization[];
+  switchOrganization: ShellActions["switchOrganization"];
+  createCompany?: ShellActions["createCompany"];
+  canCreateCompany?: boolean;
+  companyLimitReached?: boolean;
+  /** Invitations waiting for the account: with more than 0 the switcher shows a dot and a link to them. */
+  pendingInvitations?: number;
+  allCompaniesHref?: string | null;
+  filled?: boolean;
+  /** `sheet`: a bottom sheet (phones). Otherwise a menu under the button. */
+  mode?: "menu" | "sheet";
+}
+
+/** The new-company dialog of the switcher: one field, the same action as the welcome screen. */
+function NewCompanyDialog({
+  open,
+  onOpenChange,
+  createCompany,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  createCompany: NonNullable<ShellActions["createCompany"]>;
+}) {
+  const t = useTranslations("shell.company");
+  const errors = useErrorText();
+  const [state, action, pending] = useActionState<ShellCreateState, FormData>(createCompany, {});
+  const nameIssue = state.view?.issues?.find((issue) => issue.field === "name");
+  const fieldError = nameIssue === undefined ? undefined : errors.issueText(nameIssue, t("name"));
+  const notice =
+    state.view !== undefined && nameIssue === undefined ? errors.text(state.view) : undefined;
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("newTitle")}
+      description={t("newBody")}
+    >
+      <form onSubmit={submitKeeping(action)} className="flex flex-col gap-4" noValidate>
+        {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
+        <Field label={t("name")} error={fieldError} required>
+          {(control) => <Input {...control} name="name" autoComplete="organization" />}
+        </Field>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              onOpenChange(false);
+            }}
+          >
+            {t("cancel")}
+          </Button>
+          <Button type="submit" variant="primary" loading={pending}>
+            {t("create")}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/**
+ * Company switcher (multi-tenant only): the companies of the person with their role, the current one marked, "New
+ * company" when the account may start one (or a notice that it reached the limit) and, for the super admin, a link to
+ * all the companies. Switching asks the backend for new tokens. On a phone it opens as a bottom sheet.
+ */
 export function OrgSwitcher({
   name,
   organizations,
   switchOrganization,
+  createCompany,
+  canCreateCompany = false,
+  companyLimitReached = false,
+  pendingInvitations = 0,
+  allCompaniesHref = null,
   filled = false,
-}: {
-  name: string | null;
-  organizations: readonly ShellOrganization[];
-  switchOrganization: ShellActions["switchOrganization"];
-  filled?: boolean;
-}) {
+  mode = "menu",
+}: OrgSwitcherProps) {
   const t = useTranslations("shell");
   const [pending, startTransition] = useTransition();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const current = organizations.find((organization) => organization.current);
+  const roleLabel = (role: string | undefined): string | null => {
+    if (role === undefined || role === "") return null;
+    return t.has(`roles.${role}`) ? t(`roles.${role}`) : role;
+  };
+  const choose = (id: string) => {
+    if (id !== current?.id) startTransition(() => switchOrganization(id));
+  };
+  const canStart = canCreateCompany && createCompany !== undefined;
+  const pendingText =
+    pendingInvitations > 0 ? t("pendingInvitations", { count: pendingInvitations }) : null;
+  const trigger = (
+    <Button
+      variant="secondary"
+      aria-label={`${t("organization")}: ${name ?? t("noOrganization")}${pendingText === null ? "" : `. ${pendingText}`}`}
+      aria-busy={pending || undefined}
+      aria-haspopup="dialog"
+      className={cn("relative", filled && "bg-surface-2")}
+      {...(mode === "sheet"
+        ? {
+            onClick: () => {
+              setSheetOpen(true);
+            },
+          }
+        : {})}
+    >
+      <Building2 aria-hidden="true" className="max-sm:hidden" />
+      <span className="max-w-32 truncate sm:max-w-44">{name ?? t("noOrganization")}</span>
+      <ChevronDown aria-hidden="true" className="!size-4" />
+      {pendingText === null ? null : (
+        <span
+          aria-hidden="true"
+          data-testid="invitations-dot"
+          className="absolute end-1 top-1 size-2 rounded-full bg-accent ring-2 ring-surface"
+        />
+      )}
+    </Button>
+  );
+  const limitNotice = companyLimitReached ? (
+    <p data-testid="company-limit" className="px-3 py-2 text-[13px] text-muted">
+      {t("company.limit")}
+    </p>
+  ) : null;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant={filled ? "secondary" : "secondary"}
-          aria-label={`${t("organization")}: ${name ?? t("noOrganization")}`}
-          aria-busy={pending || undefined}
-          className={filled ? "bg-surface-2" : undefined}
-        >
-          <Building2 aria-hidden="true" className="max-sm:hidden" />
-          <span className="max-w-32 truncate sm:max-w-44">{name ?? t("noOrganization")}</span>
-          <ChevronDown aria-hidden="true" className="!size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-60">
-        <DropdownMenuLabel>{t("organizations")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={current?.id ?? ""}
-          onValueChange={(id) => {
-            if (id !== current?.id) startTransition(() => switchOrganization(id));
-          }}
-        >
-          {organizations.map((organization) => (
-            <DropdownMenuRadioItem key={organization.id} value={organization.id}>
-              {organization.name}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      {mode === "sheet" ? (
+        <>
+          {trigger}
+          <Sheet
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            side="bottom"
+            title={t("organizations")}
+          >
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {organizations.map((organization) => (
+                <li key={organization.id}>
+                  <button
+                    type="button"
+                    aria-current={organization.current ? "true" : undefined}
+                    onClick={() => {
+                      setSheetOpen(false);
+                      choose(organization.id);
+                    }}
+                    className={cn(
+                      "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-start text-sm transition-colors duration-[var(--duration)] hover:bg-surface-hover active:bg-surface-2",
+                      organization.current && "bg-accent-soft font-semibold",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{organization.name}</span>
+                    <span className="text-xs text-muted">{roleLabel(organization.role)}</span>
+                    {organization.current ? (
+                      <Check className="size-4 text-accent" aria-hidden="true" />
+                    ) : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {pendingInvitations > 0 ? (
+              <Link
+                href="/invitations"
+                onClick={() => {
+                  setSheetOpen(false);
+                }}
+                className="flex min-h-12 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-hover"
+              >
+                <MailOpen className="size-4" aria-hidden="true" />
+                <span className="flex-1">{t("company.invitations")}</span>
+                <Badge tone="accent">{pendingInvitations}</Badge>
+              </Link>
+            ) : null}
+            {allCompaniesHref === null ? null : (
+              <Link
+                href={allCompaniesHref}
+                onClick={() => {
+                  setSheetOpen(false);
+                }}
+                className="flex min-h-12 items-center gap-3 rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-hover"
+              >
+                <Layers className="size-4" aria-hidden="true" />
+                {t("company.all")}
+              </Link>
+            )}
+            {canStart ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSheetOpen(false);
+                  setDialogOpen(true);
+                }}
+              >
+                <Plus aria-hidden="true" />
+                {t("company.new")}
+              </Button>
+            ) : (
+              limitNotice
+            )}
+          </Sheet>
+        </>
+      ) : (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+          <DropdownMenuContent className="min-w-64">
+            <DropdownMenuLabel>{t("organizations")}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={current?.id ?? ""} onValueChange={choose}>
+              {organizations.map((organization) => (
+                <DropdownMenuRadioItem key={organization.id} value={organization.id}>
+                  <span className="min-w-0 flex-1 truncate">{organization.name}</span>
+                  <span className="ms-3 text-xs text-muted">{roleLabel(organization.role)}</span>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            {pendingInvitations > 0 ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/invitations">
+                    <MailOpen aria-hidden="true" />
+                    <span className="flex-1">{t("company.invitations")}</span>
+                    <Badge tone="accent">{pendingInvitations}</Badge>
+                  </Link>
+                </DropdownMenuItem>
+              </>
+            ) : null}
+            {allCompaniesHref === null && !canStart && !companyLimitReached ? null : (
+              <DropdownMenuSeparator />
+            )}
+            {allCompaniesHref === null ? null : (
+              <DropdownMenuItem asChild>
+                <Link href={allCompaniesHref}>
+                  <Layers aria-hidden="true" />
+                  {t("company.all")}
+                </Link>
+              </DropdownMenuItem>
+            )}
+            {canStart ? (
+              <DropdownMenuItem
+                onSelect={() => {
+                  setDialogOpen(true);
+                }}
+              >
+                <Plus aria-hidden="true" />
+                {t("company.new")}
+              </DropdownMenuItem>
+            ) : (
+              limitNotice
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {canStart ? (
+        <NewCompanyDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          createCompany={createCompany}
+        />
+      ) : null}
+    </>
   );
 }

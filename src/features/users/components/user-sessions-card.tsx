@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import { useState, useTransition } from "react";
 import {
   Button,
@@ -25,6 +26,7 @@ export function UserSessionsCard({
   canRevoke: boolean;
 }) {
   const t = useTranslations("users.sessions");
+  const errors = useErrorText();
   const format = useFormatter();
   const [target, setTarget] = useState<{ id?: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -96,7 +98,7 @@ export function UserSessionsCard({
               toast(
                 result.ok === true
                   ? { title: t("closed"), tone: "success" }
-                  : { title: result.backendMessage ?? t("failed"), tone: "danger" },
+                  : { title: errors.orElse(result.backend, t("failed")), tone: "danger" },
               );
             });
           }}

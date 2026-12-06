@@ -379,6 +379,25 @@
       },
       "additionalProperties": false
     },
+    "SAAS": {
+      "default": {
+        "SHAPE": "auto"
+      },
+      "type": "object",
+      "properties": {
+        "SHAPE": {
+          "default": "auto",
+          "description": "The kind of SaaS this web is for. \"auto\" follows the backend (`saas.shape` of GET /app/capabilities); \"personal\" or \"team\" only fill the gap when the backend does not say, and the backend always wins",
+          "type": "string",
+          "enum": [
+            "auto",
+            "personal",
+            "team"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "I18N": {
       "default": {
         "DEFAULT_LOCALE": "en",

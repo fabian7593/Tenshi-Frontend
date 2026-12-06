@@ -2,6 +2,7 @@
 
 import { Plus, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
@@ -34,6 +35,7 @@ export function RolesTable({
   error?: boolean;
 }) {
   const t = useTranslations("roles");
+  const errors = useErrorText();
   const [deleting, setDeleting] = useState<Role | null>(null);
   const [pending, startTransition] = useTransition();
   const yesNo = [
@@ -146,7 +148,7 @@ export function RolesTable({
             toast(
               result.ok === true
                 ? { title: t("deleted"), tone: "success" }
-                : { title: result.backendMessage ?? t("failed"), tone: "danger" },
+                : { title: errors.orElse(result.backend, t("failed")), tone: "danger" },
             );
           });
         }}

@@ -1,0 +1,22 @@
+{
+  "module": "organizations",
+  "kind": "read-only",
+  "area": "platform",
+  "icon": "building",
+  "operations": [
+    "GET /organization/get_all"
+  ],
+  "list": {
+    "columns": [
+      "name",
+      "plan_name",
+      "status",
+      "members_count",
+      "subscription_status"
+    ]
+  },
+  "valueLabels": [
+    "status",
+    "subscription_status"
+  ]
+}

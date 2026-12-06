@@ -524,7 +524,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /auth/oauth/{provider} */
+        /**
+         * Unlink a provider from the account
+         * @description JWT. Errors with data { reason }: 404 "not_linked", 409 "last_login_method" (it is the only way to log in: set a password or link another provider first).
+         */
         delete: operations["deleteAuthOauthByProvider"];
         options?: never;
         head?: never;
@@ -538,7 +541,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /auth/oauth/{provider}/callback */
+        /**
+         * The provider sends the browser back here
+         * @description Public (no API key, no JWT). Never answers JSON when OAUTH.FRONTEND_REDIRECT_URL is set: it answers 302 to that address with ?code= (a login: the code of POST /auth/oauth/exchange; a link: ?mode=link and the code of POST /auth/oauth/link/confirm, nothing is linked yet), ?provider=, or ?error=<code>. The codes of ?error=: access_denied, invalid_state, provider_error, invalid_id_token, email_missing, email_not_verified, account_disabled, identity_in_use, provider_already_linked, signup_disabled, role_not_allowed. Without OAUTH.FRONTEND_REDIRECT_URL the same values are answered as JSON.
+         */
         get: operations["getAuthOauthByProviderCallback"];
         put?: never;
         post?: never;
@@ -557,7 +563,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/oauth/{provider}/link */
+        /**
+         * Start linking a provider to the account
+         * @description JWT. Answers { authorization_url }: the browser opens it. Linking is tied to this session: the callback gives a code (?mode=link) and POST /auth/oauth/link/confirm, called with this same session, links it.
+         */
         post: operations["postAuthOauthByProviderLink"];
         delete?: never;
         options?: never;
@@ -572,7 +581,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /auth/oauth/{provider}/start */
+        /**
+         * Start a social login (302 to the provider)
+         * @description Public (no API key, no JWT): a link the browser opens. Answers 302 to the login page of the provider. Optional query ?client_state=: a random value of 16 to 128 characters (A-Z a-z 0-9 . _ ~ -) that the client keeps (sessionStorage) and sends again to POST /auth/oauth/exchange; it ties the login to the browser that began it (only its SHA-256 is stored, and it is never sent to the provider). Tenshi Frontend always sends it. Errors: 404 data { reason: "unknown_provider" | "disabled" }, 503 "not_configured", 400 "invalid_client_state".
+         */
         get: operations["getAuthOauthByProviderStart"];
         put?: never;
         post?: never;
@@ -591,7 +603,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/oauth/exchange */
+        /**
+         * Exchange the code of a social login for the tokens
+         * @description Public (API key, no JWT). The code works once and lives OAUTH.EXCHANGE_CODE_TTL_SECONDS. When the login began with ?client_state=, the same value must be sent as client_state: another value, or none, answers 401 like a wrong code (and burns the code). A login that began without client_state works as in 2.0. With 2FA on it answers the challenge of POST /auth/2fa/verify. Errors: 401 data { reason: "invalid_code" }, 400 for a body without code.
+         */
         post: operations["postAuthOauthExchange"];
         delete?: never;
         options?: never;
@@ -606,10 +621,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /auth/oauth/identities */
+        /**
+         * The providers linked to the account
+         * @description JWT. At most one account per provider.
+         */
         get: operations["getAuthOauthIdentities"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/oauth/link/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the link of a provider with the code of the callback
+         * @description JWT. Links the provider account of the code only when the user of this session is the one who started the link. The code works once (a refusal burns it). Errors with data { reason }: 401 "invalid_code" (unknown, used or expired), 403 "link_session_mismatch" (another session started it: nothing is linked), 409 "identity_in_use" (that provider account belongs to another user), 409 "provider_already_linked" (the account already has an account of that provider: one per provider), 403 "account_disabled". The owner of the account gets an email that says which provider was linked.
+         */
+        post: operations["postAuthOauthLinkConfirm"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1884,6 +1922,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The invitations waiting for you in any company (pending, not expired, of a company you are not in)
+         * @description Only for an account whose email is proven (verified_at): an account that never confirmed its email gets an empty list and joins with the link of the email (POST /organization_invitation/accept with its token). Never carries a token.
+         */
+        get: operations["getMeInvitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/invitations/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join a company with one invitation of GET /me/invitations (then enter it with POST /me/organization)
+         * @description The invitation must be for your proven email: any other answers 404 (reason not_found). Expired, used or canceled answer 409 (invitation_expired, invitation_used, invitation_revoked); a company at its seat limit answers 402 (seats_limit).
+         */
+        post: operations["postMeInvitationsByIdAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/organization": {
         parameters: {
             query?: never;
@@ -1901,6 +1979,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/organization/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave a company on your own (the active one, or organization_id)
+         * @description Any member may leave; 409 (reason last_owner) for the last active owner: hand the ownership over first. Nothing is deleted: the membership stays as removed and the sessions of the person in that company end.
+         */
+        post: operations["postMeOrganizationLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/organizations": {
         parameters: {
             query?: never;
@@ -1908,7 +2006,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /me/organizations */
+        /** The organizations where the user is an active member */
         get: operations["getMeOrganizations"];
         put?: never;
         post?: never;
@@ -2140,7 +2238,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /me/subscription */
+        /**
+         * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS).
+         */
         get: operations["getMeSubscription"];
         put?: never;
         /** Start the payment of a plan (or its free trial) */
@@ -2160,7 +2261,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /me/subscription/cancel */
+        /** Cancel at the end of the current period (the plan works until then; nothing is refunded) */
         post: operations["postMeSubscriptionCancel"];
         delete?: never;
         options?: never;
@@ -2185,6 +2286,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/subscription/change/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a change of plan would do (up or down, what is charged now, the credit, the dates), changing nothing
+         * @description Query price_id is the new price. It uses the same code as POST /me/subscription/change, so charge_now is what the change charges. applies is now (an upgrade, or a downgrade when PLANS.DOWNGRADE_AT_PERIOD_END is false) or period_end (a downgrade waits for the end of the period).
+         */
+        get: operations["getMeSubscriptionChangeQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/subscription/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo the scheduled cancel of the subscription (while its period has not ended); no payment is made
+         * @description The subscription renews as before. 409 when there is nothing to resume (no current subscription, or its period already ended) or the organization has a closing scheduled. A subscription that is not set to end answers 200 with resumed false (safe to retry). Multi-tenant: needs organization.billing.
+         */
+        post: operations["postMeSubscriptionResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/usage": {
         parameters: {
             query?: never;
@@ -2192,7 +2333,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /me/usage */
+        /** The quotas of the plan: the limit, what is used, what is left and when it resets */
         get: operations["getMeUsage"];
         put?: never;
         post?: never;
@@ -2341,6 +2482,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organization_invitation/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a pending or expired invitation again (a new link; the old one stops working)
+         * @description Extends the invitation by TENANCY.INVITATION_TTL_HOURS from now and answers like the creation (token, accept_url, email_sent). An accepted or canceled invitation answers 409 (reason invitation_used / invitation_revoked); more times than TENANCY.INVITATION_MAX_RESENDS answers 409 (reason resend_limit). Needs organization.invite.
+         */
+        post: operations["postOrganizationInvitationByIdResend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organization_invitation/accept": {
         parameters: {
             query?: never;
@@ -2350,7 +2511,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /organization_invitation/accept */
+        /** The invited user joins the organization (then enter it with POST /me/organization) */
         post: operations["postOrganizationInvitationAccept"];
         delete?: never;
         options?: never;
@@ -2367,7 +2528,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Invite an email to the active organization (the answer has the token, only now) */
+        /**
+         * Invite an email to the active organization (the answer has the token and the link, only now)
+         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself.
+         */
         post: operations["postOrganizationInvitationAdd"];
         delete?: never;
         options?: never;
@@ -2385,7 +2549,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /organization_invitation/delete */
+        /** Cancel a pending invitation */
         delete: operations["deleteOrganizationInvitationDelete"];
         options?: never;
         head?: never;
@@ -2399,7 +2563,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /organization_invitation/get */
+        /** One invitation of the active organization */
         get: operations["getOrganizationInvitationGet"];
         put?: never;
         post?: never;
@@ -2416,7 +2580,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /organization_invitation/get_all */
+        /** The invitations of the active organization (status: pending, accepted, expired or canceled) */
         get: operations["getOrganizationInvitationGetAll"];
         put?: never;
         post?: never;
@@ -2436,8 +2600,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Hand the ownership of the active organization to another active member (the owner becomes an admin)
-         * @description Only the owner (permission organization.transfer). The sessions of both in the organization end: they enter again with the new role.
+         * Hand the ownership of the active organization to another active member (the owner keeps a role below)
+         * @description Only the owner (permission organization.transfer). previous_owner_role is the role the owner keeps: one the organization can give, below the owner (else 403 not_assignable or forbidden_level; an unknown code answers 400 unknown_role). Without it the owner becomes an admin when the organization can give that role, else a member. The sessions of both in the organization end: they enter again with the new role.
          */
         post: operations["postOrganizationMemberByIdTransferOwnership"];
         delete?: never;
@@ -2455,7 +2619,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /organization_member/add */
+        /** Add a member (by user_id or email) with a role */
         post: operations["postOrganizationMemberAdd"];
         delete?: never;
         options?: never;
@@ -2473,7 +2637,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /organization_member/delete */
+        /** Remove a member (the row stays as removed) */
         delete: operations["deleteOrganizationMemberDelete"];
         options?: never;
         head?: never;
@@ -2488,7 +2652,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /organization_member/edit */
+        /** Change the role or the state of a member (its sessions in the organization end) */
         put: operations["putOrganizationMemberEdit"];
         post?: never;
         delete?: never;
@@ -2504,7 +2668,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /organization_member/get */
+        /** One member of the active organization */
         get: operations["getOrganizationMemberGet"];
         put?: never;
         post?: never;
@@ -2521,10 +2685,112 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /organization_member/get_all */
+        /** The members of the active organization */
         get: operations["getOrganizationMemberGetAll"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a role of the organization's own (level 11 to 59, below yours) */
+        post: operations["postOrganizationRoleAdd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a role of the organization's own that no member or invitation has (?code=) */
+        delete: operations["deleteOrganizationRoleDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit a role (?code=); editing a template makes the organization's copy */
+        put: operations["putOrganizationRoleEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One role of the active organization with its permissions (?code=) */
+        get: operations["getOrganizationRoleGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/get_all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The roles of the active organization below your level, and yours (templates, its copies and its own roles) */
+        get: operations["getOrganizationRoleGetAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the organization's copy of a template: its members get the template again (?code=) */
+        post: operations["postOrganizationRoleReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2540,8 +2806,48 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /organization/add */
+        /** Create an organization (its creator becomes its owner) */
         post: operations["postOrganizationAdd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/close_preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What closing the organization would do (changes nothing)
+         * @description Query id is the organization. closing is now or at_period_end; closes_at is the last paid day; credits_lost is null when the credits module is off.
+         */
+        get: operations["getOrganizationClosePreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/close_undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo a scheduled closing (the subscription it stopped goes on)
+         * @description Query id is the organization. 409 (reason closing_not_scheduled) when nothing is scheduled.
+         */
+        post: operations["postOrganizationCloseUndo"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2558,7 +2864,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /organization/delete */
+        /**
+         * Close the organization: on the last paid day when a period is paid ahead, at once otherwise
+         * @description With a paid period left the answer has status closing_scheduled and closes_at: the recurring charges stop now, everyone keeps working until that day and the owner can undo it (POST /organization/close_undo). Without one (trial, free plan, past_due, lifetime) it closes at once (status closed, the sessions end, the credits left are lost). Nothing is ever deleted. Look first at GET /organization/close_preview.
+         */
         delete: operations["deleteOrganizationDelete"];
         options?: never;
         head?: never;
@@ -2573,7 +2882,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /organization/edit */
+        /** Rename the active organization */
         put: operations["putOrganizationEdit"];
         post?: never;
         delete?: never;
@@ -2589,7 +2898,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /organization/get_all */
+        /**
+         * Every organization of the platform, with its members, plan, subscription state and credit balance
+         * @description The numbers are read with grouped queries for the page (never one per row). credit_balance is only present when the credits module is on.
+         */
         get: operations["getOrganizationGetAll"];
         put?: never;
         post?: never;
@@ -2742,7 +3054,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /permissions */
+        /**
+         * The catalog of permissions, with a name and description for people in English and Spanish
+         * @description name and description come in the language of Accept-Language (es or en); texts has both. A permission without texts has name null: show its key.
+         */
         get: operations["getPermissions"];
         put?: never;
         post?: never;
@@ -2761,7 +3076,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /plan_price/add */
+        /** Create a price of a plan (amounts in minor units) */
         post: operations["postPlanPriceAdd"];
         delete?: never;
         options?: never;
@@ -2778,7 +3093,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /plan_price/archive */
+        /** Stop selling a price (its subscriptions keep it) */
         post: operations["postPlanPriceArchive"];
         delete?: never;
         options?: never;
@@ -2796,7 +3111,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /plan_price/delete */
+        /** Delete a price nobody used (409 otherwise: archive it) */
         delete: operations["deletePlanPriceDelete"];
         options?: never;
         head?: never;
@@ -2811,7 +3126,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /plan_price/edit */
+        /** Edit a price nobody used yet (409 otherwise: archive it and create another) */
         put: operations["putPlanPriceEdit"];
         post?: never;
         delete?: never;
@@ -2829,7 +3144,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /plan/add */
+        /** Create a plan */
         post: operations["postPlanAdd"];
         delete?: never;
         options?: never;
@@ -2846,7 +3161,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /plan/archive */
+        /** Stop selling a plan (its subscriptions keep it) */
         post: operations["postPlanArchive"];
         delete?: never;
         options?: never;
@@ -2864,7 +3179,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /plan/delete */
+        /** Delete a plan nobody used (409 otherwise: archive it) */
         delete: operations["deletePlanDelete"];
         options?: never;
         head?: never;
@@ -2879,7 +3194,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /plan/edit */
+        /** Edit a plan (its code never changes) */
         put: operations["putPlanEdit"];
         post?: never;
         delete?: never;
@@ -2895,7 +3210,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /plan/get */
+        /** One plan with every price */
         get: operations["getPlanGet"];
         put?: never;
         post?: never;
@@ -2912,7 +3227,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every plan (also archived and private ones) with its prices */
+        /** Every plan (also archived and private ones) with its prices and how many subscriptions use it */
         get: operations["getPlanGetAll"];
         put?: never;
         post?: never;
@@ -2929,7 +3244,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /plans */
+        /** The public plans with their prices, and the payment providers that are on (no login needed) */
         get: operations["getPlans"];
         put?: never;
         post?: never;
@@ -3470,10 +3785,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /subscriptions */
+        /** Every subscription (admin), filtered by user_id, status or plan_code */
         get: operations["getSubscriptions"];
         put?: never;
-        /** POST /subscriptions */
+        /** Assign a plan to a user without a payment (admin) */
         post: operations["postSubscriptions"];
         delete?: never;
         options?: never;
@@ -3489,7 +3804,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /subscriptions/{id} */
+        /** Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin) */
         put: operations["putSubscriptionsById"];
         post?: never;
         delete?: never;
@@ -4247,6 +4562,27 @@ export interface components {
             message: string;
             http_code: number;
         };
+        FieldError: {
+            /** @description The name of the field in the request. A technical name: the client shows its own label, never this name */
+            field: string;
+            /**
+             * @description A stable code: the client writes its own text in each language
+             * @enum {string}
+             */
+            code: "required" | "invalid" | "too_long" | "too_short" | "not_found" | "out_of_range" | "format" | "duplicate";
+            /** @description The facts for the text: max, min... */
+            params?: {
+                [key: string]: string | number | boolean;
+            };
+        };
+        ApiErrorData: {
+            /** @description The stable code of a business rule that refused the request (invitation_used, last_owner...) */
+            reason?: string;
+            /** @description One entry per field that is wrong, for a validation */
+            errors?: components["schemas"]["FieldError"][];
+        } & {
+            [key: string]: unknown;
+        };
         Pagination: {
             total: number;
             page: number;
@@ -4554,6 +4890,8 @@ export interface components {
             /** Format: date-time */
             closed_date?: string | null;
             /** Format: date-time */
+            closing_at?: string | null;
+            /** Format: date-time */
             created_date?: string;
             /** Format: date-time */
             updated_date?: string;
@@ -4651,6 +4989,641 @@ export interface components {
             is_deleted?: boolean;
             fail_login_number?: number;
         };
+        SessionContext: {
+            /** @description Whether this account may create a company now (platform role, TENANCY.USERS_CAN_CREATE_ORGANIZATIONS and the limit TENANCY.MAX_OWNED_ORGANIZATIONS); always false in single mode. Hide the button when false. */
+            can_create_organization: boolean;
+            /**
+             * @description Why it may not: the reason POST /organization/add would answer. organization_limit: the account owns the most companies the app allows (say so beside a disabled button); creation_not_allowed: its role or the switch does not allow it. null when it may.
+             * @enum {string|null}
+             */
+            create_organization_denied: "organization_limit" | "creation_not_allowed" | null;
+            /** @description How many invitations wait for this account (what GET /me/invitations lists): show a way to them even when the account already works in a company. 0 when the email of the account is not proven (verified_at) and in single mode. */
+            pending_invitations: number;
+            user: {
+                id: string;
+                /** Format: email */
+                email: string;
+                name: string;
+            };
+            role: {
+                code: string;
+                name: string | null;
+                level: number;
+                /** @enum {string|null} */
+                system_key: "super_admin" | "admin" | "client" | "owner" | null;
+            };
+            organization: {
+                id: string;
+                name: string | null;
+                /** @description The role in this organization */
+                role: string;
+                /**
+                 * Format: date-time
+                 * @description When its closing is scheduled (DELETE /organization/delete with a paid period left): the moment it closes. Every member may be told; null when nothing is scheduled.
+                 */
+                closes_at: string | null;
+            } | null;
+            permissions: {
+                key: string;
+                /** @enum {string} */
+                scope: "all" | "own";
+            }[];
+            /** @description The ui.* keys: the screens and menus the role may show */
+            ui: string[];
+            /** @description The modules that are on */
+            modules: string[];
+            /** @enum {string} */
+            tenancy: "single" | "multi";
+            preferences: {
+                locale: string;
+                theme: string;
+            };
+            sessions: {
+                /** @description 0 = no limit */
+                max_per_user: number;
+                /** @enum {string} */
+                on_limit: "close_oldest" | "refuse_new";
+            };
+        };
+        MyInvitation: {
+            /** @description Accept it with POST /me/invitations/{id}/accept */
+            id: number;
+            organization_id: string;
+            organization_name: string;
+            /** @description The role it gives in that organization */
+            role_code: string;
+            role_name: string | null;
+            /** @description The name of who invited (its email when the account has no name) */
+            invited_by_name: string | null;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        OrganizationInvitationAccepted: {
+            organization_id: string;
+            role_code: string;
+        };
+        OrganizationLeaveResult: {
+            organization_id: string;
+            /** @enum {boolean} */
+            left: true;
+        };
+        MyOrganization: {
+            organization_id: string;
+            name: string;
+            /** @description Its role in that organization */
+            role_code: string;
+            /** Format: date-time */
+            last_used_at: string | null;
+            /** @description true: the organization of the token */
+            current: boolean;
+        };
+        MySubscription: {
+            plan: components["schemas"]["Plan"] | null;
+            subscription: components["schemas"]["Subscription"] | null;
+        };
+        SubscribeResult: {
+            payment?: components["schemas"]["BillingPayment"] | null;
+            /** @description What the client does next */
+            next_action: {
+                /** @description none, redirect, confirm_client, manual_instructions... */
+                type: string;
+            } & {
+                [key: string]: unknown;
+            };
+            subscription: components["schemas"]["Subscription"] | null;
+        };
+        Subscription: {
+            id: number;
+            /** @description The user that owns it (the payer) */
+            user_id: string;
+            plan_code: string;
+            /** @enum {string} */
+            status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+            /** Format: date-time */
+            current_period_start: string;
+            /**
+             * Format: date-time
+             * @description When the period ends; the renewal is charged then
+             */
+            current_period_end: string;
+            /** @description true: it ends at current_period_end instead of renewing (POST /me/subscription/resume undoes it) */
+            cancel_at_period_end: boolean;
+            /** Format: date-time */
+            canceled_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the free trial ends; null when it is not a trial
+             */
+            trial_ends_at: string | null;
+            /**
+             * Format: date-time
+             * @description Since when the renewal charge is failing; null when it is not late
+             */
+            past_due_since: string | null;
+            /**
+             * Format: date-time
+             * @description When the charge is tried again; null: none left, or it cannot be charged by itself
+             */
+            next_retry_at: string | null;
+            /**
+             * Format: date-time
+             * @description Until when a late subscription keeps working; then it expires
+             */
+            grace_ends_at: string | null;
+            /** @description Retries of the renewal charge made since it became late */
+            renewal_attempts: number;
+            /** Format: date-time */
+            ended_at: string | null;
+            /** @description The payment provider that charges it; null for a plan an admin assigned */
+            provider: string | null;
+            has_saved_payment_method: boolean;
+            /** Format: date-time */
+            created_date: string;
+        };
+        ChangeResult: {
+            change: components["schemas"]["SubscriptionChange"];
+            subscription: components["schemas"]["Subscription"];
+            payment: components["schemas"]["BillingPayment"] | null;
+            /** @description What the client does next */
+            next_action: {
+                /** @description none, redirect, confirm_client, manual_instructions... */
+                type: string;
+            } & {
+                [key: string]: unknown;
+            };
+        };
+        ChangeQuote: {
+            /** @enum {string} */
+            kind: "upgrade" | "downgrade";
+            /**
+             * @description now, or at the end of the current period (a downgrade)
+             * @enum {string}
+             */
+            applies: "now" | "period_end";
+            /** @description true: no credit and no charge, the trial keeps its end */
+            in_trial: boolean;
+            from_price_id: number;
+            to_price_id: number;
+            to_plan_code: string;
+            currency: string;
+            /** @description The price it is on */
+            current_amount: number;
+            /** @description The new price */
+            new_amount: number;
+            /** @description The unused part of the current period */
+            credit: number;
+            /** @description What the change charges at once (the same code as the change) */
+            charge_now: number;
+            /** @description Credit that stays with the owner when it is more than the new price */
+            leftover_credit: number;
+            charge_now_display: string;
+            credit_display: string;
+            /** Format: date-time */
+            effective_at: string;
+            /** Format: date-time */
+            new_period_start: string;
+            /** Format: date-time */
+            new_period_end: string;
+        };
+        ResumeResult: {
+            id: number;
+            /** @description The user that owns it (the payer) */
+            user_id: string;
+            plan_code: string;
+            /** @enum {string} */
+            status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+            /** Format: date-time */
+            current_period_start: string;
+            /**
+             * Format: date-time
+             * @description When the period ends; the renewal is charged then
+             */
+            current_period_end: string;
+            /** @description true: it ends at current_period_end instead of renewing (POST /me/subscription/resume undoes it) */
+            cancel_at_period_end: boolean;
+            /** Format: date-time */
+            canceled_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the free trial ends; null when it is not a trial
+             */
+            trial_ends_at: string | null;
+            /**
+             * Format: date-time
+             * @description Since when the renewal charge is failing; null when it is not late
+             */
+            past_due_since: string | null;
+            /**
+             * Format: date-time
+             * @description When the charge is tried again; null: none left, or it cannot be charged by itself
+             */
+            next_retry_at: string | null;
+            /**
+             * Format: date-time
+             * @description Until when a late subscription keeps working; then it expires
+             */
+            grace_ends_at: string | null;
+            /** @description Retries of the renewal charge made since it became late */
+            renewal_attempts: number;
+            /** Format: date-time */
+            ended_at: string | null;
+            /** @description The payment provider that charges it; null for a plan an admin assigned */
+            provider: string | null;
+            has_saved_payment_method: boolean;
+            /** Format: date-time */
+            created_date: string;
+            /** @description false: it was not set to end (nothing to undo) */
+            resumed: boolean;
+        };
+        Usage: {
+            /** @description The code of the plan */
+            plan: string;
+            metrics: {
+                metric: string;
+                /** @enum {string} */
+                period: "day" | "week" | "month" | "year" | "total";
+                /** @description null: unlimited */
+                limit: number | null;
+                used: number;
+                remaining: number | null;
+                /** Format: date-time */
+                resets_at: string | null;
+            }[];
+        };
+        OrganizationInvitationDelivery: {
+            id: number;
+            organization_id: string;
+            email: string;
+            role_code: string;
+            /**
+             * @description expired is worked out from expires_at
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "expired" | "canceled";
+            /** Format: date-time */
+            expires_at: string;
+            /** @description true for a pending or expired invitation (an accepted or canceled one cannot be sent again) */
+            can_resend: boolean;
+            resend_count: number;
+            /** Format: date-time */
+            last_sent_at: string | null;
+            invited_by: string | null;
+            accepted_by: string | null;
+            /** Format: date-time */
+            accepted_date: string | null;
+            /** Format: date-time */
+            revoked_date: string | null;
+            /** Format: date-time */
+            created_date: string;
+            /** @description Shown only now: it is stored as a hash */
+            token: string;
+            /** @description The link to accept it, for the person that invites to share */
+            accept_url: string;
+            /** @description false when send_email was false or the email could not be sent */
+            email_sent: boolean;
+        };
+        OrganizationInvitation: {
+            id: number;
+            organization_id: string;
+            email: string;
+            role_code: string;
+            /**
+             * @description expired is worked out from expires_at
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "expired" | "canceled";
+            /** Format: date-time */
+            expires_at: string;
+            /** @description true for a pending or expired invitation (an accepted or canceled one cannot be sent again) */
+            can_resend: boolean;
+            resend_count: number;
+            /** Format: date-time */
+            last_sent_at: string | null;
+            invited_by: string | null;
+            accepted_by: string | null;
+            /** Format: date-time */
+            accepted_date: string | null;
+            /** Format: date-time */
+            revoked_date: string | null;
+            /** Format: date-time */
+            created_date: string;
+        };
+        OrganizationMember: {
+            id: number;
+            organization_id: string;
+            user_id: string;
+            role_code: string;
+            /** @enum {string} */
+            status: "active" | "suspended" | "removed";
+            added_by: string | null;
+            /** Format: date-time */
+            last_used_at: string | null;
+            /** Format: date-time */
+            created_date: string;
+            /** Format: date-time */
+            updated_date: string;
+        };
+        OrganizationRole: {
+            code: string;
+            name: string;
+            description: string | null;
+            level: number;
+            /**
+             * @description template: the platform's; customized: the company's copy of a template; own: made by the company
+             * @enum {string}
+             */
+            kind: "template" | "customized" | "own";
+            /** @description The template a copy comes from */
+            based_on: string | null;
+            /** @description The company can give it to members and in invitations */
+            assignable: boolean;
+            /** @description The caller may edit it (switch on, and the role is below the caller's level) */
+            editable: boolean;
+            /** @description false: the switch TENANCY.ORG_CUSTOM_ROLES is off and the members work with the template */
+            in_effect: boolean;
+            permission_count: number;
+            members_count: number;
+            /** @description Only in GET /organization_role/get */
+            permissions?: {
+                key: string;
+                /** @enum {string} */
+                scope: "own" | "all";
+            }[];
+        };
+        OrganizationRoleDeleted: {
+            code: string;
+        };
+        OrganizationDetail: {
+            /** @description The id of the organization (the org claim of the tokens) */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "closed";
+            /** @description The user that created it (its first owner) */
+            created_by: string | null;
+            /** Format: date-time */
+            closed_date: string | null;
+            /**
+             * Format: date-time
+             * @description The last paid day when a closing is scheduled; null: none
+             */
+            closing_at: string | null;
+            /** Format: date-time */
+            created_date: string;
+            /** Format: date-time */
+            updated_date: string;
+        };
+        OrganizationClosePreview: {
+            organization_id: string;
+            /** @enum {string} */
+            closing: "now" | "at_period_end";
+            /** @enum {string} */
+            reason: "paid_period" | "prepaid" | "assigned" | "free_plan" | "trial" | "past_due" | "lifetime" | "period_over" | "already_scheduled";
+            /** Format: date-time */
+            closes_at: string | null;
+            /** Format: date-time */
+            paid_until: string | null;
+            recurring_charge_active: boolean;
+            /** @description null when the credits module is off */
+            credits_lost: number | null;
+            members_losing_access: number;
+            plan_code: string | null;
+            subscription_status: string | null;
+            already_scheduled: boolean;
+        };
+        OrganizationCloseUndo: {
+            id: string;
+            /** @enum {string} */
+            status: "active";
+            subscription_resumed: boolean;
+        };
+        OrganizationCloseResult: {
+            id: string;
+            /** @enum {string} */
+            status: "closed" | "closing_scheduled";
+            /**
+             * Format: date-time
+             * @description The last paid day when the closing is scheduled
+             */
+            closes_at: string | null;
+            sessions_ended: number;
+            credits_lost: number;
+        };
+        OrganizationListRow: {
+            /** @description The id of the organization (the org claim of the tokens) */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "closed";
+            /** @description The user that created it (its first owner) */
+            created_by: string | null;
+            /** Format: date-time */
+            closed_date: string | null;
+            /**
+             * Format: date-time
+             * @description The last paid day when a closing is scheduled; null: none
+             */
+            closing_at: string | null;
+            /** Format: date-time */
+            created_date: string;
+            /** Format: date-time */
+            updated_date: string;
+            /** @description Active members */
+            members_count: number;
+            /** @description The plan it is on (the default plan when it has no subscription) */
+            plan_code: string | null;
+            plan_name: string | null;
+            /**
+             * @description null: no current subscription
+             * @enum {string|null}
+             */
+            subscription_status: "trialing" | "active" | "past_due" | null;
+            /** @description Credits left; only present when the credits module is on (null: it never had a wallet) */
+            credit_balance?: number | null;
+        };
+        PlanPriceAdmin: {
+            id: number;
+            /** @enum {string} */
+            type: "recurring" | "prepaid" | "lifetime";
+            /** @description Minor units of the currency (700 = 7.00) */
+            amount: number;
+            /** @description The amount as a decimal text ("7.00") */
+            amount_display: string;
+            /** @description ISO 4217, upper case */
+            currency: string;
+            /**
+             * @description null for a lifetime price
+             * @enum {string|null}
+             */
+            interval: "day" | "week" | "month" | "year" | null;
+            /** @description Every how many intervals it renews */
+            interval_count: number;
+            /** @description A prepaid price: how many periods it pays */
+            period_count?: number | null;
+            /** @description Days of free trial (0 = none) */
+            trial_days: number;
+            /** @enum {string} */
+            status: "active" | "archived";
+            plan_id: number;
+            /** @description The id of this price at each payment provider */
+            provider_price_ids: {
+                [key: string]: string;
+            };
+            sort_order: number;
+        };
+        BillingDeleted: {
+            id: number;
+            deleted: boolean;
+        };
+        PlanAdmin: {
+            id: number;
+            /** @description Never changes */
+            code: string;
+            name: string;
+            description?: string | null;
+            /** @description The first price to sell (0 for a free plan) */
+            price: number;
+            price_display: string;
+            currency: string;
+            /** @enum {string|null} */
+            interval?: "day" | "week" | "month" | "year" | null;
+            trial_days: number;
+            /** @description The feature flags of the plan */
+            features: string[];
+            limits: {
+                metric: string;
+                limit: number;
+                /** @enum {string} */
+                period: "day" | "week" | "month" | "year" | "total";
+            }[];
+            /** @description Credits the plan gives at the start of each period */
+            credits: {
+                type: string;
+                credits: number;
+            }[];
+            /** @description The plan of whoever has no subscription */
+            is_default: boolean;
+            prices: components["schemas"]["PlanPriceAdmin"][];
+            is_public: boolean;
+            /** @enum {string} */
+            status: "active" | "archived";
+            sort_order: number;
+            /** @description Only in the lists: current subscriptions that are active */
+            active_subscribers?: number;
+            /** @description Only in the lists: current subscriptions in a free trial */
+            trial_subscribers?: number;
+        };
+        PlansList: {
+            plans: components["schemas"]["Plan"][];
+            /** @description The code of the plan of whoever has no subscription */
+            default_plan: string;
+            /** @description The providers that are on (empty when the payments module is off) */
+            payment_providers: {
+                name: string;
+                flows: string[];
+            }[];
+        };
+        Plan: {
+            id: number;
+            /** @description Never changes */
+            code: string;
+            name: string;
+            description?: string | null;
+            /** @description The first price to sell (0 for a free plan) */
+            price: number;
+            price_display: string;
+            currency: string;
+            /** @enum {string|null} */
+            interval?: "day" | "week" | "month" | "year" | null;
+            trial_days: number;
+            /** @description The feature flags of the plan */
+            features: string[];
+            limits: {
+                metric: string;
+                limit: number;
+                /** @enum {string} */
+                period: "day" | "week" | "month" | "year" | "total";
+            }[];
+            /** @description Credits the plan gives at the start of each period */
+            credits: {
+                type: string;
+                credits: number;
+            }[];
+            /** @description The plan of whoever has no subscription */
+            is_default: boolean;
+            prices: components["schemas"]["PlanPrice"][];
+        };
+        PlanPrice: {
+            id: number;
+            /** @enum {string} */
+            type: "recurring" | "prepaid" | "lifetime";
+            /** @description Minor units of the currency (700 = 7.00) */
+            amount: number;
+            /** @description The amount as a decimal text ("7.00") */
+            amount_display: string;
+            /** @description ISO 4217, upper case */
+            currency: string;
+            /**
+             * @description null for a lifetime price
+             * @enum {string|null}
+             */
+            interval: "day" | "week" | "month" | "year" | null;
+            /** @description Every how many intervals it renews */
+            interval_count: number;
+            /** @description A prepaid price: how many periods it pays */
+            period_count?: number | null;
+            /** @description Days of free trial (0 = none) */
+            trial_days: number;
+            /** @enum {string} */
+            status: "active" | "archived";
+        };
+        SubscriptionChange: {
+            id: number;
+            subscription_id: number;
+            from_price_id: number | null;
+            to_price_id: number;
+            /** @enum {string} */
+            kind: "upgrade" | "downgrade";
+            /** @enum {string} */
+            status: "pending_payment" | "applied" | "scheduled" | "canceled" | "failed";
+            /** Format: date-time */
+            effective_at: string;
+            /** @description The unused part of the current period */
+            credit: number;
+            /** @description What is charged now */
+            charge: number;
+            payment_id?: number | null;
+            /** Format: date-time */
+            created_date?: string;
+        };
+        BillingPayment: {
+            id: number;
+            reference: string;
+            user_id: string;
+            /** @description Minor units of the currency (700 = 7.00) */
+            amount: number;
+            amount_display: string;
+            currency: string;
+            /** @enum {string} */
+            status: "pending" | "requires_action" | "processing" | "succeeded" | "failed" | "canceled" | "expired" | "unknown";
+            flow?: string | null;
+            provider: string;
+            /** @description subscription, renewal, change, credits... */
+            purpose: string;
+            plan_code?: string | null;
+            subscription_id?: number | null;
+            /** @description Minor units of the currency (700 = 7.00) */
+            amount_refunded?: number;
+            failure_reason?: string | null;
+            /** Format: date-time */
+            created_date?: string;
+            /** Format: date-time */
+            succeeded_at?: string | null;
+            /** @description What the client must do next (type: none, redirect, 3ds, manual...) */
+            next_action?: {
+                [key: string]: unknown;
+            };
+        };
     };
     responses: {
         /** @description Validations Error / Incorrect Regex Validation / Bad Request */
@@ -4672,7 +5645,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4696,7 +5669,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4720,7 +5693,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4744,7 +5717,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4768,7 +5741,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4792,7 +5765,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4816,7 +5789,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4840,7 +5813,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4864,7 +5837,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4888,7 +5861,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -4912,7 +5885,7 @@ export interface components {
                  */
                 "application/json": {
                     status: components["schemas"]["ApiStatus"];
-                    data: string | Record<string, never> | null;
+                    data: components["schemas"]["ApiErrorData"] | string | null;
                     info: string | null;
                 };
             };
@@ -5868,6 +6841,16 @@ export interface operations {
                      *           "google"
                      *         ],
                      *         "tenancy": "single",
+                     *         "saas": {
+                     *           "shape": "personal",
+                     *           "signup_creates_organization": false,
+                     *           "users_can_create_organizations": false,
+                     *           "max_owned_organizations": 5,
+                     *           "seats": false,
+                     *           "org_custom_roles": false,
+                     *           "org_branding": "off",
+                     *           "sub_accounts": false
+                     *         },
                      *         "sessions": {
                      *           "max_per_user": 0,
                      *           "on_limit": "close_oldest"
@@ -5907,6 +6890,27 @@ export interface operations {
                             oauth_providers?: string[];
                             /** @enum {string} */
                             tenancy?: "single" | "multi";
+                            /** @description What kind of SaaS this is and the live switches of TENANCY (spec 110). Turning a switch off keeps the data. */
+                            saas?: {
+                                /** @enum {string} */
+                                shape: "personal" | "team" | "agency";
+                                /** @description After sign-up the web asks the company name and creates it (an invitation skips the step) */
+                                signup_creates_organization: boolean;
+                                users_can_create_organizations: boolean;
+                                /** @description 0 = no limit */
+                                max_owned_organizations: number;
+                                /** @description The plan limit members counts active members and pending invitations */
+                                seats: boolean;
+                                /** @description Each company may edit role templates and make its own roles */
+                                org_custom_roles: boolean;
+                                /**
+                                 * @description Reserved (2.1l)
+                                 * @enum {string}
+                                 */
+                                org_branding: "off" | "basic" | "white_label";
+                                /** @description Reserved (2.1l) */
+                                sub_accounts: boolean;
+                            };
                             sessions?: {
                                 /** @description 0 = no limit */
                                 max_per_user?: number;
@@ -6497,7 +7501,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "DELETE /auth/oauth/{provider}"
+                     *       "info": "Unlink a provider from the account"
                      *     }
                      */
                     "application/json": {
@@ -6539,7 +7543,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /auth/oauth/{provider}/callback"
+                     *       "info": "The provider sends the browser back here"
                      *     }
                      */
                     "application/json": {
@@ -6586,13 +7590,17 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /auth/oauth/{provider}/link"
+                     *       "data": {
+                     *         "authorization_url": "https://accounts.example.com/authorize?..."
+                     *       },
+                     *       "info": "Start linking a provider to the account"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            authorization_url?: string;
+                        };
                         info?: string | null;
                     };
                 };
@@ -6606,7 +7614,9 @@ export interface operations {
     };
     getAuthOauthByProviderStart: {
         parameters: {
-            query?: never;
+            query?: {
+                client_state?: string;
+            };
             header?: never;
             path: {
                 provider: string;
@@ -6629,7 +7639,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /auth/oauth/{provider}/start"
+                     *       "info": "Start a social login (302 to the provider)"
                      *     }
                      */
                     "application/json": {
@@ -6652,11 +7662,18 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "code": "<code>",
+                 *       "client_state": "<client-state>"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    code: string;
+                    /** @description The client_state given to start (required when the login was tied to the browser) */
+                    client_state?: string;
                 };
             };
         };
@@ -6675,7 +7692,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/oauth/exchange"
+                     *       "info": "Exchange the code of a social login for the tokens"
                      *     }
                      */
                     "application/json": {
@@ -6714,7 +7731,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /auth/oauth/identities"
+                     *       "info": "The providers linked to the account"
                      *     }
                      */
                     "application/json": {
@@ -6724,6 +7741,60 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAuthOauthLinkConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "code": "<code>"
+                 *     }
+                 */
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "provider": "google"
+                     *       },
+                     *       "info": "Confirm the link of a provider with the code of the callback"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            provider?: string;
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -10612,8 +11683,12 @@ export interface operations {
                      *         "organization": {
                      *           "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *           "name": "Example Inc.",
-                     *           "role": "admin"
+                     *           "role": "admin",
+                     *           "closes_at": null
                      *         },
+                     *         "can_create_organization": true,
+                     *         "create_organization_denied": null,
+                     *         "pending_invitations": 0,
                      *         "permissions": [
                      *           {
                      *             "key": "user.get_all",
@@ -10649,45 +11724,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: {
-                            user: {
-                                id?: string;
-                                /** Format: email */
-                                email?: string;
-                                name?: string;
-                            };
-                            role: {
-                                code?: string;
-                                name?: string | null;
-                                level?: number;
-                                /** @enum {string|null} */
-                                system_key?: "super_admin" | "admin" | "client" | "owner" | null;
-                            };
-                            organization: {
-                                id?: string;
-                                name?: string | null;
-                                role?: string;
-                            } | null;
-                            permissions: {
-                                key?: string;
-                                /** @enum {string} */
-                                scope?: "all" | "own";
-                            }[];
-                            ui: string[];
-                            modules: string[];
-                            /** @enum {string} */
-                            tenancy: "single" | "multi";
-                            preferences: {
-                                locale?: string;
-                                theme?: string;
-                            };
-                            sessions: {
-                                /** @description 0 = no limit */
-                                max_per_user?: number;
-                                /** @enum {string} */
-                                on_limit?: "close_oldest" | "refuse_new";
-                            };
-                        };
+                        data: components["schemas"]["SessionContext"];
                         info?: string | null;
                     };
                 };
@@ -11124,6 +12161,143 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getMeInvitations: {
+        parameters: {
+            query?: {
+                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
+                order?: "asc" | "desc";
+                q?: string;
+                role_code?: string;
+                status?: string;
+                created_date_from?: string;
+                created_date_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 12,
+                     *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "organization_name": "Example Inc.",
+                     *           "role_code": "member",
+                     *           "role_name": "Member",
+                     *           "invited_by_name": "Ana Ejemplo",
+                     *           "expires_at": "2026-01-22T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The invitations waiting for you in any company (pending, not expired, of a company you are not in)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["MyInvitation"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postMeInvitationsByIdAccept: {
+        parameters: {
+            query?: {
+                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
+                order?: "asc" | "desc";
+                q?: string;
+                role_code?: string;
+                status?: string;
+                created_date_from?: string;
+                created_date_to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": null,
+                 *       "role_code": null,
+                 *       "send_email": null
+                 *     }
+                 */
+                "application/json": {
+                    email?: unknown;
+                    role_code?: unknown;
+                    send_email?: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "role_code": "member"
+                     *       },
+                     *       "info": "Join a company with one invitation of GET /me/invitations (then enter it with POST /me/organization)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationInvitationAccepted"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postMeOrganization: {
         parameters: {
             query?: never;
@@ -11161,6 +12335,7 @@ export interface operations {
                      *         "status": "<status>",
                      *         "created_by": "<created_by>",
                      *         "closed_date": "2026-01-01T00:00:00.000Z",
+                     *         "closing_at": "2026-01-01T00:00:00.000Z",
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
@@ -11170,6 +12345,57 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["Organization"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postMeOrganizationLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "<name>"
+                 *     }
+                 */
+                "application/json": components["schemas"]["OrganizationInput"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "left": true
+                     *       },
+                     *       "info": "Leave a company on your own (the active one, or organization_id)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationLeaveResult"];
                         info?: string | null;
                     };
                 };
@@ -11202,21 +12428,21 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": {
-                     *         "id": "<id>",
-                     *         "name": "<name>",
-                     *         "status": "<status>",
-                     *         "created_by": "<created_by>",
-                     *         "closed_date": "2026-01-01T00:00:00.000Z",
-                     *         "created_date": "2026-01-01T00:00:00.000Z",
-                     *         "updated_date": "2026-01-01T00:00:00.000Z"
-                     *       },
-                     *       "info": "GET /me/organizations"
+                     *       "data": [
+                     *         {
+                     *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "name": "Example Inc.",
+                     *           "role_code": "owner",
+                     *           "last_used_at": "2026-12-01T09:00:00.000Z",
+                     *           "current": true
+                     *         }
+                     *       ],
+                     *       "info": "The organizations where the user is an active member"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Organization"];
+                        data: components["schemas"]["MyOrganization"][];
                         info?: string | null;
                     };
                 };
@@ -11959,13 +13185,75 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /me/subscription"
+                     *       "data": {
+                     *         "plan": {
+                     *           "id": 3,
+                     *           "code": "pro",
+                     *           "name": "Pro",
+                     *           "description": "For small teams",
+                     *           "price": 700,
+                     *           "price_display": "7.00",
+                     *           "currency": "USD",
+                     *           "interval": "month",
+                     *           "trial_days": 7,
+                     *           "prices": [
+                     *             {
+                     *               "id": 12,
+                     *               "type": "recurring",
+                     *               "amount": 700,
+                     *               "amount_display": "7.00",
+                     *               "currency": "USD",
+                     *               "interval": "month",
+                     *               "interval_count": 1,
+                     *               "period_count": null,
+                     *               "trial_days": 7,
+                     *               "status": "active"
+                     *             }
+                     *           ],
+                     *           "features": [
+                     *             "export"
+                     *           ],
+                     *           "limits": [
+                     *             {
+                     *               "metric": "matches_per_week",
+                     *               "limit": 50,
+                     *               "period": "week"
+                     *             }
+                     *           ],
+                     *           "credits": [
+                     *             {
+                     *               "type": "ai",
+                     *               "credits": 100
+                     *             }
+                     *           ],
+                     *           "is_default": false
+                     *         },
+                     *         "subscription": {
+                     *           "id": 41,
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "plan_code": "pro",
+                     *           "status": "active",
+                     *           "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *           "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *           "cancel_at_period_end": false,
+                     *           "canceled_at": null,
+                     *           "trial_ends_at": null,
+                     *           "past_due_since": null,
+                     *           "next_retry_at": null,
+                     *           "grace_ends_at": null,
+                     *           "renewal_attempts": 0,
+                     *           "ended_at": null,
+                     *           "provider": "stripe",
+                     *           "has_saved_payment_method": true,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         }
+                     *       },
+                     *       "info": "The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["MySubscription"];
                         info?: string | null;
                     };
                 };
@@ -12021,13 +13309,57 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "payment": {
+                     *           "id": 90,
+                     *           "reference": "pay_8f3a1c",
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "amount": 700,
+                     *           "amount_display": "7.00",
+                     *           "currency": "USD",
+                     *           "status": "succeeded",
+                     *           "flow": "direct",
+                     *           "provider": "stripe",
+                     *           "purpose": "subscription",
+                     *           "plan_code": "pro",
+                     *           "subscription_id": 41,
+                     *           "amount_refunded": 0,
+                     *           "failure_reason": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "succeeded_at": "2026-12-01T09:00:00.000Z",
+                     *           "next_action": {
+                     *             "type": "none"
+                     *           }
+                     *         },
+                     *         "next_action": {
+                     *           "type": "none"
+                     *         },
+                     *         "subscription": {
+                     *           "id": 41,
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "plan_code": "pro",
+                     *           "status": "active",
+                     *           "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *           "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *           "cancel_at_period_end": false,
+                     *           "canceled_at": null,
+                     *           "trial_ends_at": null,
+                     *           "past_due_since": null,
+                     *           "next_retry_at": null,
+                     *           "grace_ends_at": null,
+                     *           "renewal_attempts": 0,
+                     *           "ended_at": null,
+                     *           "provider": "stripe",
+                     *           "has_saved_payment_method": true,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         }
+                     *       },
                      *       "info": "Start the payment of a plan (or its free trial)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["SubscribeResult"];
                         info?: string | null;
                     };
                 };
@@ -12067,13 +13399,31 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /me/subscription/cancel"
+                     *       "data": {
+                     *         "id": 41,
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "plan_code": "pro",
+                     *         "status": "active",
+                     *         "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "cancel_at_period_end": true,
+                     *         "canceled_at": "2026-12-01T09:00:00.000Z",
+                     *         "trial_ends_at": null,
+                     *         "past_due_since": null,
+                     *         "next_retry_at": null,
+                     *         "grace_ends_at": null,
+                     *         "renewal_attempts": 0,
+                     *         "ended_at": null,
+                     *         "provider": "stripe",
+                     *         "has_saved_payment_method": true,
+                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "Cancel at the end of the current period (the plan works until then; nothing is refunded)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Subscription"];
                         info?: string | null;
                     };
                 };
@@ -12129,13 +13479,194 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "change": {
+                     *           "id": 5,
+                     *           "subscription_id": 41,
+                     *           "from_price_id": 12,
+                     *           "to_price_id": 13,
+                     *           "kind": "upgrade",
+                     *           "status": "applied",
+                     *           "effective_at": "2026-12-01T09:00:00.000Z",
+                     *           "credit": 233,
+                     *           "charge": 1767,
+                     *           "payment_id": 91,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         },
+                     *         "subscription": {
+                     *           "id": 41,
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "plan_code": "business",
+                     *           "status": "active",
+                     *           "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *           "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *           "cancel_at_period_end": false,
+                     *           "canceled_at": null,
+                     *           "trial_ends_at": null,
+                     *           "past_due_since": null,
+                     *           "next_retry_at": null,
+                     *           "grace_ends_at": null,
+                     *           "renewal_attempts": 0,
+                     *           "ended_at": null,
+                     *           "provider": "stripe",
+                     *           "has_saved_payment_method": true,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         },
+                     *         "payment": {
+                     *           "id": 90,
+                     *           "reference": "pay_8f3a1c",
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "amount": 1767,
+                     *           "amount_display": "17.67",
+                     *           "currency": "USD",
+                     *           "status": "succeeded",
+                     *           "flow": "direct",
+                     *           "provider": "stripe",
+                     *           "purpose": "change",
+                     *           "plan_code": "pro",
+                     *           "subscription_id": 41,
+                     *           "amount_refunded": 0,
+                     *           "failure_reason": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "succeeded_at": "2026-12-01T09:00:00.000Z",
+                     *           "next_action": {
+                     *             "type": "none"
+                     *           }
+                     *         },
+                     *         "next_action": {
+                     *           "type": "none"
+                     *         }
+                     *       },
                      *       "info": "Change the plan: upgrade now (prorated charge) or downgrade at the end of the period"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["ChangeResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeSubscriptionChangeQuote: {
+        parameters: {
+            query?: {
+                price_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "kind": "upgrade",
+                     *         "applies": "now",
+                     *         "in_trial": false,
+                     *         "from_price_id": 12,
+                     *         "to_price_id": 13,
+                     *         "to_plan_code": "business",
+                     *         "currency": "USD",
+                     *         "current_amount": 700,
+                     *         "new_amount": 2000,
+                     *         "credit": 233,
+                     *         "charge_now": 1767,
+                     *         "leftover_credit": 0,
+                     *         "charge_now_display": "17.67",
+                     *         "credit_display": "2.33",
+                     *         "effective_at": "2026-12-01T09:00:00.000Z",
+                     *         "new_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "new_period_end": "2027-01-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "What a change of plan would do (up or down, what is charged now, the credit, the dates), changing nothing"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ChangeQuote"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postMeSubscriptionResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                /** @example {} */
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 41,
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "plan_code": "pro",
+                     *         "status": "active",
+                     *         "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "cancel_at_period_end": false,
+                     *         "canceled_at": null,
+                     *         "trial_ends_at": null,
+                     *         "past_due_since": null,
+                     *         "next_retry_at": null,
+                     *         "grace_ends_at": null,
+                     *         "renewal_attempts": 0,
+                     *         "ended_at": null,
+                     *         "provider": "stripe",
+                     *         "has_saved_payment_method": true,
+                     *         "created_date": "2026-12-01T09:00:00.000Z",
+                     *         "resumed": true
+                     *       },
+                     *       "info": "Undo the scheduled cancel of the subscription (while its period has not ended); no payment is made"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ResumeResult"];
                         info?: string | null;
                     };
                 };
@@ -12168,13 +13699,25 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /me/usage"
+                     *       "data": {
+                     *         "plan": "pro",
+                     *         "metrics": [
+                     *           {
+                     *             "metric": "matches_per_week",
+                     *             "period": "week",
+                     *             "limit": 50,
+                     *             "used": 12,
+                     *             "remaining": 38,
+                     *             "resets_at": "2027-01-01T09:00:00.000Z"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The quotas of the plan: the limit, what is used, what is left and when it resets"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Usage"];
                         info?: string | null;
                     };
                 };
@@ -12702,6 +14245,96 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    postOrganizationInvitationByIdResend: {
+        parameters: {
+            query?: {
+                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
+                order?: "asc" | "desc";
+                q?: string;
+                role_code?: string;
+                status?: string;
+                created_date_from?: string;
+                created_date_to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "send_email": true
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description true (default): the server sends the invitation email; false: only the link is made, to be shared by the person who invites
+                     * @default true
+                     */
+                    send_email?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 12,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "email": "new.member@example.com",
+                     *         "role_code": "member",
+                     *         "status": "pending",
+                     *         "expires_at": "2026-01-22T10:30:00.000Z",
+                     *         "can_resend": true,
+                     *         "resend_count": 1,
+                     *         "last_sent_at": "2026-01-15T10:30:00.000Z",
+                     *         "invited_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "accepted_by": null,
+                     *         "accepted_date": null,
+                     *         "revoked_date": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "token": "inv_7f3c9a1e5b",
+                     *         "accept_url": "https://app.example.com/accept-invitation/inv_7f3c9a1e5b",
+                     *         "email_sent": true
+                     *       },
+                     *       "info": "Send a pending or expired invitation again (a new link; the old one stops working)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationInvitationDelivery"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postOrganizationInvitationAccept: {
         parameters: {
             query?: {
@@ -12722,12 +14355,14 @@ export interface operations {
                 /**
                  * @example {
                  *       "email": null,
-                 *       "role_code": null
+                 *       "role_code": null,
+                 *       "send_email": null
                  *     }
                  */
                 "application/json": {
                     email?: unknown;
                     role_code?: unknown;
+                    send_email?: unknown;
                 };
             };
         };
@@ -12745,8 +14380,11 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /organization_invitation/accept",
+                     *       "data": {
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "role_code": "member"
+                     *       },
+                     *       "info": "The invited user joins the organization (then enter it with POST /me/organization)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -12757,7 +14395,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationInvitationAccepted"];
                         info?: string | null;
                     };
                 };
@@ -12787,13 +14425,19 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": "new.member@example.com"
+                 *       "email": "new.member@example.com",
+                 *       "send_email": true
                  *     }
                  */
                 "application/json": {
                     /** Format: email */
                     email: string;
                     role_code?: string;
+                    /**
+                     * @description true (default): the server sends the invitation email; false: only the link is made, to be shared by the person who invites
+                     * @default true
+                     */
+                    send_email?: boolean;
                 };
             };
         };
@@ -12811,8 +14455,26 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Invite an email to the active organization (the answer has the token, only now)",
+                     *       "data": {
+                     *         "id": 12,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "email": "new.member@example.com",
+                     *         "role_code": "member",
+                     *         "status": "pending",
+                     *         "expires_at": "2026-01-22T10:30:00.000Z",
+                     *         "can_resend": true,
+                     *         "resend_count": 0,
+                     *         "last_sent_at": "2026-01-15T10:30:00.000Z",
+                     *         "invited_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "accepted_by": null,
+                     *         "accepted_date": null,
+                     *         "revoked_date": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "token": "inv_7f3c9a1e5b",
+                     *         "accept_url": "https://app.example.com/accept-invitation/inv_7f3c9a1e5b",
+                     *         "email_sent": true
+                     *       },
+                     *       "info": "Invite an email to the active organization (the answer has the token and the link, only now)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -12823,7 +14485,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationInvitationDelivery"];
                         info?: string | null;
                     };
                 };
@@ -12865,8 +14527,23 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "DELETE /organization_invitation/delete",
+                     *       "data": {
+                     *         "id": 12,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "email": "new.member@example.com",
+                     *         "role_code": "member",
+                     *         "status": "canceled",
+                     *         "expires_at": "2026-01-22T10:30:00.000Z",
+                     *         "can_resend": false,
+                     *         "resend_count": 0,
+                     *         "last_sent_at": "2026-01-15T10:30:00.000Z",
+                     *         "invited_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "accepted_by": null,
+                     *         "accepted_date": null,
+                     *         "revoked_date": "2026-01-16T10:30:00.000Z",
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Cancel a pending invitation",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -12877,7 +14554,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationInvitation"];
                         info?: string | null;
                     };
                 };
@@ -12920,8 +14597,23 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /organization_invitation/get",
+                     *       "data": {
+                     *         "id": 12,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "email": "new.member@example.com",
+                     *         "role_code": "member",
+                     *         "status": "pending",
+                     *         "expires_at": "2026-01-22T10:30:00.000Z",
+                     *         "can_resend": true,
+                     *         "resend_count": 0,
+                     *         "last_sent_at": "2026-01-15T10:30:00.000Z",
+                     *         "invited_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "accepted_by": null,
+                     *         "accepted_date": null,
+                     *         "revoked_date": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "One invitation of the active organization",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -12932,7 +14624,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationInvitation"];
                         info?: string | null;
                     };
                 };
@@ -12977,8 +14669,25 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /organization_invitation/get_all",
+                     *       "data": [
+                     *         {
+                     *           "id": 12,
+                     *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "email": "new.member@example.com",
+                     *           "role_code": "member",
+                     *           "status": "pending",
+                     *           "expires_at": "2026-01-22T10:30:00.000Z",
+                     *           "can_resend": true,
+                     *           "resend_count": 0,
+                     *           "last_sent_at": "2026-01-15T10:30:00.000Z",
+                     *           "invited_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "accepted_by": null,
+                     *           "accepted_date": null,
+                     *           "revoked_date": null,
+                     *           "created_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The invitations of the active organization (status: pending, accepted, expired or canceled)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -12989,7 +14698,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationInvitation"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -13023,15 +14732,11 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "user_id": null,
-                 *       "email": null,
-                 *       "role_code": null
+                 *       "previous_owner_role": "member"
                  *     }
                  */
                 "application/json": {
-                    user_id?: unknown;
-                    email?: unknown;
-                    role_code?: unknown;
+                    previous_owner_role?: string;
                 };
             };
         };
@@ -13049,8 +14754,18 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Hand the ownership of the active organization to another active member (the owner becomes an admin)",
+                     *       "data": {
+                     *         "id": 0,
+                     *         "organization_id": "<organization_id>",
+                     *         "user_id": "<user_id>",
+                     *         "role_code": "<role_code>",
+                     *         "status": "<status>",
+                     *         "added_by": "<added_by>",
+                     *         "last_used_at": "2026-01-01T00:00:00.000Z",
+                     *         "created_date": "2026-01-01T00:00:00.000Z",
+                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *       },
+                     *       "info": "Hand the ownership of the active organization to another active member (the owner keeps a role below)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13061,7 +14776,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationMember"];
                         info?: string | null;
                     };
                 };
@@ -13119,8 +14834,18 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /organization_member/add",
+                     *       "data": {
+                     *         "id": 7,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "role_code": "member",
+                     *         "status": "active",
+                     *         "added_by": null,
+                     *         "last_used_at": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Add a member (by user_id or email) with a role",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13131,7 +14856,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationMember"];
                         info?: string | null;
                     };
                 };
@@ -13173,8 +14898,18 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "DELETE /organization_member/delete",
+                     *       "data": {
+                     *         "id": 7,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "role_code": "member",
+                     *         "status": "removed",
+                     *         "added_by": null,
+                     *         "last_used_at": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Remove a member (the row stays as removed)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13185,7 +14920,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationMember"];
                         info?: string | null;
                     };
                 };
@@ -13240,8 +14975,18 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "PUT /organization_member/edit",
+                     *       "data": {
+                     *         "id": 7,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "role_code": "member",
+                     *         "status": "active",
+                     *         "added_by": null,
+                     *         "last_used_at": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Change the role or the state of a member (its sessions in the organization end)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13252,7 +14997,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationMember"];
                         info?: string | null;
                     };
                 };
@@ -13295,8 +15040,18 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /organization_member/get",
+                     *       "data": {
+                     *         "id": 7,
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "role_code": "member",
+                     *         "status": "active",
+                     *         "added_by": null,
+                     *         "last_used_at": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "One member of the active organization",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13307,7 +15062,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationMember"];
                         info?: string | null;
                     };
                 };
@@ -13352,8 +15107,20 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /organization_member/get_all",
+                     *       "data": [
+                     *         {
+                     *           "id": 7,
+                     *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "role_code": "member",
+                     *           "status": "active",
+                     *           "added_by": null,
+                     *           "last_used_at": null,
+                     *           "created_date": "2026-01-15T10:30:00.000Z",
+                     *           "updated_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The members of the active organization",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13364,9 +15131,349 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["OrganizationMember"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationRoleAdd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "constructor": "<constructor>"
+                 *     }
+                 */
+                "application/json": {
+                    constructor?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "code": "support",
+                     *         "name": "Support",
+                     *         "description": null,
+                     *         "level": 30,
+                     *         "kind": "own",
+                     *         "based_on": null,
+                     *         "assignable": true,
+                     *         "editable": true,
+                     *         "in_effect": true,
+                     *         "permission_count": 2,
+                     *         "members_count": 0
+                     *       },
+                     *       "info": "Make a role of the organization's own (level 11 to 59, below yours)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationRole"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteOrganizationRoleDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "code": "support"
+                     *       },
+                     *       "info": "Delete a role of the organization's own that no member or invitation has (?code=)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationRoleDeleted"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putOrganizationRoleEdit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "constructor": "<constructor>"
+                 *     }
+                 */
+                "application/json": {
+                    constructor?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "code": "support",
+                     *         "name": "Support",
+                     *         "description": null,
+                     *         "level": 30,
+                     *         "kind": "own",
+                     *         "based_on": null,
+                     *         "assignable": true,
+                     *         "editable": true,
+                     *         "in_effect": true,
+                     *         "permission_count": 2,
+                     *         "members_count": 0
+                     *       },
+                     *       "info": "Edit a role (?code=); editing a template makes the organization's copy"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationRole"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationRoleGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "code": "support",
+                     *         "name": "Support",
+                     *         "description": null,
+                     *         "level": 30,
+                     *         "kind": "own",
+                     *         "based_on": null,
+                     *         "assignable": true,
+                     *         "editable": true,
+                     *         "in_effect": true,
+                     *         "permission_count": 2,
+                     *         "members_count": 0
+                     *       },
+                     *       "info": "One role of the active organization with its permissions (?code=)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationRole"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationRoleGetAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "code": "support",
+                     *           "name": "Support",
+                     *           "description": null,
+                     *           "level": 30,
+                     *           "kind": "own",
+                     *           "based_on": null,
+                     *           "assignable": true,
+                     *           "editable": true,
+                     *           "in_effect": true,
+                     *           "permission_count": 2,
+                     *           "members_count": 0
+                     *         }
+                     *       ],
+                     *       "info": "The roles of the active organization below your level, and yours (templates, its copies and its own roles)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationRole"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationRoleReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "constructor": "<constructor>"
+                 *     }
+                 */
+                "application/json": {
+                    constructor?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "code": "<code>",
+                     *         "name": "<name>",
+                     *         "description": "<description>",
+                     *         "level": 0,
+                     *         "kind": "<kind>",
+                     *         "based_on": "<based_on>",
+                     *         "assignable": false,
+                     *         "editable": false,
+                     *         "in_effect": false,
+                     *         "permission_count": 0,
+                     *         "members_count": 0,
+                     *         "permissions": [
+                     *           {
+                     *             "key": "<key>",
+                     *             "scope": "<scope>"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Delete the organization's copy of a template: its members get the template again (?code=)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationRole"];
+                        info?: string | null;
                     };
                 };
             };
@@ -13409,20 +15516,124 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": "<id>",
-                     *         "name": "<name>",
-                     *         "status": "<status>",
-                     *         "created_by": "<created_by>",
-                     *         "closed_date": "2026-01-01T00:00:00.000Z",
-                     *         "created_date": "2026-01-01T00:00:00.000Z",
-                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "name": "Example Inc.",
+                     *         "status": "active",
+                     *         "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "closed_date": null,
+                     *         "closing_at": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "POST /organization/add"
+                     *       "info": "Create an organization (its creator becomes its owner)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Organization"];
+                        data: components["schemas"]["OrganizationDetail"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationClosePreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "closing": "at_period_end",
+                     *         "reason": "paid_period",
+                     *         "closes_at": "2026-12-31T23:59:59.000Z",
+                     *         "paid_until": "2026-12-31T23:59:59.000Z",
+                     *         "recurring_charge_active": true,
+                     *         "credits_lost": 120,
+                     *         "members_losing_access": 4,
+                     *         "plan_code": "pro",
+                     *         "subscription_status": "active",
+                     *         "already_scheduled": false
+                     *       },
+                     *       "info": "What closing the organization would do (changes nothing)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationClosePreview"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationCloseUndo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "<name>"
+                 *     }
+                 */
+                "application/json": components["schemas"]["OrganizationInput"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "status": "active",
+                     *         "subscription_resumed": true
+                     *       },
+                     *       "info": "Undo a scheduled closing (the subscription it stopped goes on)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationCloseUndo"];
                         info?: string | null;
                     };
                 };
@@ -13457,20 +15668,18 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": "<id>",
-                     *         "name": "<name>",
-                     *         "status": "<status>",
-                     *         "created_by": "<created_by>",
-                     *         "closed_date": "2026-01-01T00:00:00.000Z",
-                     *         "created_date": "2026-01-01T00:00:00.000Z",
-                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "status": "closing_scheduled",
+                     *         "closes_at": "2026-12-31T23:59:59.000Z",
+                     *         "sessions_ended": 0,
+                     *         "credits_lost": 0
                      *       },
-                     *       "info": "DELETE /organization/delete"
+                     *       "info": "Close the organization: on the last paid day when a period is paid ahead, at once otherwise"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Organization"];
+                        data: components["schemas"]["OrganizationCloseResult"];
                         info?: string | null;
                     };
                 };
@@ -13513,20 +15722,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": "<id>",
-                     *         "name": "<name>",
-                     *         "status": "<status>",
-                     *         "created_by": "<created_by>",
-                     *         "closed_date": "2026-01-01T00:00:00.000Z",
-                     *         "created_date": "2026-01-01T00:00:00.000Z",
-                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *         "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *         "name": "Example Inc.",
+                     *         "status": "active",
+                     *         "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "closed_date": null,
+                     *         "closing_at": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z",
+                     *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "PUT /organization/edit"
+                     *       "info": "Rename the active organization"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Organization"];
+                        data: components["schemas"]["OrganizationDetail"];
                         info?: string | null;
                     };
                 };
@@ -13571,16 +15781,22 @@ export interface operations {
                      *       },
                      *       "data": [
                      *         {
-                     *           "id": "<id>",
-                     *           "name": "<name>",
-                     *           "status": "<status>",
-                     *           "created_by": "<created_by>",
-                     *           "closed_date": "2026-01-01T00:00:00.000Z",
-                     *           "created_date": "2026-01-01T00:00:00.000Z",
-                     *           "updated_date": "2026-01-01T00:00:00.000Z"
+                     *           "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "name": "Example Inc.",
+                     *           "status": "active",
+                     *           "created_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "closed_date": null,
+                     *           "closing_at": null,
+                     *           "created_date": "2026-01-15T10:30:00.000Z",
+                     *           "updated_date": "2026-01-15T10:30:00.000Z",
+                     *           "members_count": 4,
+                     *           "plan_code": "pro",
+                     *           "plan_name": "Pro",
+                     *           "subscription_status": "active",
+                     *           "credit_balance": 120
                      *         }
                      *       ],
-                     *       "info": "GET /organization/get_all",
+                     *       "info": "Every organization of the platform, with its members, plan, subscription state and credit balance",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13591,7 +15807,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Organization"][];
+                        data: components["schemas"]["OrganizationListRow"][];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -14030,13 +16246,58 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /permissions"
+                     *       "data": [
+                     *         {
+                     *           "key": "organization.billing",
+                     *           "module": "billing",
+                     *           "name": "Manage billing",
+                     *           "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization.",
+                     *           "texts": {
+                     *             "en": {
+                     *               "name": "Manage billing",
+                     *               "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization."
+                     *             },
+                     *             "es": {
+                     *               "name": "Gestionar los cobros",
+                     *               "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones de la organización."
+                     *             }
+                     *           },
+                     *           "scoped": false,
+                     *           "scope": "organization",
+                     *           "is_ui": false
+                     *         }
+                     *       ],
+                     *       "info": "The catalog of permissions, with a name and description for people in English and Spanish"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            key: string;
+                            module: string;
+                            /** @description For people, in the language of Accept-Language; null when the permission declares no text */
+                            name: string | null;
+                            description: string | null;
+                            texts: {
+                                en: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                es: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                            } | null;
+                            /** @description It can be given for the rows of the user only (scope own) */
+                            scoped: boolean;
+                            /**
+                             * @description Where it reaches
+                             * @enum {string}
+                             */
+                            scope: "platform" | "organization";
+                            /** @description A screen or menu of the front end (ui.*) */
+                            is_ui: boolean;
+                        }[];
                         info?: string | null;
                     };
                 };
@@ -14076,13 +16337,29 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /plan_price/add"
+                     *       "data": {
+                     *         "id": 12,
+                     *         "plan_id": 3,
+                     *         "type": "recurring",
+                     *         "amount": 700,
+                     *         "amount_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "interval_count": 1,
+                     *         "period_count": null,
+                     *         "trial_days": 7,
+                     *         "provider_price_ids": {
+                     *           "stripe": "price_1Abc"
+                     *         },
+                     *         "status": "active",
+                     *         "sort_order": 0
+                     *       },
+                     *       "info": "Create a price of a plan (amounts in minor units)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanPriceAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14123,13 +16400,29 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /plan_price/archive"
+                     *       "data": {
+                     *         "id": 12,
+                     *         "plan_id": 3,
+                     *         "type": "recurring",
+                     *         "amount": 700,
+                     *         "amount_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "interval_count": 1,
+                     *         "period_count": null,
+                     *         "trial_days": 7,
+                     *         "provider_price_ids": {
+                     *           "stripe": "price_1Abc"
+                     *         },
+                     *         "status": "archived",
+                     *         "sort_order": 0
+                     *       },
+                     *       "info": "Stop selling a price (its subscriptions keep it)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanPriceAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14163,13 +16456,16 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "DELETE /plan_price/delete"
+                     *       "data": {
+                     *         "id": 12,
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Delete a price nobody used (409 otherwise: archive it)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["BillingDeleted"];
                         info?: string | null;
                     };
                 };
@@ -14209,13 +16505,29 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "PUT /plan_price/edit"
+                     *       "data": {
+                     *         "id": 12,
+                     *         "plan_id": 3,
+                     *         "type": "recurring",
+                     *         "amount": 700,
+                     *         "amount_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "interval_count": 1,
+                     *         "period_count": null,
+                     *         "trial_days": 7,
+                     *         "provider_price_ids": {
+                     *           "stripe": "price_1Abc"
+                     *         },
+                     *         "status": "active",
+                     *         "sort_order": 0
+                     *       },
+                     *       "info": "Edit a price nobody used yet (409 otherwise: archive it and create another)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanPriceAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14256,13 +16568,62 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /plan/add"
+                     *       "data": {
+                     *         "id": 3,
+                     *         "code": "pro",
+                     *         "name": "Pro",
+                     *         "description": "For small teams",
+                     *         "price": 700,
+                     *         "price_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "trial_days": 7,
+                     *         "prices": [
+                     *           {
+                     *             "id": 12,
+                     *             "plan_id": 3,
+                     *             "type": "recurring",
+                     *             "amount": 700,
+                     *             "amount_display": "7.00",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "interval_count": 1,
+                     *             "period_count": null,
+                     *             "trial_days": 7,
+                     *             "provider_price_ids": {
+                     *               "stripe": "price_1Abc"
+                     *             },
+                     *             "status": "active",
+                     *             "sort_order": 0
+                     *           }
+                     *         ],
+                     *         "features": [
+                     *           "export"
+                     *         ],
+                     *         "limits": [
+                     *           {
+                     *             "metric": "matches_per_week",
+                     *             "limit": 50,
+                     *             "period": "week"
+                     *           }
+                     *         ],
+                     *         "credits": [
+                     *           {
+                     *             "type": "ai",
+                     *             "credits": 100
+                     *           }
+                     *         ],
+                     *         "is_default": false,
+                     *         "is_public": true,
+                     *         "status": "active",
+                     *         "sort_order": 1
+                     *       },
+                     *       "info": "Create a plan"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14303,13 +16664,62 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /plan/archive"
+                     *       "data": {
+                     *         "id": 3,
+                     *         "code": "pro",
+                     *         "name": "Pro",
+                     *         "description": "For small teams",
+                     *         "price": 700,
+                     *         "price_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "trial_days": 7,
+                     *         "prices": [
+                     *           {
+                     *             "id": 12,
+                     *             "plan_id": 3,
+                     *             "type": "recurring",
+                     *             "amount": 700,
+                     *             "amount_display": "7.00",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "interval_count": 1,
+                     *             "period_count": null,
+                     *             "trial_days": 7,
+                     *             "provider_price_ids": {
+                     *               "stripe": "price_1Abc"
+                     *             },
+                     *             "status": "active",
+                     *             "sort_order": 0
+                     *           }
+                     *         ],
+                     *         "features": [
+                     *           "export"
+                     *         ],
+                     *         "limits": [
+                     *           {
+                     *             "metric": "matches_per_week",
+                     *             "limit": 50,
+                     *             "period": "week"
+                     *           }
+                     *         ],
+                     *         "credits": [
+                     *           {
+                     *             "type": "ai",
+                     *             "credits": 100
+                     *           }
+                     *         ],
+                     *         "is_default": false,
+                     *         "is_public": true,
+                     *         "status": "archived",
+                     *         "sort_order": 1
+                     *       },
+                     *       "info": "Stop selling a plan (its subscriptions keep it)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14343,13 +16753,16 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "DELETE /plan/delete"
+                     *       "data": {
+                     *         "id": 3,
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Delete a plan nobody used (409 otherwise: archive it)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["BillingDeleted"];
                         info?: string | null;
                     };
                 };
@@ -14391,13 +16804,62 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "PUT /plan/edit"
+                     *       "data": {
+                     *         "id": 3,
+                     *         "code": "pro",
+                     *         "name": "Pro",
+                     *         "description": "For small teams",
+                     *         "price": 700,
+                     *         "price_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "trial_days": 7,
+                     *         "prices": [
+                     *           {
+                     *             "id": 12,
+                     *             "plan_id": 3,
+                     *             "type": "recurring",
+                     *             "amount": 700,
+                     *             "amount_display": "7.00",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "interval_count": 1,
+                     *             "period_count": null,
+                     *             "trial_days": 7,
+                     *             "provider_price_ids": {
+                     *               "stripe": "price_1Abc"
+                     *             },
+                     *             "status": "active",
+                     *             "sort_order": 0
+                     *           }
+                     *         ],
+                     *         "features": [
+                     *           "export"
+                     *         ],
+                     *         "limits": [
+                     *           {
+                     *             "metric": "matches_per_week",
+                     *             "limit": 50,
+                     *             "period": "week"
+                     *           }
+                     *         ],
+                     *         "credits": [
+                     *           {
+                     *             "type": "ai",
+                     *             "credits": 100
+                     *           }
+                     *         ],
+                     *         "is_default": false,
+                     *         "is_public": true,
+                     *         "status": "active",
+                     *         "sort_order": 1
+                     *       },
+                     *       "info": "Edit a plan (its code never changes)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14432,13 +16894,64 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /plan/get"
+                     *       "data": {
+                     *         "id": 3,
+                     *         "code": "pro",
+                     *         "name": "Pro",
+                     *         "description": "For small teams",
+                     *         "price": 700,
+                     *         "price_display": "7.00",
+                     *         "currency": "USD",
+                     *         "interval": "month",
+                     *         "trial_days": 7,
+                     *         "prices": [
+                     *           {
+                     *             "id": 12,
+                     *             "plan_id": 3,
+                     *             "type": "recurring",
+                     *             "amount": 700,
+                     *             "amount_display": "7.00",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "interval_count": 1,
+                     *             "period_count": null,
+                     *             "trial_days": 7,
+                     *             "provider_price_ids": {
+                     *               "stripe": "price_1Abc"
+                     *             },
+                     *             "status": "active",
+                     *             "sort_order": 0
+                     *           }
+                     *         ],
+                     *         "features": [
+                     *           "export"
+                     *         ],
+                     *         "limits": [
+                     *           {
+                     *             "metric": "matches_per_week",
+                     *             "limit": 50,
+                     *             "period": "week"
+                     *           }
+                     *         ],
+                     *         "credits": [
+                     *           {
+                     *             "type": "ai",
+                     *             "credits": 100
+                     *           }
+                     *         ],
+                     *         "is_default": false,
+                     *         "is_public": true,
+                     *         "status": "active",
+                     *         "sort_order": 1,
+                     *         "active_subscribers": 12,
+                     *         "trial_subscribers": 3
+                     *       },
+                     *       "info": "One plan with every price"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanAdmin"];
                         info?: string | null;
                     };
                 };
@@ -14477,8 +16990,61 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Every plan (also archived and private ones) with its prices",
+                     *       "data": [
+                     *         {
+                     *           "id": 3,
+                     *           "code": "pro",
+                     *           "name": "Pro",
+                     *           "description": "For small teams",
+                     *           "price": 700,
+                     *           "price_display": "7.00",
+                     *           "currency": "USD",
+                     *           "interval": "month",
+                     *           "trial_days": 7,
+                     *           "prices": [
+                     *             {
+                     *               "id": 12,
+                     *               "plan_id": 3,
+                     *               "type": "recurring",
+                     *               "amount": 700,
+                     *               "amount_display": "7.00",
+                     *               "currency": "USD",
+                     *               "interval": "month",
+                     *               "interval_count": 1,
+                     *               "period_count": null,
+                     *               "trial_days": 7,
+                     *               "provider_price_ids": {
+                     *                 "stripe": "price_1Abc"
+                     *               },
+                     *               "status": "active",
+                     *               "sort_order": 0
+                     *             }
+                     *           ],
+                     *           "features": [
+                     *             "export"
+                     *           ],
+                     *           "limits": [
+                     *             {
+                     *               "metric": "matches_per_week",
+                     *               "limit": 50,
+                     *               "period": "week"
+                     *             }
+                     *           ],
+                     *           "credits": [
+                     *             {
+                     *               "type": "ai",
+                     *               "credits": 100
+                     *             }
+                     *           ],
+                     *           "is_default": false,
+                     *           "is_public": true,
+                     *           "status": "active",
+                     *           "sort_order": 1,
+                     *           "active_subscribers": 12,
+                     *           "trial_subscribers": 3
+                     *         }
+                     *       ],
+                     *       "info": "Every plan (also archived and private ones) with its prices and how many subscriptions use it",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -14489,7 +17055,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlanAdmin"][];
                         info?: string | null;
                     };
                 };
@@ -14523,13 +17089,68 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /plans"
+                     *       "data": {
+                     *         "plans": [
+                     *           {
+                     *             "id": 3,
+                     *             "code": "pro",
+                     *             "name": "Pro",
+                     *             "description": "For small teams",
+                     *             "price": 700,
+                     *             "price_display": "7.00",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "trial_days": 7,
+                     *             "prices": [
+                     *               {
+                     *                 "id": 12,
+                     *                 "type": "recurring",
+                     *                 "amount": 700,
+                     *                 "amount_display": "7.00",
+                     *                 "currency": "USD",
+                     *                 "interval": "month",
+                     *                 "interval_count": 1,
+                     *                 "period_count": null,
+                     *                 "trial_days": 7,
+                     *                 "status": "active"
+                     *               }
+                     *             ],
+                     *             "features": [
+                     *               "export"
+                     *             ],
+                     *             "limits": [
+                     *               {
+                     *                 "metric": "matches_per_week",
+                     *                 "limit": 50,
+                     *                 "period": "week"
+                     *               }
+                     *             ],
+                     *             "credits": [
+                     *               {
+                     *                 "type": "ai",
+                     *                 "credits": 100
+                     *               }
+                     *             ],
+                     *             "is_default": false
+                     *           }
+                     *         ],
+                     *         "default_plan": "free",
+                     *         "payment_providers": [
+                     *           {
+                     *             "name": "stripe",
+                     *             "flows": [
+                     *               "direct",
+                     *               "redirect"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The public plans with their prices, and the payment providers that are on (no login needed)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["PlansList"];
                         info?: string | null;
                     };
                 };
@@ -16473,13 +19094,33 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /subscriptions"
+                     *       "data": [
+                     *         {
+                     *           "id": 41,
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "plan_code": "pro",
+                     *           "status": "active",
+                     *           "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *           "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *           "cancel_at_period_end": false,
+                     *           "canceled_at": null,
+                     *           "trial_ends_at": null,
+                     *           "past_due_since": null,
+                     *           "next_retry_at": null,
+                     *           "grace_ends_at": null,
+                     *           "renewal_attempts": 0,
+                     *           "ended_at": null,
+                     *           "provider": "stripe",
+                     *           "has_saved_payment_method": true,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Every subscription (admin), filtered by user_id, status or plan_code"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Subscription"][];
                         info?: string | null;
                     };
                 };
@@ -16519,13 +19160,31 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /subscriptions"
+                     *       "data": {
+                     *         "id": 41,
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "plan_code": "pro",
+                     *         "status": "active",
+                     *         "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "cancel_at_period_end": false,
+                     *         "canceled_at": null,
+                     *         "trial_ends_at": null,
+                     *         "past_due_since": null,
+                     *         "next_retry_at": null,
+                     *         "grace_ends_at": null,
+                     *         "renewal_attempts": 0,
+                     *         "ended_at": null,
+                     *         "provider": "stripe",
+                     *         "has_saved_payment_method": true,
+                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "Assign a plan to a user without a payment (admin)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Subscription"];
                         info?: string | null;
                     };
                 };
@@ -16570,13 +19229,31 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "PUT /subscriptions/{id}"
+                     *       "data": {
+                     *         "id": 41,
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "plan_code": "pro",
+                     *         "status": "active",
+                     *         "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "cancel_at_period_end": false,
+                     *         "canceled_at": null,
+                     *         "trial_ends_at": null,
+                     *         "past_due_since": null,
+                     *         "next_retry_at": null,
+                     *         "grace_ends_at": null,
+                     *         "renewal_attempts": 0,
+                     *         "ended_at": null,
+                     *         "provider": "stripe",
+                     *         "has_saved_payment_method": true,
+                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: components["schemas"]["Subscription"];
                         info?: string | null;
                     };
                 };

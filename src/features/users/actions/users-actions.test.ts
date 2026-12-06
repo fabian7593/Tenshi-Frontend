@@ -82,10 +82,9 @@ describe("users actions", () => {
     mocks.createUser.mockResolvedValueOnce(
       http(403, { info: "The role is not below the level of the actor" }),
     );
-    expect(await createUserAction({}, form(valid))).toEqual({
-      error: "forbidden",
-      backendMessage: "The role is not below the level of the actor",
-    });
+    const refused = await createUserAction({}, form(valid));
+    expect(refused).toMatchObject({ error: "forbidden", backend: { kind: "forbidden" } });
+    expect(JSON.stringify(refused)).not.toContain("not below the level");
   });
 
   it("edits, activates, deactivates and deletes, validating the ids", async () => {
@@ -110,10 +109,9 @@ describe("users actions", () => {
     mocks.changeUserRole.mockResolvedValueOnce(
       http(403, { info: "You cannot give a role whose permissions you do not fully hold" }),
     );
-    expect(await changeRoleAction("u-1", "super_admin")).toEqual({
-      error: "forbidden",
-      backendMessage: "You cannot give a role whose permissions you do not fully hold",
-    });
+    const refused = await changeRoleAction("u-1", "super_admin");
+    expect(refused).toMatchObject({ error: "forbidden", backend: { kind: "forbidden" } });
+    expect(JSON.stringify(refused)).not.toContain("fully hold");
     mocks.changeUserRole.mockResolvedValueOnce({ ok: true, value: null });
     expect(await changeRoleAction("u-1", "client")).toEqual({ ok: true });
     expect(await changeRoleAction("", "client")).toEqual({ error: "invalid" });

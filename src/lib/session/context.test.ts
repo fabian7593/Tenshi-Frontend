@@ -29,13 +29,42 @@ describe("context", () => {
   it("maps the wire answer", () => {
     const context = contextFromWire(meContextSchema.parse(wire));
     expect(context.user.id).toBe("5");
-    expect(context.organization).toEqual({ id: "3", name: "Org", role: "org_owner" });
+    expect(context.organization).toEqual({
+      id: "3",
+      name: "Org",
+      role: "org_owner",
+      closesAt: null,
+    });
+    expect(context.createOrganizationDenied).toBeNull();
     expect(context.permissions.get("document.get_one")).toBe("own");
     expect(context.role.systemKey).toBe("admin");
     const single = contextFromWire(
       meContextSchema.parse({ ...wire, organization: null, tenancy: "single" }),
     );
     expect(single.organization).toBeNull();
+  });
+
+  it("reads the scheduled closing and why a company cannot be created", () => {
+    const context = contextFromWire(
+      meContextSchema.parse({
+        ...wire,
+        organization: { ...wire.organization, closes_at: "2027-01-31T23:59:59.000Z" },
+        can_create_organization: false,
+        create_organization_denied: "organization_limit",
+      }),
+    );
+    expect(context.organization?.closesAt).toBe("2027-01-31T23:59:59.000Z");
+    expect(context.canCreateOrganization).toBe(false);
+    expect(context.createOrganizationDenied).toBe("organization_limit");
+  });
+
+  it("reads the pending invitations, and 0 when the backend does not send them", () => {
+    expect(contextFromWire(meContextSchema.parse(wire)).pendingInvitations).toBe(0);
+    expect(
+      contextFromWire(meContextSchema.parse({ ...wire, pending_invitations: 2 }))
+        .pendingInvitations,
+    ).toBe(2);
+    expect(meContextSchema.safeParse({ ...wire, pending_invitations: -1 }).success).toBe(false);
   });
 
   it("rejects an invalid answer", () => {
@@ -71,5 +100,31 @@ describe("context", () => {
     expect(at("owner", "multi")).toBe("/org");
     expect(at("client", "multi")).toBe("/app");
     expect(at(null, "single")).toBe("/app");
+  });
+});
+
+describe("needsCompany", () => {
+  const base = { tenancy: "multi" as const, organization: null };
+  it("is true for a customer account in multi mode with no company", async () => {
+    const { makeContext } = await import("../../../test/helpers");
+    const { needsCompany } = await import("./context");
+    expect(needsCompany(makeContext(base))).toBe(true);
+    expect(needsCompany(makeContext({ ...base, tenancy: "single" }))).toBe(false);
+    expect(
+      needsCompany(
+        makeContext({
+          ...base,
+          organization: { id: "1", name: "A", role: "owner", closesAt: null },
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      needsCompany(
+        makeContext({
+          ...base,
+          role: { code: "super_admin", name: "S", level: 100, systemKey: "super_admin" },
+        }),
+      ),
+    ).toBe(false);
   });
 });

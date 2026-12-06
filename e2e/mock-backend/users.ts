@@ -13,11 +13,15 @@ export interface MockUser {
   ui: string[];
   modules: string[];
   twoFactor: boolean;
+  /** Multi-tenant accounts only: false when the platform role or the app does not let the account create a company. */
+  canCreateCompany?: boolean;
+  /** The email of the account is proven (`verified_at`): only then the backend lists its invitations. */
+  emailVerified?: boolean;
 }
 
 const base = {
   ui: [],
-  modules: ["users", "documents", "roles", "audit", "privacy", "notification"],
+  modules: ["users", "documents", "roles", "audit", "privacy", "notification", "organizations"],
   twoFactor: false,
   organizations: [],
 };
@@ -39,6 +43,13 @@ const platformPermissions: Record<string, "all" | "own"> = {
   "notification.update": "all",
   "notification.delete": "all",
 };
+
+const ownerPermissions: Record<string, "all" | "own"> = {
+  "organization.update": "all",
+  "organization.close": "all",
+};
+const ownerRole = { code: "owner", name: "Owner", level: 70, system_key: "owner" };
+const clientRole = { code: "client", name: "Client", level: 10, system_key: "client" };
 
 export const USERS: readonly MockUser[] = [
   {
@@ -73,10 +84,10 @@ export const USERS: readonly MockUser[] = [
     role: { code: "org_owner", name: "Owner", level: 70, system_key: "owner" },
     tenancy: "multi",
     organizations: [
-      { id: "org-1", name: "Acme Inc.", role: "org_owner" },
-      { id: "org-2", name: "Globex", role: "org_owner" },
+      { id: "org-1", name: "Acme Inc.", role: "owner" },
+      { id: "org-2", name: "Globex", role: "owner" },
     ],
-    permissions: { "organization_member.get_all": "all" },
+    permissions: { ...ownerPermissions, "organization_member.get_all": "all" },
   },
   {
     ...base,
@@ -94,6 +105,70 @@ export const USERS: readonly MockUser[] = [
     tenancy: "single",
     permissions: {},
     twoFactor: true,
+  },
+  {
+    ...base,
+    email: "mia.member@example.com",
+    name: "Mia Member",
+    role: { code: "member", name: "Member", level: 20, system_key: null },
+    tenancy: "multi",
+    organizations: [{ id: "org-1", name: "Acme Inc.", role: "member" }],
+    permissions: {},
+    canCreateCompany: false,
+  },
+  {
+    ...base,
+    email: "omar.owner@example.com",
+    name: "Omar Owner",
+    role: ownerRole,
+    tenancy: "multi",
+    organizations: [{ id: "org-3", name: "Initech", role: "owner" }],
+    permissions: ownerPermissions,
+  },
+  {
+    ...base,
+    email: "carl.closer@example.com",
+    name: "Carl Closer",
+    role: ownerRole,
+    tenancy: "multi",
+    organizations: [{ id: "org-5", name: "Hooli", role: "owner" }],
+    permissions: ownerPermissions,
+  },
+  {
+    ...base,
+    email: "nora.nocompany@example.com",
+    name: "Nora New",
+    role: clientRole,
+    tenancy: "multi",
+    permissions: {},
+    emailVerified: true,
+  },
+  {
+    ...base,
+    email: "ivan.invited@example.com",
+    name: "Ivan Invited",
+    role: clientRole,
+    tenancy: "multi",
+    permissions: {},
+    emailVerified: true,
+  },
+  {
+    ...base,
+    email: "wes.waiting@example.com",
+    name: "Wes Waiting",
+    role: clientRole,
+    tenancy: "multi",
+    permissions: {},
+    canCreateCompany: false,
+  },
+  {
+    ...base,
+    email: "sue.super@example.com",
+    name: "Sue Super",
+    role: { code: "super_admin", name: "Super admin", level: 100, system_key: "super_admin" },
+    tenancy: "multi",
+    permissions: { ...platformPermissions, "organization.get_all": "all" },
+    ui: ["ui.users"],
   },
 ];
 

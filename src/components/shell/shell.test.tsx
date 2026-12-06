@@ -194,7 +194,7 @@ describe("AppShell menu", () => {
 describe("AppShell top bar", () => {
   it("shows the organization switcher only in multi-tenant mode", () => {
     const { unmount } = renderShell(makeProps());
-    expect(screen.queryByRole("button", { name: /^Organization/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Company/ })).not.toBeInTheDocument();
     unmount();
     renderShell(
       makeProps({
@@ -206,9 +206,7 @@ describe("AppShell top bar", () => {
         ],
       }),
     );
-    expect(
-      screen.getAllByRole("button", { name: "Organization: Acme Inc." }).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Company: Acme Inc." }).length).toBeGreaterThan(0);
   });
 
   it("switches organization from the menu", async () => {
@@ -221,7 +219,7 @@ describe("AppShell top bar", () => {
       ],
     });
     const { user } = renderShell(props);
-    const [trigger] = screen.getAllByRole("button", { name: "Organization: Acme Inc." });
+    const [trigger] = screen.getAllByRole("button", { name: "Company: Acme Inc." });
     await user.click(trigger as HTMLElement);
     expect(screen.getByRole("menuitemradio", { name: "Acme Inc." })).toBeChecked();
     await user.click(screen.getByRole("menuitemradio", { name: "Globex" }));

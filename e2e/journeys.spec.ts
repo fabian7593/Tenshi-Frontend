@@ -63,7 +63,7 @@ test.describe("sign-in", () => {
     expect(messages[0]).toBe(messages[1]);
   });
 
-  test("asks for the 2FA code, shows the backend message for a wrong one and signs in with a valid one", async ({
+  test("asks for the 2FA code, shows its own message for a wrong one and signs in with a valid one", async ({
     page,
   }) => {
     await page.goto("/sign-in");
@@ -74,7 +74,7 @@ test.describe("sign-in", () => {
       await digits.getByRole("textbox").first().click();
       await page.keyboard.type("000000");
       await page.getByRole("button", { name: "Verify" }).click();
-      await expect(alerts(page)).toContainText("Incorrect or expired code");
+      await expect(alerts(page)).toContainText("not right or has expired");
     }
     await digits.getByRole("textbox").first().click();
     await page.keyboard.type(TEST_CODE);
@@ -225,9 +225,9 @@ test.describe("menu and access", () => {
     await page.context().clearCookies();
     await signIn(page, USERS.owner);
     await expect(page.getByRole("heading", { name: "Your organization" })).toBeVisible();
-    await visible(page, "button", "Organization").click();
-    await expect(page.getByRole("menuitemradio", { name: "Globex" })).toBeVisible();
-    await page.getByRole("menuitemradio", { name: "Globex" }).click();
+    await visible(page, "button", "Company: Acme Inc.").click();
+    await expect(page.getByRole("menuitemradio", { name: /Globex/ })).toBeVisible();
+    await page.getByRole("menuitemradio", { name: /Globex/ }).click();
     await expect(page).toHaveURL(/\/app$/);
   });
 
@@ -245,7 +245,7 @@ test.describe("menu and access", () => {
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Command palette" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("option")).toHaveCount(4); // Home, Overview, Account, Sign out
+    await expect(dialog.getByRole("option")).toHaveCount(5); // Home, Overview, Company settings, Account, Sign out
     await page.keyboard.type("account");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/account$/);

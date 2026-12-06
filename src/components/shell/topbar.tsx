@@ -53,6 +53,11 @@ export function Topbar({
             name={props.organizationName}
             organizations={props.organizations}
             switchOrganization={actions.switchOrganization}
+            createCompany={actions.createCompany}
+            canCreateCompany={props.canCreateCompany === true}
+            companyLimitReached={props.companyLimitReached === true}
+            pendingInvitations={props.pendingInvitations ?? 0}
+            allCompaniesHref={props.allCompaniesHref ?? null}
           />
         ) : null}
         <NotificationsButton />

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { failedRulesOf } from "@/lib/validation";
 import { clearSessionCookie } from "@/lib/session/write";
 import { forgotPassword, resetPassword } from "../dal/account";
-import { backendInfo } from "../dal/sign-in";
+import { errorViewOf } from "@/lib/api-error";
 import {
   fieldErrorsOf,
   forgotSchema,
@@ -57,8 +57,8 @@ export async function resetPasswordAction(
     if (error.kind === "http" && error.status === 400) {
       const rules = failedRulesOf(error.body);
       if (rules !== null) return { fields: { password: "weakPassword" }, passwordRules: rules };
-      const info = (backendInfo(error) ?? "").toLowerCase();
-      return info.includes("password")
+      const wrong = errorViewOf(error).issues ?? [];
+      return wrong.some((issue) => issue.field === "password")
         ? { fields: { password: "weakPassword" } }
         : { error: "expired" };
     }

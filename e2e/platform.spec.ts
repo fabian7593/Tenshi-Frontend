@@ -20,12 +20,12 @@ test.describe("users table", () => {
     await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
     await expect(rowsOf(page)).toHaveCount(26);
     // 45 generated people + the 6 mock accounts (one more, Rita Reader, came with the notification tests)
-    await expect(page.getByText("Showing 1 to 25 of 51")).toBeVisible();
+    await expect(page.getByText("Showing 1 to 25 of 58")).toBeVisible();
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText("Showing 26 to 50 of 51")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 58")).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Showing 26 to 50 of 51")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 58")).toBeVisible();
   });
 
   test("search, filters, sort and size live in the URL and survive a reload", async ({ page }) => {
@@ -138,9 +138,7 @@ test.describe("users: create, edit, role, sessions, delete", () => {
     await page.getByRole("option", { name: "Super administrator" }).click();
     await page.getByRole("button", { name: "Change the role" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Change the role" }).click();
-    await expect(
-      page.getByText("You cannot give a role whose permissions you do not fully hold"),
-    ).toBeVisible();
+    await expect(page.getByText("You cannot give a permission you do not have.")).toBeVisible();
   });
 });
 
@@ -179,7 +177,9 @@ test.describe("roles and permissions", () => {
     await open(page, "/platform/roles/admin");
     await page.getByRole("checkbox", { name: /billing.refund/ }).check();
     await page.getByRole("button", { name: "Save permissions" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "billing.refund" })).toBeVisible();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "You cannot give a permission you do not have." }),
+    ).toBeVisible();
     await expect(page.getByText(/people have this role|person has this role/)).toBeVisible();
   });
 
@@ -258,7 +258,7 @@ test.describe("generated feature: notification", () => {
     await page.getByLabel("Subject", { exact: true }).fill("Welcome");
     await page.getByLabel("Email message", { exact: true }).fill("Hello there");
     await page.getByRole("button", { name: "Create" }).click();
-    await expect(page.getByText("That code is already in use")).toBeVisible();
+    await expect(page.getByText("Code is already taken.")).toBeVisible();
 
     await page.getByLabel("Code", { exact: true }).fill("notice_new");
     await page.getByRole("button", { name: "Create" }).click();

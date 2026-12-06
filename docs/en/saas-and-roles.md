@@ -1,0 +1,102 @@
+# SaaS shapes, companies and roles
+
+What the web follows when the product is a SaaS: which kind of SaaS it is, how one account relates to many companies,
+the ladder of roles, roles per company, seats, and how errors reach a person. The full design is in
+[`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
+
+> **Status.** The backend part is ready (Tenshi 2.1j). Phase 2a.1 (bases and companies) is done: the error texts, the
+> kind of SaaS, and the company screens below. The members, invitations and seats (2a.2) and the roles of the company
+> (2a.3) come next, then 2b to 2d (billing), and 2e (branding and agency). Each phase updates this page with its screens.
+
+## Screens of phase 2a.1
+
+| Screen              | Where                               | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create your company | `/welcome`                          | One step for an account with no company. The invitations that wait for the account sit above the form: the one opened from an email link (its token waits in a cookie) and the list of `GET /me/invitations` (company, who invited, role, when it expires, and a Join button that calls `POST /me/invitations/{id}/accept`, enters the company and goes to the start page). When the account may not create companies it says it waits for an invitation. |
+| Company switcher    | top bar (a bottom sheet on a phone) | Companies with the role in each, the current one marked, "New company" (or a notice when the limit is reached), and "All companies" for who holds `organization.get_all`.                                                                                                                                                                                                                                                                                 |
+| Company settings    | `/org/settings`                     | Tabs **General** (rename) and **Danger zone** (leave, close). No branding yet.                                                                                                                                                                                                                                                                                                                                                                            |
+| Close a company     | Danger zone                         | Cards with icons: what closing does (`close_preview`: the date, that charges stop, who loses access, the credits that are lost as a warning, that the data is kept) beside a card in line where the name is typed. It schedules the closing for the last paid day or closes at once. A scheduled closing shows as a card with the days left and Undo.                                                                                                     |
+| Closing banner      | every company page                  | Shown to every member while a closing is scheduled (the date comes in `/me/context`, `organization.closes_at`). Only who holds `organization.close` gets the Undo button.                                                                                                                                                                                                                                                                                 |
+| Leave a company     | Danger zone                         | Any member. The last owner gets `last_owner` and must hand the ownership over first (that screen is phase 2a.2). Leaving ends the sessions there: the person signs in again.                                                                                                                                                                                                                                                                              |
+| All companies       | `/platform/organizations`           | Generated list of every company of the platform.                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+Notes. The backend takes only a `name` for a company (no slug). The list of invitations of an account (`GET /me/invitations`)
+is only filled when the email of the account is proven; otherwise it is empty and the link of the invitation email
+(`/accept-invitation/<token>`) is the way in: it keeps the token in a cookie and goes to `/welcome`, where the card does not
+show the company name. The web never compares role codes: whether it may create a company, and why not
+(`create_organization_denied`: `organization_limit` or `creation_not_allowed`), comes from `/me/context`.
+
+## The shape of the SaaS
+
+A shape is a preset of switches, not another code path. The web never decides it: it reads `saas` from
+`GET /app/capabilities` and follows it, so a switch changed in the backend shows up without a new build.
+
+| Shape              | For                                            | Backend switches               | What the web shows                                          |
+| ------------------ | ---------------------------------------------- | ------------------------------ | ----------------------------------------------------------- |
+| `personal`         | one person per account (notes, personal tools) | `MODE=single`                  | Account > Subscription, Credits; no company screens         |
+| `team`             | a company with owner, admins and members       | `MODE=multi`, `SEATS`          | the Organization area: members, invitations, roles, billing |
+| `team`, solo plans | the same product sold also to one person       | as `team`; the plan has 1 seat | the same screens; the seats meter says 1 of 1               |
+| `agency` (2e)      | an agency that runs the spaces of its clients  | as `team` + `SUB_ACCOUNTS`     | later                                                       |
+
+Turning a switch off keeps the data and stops using it; turning it on again brings it back.
+
+## One account, many companies
+
+- **The account is the person; the company is the customer.** Sign-in, 2FA, profile and sessions belong to the
+  account. Data, plan, payments and credits belong to the company.
+- **Anyone may create their own company**, also while being a member of others, when `can_create_organization` of
+  `GET /me/context` is true. The backend checks the platform role, the switch `TENANCY.USERS_CAN_CREATE_ORGANIZATIONS`
+  and the limit `TENANCY.MAX_OWNED_ORGANIZATIONS`.
+- **No company yet:** `organization` is `null` in `GET /me/context`. The web shows the step "create your company" or
+  "waiting for an invitation".
+- **Leaving:** `POST /me/organization/leave`. The last owner cannot leave (`last_owner`): they transfer first.
+- **One free trial per owner account**, not per company.
+
+## The role ladder
+
+Inside a company:
+
+| Level    | Role                                      | Holds                                                                  |
+| -------- | ----------------------------------------- | ---------------------------------------------------------------------- |
+| 70       | owner                                     | every permission of the company, always; one per company; not editable |
+| 60       | admin (optional)                          | what the owner leaves to it                                            |
+| 11 to 59 | roles of the company (manager, editor...) | a part of what their creator holds                                     |
+| 10       | member                                    | the default role                                                       |
+
+**Not every company has every role.** Only the owner and the member are needed: the admin is optional, and each
+company makes only the roles it needs (an owner, a support role and members is a valid company; the owner is its super
+admin). The screens never assume a role exists.
+
+**The golden rule:** nobody acts on a person or a role at their level or above, and nobody gives a permission they do
+not hold. The screens follow it, and the backend refuses it anyway.
+
+**What a person sees:** the roles below their level and their own role, never the ones above (an admin does not see
+that an owner role exists). The backend leaves them out of the list and answers `404` for them. The roles screen and
+its menu item exist only for whoever holds `organization.role_manage`, by default only the owner.
+
+## Roles per company
+
+With `org_custom_roles` on, a company edits **its copy** of a template (the first edit makes it; "reset" goes back to
+the template) and makes roles of its own at levels 11 to 59, at most 50. Its members keep their role and simply get the
+company's version. The owner gives `organization.role_manage` to the admin if it wants help; the admin then edits only
+roles below 60. The backend routes are `/organization_role/get_all`, `get`, `add`, `edit`, `reset` and `delete`.
+Why it works this way: ADR 0021 of the backend (`docs/en/adr/0021-roles-per-company.md`); the rule for errors is its
+ADR 0022.
+
+## Seats
+
+With `seats` on, the plan limit `members` counts active members **plus pending invitations**. Inviting past it answers
+`402` with `reason` `seats_limit` and the numbers (`limit`, `used`, `members`, `invitations`, `plan`,
+`upgrade_available`): the screen shows "5 of 10 seats" and offers a plan with more.
+
+## Errors a person reads
+
+The backend speaks English for developers (`info`). **The web never shows `info`, nor the name of a field or a
+column, to a person.** It reads the stable codes and writes its own text in each language:
+
+- `data.reason` for a rule (`seats_limit`, `last_owner`, `custom_roles_disabled`...): a text of `messages/{en,es}.json`;
+- `data.errors: [{ field, code, params? }]` for a form: the text of the code (`required`, `too_long` with
+  `params.max`...) under the field, with the label of the field;
+- an unknown code: the generic, friendly error with a way to try again.
+
+See [Architecture](architecture.md) and [Security](security.md).

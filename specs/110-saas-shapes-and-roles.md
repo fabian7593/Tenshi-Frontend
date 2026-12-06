@@ -1,0 +1,303 @@
+# SaaS shapes, role hierarchy, roles per company and branding
+
+Status: **proposal for the owner gate** (2026-12-04). It extends [100-phase-2-saas.md](100-phase-2-saas.md) and the
+backend guides `multi-tenant` and `roles-and-permissions`. Nothing here is built yet.
+
+The owner's request: the template must serve several kinds of SaaS, chosen at install time and changeable later, with a
+clear ladder of roles. The company owner is the super admin of their own company. More roles can be created when a
+product needs them. A role below another can never affect anything above it.
+
+## 1. What exists today (backend 2.1)
+
+- `TENANCY.MODE` = `single` (one account is the customer) or `multi` (companies with members). Moving from single to
+  multi is a command with a backup (`tenancy:to-multi`); nothing is deleted.
+- Levels: client 10, admin 60 in multi (80 in single), owner `org_owner` 70, super admin 100.
+- Rules enforced in `RoleGuard`, inside the transaction:
+  - nobody manages a person or a role of their level or higher, except the super admin;
+  - nobody gives a permission they lack, nor a wider scope;
+  - nobody changes their own role;
+  - there is always one super admin and one owner per company.
+- Every permission has a scope: `platform` or `organization`. The admin of a company only holds `organization`
+  permissions.
+- **Missing:**
+  - roles are **global templates**, so a company cannot edit or create its own;
+  - no product presets;
+  - no seat limit;
+  - no branding per company;
+  - no parent/child companies.
+
+## 2. SaaS shapes (presets)
+
+A shape is a **preset of switches**, not a separate code path. The installer (`tenshi-init` in the backend, `tf init`
+in the web) asks "What kind of SaaS is it?" and writes the switches. Each switch can later be changed alone.
+
+| Shape | Examples of the kind | Who is the customer | Switches it sets |
+| ----- | -------------------- | ------------------- | ---------------- |
+| **personal** | note apps, personal tools | one account | `MODE=single` |
+| **team** | issue trackers, team chat, docs for teams | a company with owner, admins and members | `MODE=multi`, `SIGNUP_CREATES_ORGANIZATION=true`, `SEATS=true` |
+| **team, solo plans** | the same product sold also to one person | a company of one; the plan has 1 seat | as team; the plan sets `members` = 1 |
+| **agency** (2.1l) | tools where an agency runs the accounts of its clients (social media, marketing) | an agency company with client workspaces under it | as team + `SUB_ACCOUNTS=true` |
+
+Two switches apply to every multi shape:
+- `ORG_CUSTOM_ROLES` (fixed roles or roles each company edits);
+- `ORG_BRANDING` (`off`, `basic`, `white_label`).
+
+**Not a shape:** managing several third-party accounts, such as social profiles or stores, inside one workspace. That is
+product data (entities of the project, built with `generate feature`), not tenancy. Only when an agency must invite
+its **clients** into their own space with their own users is it the agency shape.
+
+**Changing later**, without breaking the app or the data:
+- Every switch is live except `MODE`, which uses the existing command and a restart.
+- Turning a switch off **keeps the data** and stops using it. Turning it back on restores it. Examples:
+  - with custom roles off, members fall back to the template their role was copied from (or to the default member
+    role), and the company's roles stay stored;
+  - with branding off, the default look comes back.
+
+## 3. The role ladder
+
+Two ladders that never mix:
+
+| Ladder | Level | Role | Holds | Created by |
+| ------ | ----- | ---- | ----- | ---------- |
+| Platform (the people who run the SaaS) | 100 | super admin | everything; at least one always | seed |
+| | 81–99 | platform staff (support, finance...) | only `platform` permissions chosen for them | super admin |
+| | 10 | client | the base role of every customer account | seed |
+| Company (inside one customer company) | 70 | **owner** | **every** `organization` permission, always; not editable | seed; one per company |
+| | 60 | admin | template; the owner decides what it holds in their company | seed |
+| | 11–59 | custom roles (manager, editor, viewer...) | a subset of what the creator holds | the owner, or someone with `organization.role_manage` |
+| | 10 | member (default) | template | seed |
+
+**Not every company has every role** (owner rule, 2026-12-04). Only the owner and the member are needed. Each product
+and each company is different: the admin template is optional (the platform stops offering it), and a company makes
+only the roles it needs. A company can run with an owner, a support role and members, and the owner is its super admin.
+Screens and examples never assume an admin exists.
+
+**The golden rule** (already in `RoleGuard`; it extends to roles per company): you can only act on people and roles
+**strictly below** your level, and you can only give what you hold.
+
+**What a person sees** (owner rule, 2026-12-04): the roles **below** their level, and their own role. The roles at
+their level or above are never shown, not even their names: an admin does not see that an owner role exists. The API
+enforces it (the list leaves them out and every route answers `404` for them, as if they did not exist), so the
+hierarchy of the company stays private. The screen of roles is only for whoever holds `organization.role_manage`
+(by default only the owner); the others never see it, and use the role list only to pick a role they may give.
+
+| Actor | Can act on | Never on |
+| ----- | ---------- | -------- |
+| Super admin | everything, including entering a company (audited switch) | — |
+| Owner | every member and role of the company: give and take roles, edit permissions of the roles below, invite, remove, billing, branding, close, transfer | the platform |
+| Admin | members and roles below 60, with only the permissions the owner left to it | the owner, other admins, the admin role itself |
+| Custom role | what its permissions allow, on levels below its own | anything at its level or above |
+
+Owner-only, always: close the company, transfer ownership, and manage admins (by level). One owner per company, as
+today. Transfer makes the old owner an admin.
+
+## 4. Roles per company (backend request B13, sub-phase 2.1j)
+
+- **Templates stay global.** The super admin creates them and marks for each:
+  - `is_org_assignable`: a company may give it (exists today);
+  - `org_editable` (new): a company may change it. Products with fixed roles leave it off.
+- **Copy on write.** When a company edits a template, it gets its own copy for that company only. The copy keeps
+  `based_on` (the template code); the template and other companies do not change. "Reset" deletes the copy and goes back
+  to the template.
+- **Own roles.** A company creates roles at levels 11–59, below the creator, with a subset of the creator's
+  `organization` permissions.
+- **Data:** `roles` gets `organization_id` (null = template) and `based_on`. MariaDB treats NULLs as distinct in a
+  unique index, so uniqueness uses a stored generated column, e.g. `org_scope = IFNULL(organization_id, '')`, with
+  `UNIQUE(org_scope, code)`. The agent checks how `role_permissions` keys roles today and adapts.
+- **Resolution:** the membership keeps `role_code`. The effective role is the company's copy if there is one, else the
+  template. The permission cache is keyed by company and code, and the version stamp moves per company. A change takes
+  effect at once, with no new login.
+- **New permission** `organization.role_manage` (organization scope). The owner always has it and can give it to the
+  admin, who then edits only roles below 60.
+- **Visibility:** the list and the detail return only the roles below the actor's level and the actor's own role; a
+  role at its level or above answers `404`, also on edit, reset and delete (section 3).
+- **Endpoints (names follow the project's conventions):**
+  - list the roles of the company: templates and copies, with level, members count, editable flag and origin;
+  - create, edit, delete and reset a role (delete is refused while members hold it; the answer says how many);
+  - set the permissions of a role (only `organization` scope, only what the actor holds);
+  - list the permissions the actor may give.
+
+  Every change is audited.
+- **Switch** `TENANCY.ORG_CUSTOM_ROLES`, off by default. Off: the list is read-only and only templates apply.
+
+## 5. Seats (part of 2.1j)
+
+- Plan limit `members`: active members **plus pending invitations** count, so nobody invites past the limit.
+- Over the limit, invite and add answer the same `402` as other limits, with "change plan". The screen shows a meter
+  ("5 of 10 seats").
+- Switch `TENANCY.SEATS`. A plan without the limit has no cap.
+
+## 6. Branding and white label (backend request B14, sub-phase 2.1l)
+
+- **`basic`:**
+  - the company logo (uploads module), name and accent color in the shell for its members;
+  - the company name in invitation emails;
+  - the color is validated for contrast (AA) on both themes, with the web's `ON_ACCENT: auto`.
+- **`white_label`:**
+  - `basic`, plus hiding the SaaS brand ("powered by");
+  - a sign-in page per company (`/o/{slug}/sign-in`) that shows its brand before login;
+  - the sender name of emails sent for that company.
+- **Custom domains** (CNAME and TLS) are operations work: phase 4.
+- **Gated by plan feature** (`branding`, `white_label`; plan features already exist), so the SaaS creator decides which
+  plan includes it. Switch `TENANCY.ORG_BRANDING` = `off` | `basic` | `white_label`.
+- **Endpoints:**
+  - read and update the branding of the active company (`organization.update`);
+  - a public read by slug for the sign-in page, with no private data.
+
+## 7. Agency (phase 2, with branding: backend 2.1l and web 2e; owner decision 2026-12-04)
+
+The kind of product where the customer is an agency that runs the accounts of its own clients, such as a social media
+or marketing agency managing many brands. It ships together with branding, because agencies are the main users of
+white label.
+
+- **Structure.** An agency is a company. Each client is a **client workspace**: a company with `parent_id` = the agency,
+  with its own data, plan limits and members. Every workspace stays its own tenant, so isolation is unchanged.
+- **Agency team access** (cascading).
+  - Each agency role maps to a role inside client workspaces. For example, agency admin becomes admin in every client,
+    and agency member becomes editor only in the clients assigned to them.
+  - Access is either "all clients" or "assigned clients".
+  - Entering a client workspace is a switch, as today, and it is audited.
+- **Client people.**
+  - A client can invite its own people into its workspace, with workspace roles.
+  - They never see the agency, other clients or the agency's members.
+  - Golden rule: a client-side role never affects an agency person.
+- **Ownership.**
+  - The agency owns the client workspaces it creates.
+  - It can **transfer** one to the client. The client becomes the owner, and the agency either keeps collaborator access
+    or leaves, the client chooses.
+  - Nothing is deleted on transfer.
+- **Billing**, chosen per project:
+  - `parent`: the agency pays one subscription that covers N client workspaces (plan limit `client_workspaces`);
+  - `each`: every client workspace pays its own.
+- **Brand.** With white label on and the plan feature, the agency's brand covers all its client workspaces. A client
+  logo inside the workspace is optional.
+- **Agency overview.** A read-only dashboard with counts across its own client workspaces only, done with grouped
+  queries limited to its children, never a free cross-tenant read.
+- **Switches:**
+  - `TENANCY.SUB_ACCOUNTS` (off by default);
+  - `TENANCY.SUB_ACCOUNT_BILLING` (`parent` | `each`);
+  - `TENANCY.ORG_BRANDING` (`off` | `basic` | `white_label`), plus the plan features `branding` and `white_label`.
+
+  Each SaaS decides whether it allows them, and each plan whether it includes them.
+
+## 8. Web changes
+
+- **Installer:**
+  - `tf init` asks the shape and writes `tenshi-frontend-config.json`;
+  - the web always follows `/app/capabilities` and `/me/context`; the backend's switches win.
+- **Menus by shape:**
+  - personal: Account > Subscription, Credits; no company screens;
+  - team: the Organization area of spec 100;
+  - agency: later.
+- **Roles of the company** (2a when `ORG_CUSTOM_ROLES` is on; sketches approved 2026-12-04):
+  - the menu item and the screen exist only for whoever holds `organization.role_manage` (by default the owner);
+  - a **table** (role, level, type, people, permissions), highest level first: the roles below the actor, plus the
+    actor's own role read-only and marked "You"; nothing above it is drawn (the API does not return it);
+  - only the roles the company has: no row is assumed (an admin row appears only if the company has that role);
+  - the editor is a **full page**; it groups permissions by area with toggles;
+  - toggles the actor cannot give are disabled with the reason;
+  - "based on Admin" with a reset action;
+  - typed confirmation to delete;
+  - on the phone, stacked cards and a full-screen editor.
+- **Create your company:** one step, with a waiting invitation shown above the form (sketch option A).
+- **Members:**
+  - the role select only offers roles below the actor;
+  - the seats meter beside "Invite".
+- **Docs** (en/es, written in the same sub-phase as the code):
+  - 2a adds `docs/{en,es}/saas-and-roles.md`: shapes, account and companies, the role ladder, roles per company, seats;
+  - `architecture.md` and `security.md` get the rule that the web maps error codes and never shows the backend `info`;
+  - `configuration.md` gets the shape setting.
+
+  Each later sub-phase documents its own screens.
+- **Before building 2a:** sketches of the screens that were not in the first sketches, for the owner's visual approval:
+  - the roles ladder and editor;
+  - the onboarding step "create your company";
+  - "create a company" from the switcher;
+  - the closing preview;
+  - the seats meter.
+- **Branding** (sub-phase 2e, after 2d):
+  - logo upload, color with live preview of the shell in light and dark, and a contrast warning;
+  - the white-label sign-in page.
+
+## 9. Order of work (updates spec 100)
+
+| Step | Content |
+| ---- | ------- |
+| backend 2.1i | running: invitations, billing permission, closing, counts, contract, resume, quote, dates, job every 60 min |
+| backend **2.1j** | API messages in English with stable codes (section 11), one account and many companies (section 10), shapes and switches, roles per company (B13), `organization.role_manage`, seats, demo in multi mode |
+| web **2a** | companies, members, invitations, roles of the company (table and editor), seats meter |
+| backend 2.1k | trial with or without card, coupon quote, receipts, rest of the contract |
+| web 2b, 2c, 2d | plans and subscription, payments and checkout, credits and notices |
+| backend **2.1l** + web **2e** | branding, white label and the agency shape (section 7) |
+| later | custom domains (phase 4) |
+
+## 10. One account, many companies (owner answer to question 5, 2026-12-04)
+
+Big team products keep the **person** apart from the **company**, which is how a person invited to someone else's
+company can later start and pay for their own:
+- A GitHub user account belongs to many organizations and can create a new one at any time.
+- An Atlassian account joins several sites and can start a new site.
+- Slack and Notion offer "create a new workspace" in the switcher.
+
+Tenshi follows the same rules:
+
+- **The account is the person; the company is the customer.** Signing in, 2FA, profile and sessions belong to the
+  account. Data, plan, payments, credits and branding belong to the company. Leaving a company never deletes the
+  account, and the work stays with the company.
+- **Anyone can create their own company at any time**, from the switcher ("Create a company"), also while being a member
+  of others. They become its owner, with its own subscription and payment method. This is an **account** action, so it
+  is checked against the platform role, never against the role the person holds inside the current company. (Today the
+  effective role inside a company is used, so a member whose company role lacks `organization.create` could not do it.)
+- **Switches:**
+  - `TENANCY.USERS_CAN_CREATE_ORGANIZATIONS` (default true; false for invite-only products);
+  - `TENANCY.MAX_OWNED_ORGANIZATIONS` (default 5, 0 = no limit; stops abuse).
+- **Trial abuse:** a free trial is once per company today, so a person could create companies to get endless trials.
+  The trial becomes once per company **and** once per owner account (`PLANS.TRIAL_PER_OWNER_ACCOUNT`, default true).
+  When the trial asks for a card, the provider's card fingerprint is also checked where the provider gives one.
+- **No company yet:** `/me/context` says `organization: null` and whether the person may create one. The web shows the
+  onboarding step (create a company) or "waiting for an invitation".
+- **Sign-up with an invitation:** the person accepts and enters that company, and skips the onboarding step. They can
+  still create their own company later.
+- **Leave a company:** a member can leave on their own, except the last owner, who must transfer first (as today).
+
+## 11. Messages of the API and what the user sees (owner rule, 2026-12-04)
+
+- **The API speaks English only.** `info` is for developers and logs. Only the web is multi-language.
+- **The web never shows `info` to the end user.** Every error carries a stable code: `data.reason` for business rules
+  (exists), and for validation `data.errors: [{ field, code, params? }]` with codes such as `required`, `invalid`,
+  `too_long` or `not_found`. The web maps each code to its own text in each locale. A field error is shown under that
+  field with the field's label, never with the API name. An unknown code shows the generic, friendly error with a retry.
+- **Field and column names never reach the end user**, in any message: a text like "price_id is required" must not be
+  seen.
+- **Exception:** content the backend itself delivers to people stays multi-language, because the web does not draw it:
+  - emails and notifications;
+  - the human names and descriptions of permissions (catalog data, `texts: {en, es}`).
+- 2.1i added a Spanish `info` by `Accept-Language`. That is reverted in 2.1j: `info` stays English, and the stable
+  codes are kept.
+
+## 12. Owner answers (2026-12-04)
+
+1. One owner per company, plus admins: **accepted**.
+2. The owner edits roles and can give `organization.role_manage` to the admin: **accepted**.
+3. Pending invitations use a seat: **accepted**.
+4. Branding is a plan feature: **accepted**, and only in the shapes with companies (team, agency), never in personal.
+5. Onboarding creates the company, and an invited person skips it: **accepted**, plus "one account, many companies"
+   (section 10).
+- Tests and a demo in **multi** mode are required (the current demo is single): 2.1j sets up a second demo in multi
+  mode with sample companies.
+6. Sketches of 2a (2026-12-04): roles as a **table** (option B), the role editor as a **full page** (option A), create
+   your company in **one step** (option A); the switcher, the closing preview and the seats meter approved as drawn.
+7. **Not every company has every role**, and **a person sees only the roles below their level and their own** (the
+   roles screen only with `organization.role_manage`): section 3. The backend part went into 2.1j.
+
+## 13. Open questions for the owner (with recommendation) — answered, see section 12
+
+1. **One owner or co-owners?** Recommendation: **one owner**, as today, plus admins. One person answers for billing and
+   closing, and transfer covers the change of hands.
+2. **Who edits roles?** Recommendation: the owner. The owner can give `organization.role_manage` to the admin, who then
+   edits only the roles below it.
+3. **Do pending invitations use a seat?** Recommendation: **yes**, the usual rule; revoking an invitation frees it.
+4. **Branding by plan?** Recommendation: **yes**, as a plan feature. The SaaS creator chooses which plans include it.
+5. **Sign-up in the team shape.** Recommendation:
+   - right after sign-up, one onboarding step asks the company name and creates it;
+   - someone who arrives with an invitation skips it and joins that company.

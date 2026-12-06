@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ErrorView } from "@/lib/api-error";
 import {
   emailField,
   passwordServerField,
@@ -56,7 +57,7 @@ export interface UsersState {
   ok?: boolean;
   error?: UsersError;
   fields?: Partial<Record<string, FieldCode>>;
-  backendMessage?: string;
+  backend?: ErrorView;
   passwordRules?: readonly PolicyRuleCode[];
   /** Id of the user just created. */
   id?: string;

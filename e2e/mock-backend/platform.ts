@@ -64,6 +64,16 @@ const CAPABILITIES = {
   two_factor: true,
   oauth_providers: ["github", "google"],
   tenancy: "single",
+  saas: {
+    shape: "team",
+    signup_creates_organization: false,
+    users_can_create_organizations: true,
+    max_owned_organizations: 2,
+    seats: false,
+    org_custom_roles: false,
+    org_branding: "off",
+    sub_accounts: false,
+  },
   sessions: { max_per_user: 0, on_limit: "close_oldest" },
   news_emails: true,
   languages: ["en", "es"],
@@ -589,7 +599,7 @@ export function createPlatformMock() {
     }
     if (method === "DELETE" && path === "/privacy/account") {
       if (actor.user.role.system_key === "super_admin")
-        return refuse(400, "The last active super admin cannot be deleted");
+        return reason(409, "last_super_admin", "The last active super admin cannot be deleted");
       if (body.password !== TEST_PASSWORD && body.code !== TEST_CODE)
         return refuse(401, "Confirm it is you: send your password");
       return {
@@ -757,7 +767,11 @@ export function createPlatformMock() {
       const code = String(body.role_code ?? "");
       if (row === undefined) return refuse(400, "The account does not exist");
       if (levelOf(code) >= actor.user.role.level && actor.user.role.system_key !== "super_admin")
-        return refuse(403, "You cannot give a role whose permissions you do not fully hold");
+        return reason(
+          403,
+          "permission_not_held",
+          "You cannot give a role whose permissions you do not fully hold",
+        );
       row.role = code;
       return ok(null, "Role changed");
     }
@@ -839,7 +853,11 @@ export function createPlatformMock() {
           ? (body.permissions as { key: string; scope: "all" | "own" }[])
           : [];
         if (wanted.some((item) => item.key === "billing.refund"))
-          return refuse(403, "You cannot give a permission you do not fully hold: billing.refund");
+          return reason(
+            403,
+            "permission_not_held",
+            "You cannot give a permission you do not fully hold: billing.refund",
+          );
         role.grants = wanted;
         return ok(null, "Permissions saved");
       }
@@ -885,7 +903,7 @@ export function createPlatformMock() {
       body: envelope(
         400,
         "Bad Request",
-        { reason: "code_taken", field: "code" },
+        { errors: [{ field: "code", code: "duplicate" }] },
         "That code is already in use",
       ),
     });

@@ -1,0 +1,345 @@
+# Phase 2: SaaS (organizations, plans, subscription, payments, credits)
+
+Status: **proposal for the owner gate**. Nothing in this file is built yet. The visual options live in the sketches
+(`bocetos-fase2/index.html`, outside the repository); the owner picks one option per key screen before 2a starts.
+
+Read first: [000-constitution.md](000-constitution.md), [030-roles-and-navigation.md](030-roles-and-navigation.md),
+[040-design-system.md](040-design-system.md), [070-roadmap.md](070-roadmap.md) (phase 2) and
+[080-backend-2.1.md](080-backend-2.1.md). Backend guides: `billing`, `payments`, `credits`, `multi-tenant`,
+`roles-and-permissions`, `platform`.
+
+## 1. Goal and non-goals
+
+Goal: a SaaS owner can run a company on the web: customers sign up, a company is created, people are invited, a plan is
+chosen and paid, credits are bought and spent, and the owner sees and manages every company, plan and payment.
+
+Non-goals of phase 2: AI screens (phase 3), webhooks/jobs/logs screens (phase 4), invoices as PDF (not in the backend,
+see section 8), tax handling, multi-currency conversion, a customer-facing billing portal hosted by a provider.
+
+Rules inherited and never relaxed: money is an **integer in minor units** (`price`, `amount`; `*_display` is only for
+showing); every operation that creates a payment sends a fresh `Idempotency-Key` (a UUID made once per operation and
+reused on retry); the amount never comes from the browser; the card never touches our server (the provider's SDK makes
+the `payment_method_token`); hiding a button is comfort, the server action checks again.
+
+## 2. Scope by role
+
+| Role                                  | Area         | Can do in phase 2                                                                                                                                                                           |
+| ------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Visitor** (no session)              | public       | See the price page (`GET /plans`, API key only), start sign-up with a plan chosen. Nothing else.                                                                                            |
+| **Member** (`client` or custom role)  | Workspace, Account | See own company name and plan, own usage and limits (`/me/usage`), credits balance (`/me/credits`) if the role allows, redeem a coupon. Cannot see billing, members or payments.   |
+| **Admin of the company** (`admin` in multi mode) | Organization | Members, invitations, roles inside the company, subscription, payments of the company, credits, coupons redeem, company settings. Never sees another company.                       |
+| **Owner of the company** (`org_owner`) | Organization | Everything the admin does, plus transfer ownership, manage admins, close (delete) the company. Exactly one per company.                                                                      |
+| **Super admin** (SaaS owner)          | Platform     | Every company (list, open, suspend by closing), plans and prices, coupons, credit packs and rates, every payment (approve, reject, refund), credit adjustments, subscriptions of any user.    |
+| **Admin (single mode)**               | Platform     | Same as super admin except roles (spec 030). In single mode there is no organization switcher; "company" screens are hidden and the subscription belongs to the user.                       |
+
+Ownership of the subscription: in multi mode the **organization** pays and owns the wallet (`owner.type = organization`);
+in single mode the **user** does. The screens are the same; only the label ("Your company" / "Your account") and the
+owner type change. Capabilities (`GET /app/capabilities`) and `/me/context` decide what exists: modules `billing`,
+`payments`, `credits`, `multi_tenant` hide whole areas when off.
+
+## 3. Navigation
+
+New entries come from each feature's `nav.ts` (spec 030 section 4), never hard-coded in the shell.
+
+| Entry                 | Area         | Requires (anyOf)                                         | Mobile |
+| --------------------- | ------------ | -------------------------------------------------------- | ------ |
+| Company (switcher)    | top bar      | multi mode and at least one organization                  | top bar |
+| Members               | Organization | `organization.member_read`                               | tab    |
+| Invitations           | Organization | `organization.invite`                                    | more   |
+| Subscription          | Organization (single: Account) | module `billing` and subscription read | tab    |
+| Payments              | Organization | module `payments` (own payments)                          | more   |
+| Credits               | Organization (single: Account) | module `credits`                       | tab    |
+| Company settings      | Organization | `organization.update`                                     | more   |
+| Companies             | Platform     | `organization.get_all`                                    | more   |
+| Plans                 | Platform     | `plan.update`                                             | more   |
+| Coupons               | Platform     | `coupon.update`                                           | more   |
+| Credit packs and rates | Platform    | `credit_pack.update`, `ai_credit_rate.update`             | more   |
+| Payments (all)        | Platform     | module `payments`, permission to list `/payments`         | more   |
+| Subscriptions (all)   | Platform     | `subscription.update`                                     | more   |
+| Prices (public)       | public `/pricing` | none                                                | n/a    |
+
+Credits in the menu: see open question Q3. A badge on Subscription shows "payment failed" or "ends in N days".
+
+## 4. Screens
+
+Common to all: loading uses skeletons of the final shape (no spinner pages); empty states say what the thing is and
+offer the one next action; errors show the web's own text for the error code (never the backend `info`, see spec 110
+section 11) and a retry; the `402` of any call
+opens the "buy credits or change plan" sheet; a `403` shows the no-access state. Phone (390 px): lists become cards,
+tables keep at most 2 columns plus a detail sheet, forms are one column with sticky primary action, destructive
+confirmations are full-screen sheets.
+
+"Generated" means `tf generate feature <module>` (list, form, detail from the contract). "Hand" means written by hand
+because it is a flow, not CRUD.
+
+### 4.1 Companies (organizations)
+
+| Screen | Endpoints | Permission | Generated / hand | Notes |
+| ------ | --------- | ---------- | ---------------- | ----- |
+| Company switcher (top bar) | `GET /me/organizations`, `POST /me/organization` | any signed-in user | hand | Switch replaces the sealed session and reloads context (spec 030 section 5). Super admin also gets "All companies". |
+| Create company | `POST /organization/add` | `organization.create` | hand (wizard of one step: name, slug) | Creator becomes owner. After create: switch into it and go to subscription. |
+| Company settings | `PUT /organization/edit`, `GET /me/context` | `organization.update` | generated form | Name and the fields of `OrganizationInput`. |
+| Transfer ownership | `POST /organization_member/{id}/transfer_ownership` | `organization.transfer` (owner) | hand | Typed confirmation of the company name; the old owner becomes admin. |
+| Close company | `DELETE /organization/delete` | `organization.close` (owner) | hand | Typed confirmation; explains what is lost (members, wallet). Active subscription must be canceled first (check in 2a with the backend, see Q8 and request B7). |
+| Companies (platform) | `GET /organization/get_all` | `organization.get_all` | generated list + hand detail | Search, plan, status, members count, wallet. "Open as" is out of scope. |
+
+States: empty (no company yet: create one), error (slug taken: field error from the backend), loading (switcher shows a
+skeleton chip). Phone: switcher is a bottom sheet from the top bar chip.
+
+### 4.2 Members and invitations
+
+| Screen | Endpoints | Permission | G / H | Notes |
+| ------ | --------- | ---------- | ----- | ----- |
+| Members | `GET /organization_member/get_all`, `PUT /organization_member/edit`, `DELETE /organization_member/delete` | `organization.member_read`, `organization.member_manage` | generated | Role select limited to roles with `is_org_assignable` and level below the actor. The owner row has no remove. |
+| Add member (existing user) | `POST /organization_member/add` | `organization.member_manage` | generated form | Used by the super admin or when the user already exists. |
+| Invitations | `GET /organization_invitation/get_all`, `POST .../add`, `DELETE .../delete`, `GET .../get` | `organization.invite` | generated + hand "copy link" | States: pending, accepted, expired. Resend = delete + add (see request B3). |
+| Accept invitation (public page) | `POST /organization_invitation/accept` | token in link, session required | hand | If signed out: sign in or register, then accept and switch into the company. Invalid/expired token has its own state. |
+
+Empty: "Only you are here. Invite your team" with the invite form inline. Phone: member card with role chip and a menu.
+
+### 4.3 Plans and prices
+
+| Screen | Endpoints | Permission | G / H | Notes |
+| ------ | --------- | ---------- | ----- | ----- |
+| Public price page `/pricing` | `GET /plans` (API key, no JWT) | none | hand | Server-rendered with revalidation; shows plans, intervals toggle, limits, features, trial. CTA: sign up with `?plan=code`. See Q2. |
+| Plans list (platform) | `GET /plan/get_all`, `POST /plan/archive` | `plan.update` | generated | Status, public flag, default plan, subscribers count (needs request B5). |
+| Plan editor | `POST /plan/add`, `PUT /plan/edit`, `GET /plan/get`, `DELETE /plan/delete` | `plan.update` | hand | Name, code (immutable after create), description, public, default, limits (metric, limit, period), features (chips), credits per period. Live preview of the price card. |
+| Prices of a plan | `POST /plan_price/add`, `PUT /plan_price/edit`, `POST /plan_price/archive`, `DELETE /plan_price/delete` | `plan.update` | hand (inside editor) | Types recurring / prepaid / lifetime, amount in minor units entered as a decimal and converted once, trial days. A price in use can only be archived, never edited (warn). |
+
+Empty: only the default plan exists. Error: code taken, price in use. Phone: editor is a stack of collapsible sections.
+
+### 4.4 Subscription
+
+| Screen | Endpoints | Permission | G / H | Notes |
+| ------ | --------- | ---------- | ----- | ----- |
+| My subscription | `GET /me/subscription`, `GET /me/usage` | billing read | hand | Plan, status, period, renewal date, payment method summary, usage bars per metric, next charge. Banners: past due (`past_due_since`), ends soon (`cancel_at_period_end`). |
+| Choose plan / change plan | `GET /plans`, `POST /me/subscription`, `POST /me/subscription/change` | billing manage | hand | Upgrade and downgrade rules in Q1. Shows the exact amount and date before confirming. |
+| Free trial | `POST /me/subscription` with a price that has `trial_days` | billing manage | hand | Once per account; the screen says so and shows the end date; no card needed. |
+| Cancel and resume | `POST /me/subscription/cancel`, `POST /me/subscription` (resume, see B2) | billing manage | hand | Cancel = at period end by default, with a reason (optional) and a clear "you keep access until DATE". |
+| Periods | `GET /me/subscription` fields `current_period_*` | read | hand | Month, year and prepaid (N periods) shown as "paid until". |
+| Subscriptions of everyone (platform) | `GET /subscriptions`, `POST /subscriptions`, `PUT /subscriptions/{id}` | `subscription.update` | generated list + hand edit | Grant a plan without payment (gift), extend, change status. Every change is audited by the backend. |
+
+### 4.5 Checkout and payments
+
+Providers come from `GET /plans` `data.payment_providers` (name + flows). The checkout renders by **flow**, never by
+provider name: `direct` (token from the provider SDK), `redirect` (go to `next_action.url`, return page polls the
+payment), `embedded` (widget), `manual` (bank transfer: instructions + upload proof). `next_action.type` drives what the
+screen does next: `none`, `authenticate` (3-D Secure), `redirect`, `embedded`, `manual_instructions`.
+
+| Screen | Endpoints | Permission | G / H | Notes |
+| ------ | --------- | ---------- | ----- | ----- |
+| Checkout | `POST /me/subscription` or `POST /me/credits/packs/{id}/purchase` | billing manage | hand | Order summary, coupon field, method picker, one primary button, idempotency key per attempt. Result states: succeeded, requires action, pending (manual), failed (reason shown, retry). |
+| Payment return page | `GET /me/payments/{id}`, `POST /me/payments/{id}/confirm` | owner of payment | hand | Polls with backoff up to a limit, then "we are confirming, you can leave this page"; never marks success on the redirect alone. |
+| Manual proof upload | `POST /me/payments/{id}/proof`, `GET /me/payments/{id}/proofs/{proofId}/file` | owner of payment | hand | Image or PDF, size limit from capabilities, status of review. |
+| Cancel a pending payment | `POST /me/payments/{id}/cancel` | owner | hand | Only pending or manual. |
+| My payments | `GET /me/payments`, `GET /me/payments/{id}` | own | generated list + hand detail | Reference `PAY-...`, amount, status, provider, refunds. |
+| Payments (platform) | `GET /payments`, `GET /payments/{id}` | payments admin | generated list + hand detail | Filters by status, provider, date (needs list conventions, 080 item 5). |
+| Approve / reject manual payment | `POST /payments/{id}/approve`, `POST /payments/{id}/reject` | payments admin | hand | Shows the proof beside the form; reject needs a reason. |
+| Refund | `POST /payments/{id}/refund`, `POST /payments/{id}/refunds/{refundId}/resolve` | payments admin | hand | Full or partial, amount limited to `amount - amount_refunded`, reason; pending refunds are resolved here. Typed confirmation above a threshold. |
+
+The provider webhook (`POST /payments/webhooks/{provider}`) is server to server and is **not** a screen.
+
+### 4.6 Coupons
+
+| Screen | Endpoints | Permission | G / H |
+| ------ | --------- | ---------- | ----- |
+| Redeem (member/admin) | `GET /me/coupons`, `POST /me/coupons/redeem` | billing manage | hand (a field in checkout plus a list) |
+| Coupons (platform) | `GET /coupon/get_all`, `POST /coupon/add`, `PUT /coupon/edit`, `POST /coupon/archive`, `DELETE /coupon/delete` | `coupon.update` | generated |
+
+Empty: "No coupons yet". Error: invalid, expired, already used (backend `info`). Previewing the discounted total before
+paying needs request B4.
+
+### 4.7 Credits
+
+| Screen | Endpoints | Permission | G / H | Notes |
+| ------ | --------- | ---------- | ----- | ----- |
+| Wallet | `GET /me/credits`, `GET /me/credits/history` | credits read | hand | Balance, reserved, available, expiring soon, ledger with type chips (adjust, reserve, release, consume, grant, purchase, expire) and a clear explanation that reserved credits are on hold for running AI calls. |
+| Packs and purchase | `GET /me/credits/packs`, `POST /me/credits/packs/{id}/purchase` | credits buy | hand | Opens the same checkout (4.5). |
+| Credit packs (platform) | `GET /credit_pack/get_all`, `POST /credit_pack/add`, `PUT /credit_pack/edit`, `DELETE /credit_pack/delete` | `credit_pack.update` | generated |
+| Rates (platform) | `GET /ai_credit_rate/get_all`, `POST .../add`, `PUT .../edit`, `DELETE .../delete` | `ai_credit_rate.update` | generated | Cost per model/operation; shown here, used in phase 3. |
+| Adjust a wallet (platform) | `GET /credits/wallets/{ownerType}/{ownerId}`, `POST .../adjust` | `credits.read`, `credits.adjust` | hand | Amount signed, reason required, idempotency key, shows resulting balance. |
+
+### 4.8 Limits, usage and notices
+
+- Usage bars come from `GET /me/usage` (metric, limit, used, remaining, `resets_at`). A bar turns warning at 80 % and
+  danger at 100 %; at 100 % the action that is blocked says which limit and offers "change plan".
+- Notices (top-of-page banner, plus the notification feature that already exists): payment failed / past due,
+  subscription ends in 7 days, trial ends in 3 days, credits below 10 % of the last pack, manual payment approved or
+  rejected. The first version derives them from `GET /me/subscription`, `/me/credits` and `/me/payments` on load; push
+  or email notices are the backend's (`notifications-and-email`) and appear in the existing notification list.
+
+## 5. Generated or by hand: summary
+
+Generated with `tf generate feature` (then adjusted with a spec file): members, invitations, plans list, coupons,
+credit packs, rates, companies list, my payments list, platform payments list, subscriptions list. By hand: switcher,
+company wizard, ownership transfer and close, accept invitation, price page, plan and price editor, subscription
+screen, change plan, checkout and its return page, proof upload, approve/reject/refund, wallet and ledger, usage bars,
+banners. Rule: a hand screen uses only the design system components and the generated DAL; no raw `fetch`.
+
+## 6. Subphases
+
+| Subphase | Content | Backend needed |
+| -------- | ------- | -------------- |
+| **2a. Companies and members** | switcher, create, settings, members, invitations, accept page, transfer and close, platform companies list | 080 item 4 (admin as organization role), item 5 (lists), item 3 (`/me/context`) |
+| **2b. Plans and subscription** | `/pricing`, plan and price editor, my subscription, usage, choose/change/cancel/resume, trial, platform subscriptions | requests B1, B2 |
+| **2c. Payments and checkout** | checkout by flow, return page, proof upload, my payments, platform payments, approve/reject/refund, coupons | requests B4 |
+| **2d. Credits and notices** | wallet, ledger, packs, purchase, platform packs/rates/adjust, banners and usage warnings | none beyond the above |
+
+Each subphase ends in the owner gate of the roadmap: summary, how it works, the app running locally, approval.
+
+### Acceptance criteria
+
+- **2a**: a new user creates a company, invites a second user, who accepts from the link, appears in members with the
+  chosen role, and cannot open Organization screens that need `member_manage`. Switching company changes the menu and the
+  data without a reload loop. The owner cannot be removed; transfer needs the typed name. Platform company list shows all
+  companies only to the super admin. Phone: every screen usable at 390 px without horizontal scroll.
+- **2b**: visitor sees prices without a session; choosing a plan goes through sign-up and lands on checkout with the plan
+  chosen. Admin changes plan according to the rule chosen in Q1 and the new limits show immediately. Cancel keeps access
+  until the period end; resume undoes it. Trial starts without payment once per account. Super admin creates a plan with a
+  price and it appears on `/pricing` after revalidation.
+- **2c**: each flow (direct success, 3-D Secure, decline, timeout-unknown, manual with proof) ends in the right state and
+  never shows success before the backend says `succeeded`; double click or retry makes one charge (same idempotency key);
+  super admin approves a manual payment and the subscription starts; partial refund updates `amount_refunded`; coupon
+  errors are readable.
+- **2d**: wallet numbers equal the backend; the ledger paginates and explains reserve/release/consume; buying a pack adds
+  credits after the payment succeeds; a `402` anywhere opens the buy/upgrade sheet; admin adjust is idempotent.
+- Every subphase: `check`, typecheck, unit tests, a11y check at 390 and 1366 in both themes, no raw colors, i18n keys in
+  every locale, contract check clean.
+
+### E2E plan (fake backend that answers like the real one)
+
+The mock backend is built from the **examples of the OpenAPI document** (080 item 7) and from recorded real answers of
+the fake payment provider; a contract test fails when a mock answer does not validate against the schema. It must
+reproduce: the envelope (`status`, `data`, `info`), pagination shape, `402/403/422`, the mandatory `Idempotency-Key`
+(400 without, same key + same body = same answer, same key + other body = 422), the fake tokens (`fake_tok_success`,
+`_3ds`, `_decline`, `_timeout`, `_unreachable`), `next_action` types, webhook delayed confirmation, token rotation, and
+role/permission differences between super admin, owner, admin and member.
+
+| Suite | Journeys |
+| ----- | -------- |
+| 2a | create company; invite; accept as new user; role change; remove member; transfer ownership; close; super admin sees all; member gets no-access |
+| 2b | visitor to sign-up with plan; trial; upgrade; downgrade; cancel; resume; editor creates plan and price; limit reached message |
+| 2c | success; decline then retry with new key; 3-D Secure; unknown then reconcile; manual proof, approve and reject; refund full and partial; coupon valid and invalid; double submit |
+| 2d | wallet empty; buy pack; ledger pages; 402 sheet; adjust |
+| all | phone viewport pass at 390; light and dark; keyboard-only path of the main journey |
+
+## 7. Open questions for the owner
+
+Each has options and a recommendation; the answers are recorded here before 2a starts.
+
+1. **Plan change billing.** (a) Prorated charge now; (b) change at next renewal, no refund; (c) upgrade now with
+   proration, downgrade at renewal. Recommendation: **(c)**, the usual expectation; needs backend support (B1).
+2. **Price page.** (a) Public `/pricing` plus an in-app plans screen; (b) only inside the app. Recommendation: **(a)**,
+   it is the front door and costs one server-rendered page.
+3. **Credits in the menu.** (a) Always a menu entry; (b) a balance chip in the top bar, entry in Organization; (c) only
+   in Organization. Recommendation: **(b)** while AI features are the main use, hidden when the module is off.
+4. **Who can pay.** (a) Only the company owner; (b) owner and admins. Recommendation: **(b)** with the permission
+   configurable, because owners are rarely the buyer.
+5. **Manual payments.** (a) Offered to everyone; (b) only above a minimum amount or by request; (c) off. Recommendation:
+   **(a)** if the market uses transfers (LATAM), with a review SLA text.
+6. **Trial.** (a) Free trial without card; (b) with card. Recommendation: **(a)**, matches the backend (no payment is
+   created) and converts better at low price points.
+7. **Invitations.** (a) Link to copy only; (b) email sent by the backend. Recommendation: **(b)** with the link also
+   copyable, since email is already a module.
+8. **Closing a company with an active subscription.** (a) Blocked until canceled; (b) cancels at period end; (c)
+   immediate. Recommendation: **(a)**, the safest and the simplest to explain.
+9. **Visual option** for price page, subscription and wallet (A, B or C of the sketches). Recommendation is written
+   beside each option in the sketch file.
+10. **Currencies and tax.** One currency per plan price and no tax lines in phase 2. Recommendation: accept, and revisit
+    with the first customer outside the home market.
+
+### Owner answers (2026-12-04)
+
+Visual options: company and members **B** (tabs), pricing **A** (three cards), subscription and payments **C**
+(tabs), wallet **B** (ring and packs).
+
+1. **(c)** accepted. The backend already does it (`Proration.ts`: upgrade now with credit for unused time, downgrade at
+   period end); only the quote before confirming is missing (B1).
+2. **(a)** accepted. 3. **(b)** accepted.
+4. **(b)** accepted. Already in the backend: permission `organization.billing` (admin and owner roles), sent in
+   `/me/context` with the other permissions and assignable to other roles. Request B10 is dropped.
+5. Card (credit and debit) is the **main** method, then PayPal, then manual bank transfer; which methods exist is
+   configurable per project, and renewals are charged automatically. The backend already has `stripe`, `paypal`,
+   `tilopay`, `manual` and `fake`, and the job `tenshi:subscriptions` renews with a saved payment method. The checkout
+   lists card first. Each real provider is tried in its sandbox with the owner's own test account at the end of 2c.
+6. Trial **with or without card is configurable per project** (one switch for the whole SaaS, not per price), both
+   modes supported: card at the start (the method is saved, a reminder goes out days before the first charge, the
+   charge happens when the trial ends, cancel is one click) or card at the end (the trial ends and asks for a method,
+   with reminders before). A change applies only to trials started after it (request B11).
+7. **(b)** plus: the person inviting chooses to **send the email** or **share the link** (native share sheet on the
+   phone, copy on the desktop).
+8. **(a)** accepted: a company cannot be closed while a recurring charge is active; the close screen offers to cancel it
+   in place (request B7).
+9. Answered by the visual options above.
+10. No tax lines; prices are shown as final (tax included). **USD only** (2026-12-04): the backend keeps its
+    `currency` field (default `USD`) and nothing new is built for currencies; the web shows prices in USD and does not
+    show converted amounts in phase 2. A project that wants another currency can add it in its own front later.
+
+Closing a company (answer to B7, 2026-12-04): with a paid period left, the closing is **scheduled for the last paid
+day**: charges stop at once, access stays until that day, the owner can undo it before, members are notified, and
+leftover credits are lost (clear warning before confirming). Without a paid period it closes at once. Data is never
+deleted (status `closed`).
+
+Standing rule from the owner: **every option chosen at the start can change at any time** without breaking the app or
+the data. A change applies to what happens next and never rewrites what already happened (a payment keeps its amount,
+currency and rate; a subscription keeps its price; the backend already archives a used price instead of editing it).
+
+Backend work continues as **2.1** sub-phases (nobody uses it yet), not as 2.2.
+
+## 8. Requests to backend 2.2 (now 2.1 sub-phases; see the answers above)
+
+Updated after the owner's answers (2026-12-04, all authorized):
+- B3 is "resend" (`status` and `expires_at` already exist).
+- B5 counts are always returned; the web lets each admin show or hide those columns.
+- B6 covers **every** response the web uses, not only billing.
+- B7 follows the closing rule above.
+- B10 stays: confirm `organization.billing` reaches the super admin, shows in the roles screen with a clear name, can be
+  given to any role, and is in `/me/context`; tests for each.
+- B11 is the trial in both modes, one switch per project.
+- B12 (currencies) is dropped: USD only.
+- The maintenance job `tenshi:subscriptions` runs every **60 minutes** by default (was 10), configurable; every action
+  is due-date based and idempotent (owner, 2026-12-04: hourly is the industry norm).
+- **B13, roles per company** (owner, 2026-12-04): the company owner is the super admin of their own company. They can
+  do everything inside it and can give or take permissions from the admin and from other roles there, since an admin
+  is not always equal to the owner. Today roles are global templates (`multi-tenant` guide, "future improvement"). The
+  framework must support both kinds of product: one with fixed default roles, and one where each company edits or
+  creates its roles. Proposed design: global roles stay as templates; when a company edits one, it gets its own copy
+  for that company only (copy on write), or it creates a new one. Limits:
+  - only organization permissions, never platform ones;
+  - anti-escalation as today: nobody gives what they lack, and the owner role is not editable;
+  - one switch per project, `TENANCY.ORG_CUSTOM_ROLES`, off by default.
+- **The full design of B13 is in [110-saas-shapes-and-roles.md](110-saas-shapes-and-roles.md)**, which supersedes the
+  B13 lines above. It covers SaaS shapes (personal, team, agency later), the role ladder, roles per company, seats
+  (B13), and branding / white label (B14).
+- Order (section 9 of spec 110):
+  1. **2.1i:** B3, B10, B7, B5, B6 (organization, members, invitations, context), B2, B1, B9, B6 (billing) and the job
+     interval.
+  2. **2.1j:** shapes, roles per company and seats.
+  3. **Web 2a.**
+  4. **2.1k:** B11, B4, B8, B6 (payments, credits, coupons and the rest).
+  5. **Web 2b–2d.**
+  6. **2.1l + web 2e:** branding.
+
+Minimum needed, with the reason. None of them blocks 2a.
+
+| # | Request | Why | Needed by |
+| - | ------- | --- | --------- |
+| B1 | **Preview and proration for plan change**: `POST /me/subscription/change` with `dry_run` (or a `GET` quote) that returns amount due now, new period dates and credit for the unused time | The screen must show the exact amount before the user confirms (Q1) | 2b |
+| B2 | **Explicit resume**: `POST /me/subscription/resume` (clear `cancel_at_period_end`) instead of re-posting a subscription | Clear semantics, no accidental new payment | 2b |
+| B3 | **Resend invitation** and an `expires_at` and `status` field on invitations | Resend today is delete plus add, which changes the link | 2a |
+| B4 | **Coupon quote**: validate a code against a plan or pack and return the discounted total without redeeming | Show the final price before paying | 2c |
+| B5 | **Aggregates for platform screens**: subscribers count per plan, members count and wallet balance per organization in the list answers | Avoid N+1 calls from the web | 2a, 2b |
+| B6 | **Typed response schemas in OpenAPI** for billing, payments, credits, organization and invitation (today only a few schemas exist) | The generator and the mock backend need real types, not examples only | 2a |
+| B7 | **Documented rule for closing a company** with an active subscription or wallet balance | The delete screen must explain the consequences | 2a |
+| B8 | **Receipts**: a read-only receipt (JSON, optionally PDF) per succeeded payment | Customers ask for proof of payment | 2c |
+| B9 | **Past-due and trial-ending fields or events** with dates (`trial_ends_at`, `next_retry_at`) | Notices without guessing | 2d |
+| B10 | **Permission keys for billing screens** (`billing.read`, `billing.manage`, `payment.read_own`) exposed in `/me/context` | Menu and guards for who can pay (Q4) | 2b |
+
+## 9. Risks
+
+- Real providers differ from the fake one: only the fake and manual providers are testable locally; real provider
+  sandboxes are tried at the end of 2c with the owner, with test keys only, never real cards.
+- Prorations (Q1) change money: no release without the B1 quote and its tests.
+- A redirect return is not a payment confirmation: the return page trusts only the backend status.
+- Context size: the contract carries few typed responses (B6); until it does, generated screens use the examples and
+  the contract check is the safety net.

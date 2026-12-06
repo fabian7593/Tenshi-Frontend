@@ -13,6 +13,7 @@ import {
   Switch,
   toast,
 } from "@/components/ui";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import { deleteAccountAction, setConsentAction } from "../actions/privacy";
 import type { Consent } from "../dal/privacy";
 import { CONSENT_TYPES, type AccountState } from "../schemas";
@@ -21,6 +22,7 @@ import { SectionCard } from "./section-card";
 function ConsentRow({ type, active }: { type: string; active: boolean }) {
   const t = useTranslations("account.privacy.consents");
   const status = useTranslations("account.status");
+  const errors = useErrorText();
   const [pending, startTransition] = useTransition();
   return (
     <li className="flex items-center justify-between gap-4 rounded-md border border-border bg-surface-2 p-4">
@@ -37,7 +39,10 @@ function ConsentRow({ type, active }: { type: string; active: boolean }) {
             const result = await setConsentAction({ type, granted });
             if (result.ok !== true)
               toast({
-                title: result.backendMessage ?? status(result.error ?? "unavailable"),
+                title:
+                  result.backend === undefined
+                    ? status(result.error ?? "unavailable")
+                    : errors.text(result.backend),
                 tone: "danger",
               });
           });
@@ -50,6 +55,7 @@ function ConsentRow({ type, active }: { type: string; active: boolean }) {
 /** Asks for the typed email, and the password (or the 2FA code), before the account is deleted for good. */
 function DeleteAccount({ email, twoFactor }: { email: string; twoFactor: boolean }) {
   const t = useTranslations("account.privacy.delete");
+  const errors = useErrorText();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<AccountState, FormData>(deleteAccountAction, {});
   const [, startTransition] = useTransition();
@@ -83,7 +89,13 @@ function DeleteAccount({ email, twoFactor }: { email: string; twoFactor: boolean
         cancelLabel={t("cancel")}
         confirmText={email}
         pending={pending}
-        error={state.error === undefined ? undefined : (state.backendMessage ?? t("failed"))}
+        error={
+          state.error === undefined
+            ? undefined
+            : state.backend === undefined
+              ? t("failed")
+              : errors.text(state.backend)
+        }
         onConfirm={submit}
       >
         <form id="delete-account-form" className="flex flex-col gap-4">

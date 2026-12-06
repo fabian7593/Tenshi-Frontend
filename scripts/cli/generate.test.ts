@@ -151,8 +151,7 @@ describe("crud: forms, detail and delete confirmation", () => {
     const actions = content("actions.generated.ts");
     expect(actions).toContain('can(access.context, "thing.update")');
     expect(actions).toContain("fieldErrorsOf(parsed.error)");
-    expect(actions).toContain("shortText(data?.reason)");
-    expect(actions).toContain("shortText(data?.field)");
+    expect(actions).toContain("errorViewOf(error)");
     expect(actions).toContain("editThingFormAction");
   });
 

@@ -67,8 +67,6 @@ export interface AuthFormState {
     | "accountNotConfirmed"
     | "accountLocked"
     | "accountSuspended";
-  /** Message that the backend gave for a wrong 2FA code. */
-  backendMessage?: string;
   /** Seconds to wait (`Retry-After`) when the account is locked. */
   retryAfter?: number;
   /** The email typed, so a wrong password does not erase it. Never the password. */

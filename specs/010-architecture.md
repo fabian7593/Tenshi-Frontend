@@ -32,7 +32,7 @@ tenshi-web/
 ├─ src/
 │  ├─ app/                       Routes only: about 30 lines each, no logic
 │  │  ├─ (public)/               sign-in, register, forgot-password, reset-password/[token],
-│  │  │                          confirm/[token], invitation/[token], oauth/callback (the provider travels in the state)
+│  │  │                          confirm/[token], accept-invitation/[token], oauth/callback (the provider travels in the state)
 │  │  ├─ (shell)/                layout: requireSession() + AppShell
 │  │  │  ├─ app/                 Workspace: what every user works with (client area)
 │  │  │  ├─ org/                 Organization area (multi-tenant: owner and admin of the organization)

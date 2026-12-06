@@ -2,6 +2,7 @@
 
 import { Plus, Users as UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
@@ -14,6 +15,7 @@ import {
   type DataColumn,
   type DataFilter,
 } from "@/components/ui";
+import type { ErrorView } from "@/lib/api-error";
 import type { TableState } from "@/lib/table";
 import { deleteUsersAction, setStatusAction } from "../actions/users";
 import type { RoleOption, UserRow } from "../dal/users";
@@ -40,13 +42,14 @@ type Pending = { ids: readonly string[]; label: string } | null;
 /** The users table of the platform: the standard `DataTable` with its filters, row actions and bulk actions. */
 export function UsersTable({ rows, total, state, roles, can, error }: UsersTableProps) {
   const t = useTranslations("users");
+  const errors = useErrorText();
   const status = useTranslations("users.status");
   const [pending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState<Pending>(null);
   const roleName = (code: string) => roles.find((role) => role.code === code)?.name ?? code;
 
   const run = (
-    action: () => Promise<{ ok?: boolean; backendMessage?: string; error?: string }>,
+    action: () => Promise<{ ok?: boolean; backend?: ErrorView; error?: string }>,
     done: string,
   ) => {
     startTransition(async () => {
@@ -55,7 +58,7 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
       toast(
         result.ok === true
           ? { title: done, tone: "success" }
-          : { title: result.backendMessage ?? t("failed"), tone: "danger" },
+          : { title: errors.orElse(result.backend, t("failed")), tone: "danger" },
       );
     });
   };

@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { failedRulesOf, fieldErrorsOf, reasonOf } from "@/lib/validation";
 import { changePassword, requestEmailChange, saveProfile, setNewsEmails } from "../dal/profile";
-import { infoOf } from "../dal/api";
 import {
   emailChangeSchema,
   passwordChangeSchema,
@@ -38,11 +37,8 @@ export async function saveProfileAction(
 
 /**
  * A wrong current password and "same as the current one" are a 400 (never a 401, so the session stays) with
- * `data.reason` (`current_password_wrong`, `same_as_current`). The old fixed texts are the fallback for a backend
- * that does not send the reason yet; anything else is shown as the backend wrote it.
+ * `data.reason` (`current_password_wrong`, `same_as_current`): the code decides, never the text of `info`.
  */
-const WRONG_CURRENT = /current password is not correct/i;
-const SAME_AS_CURRENT = /different from the current/i;
 
 /** Changes the password with `POST /me/password` (current + new); the backend closes the other sessions. */
 export async function changePasswordAction(
@@ -63,16 +59,6 @@ export async function changePasswordAction(
   const reason = result.error.kind === "http" ? reasonOf(result.error.body) : null;
   if (reason === "current_password_wrong") return { fields: { currentPassword: "wrongPassword" } };
   if (reason === "same_as_current") return { fields: { password: "samePassword" } };
-  const info = infoOf(result.error);
-  if (
-    reason === null &&
-    result.error.kind === "http" &&
-    result.error.status === 400 &&
-    info !== null
-  ) {
-    if (WRONG_CURRENT.test(info)) return { fields: { currentPassword: "wrongPassword" } };
-    if (SAME_AS_CURRENT.test(info)) return { fields: { password: "samePassword" } };
-  }
   return stateOf(result.error);
 }
 

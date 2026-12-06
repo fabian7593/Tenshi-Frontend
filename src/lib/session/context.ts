@@ -6,8 +6,14 @@ export type SystemKey = "super_admin" | "admin" | "client" | "owner";
 export interface SessionContext {
   user: { id: string; email: string; name: string };
   role: { code: string; name: string; level: number; systemKey: SystemKey | null };
-  /** Multi-tenant only. */
-  organization: { id: string; name: string; role: string } | null;
+  /** Multi-tenant only; `null` when the account is not working inside a company yet. */
+  organization: { id: string; name: string; role: string; closesAt: string | null } | null;
+  /** The account may start a company now (platform role, the switch and the limit; always false in single mode). */
+  canCreateOrganization: boolean;
+  /** Why not, when the backend says (`organization_limit`, `creation_not_allowed`); `null` when it may. */
+  createOrganizationDenied: "organization_limit" | "creation_not_allowed" | null;
+  /** Invitations waiting for the email of the account (0 when the email is not proven, or in single mode). */
+  pendingInvitations: number;
   /** "user.get_all" -> "all" */
   permissions: ReadonlyMap<string, "all" | "own">;
   /** "ui.organizations" */
@@ -35,8 +41,19 @@ export const meContextSchema = z.object({
     system_key: z.enum(["super_admin", "admin", "client", "owner"]).nullable(),
   }),
   organization: z
-    .object({ id: z.union([z.string(), z.number()]), name: z.string(), role: z.string() })
+    .object({
+      id: z.union([z.string(), z.number()]),
+      name: z.string().nullable(),
+      role: z.string(),
+      /** Backend 2.1j: the day a scheduled closing happens, for every member; `null` when none. */
+      closes_at: z.string().nullish(),
+    })
     .nullable(),
+  /** Backend 2.1j: whether this account may create a company now. */
+  can_create_organization: z.boolean().optional(),
+  create_organization_denied: z.enum(["organization_limit", "creation_not_allowed"]).nullish(),
+  /** Backend 2.1k: the invitations waiting for the email of the account (`0` without a proven email). */
+  pending_invitations: z.number().int().min(0).optional(),
   permissions: z.array(z.object({ key: z.string(), scope: z.enum(["all", "own"]) })),
   ui: z.array(z.string()),
   modules: z.array(z.string()),
@@ -63,9 +80,13 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
         ? null
         : {
             id: String(wire.organization.id),
-            name: wire.organization.name,
+            name: wire.organization.name ?? "",
             role: wire.organization.role,
+            closesAt: wire.organization.closes_at ?? null,
           },
+    canCreateOrganization: wire.can_create_organization === true,
+    createOrganizationDenied: wire.create_organization_denied ?? null,
+    pendingInvitations: wire.pending_invitations ?? 0,
     permissions: new Map(wire.permissions.map((item) => [item.key, item.scope] as const)),
     ui: new Set(wire.ui),
     modules: new Set(wire.modules),
@@ -93,6 +114,15 @@ export const hasUi = (context: SessionContext, key: string): boolean => context.
 /** `"all"`, `"own"` or null: how far a permission reaches. */
 export const scopeOf = (context: SessionContext, permission: string): "all" | "own" | null =>
   context.permissions.get(permission) ?? null;
+
+/**
+ * A customer account that works in no company yet (multi mode): it must create one or join one before anything else.
+ * The people who run the platform (super admin, staff) have no company and do not need one.
+ */
+export const needsCompany = (context: SessionContext): boolean =>
+  context.tenancy === "multi" &&
+  context.organization === null &&
+  (context.role.systemKey === "client" || context.role.level <= 10);
 
 export type AreaPath = "/app" | "/org" | "/platform";
 

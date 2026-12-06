@@ -2,7 +2,7 @@
 
 import { failedRulesOf } from "@/lib/validation";
 import { getLocale } from "next-intl/server";
-import { backendInfo } from "../dal/sign-in";
+import { errorViewOf } from "@/lib/api-error";
 import { register } from "../dal/account";
 import { fieldErrorsOf, registerSchema, type AuthFormState } from "../schemas";
 import { visitorIp } from "./session";
@@ -35,9 +35,12 @@ export async function registerAction(
     const rules = failedRulesOf(error.body);
     if (rules !== null)
       return { fields: { password: "weakPassword" }, passwordRules: rules, values };
-    const info = (backendInfo(error) ?? "").toLowerCase();
-    if (info.includes("password")) return { fields: { password: "weakPassword" }, values };
-    if (info.includes("email")) return { fields: { email: "invalidEmail" }, values };
+    // The wrong field comes as a stable code (`data.errors`), never from reading the text of `info`
+    const wrong = errorViewOf(error).issues ?? [];
+    if (wrong.some((issue) => issue.field === "password"))
+      return { fields: { password: "weakPassword" }, values };
+    if (wrong.some((issue) => issue.field === "email"))
+      return { fields: { email: "invalidEmail" }, values };
     return { error: "invalidForm", values };
   }
   return { error: "unavailable", values };

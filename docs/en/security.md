@@ -18,6 +18,9 @@ secret-scan` builds with canary values and searches the output for them.
 - **Logs** hide tokens, passwords and personal data.
 - **Dependencies**: `npm audit`, a license check of every package (permissive licenses only) and a CI that uses none of
   your secrets.
+- **No internal text reaches a person.** Errors are shown from their stable codes with the web's own words; the
+  backend's `info`, field and column names, engine codes and stacks never appear on a screen
+  ([Architecture](architecture.md)).
 - **Features are server decisions.** A hidden feature is also refused by its page (404), and the backend still judges
   every request.
 

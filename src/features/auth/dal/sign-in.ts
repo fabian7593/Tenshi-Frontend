@@ -68,10 +68,3 @@ export async function verifyTwoFactor(
     },
   };
 }
-
-/** The message the backend gave in `info` of an error answer (for example a wrong 2FA code), or null. */
-export function backendInfo(error: ApiError): string | null {
-  if (error.kind !== "http") return null;
-  const parsed = z.object({ info: z.string().min(1).max(300) }).safeParse(error.body);
-  return parsed.success ? parsed.data.info : null;
-}

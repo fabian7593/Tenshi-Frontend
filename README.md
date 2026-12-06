@@ -30,16 +30,17 @@ Try another look without touching your files: `npm run tf -- preview --template=
 
 ## Documentation
 
-| English                                               | Español                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------ |
-| [Getting started](docs/en/getting-started.md)         | [Primeros pasos](docs/es/getting-started.md)                 |
-| [Configuration (every key)](docs/en/configuration.md) | [Configuración (todas las claves)](docs/es/configuration.md) |
-| [Templates and gallery](docs/en/templates.md)         | [Plantillas y galería](docs/es/templates.md)                 |
-| [Architecture](docs/en/architecture.md)               | [Arquitectura](docs/es/architecture.md)                      |
-| [Security](docs/en/security.md)                       | [Seguridad](docs/es/security.md)                             |
-| [Deployment](docs/en/deployment.md)                   | [Despliegue](docs/es/deployment.md)                          |
-| [Testing](docs/en/testing.md)                         | [Pruebas](docs/es/testing.md)                                |
-| [Generator and skills](docs/en/generator.md)          | [Generador y skills](docs/es/generator.md)                   |
+| English                                                       | Español                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| [Getting started](docs/en/getting-started.md)                 | [Primeros pasos](docs/es/getting-started.md)                 |
+| [Configuration (every key)](docs/en/configuration.md)         | [Configuración (todas las claves)](docs/es/configuration.md) |
+| [Templates and gallery](docs/en/templates.md)                 | [Plantillas y galería](docs/es/templates.md)                 |
+| [Architecture](docs/en/architecture.md)                       | [Arquitectura](docs/es/architecture.md)                      |
+| [Security](docs/en/security.md)                               | [Seguridad](docs/es/security.md)                             |
+| [SaaS shapes, companies and roles](docs/en/saas-and-roles.md) | [Tipos de SaaS, empresas y roles](docs/es/saas-and-roles.md) |
+| [Deployment](docs/en/deployment.md)                           | [Despliegue](docs/es/deployment.md)                          |
+| [Testing](docs/en/testing.md)                                 | [Pruebas](docs/es/testing.md)                                |
+| [Generator and skills](docs/en/generator.md)                  | [Generador y skills](docs/es/generator.md)                   |
 
 ## Commands
 

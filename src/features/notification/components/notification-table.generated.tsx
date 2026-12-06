@@ -58,14 +58,12 @@ export function NotificationTable({
     {
       id: "email_message",
       header: t("columns.email_message"),
-      sortKey: "email_message",
       priority: 4,
       cell: (row) => row.email_message ?? "",
     },
     {
       id: "notification_message",
       header: t("columns.notification_message"),
-      sortKey: "notification_message",
       priority: 4,
       cell: (row) => row.notification_message ?? "",
     },

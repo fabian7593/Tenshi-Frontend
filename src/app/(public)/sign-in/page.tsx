@@ -17,9 +17,10 @@ export default async function SignInPage({
     reset?: string;
     oauth?: string;
     emailChanged?: string;
+    left?: string;
   }>;
 }) {
-  const { returnTo, expired, reset, oauth, emailChanged } = await searchParams;
+  const { returnTo, expired, reset, oauth, emailChanged, left } = await searchParams;
   const safe = safeReturnTo(returnTo, "");
   const features = await loadFeatures();
   return (
@@ -30,6 +31,7 @@ export default async function SignInPage({
         reset: reset !== undefined,
         oauth: oauth !== undefined,
         emailChanged: emailChanged !== undefined,
+        left: left !== undefined,
       }}
       providers={features.oauthProviders}
       registration={features.REGISTRATION}

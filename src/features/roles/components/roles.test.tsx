@@ -45,7 +45,10 @@ describe("PermissionsEditor", () => {
   });
 
   it("saves the choice, keeps the permissions of modules that are off, and shows a refusal", async () => {
-    save.mockResolvedValue({ error: "backend", backendMessage: "You cannot give credit.read" });
+    save.mockResolvedValue({
+      error: "backend",
+      backend: { kind: "refused", reason: "permission_not_held" },
+    });
     const { user } = renderIntl(
       <PermissionsEditor
         roleCode="r"
@@ -64,7 +67,9 @@ describe("PermissionsEditor", () => {
       { key: "user.update", scope: "all" },
       { key: "document.get_all", scope: "all" },
     ]);
-    expect(await screen.findByRole("alert")).toHaveTextContent("You cannot give credit.read");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "You cannot give a permission you do not have.",
+    );
   });
 
   it("selects a whole module and is read only for a role that cannot be edited", async () => {

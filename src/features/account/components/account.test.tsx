@@ -78,13 +78,18 @@ describe("ProfileForm and PasswordForm", () => {
   });
 
   it("shows the checklist, the current password and the backend's own refusal", async () => {
-    actions.password.mockResolvedValue({ error: "backend", backendMessage: "Weak password" });
+    actions.password.mockResolvedValue({
+      error: "backend",
+      backend: { kind: "refused", reason: "invalid" },
+    });
     const { user } = renderIntl(<PasswordForm />);
     await user.type(screen.getByLabelText("Current password", { selector: "input" }), "Old1!aaaa");
     await user.type(screen.getByLabelText("New password", { selector: "input" }), "Abcdef1!");
     expect(screen.getByText("A number").closest("li")).toHaveAttribute("data-met", "true");
     await user.click(screen.getByRole("button", { name: "Change the password" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Weak password");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Check what you typed and try again.",
+    );
     const data = actions.password.mock.calls[0]?.[1] as FormData;
     expect(data.get("currentPassword")).toBe("Old1!aaaa");
   });
@@ -177,7 +182,7 @@ describe("PrivacyPanel", () => {
     actions.consent.mockResolvedValue({ ok: true });
     actions.deleteAccount.mockResolvedValue({
       error: "backend",
-      backendMessage: "The last super admin cannot be deleted",
+      backend: { kind: "refused", reason: "last_super_admin" },
     });
     const { user } = renderIntl(
       <PrivacyPanel
@@ -215,7 +220,7 @@ describe("PrivacyPanel", () => {
     const sent = actions.deleteAccount.mock.calls[0]?.[1] as FormData;
     expect(sent.get("confirmation")).toBe("ana@example.com");
     expect(
-      await within(dialog).findByText("The last super admin cannot be deleted"),
+      await within(dialog).findByText("The last super admin cannot be removed or changed."),
     ).toBeInTheDocument();
   });
 });

@@ -18,6 +18,9 @@ Las reglas están en [`specs/020-security.md`](../../specs/020-security.md); est
 - **Los logs** ocultan tokens, contraseñas y datos personales.
 - **Dependencias**: `npm audit`, una revisión de la licencia de cada paquete (solo licencias permisivas) y un CI que no
   usa ningún secreto tuyo.
+- **Ningún texto interno llega a una persona.** Los errores se muestran a partir de sus códigos estables con las
+  palabras de la web; el `info` del backend, los nombres de campos y columnas, los códigos del motor y las trazas nunca
+  aparecen en una pantalla ([Arquitectura](architecture.md)).
 - **Las funciones son decisiones del servidor.** Una función oculta también la rechaza su página (404), y el backend
   sigue juzgando cada petición.
 

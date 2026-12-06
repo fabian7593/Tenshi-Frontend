@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getLocale } from "next-intl/server";
 import {
@@ -15,8 +16,9 @@ import {
 } from "@/features/auth";
 import { listOrganizations, requireContext } from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
+import { ClosingNotice, createCompanyAction } from "@/features/organizations";
 import { LOCALES } from "@/lib/i18n/locale";
-import { filterNav, splitMobile } from "@/lib/session";
+import { can, filterNav, needsCompany, splitMobile } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 
@@ -25,11 +27,14 @@ const actions: ShellActions = {
   signOut: signOutAction,
   signOutEverywhere: signOutEverywhereAction,
   switchOrganization: switchOrganizationAction,
+  createCompany: createCompanyAction,
 };
 
 /** Every signed-in page: the session and its context are required here, once per request. */
 export default async function ShellLayout({ children }: Readonly<{ children: ReactNode }>) {
   const { session, context } = await requireContext();
+  // An account that works in no company yet creates one or joins one before anything else
+  if (needsCompany(context)) return redirect("/welcome");
   const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
 
   // Plain data only: the `visible` rule of an entry is a function and stays on the server
@@ -54,10 +59,23 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     if (context.organization !== null && organizations.every((item) => !item.current)) {
       organizations = [
         ...organizations,
-        { id: context.organization.id, name: context.organization.name, current: true },
+        {
+          id: context.organization.id,
+          name: context.organization.name,
+          role: context.organization.role,
+          current: true,
+        },
       ];
     }
   }
+  // The backend says why a company cannot be created now; the web never counts roles to guess it
+  const companyLimitReached =
+    context.tenancy === "multi" && context.createOrganizationDenied === "organization_limit";
+  // The people who run the platform see every company of it
+  const allCompaniesHref =
+    context.tenancy === "multi" && can(context, "organization.get_all")
+      ? "/platform/organizations"
+      : null;
 
   const saved = cookieStore.get(THEME_COOKIE)?.value;
   const theme: ShellTheme = saved === "light" || saved === "dark" ? saved : context.theme;
@@ -69,6 +87,10 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         tenancy: context.tenancy,
         organizationName: context.organization?.name ?? null,
         organizations,
+        canCreateCompany: context.canCreateOrganization,
+        companyLimitReached,
+        pendingInvitations: context.tenancy === "multi" ? context.pendingInvitations : 0,
+        allCompaniesHref,
         groups,
         tabs: tabs.map(({ id, area, labelKey, icon, href, order, mobile }) => ({
           id,
@@ -90,6 +112,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
             : cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
       }}
     >
+      <ClosingNotice />
       {children}
     </AppShell>
   );

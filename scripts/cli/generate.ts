@@ -28,6 +28,8 @@ export interface FeatureSpec {
   detailActions?: { component: string; file: string; permission: string }[];
   /** Texts of `data.reason` values of the backend (`invalid_type`), when the contract does not document them. */
   reasons?: Record<string, { en: string; es: string }>;
+  /** Columns whose value is a code of the backend (`status`): the cell shows `values.<column>.<value>` of the messages. */
+  valueLabels?: string[];
 }
 
 export interface PlannedFile {
@@ -61,7 +63,7 @@ interface OpenApiOperation {
   tags?: string[];
   "x-permission"?: string;
   "x-role-module"?: string;
-  parameters?: { name: string; in?: string }[];
+  parameters?: { name: string; in?: string; schema?: { enum?: unknown[] } }[];
   requestBody?: { content?: Record<string, { schema?: BodySchema }> };
   responses?: Record<string, { content?: Record<string, { schema?: unknown }> }>;
 }
@@ -575,8 +577,15 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
       2,
     ) + "\n";
 
+  // The backend says which columns a list sorts by (`sort` enum); the others get no sort button
+  const sortEnum = listOp?.parameters?.find((p) => p.name === "sort")?.schema?.enum;
+  const sortable = (c: string): boolean =>
+    sortEnum === undefined || sortEnum.length === 0 || sortEnum.includes(c);
+  const sortKeyLine = (c: string): string => (sortable(c) ? `\n      sortKey: "${c}",` : "");
   const cell = (c: string): string => {
     const kind = scalar(props[c] ?? {});
+    if (spec.valueLabels?.includes(c) === true)
+      return `row.${c} === null || row.${c} === undefined || row.${c} === "" ? t("values.none") : t(\`values.${c}.\${row.${c}}\`)`;
     if (kind === "boolean")
       return `row.${c} === true ? t("yes") : row.${c} === false ? t("no") : ""`;
     if ((props[c]?.format ?? "") === "date-time")
@@ -586,12 +595,12 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
   const tableColumns = columns
     .map((c, index) =>
       index === 0
-        ? `    {\n      id: "${c}",\n      header: t("columns.${c}"),\n      sortKey: "${c}",\n      fixed: true,\n      card: "title",\n      cell: (row) => ${
+        ? `    {\n      id: "${c}",\n      header: t("columns.${c}"),${sortKeyLine(c)}\n      fixed: true,\n      card: "title",\n      cell: (row) => ${
             spec.protectedWhen === undefined
               ? cell(c)
               : `(\n        <>\n          {${cell(c)}}\n          {row.${spec.protectedWhen} === true ? (\n            <Badge tone="accent" className="ms-2">\n              {t("protected")}\n            </Badge>\n          ) : null}\n        </>\n      )`
           },\n    },`
-        : `    {\n      id: "${c}",\n      header: t("columns.${c}"),\n      sortKey: "${c}",\n      priority: ${Math.min(index + 1, 4)},\n      cell: (row) => ${cell(c)},\n    },`,
+        : `    {\n      id: "${c}",\n      header: t("columns.${c}"),${sortKeyLine(c)}\n      priority: ${Math.min(index + 1, 4)},\n      cell: (row) => ${cell(c)},\n    },`,
     )
     .join("\n");
   const needsFormat = columns.some((c) => (props[c]?.format ?? "") === "date-time");
@@ -771,6 +780,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     'import { useTranslations } from "next-intl";',
     'import Link from "next/link";',
     "import { useActionState" + (stateful.length > 0 ? ", useState" : "") + ' } from "react";',
+    'import { useErrorText } from "@/lib/api-error/use-error-text";',
     `import { Button, Card, CardContent, Field, InlineAlert, ${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
     `import { ${formActionImports} } from "../actions.generated";`,
     `import type { ${P}Row } from "../schemas.generated";`,
@@ -792,6 +802,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
       : `export function ${P}Form({ row, capOptions }: { row?: ${P}Row; capOptions: Record<string, string[]> }) {`,
     `  const t = useTranslations("${spec.module}");`,
     '  const codes = useTranslations("auth.fields");',
+    "  const errors = useErrorText();",
     `  const [state, action, pending] = useActionState<GeneratedState, FormData>(${formAction}, {});`,
     ...stateful.map(
       (f) =>
@@ -809,18 +820,22 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     "  const fieldError = (name: string): string | undefined => {",
     "    const code = state.fields?.[name];",
     "    if (code !== undefined) return codes(code as never);",
-    '    if (state.field === name) return (state.reason === undefined ? undefined : reasons[state.reason]) ?? state.info ?? t("errors.backend");',
+    "    const issue = state.issues?.find((item) => item.field === name);",
+    "    if (issue !== undefined)",
+    "      return errors.issueText(issue, t.has(`fields.${name}`) ? t(`fields.${name}`) : undefined);",
+    '    if (state.field === name) return (state.reason === undefined ? undefined : reasons[state.reason]) ?? t("errors.backend");',
     "    return undefined;",
     "  };",
-    '  const top = state.error !== undefined && state.error !== "invalid" && state.field === undefined;',
+    '  const wrong = state.error === "invalid" || state.issues !== undefined;',
+    '  const top = state.error !== undefined && state.error !== "invalid" && state.field === undefined && state.issues === undefined;',
     "  const message =",
     "    state.reason === undefined ? undefined : reasons[state.reason];",
     "  return (",
     "    <Card>",
     "      <CardContent>",
     '        <form onSubmit={submitKeeping(action)} className="flex max-w-xl flex-col gap-5">',
-    '          {top ? <InlineAlert tone="danger">{message ?? state.info ?? t(`errors.${state.error as string}`)}</InlineAlert> : null}',
-    '          {state.error === "invalid" ? <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert> : null}',
+    '          {top ? <InlineAlert tone="danger">{message ?? t(`errors.${state.error as string}`)}</InlineAlert> : null}',
+    '          {wrong ? <InlineAlert tone="danger">{t("errors.invalid")}</InlineAlert> : null}',
     ...(submitFields.some((f) => f.required)
       ? ['          <p className="text-[13px] text-muted">{t("requiredNote")}</p>']
       : []),
@@ -1100,42 +1115,30 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
       : `import type { Metadata } from "next";\nimport { ${importName}, ${P}TabTitle } from "@/features/${spec.module}";\n\ntype Params = { params: Promise<{ id: string }> };\n\nexport async function generateMetadata({ params }: Params): Promise<Metadata> {\n  return { title: await ${P}TabTitle("${mode}", (await params).id) };\n}\n\nexport default async function Route({ params }: Params) {\n  return <${importName} id={(await params).id} />;\n}\n`;
 
   const anyBody = planned.some((m) => m.hasBody);
-  const actionsExtraImports = `${formMutations.length > 0 ? 'import { redirect } from "next/navigation";\n' : ""}import type { ApiError } from "@/lib/tenshi";\n${anyBody ? 'import { fieldErrorsOf } from "@/lib/validation";\n' : ""}`;
+  const actionsExtraImports = `${formMutations.length > 0 ? 'import { redirect } from "next/navigation";\n' : ""}import type { ApiError } from "@/lib/tenshi";\nimport { errorViewOf, type ApiIssue } from "@/lib/api-error";\n${anyBody ? 'import { fieldErrorsOf } from "@/lib/validation";\n' : ""}`;
   const actionsPrelude = L(
     "const ID_PATTERN = /^[\\w-]{1,100}$/;",
     "",
-    "/** What an action answers: `ok`, or an error with what the backend said (`data.reason`, `data.field`, `info`). */",
+    "/** What an action answers: `ok`, or an error with the stable codes of the backend (`data.reason`, `data.field`, `data.errors`). */",
     "export type GeneratedState = {",
     "  ok?: true;",
     '  error?: "invalid" | "forbidden" | "unavailable" | "backend" | "notFound";',
     "  fields?: Partial<Record<string, string>>;",
     "  reason?: string;",
     "  field?: string;",
-    "  info?: string;",
+    "  issues?: readonly ApiIssue[];",
     "};",
     "",
-    "const recordOf = (value: unknown): Record<string, unknown> | null =>",
-    '  typeof value === "object" && value !== null && !Array.isArray(value)',
-    "    ? (value as Record<string, unknown>)",
-    "    : null;",
-    "const shortText = (value: unknown): string | undefined =>",
-    '  typeof value === "string" && value.length > 0 && value.length <= 300 ? value : undefined;',
-    "",
-    "/** Turns a failed call into a state; a 4xx keeps the machine-readable reason of the backend. */",
+    "/** Turns a failed call into a state; a 4xx keeps the stable codes of the backend, never its `info` (spec 110, section 11). */",
     "function failureOf(error: ApiError): GeneratedState {",
-    '  if (error.kind !== "http") return { error: "unavailable" };',
-    '  if (error.status === 404) return { error: "notFound" };',
-    '  if (error.status >= 500 || error.status === 429) return { error: "unavailable" };',
-    "  const top = recordOf(error.body);",
-    "  const data = recordOf(top?.data);",
-    "  const reason = shortText(data?.reason);",
-    "  const field = shortText(data?.field);",
-    "  const info = shortText(top?.info);",
+    "  const view = errorViewOf(error);",
+    '  if (view.kind === "notFound") return { error: "notFound" };',
+    '  if (view.kind === "unavailable" || view.kind === "tooMany") return { error: "unavailable" };',
     "  return {",
-    '    error: error.status === 403 ? "forbidden" : "backend",',
-    "    ...(reason === undefined ? {} : { reason }),",
-    "    ...(field === undefined ? {} : { field }),",
-    "    ...(info === undefined ? {} : { info }),",
+    '    error: view.kind === "forbidden" ? "forbidden" : "backend",',
+    "    ...(view.reason === undefined ? {} : { reason: view.reason }),",
+    "    ...(view.field === undefined ? {} : { field: view.field }),",
+    "    ...(view.issues === undefined ? {} : { issues: view.issues }),",
     "  };",
     "}",
     "",
@@ -1190,7 +1193,7 @@ export function planFeature(doc: OpenApiDoc, spec: FeatureSpec): PlannedFile[] {
     {
       path: `${dir}/schemas.generated.ts`,
       overwrite: true,
-      content: `${HEADER}import { z } from "zod";\nimport type { TableSpec } from "@/lib/table";\n\nexport const ${M}Wire = z.object({\n${wire}\n});\n\nexport type ${P}Row = z.infer<typeof ${M}Wire>;\n\nexport const ${U}_COLUMNS = ${JSON.stringify(columns)} as const;\n\nexport const ${U}_TABLE: TableSpec = {\n  sorts: ${JSON.stringify(columns)},\n  filters: [],\n  defaultSort: { sort: ${JSON.stringify(columns[0] ?? "id")}, order: "asc" },\n};\n${inputSchemas.length > 0 ? `\n${inputSchemas.join("\n\n")}\n` : ""}`,
+      content: `${HEADER}import { z } from "zod";\nimport type { TableSpec } from "@/lib/table";\n\nexport const ${M}Wire = z.object({\n${wire}\n});\n\nexport type ${P}Row = z.infer<typeof ${M}Wire>;\n\nexport const ${U}_COLUMNS = ${JSON.stringify(columns)} as const;\n\nexport const ${U}_TABLE: TableSpec = {\n  sorts: ${JSON.stringify(columns.filter(sortable))},\n  filters: [],\n  defaultSort: { sort: ${JSON.stringify(columns.find(sortable) ?? columns[0] ?? "id")}, order: "asc" },\n};\n${inputSchemas.length > 0 ? `\n${inputSchemas.join("\n\n")}\n` : ""}`,
     },
     {
       path: `${dir}/dal/${spec.module}.generated.ts`,

@@ -136,7 +136,12 @@ export default tseslint.config(
   {
     // Generated code is rewritten by `tf generate`: its length is not hand-maintained.
     files: ["src/features/**/*.generated.{ts,tsx}"],
-    rules: { "max-lines": "off" },
+    // They also stay defensive about the wire (a cell never trusts that a field is there).
+    rules: {
+      "max-lines": "off",
+      "@typescript-eslint/no-unnecessary-condition": "off",
+      "@typescript-eslint/no-unnecessary-type-conversion": "off",
+    },
   },
   {
     // Tests may reach any layer to test it, but never the UI library directly outside components/ui

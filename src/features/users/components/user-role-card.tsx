@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/lib/api-error/use-error-text";
 import { useState, useTransition } from "react";
 import {
   Button,
@@ -28,6 +29,7 @@ export function UserRoleCard({
 }) {
   const t = useTranslations("users");
   const errors = useTranslations("users.errors");
+  const backendErrors = useErrorText();
   const [role, setRole] = useState(current);
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
@@ -43,7 +45,7 @@ export function UserRoleCard({
         setRole(current);
         setMessage({
           tone: "danger",
-          text: result.backendMessage ?? errors(result.error ?? "unavailable"),
+          text: backendErrors.orElse(result.backend, errors(result.error ?? "unavailable")),
         });
       }
     });

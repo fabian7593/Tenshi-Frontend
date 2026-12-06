@@ -6,8 +6,14 @@ export const LOCALE_COOKIE = "tenshi_locale";
 export const THEME_COOKIE = "tenshi_theme";
 /** Set when a social sign-in starts and required at its callback: a link made by someone else cannot sign you in. */
 export const OAUTH_COOKIE = "tenshi_oauth";
+/** The token of a company invitation the person opened before signing in; it waits for them on the welcome page. */
+export const INVITATION_COOKIE = "tenshi_invitation";
+/** An invitation lasts a week at most. */
+export const INVITATION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 /** "1" when the person collapsed the sidebar to icons (a plain cookie: it holds no secret). */
 export const SIDEBAR_COOKIE = "tenshi_sidebar";
+/** The company and closing date whose closing notice the person hid (one cookie per company; ends on the closing day). */
+export const CLOSING_HIDDEN_COOKIE = "tenshi_closing_hidden";
 /** Preference cookies (language, theme) last a year; they hold no secret. */
 export const PREFERENCE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 

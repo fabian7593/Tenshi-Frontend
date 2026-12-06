@@ -1,4 +1,4 @@
-﻿import { expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { E2E } from "./env";
 import {
   open,
@@ -191,7 +191,7 @@ test.describe("account pages", () => {
     await dialog.getByLabel("Password", { exact: true }).fill("wrong-password");
     await dialog.getByLabel("Verification code").fill(TEST_CODE);
     await dialog.getByRole("button", { name: "Turn off" }).click();
-    await expect(dialog.getByRole("alert")).toContainText("Confirm it is you");
+    await expect(dialog.getByRole("alert")).toContainText("That password or code is not right.");
     await dialog.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await dialog.getByRole("button", { name: "Turn off" }).click();
     await expect(page.getByRole("button", { name: "Turn on" })).toBeVisible();
@@ -238,9 +238,7 @@ test.describe("account pages", () => {
     await expect(page).toHaveURL(/\/sign-in/);
   });
 
-  test("the last super admin cannot delete itself: the backend message is shown", async ({
-    page,
-  }) => {
+  test("the last super admin cannot delete itself: its message is shown", async ({ page }) => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/account/privacy");
     await page.getByRole("button", { name: "Delete my account" }).click();
@@ -249,7 +247,7 @@ test.describe("account pages", () => {
     await dialog.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await dialog.getByRole("button", { name: "Delete forever" }).click();
     await expect(dialog.getByRole("alert")).toContainText(
-      "The last active super admin cannot be deleted",
+      "The last super admin cannot be removed or changed.",
     );
   });
 

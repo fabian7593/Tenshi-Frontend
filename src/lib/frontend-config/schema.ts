@@ -21,6 +21,7 @@ export const FEATURE_NAMES = [
   "SOCIAL_SIGN_IN",
   "NEWS_PREFERENCES",
 ] as const;
+export const SAAS_SHAPES = ["auto", "personal", "team"] as const;
 export const PAGE_FEATURE_NAMES = ["SESSIONS_PAGE", "PRIVACY_PAGE"] as const;
 
 const color = z
@@ -131,6 +132,17 @@ export const frontendConfigSchema = z
         SESSIONS_PAGE: true,
         PRIVACY_PAGE: true,
       }),
+    SAAS: z
+      .object({
+        SHAPE: z
+          .enum(SAAS_SHAPES)
+          .default("auto")
+          .describe(
+            'The kind of SaaS this web is for. "auto" follows the backend (`saas.shape` of GET /app/capabilities); "personal" or "team" only fill the gap when the backend does not say, and the backend always wins',
+          ),
+      })
+      .strict()
+      .default({ SHAPE: "auto" }),
     I18N: z
       .object({
         DEFAULT_LOCALE: z.enum(["en", "es"]).default("en"),

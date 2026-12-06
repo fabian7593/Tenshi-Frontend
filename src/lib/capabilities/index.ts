@@ -15,6 +15,19 @@ export const capabilitiesWireSchema = z.object({
   two_factor: z.boolean().optional(),
   oauth_providers: z.array(z.string()).optional(),
   tenancy: z.enum(["single", "multi"]).optional(),
+  /** Backend 2.1j: what kind of SaaS this is and the live switches of `TENANCY` (spec 110, section 8). */
+  saas: z
+    .object({
+      shape: z.enum(["personal", "team", "agency"]).optional(),
+      signup_creates_organization: z.boolean().optional(),
+      users_can_create_organizations: z.boolean().optional(),
+      max_owned_organizations: z.number().int().min(0).optional(),
+      seats: z.boolean().optional(),
+      org_custom_roles: z.boolean().optional(),
+      org_branding: z.enum(["off", "basic", "white_label"]).optional(),
+      sub_accounts: z.boolean().optional(),
+    })
+    .optional(),
   sessions: z
     .object({ max_per_user: z.number().optional(), on_limit: z.string().optional() })
     .optional(),
@@ -83,6 +96,49 @@ export function resolveFeatures(
   };
 }
 
+export type SaasShape = "personal" | "team" | "agency";
+
+/** What the web follows about the kind of SaaS (spec 110, section 8). The backend decides; the file only fills the gap. */
+export interface SaasFlags {
+  shape: SaasShape;
+  /** The shape has companies: the Organization area, the switcher and the "create your company" step. */
+  companies: boolean;
+  /** After sign-up the web asks for the name of the company (an invitation skips the step). */
+  signupCreatesCompany: boolean;
+  /** Anyone may start their own company (`TENANCY.USERS_CAN_CREATE_ORGANIZATIONS`). */
+  usersCanCreateCompanies: boolean;
+  /** Most companies one person may own; 0 means no limit. */
+  maxOwnedCompanies: number;
+  seats: boolean;
+  customRoles: boolean;
+  branding: "off" | "basic" | "white_label";
+}
+
+/**
+ * The shape comes from `saas.shape` of `GET /app/capabilities`; when the backend does not say (an older one, or no
+ * answer) `SAAS.SHAPE` of the configuration decides, and `auto` falls back to the mode of the tenancy. The switches are
+ * always the backend's: without them the safe default is "off", and every request is judged by the backend anyway.
+ */
+export function resolveSaas(
+  setting: "auto" | "personal" | "team",
+  capabilities: Capabilities | null,
+): SaasFlags {
+  const saas = capabilities?.saas;
+  const fallback: SaasShape =
+    setting !== "auto" ? setting : capabilities?.tenancy === "multi" ? "team" : "personal";
+  const shape = saas?.shape ?? fallback;
+  return {
+    shape,
+    companies: shape !== "personal",
+    signupCreatesCompany: saas?.signup_creates_organization ?? shape !== "personal",
+    usersCanCreateCompanies: saas?.users_can_create_organizations ?? shape !== "personal",
+    maxOwnedCompanies: saas?.max_owned_organizations ?? 0,
+    seats: saas?.seats ?? false,
+    customRoles: saas?.org_custom_roles ?? false,
+    branding: saas?.org_branding ?? "off",
+  };
+}
+
 export interface CapabilityWarning {
   path: string;
   problem: string;
@@ -97,10 +153,18 @@ const OFFER_OF: Readonly<Record<string, keyof Capabilities>> = {
 
 /** Things the configuration asks for that the backend does not have (`config check`, `doctor`). */
 export function capabilityWarnings(
-  config: Pick<FrontendConfig, "FEATURES" | "I18N">,
+  config: Pick<FrontendConfig, "FEATURES" | "I18N"> & Partial<Pick<FrontendConfig, "SAAS">>,
   capabilities: Capabilities,
 ): CapabilityWarning[] {
   const warnings: CapabilityWarning[] = [];
+  const asked = config.SAAS?.SHAPE;
+  const offered = capabilities.saas?.shape;
+  if (asked !== undefined && asked !== "auto" && offered !== undefined && asked !== offered) {
+    warnings.push({
+      path: "SAAS.SHAPE",
+      problem: `is "${asked}" but the backend says "${offered}"; the backend wins`,
+    });
+  }
   for (const [feature, offer] of Object.entries(OFFER_OF)) {
     const setting = config.FEATURES[feature as keyof FeatureConfig];
     if (setting === true && capabilities[offer] === false) {

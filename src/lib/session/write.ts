@@ -5,6 +5,9 @@ import {
   CHALLENGE_COOKIE,
   clearingCookieOptions,
   cookieName,
+  CLOSING_HIDDEN_COOKIE,
+  INVITATION_COOKIE,
+  INVITATION_MAX_AGE_SECONDS,
   LOCALE_COOKIE,
   OAUTH_COOKIE,
   PREFERENCE_MAX_AGE_SECONDS,
@@ -88,6 +91,32 @@ export const writeLocaleCookie = (locale: string): Promise<void> =>
 export const writeThemeCookie = (theme: string): Promise<void> =>
   writePreferenceCookie(THEME_COOKIE, theme);
 
+/** Keeps the token of an invitation the person opened (it is used once, by the welcome page). */
+export async function writeInvitationToken(token: string): Promise<void> {
+  const config = getConfig();
+  (await cookies()).set(
+    cookieName(INVITATION_COOKIE, config.secureOrigin),
+    token,
+    sealedCookieOptions(config.secureOrigin, INVITATION_MAX_AGE_SECONDS),
+  );
+}
+
+/** The token of the pending invitation, or null. */
+export async function readInvitationToken(): Promise<string | null> {
+  const config = getConfig();
+  const value = (await cookies()).get(cookieName(INVITATION_COOKIE, config.secureOrigin))?.value;
+  return value === undefined || value === "" ? null : value;
+}
+
+export async function clearInvitationToken(): Promise<void> {
+  const config = getConfig();
+  (await cookies()).set(
+    cookieName(INVITATION_COOKIE, config.secureOrigin),
+    "",
+    clearingCookieOptions(config.secureOrigin),
+  );
+}
+
 const OAUTH_PENDING_SECONDS = 10 * 60;
 
 /** Marks that this browser started a social sign-in (ten minutes). It holds no data. */
@@ -108,4 +137,33 @@ export async function consumeOAuthPending(): Promise<boolean> {
   const present = store.get(name)?.value === "1";
   store.set(name, "", clearingCookieOptions(config.secureOrigin));
   return present;
+}
+
+/** Cookie of the hidden closing notice of one company; the id is reduced to safe characters for the name. */
+export const closingHiddenName = (organizationId: string, secure: boolean): string =>
+  cookieName(`${CLOSING_HIDDEN_COOKIE}_${organizationId.replace(/[^A-Za-z0-9_-]/g, "")}`, secure);
+
+/** Remembers the closing date whose notice was hidden, until the closing day (the server reads it, no flicker). */
+export async function writeClosingHidden(
+  organizationId: string,
+  closesAt: string,
+  stamp: string,
+): Promise<void> {
+  const config = getConfig();
+  (await cookies()).set(closingHiddenName(organizationId, config.secureOrigin), stamp, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: config.secureOrigin,
+    path: "/",
+    expires: new Date(closesAt),
+  });
+}
+
+/** The stamp of the closing date that the person hid for this company, or null. */
+export async function readClosingHidden(organizationId: string): Promise<string | null> {
+  const config = getConfig();
+  const value = (await cookies()).get(
+    closingHiddenName(organizationId, config.secureOrigin),
+  )?.value;
+  return value === undefined || value === "" ? null : value;
 }

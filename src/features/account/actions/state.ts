@@ -1,16 +1,20 @@
 import "server-only";
 import { can } from "@/lib/session";
+import { errorViewOf } from "@/lib/api-error";
 import { requireContext } from "@/features/auth/server";
-import { infoOf, type ApiError } from "../dal/api";
+import type { ApiError } from "../dal/api";
 import type { AccountState } from "../schemas";
 
-/** Form state for a failed call: rate limit, forbidden and unavailable are told apart; a refusal keeps its message. */
+/**
+ * Form state for a failed call: rate limit, forbidden and unavailable are told apart; a refusal keeps only its stable
+ * codes (`data.reason`, `data.errors`), and the form writes its own text for them. The `info` never leaves the server.
+ */
 export function stateOf(error: ApiError): AccountState {
-  if (error.kind !== "http") return { error: "unavailable" };
-  if (error.status === 429) return { error: "tooManyRequests" };
-  if (error.status === 403) return { error: "forbidden" };
-  if (error.status >= 500) return { error: "unavailable" };
-  return { error: "backend", backendMessage: infoOf(error) ?? undefined };
+  const view = errorViewOf(error);
+  if (view.kind === "unavailable") return { error: "unavailable" };
+  if (view.kind === "tooMany") return { error: "tooManyRequests" };
+  if (view.kind === "forbidden") return { error: "forbidden" };
+  return { error: "backend", backend: view };
 }
 
 /** The session and context of the action; with `permission`, `null` when the user does not hold it. */
