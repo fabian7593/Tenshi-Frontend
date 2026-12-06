@@ -140,6 +140,9 @@
       "/org",
       "/org/invitations",
       "/org/members",
+      "/org/roles",
+      "/org/roles/[code]",
+      "/org/roles/new",
       "/org/settings",
       "/platform/organizations",
       "/welcome"
@@ -150,6 +153,7 @@
       "organization.invite",
       "organization.member_manage",
       "organization.member_read",
+      "organization.role_manage",
       "organization.transfer",
       "organization.update"
     ],
@@ -163,6 +167,7 @@
       "organizations/invitations-rules.test.ts",
       "organizations/members-rules.test.ts",
       "organizations/organizations.generated.test.ts",
+      "organizations/roles-rules.test.ts",
       "organizations/seat-meter.test.ts"
     ]
   },

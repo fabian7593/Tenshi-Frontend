@@ -1,5 +1,6 @@
 import { can, type SessionContext } from "@/lib/session";
 import type { TableSpec, TableState } from "@/lib/table";
+import { canManageRoles } from "./roles-rules";
 
 /**
  * The rules of the Members and Invitations screens, in plain functions (no React, no network), so each one has a test.
@@ -83,25 +84,29 @@ export function canTransferTo(row: MemberRow, context: SessionContext): boolean 
   );
 }
 
-/** Which tabs of the company area this person gets. The settings tab is for everyone in a company (to leave it). */
-export function orgTabs(context: SessionContext): {
-  members: boolean;
-  invitations: boolean;
-  settings: boolean;
-} {
+/**
+ * Which tabs of the company area this person gets. The settings tab is for everyone in a company (to leave it). The
+ * roles tab needs `organization.role_manage` and an app where each company edits its roles (`customRoles`).
+ */
+export function orgTabs(
+  context: SessionContext,
+  customRoles: boolean,
+): { members: boolean; invitations: boolean; roles: boolean; settings: boolean } {
   const inCompany = context.tenancy === "multi" && context.organization !== null;
   return {
     members: inCompany && can(context, "organization.member_read"),
     invitations: inCompany && can(context, "organization.invite"),
+    roles: canManageRoles(context, customRoles),
     settings: inCompany,
   };
 }
 
 /** The path of the first tab the person may open, or `null` when there is none. */
-export function firstOrgTab(context: SessionContext): string | null {
-  const tabs = orgTabs(context);
+export function firstOrgTab(context: SessionContext, customRoles: boolean): string | null {
+  const tabs = orgTabs(context, customRoles);
   if (tabs.members) return "/org/members";
   if (tabs.invitations) return "/org/invitations";
+  if (tabs.roles) return "/org/roles";
   return tabs.settings ? "/org/settings" : null;
 }
 

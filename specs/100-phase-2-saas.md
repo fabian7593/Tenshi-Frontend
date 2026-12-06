@@ -91,7 +91,7 @@ skeleton chip). Phone: switcher is a bottom sheet from the top bar chip.
 | Screen | Endpoints | Permission | G / H | Notes |
 | ------ | --------- | ---------- | ----- | ----- |
 | Members | `GET /organization_member/get_all`, `PUT /organization_member/edit`, `DELETE /organization_member/delete` | `organization.member_read`, `organization.member_manage` | generated | Role select limited to roles with `is_org_assignable` and level below the actor. The owner row has no remove. Search (`q`), order (name, email, member since), role filter and pages are done by the backend. |
-| Add member (existing user) | `POST /organization_member/add` | `organization.member_manage` | generated form | Used by the super admin or when the user already exists. |
+| Add member (existing user) | `POST /organization_member/add` | `organization.member_manage` | — | **Not built** (decision of 2026-12-06): the route is off by default in the backend and only for apps where the company owns the accounts; see spec 110 §14. |
 | Invitations | `GET /organization_invitation/get_all`, `POST .../add`, `DELETE .../delete`, `GET .../get` | `organization.invite` | generated + hand "copy link" | States: pending, accepted, expired. Resend = delete + add (see request B3). |
 | Accept invitation (public page) | `POST /organization_invitation/accept` | token in link, session required | hand | If signed out: sign in or register, then accept and switch into the company. Invalid/expired token has its own state. |
 

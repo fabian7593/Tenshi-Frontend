@@ -195,7 +195,8 @@ white label.
     actor's own role read-only and marked "You"; nothing above it is drawn (the API does not return it);
   - only the roles the company has: no row is assumed (an admin row appears only if the company has that role);
   - the editor is a **full page**; it groups permissions by area with toggles;
-  - toggles the actor cannot give are disabled with the reason;
+  - toggles the actor cannot give are disabled with the reason; one the role already has can be turned off (taking a
+    permission away is always allowed) but not back on, and its reach does not change;
   - "based on Admin" with a reset action;
   - typed confirmation to delete;
   - on the phone, stacked cards and a full-screen editor.
@@ -327,5 +328,46 @@ Built 2026-12-05 in `src/features/organizations`, with `/org/members` and `/org/
 - **Resend** uses the real route `POST /organization_invitation/{id}/resend` (request B3 is met), not delete plus add.
   The invitation link is shown once (create or resend); it cannot be copied later.
 - **Skipped on purpose:** counters on the tabs (they would cost one more call per page), an Upgrade link in the seats
-  card (plans arrive in 2b), and "add an existing user" (`POST /organization_member/add`), which becomes a question for 2a.4.
+  card (plans arrive in 2b), and "add an existing user" (`POST /organization_member/add`).
+- **Adding an existing account without an invitation is not built, on purpose (decision of 2026-12-06).** In a public
+  SaaS a company only invites and the person accepts (GitHub, Slack, Notion, Figma, Linear, Vercel, Stripe): adding
+  someone directly skips their consent, shows their name and email to the company, and its `404` tells whether an email
+  has an account. It is standard only where the company owns the accounts (internal tools, Google Workspace, Microsoft
+  365). So the backend route is **off by default** (`TENANCY.MEMBERS_DIRECT_ADD`, read by the web as
+  `saas.members_direct_add`; off, it answers `404` like a missing route) and a
+  project turns it on only for that case. The web has no button for it, and the platform console (2a.4) neither: support
+  enters the company as support, resends the invitation or copies its link.
 - **Roles** never assume a role named admin: the rules compare `systemKey` and levels only, and the mock company has none.
+
+## 15. Implementation notes, phase 2a.3 (roles of the company)
+
+Built 2026-12-06 in `src/features/organizations`, with `/org/roles`, `/org/roles/new` and `/org/roles/[code]`.
+
+- **Where the tab lives.** A fourth tab of the company page (Members, Invitations, **Roles**, Settings) declared with
+  `parent: "org.home"` (spec 030 section 4): not in the menu, listed by the palette. It needs `organization.role_manage`,
+  `multi` with a company, and `org_custom_roles`. The `visible` rule of an entry only sees the context, not the
+  capabilities, so the shell layout passes the entries through `navFor(allNav, saas.customRoles)`: with the switch off the
+  entry is gone from the tabs, the palette and `canOpen`, and the pages answer `404` (like `single`/`personal`).
+- **The backend does not make the code of a role.** `POST /organization_role/add` needs `code`. The web makes it from the
+  name (`codeFromName`: lowercase, no accents, `_`, at most 60 characters) and, when the backend answers `code_taken`
+  (a code of a platform template the web cannot see), tries `_2`, `_3`... up to five times. The person never sees a code.
+- **Editor rules.** The level slider (11 to 59, always below the person) exists only for a new role and for an own role: a
+  copy of a template keeps the level of its template (the backend refuses another). Editing a template shows the notice
+  before saving; the copy is made by the backend on the first save. The permissions the catalog does not list but the role
+  holds are sent back as they were (the backend replaces the whole list).
+- **Switches.** `can_give` of `GET /organization_role/permissions` decides: `null` is off with the reason, even when the
+  role already holds the permission (the screen cannot tell whether the person may take it away; the server allows
+  taking away, and the choice is left to the owner of the role); `own` removes "Everything" from the scope select unless
+  the role already has it. The texts are the `texts` of the language of the person, then `name` (the backend writes it in
+  `Accept-Language`), then the key.
+- **Type column.** `based_on` is only a code, so "Based on X" shows the code made readable (`humanizeCode`), not the name
+  of the template.
+- **Delete.** `role_in_use` has no count in its answer: the editor uses `members_count` of the role it just read (a
+  waiting invitation also blocks, and then the text says people or invitations). Only a role of its own is deleted; a
+  copy goes back to the template instead.
+- **Revalidation.** Every action revalidates `/org/roles`, `/org/members` and `/org/invitations`, so the role selects
+  list the change. The members and invitations pages read the roles on every request, they cache nothing.
+- **The role of the person** is the one that is not below them (`level >= their level`): the backend sends only roles
+  below plus their own, so the web never compares role codes.
+- **Mock.** `e2e/mock-backend` keeps the copies, the own roles and the deleted ones per company in memory
+  (`/__custom_roles` turns `ORG_CUSTOM_ROLES` on and off) and applies the rules of the real routes.

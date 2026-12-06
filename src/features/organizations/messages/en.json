@@ -4,7 +4,8 @@
       "title": "Companies",
       "settings": "Company settings",
       "members": "Members",
-      "invitations": "Invitations"
+      "invitations": "Invitations",
+      "roles": "Roles"
     },
     "title": "Companies",
     "description": "Every company of the platform, with its plan and members.",
@@ -120,9 +121,10 @@
     },
     "area": {
       "tabs": "Company sections",
-      "description": "People, invitations and settings of {name}",
+      "description": "People, invitations, roles and settings of {name}",
       "members": "Members",
       "invitations": "Invitations",
+      "roles": "Roles",
       "settings": "Settings"
     },
     "members": {
@@ -228,6 +230,91 @@
         "sendEmailHint": "Turn it off to share the link yourself.",
         "submit": "Send invitation",
         "noRoles": "This company has no role you can give yet."
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "tableLabel": "Roles of the company",
+      "summaryLine": "{roles, plural, one {# role} other {# roles}} · {people, plural, one {# person} other {# people}}",
+      "new": "New role",
+      "hint": "New roles go between levels {min} and {max}. Make only the ones your company needs.",
+      "you": "You",
+      "yourRole": "Your role",
+      "fixed": "Fixed",
+      "edit": "Edit",
+      "editRole": "Edit the role {name}",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "summary": "Level {level} · {people, plural, one {# person} other {# people}} · {permissions, plural, one {# permission} other {# permissions}}",
+      "columns": {
+        "role": "Role",
+        "level": "Level",
+        "type": "Type",
+        "people": "People",
+        "permissions": "Permissions",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "No roles to show",
+        "body": "Roles below yours and your own appear here."
+      },
+      "kind": {
+        "template": "Template",
+        "customized": "Customized",
+        "own": "Own role",
+        "basedOn": "Based on {name}"
+      },
+      "permissions": {
+        "none": "No permissions can be given in a company.",
+        "count": "{on} of {total}",
+        "modules": { "organizations": "Company", "billing": "Billing" },
+        "reason": {
+          "not_held": "You do not have it, so you cannot give it.",
+          "remove_only": "You do not have it: you can take it away, but not give it back."
+        },
+        "scopeOf": "Reach of {name}",
+        "scope": { "all": "Everything", "own": "Only their own" }
+      },
+      "reset": {
+        "title": "Go back to the template for {name}?",
+        "body": "The changes of your company to {name} are lost. The people who have it keep the role, with what the template gives.",
+        "confirm": "Go back to the template",
+        "cancel": "Keep my changes"
+      },
+      "delete": {
+        "title": "Delete the role {name}?",
+        "body": "Nobody has it. This cannot be undone.",
+        "confirm": "Delete role",
+        "cancel": "Cancel"
+      },
+      "editor": {
+        "newTitle": "New role",
+        "newBody": "Choose a name, a level and what this role can do.",
+        "kind": {
+          "template": "Template of the platform",
+          "customized": "Customized for your company",
+          "own": "Own role"
+        },
+        "templateNotice": "Saving makes a copy of this role just for your company. The template of the platform does not change, and from then on your company uses the copy.",
+        "name": "Name",
+        "description": "Description",
+        "level": "Level",
+        "levelHint": "From {min} to {max}: always below your own level. A higher level is more senior, and people only see and manage the roles below theirs.",
+        "levelFixed": "Level {level}, as the template. A copy keeps the level of its template.",
+        "basedOn": "Based on the template {name}. {count, plural, one {# person has it.} other {# people have it.}}",
+        "reset": "Go back to the template",
+        "nobodyHasIt": "Nobody has this role.",
+        "peopleHaveIt": "{count, plural, one {# person has this role.} other {# people have this role.}}",
+        "delete": "Delete role",
+        "inUse": "{count, plural, =0 {People or invitations still use this role. Change their role first.} one {# person has this role. Give them another role first.} other {# people have this role. Give them another role first.}}",
+        "cancel": "Cancel",
+        "create": "Create role",
+        "save": "Save changes",
+        "created": "Role created.",
+        "saved": "Role saved.",
+        "resetDone": "The role went back to the template.",
+        "deleteDone": "Role deleted.",
+        "catalogFailedTitle": "We could not load the permissions",
+        "catalogFailedBody": "Try again in a moment."
       }
     },
     "closing": {

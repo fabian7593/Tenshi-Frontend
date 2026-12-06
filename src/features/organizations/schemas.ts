@@ -27,6 +27,12 @@ export interface MemberState {
   delivery?: InvitationDelivery;
 }
 
+/** Result of an action on a role of the company (save, go back to the template, delete): done, or the codes of what failed. */
+export interface RoleState {
+  ok?: true;
+  view?: ErrorView;
+}
+
 /** A failed check of our own, in the same shape as a refusal of the backend, so one translator writes the text. */
 export function nameIssue(code: "required" | "too_long"): ErrorView {
   return {

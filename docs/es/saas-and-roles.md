@@ -4,9 +4,10 @@ Lo que la web sigue cuando el producto es un SaaS: qué tipo de SaaS es, cómo u
 empresas, la escalera de roles, los roles por empresa, los asientos y cómo llegan los errores a una persona. El diseño
 completo está en [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Estado.** La parte del backend está lista (Tenshi 2.1j). Las fases 2a.1 (bases y empresas) y 2a.2 (miembros,
-> invitaciones, asientos y el traspaso de la empresa) están hechas: las pantallas están abajo. Los roles de la empresa
-> (2a.3) vienen después, luego 2b a 2d (cobros) y 2e (marca y agencia). Cada fase actualiza esta página con sus pantallas.
+> **Estado.** La parte del backend está lista (Tenshi 2.1j). Las fases 2a.1 (bases y empresas), 2a.2 (miembros,
+> invitaciones, asientos y el traspaso de la empresa) y 2a.3 (los roles de la empresa) están hechas: las pantallas están
+> abajo. La consola del super admin (2a.4) viene después, luego 2b a 2d (cobros) y 2e (marca y agencia). Cada fase
+> actualiza esta página con sus pantallas.
 
 ## Pantallas de la fase 2a.1
 
@@ -29,9 +30,9 @@ no muestra el nombre de la empresa. La web nunca compara códigos de rol: si pue
 
 ## Pantallas de la fase 2a.2
 
-El área de la empresa es `/org`, con las pestañas **Miembros**, **Invitaciones** y **Ajustes**. Cada pestaña aparece solo
-para quien tiene su permiso (`organization.member_read`, `organization.invite`; Ajustes para cualquier miembro de una
-empresa). `/org` va a la primera pestaña que la persona puede abrir. El menú tiene **una** entrada, **Empresa**,
+El área de la empresa es `/org`, con las pestañas **Miembros**, **Invitaciones**, **Roles** (2a.3, más abajo) y
+**Ajustes**. Cada pestaña aparece solo para quien tiene su permiso (`organization.member_read`, `organization.invite`,
+`organization.role_manage`; Ajustes para cualquier miembro de una empresa). `/org` va a la primera pestaña que la persona puede abrir. El menú tiene **una** entrada, **Empresa**,
 encendida en todas las pestañas; las pestañas no son entradas del menú (se declaran con `parent: "org.home"`, ver
 `specs/030-roles-and-navigation.md`), pero la paleta de comandos las sigue listando y cada una sigue cerrando su página a
 quien no tiene su permiso. Nada de esto existe en modo `single` ni `personal`:
@@ -61,7 +62,83 @@ Notas.
 - La tabla de invitaciones tiene la columna **Invitado por**, con el nombre de quien la envió. Queda vacía si no hay.
 - Una persona sin `member_manage` ve la lista pero ningún menú. Sin `member_read` la pestaña no existe y la ruta muestra la
   página de sin acceso.
-- Agregar directamente a un usuario existente (`POST /organization_member/add`) no está en esta fase; va con la 2a.4.
+- **A una empresa se entra solo por invitación.** La web no tiene un botón de «agregar una cuenta existente», a
+  propósito. Agregar a alguien sin invitación se salta su consentimiento, muestra su nombre y su correo a la empresa y
+  revela si un correo tiene cuenta. Los SaaS públicos (GitHub, Slack, Notion, Linear, Stripe) solo invitan. Por eso la
+  ruta del backend `POST /organization_member/add` viene apagada (`TENANCY.MEMBERS_DIRECT_ADD = false`, responde `404`),
+  y la consola de la plataforma (2a.4) tampoco la ofrece: soporte entra a la empresa como soporte, reenvía la invitación
+  o copia su enlace.
+- **¿Cuál elijo?** Un SaaS público (la gente se registra sola): deja el interruptor apagado e invita. Una herramienta
+  interna donde la empresa crea las cuentas de su personal: el backend puede encenderlo (`saas.members_direct_add` en
+  `/app/capabilities` lo indica) y la pantalla para eso la agregas tú.
+
+## Pantallas de la fase 2a.3: los roles de la empresa
+
+Una cuarta pestaña, **Roles**, se suma a la página de la empresa: **Miembros, Invitaciones, Roles, Ajustes**. Existe
+solo cuando se cumple todo esto; si no, no hay pestaña, no hay página (`/org/roles` responde 404 o "sin acceso") y no
+hay entrada en la paleta de comandos:
+
+- la app es de varias empresas (`single` y `personal` no tienen nada de esto);
+- la persona trabaja dentro de una empresa;
+- la app deja que cada empresa edite sus roles (`TENANCY.ORG_CUSTOM_ROLES`, `org_custom_roles` en
+  `/app/capabilities`);
+- la persona tiene `organization.role_manage` (por defecto, solo el dueño).
+
+| Pantalla              | Dónde                                 | Qué hace                                                                                                                                                                                                                               |
+| --------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La escalera           | `/org/roles`                          | Una tabla con los roles de la empresa, del nivel más alto al más bajo: **Rol**, **Nivel**, **Tipo**, **Personas** y **Permisos**. En el teléfono cada fila es una tarjeta. **Nuevo rol** está arriba.                                  |
+| El editor             | `/org/roles/new`, `/org/roles/[code]` | Una página completa: nombre, descripción, nivel y los permisos agrupados por módulo, con un interruptor cada uno. Una barra abajo deja **Guardar** a mano. El rol de la persona y los roles de su nivel o más arriba no tienen editor. |
+| Volver a la plantilla | editor de una copia                   | Pregunta antes. La copia de la empresa se va y las personas que tenían el rol lo conservan, con lo que da la plantilla.                                                                                                                |
+| Borrar                | editor de un rol propio               | Pide escribir el nombre del rol. Está desactivado mientras haya personas con ese rol.                                                                                                                                                  |
+
+**Qué ve cada persona.** Nadie ve un rol de su nivel o más arriba: el backend lo deja fuera de la lista y responde `404`
+para él, así que la web no dibuja nada ahí. El rol de la persona se muestra de solo lectura, con la marca **Tú**. La
+tabla lista solo los roles que la empresa de verdad tiene. Una empresa puede no tener un rol admin, y la pantalla nunca
+lo supone. El dueño ve todos los roles por debajo del dueño; un manager con `role_manage` ve los roles por debajo del
+manager y el suyo.
+
+**Plantilla, copia o rol propio.** La columna **Tipo** dice cuál es cada fila:
+
+- **Plantilla**: un rol de la plataforma que la empresa usa tal cual. Su nombre y sus permisos son los de la plataforma.
+- **Personalizado**, "Basado en Manager": la **copia** de la empresa de una plantilla. Tiene el nivel de su plantilla y
+  los permisos que la empresa eligió. La plantilla y las otras empresas no cambian.
+- **Rol propio**: un rol que hizo la empresa, en un nivel de 11 a 59 y siempre por debajo de quien lo crea.
+
+**Qué pasa al editar una plantilla.** Un aviso arriba del editor lo dice antes de guardar: al guardar se crea una copia
+del rol para esta empresa, la plantilla de la plataforma no cambia y desde entonces la empresa usa la copia. No se pierde
+nada por probar: hasta que guardas, no se creó nada. El nivel de una copia no cambia (conserva el de su plantilla); solo
+el nivel de un rol propio es una barra deslizante, entre 11 y el nivel justo por debajo del tuyo.
+
+**Por qué un interruptor sale apagado.** Los permisos son los de la empresa (el alcance `organization`), agrupados por
+módulo, con el nombre y la descripción en tu idioma (un permiso sin textos muestra su clave). Nadie da un permiso que no
+tiene. Un permiso que no tienes sale con el interruptor apagado y la línea "No lo tienes, así que no puedes darlo". Si el
+rol ya lo tiene (alguien por encima de ti se lo dio), el interruptor sale encendido y puedes apagarlo, pero no volver a
+encenderlo: la línea dice "No lo tienes: puedes quitarlo, pero no volver a darlo", y su alcance no cambia. Quitar un
+permiso siempre se puede; el servidor solo revisa lo que se agrega. Un permiso que tienes solo para tus propias filas (`scope: own`) no ofrece "Todo": solo "Solo lo suyo". La lista y estos
+límites vienen de `GET /organization_role/permissions` (`can_give`: `all`, `own` o `null`), la misma regla que aplica el
+servidor al guardar, así que la pantalla y el servidor coinciden. Ocultar y desactivar es una comodidad: el servidor
+revisa cada permiso otra vez y su respuesta es lo que la persona lee.
+
+**Borrar.** Solo se borra un rol propio de la empresa, y solo cuando nadie lo tiene. Si hay personas con ese rol, el
+botón está apagado y el editor dice cuántas ("3 personas tienen este rol. Dales otro rol primero."). Si una invitación
+pendiente todavía lo ofrece, el servidor lo rechaza y el editor dice que aún hay personas o invitaciones con ese rol.
+La copia de una plantilla no se borra: vuelve a la plantilla.
+
+**Después de guardar.** Los selectores de rol de **Miembros** e **Invitaciones** muestran el cambio al instante, y una
+persona que tiene el rol recibe los permisos nuevos en su siguiente petición, sin volver a iniciar sesión.
+
+**¿Cuál elijo?** (una decisión por producto, en `TENANCY.ORG_CUSTOM_ROLES`)
+
+- **Roles fijos** (`ORG_CUSTOM_ROLES` apagado). Todas las empresas usan los roles de la plataforma. Elígelo cuando tu
+  producto es simple y quieres un soporte fácil: un control de horas donde cada empresa tiene "Dueño" y "Miembro" y nada
+  más. No hay pestaña Roles. Los roles ya hechos quedan guardados y vuelven si lo enciendes otra vez.
+- **Cada empresa edita sus roles** (`ORG_CUSTOM_ROLES` encendido). Elígelo cuando las empresas son distintas: una
+  herramienta de agencias donde un cliente quiere un "Revisor" que solo ve proyectos y otro quiere un rol "Finanzas" que
+  ve las facturas. El dueño crea los roles que necesita entre Miembro y él mismo.
+
+Los errores de esta pantalla llegan como códigos y la web escribe el texto: `custom_roles_disabled`, `role_in_use`,
+`code_taken`, `not_editable`, `not_customized`, `roles_limit`, `permission_not_held`, `scope_not_held`,
+`forbidden_level`. El `info` del backend nunca llega a la pantalla.
 
 ## El tipo de SaaS
 

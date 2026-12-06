@@ -4,7 +4,8 @@
       "title": "Empresas",
       "settings": "Ajustes de la empresa",
       "members": "Miembros",
-      "invitations": "Invitaciones"
+      "invitations": "Invitaciones",
+      "roles": "Roles"
     },
     "title": "Empresas",
     "description": "Todas las empresas de la plataforma, con su plan y sus miembros.",
@@ -120,9 +121,10 @@
     },
     "area": {
       "tabs": "Secciones de la empresa",
-      "description": "Personas, invitaciones y ajustes de {name}",
+      "description": "Personas, invitaciones, roles y ajustes de {name}",
       "members": "Miembros",
       "invitations": "Invitaciones",
+      "roles": "Roles",
       "settings": "Ajustes"
     },
     "members": {
@@ -228,6 +230,91 @@
         "sendEmailHint": "Apágalo para compartir el enlace tú.",
         "submit": "Enviar invitación",
         "noRoles": "Esta empresa aún no tiene ningún rol que puedas dar."
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "tableLabel": "Roles de la empresa",
+      "summaryLine": "{roles, plural, one {# rol} other {# roles}} · {people, plural, one {# persona} other {# personas}}",
+      "new": "Nuevo rol",
+      "hint": "Los roles nuevos van entre los niveles {min} y {max}. Crea solo los que tu empresa necesita.",
+      "you": "Tú",
+      "yourRole": "Tu rol",
+      "fixed": "Fijo",
+      "edit": "Editar",
+      "editRole": "Editar el rol {name}",
+      "people": "{count, plural, one {# persona} other {# personas}}",
+      "summary": "Nivel {level} · {people, plural, one {# persona} other {# personas}} · {permissions, plural, one {# permiso} other {# permisos}}",
+      "columns": {
+        "role": "Rol",
+        "level": "Nivel",
+        "type": "Tipo",
+        "people": "Personas",
+        "permissions": "Permisos",
+        "actions": "Acciones"
+      },
+      "empty": {
+        "title": "No hay roles que mostrar",
+        "body": "Aquí aparecen los roles por debajo del tuyo y el tuyo."
+      },
+      "kind": {
+        "template": "Plantilla",
+        "customized": "Personalizado",
+        "own": "Rol propio",
+        "basedOn": "Basado en {name}"
+      },
+      "permissions": {
+        "none": "No hay permisos que se puedan dar en una empresa.",
+        "count": "{on} de {total}",
+        "modules": { "organizations": "Empresa", "billing": "Cobros" },
+        "reason": {
+          "not_held": "No lo tienes, así que no puedes darlo.",
+          "remove_only": "No lo tienes: puedes quitarlo, pero no volver a darlo."
+        },
+        "scopeOf": "Alcance de {name}",
+        "scope": { "all": "Todo", "own": "Solo lo suyo" }
+      },
+      "reset": {
+        "title": "¿Volver a la plantilla de {name}?",
+        "body": "Se pierden los cambios de tu empresa a {name}. Las personas que lo tienen conservan el rol, con lo que da la plantilla.",
+        "confirm": "Volver a la plantilla",
+        "cancel": "Conservar mis cambios"
+      },
+      "delete": {
+        "title": "¿Borrar el rol {name}?",
+        "body": "Nadie lo tiene. Esto no se puede deshacer.",
+        "confirm": "Borrar rol",
+        "cancel": "Cancelar"
+      },
+      "editor": {
+        "newTitle": "Nuevo rol",
+        "newBody": "Elige un nombre, un nivel y lo que puede hacer este rol.",
+        "kind": {
+          "template": "Plantilla de la plataforma",
+          "customized": "Personalizado para tu empresa",
+          "own": "Rol propio"
+        },
+        "templateNotice": "Al guardar se crea una copia de este rol solo para tu empresa. La plantilla de la plataforma no cambia y, desde entonces, tu empresa usa la copia.",
+        "name": "Nombre",
+        "description": "Descripción",
+        "level": "Nivel",
+        "levelHint": "De {min} a {max}: siempre por debajo de tu nivel. Un nivel más alto es más alto en la jerarquía, y cada persona solo ve y gestiona los roles por debajo del suyo.",
+        "levelFixed": "Nivel {level}, como la plantilla. Una copia conserva el nivel de su plantilla.",
+        "basedOn": "Basado en la plantilla {name}. {count, plural, one {Lo tiene # persona.} other {Lo tienen # personas.}}",
+        "reset": "Volver a la plantilla",
+        "nobodyHasIt": "Nadie tiene este rol.",
+        "peopleHaveIt": "{count, plural, one {# persona tiene este rol.} other {# personas tienen este rol.}}",
+        "delete": "Borrar rol",
+        "inUse": "{count, plural, =0 {Todavía hay personas o invitaciones con este rol. Cámbiales el rol primero.} one {# persona tiene este rol. Dale otro rol primero.} other {# personas tienen este rol. Dales otro rol primero.}}",
+        "cancel": "Cancelar",
+        "create": "Crear rol",
+        "save": "Guardar cambios",
+        "created": "Rol creado.",
+        "saved": "Rol guardado.",
+        "resetDone": "El rol volvió a la plantilla.",
+        "deleteDone": "Rol borrado.",
+        "catalogFailedTitle": "No pudimos cargar los permisos",
+        "catalogFailedBody": "Inténtalo de nuevo en un momento."
       }
     },
     "closing": {

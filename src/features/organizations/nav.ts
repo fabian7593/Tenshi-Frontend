@@ -1,11 +1,15 @@
 import type { NavEntry } from "@/lib/session";
 import { organizationsNav as generatedNav } from "./nav.generated";
 
+/** The tab "Roles" of the company page: it exists only where each company edits its roles (`org_custom_roles`). */
+export const ROLES_TAB_ID = "org.roles";
+
 /**
- * The company list of the platform (generated) and the tabs of the company page (Members, Invitations and Settings).
- * The tabs are not menu entries: the menu shows one "Company" entry (`org.home`), lit on every tab. Each tab still
- * closes its own page: members need `organization.member_read`, invitations `organization.invite`, and the settings
- * are for everyone inside a company, because leaving a company is for every member. In the end the backend decides.
+ * The company list of the platform (generated) and the tabs of the company page (Members, Invitations, Roles and
+ * Settings). The tabs are not menu entries: the menu shows one "Company" entry (`org.home`), lit on every tab. Each tab
+ * still closes its own page: members need `organization.member_read`, invitations `organization.invite`, roles
+ * `organization.role_manage`, and the settings are for everyone inside a company, because leaving a company is for
+ * every member. In the end the backend decides.
  */
 export const organizationsNav: NavEntry[] = [
   ...generatedNav,
@@ -34,6 +38,18 @@ export const organizationsNav: NavEntry[] = [
     parent: "org.home",
   },
   {
+    id: ROLES_TAB_ID,
+    area: "org",
+    labelKey: "organizations.nav.roles",
+    icon: "shield",
+    href: "/org/roles",
+    requires: { anyOf: ["organization.role_manage"] },
+    visible: (context) => context.tenancy === "multi" && context.organization !== null,
+    order: 30,
+    mobile: "more",
+    parent: "org.home",
+  },
+  {
     id: "org.settings",
     area: "org",
     labelKey: "organizations.nav.settings",
@@ -45,3 +61,10 @@ export const organizationsNav: NavEntry[] = [
     parent: "org.home",
   },
 ];
+
+/**
+ * The entries of the app for an app that does or does not let each company edit its roles: without it the Roles tab is
+ * not there (no tab, no palette entry, no page).
+ */
+export const navFor = (entries: readonly NavEntry[], customRoles: boolean): NavEntry[] =>
+  customRoles ? [...entries] : entries.filter((entry) => entry.id !== ROLES_TAB_ID);

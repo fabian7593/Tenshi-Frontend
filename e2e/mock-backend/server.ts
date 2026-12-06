@@ -4,6 +4,7 @@ import { createCompaniesMock } from "./companies";
 import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createPlatformMock, type Reply } from "./platform";
+import { setCustomRoles } from "./roles";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
 
 export interface MockOptions {
@@ -231,6 +232,12 @@ export function createMockBackend(options: MockOptions) {
     if (path === "/__config") {
       Object.assign(config, await readBody(request));
       return send(response, 200, config);
+    }
+    // Turns `ORG_CUSTOM_ROLES` on or off (the roles of a company can be edited, or they are fixed)
+    if (path === "/__custom_roles") {
+      const body = await readBody(request);
+      setCustomRoles(body.on === true);
+      return send(response, 200, { ok: true, on: body.on === true });
     }
 
     const record: CallRecord = {

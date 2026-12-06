@@ -11,6 +11,7 @@ import {
   type Member,
 } from "./companies";
 import type { Call, Reply } from "./platform";
+import { routeRoles } from "./company-roles";
 import { MEMBER, OWNER, roleOf, rolesOf } from "./roles";
 import { USERS } from "./users";
 
@@ -176,41 +177,24 @@ export function createMembersMock(companies: CompaniesMock) {
         });
       }
 
-      /** The role of a membership when the person may see it: below their level, or their own. */
-      const visibleRole = (code: string) => {
-        const role = roleOf(organizationId, code);
-        return role !== undefined && (role.level < level || code === myRole?.code)
-          ? role
-          : undefined;
-      };
-
-      if (method === "GET" && path === "/organization_role/get_all") {
-        if (!allowed("organization.member_read")) return forbidden();
-        return ok(
-          rolesOf(organizationId)
-            .filter((role) => visibleRole(role.code) !== undefined)
-            .map((role) => ({
-              code: role.code,
-              name: role.name,
-              description: null,
-              level: role.level,
-              kind: role.code === "owner" || role.code === "member" ? "template" : "own",
-              based_on: null,
-              assignable: role.assignable,
-              editable: false,
-              in_effect: true,
-              permission_count: role.permissions.length,
-              members_count: store
-                .members()
-                .filter(
-                  (item) =>
-                    item.organizationId === organizationId &&
-                    item.status === "active" &&
-                    item.role === role.code,
-                ).length,
-            })),
-          "The roles of the company",
-        );
+      if (path.startsWith("/organization_role/")) {
+        return routeRoles(call, {
+          organizationId,
+          level,
+          roleCode: myRole?.code ?? null,
+          permissions,
+          holders: (code) =>
+            store
+              .members()
+              .filter(
+                (item) =>
+                  item.organizationId === organizationId &&
+                  item.status === "active" &&
+                  item.role === code,
+              ).length,
+          waiting: (code) =>
+            pendingOf(organizationId).filter((item) => item.roleCode === code).length,
+        });
       }
 
       if (method === "GET" && path === "/organization_member/get_all") {

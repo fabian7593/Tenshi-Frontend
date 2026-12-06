@@ -15,9 +15,9 @@ import {
   signOutEverywhereAction,
   switchOrganizationAction,
 } from "@/features/auth";
-import { listOrganizations, requireContext } from "@/features/auth/server";
+import { listOrganizations, loadSaas, requireContext } from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
-import { ClosingNotice, createCompanyAction } from "@/features/organizations";
+import { ClosingNotice, createCompanyAction, navFor } from "@/features/organizations";
 import { LOCALES } from "@/lib/i18n/locale";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
@@ -36,7 +36,9 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const { session, context } = await requireContext();
   // An account that works in no company yet creates one or joins one before anything else
   if (needsCompany(context)) return redirect("/welcome");
-  const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
+  const [locale, cookieStore, saas] = await Promise.all([getLocale(), cookies(), loadSaas()]);
+  // The Roles tab of the company exists only where each company edits its roles
+  const nav = navFor(allNav, saas.customRoles);
 
   // Plain data only: the `visible` rule of an entry is a function and stays on the server
   const toShell = ({ id, area, labelKey, icon, href, order, mobile }: NavEntry): ShellEntry => ({
@@ -47,14 +49,14 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     href,
     order,
     mobile,
-    pageTabs: tabsOf(allNav, { id }, context).map((tab) => ({
+    pageTabs: tabsOf(nav, { id }, context).map((tab) => ({
       id: tab.id,
       labelKey: tab.labelKey,
       icon: tab.icon,
       href: tab.href,
     })),
   });
-  const menu = filterNav(allNav, context);
+  const menu = filterNav(nav, context);
   const groups = menu.map((group) => ({ area: group.area, entries: group.entries.map(toShell) }));
   const { tabs } = splitMobile(menu);
 

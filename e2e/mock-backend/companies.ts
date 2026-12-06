@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Call, Reply } from "./platform";
-import { effectiveOf } from "./roles";
+import { effectiveOf, resetRoles } from "./roles";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -153,6 +153,7 @@ export function createCompaniesMock() {
   };
 
   const reset = () => {
+    resetRoles();
     companies = new Map();
     members = [];
     nextMemberId = 1;

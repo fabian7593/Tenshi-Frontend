@@ -100,30 +100,50 @@ describe("who may act on a member", () => {
 
 describe("which tabs each person gets", () => {
   it("shows each tab only with its permission and always the settings in a company", () => {
-    expect(orgTabs(as(70, ["organization.member_read", "organization.invite"]))).toEqual({
+    expect(orgTabs(as(70, ["organization.member_read", "organization.invite"]), false)).toEqual({
       members: true,
       invitations: true,
+      roles: false,
       settings: true,
     });
-    expect(orgTabs(as(30, ["organization.member_read"]))).toEqual({
+    expect(orgTabs(as(30, ["organization.member_read"]), false)).toEqual({
       members: true,
       invitations: false,
+      roles: false,
       settings: true,
     });
-    expect(orgTabs(as(20, []))).toEqual({ members: false, invitations: false, settings: true });
+    expect(orgTabs(as(20, []), false)).toEqual({
+      members: false,
+      invitations: false,
+      roles: false,
+      settings: true,
+    });
   });
 
   it("goes to the first tab that opens", () => {
-    expect(firstOrgTab(as(70, ["organization.member_read"]))).toBe("/org/members");
-    expect(firstOrgTab(as(40, ["organization.invite"]))).toBe("/org/invitations");
-    expect(firstOrgTab(as(20, []))).toBe("/org/settings");
+    expect(firstOrgTab(as(70, ["organization.member_read"]), false)).toBe("/org/members");
+    expect(firstOrgTab(as(40, ["organization.invite"]), false)).toBe("/org/invitations");
+    expect(firstOrgTab(as(20, []), false)).toBe("/org/settings");
+  });
+
+  it("adds the roles tab only with role_manage and custom roles turned on", () => {
+    const owner = as(70, ["organization.member_read", "organization.role_manage"]);
+    expect(orgTabs(owner, true).roles).toBe(true);
+    expect(orgTabs(owner, false).roles).toBe(false);
+    expect(orgTabs(as(70, ["organization.member_read"]), true).roles).toBe(false);
+    expect(firstOrgTab(as(70, ["organization.role_manage"]), true)).toBe("/org/roles");
   });
 
   it("has no tab at all in a single-tenant app or without a company", () => {
     const single = { ...as(70, ["organization.member_read"]), tenancy: "single" as const };
-    expect(orgTabs(single)).toEqual({ members: false, invitations: false, settings: false });
-    expect(firstOrgTab(single)).toBeNull();
-    expect(firstOrgTab({ ...as(70, []), organization: null })).toBeNull();
+    expect(orgTabs(single, true)).toEqual({
+      members: false,
+      invitations: false,
+      roles: false,
+      settings: false,
+    });
+    expect(firstOrgTab(single, true)).toBeNull();
+    expect(firstOrgTab({ ...as(70, []), organization: null }, true)).toBeNull();
   });
 
   it("shows one company entry in the menu, with the tabs inside it by permission", () => {

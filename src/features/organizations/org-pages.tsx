@@ -39,8 +39,8 @@ import {
 import { canInviteMore, memberCount, seatLevel } from "./seat-meter";
 
 /**
- * The frame of the company area: the name of the company, and the tabs the person may open (Members, Invitations and
- * Settings; each appears only with its permission). The pages of the tabs sit inside it.
+ * The frame of the company area: the name of the company, and the tabs the person may open (Members, Invitations, Roles
+ * and Settings; each appears only with its permission). The pages of the tabs sit inside it.
  */
 export async function OrgFrame({
   href,
@@ -53,10 +53,11 @@ export async function OrgFrame({
 }) {
   const t = await getTranslations("organizations.area");
   const name = context.organization?.name ?? "";
-  const tabs = orgTabs(context);
+  const tabs = orgTabs(context, (await loadSaas()).customRoles);
   const items = [
     ...(tabs.members ? [{ href: "/org/members", label: t("members") }] : []),
     ...(tabs.invitations ? [{ href: "/org/invitations", label: t("invitations") }] : []),
+    ...(tabs.roles ? [{ href: "/org/roles", label: t("roles") }] : []),
     ...(tabs.settings ? [{ href: "/org/settings", label: t("settings") }] : []),
   ];
   return (
@@ -79,15 +80,19 @@ export async function OrgFrame({
 export async function OrgHomePage() {
   const { access } = await openOrgPage("/org");
   if (access === null) return <NoAccess />;
-  const target = firstOrgTab(access.context);
+  const target = firstOrgTab(access.context, (await loadSaas()).customRoles);
   return target === null ? <NoAccess /> : redirect(target);
 }
 
-/** The person's own context for a page of the area, or `null` for "no access". Single-company apps have no such page. */
-async function openOrgPage(href: string) {
+/**
+ * The person's own context for a page of the area, or `null` for "no access". Single-company apps have no such page,
+ * and the roles pages do not exist where each company does not edit its roles (`needsCustomRoles`): both are 404.
+ */
+export async function openOrgPage(href: string, needsCustomRoles = false) {
   const { context } = await requireContext();
   const saas = await loadSaas();
   if (context.tenancy !== "multi" || !saas.companies) notFound();
+  if (needsCustomRoles && !saas.customRoles) notFound();
   return { access: await openPage(href), seatsOn: saas.seats };
 }
 

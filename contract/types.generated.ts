@@ -2622,7 +2622,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add a member (by user_id or email) with a role */
+        /**
+         * Add an existing account (by user_id or email) as a member with a role, without an invitation (off by default)
+         * @description Off by default (TENANCY.MEMBERS_DIRECT_ADD = false): the route answers 404 like one that does not exist, for everyone including the owner and the super admin, before reading the body or looking up any account. The default is off because the person does not agree to join, their name and email become visible to the members of the company, and a 404 not_found against 200 tells whether an email has an account. People join with POST /organization_invitation/add and accept it. Turn it on only where the company owns the accounts (an internal tool): then it works as follows. Needs organization.member_manage; the role must be one the caller can give, below its own level; a removed member comes back; the seats of the plan apply (402 seats_limit); the audit event carries via "direct". An unknown user_id or email answers 404 not_found. GET /app/capabilities tells it in saas.members_direct_add.
+         */
         post: operations["postOrganizationMemberAdd"];
         delete?: never;
         options?: never;
@@ -2778,6 +2781,26 @@ export interface paths {
         };
         /** The roles of the active organization below your level, and yours (templates, its copies and its own roles) */
         get: operations["getOrganizationRoleGetAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization_role/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The permissions a role of the active organization can hold, with what you may give of each (can_give)
+         * @description Only permissions of the organization scope of the modules that are on, sorted by module and key; same item as GET /permissions plus can_give: "all" (you hold it for every row), "own" (you hold it only for your own rows: you can give it with scope own) or null (you do not hold it: it cannot be given; show the toggle disabled). It is the rule that add and edit apply, so the screen and the server agree. name and description come in the language of Accept-Language. It also answers when TENANCY.ORG_CUSTOM_ROLES is off, but then add, edit, reset and delete answer 409 custom_roles_disabled.
+         */
+        get: operations["getOrganizationRolePermissions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6862,6 +6885,7 @@ export interface operations {
                      *           "max_owned_organizations": 5,
                      *           "seats": false,
                      *           "org_custom_roles": false,
+                     *           "members_direct_add": false,
                      *           "org_branding": "off",
                      *           "sub_accounts": false
                      *         },
@@ -6917,6 +6941,8 @@ export interface operations {
                                 seats: boolean;
                                 /** @description Each company may edit role templates and make its own roles */
                                 org_custom_roles: boolean;
+                                /** @description POST /organization_member/add works (the company adds an existing account without an invitation); false = it answers 404 and people join by invitation */
+                                members_direct_add: boolean;
                                 /**
                                  * @description Reserved (2.1l)
                                  * @enum {string}
@@ -14870,7 +14896,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "Add a member (by user_id or email) with a role",
+                     *       "info": "Add an existing account (by user_id or email) as a member with a role, without an invitation (off by default)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -15446,6 +15472,116 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["OrganizationRole"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationRolePermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "key": "organization.billing",
+                     *           "module": "billing",
+                     *           "name": "Manage billing",
+                     *           "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization.",
+                     *           "texts": {
+                     *             "en": {
+                     *               "name": "Manage billing",
+                     *               "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization."
+                     *             },
+                     *             "es": {
+                     *               "name": "Gestionar los cobros",
+                     *               "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones de la organización."
+                     *             }
+                     *           },
+                     *           "scoped": false,
+                     *           "scope": "organization",
+                     *           "is_ui": false,
+                     *           "can_give": "all"
+                     *         },
+                     *         {
+                     *           "key": "organization.update",
+                     *           "module": "organizations",
+                     *           "name": "Edit the organization",
+                     *           "description": "Change the name and the data of the organization.",
+                     *           "texts": {
+                     *             "en": {
+                     *               "name": "Edit the organization",
+                     *               "description": "Change the name and the data of the organization."
+                     *             },
+                     *             "es": {
+                     *               "name": "Editar la organización",
+                     *               "description": "Cambiar el nombre y los datos de la organización."
+                     *             }
+                     *           },
+                     *           "scoped": false,
+                     *           "scope": "organization",
+                     *           "is_ui": false,
+                     *           "can_give": null
+                     *         }
+                     *       ],
+                     *       "info": "The permissions a role of the active organization can hold, with what you may give of each (can_give)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            key: string;
+                            module: string;
+                            /** @description For people, in the language of Accept-Language; null when the permission declares no text */
+                            name: string | null;
+                            description: string | null;
+                            texts: {
+                                en: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                es: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                            } | null;
+                            /** @description It can be given for the rows of the user only (scope own) */
+                            scoped: boolean;
+                            /**
+                             * @description Where it reaches
+                             * @enum {string}
+                             */
+                            scope: "platform" | "organization";
+                            /** @description A screen or menu of the front end (ui.*) */
+                            is_ui: boolean;
+                            /**
+                             * @description What the actor may give of it: all, own (only for its own rows) or null (it does not hold it)
+                             * @enum {string|null}
+                             */
+                            can_give: "all" | "own" | null;
+                        }[];
                         info?: string | null;
                     };
                 };

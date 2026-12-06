@@ -1,5 +1,6 @@
 import { EMAIL_REGEX } from "../../src/lib/validation";
 import { OAUTH_PROVIDERS } from "./oauth";
+import { customRolesOn } from "./roles";
 import { TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, USERS, type MockUser } from "./users";
 
 /** Data and routes of phase 1b for the mock backend: users, roles, permissions, audit, 2FA, privacy, recovery. */
@@ -72,6 +73,7 @@ const CAPABILITIES = {
     max_owned_organizations: 2,
     seats: true,
     org_custom_roles: false,
+    members_direct_add: false,
     org_branding: "off",
     sub_accounts: false,
   },
@@ -424,7 +426,10 @@ export function createPlatformMock() {
   function publicRoute(call: Call): Reply | null {
     const { method, path, body } = call;
     if (method === "GET" && path === "/app/capabilities")
-      return ok(CAPABILITIES, "What the backend offers (before the sign-in)");
+      return ok(
+        { ...CAPABILITIES, saas: { ...CAPABILITIES.saas, org_custom_roles: customRolesOn() } },
+        "What the backend offers (before the sign-in)",
+      );
     if (method === "GET" && path === "/auth/password-policy")
       return ok(POLICY, "Get Entry Successful");
     if (method === "POST" && path === "/auth/register") {

@@ -4,9 +4,10 @@ What the web follows when the product is a SaaS: which kind of SaaS it is, how o
 the ladder of roles, roles per company, seats, and how errors reach a person. The full design is in
 [`specs/110-saas-shapes-and-roles.md`](../../specs/110-saas-shapes-and-roles.md).
 
-> **Status.** The backend part is ready (Tenshi 2.1j). Phases 2a.1 (bases and companies) and 2a.2 (members, invitations,
-> seats and the hand-over of the company) are done: the screens are below. The roles of the company (2a.3) come next,
-> then 2b to 2d (billing), and 2e (branding and agency). Each phase updates this page with its screens.
+> **Status.** The backend part is ready (Tenshi 2.1j). Phases 2a.1 (bases and companies), 2a.2 (members, invitations,
+> seats and the hand-over of the company) and 2a.3 (the roles of the company) are done: the screens are below. The
+> console of the super admin (2a.4) comes next, then 2b to 2d (billing), and 2e (branding and agency). Each phase updates
+> this page with its screens.
 
 ## Screens of phase 2a.1
 
@@ -29,8 +30,9 @@ show the company name. The web never compares role codes: whether it may create 
 
 ## Screens of phase 2a.2
 
-The company area is `/org`, with tabs **Members**, **Invitations** and **Settings**. Each tab appears only for who holds
-its permission (`organization.member_read`, `organization.invite`; Settings for any member of a company). `/org` goes to
+The company area is `/org`, with tabs **Members**, **Invitations**, **Roles** (2a.3, below) and **Settings**. Each tab
+appears only for who holds its permission (`organization.member_read`, `organization.invite`, `organization.role_manage`;
+Settings for any member of a company). `/org` goes to
 the first tab the person can open. The menu has **one** entry, **Company**, lit on every tab; the tabs are not menu
 entries (they are declared with `parent: "org.home"`, see `specs/030-roles-and-navigation.md`), but the command palette
 still lists them and each one still closes its page to whoever lacks its permission. Nothing of this exists in `single` or `personal` mode: the routes answer 404 and the
@@ -61,7 +63,82 @@ Notes.
   is none.
 - A person without `member_manage` sees the list but no menu. Without `member_read` the tab does not exist and the route
   shows the no-access page.
-- Adding an existing user directly (`POST /organization_member/add`) is not in this phase; it goes with 2a.4.
+- **People join a company by invitation only.** The web has no "add an existing account" button, on purpose. Adding
+  someone without an invitation skips their consent, shows their name and email to the company, and tells whether an
+  email has an account. Public SaaS products (GitHub, Slack, Notion, Linear, Stripe) only invite. So the backend route
+  `POST /organization_member/add` is off by default (`TENANCY.MEMBERS_DIRECT_ADD = false`, it answers `404`), and the
+  platform console (2a.4) does not offer it either: support enters the company as support, resends the invitation or
+  copies its link.
+- **Which one do I pick?** A public SaaS (people sign up on their own): keep the switch off and invite. An internal tool
+  where the company creates the accounts of its staff: the backend may turn it on (`saas.members_direct_add` in
+  `/app/capabilities` says so), and the screen for it is yours to add.
+
+## Screens of phase 2a.3: the roles of the company
+
+A fourth tab, **Roles**, joins the company page: **Members, Invitations, Roles, Settings**. It exists only when all of
+this is true, and otherwise there is no tab, no page (`/org/roles` answers 404 or "no access") and no entry in the
+command palette:
+
+- the app is multi-company (`single` and `personal` have none of it);
+- the person works in a company;
+- the app lets each company edit its roles (`TENANCY.ORG_CUSTOM_ROLES`, `org_custom_roles` in
+  `/app/capabilities`);
+- the person holds `organization.role_manage` (by default only the owner).
+
+| Screen               | Where                                 | What it does                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The ladder           | `/org/roles`                          | A table of the roles of the company, the highest level first: **Role**, **Level**, **Type**, **People** and **Permissions**. On a phone each row is a card. **New role** is on top.                                    |
+| The editor           | `/org/roles/new`, `/org/roles/[code]` | A full page: name, description, level, and the permissions grouped by module, one switch each. A bar at the bottom keeps **Save** in reach. The role of the person and the roles at its level or above have no editor. |
+| Back to the template | editor of a copy                      | Asks first. The copy of the company goes away and the people who had the role keep it, with what the template gives.                                                                                                   |
+| Delete               | editor of an own role                 | Asks you to type the name of the role. Disabled while people hold it.                                                                                                                                                  |
+
+**What each person sees.** Nobody sees a role at their level or above: the backend leaves it out of the list and answers
+`404` for it, so the web draws nothing there. The role of the person is shown, read-only, with the mark **You**. The
+table lists only the roles the company really has. A company may have no admin role, and the screen never assumes one.
+The owner sees every role below the owner; a manager with `role_manage` sees the roles below the manager, and its own.
+
+**Template, copy or own role.** The **Type** column says which one each row is:
+
+- **Template**: a role of the platform that the company uses as it is. Its name and permissions are the platform's.
+- **Customized**, "Based on Manager": the company's **copy** of a template. It has the level of its template and
+  the permissions the company chose. The template and the other companies do not change.
+- **Own role**: a role the company made, at a level from 11 to 59 and always below the person who makes it.
+
+**What happens when you edit a template.** A notice at the top of the editor says it before you save: saving makes a
+copy of the role for this company, the template of the platform does not change, and from then on the company uses the
+copy. Nothing is lost by trying: until you save, nothing was made. The level of a copy cannot change (it keeps the one
+of its template); only the level of an own role is a slider, between 11 and the level just below yours.
+
+**Why a switch is off.** The permissions are the ones of the company (the `organization` scope), grouped by module,
+with the name and the description in your language (a permission without texts shows its key). Nobody gives a
+permission they do not hold. A permission you do not hold has its switch off, with the line "You do not have it, so you
+cannot give it". If the role already has it (someone above you gave it), the switch is on and you may turn it off, but
+not back on: the line says "You do not have it: you can take it away, but not give it back", and its reach cannot
+change. Taking a permission away is always allowed; the server checks only what is added. A permission you hold only for your own rows (`scope: own`) does not offer "Everything": only
+"Only their own". The list and these limits come from `GET /organization_role/permissions` (`can_give`: `all`, `own` or
+`null`), the same rule the server applies when you save, so the screen and the server agree. Hiding and disabling are a
+comfort: the server checks every permission again and its answer is what the person reads.
+
+**Delete.** Only a role of the company's own can be deleted, and only when nobody has it. If people hold it, the
+button is off and the editor says how many ("3 people have this role. Give them another role first."). If a pending
+invitation still offers it, the server refuses and the editor says people or invitations still use it. A copy of a
+template is not deleted: it goes back to the template.
+
+**After saving.** The role selects of **Members** and **Invitations** list the change at once, and a person who holds
+the role has the new permissions on their next request, with no new sign-in.
+
+**Which one do I choose?** (a decision per product, in `TENANCY.ORG_CUSTOM_ROLES`)
+
+- **Fixed roles** (`ORG_CUSTOM_ROLES` off). Everyone in every company uses the roles of the platform. Pick it when your
+  product is simple and you want support to be easy: a time tracker where every company has "Owner" and "Member" and
+  nothing else. There is no Roles tab. The roles already made stay stored and come back if you turn it on again.
+- **Each company edits its roles** (`ORG_CUSTOM_ROLES` on). Pick it when companies differ: an agency tool where one
+  customer wants a "Client reviewer" who only sees projects and another wants a "Finance" role who sees invoices. The
+  owner makes the roles it needs between Member and itself.
+
+Errors on this screen come as codes and the web writes the text: `custom_roles_disabled`, `role_in_use`, `code_taken`,
+`not_editable`, `not_customized`, `roles_limit`, `permission_not_held`, `scope_not_held`, `forbidden_level`. The `info`
+of the backend never reaches the screen.
 
 ## The shape of the SaaS
 

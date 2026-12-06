@@ -82,7 +82,7 @@ The shell joins the entries of every feature, drops the ones whose module is off
 groups them by area and sorts them. **The same filter runs on the server for the page**, so a hidden entry is also a
 closed door.
 
-**Tabs inside a page (`parent`).** When one page holds several tabs (the company page: Members, Invitations,
+**Tabs inside a page (`parent`).** When one page holds several tabs (the company page: Members, Invitations, Roles,
 Settings), the menu shows **one** entry and the tabs live inside the page. Each tab is still an entry, with
 `parent` set to the id of the menu entry:
 
