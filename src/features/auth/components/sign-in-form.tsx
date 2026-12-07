@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button, Field, InlineAlert, Input, PasswordInput } from "@/components/ui";
 import type { OAuthErrorCode } from "@/lib/config/oauth";
+import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
 import { signInAction } from "../actions/sign-in";
 import type { AuthFormState } from "../schemas";
 import { AuthTitle } from "./auth-title";
@@ -36,8 +37,11 @@ export function SignInForm({
   providers = [],
   registration = true,
   passwordRecovery = true,
+  plan = null,
 }: {
   returnTo?: string;
+  /** The plan chosen on the price page: kept through the sign-in (phase 2b.2 subscribes with it). */
+  plan?: PlanIntent | null;
   notice?: SignInNotice;
   providers?: readonly string[];
   /** The backend offers registration and the configuration shows it (`FEATURES.REGISTRATION`). */
@@ -72,6 +76,12 @@ export function SignInForm({
           <ResendConfirmation email={state.email} />
         ) : null}
         {returnTo === undefined ? null : <input type="hidden" name="returnTo" value={returnTo} />}
+        {plan === null ? null : (
+          <>
+            <input type="hidden" name="plan" value={plan.plan} />
+            {plan.price === null ? null : <input type="hidden" name="price" value={plan.price} />}
+          </>
+        )}
         <Field label={t("signIn.email")}>
           {(control) => (
             <Input
@@ -109,7 +119,7 @@ export function SignInForm({
       {registration ? (
         <p className="text-center text-sm text-muted">
           {t("signIn.noAccount")}{" "}
-          <Link href="/register" className="underline underline-offset-4">
+          <Link href={`/register${intentQuery(plan)}`} className="underline underline-offset-4">
             {t("signIn.createAccount")}
           </Link>
         </p>

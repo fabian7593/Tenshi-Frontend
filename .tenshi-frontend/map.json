@@ -89,6 +89,31 @@
     ]
   },
   {
+    "name": "billing",
+    "routes": [
+      "/platform/plans",
+      "/platform/plans/[id]",
+      "/platform/plans/new",
+      "/pricing"
+    ],
+    "permissions": [
+      "plan.create",
+      "plan.get_all",
+      "plan.update",
+      "plan_price.create",
+      "plan_price.update"
+    ],
+    "operations": [
+      "GET /plans"
+    ],
+    "tests": [
+      "billing/money.test.ts",
+      "billing/plan-draft.test.ts",
+      "billing/plan-errors.test.ts",
+      "billing/plan-rules.test.ts"
+    ]
+  },
+  {
     "name": "home",
     "routes": [
       "/[area]/[[...path]]"

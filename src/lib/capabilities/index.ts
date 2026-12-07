@@ -33,6 +33,11 @@ export const capabilitiesWireSchema = z.object({
       support_session_minutes: z.number().int().positive().optional(),
     })
     .optional(),
+  /** Backend 2.1k: `null` when the module billing is off; otherwise how the free trial asks for the card. */
+  billing: z
+    .object({ trial_payment_method: z.enum(["end", "start"]).optional() })
+    .nullable()
+    .optional(),
   sessions: z
     .object({ max_per_user: z.number().optional(), on_limit: z.string().optional() })
     .optional(),
@@ -144,6 +149,29 @@ export function resolveSaas(
     branding: saas?.org_branding ?? "off",
     supportAccess: saas?.support_access ?? "off",
     supportMinutes: saas?.support_session_minutes ?? 60,
+  };
+}
+
+/** When the card of a free trial is asked (`PLANS.TRIAL_PAYMENT_METHOD` of the backend, one switch for the whole SaaS). */
+export type TrialPaymentMethod = "start" | "end";
+
+/** What the web follows about billing (the plans, the prices and, later, the subscription). */
+export interface BillingFlags {
+  /** The module billing is on: without it there is no price page, no plans screen and no link to them. */
+  available: boolean;
+  /** `"start"`: the card is asked when the trial starts. `"end"` (the backend default): no card until the trial ends. */
+  trialPaymentMethod: TrialPaymentMethod;
+}
+
+/**
+ * `billing` is `null` when the backend has no billing module: the web shows nothing about prices. When the backend did
+ * not say (an older one, or no answer) billing is taken as present: the backend still judges every request.
+ */
+export function resolveBilling(capabilities: Capabilities | null): BillingFlags {
+  const billing = capabilities?.billing;
+  return {
+    available: billing !== null,
+    trialPaymentMethod: billing?.trial_payment_method ?? "end",
   };
 }
 

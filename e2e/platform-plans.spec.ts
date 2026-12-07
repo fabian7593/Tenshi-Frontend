@@ -1,0 +1,214 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoViolations } from "./axe";
+import {
+  THEMES,
+  USERS,
+  open,
+  refreshPrices,
+  resetMock,
+  signIn,
+  useTheme,
+  visible,
+} from "./helpers";
+
+test.beforeEach(async ({ request, page }) => {
+  await resetMock(request);
+  await refreshPrices(page);
+});
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const planLink = (page: Page, name: string) => page.getByRole("link", { name, exact: true });
+const priceCard = (page: Page, code: string) =>
+  page.locator(`[data-testid="price-card"][data-plan="${code}"]`);
+const priceRows = (page: Page) => page.getByTestId("price-row");
+
+test.describe("the plans of the platform", () => {
+  test("the super admin sees every plan with its status, subscribers and menu entry", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans");
+    await expect(page.getByRole("heading", { name: "Plans", level: 1 })).toBeVisible();
+    for (const name of ["Free", "Pro", "Team", "Partner"])
+      await expect(planLink(page, name)).toBeVisible();
+    await expect(visible(page, "link", "Plans").first()).toBeVisible();
+    await expect(page.getByText("Default").first()).toBeVisible();
+    await expect(page.getByRole("cell", { name: "4 (2 in trial)" })).toBeVisible();
+
+    // Search by name or code, and filter by "shown on the price page"
+    await page.getByRole("searchbox").fill("tea");
+    await expect(planLink(page, "Team")).toBeVisible();
+    await expect(planLink(page, "Pro")).toHaveCount(0);
+    await open(page, "/platform/plans?is_public=false");
+    await expect(planLink(page, "Partner")).toBeVisible();
+    await expect(planLink(page, "Pro")).toHaveCount(0);
+  });
+
+  test("creates a plan with its first price and it appears on the price page", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans");
+    await page.getByRole("link", { name: "New plan" }).click();
+    await expect(page).toHaveURL(/\/platform\/plans\/new$/);
+    await page.getByLabel("Name", { exact: true }).fill("Starter");
+    await page.getByLabel("Code").fill("starter");
+    await page.getByLabel("Description").fill("A small plan to begin with.");
+    // The amount is typed in decimals; the screen shows what it will be stored as, and the card previews it
+    await page.getByLabel("Amount").fill("5.50");
+    await expect(page.getByText("It will be saved as $5.50.")).toBeVisible();
+    const preview = page.getByRole("complementary", { name: "Preview" });
+    await expect(preview.getByText("Starter")).toBeVisible();
+    await expect(preview.getByTestId("price-amount")).toHaveText("$5.50");
+
+    await page.getByRole("button", { name: "Create plan" }).click();
+    await expect(page).toHaveURL(/\/platform\/plans$/);
+    await expect(planLink(page, "Starter")).toBeVisible();
+
+    await open(page, "/pricing");
+    await expect(priceCard(page, "starter")).toBeVisible();
+    await expect(priceCard(page, "starter").getByTestId("price-amount")).toHaveText("$5.50");
+    await expect(priceCard(page, "starter")).toContainText("A small plan to begin with.");
+  });
+
+  test("a code that is taken is refused with a text of the web", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans/new");
+    await page.getByLabel("Name", { exact: true }).fill("Another Pro");
+    await page.getByLabel("Code").fill("pro");
+    await page.getByRole("button", { name: "Create plan" }).click();
+    await expect(page.getByText(/A plan with this code already exists/)).toBeVisible();
+    await expect(page.getByText("Code is already taken.")).toBeVisible();
+    await expect(page).toHaveURL(/\/platform\/plans\/new$/);
+    // The message of the backend never reaches the screen
+    await expect(page.getByText("The plan code is already taken")).toHaveCount(0);
+  });
+
+  test("a plan is edited, the code is fixed, and the price page shows the change", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans");
+    await planLink(page, "Pro").click();
+    await expect(page).toHaveURL(/\/platform\/plans\/2$/);
+    await expect(page.getByRole("heading", { name: "Pro", level: 1 })).toBeVisible();
+    await expect(page.getByLabel("Code")).toBeDisabled();
+    await page.getByLabel("Description").fill("Everything to apply faster.");
+    await page.getByRole("button", { name: "Save plan" }).click();
+    await expect(page).toHaveURL(/\/platform\/plans$/);
+
+    await open(page, "/pricing");
+    await expect(priceCard(page, "pro")).toContainText("Everything to apply faster.");
+  });
+
+  test("a price in use is archived, never edited, and the screen says so before", async ({
+    page,
+    request,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans/2");
+    // The rule is written on the screen before anything is tried
+    await expect(page.getByTestId("prices-rule")).toContainText("never changes");
+    await expect(priceRows(page)).toHaveCount(2);
+
+    // The monthly price has subscribers: the change is refused and the way out is to archive it
+    await priceRows(page).first().getByRole("button", { name: "Edit" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText(/This plan has subscribers/)).toBeVisible();
+    await dialog.getByLabel("Amount").fill("21");
+    await dialog.getByRole("button", { name: "Save price" }).click();
+    await expect(dialog.getByTestId("price-in-use")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Save price" })).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Archive this price" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const archived = page.locator('[data-testid="price-row"][data-status="archived"]');
+    await expect(archived).toHaveCount(1);
+    // It kept its old amount: archived, not edited
+    await expect(archived).toContainText("$19 per month");
+    await expect(archived.getByRole("button", { name: "Edit" })).toHaveCount(0);
+    const mock = await request.get("http://127.0.0.1:4010/__calls");
+    const calls = (await mock.json()) as { method: string; path: string; status: number }[];
+    expect(calls.some((call) => call.path === "/plan_price/edit" && call.status === 409)).toBe(
+      true,
+    );
+
+    // A price nobody uses does change
+    await page
+      .locator('[data-testid="price-row"][data-status="active"]')
+      .getByRole("button", { name: "Edit" })
+      .click();
+    await page.getByRole("dialog").getByLabel("Amount").fill("200");
+    await page.getByRole("dialog").getByRole("button", { name: "Save price" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(priceRows(page).filter({ hasText: "$200 per year" })).toHaveCount(1);
+  });
+
+  test("adds a price to a plan and archives a plan, but not the default one", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans/4");
+    await page.getByRole("button", { name: "Add a price" }).click();
+    const dialog = page.getByRole("dialog");
+    // Each type says what it is
+    await expect(dialog.getByText("Paid once")).toBeVisible();
+    await dialog.getByLabel("Paid once").check();
+    await dialog.getByLabel("Amount").fill("299");
+    await dialog.getByRole("button", { name: "Add price" }).click();
+    await expect(priceRows(page).filter({ hasText: "$299 one-time payment" })).toHaveCount(1);
+
+    await open(page, "/platform/plans");
+    await visible(page, "button", "Actions for Free").click();
+    await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Archive" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await visible(page, "button", "Actions for Team").click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+    await page.getByRole("button", { name: "Archive plan" }).click();
+    await expect(page.getByText("Team archived")).toBeVisible();
+
+    await open(page, "/pricing");
+    await expect(priceCard(page, "team")).toHaveCount(0);
+  });
+
+  test("a company admin and a client do not see the plans of the platform", async ({ page }) => {
+    for (const email of [USERS.owner, USERS.client, USERS.admin]) {
+      await signIn(page, email);
+      await expect(page.getByRole("link", { name: "Plans" })).toHaveCount(0);
+      await open(page, "/platform/plans");
+      await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
+      await open(page, "/platform/plans/new");
+      await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
+      await page.context().clearCookies();
+    }
+  });
+
+  test("the list and the editor hold on a phone, and a section folds", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans");
+    await expect(planLink(page, "Pro")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await open(page, "/platform/plans/2");
+    await expect(page.getByTestId("plan-editor")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    const limits = page.getByTestId("section-limits");
+    await expect(limits).toHaveAttribute("open", "");
+    await limits.locator("summary").click();
+    await expect(limits).not.toHaveAttribute("open", "");
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  for (const theme of THEMES) {
+    test(`the list and the editor have no accessibility violations (${theme})`, async ({
+      page,
+    }) => {
+      await useTheme(page, theme);
+      await signIn(page, USERS.superAdmin);
+      for (const path of ["/platform/plans", "/platform/plans/new", "/platform/plans/2"]) {
+        await open(page, path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expectNoViolations(page, `${path} ${theme}`);
+      }
+    });
+  }
+});

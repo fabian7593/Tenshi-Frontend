@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createCompaniesMock, forbidden, invalid, ok, refuse } from "./companies";
 import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
+import { createPlansMock } from "./plans";
 import { createPlatformMock, type Reply } from "./platform";
 import { setCustomRoles } from "./roles";
 import { createSupportMock, supportAccess, type Visit } from "./support";
@@ -85,7 +86,8 @@ export function createMockBackend(options: MockOptions) {
   const refreshTokens = new Map<string, { sid: string; used: boolean }>();
   const challenges = new Map<string, { user: MockUser; wrong: number }>();
   const preferences = new Map<string, Record<string, unknown>>();
-  const platform = createPlatformMock();
+  const plans = createPlansMock();
+  const platform = createPlatformMock(plans.capability);
   const companies = createCompaniesMock();
   const people = createMembersMock(companies);
   const oauth = createOAuthMock();
@@ -266,7 +268,7 @@ export function createMockBackend(options: MockOptions) {
             },
       permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
       ui: session.user.ui,
-      modules: session.user.modules,
+      modules: session.user.modules.filter((name) => name !== "billing" || plans.isOn()),
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },
       preferences: {
@@ -301,6 +303,7 @@ export function createMockBackend(options: MockOptions) {
       challenges.clear();
       preferences.clear();
       platform.reset();
+      plans.reset();
       companies.reset();
       support.reset();
       oauth.reset();
@@ -356,6 +359,8 @@ export function createMockBackend(options: MockOptions) {
       if (typeof body.foreign === "boolean") oauth.scenario.foreign = body.foreign;
       return send(response, 200, oauth.scenario);
     }
+    // Turns the module billing off (`on: false`) or picks when a trial asks for a payment method (`trial`: end or start)
+    if (path === "/__billing") return send(response, 200, plans.control(await readBody(request)));
     if (path === "/__config") {
       Object.assign(config, await readBody(request));
       return send(response, 200, config);
@@ -433,7 +438,7 @@ export function createMockBackend(options: MockOptions) {
     const oauthStart = /^\/auth\/oauth\/([^/]+)\/start$/.exec(path);
     if (method === "GET" && oauthStart)
       return reply(oauth.start(oauthStart[1] ?? "", url.searchParams.get("client_state"), origin));
-    const publicReply = platform.publicRoute(call);
+    const publicReply = platform.publicRoute(call) ?? plans.publicRoute(call);
     if (publicReply !== null) return reply(publicReply);
     if (method === "POST" && path === "/auth/oauth/exchange") {
       const outcome = oauth.exchange(body);
@@ -637,6 +642,8 @@ export function createMockBackend(options: MockOptions) {
       origin: options.webOrigin ?? origin,
     });
     if (peopleReply !== null) return reply(peopleReply);
+    const planReply = plans.route(call, session.user);
+    if (planReply !== null) return reply(planReply);
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);
     if (method === "GET" && path === "/me/context") {

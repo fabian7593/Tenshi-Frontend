@@ -217,7 +217,9 @@ const CATALOG = [
 
 const names = ["Ana", "Beto", "Carla", "Diego", "Elena", "Fabio", "Gina", "Hugo"];
 
-export function createPlatformMock() {
+export function createPlatformMock(
+  billing: () => { trial_payment_method: string } | null = () => null,
+) {
   let rows: Row[] = [];
   /** Rows of the generated `notification` feature (phase 1d); `reset` fills them again. */
   let notifications: Record<string, unknown>[] = [];
@@ -436,6 +438,7 @@ export function createPlatformMock() {
             support_access: supportAccess(),
             support_session_minutes: VISIT_MINUTES,
           },
+          billing: billing(),
         },
         "What the backend offers (before the sign-in)",
       );

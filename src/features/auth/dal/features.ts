@@ -3,8 +3,10 @@ import { cache } from "react";
 import {
   capabilitiesWireSchema,
   resolveFeatures,
+  resolveBilling,
   resolveOAuthProviders,
   resolveSaas,
+  type BillingFlags,
   type Capabilities,
   type FeatureFlags,
   type SaasFlags,
@@ -29,6 +31,11 @@ export const loadCapabilities = cache(async (): Promise<Capabilities | null> => 
 /** The kind of SaaS the web follows: `saas` of the capabilities, then `SAAS.SHAPE`, then the mode of the tenancy. */
 export async function loadSaas(): Promise<SaasFlags> {
   return resolveSaas(frontendConfig.SAAS.SHAPE, await loadCapabilities());
+}
+
+/** Whether billing exists in this backend and how its free trial asks for the card (`billing` of the capabilities). */
+export async function loadBilling(): Promise<BillingFlags> {
+  return resolveBilling(await loadCapabilities());
 }
 
 /** What to show: the backend offers it and `FEATURES` of tenshi-frontend-config.json allows it. */

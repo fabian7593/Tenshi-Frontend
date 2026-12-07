@@ -5,6 +5,7 @@ import { rolesNav } from "./roles/nav";
 import { usersNav } from "./users/nav";
 import { notificationNav } from "./notification/nav";
 import { organizationsNav } from "./organizations/nav";
+import { billingNav } from "./billing/nav";
 
 /** Menu entries of every feature. The generator appends the entries of the modules here (phase 1c). */
 export const allNav = [
@@ -15,4 +16,5 @@ export const allNav = [
   ...accountNav,
   ...notificationNav,
   ...organizationsNav,
+  ...billingNav,
 ];

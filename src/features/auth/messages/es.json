@@ -75,6 +75,7 @@
       "lastName": "Apellido",
       "submit": "Crear cuenta",
       "haveAccount": "¿Ya tienes una cuenta?",
+      "plan": "Elegiste el plan {name}. Crea tu cuenta para continuar.",
       "doneTitle": "Revisa tu correo",
       "doneBody": "Si {email} se puede registrar, enviamos un enlace para confirmar la cuenta. Ábrelo para terminar.",
       "toSignIn": "Ir a entrar"

@@ -10,6 +10,10 @@ export const OAUTH_COOKIE = "tenshi_oauth";
 export const INVITATION_COOKIE = "tenshi_invitation";
 /** An invitation lasts a week at most. */
 export const INVITATION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+/** The plan (and price) a visitor chose on the price page: `code` or `code:price`. It waits for phase 2b.2 after the sign-up. */
+export const PLAN_INTENT_COOKIE = "tenshi_plan";
+/** A chosen plan waits a week at most, like an invitation. */
+export const PLAN_INTENT_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 /** "1" when the person collapsed the sidebar to icons (a plain cookie: it holds no secret). */
 export const SIDEBAR_COOKIE = "tenshi_sidebar";
 /** The company and closing date whose closing notice the person hid (one cookie per company; ends on the closing day). */

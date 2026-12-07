@@ -3,6 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
+import { planIntentFrom, type PlanIntent } from "@/lib/session/plan-intent";
+import { readPlanIntent } from "@/lib/session/write";
+import { loadPublicPlans } from "@/features/billing/server";
 import {
   confirmAccount,
   confirmEmailChange,
@@ -12,9 +15,9 @@ import {
 import { SubscriptionPanel } from "./components/subscription-panel";
 import { ForgotPasswordForm } from "./components/forgot-form";
 import { LinkResult } from "./components/link-result";
-import { RegisterForm } from "./components/register-form";
+import { RegisterForm, type RegisterChoice } from "./components/register-form";
 import { ResetPasswordForm } from "./components/reset-form";
-import { loadFeatures } from "./dal/features";
+import { loadBilling, loadFeatures } from "./dal/features";
 import { loadPasswordPolicy } from "./dal/policy";
 
 /** `/forgot-password`: only when password recovery is offered and shown. */
@@ -28,7 +31,8 @@ const ip = async () => clientIpFrom(await headers(), getConfig().trustedProxyHop
 /** `/confirm/[token]`: confirms the account on the server of the web and shows the result. */
 export async function ConfirmPage({ token }: { token: string }) {
   const result = await confirmAccount(token, await ip());
-  return <LinkResult kind="confirm" ok={result.ok} />;
+  // The plan chosen before the sign-up is still in its cookie: the way to sign in carries it along
+  return <LinkResult kind="confirm" ok={result.ok} intent={await readPlanIntent()} />;
 }
 
 /** `/reset-password/[token]`: the form of the new password, or "link expired" when the token is no good. */
@@ -42,17 +46,36 @@ export async function ResetPasswordPage({ token }: { token: string }) {
   );
 }
 
-/** `/register`: the form with the checklist of the password policy of the backend. */
-export async function RegisterPage({ oauth }: { oauth?: string } = {}) {
+/**
+ * `/register`: the form with the checklist of the password policy of the backend. A visitor who chose a plan on the
+ * price page arrives with `?plan=&price=`: the plan must be one of the public plans, and the form carries it along.
+ */
+export async function RegisterPage({
+  oauth,
+  plan,
+  price,
+}: { oauth?: string; plan?: string; price?: string } = {}) {
   const features = await loadFeatures();
   if (!features.REGISTRATION) notFound();
+  const choice = await chosenPlan(planIntentFrom(plan, price));
   return (
     <RegisterForm
       policy={await loadPasswordPolicy(await ip())}
       providers={features.oauthProviders}
       oauthError={oauth === undefined ? undefined : oauthErrorCode(oauth)}
+      choice={choice}
     />
   );
+}
+
+/** The plan the visitor chose, with its name, when it is still on the price page; `null` otherwise (it is dropped). */
+async function chosenPlan(intent: PlanIntent | null): Promise<RegisterChoice | null> {
+  if (intent === null || !(await loadBilling()).available) return null;
+  const catalog = await loadPublicPlans();
+  const found = catalog.ok
+    ? catalog.value.plans.find((plan) => plan.code === intent.plan)
+    : undefined;
+  return found === undefined ? null : { ...intent, name: found.name };
 }
 
 /** `/confirm-email/[token]`: the link sent to the new address finishes the change of email. */

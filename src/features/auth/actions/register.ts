@@ -3,6 +3,8 @@
 import { failedRulesOf } from "@/lib/validation";
 import { getLocale } from "next-intl/server";
 import { errorViewOf } from "@/lib/api-error";
+import { planIntentFrom } from "@/lib/session/plan-intent";
+import { writePlanIntent } from "@/lib/session/write";
 import { register } from "../dal/account";
 import { fieldErrorsOf, registerSchema, type AuthFormState } from "../schemas";
 import { visitorIp } from "./session";
@@ -28,7 +30,12 @@ export async function registerAction(
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error), values };
 
   const result = await register({ ...parsed.data, language: await getLocale() }, await visitorIp());
-  if (result.ok) return { done: true, values: { email: parsed.data.email } };
+  if (result.ok) {
+    // The plan chosen on the price page waits in a cookie through the confirmation of the email (phase 2b.2 uses it)
+    const intent = planIntentFrom(formData.get("plan"), formData.get("price"));
+    if (intent !== null) await writePlanIntent(intent);
+    return { done: true, values: { email: parsed.data.email } };
+  }
   const error = result.error;
   if (error.kind === "http" && error.status === 429) return { error: "tooManyRequests", values };
   if (error.kind === "http" && error.status >= 400 && error.status < 500) {

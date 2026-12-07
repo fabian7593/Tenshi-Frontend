@@ -52,6 +52,8 @@ export default defineConfig({
         TENSHI_API_TIMEOUT_MS: "3000",
         TENSHI_FRONTEND_TRUSTED_PROXY_HOPS: "1",
         TENSHI_FRONTEND_LOG_LEVEL: "error",
+        // The price list is read again after one second, so a test starts from what the mock says now
+        TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS: "1",
       },
     },
   ],

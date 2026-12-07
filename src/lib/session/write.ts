@@ -11,11 +11,14 @@ import {
   INVITATION_MAX_AGE_SECONDS,
   LOCALE_COOKIE,
   OAUTH_COOKIE,
+  PLAN_INTENT_COOKIE,
+  PLAN_INTENT_MAX_AGE_SECONDS,
   PREFERENCE_MAX_AGE_SECONDS,
   SESSION_COOKIE,
   sealedCookieOptions,
   THEME_COOKIE,
 } from "./cookies";
+import { decodeIntent, encodeIntent, type PlanIntent } from "./plan-intent";
 import { cookieLifetimeSeconds, sealSession, type SessionData } from "./payload";
 import {
   CHALLENGE_TTL_SECONDS,
@@ -115,6 +118,24 @@ export async function clearInvitationToken(): Promise<void> {
     cookieName(INVITATION_COOKIE, config.secureOrigin),
     "",
     clearingCookieOptions(config.secureOrigin),
+  );
+}
+
+/** Keeps the plan the visitor chose on the price page, until phase 2b.2 uses it (a week at most). */
+export async function writePlanIntent(intent: PlanIntent): Promise<void> {
+  const config = getConfig();
+  (await cookies()).set(
+    cookieName(PLAN_INTENT_COOKIE, config.secureOrigin),
+    encodeIntent(intent),
+    sealedCookieOptions(config.secureOrigin, PLAN_INTENT_MAX_AGE_SECONDS),
+  );
+}
+
+/** The plan the visitor chose, or null (also when the cookie holds anything but what `writePlanIntent` writes). */
+export async function readPlanIntent(): Promise<PlanIntent | null> {
+  const config = getConfig();
+  return decodeIntent(
+    (await cookies()).get(cookieName(PLAN_INTENT_COOKIE, config.secureOrigin))?.value,
   );
 }
 

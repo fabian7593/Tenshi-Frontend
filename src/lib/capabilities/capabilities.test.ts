@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { defaultConfig } from "../frontend-config/schema";
-import { capabilitiesWireSchema, capabilityWarnings, resolveFeatures } from "./index";
+import {
+  capabilitiesWireSchema,
+  capabilityWarnings,
+  resolveBilling,
+  resolveFeatures,
+} from "./index";
 
 const features = defaultConfig().FEATURES;
 const all = capabilitiesWireSchema.parse({
@@ -10,6 +15,27 @@ const all = capabilitiesWireSchema.parse({
   oauth_providers: ["github", "google"],
   news_emails: true,
   languages: ["en", "es"],
+});
+
+describe("resolveBilling", () => {
+  const parse = (billing: unknown) => capabilitiesWireSchema.parse({ billing });
+
+  it("is off only when the backend says billing is null", () => {
+    expect(resolveBilling(parse(null)).available).toBe(false);
+    expect(resolveBilling(parse({ trial_payment_method: "start" }))).toEqual({
+      available: true,
+      trialPaymentMethod: "start",
+    });
+  });
+
+  it("takes billing as present, with the card at the end, when the backend did not say", () => {
+    expect(resolveBilling(null)).toEqual({ available: true, trialPaymentMethod: "end" });
+    expect(resolveBilling(parse(undefined))).toEqual({
+      available: true,
+      trialPaymentMethod: "end",
+    });
+    expect(resolveBilling(parse({}))).toEqual({ available: true, trialPaymentMethod: "end" });
+  });
 });
 
 describe("resolveFeatures", () => {

@@ -1,7 +1,13 @@
 export { refreshTokens } from "./dal/refresh";
 export { handleOAuthCallback, handleOAuthStart } from "./oauth-handlers";
 export { loadPasswordPolicy } from "./dal/policy";
-export { loadCapabilities, loadFeatures, loadOAuthProviders, loadSaas } from "./dal/features";
+export {
+  loadBilling,
+  loadCapabilities,
+  loadFeatures,
+  loadOAuthProviders,
+  loadSaas,
+} from "./dal/features";
 export { confirmAccount, verifyResetToken } from "./dal/account";
 export { loadSessionContext } from "./dal/context";
 export { listOrganizations } from "./dal/organizations";

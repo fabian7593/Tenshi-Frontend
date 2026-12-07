@@ -53,7 +53,11 @@
       "level": "Nivel",
       "token": "Código de invitación",
       "organization_id": "Empresa",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "amount": "Monto",
+      "interval_count": "Número de periodos",
+      "period_count": "Periodos que cubre el pago",
+      "trial_days": "Días de prueba gratis"
     },
     "reason": {
       "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
@@ -88,6 +92,9 @@
       "role_in_use": "Todavía hay personas o invitaciones con ese rol. Cámbiales el rol primero y luego bórralo.",
       "custom_roles_disabled": "En esta app los roles de la empresa son fijos: no se pueden cambiar.",
       "code_taken": "Ya existe un rol con un nombre parecido. Elige otro nombre.",
+      "plan_code_taken": "Ya existe un plan con este código (incluso uno archivado o borrado). Elige otro código.",
+      "price_in_use": "Alguien ya usa este precio, así que no puede cambiar. Archívalo y agrega uno nuevo.",
+      "default_plan": "El plan con el que todos empiezan no se puede archivar. Haz primero que otro plan sea el predeterminado.",
       "not_editable": "Ese rol es fijo y una empresa no puede cambiarlo.",
       "not_customized": "Ese rol no tiene a qué volver: no es una copia de una plantilla.",
       "roles_limit": "La empresa ya tiene el máximo de roles propios que puede tener.",

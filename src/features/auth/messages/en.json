@@ -75,6 +75,7 @@
       "lastName": "Last name",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
+      "plan": "You chose the {name} plan. Create your account to continue.",
       "doneTitle": "Check your email",
       "doneBody": "If {email} can be registered, we sent a link to confirm the account. Open it to finish.",
       "toSignIn": "Go to sign in"

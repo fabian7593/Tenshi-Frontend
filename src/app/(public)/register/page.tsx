@@ -9,8 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RegisterRoute({
   searchParams,
 }: {
-  searchParams: Promise<{ oauth?: string }>;
+  searchParams: Promise<{ oauth?: string; plan?: string; price?: string }>;
 }) {
-  const { oauth } = await searchParams;
-  return <RegisterPage oauth={oauth} />;
+  const { oauth, plan, price } = await searchParams;
+  return <RegisterPage oauth={oauth} plan={plan} price={price} />;
 }

@@ -15,6 +15,7 @@ import {
   useRuleMessages,
 } from "@/components/ui";
 import type { OAuthErrorCode } from "@/lib/config/oauth";
+import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
 import { registerAction } from "../actions/register";
 import { OAuthButtons } from "./oauth-buttons";
 import { DEFAULT_PASSWORD_POLICY, type PasswordPolicy } from "@/lib/validation";
@@ -23,12 +24,17 @@ import { AuthTitle } from "./auth-title";
 import { ResendConfirmation } from "./resend-confirmation";
 import { useClientValidation } from "./use-client-validation";
 
+/** The plan chosen on the price page: it rides along in hidden fields and in the way to sign in. */
+export type RegisterChoice = PlanIntent & { name: string };
+
 /** Register: name, email and a password with a checklist that ticks itself. Ends with "check your email". */
 export function RegisterForm({
   policy,
   providers = [],
   oauthError,
+  choice = null,
 }: {
+  choice?: RegisterChoice | null;
   policy?: PasswordPolicy;
   /** Login providers the backend offers: the same buttons as the sign-in page, with the "or". */
   providers?: readonly string[];
@@ -55,7 +61,7 @@ export function RegisterForm({
             <div className="flex flex-col items-stretch gap-3">
               <ResendConfirmation email={state.values?.email ?? ""} />
               <Button asChild variant="secondary">
-                <Link href="/sign-in">{t("register.toSignIn")}</Link>
+                <Link href={`/sign-in${intentQuery(choice)}`}>{t("register.toSignIn")}</Link>
               </Button>
             </div>
           }
@@ -80,6 +86,13 @@ export function RegisterForm({
       className="mx-auto flex w-full max-w-[400px] flex-col gap-5"
     >
       <AuthTitle title={t("register.title")} subtitle={t("register.subtitle")} />
+      {choice === null ? null : (
+        <>
+          <input type="hidden" name="plan" value={choice.plan} />
+          {choice.price === null ? null : <input type="hidden" name="price" value={choice.price} />}
+          <InlineAlert tone="info">{t("register.plan", { name: choice.name })}</InlineAlert>
+        </>
+      )}
       {state.error !== undefined ? (
         <InlineAlert tone="danger">{t(`errors.${state.error}`)}</InlineAlert>
       ) : oauthError !== undefined ? (
@@ -141,7 +154,7 @@ export function RegisterForm({
       <OAuthButtons providers={providers} returnTo="/register" />
       <p className="text-center text-sm text-muted">
         {t("register.haveAccount")}{" "}
-        <Link href="/sign-in" className="underline underline-offset-4">
+        <Link href={`/sign-in${intentQuery(choice)}`} className="underline underline-offset-4">
           {t("signIn.submit")}
         </Link>
       </p>

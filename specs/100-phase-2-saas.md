@@ -352,3 +352,20 @@ Minimum needed, with the reason. None of them blocks 2a.
   phone width).
 - **2a.2b (2026-12-06):** the member list is searched, ordered and paged by the backend, with first name, last name and
   email in each row, and invitations show who invited (`invited_by_name`); see section 14 of spec 110.
+- **2b.1 (2026-12-06):** the public price page `/pricing` and the plan screens of the platform (`/platform/plans`, a full-page
+  editor with a live preview and the prices inside it) are built in `src/features/billing`; the guide is
+  `docs/en/plans-and-prices.md`. Decisions to approve:
+  - The "featured" card does not exist in the backend: three plans mark the middle one, two mark the one that is not the
+    default, otherwise none (`featuredCode`).
+  - The menu entry asks `plan.get_all` or `plan.update` (the table of 4.3 said `plan.update`); each action asks again.
+  - The plan routes send no stable `reason` for "code taken" (409), "price in use" (409) and "default plan" (400): the web
+    names the case from the operation (`plan-errors.ts`) and writes its own text.
+  - The price list is cached with `unstable_cache` (30 s, `TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`, tag `plans`); every
+    plan or price action invalidates it. A stale copy is served once while a new one is read (stale-while-revalidate).
+  - The plan chosen on `/pricing` travels as `?plan=&price=` through register, sign-in and the confirmation page, and waits
+    in the httpOnly cookie `tenshi_plan` (7 days, `code` or `code:price`). Limits: another device loses it; social sign-up
+    does not carry it.
+  - A signed-in visitor's button goes to `/app` (`TODO(2b.2)` in `pricing-grid.tsx`): the screen that chooses the plan
+    belongs to 2b.2.
+  - The mock backend answers `GET /plans`, `/plan/*` and `/plan_price/*`, and has `/__billing` (`on`, `trial`, `empty`,
+    `noYearly`).

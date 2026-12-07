@@ -2,6 +2,7 @@ import { CheckCircle2, LinkIcon } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button, EmptyState } from "@/components/ui";
+import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
 
 const EXPIRED_TARGET = {
   confirm: "/register",
@@ -14,9 +15,12 @@ const EXPIRED_TARGET = {
 export async function LinkResult({
   kind,
   ok,
+  intent = null,
 }: {
   kind: "confirm" | "reset" | "email" | "subscription";
   ok: boolean;
+  /** The plan chosen on the price page: the way to sign in carries it along. */
+  intent?: PlanIntent | null;
 }) {
   const t = await getTranslations("auth");
   if (ok) {
@@ -29,7 +33,7 @@ export async function LinkResult({
           description={t(kind === "email" ? "confirmEmail.successBody" : "confirm.successBody")}
           action={
             <Button asChild variant="primary">
-              <Link href="/sign-in">{t("register.toSignIn")}</Link>
+              <Link href={`/sign-in${intentQuery(intent)}`}>{t("register.toSignIn")}</Link>
             </Button>
           }
         />

@@ -4,6 +4,7 @@ import { SignInForm } from "@/features/auth";
 import { loadFeatures } from "@/features/auth/server";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { safeReturnTo } from "@/lib/security/return-to";
+import { planIntentFrom } from "@/lib/session/plan-intent";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("common"))("signIn") };
@@ -21,9 +22,11 @@ export default async function SignInPage({
     left?: string;
     transferred?: string;
     support?: string;
+    plan?: string;
+    price?: string;
   }>;
 }) {
-  const { returnTo, expired, reset, oauth, emailChanged, left, transferred, support } =
+  const { returnTo, expired, reset, oauth, emailChanged, left, transferred, support, plan, price } =
     await searchParams;
   const safe = safeReturnTo(returnTo, "");
   const features = await loadFeatures();
@@ -39,6 +42,7 @@ export default async function SignInPage({
         transferred: transferred !== undefined,
         support: support === "ended" || support === "suspended" ? support : undefined,
       }}
+      plan={planIntentFrom(plan, price)}
       providers={features.oauthProviders}
       registration={features.REGISTRATION}
       passwordRecovery={features.PASSWORD_RECOVERY}

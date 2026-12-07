@@ -145,6 +145,22 @@ describe("parseEnvironment in production", () => {
     }
   });
 
+  it("validates how long the public price list is kept", () => {
+    const seconds = (value?: string) =>
+      parseEnvironment(
+        productionEnv(
+          value === undefined ? {} : { TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS: value },
+        ),
+      );
+    expect(seconds().ok && seconds()).toMatchObject({ config: { plansRevalidateSeconds: 30 } });
+    expect(seconds("1").ok && seconds("1")).toMatchObject({
+      config: { plansRevalidateSeconds: 1 },
+    });
+    for (const bad of ["0", "3601", "1.5", "soon", "-5"]) {
+      expect(problemsOf(seconds(bad))[0]?.name).toBe("TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS");
+    }
+  });
+
   it("never puts a value in a message", () => {
     const secret = "dev-only-this-value-must-not-appear";
     const result = parseEnvironment(

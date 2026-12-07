@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clearChallengeCookie, writeChallengeCookie } from "@/lib/session/write";
+import { planIntentFrom } from "@/lib/session/plan-intent";
+import { clearChallengeCookie, writeChallengeCookie, writePlanIntent } from "@/lib/session/write";
 import { safeReturnTo } from "@/lib/security/return-to";
 import { reasonOf } from "@/lib/validation";
 import { signIn } from "../dal/sign-in";
@@ -50,6 +51,9 @@ export async function signInAction(
     return { ...errorState(error, "invalidCredentials"), email: parsed.data.email };
   }
 
+  // The plan chosen on the price page waits in a cookie for the screen that subscribes (phase 2b.2)
+  const intent = planIntentFrom(formData.get("plan"), formData.get("price"));
+  if (intent !== null) await writePlanIntent(intent);
   const returnTo = safeReturnTo(parsed.data.returnTo, "");
   if (result.value.step === "two_factor") {
     await writeChallengeCookie({

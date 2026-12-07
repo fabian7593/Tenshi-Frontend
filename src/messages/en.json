@@ -53,7 +53,11 @@
       "level": "Level",
       "token": "Invitation code",
       "organization_id": "Company",
-      "reason": "Reason"
+      "reason": "Reason",
+      "amount": "Amount",
+      "interval_count": "Number of periods",
+      "period_count": "Periods paid at once",
+      "trial_days": "Free trial days"
     },
     "reason": {
       "invalid": "Check what you typed and try again.",
@@ -88,6 +92,9 @@
       "role_in_use": "People or invitations still use that role. Change their role first, then delete it.",
       "custom_roles_disabled": "In this app the roles of the company are fixed: they cannot be changed.",
       "code_taken": "A role with a similar name already exists. Choose another name.",
+      "plan_code_taken": "A plan with this code already exists (even an archived or deleted one). Choose another code.",
+      "price_in_use": "Someone already uses this price, so it cannot change. Archive it and add a new one.",
+      "default_plan": "The plan everybody starts with cannot be archived. Make another plan the default first.",
       "not_editable": "That role is fixed and a company cannot change it.",
       "not_customized": "That role has nothing to go back to: it is not a copy of a template.",
       "roles_limit": "The company already has the most roles of its own it can have.",

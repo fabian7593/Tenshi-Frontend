@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkOAuthProviders } from "./oauth";
+import { checkPlansRevalidate, checkProxyHops, checkTimeout } from "./whole";
 
 /**
  * Environment of Tenshi Frontend (specs/010-architecture.md, section 5).
@@ -27,6 +28,7 @@ export const ENV_NAMES = [
   "TENSHI_FRONTEND_TRUSTED_PROXY_HOPS",
   "TENSHI_FRONTEND_OAUTH_PROVIDERS",
   "TENSHI_FRONTEND_LOG_LEVEL",
+  "TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS",
 ] as const;
 export type EnvName = (typeof ENV_NAMES)[number];
 
@@ -54,6 +56,8 @@ export interface WebConfig {
    */
   oauthProviders: readonly string[] | null;
   logLevel: LogLevel;
+  /** How long the public price list is kept before it is read again (a change in the platform refreshes it at once). */
+  plansRevalidateSeconds: number;
   production: boolean;
 }
 
@@ -227,34 +231,6 @@ function checkSessionKeys(
   return keys;
 }
 
-function checkTimeout(raw: string | undefined, problems: ConfigProblem[]): number {
-  const value = emptyToUndefined(raw);
-  if (value === undefined) return 10_000;
-  const parsed = z.coerce.number().int().min(1000).max(120_000).safeParse(value);
-  if (!parsed.success) {
-    problems.push({
-      name: "TENSHI_API_TIMEOUT_MS",
-      problem: "must be a whole number between 1000 and 120000",
-    });
-    return 10_000;
-  }
-  return parsed.data;
-}
-
-function checkProxyHops(raw: string | undefined, problems: ConfigProblem[]): number {
-  const value = emptyToUndefined(raw);
-  if (value === undefined) return 1;
-  const parsed = z.coerce.number().int().min(0).max(10).safeParse(value);
-  if (!/^\d+$/.test(value) || !parsed.success) {
-    problems.push({
-      name: "TENSHI_FRONTEND_TRUSTED_PROXY_HOPS",
-      problem: "must be a whole number between 0 and 10",
-    });
-    return 1;
-  }
-  return parsed.data;
-}
-
 function checkLogLevel(raw: string | undefined, problems: ConfigProblem[]): LogLevel {
   const value = emptyToUndefined(raw);
   if (value === undefined) return "info";
@@ -304,6 +280,10 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
   const trustedProxyHops = checkProxyHops(env.TENSHI_FRONTEND_TRUSTED_PROXY_HOPS, problems);
   const oauthProviders = checkOAuthProviders(env.TENSHI_FRONTEND_OAUTH_PROVIDERS, problems);
   const logLevel = checkLogLevel(env.TENSHI_FRONTEND_LOG_LEVEL, problems);
+  const plansRevalidateSeconds = checkPlansRevalidate(
+    env.TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS,
+    problems,
+  );
   if (production) checkRepeated(env, problems);
 
   if (
@@ -327,6 +307,7 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
       trustedProxyHops,
       oauthProviders,
       logLevel,
+      plansRevalidateSeconds,
       production,
     },
   };

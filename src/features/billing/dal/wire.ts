@@ -1,0 +1,84 @@
+import { z } from "zod";
+import {
+  INTERVALS,
+  LIMIT_PERIODS,
+  PRICE_TYPES,
+  type PlanView,
+  type PriceView,
+} from "../plan-rules";
+
+/**
+ * The plans as the backend sends them: the public list (`GET /plans`, billing schemas `Plan` and `PlanPrice`) and the
+ * ones of the platform (`PlanAdmin`, `PlanPriceAdmin`). One reader for both: the fields only the platform sees are
+ * optional. Amounts are integers in minor units; `*_display` texts are never read.
+ */
+
+const priceWire = z.object({
+  id: z.number().int(),
+  type: z.enum(PRICE_TYPES),
+  amount: z.number().int().min(0),
+  currency: z.string(),
+  interval: z.enum(INTERVALS).nullish(),
+  interval_count: z.number().int().min(1),
+  period_count: z.number().int().nullish(),
+  trial_days: z.number().int().min(0),
+  status: z.enum(["active", "archived"]),
+});
+
+export const planWire = z.object({
+  id: z.number().int(),
+  code: z.string(),
+  name: z.string(),
+  description: z.string().nullish(),
+  currency: z.string(),
+  prices: z.array(priceWire),
+  features: z.array(z.string()),
+  limits: z.array(
+    z.object({ metric: z.string(), limit: z.number(), period: z.enum(LIMIT_PERIODS) }),
+  ),
+  credits: z.array(z.object({ type: z.string(), credits: z.number() })),
+  is_default: z.boolean(),
+  is_public: z.boolean().optional(),
+  status: z.enum(["active", "archived"]).optional(),
+  active_subscribers: z.number().int().optional(),
+  trial_subscribers: z.number().int().optional(),
+});
+
+export type PlanWire = z.infer<typeof planWire>;
+export type PriceWire = z.infer<typeof priceWire>;
+
+export function toPriceView(wire: PriceWire): PriceView {
+  return {
+    id: wire.id,
+    type: wire.type,
+    amount: wire.amount,
+    currency: wire.currency,
+    interval: wire.interval ?? null,
+    intervalCount: wire.interval_count,
+    periodCount: wire.period_count ?? null,
+    trialDays: wire.trial_days,
+    status: wire.status,
+  };
+}
+
+export function toPlanView(wire: PlanWire): PlanView {
+  return {
+    id: wire.id,
+    code: wire.code,
+    name: wire.name,
+    description: wire.description ?? null,
+    isDefault: wire.is_default,
+    isPublic: wire.is_public ?? true,
+    status: wire.status ?? "active",
+    prices: wire.prices.map(toPriceView),
+    features: wire.features,
+    limits: wire.limits,
+    credits: wire.credits,
+    activeSubscribers: wire.active_subscribers ?? 0,
+    trialSubscribers: wire.trial_subscribers ?? 0,
+  };
+}
+
+/** The currency of a plan: the one of its first price, USD when it has none (this phase sells in USD only). */
+export const currencyOf = (plan: Pick<PlanView, "prices">): string =>
+  plan.prices[0]?.currency ?? "USD";

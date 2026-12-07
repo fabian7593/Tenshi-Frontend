@@ -38,6 +38,7 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [Architecture](docs/en/architecture.md)                       | [Arquitectura](docs/es/architecture.md)                      |
 | [Security](docs/en/security.md)                               | [Seguridad](docs/es/security.md)                             |
 | [SaaS shapes, companies and roles](docs/en/saas-and-roles.md) | [Tipos de SaaS, empresas y roles](docs/es/saas-and-roles.md) |
+| [Plans and prices](docs/en/plans-and-prices.md)               | [Planes y precios](docs/es/plans-and-prices.md)              |
 | [Deployment](docs/en/deployment.md)                           | [Despliegue](docs/es/deployment.md)                          |
 | [Testing](docs/en/testing.md)                                 | [Pruebas](docs/es/testing.md)                                |
 | [Generator and skills](docs/en/generator.md)                  | [Generador y skills](docs/es/generator.md)                   |

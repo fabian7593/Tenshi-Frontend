@@ -92,6 +92,17 @@ export async function openOtherSession(request: APIRequestContext, email: string
   });
 }
 
+/**
+ * Makes the public price list match the mock now. The web keeps it for a second (`TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`
+ * in `playwright.config.ts`) and serves an expired copy once while it reads a new one: let the copy expire, ask once to
+ * start the new read, and give it a moment, so the next visit of the test sees the current prices.
+ */
+export async function refreshPrices(page: Page): Promise<void> {
+  await page.waitForTimeout(1100);
+  await page.request.get("/pricing");
+  await page.waitForTimeout(400);
+}
+
 /** Opens a page and waits until the browser finished loading it, so the first click already finds React awake. */
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);

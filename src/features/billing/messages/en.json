@@ -1,0 +1,202 @@
+{
+  "billing": {
+    "nav": { "plans": "Plans" },
+    "pricing": {
+      "metaTitle": "Plans and prices",
+      "title": "Plans and prices",
+      "subtitle": "Pick the plan that fits. You can change it whenever you need to.",
+      "note": "Prices are in US dollars. The price you see is the price you pay.",
+      "empty": {
+        "title": "Prices are not published yet",
+        "body": "There are no plans on sale right now. Come back soon."
+      },
+      "interval": {
+        "label": "Billing period",
+        "month": "Monthly",
+        "year": "Yearly",
+        "saving": "Save up to {percent}% with the yearly price"
+      },
+      "cta": { "trial": "Start free trial", "free": "Start free", "choose": "Choose {name}" }
+    },
+    "card": {
+      "featured": "Most chosen",
+      "everyone": "Included for everyone",
+      "free": "Free",
+      "once": "one-time payment",
+      "every": {
+        "day": "{count, plural, one {per day} other {every # days}}",
+        "week": "{count, plural, one {per week} other {every # weeks}}",
+        "month": "{count, plural, one {per month} other {every # months}}",
+        "year": "{count, plural, one {per year} other {every # years}}"
+      },
+      "prepaid": {
+        "day": "{count, plural, one {for 1 day} other {for # days}}",
+        "week": "{count, plural, one {for 1 week} other {for # weeks}}",
+        "month": "{count, plural, one {for 1 month} other {for # months}}",
+        "year": "{count, plural, one {for 1 year} other {for # years}}"
+      },
+      "trial": {
+        "noCard": "{days, plural, one {# day free} other {# days free}}, no card needed",
+        "card": "{days, plural, one {# day free} other {# days free}}. We ask for your card now and charge nothing until {date}."
+      },
+      "limit": {
+        "day": "{amount} {name} per day",
+        "week": "{amount} {name} per week",
+        "month": "{amount} {name} per month",
+        "year": "{amount} {name} per year",
+        "total": "{amount} {name} in total"
+      },
+      "credits": "{amount} {type} credits each period",
+      "creditTypes": { "ai": "AI" }
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "The plans and prices you sell. A plan that someone has is never deleted: you stop selling it.",
+      "search": "Search plans by name or code",
+      "new": "New plan",
+      "columns": {
+        "name": "Plan",
+        "status": "Status",
+        "public": "Shown on the price page",
+        "price": "Price",
+        "subscribers": "Subscribers"
+      },
+      "status": { "active": "On sale", "archived": "Archived" },
+      "default": "Default",
+      "public": { "yes": "Yes", "no": "No" },
+      "subscribersWithTrial": "{count} ({trial} in trial)",
+      "empty": {
+        "title": "No plans yet",
+        "body": "Create the first plan, with its limits and its price, and it will appear on the price page."
+      },
+      "actions": { "edit": "Edit", "open": "Open", "archive": "Archive" },
+      "archived": "{name} archived",
+      "archive": {
+        "title": "Archive {name}?",
+        "body": "It stops being sold and leaves the price page. The people who have it keep it and keep paying what they pay now.",
+        "confirm": "Archive plan",
+        "cancel": "Cancel"
+      }
+    },
+    "editor": {
+      "newTitle": "New plan",
+      "newBody": "Name it, set what it includes and, if you want, its first price. You see the card as visitors will.",
+      "editBody": "Code: {code}",
+      "archivedBody": "This plan is archived: it is not sold any more and takes no new prices.",
+      "readOnly": "You can look at this plan but not change it.",
+      "created": "Plan created",
+      "saved": "Plan saved",
+      "savedWithoutPrice": "The plan was created, but its price was not. Add the price here.",
+      "cancel": "Cancel",
+      "create": "Create plan",
+      "save": "Save plan",
+      "basics": {
+        "title": "Basics",
+        "name": "Name",
+        "code": "Code",
+        "codeHint": "Lower case letters, digits, - or _. It never changes after the plan is created.",
+        "codeFixed": "The code never changes: subscriptions and payments keep it.",
+        "description": "Description",
+        "public": "Shown on the price page",
+        "publicHint": "A plan that is not shown can still be given by hand or reached by its code.",
+        "default": "The plan everybody starts with",
+        "defaultHint": "People without a subscription have this plan. Only one plan is the default."
+      },
+      "limits": {
+        "title": "Limits",
+        "body": "How much of each thing the plan allows.",
+        "empty": "No limits: the plan allows everything.",
+        "name": "What is limited",
+        "amount": "Limit",
+        "period": "Per",
+        "periods": { "day": "Day", "week": "Week", "month": "Month", "total": "In total" },
+        "remove": "Remove limit",
+        "add": "Add a limit"
+      },
+      "features": {
+        "title": "Features",
+        "body": "What the plan unlocks. Each one is a name your app checks.",
+        "hint": "Type a name and press Enter, for example priority_matching.",
+        "placeholder": "Add a feature",
+        "remove": "Remove {name}"
+      },
+      "credits": {
+        "title": "Credits",
+        "body": "Credits the plan gives at the start of each period.",
+        "empty": "This plan gives no credits.",
+        "type": "Kind of credit",
+        "amount": "Credits",
+        "remove": "Remove credits",
+        "add": "Add credits"
+      },
+      "prices": {
+        "title": "Prices",
+        "firstTitle": "First price",
+        "firstBody": "Optional. Leave the amount empty to make a free plan; you can add prices later."
+      },
+      "preview": {
+        "title": "Preview",
+        "hint": "The card as visitors see it on the price page.",
+        "cta": { "trial": "Start free trial", "choose": "Choose plan" }
+      }
+    },
+    "prices": {
+      "rule": "A price that someone already uses never changes: archive it and add a new one beside it. The people who have it keep what they bought.",
+      "archivedPlan": "This plan is archived, so it takes no new prices.",
+      "empty": "This plan has no price: it is free.",
+      "types": {
+        "recurring": "Renews",
+        "prepaid": "Paid in advance",
+        "lifetime": "Paid once"
+      },
+      "trialDays": "{days, plural, one {# day free} other {# days free}}",
+      "status": { "active": "On sale", "archived": "Archived" },
+      "edit": "Edit",
+      "archive": "Archive",
+      "add": "Add a price",
+      "saved": "Price saved",
+      "archived": "Price archived",
+      "archiveTitle": "Archive this price?",
+      "archiveBody": "It stops being sold. The people who have it keep it and keep paying it; new people see the other prices.",
+      "archiveConfirm": "Archive price",
+      "cancel": "Cancel"
+    },
+    "price": {
+      "type": "Kind of price",
+      "types": {
+        "recurring": {
+          "name": "Renews",
+          "hint": "Charged again every period until the person cancels. The usual monthly or yearly plan."
+        },
+        "prepaid": {
+          "name": "Paid in advance",
+          "hint": "One payment covers several periods, for example 12 months, and then it ends."
+        },
+        "lifetime": {
+          "name": "Paid once",
+          "hint": "One payment and it never expires. Nothing is charged again."
+        }
+      },
+      "amount": "Amount",
+      "amountHint": "In {currency}, with decimals, for example 9.99. It is the final price.",
+      "amountPreview": "It will be saved as {amount}.",
+      "interval": "Period",
+      "intervals": { "day": "Day", "week": "Week", "month": "Month", "year": "Year" },
+      "every": "Every how many periods",
+      "periods": "Periods paid at once",
+      "periodsHint": "How many periods one payment covers.",
+      "trial": "Free trial (days)",
+      "trialHint": "0 means no trial. When the card is asked depends on the setting of the whole app.",
+      "newTitle": "Add a price",
+      "newBody": "The price is final: it is the amount the person pays.",
+      "editTitle": "Change this price",
+      "editBody": "Only a price that nobody has used yet can change.",
+      "cancel": "Cancel",
+      "add": "Add price",
+      "save": "Save price",
+      "subscribersNote": "This plan has subscribers. If someone already uses this price it cannot change: you will be offered to archive it.",
+      "inUse": "Someone already uses this price, so it cannot change. Archive it and add a new one: the people who have it keep what they bought.",
+      "archiveInstead": "Archive this price"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { InlineAlert, LoadError, PageHeader } from "@/components/ui";
+import { can, hasModule } from "@/lib/session";
+import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
+import { loadBilling, requireContext } from "@/features/auth/server";
+import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { PlanEditor } from "./components/plan-editor";
+import { PlansTable } from "./components/plans-table";
+import { getPlan, listPlans } from "./dal/plans";
+import { PLANS_TABLE } from "./list-rules";
+
+const HREF = "/platform/plans";
+
+/**
+ * The plan screens exist only where the backend has the module billing: anywhere else they answer 404, as the price
+ * page does. Then the menu rule decides who may open them (hiding is comfort; this is the closed door).
+ */
+async function openPlansPage() {
+  await requireContext();
+  const billing = await loadBilling();
+  if (!billing.available) notFound();
+  return { access: await openPage(HREF), billing };
+}
+
+/** `/platform/plans`: every plan of the platform, with search, filters, subscribers and a button for a new one. */
+export async function PlansPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { access } = await openPlansPage();
+  if (access === null) return <NoAccess />;
+  const [t, state] = await Promise.all([
+    getTranslations("billing.plans"),
+    searchParams.then((params) => parseTableState(params, PLANS_TABLE)),
+  ]);
+  const list = await listPlans(access.session, toBackendQuery(state));
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        crumbs={await pageCrumbs(HREF)}
+      />
+      <PlansTable
+        rows={list.ok ? list.value.rows : []}
+        total={list.ok ? list.value.total : 0}
+        state={state}
+        error={!list.ok}
+        permissions={["plan.create", "plan.update"].filter((key) => can(access.context, key))}
+      />
+    </>
+  );
+}
+
+/** `/platform/plans/new` (`id` is `null`) and `/platform/plans/[id]`: the editor of a plan as a full page. */
+export async function PlanEditorPage({ id }: { id: string | null }) {
+  const { access, billing } = await openPlansPage();
+  if (access === null) return <NoAccess />;
+  const { session, context } = access;
+  const t = await getTranslations("billing.editor");
+  let plan = null;
+  if (id !== null) {
+    if (!/^[1-9]\d{0,9}$/.test(id)) notFound();
+    const found = await getPlan(session, Number(id));
+    if (!found.ok) {
+      if (found.error.kind === "http" && [400, 404].includes(found.error.status)) notFound();
+      return <LoadError />;
+    }
+    plan = found.value;
+  } else if (!can(context, "plan.create")) {
+    notFound();
+  }
+  const title = plan === null ? t("newTitle") : plan.name;
+  return (
+    <>
+      <PageHeader
+        title={title}
+        description={plan === null ? t("newBody") : t("editBody", { code: plan.code })}
+        crumbs={await pageCrumbs(HREF, title)}
+      />
+      {plan?.status === "archived" ? (
+        <InlineAlert tone="warning">{t("archivedBody")}</InlineAlert>
+      ) : null}
+      <PlanEditor
+        plan={plan}
+        trialMode={billing.trialPaymentMethod}
+        creditsOn={hasModule(context, "credits")}
+        can={{
+          create: can(context, "plan.create"),
+          update: can(context, "plan.update"),
+          priceCreate: can(context, "plan_price.create"),
+          priceUpdate: can(context, "plan_price.update"),
+        }}
+      />
+    </>
+  );
+}

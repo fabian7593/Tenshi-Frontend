@@ -6,6 +6,7 @@ import {
   Settings,
   ScrollText,
   ShieldCheck,
+  Tag,
   User,
   Users,
   type LucideIcon,
@@ -21,6 +22,7 @@ const icons: Record<string, LucideIcon> = {
   shield: ShieldCheck,
   scroll: ScrollText,
   settings: Settings,
+  tag: Tag,
 };
 
 export function iconFor(name: string): LucideIcon {
