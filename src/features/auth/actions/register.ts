@@ -2,10 +2,12 @@
 
 import { failedRulesOf } from "@/lib/validation";
 import { getLocale } from "next-intl/server";
-import { errorViewOf } from "@/lib/api-error";
+import { errorViewOf, reasonOfError } from "@/lib/api-error";
+import { resolveRequiredConsents } from "@/lib/capabilities";
 import { planIntentFrom } from "@/lib/session/plan-intent";
 import { writePlanIntent } from "@/lib/session/write";
 import { register } from "../dal/account";
+import { loadCapabilities } from "../dal/features";
 import { fieldErrorsOf, registerSchema, type AuthFormState } from "../schemas";
 import { visitorIp } from "./session";
 
@@ -29,16 +31,31 @@ export async function registerAction(
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error), values };
 
-  const result = await register({ ...parsed.data, language: await getLocale() }, await visitorIp());
+  // The consents are the ones the BACKEND asks now, each at its current version: what the browser sends is only "ticked"
+  const required = resolveRequiredConsents(await loadCapabilities());
+  const unticked = required.filter(({ type }) => formData.get(`consent_${type}`) !== "on");
+  if (unticked.length > 0) {
+    const fields = Object.fromEntries(
+      unticked.map(({ type }) => [`consent_${type}`, "required"] as const),
+    );
+    return { fields, values };
+  }
+
+  const intent = planIntentFrom(formData.get("plan"), formData.get("price"));
+  const result = await register(
+    { ...parsed.data, language: await getLocale(), consents: required, planIntent: intent },
+    await visitorIp(),
+  );
   if (result.ok) {
-    // The plan chosen on the price page waits in a cookie through the confirmation of the email (phase 2b.2 uses it)
-    const intent = planIntentFrom(formData.get("plan"), formData.get("price"));
+    // The server keeps the plan chosen (`plan_intent` of the sign-up). The cookie is only the fallback for the
+    // visitor who has no session yet, e.g. a backend that did not keep it.
     if (intent !== null) await writePlanIntent(intent);
     return { done: true, values: { email: parsed.data.email } };
   }
   const error = result.error;
   if (error.kind === "http" && error.status === 429) return { error: "tooManyRequests", values };
   if (error.kind === "http" && error.status >= 400 && error.status < 500) {
+    if (reasonOfError(error) === "consents_required") return { error: "consentsRequired", values };
     const rules = failedRulesOf(error.body);
     if (rules !== null)
       return { fields: { password: "weakPassword" }, passwordRules: rules, values };

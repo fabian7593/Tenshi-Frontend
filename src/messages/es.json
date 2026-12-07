@@ -115,7 +115,9 @@
       "already_canceled": "Esa suscripción ya terminó.",
       "idempotency_key_reused": "Ese intento ya se usó con otros datos. Inténtalo de nuevo.",
       "invalid_request": "Revisa lo que elegiste e inténtalo de nuevo.",
-      "payment_needed": "Este paso necesita un pago y los pagos todavía no están abiertos.",
+      "payment_needed": "Este paso necesita un pago. Elige cómo pagar en el checkout.",
+      "trial_not_available": "Ya usaste tu prueba gratis. No se cobró nada.",
+      "payment_being_verified": "Estamos confirmando tu último pago. No vuelvas a pagar.",
       "quota_exceeded": "Llegaste a un límite de tu plan. Vuelve a empezar cuando se reinicie el periodo."
     }
   },
@@ -312,6 +314,7 @@
       "invalidForm": "Revisa lo que escribiste e inténtalo de nuevo.",
       "tooManyRequests": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
       "unavailable": "El servicio no responde. Inténtalo en un momento.",
+      "consentsRequired": "Los términos cambiaron mientras escribías. Recarga la página, léelos y acepta de nuevo.",
       "expired": "Tu inicio de sesión tardó demasiado. Empieza de nuevo."
     },
     "providers": {

@@ -18,6 +18,14 @@ import type { UsageMetric } from "../usage-rules";
 const date = z.string().nullish();
 const interval = z.enum(INTERVALS).or(z.literal("")).nullish();
 
+const priceWire = z.object({
+  price_id: z.number().int(),
+  amount: z.number().int(),
+  currency: z.string(),
+  interval,
+  interval_count: z.number().int(),
+});
+
 const scheduledWire = z.object({
   price_id: z.number().int(),
   plan_code: z.string(),
@@ -46,6 +54,8 @@ export const subscriptionWire = z.object({
   renewal_notice_at: date,
   scheduled_change: scheduledWire.nullish(),
   payment_method: z.object({ brand: z.string(), last4: z.string() }).nullish(),
+  /** Only `GET /me/subscription` carries it. */
+  price: priceWire.nullish(),
 });
 export type SubscriptionWire = z.infer<typeof subscriptionWire>;
 
@@ -81,6 +91,16 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
     renewalNoticeAt: wire.renewal_notice_at ?? null,
     scheduledChange: wire.scheduled_change == null ? null : toScheduled(wire.scheduled_change),
     paymentMethod: wire.payment_method ?? null,
+    price:
+      wire.price == null
+        ? null
+        : {
+            priceId: wire.price.price_id,
+            amount: wire.price.amount,
+            currency: wire.price.currency,
+            interval: asInterval(wire.price.interval),
+            intervalCount: wire.price.interval_count,
+          },
   };
 }
 

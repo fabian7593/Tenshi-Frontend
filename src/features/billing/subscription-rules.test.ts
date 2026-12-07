@@ -28,6 +28,7 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   renewalNoticeAt: null,
   scheduledChange: null,
   paymentMethod: { brand: "Visa", last4: "4242" },
+  price: null,
   ...patch,
 });
 
@@ -222,14 +223,24 @@ describe("offerFor", () => {
     ).toEqual({ kind: "current" });
   });
 
-  it("starts the free trial once, only with no card at the start", () => {
+  it("starts the free trial once: with one click, or through the checkout when it asks for the card", () => {
     const input = { plan: pro, price: pro.prices[0] ?? null, current: null, subscription: null };
     expect(offerFor({ ...base, ...input })).toEqual({ kind: "startTrial", days: 14 });
-    expect(offerFor({ ...base, ...input, trialAvailable: false })).toEqual({ kind: "trialUsed" });
-    expect(offerFor({ ...base, ...input, trialMode: "start" })).toEqual({ kind: "none" });
+    expect(offerFor({ ...base, ...input, trialMode: "start" })).toEqual({
+      kind: "trialWithCard",
+      days: 14,
+    });
   });
 
-  it("has no button for a paid price with no trial before the payment phase", () => {
+  it("buys the price when the trial was already used, and says so", () => {
+    const input = { plan: pro, price: pro.prices[0] ?? null, current: null, subscription: null };
+    expect(offerFor({ ...base, ...input, trialAvailable: false })).toEqual({
+      kind: "buy",
+      trialUsed: true,
+    });
+  });
+
+  it("buys a paid price with no trial", () => {
     expect(
       offerFor({
         ...base,
@@ -238,14 +249,15 @@ describe("offerFor", () => {
         current: null,
         subscription: null,
       }),
-    ).toEqual({ kind: "none" });
+    ).toEqual({ kind: "buy", trialUsed: false });
   });
 
-  it("offers a change to another recurring price, and nothing when the subscription is over", () => {
+  it("offers a change to another recurring price, and a new purchase when the subscription is over", () => {
     const input = { plan: team, price: team.prices[0] ?? null, current };
     expect(offerFor({ ...base, ...input, subscription: sub() })).toEqual({ kind: "change" });
     expect(offerFor({ ...base, ...input, subscription: sub({ status: "canceled" }) })).toEqual({
-      kind: "none",
+      kind: "buy",
+      trialUsed: false,
     });
     const lifetime = plan("life", [price(9, { type: "lifetime", interval: null })]);
     expect(

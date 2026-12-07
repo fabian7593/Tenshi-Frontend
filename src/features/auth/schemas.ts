@@ -63,6 +63,7 @@ export interface AuthFormState {
     | "invalidForm"
     | "tooManyRequests"
     | "unavailable"
+    | "consentsRequired"
     | "expired"
     | "accountNotConfirmed"
     | "accountLocked"

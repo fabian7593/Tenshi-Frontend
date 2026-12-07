@@ -1,8 +1,12 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { legalLinks } from "@/features/legal";
+import { resolveRequiredConsents } from "@/lib/capabilities";
 import { oauthErrorCode } from "@/lib/config/oauth";
+import { frontendConfig } from "../../../tenshi-web.config";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
+import { safeReturnTo } from "@/lib/security/return-to";
 import { planIntentFrom, type PlanIntent } from "@/lib/session/plan-intent";
 import { readPlanIntent } from "@/lib/session/write";
 import { loadPublicPlans } from "@/features/billing/server";
@@ -12,13 +16,37 @@ import {
   subscriptionState,
   verifyResetToken,
 } from "./dal/account";
+import { ConsentGate } from "./components/consent-gate";
 import { SubscriptionPanel } from "./components/subscription-panel";
 import { ForgotPasswordForm } from "./components/forgot-form";
 import { LinkResult } from "./components/link-result";
 import { RegisterForm, type RegisterChoice } from "./components/register-form";
 import { ResetPasswordForm } from "./components/reset-form";
-import { loadBilling, loadFeatures } from "./dal/features";
+import { loadBilling, loadCapabilities, loadFeatures } from "./dal/features";
 import { loadPasswordPolicy } from "./dal/policy";
+import { requireContext } from "./require-context";
+
+/**
+ * `/accept-terms`: where the server sends a person whose consent is missing (see `requireContext`). With nothing missing
+ * (they accepted in another tab) it goes on to the page they asked for.
+ */
+export async function AcceptTermsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { context } = await requireContext();
+  const raw = (await searchParams).returnTo;
+  const returnTo = safeReturnTo(Array.isArray(raw) ? raw[0] : raw);
+  if (context.consentsMissing.length === 0) return redirect(returnTo);
+  return (
+    <ConsentGate
+      missing={context.consentsMissing}
+      links={legalLinks(frontendConfig.LEGAL)}
+      returnTo={returnTo}
+    />
+  );
+}
 
 /** `/forgot-password`: only when password recovery is offered and shown. */
 export async function ForgotPasswordRoute() {
@@ -58,12 +86,15 @@ export async function RegisterPage({
   const features = await loadFeatures();
   if (!features.REGISTRATION) notFound();
   const choice = await chosenPlan(planIntentFrom(plan, price));
+  const consents = resolveRequiredConsents(await loadCapabilities());
   return (
     <RegisterForm
       policy={await loadPasswordPolicy(await ip())}
       providers={features.oauthProviders}
       oauthError={oauth === undefined ? undefined : oauthErrorCode(oauth)}
       choice={choice}
+      consents={consents}
+      legalLinks={consents.length > 0 ? legalLinks(frontendConfig.LEGAL) : null}
     />
   );
 }

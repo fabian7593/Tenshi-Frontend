@@ -130,6 +130,8 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
           />
         )}
         <ClosingNotice />
+        {/* A consent the backend says is missing (a social sign-up, a new version of the terms) stops the app pages:
+            `requireContext` sends the person to `/accept-terms` before a page runs, on the server */}
         {children}
       </SupportModeProvider>
     </AppShell>

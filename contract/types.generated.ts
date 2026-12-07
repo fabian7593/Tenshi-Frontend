@@ -313,7 +313,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days and paypal_renewal), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days and paypal_renewal), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -720,7 +720,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/register */
+        /**
+         * Create an account (the answer is the same whether the email already has one)
+         * @description The body is the user (first_name, last_name, email, password and the optional fields of the user) plus two optional lists. consents: [{ type, version }] saved with the account in the same transaction; with PRIVACY.REQUIRED_CONSENTS set (GET /app/capabilities required_consents) the body must carry every required type at its current version, otherwise 400 with data { reason: "consents_required", missing: [{ type, version }] } and nothing is created. plan_intent: { plan_code, price_id? } is the plan the visitor chose on the price page; it is kept for the account (GET /me/context plan_intent) when the module billing is on. An invalid plan_intent (an unknown, archived or private plan, a price of another plan or an archived price) never breaks the registration: it is ignored, written to the log, and the visitor is told nothing.
+         */
         post: operations["postAuthRegister"];
         delete?: never;
         options?: never;
@@ -2211,6 +2214,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/plan_intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep the plan the person chose before paying (it replaces the one there was)
+         * @description For the web: the visitor picked a plan on the price page and has to sign in, confirm the email or create a company before paying, maybe on another device. The choice belongs to the PERSON (not to a company), it is only a wish (nothing is charged) and it is shown by GET /me/context as plan_intent. It is removed when a subscription of the person is born (a trial, a payment) or the person picks another plan, and it expires PLANS.INTENT_TTL_DAYS days after it was chosen. The plan must exist, be active and public, and price_id (optional) must be an active price of it; otherwise 400 with data.errors (plan_code or price_id). POST /auth/register accepts the same object as plan_intent, but there an invalid one is ignored.
+         */
+        put: operations["putMePlanIntent"];
+        post?: never;
+        /**
+         * Forget the plan the person chose before paying
+         * @description It does not fail when there was none: data.removed says whether a choice was removed.
+         */
+        delete: operations["deleteMePlanIntent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/preferences": {
         parameters: {
             query?: never;
@@ -2356,13 +2383,13 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { brand, last4 } of the card that paid the subscription last, only what the provider told (the fake provider and Tilopay say it; the Stripe and PayPal adapters do not report the card yet); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization.
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on ({ price_id, amount, amount_display, currency, type, interval, interval_count }): what a renewal (POST /me/subscription/renew) charges before a coupon; it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization.
          */
         get: operations["getMeSubscription"];
         put?: never;
         /**
          * Start the payment of a plan (or its free trial)
-         * @description A plan with a free trial starts it for the owner (once per user, or once per owner account when PLANS.TRIAL_PER_OWNER_ACCOUNT is on). With PLANS.TRIAL_PAYMENT_METHOD "end" (GET /app/capabilities billing.trial_payment_method) the trial starts with no payment method and the answer has payment null. With "start" the answer has a payment of purpose trial_setup (amount 0): the client follows payment.next_action to save a payment method, nothing is charged, and the subscription becomes trialing only when the method is saved (until then subscription is null). At the end of the trial the saved method is charged; a refusal gives past_due. Canceling during the trial charges nothing.
+         * @description A plan with a free trial starts it for the owner (once per user, or once per owner account when PLANS.TRIAL_PER_OWNER_ACCOUNT is on). With PLANS.TRIAL_PAYMENT_METHOD "end" (GET /app/capabilities billing.trial_payment_method) the trial starts with no payment method and the answer has payment null. With "start" the answer has a payment of purpose trial_setup (amount 0): the client follows payment.next_action to save a payment method, nothing is charged, and the subscription becomes trialing only when the method is saved (until then subscription is null). At the end of the trial the saved method is charged; a refusal gives past_due. Canceling during the trial charges nothing. Send trial: true when the person only asked for the free trial: if the owner cannot have it (it was used, even a second ago in another tab, or the price has none) the answer is 409 with data { reason: "trial_not_available" } and NO payment is made and no coupon is redeemed; without trial (or false) a plan whose trial is not available is paid. The same Idempotency-Key repeated after the trial started answers the trial again (200). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
          */
         post: operations["postMeSubscription"];
         delete?: never;
@@ -2400,7 +2427,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change the plan: upgrade now (prorated charge) or downgrade at the end of the period */
+        /**
+         * Change the plan: upgrade now (prorated charge) or downgrade at the end of the period
+         * @description An upgrade with a charge answers a payment and its next_action; a downgrade waits for the end of the period (change.status "scheduled"). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
+         */
         post: operations["postMeSubscriptionChange"];
         delete?: never;
         options?: never;
@@ -2459,7 +2489,7 @@ export interface paths {
         put?: never;
         /**
          * Pay one more period of the current subscription (the notice "pay your next period" leads here)
-         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the plan and the price of the current subscription (the client sends neither) and the period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. Multi-tenant: needs organization.billing.
+         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the plan and the price of the current subscription (the client sends neither) and the period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. What it charges is subscription.price of GET /me/subscription (before a coupon). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it). Multi-tenant: needs organization.billing.
          */
         post: operations["postMeSubscriptionRenew"];
         delete?: never;
@@ -3649,6 +3679,23 @@ export interface paths {
         post?: never;
         /** DELETE /privacy/consents/{type} */
         delete: operations["deletePrivacyConsentsByType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/privacy/consents/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /privacy/consents/batch */
+        post: operations["postPrivacyConsentsBatch"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5466,6 +5513,19 @@ export interface components {
                 /** @enum {string} */
                 on_limit: "close_oldest" | "refuse_new";
             };
+            /** @description The plan this PERSON chose before paying (PUT /me/plan_intent, or plan_intent of POST /auth/register): after the company exists the web sends the person to pay it. It is the same in every company. null when there is none, it expired (PLANS.INTENT_TTL_DAYS days), or the module billing is off. It goes away by itself when a subscription is born or the person picks another plan. */
+            plan_intent: {
+                plan_code: string;
+                price_id: number | null;
+                plan_name: string;
+                /** Format: date-time */
+                created_date: string;
+            } | null;
+            /** @description The consents of PRIVACY.REQUIRED_CONSENTS (the same list as required_consents of GET /app/capabilities) that this account has not accepted at their current version: a social login brings none, and a project that publishes a new version of a text asks again. [] when it has them all. The backend only informs; the front end shows the screen and sends POST /privacy/consents (or /privacy/consents/batch). */
+            consents_missing: {
+                type: string;
+                version: string;
+            }[];
         };
         MyCoupons: components["schemas"]["CouponRedemption"][];
         CouponQuote: {
@@ -5654,6 +5714,17 @@ export interface components {
             /** Format: date-time */
             created_date?: string;
         };
+        PlanIntent: {
+            plan_code: string;
+            price_id: number | null;
+            /** @description The name of the plan */
+            plan_name: string;
+            /**
+             * Format: date-time
+             * @description When it was chosen; it expires PLANS.INTENT_TTL_DAYS days later
+             */
+            created_date: string;
+        };
         ReceiptsList: components["schemas"]["ReceiptSummary"][];
         Receipt: {
             id: number;
@@ -5698,6 +5769,11 @@ export interface components {
                 method?: {
                     brand: string | null;
                     last4: string | null;
+                    /**
+                     * @description card (default) or wallet: the PayPal account (brand paypal, last4 null). Added in 2.1n
+                     * @enum {string}
+                     */
+                    type?: "card" | "wallet";
                 } | null;
             };
             /** @description The refunds made to the payment after the receipt was issued (the receipt itself never changes) */
@@ -5849,6 +5925,25 @@ export interface components {
             renewal_notice_at: string | null;
             /** Format: date-time */
             created_date: string;
+            /** @description The price the subscription is on: what a renewal charges (it can be the yearly price while GET /me/subscription "plan" shows the first price the plan sells); null for a plan an admin assigned with no price, or a price that no longer exists */
+            price: {
+                /** @description The price the subscription is on */
+                price_id: number;
+                /** @description What one more period costs at this price, before a coupon (what POST /me/subscription/renew charges) */
+                amount: number;
+                /** @description The amount as a decimal text ("190.00") */
+                amount_display: string;
+                currency: string;
+                /** @enum {string} */
+                type: "recurring" | "prepaid" | "lifetime";
+                /**
+                 * @description null for a lifetime price
+                 * @enum {string|null}
+                 */
+                interval: "day" | "week" | "month" | "year" | null;
+                /** @description Every how many intervals it renews */
+                interval_count: number;
+            } | null;
             /** @description The downgrade that waits for the end of the period (POST /me/subscription/change/cancel undoes it); null when none waits or the subscription is set to end at the period end */
             scheduled_change: {
                 /** @description The price the subscription moves to */
@@ -5868,12 +5963,17 @@ export interface components {
                  */
                 applies_at: string;
             } | null;
-            /** @description The card that paid the subscription last, only what the provider told (brand and last 4 digits); null when it told nothing (a bank transfer, a provider that does not say) */
+            /** @description How the subscription was paid last, only what the provider told (brand and last 4 digits of a card, or the PayPal wallet); null when it told nothing (a bank transfer, a provider that does not say) */
             payment_method: {
-                /** @description visa, mastercard... as the provider said it */
+                /** @description visa, mastercard... as the provider said it; "paypal" for the PayPal wallet */
                 brand: string;
-                /** @description The last 4 digits */
-                last4: string;
+                /** @description The last 4 digits of a card; null for a wallet (PayPal has no card number to show) */
+                last4: string | null;
+                /**
+                 * @description card: brand and last4 of a card; wallet: the PayPal account of the customer (brand "paypal", last4 null). Added in 2.1n: a client that ignores it keeps working with cards
+                 * @enum {string}
+                 */
+                type?: "card" | "wallet";
             } | null;
         };
         ChangeQuote: {
@@ -6418,6 +6518,10 @@ export interface components {
                 renews_automatically: boolean;
                 /** @description true: the provider can save a payment method without charging it, so a free trial can ask for the card at the start (PLANS.TRIAL_PAYMENT_METHOD "start") */
                 saves_card_for_trial: boolean;
+                /** @description What the front end needs to open the widget of the provider, only values that are public by design at the provider (Stripe: { publishable_key } for Stripe.js; PayPal: { client_id } for its JS SDK). null when the provider needs nothing (Tilopay: its SDK token comes in the next_action) or the value is not set. Never a secret key. Added in 2.1n */
+                public_config: {
+                    [key: string]: string;
+                } | null;
             }[];
         };
         SubscriptionRow: {
@@ -7839,6 +7943,16 @@ export interface operations {
                      *           "renewal_notice_days": 7,
                      *           "paypal_renewal": "manual"
                      *         },
+                     *         "required_consents": [
+                     *           {
+                     *             "type": "terms",
+                     *             "version": "2026-01"
+                     *           },
+                     *           {
+                     *             "type": "privacy",
+                     *             "version": "2026-01"
+                     *           }
+                     *         ],
                      *         "sessions": {
                      *           "max_per_user": 0,
                      *           "on_limit": "close_oldest"
@@ -7916,6 +8030,11 @@ export interface operations {
                                 /** @enum {string|null} */
                                 paypal_renewal?: "manual" | "automatic" | null;
                             } | null;
+                            /** @description PRIVACY.REQUIRED_CONSENTS: the consents the sign-up form must ask (a checkbox each, with its link to the text) and send in POST /auth/register consents, each at this version. [] when the project asks none. After a new version of a text, GET /me/context consents_missing tells who must accept again */
+                            required_consents?: {
+                                type: string;
+                                version: string;
+                            }[];
                             sessions?: {
                                 /** @description 0 = no limit */
                                 max_per_user?: number;
@@ -9018,31 +9137,36 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": "<email>",
-                 *       "card_id": 0,
-                 *       "first_name": "<first_name>",
-                 *       "last_name": "<last_name>",
-                 *       "user_name": "<user_name>",
-                 *       "phone_number": "<phone_number>",
-                 *       "bio": "<bio>",
-                 *       "password": "<password>",
-                 *       "gender": "<gender>",
-                 *       "birth_date": "2026-01-01T00:00:00.000Z",
-                 *       "country_iso_code": "<country_iso_code>",
-                 *       "city_name": "<city_name>",
-                 *       "postal_code": "<postal_code>",
-                 *       "latitude": 0,
-                 *       "longitude": 0,
-                 *       "role_code": "<role_code>",
-                 *       "language": "<language>",
-                 *       "profile_picture_url": "<profile_picture_url>",
-                 *       "is_active_from_email": false,
-                 *       "account_status": "<account_status>",
-                 *       "is_deleted": false,
-                 *       "fail_login_number": 0
+                 *       "first_name": "Ana",
+                 *       "last_name": "Example",
+                 *       "email": "ana@example.com",
+                 *       "password": "{{password}}",
+                 *       "consents": [
+                 *         {
+                 *           "type": "terms",
+                 *           "version": "2026-01"
+                 *         },
+                 *         {
+                 *           "type": "privacy",
+                 *           "version": "2026-01"
+                 *         }
+                 *       ],
+                 *       "plan_intent": {
+                 *         "plan_code": "pro",
+                 *         "price_id": 12
+                 *       }
                  *     }
                  */
-                "application/json": components["schemas"]["UserInput"] & Record<string, never>;
+                "application/json": components["schemas"]["UserInput"] & {
+                    consents?: {
+                        type: string;
+                        version: string;
+                    }[];
+                    plan_intent?: {
+                        plan_code: string;
+                        price_id?: number | null;
+                    };
+                };
             };
         };
         responses: {
@@ -9060,33 +9184,17 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": "<id>",
-                     *         "card_id": 0,
-                     *         "first_name": "<first_name>",
-                     *         "lastName": null,
-                     *         "full_name": null,
-                     *         "user_name": "<user_name>",
-                     *         "email": "<email>",
-                     *         "phone_number": "<phone_number>",
-                     *         "bio": "<bio>",
-                     *         "country_iso_code": "<country_iso_code>",
-                     *         "city_name": "<city_name>",
-                     *         "postal_code": "<postal_code>",
-                     *         "latitude": 0,
-                     *         "longitude": 0,
-                     *         "gender": "<gender>",
-                     *         "birth_date": "2026-01-01T00:00:00.000Z",
-                     *         "role": null,
-                     *         "language": "<language>",
-                     *         "profile_picture_url": "<profile_picture_url>",
-                     *         "account_status": "<account_status>"
+                     *         "email": "ana@example.com"
                      *       },
-                     *       "info": "POST /auth/register"
+                     *       "info": "Create an account (the answer is the same whether the email already has one)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["User"];
+                        data: {
+                            /** Format: email */
+                            email: string;
+                        };
                         info?: string | null;
                     };
                 };
@@ -12921,7 +13029,19 @@ export interface operations {
                      *         "sessions": {
                      *           "max_per_user": 0,
                      *           "on_limit": "close_oldest"
-                     *         }
+                     *         },
+                     *         "plan_intent": {
+                     *           "plan_code": "pro",
+                     *           "price_id": 12,
+                     *           "plan_name": "Pro",
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         },
+                     *         "consents_missing": [
+                     *           {
+                     *             "type": "terms",
+                     *             "version": "2026-01"
+                     *           }
+                     *         ]
                      *       },
                      *       "info": "The context of the session: user, role, organization, permissions, modules, tenancy and preferences"
                      *     }
@@ -14301,6 +14421,107 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    putMePlanIntent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "plan_code": "pro",
+                 *       "price_id": 12
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The code of an active, public plan (GET /plans) */
+                    plan_code: string;
+                    /** @description One of the active prices of that plan; null or missing = the plan only */
+                    price_id?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "plan_code": "pro",
+                     *         "price_id": 12,
+                     *         "plan_name": "Pro",
+                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "Keep the plan the person chose before paying (it replaces the one there was)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["PlanIntent"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteMePlanIntent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "removed": true
+                     *       },
+                     *       "info": "Forget the plan the person chose before paying"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            removed: boolean;
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMePreferences: {
         parameters: {
             query?: never;
@@ -14877,6 +15098,15 @@ export interface operations {
                      *           "renews_automatically": true,
                      *           "renewal_notice_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "price": {
+                     *             "price_id": 12,
+                     *             "amount": 700,
+                     *             "amount_display": "7.00",
+                     *             "currency": "USD",
+                     *             "type": "recurring",
+                     *             "interval": "month",
+                     *             "interval_count": 1
+                     *           },
                      *           "scheduled_change": {
                      *             "price_id": 11,
                      *             "plan_code": "starter",
@@ -14888,6 +15118,7 @@ export interface operations {
                      *             "applies_at": "2027-01-01T09:00:00.000Z"
                      *           },
                      *           "payment_method": {
+                     *             "type": "card",
                      *             "brand": "visa",
                      *             "last4": "4242"
                      *           }
@@ -14941,6 +15172,8 @@ export interface operations {
                     price_id?: number;
                     /** @description A coupon to redeem with this request (GET /me/coupons/quote shows what it does); the same Idempotency-Key never redeems twice */
                     coupon_code?: string;
+                    /** @description true = the request only asks for the free trial: when the owner cannot have it (it was used, or the price has none) the answer is 409 trial_not_available and no payment is made. Without it (or false) a plan whose trial is not available is paid */
+                    trial?: boolean;
                     /** @description The payment provider (GET /plans payment_providers) */
                     provider?: string;
                     /** @description direct, redirect... */
@@ -15276,8 +15509,18 @@ export interface operations {
                      *         "renews_automatically": true,
                      *         "renewal_notice_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
+                     *         "price": {
+                     *           "price_id": 12,
+                     *           "amount": 700,
+                     *           "amount_display": "7.00",
+                     *           "currency": "USD",
+                     *           "type": "recurring",
+                     *           "interval": "month",
+                     *           "interval_count": 1
+                     *         },
                      *         "scheduled_change": null,
                      *         "payment_method": {
+                     *           "type": "card",
                      *           "brand": "visa",
                      *           "last4": "4242"
                      *         }
@@ -19684,7 +19927,10 @@ export interface operations {
                      *               "redirect"
                      *             ],
                      *             "renews_automatically": true,
-                     *             "saves_card_for_trial": true
+                     *             "saves_card_for_trial": true,
+                     *             "public_config": {
+                     *               "publishable_key": "pk_test_51Nxxxx"
+                     *             }
                      *           }
                      *         ]
                      *       },
@@ -19863,6 +20109,52 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postPrivacyConsentsBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                /** @example {} */
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "POST /privacy/consents/batch"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };

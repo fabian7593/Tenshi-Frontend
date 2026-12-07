@@ -10,6 +10,7 @@ import {
   InlineAlert,
   type DescriptionItem,
 } from "@/components/ui";
+import { checkoutHref } from "../checkout-rules";
 import { formatMoney } from "../money";
 import {
   noticesOf,
@@ -32,7 +33,10 @@ export function SubscriptionSummary({
   now,
   canManage,
   single,
+  payable,
 }: {
+  /** The backend has a way to pay that this web can use (payments module on): without it there is no "Pay" at all. */
+  payable: boolean;
   data: MySubscription;
   /** When the page was drawn (ISO). */
   now: string;
@@ -49,11 +53,26 @@ export function SubscriptionSummary({
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
   const live = subscription !== null && state !== "canceled" && state !== "expired";
 
+  // What is paid is the price of the subscription (it can be the yearly one); the plan only shows its first price
+  const paid = live && subscription.price !== null ? subscription.price : null;
+  const shown =
+    paid !== null
+      ? {
+          amount: paid.amount,
+          currency: paid.currency,
+          interval: paid.interval,
+          count: paid.intervalCount,
+        }
+      : plan === null
+        ? null
+        : { amount: plan.amount, currency: plan.currency, interval: plan.interval, count: 1 };
   const price =
-    plan === null || plan.amount <= 0
+    shown === null || shown.amount <= 0
       ? t("plan.noPrice")
-      : `${formatMoney(plan.amount, plan.currency, locale)}${
-          plan.interval === null ? "" : ` ${card(`every.${plan.interval}`, { count: 1 })}`
+      : `${formatMoney(shown.amount, shown.currency, locale)}${
+          shown.interval === null
+            ? ""
+            : ` ${card(`every.${shown.interval}`, { count: shown.count })}`
         }`;
 
   const renewalText = (line: RenewalLine): string => {
@@ -152,8 +171,24 @@ export function SubscriptionSummary({
             data-notice={notice.kind}
           >
             <p className="m-0 min-w-0 flex-1">{noticeText(notice)}</p>
-            {/* TODO(2b.3): "Pay now" for a late or due payment and "Choose how to pay" at the end of a trial. */}
             {notice.kind === "ending" && canManage ? <ResumeButton /> : null}
+            {/* Paying the next period: a late one that the provider does NOT renew (when it does, it tries again by
+                itself and there is nothing to press: changing the card is for phase 2c), one that is due by hand, or
+                the end of a trial with no card */}
+            {canManage &&
+            payable &&
+            ((notice.kind === "pastDue" && !notice.byItself) ||
+              notice.kind === "payDue" ||
+              (notice.kind === "trialEnding" && !notice.saved)) ? (
+              <Button asChild variant="primary" size="sm">
+                <Link
+                  href={checkoutHref({ kind: "renew", planCode: null, priceId: null })}
+                  data-testid="pay-now"
+                >
+                  {notice.kind === "trialEnding" ? t("notice.chooseHow") : t("notice.payNow")}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </InlineAlert>
       ))}

@@ -39,6 +39,10 @@ export interface SessionContext {
   tenancy: "single" | "multi";
   /** Session policy of the platform: `maxPerUser` 0 means no limit. */
   sessions: { maxPerUser: number; onLimit: string };
+  /** The plan the person chose before paying, kept by the server (the price page, any device); `null`: none. */
+  planIntent: { plan: string; price: number | null; name: string } | null;
+  /** Consents the account must accept (again) before it uses the app; empty when it has them all. */
+  consentsMissing: readonly { type: string; version: string }[];
   locale: string;
   theme: "light" | "dark" | "system";
 }
@@ -88,6 +92,16 @@ export const meContextSchema = z.object({
   sessions: z
     .object({ max_per_user: z.number().int().min(0), on_limit: z.string().optional() })
     .optional(),
+  /** Backend 2.1k4: the plan this person chose before paying (the same in every company); `null`: none. */
+  plan_intent: z
+    .object({
+      plan_code: z.string(),
+      price_id: z.number().int().nullable(),
+      plan_name: z.string(),
+    })
+    .nullish(),
+  /** Backend 2.1k4: the required consents this account has not accepted at their current version. */
+  consents_missing: z.array(z.object({ type: z.string(), version: z.string() })).optional(),
 });
 export type MeContextWire = z.infer<typeof meContextSchema>;
 
@@ -129,6 +143,15 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
       maxPerUser: wire.sessions?.max_per_user ?? 0,
       onLimit: wire.sessions?.on_limit ?? "close_oldest",
     },
+    planIntent:
+      wire.plan_intent == null
+        ? null
+        : {
+            plan: wire.plan_intent.plan_code,
+            price: wire.plan_intent.price_id,
+            name: wire.plan_intent.plan_name,
+          },
+    consentsMissing: wire.consents_missing ?? [],
     locale: wire.preferences.locale,
     theme: wire.preferences.theme,
   };

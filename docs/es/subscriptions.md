@@ -5,9 +5,9 @@ tiene el módulo **billing** (`billing` en `GET /app/capabilities`). Sin él no 
 **Suscripción** en el menú, ni enlaces a ella: las direcciones responden 404. La tenencia `single` (una sola empresa) y
 la `multi` (varias) se comportan igual; solo cambia de quién es la suscripción (del usuario o de la empresa).
 
-> Lo que aún no está abierto: todo lo que cobra dinero. Un cambio que cuesta algo muestra su cotización y la pantalla
-> dice que los pagos aún no están abiertos; no cobra. Lo que no cobra nada, la prueba gratis, cancelar y reanudar ya
-> funcionan. (En el código esos lugares llevan la marca `TODO(2b.3)`.)
+> Todo lo que cobra dinero pasa por el checkout (ver [Pagar](checkout.md)): comprar un plan, un cambio que cobra, pagar un
+> período a mano y la prueba con tarjeta al inicio. Donde el backend no tiene ningún proveedor de pago activo, esos botones
+> no aparecen y las pantallas dicen que todavía no hay forma de pagar.
 
 ## Quién puede qué
 
@@ -23,8 +23,7 @@ habitual en SaaS (estándar de la industria).
 
 ## Lo que ve el cliente: `/billing`
 
-La entrada **Suscripción** del menú abre `/billing`, con dos pestañas: **Plan** y **Uso** (la de pagos llega con la fase
-de pagos).
+La entrada **Suscripción** del menú abre `/billing`, con dos pestañas: **Plan** y **Uso** (la de pagos no forma parte de esta versión).
 
 La pestaña **Plan** muestra el plan y su precio, el estado, las fechas y cómo se paga el próximo período, con las
 acciones que corresponden al estado. El estado es una etiqueta:
@@ -79,8 +78,9 @@ aplica**, **Periodo nuevo**) antes del botón de confirmar, para que nadie se ll
 provecho; es el estándar de la industria (Stripe, Paddle y casi todos los SaaS hacen lo mismo). Bajar ya con reembolso
 es una decisión de negocio que esta versión no ofrece.
 
-Subir mientras los pagos no están abiertos: se muestra la cotización y el diálogo solo tiene **Cerrar** (no hay botón
-**Confirmar cambio**, porque cobraría).
+Subir: se muestra la cotización con lo que cobra ahora y el diálogo lleva al checkout (**Pagar**), donde solo se paga la
+diferencia y el cambio se aplica cuando el backend dice que el pago salió bien. Donde no hay forma de pagar, el diálogo lo
+dice y solo tiene **Cerrar**; nunca cambia nada sin pagar.
 
 ### Deshacer una baja
 
@@ -115,7 +115,7 @@ La prueba sigue el ajuste `billing.trial_payment_method` de toda la app, y la pa
 | Modo    | Cuándo se pide la tarjeta | Qué hace el cliente aquí                                                                                                    |
 | ------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `end`   | Cuando termina la prueba. | **Empezar prueba gratis de 14 días** la inicia de inmediato, sin tarjeta. Antes de que termine, la pantalla dice qué hacer. |
-| `start` | Ahora, antes de empezar.  | Primero se pide la tarjeta. Ese paso necesita la fase de pagos, así que aún no hay botón (nunca uno muerto).                |
+| `start` | Ahora, antes de empezar.  | **Empezar 14 días gratis con tarjeta** abre el checkout: se guarda la tarjeta y hoy no se cobra nada.                       |
 
 **Se usa una sola vez.** Después de que alguien tuvo una prueba de una cuenta, la tarjeta del plan dice «Ya usaste tu
 prueba gratis» y no ofrece botón, aunque la suscripción haya terminado. Así evita pruebas repetidas todo servicio con
@@ -168,14 +168,14 @@ Llegan a la página de inicio de sesión con un aviso: «La empresa en la que es
 
 ## Errores que puedes ver
 
-| Situación                                      | Qué dice la pantalla                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Reanudar algo que no está por terminar         | No hay nada que reanudar: la suscripción no está marcada para terminar.              |
-| Deshacer un cambio que ya no está programado   | No hay ningún cambio de plan en espera.                                              |
-| Un plan que ya no se vende                     | Ese plan o precio no se puede elegir ahora. Elige otro.                              |
-| Cancelar lo que ya terminó                     | Esa suscripción ya terminó.                                                          |
-| Un cambio que cobraría, con los pagos cerrados | «Este cambio cobra dinero y los pagos todavía no están abiertos. No se cambió nada.» |
-| Un límite del plan                             | El aviso de límites, con o sin **Cambiar de plan**.                                  |
+| Situación                                    | Qué dice la pantalla                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| Reanudar algo que no está por terminar       | No hay nada que reanudar: la suscripción no está marcada para terminar.         |
+| Deshacer un cambio que ya no está programado | No hay ningún cambio de plan en espera.                                         |
+| Un plan que ya no se vende                   | Ese plan o precio no se puede elegir ahora. Elige otro.                         |
+| Cancelar lo que ya terminó                   | Esa suscripción ya terminó.                                                     |
+| Un cambio que cobraría, sin forma de pagar   | «Este cambio cobra dinero y todavía no hay cómo pagar aquí. No se cambió nada.» |
+| Un límite del plan                           | El aviso de límites, con o sin **Cambiar de plan**.                             |
 
 Cada cambio que se envía lleva una clave de idempotencia, así que pulsar dos veces, o reintentar tras una falla de red,
 nunca lo hace dos veces.

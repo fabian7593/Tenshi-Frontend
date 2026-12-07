@@ -48,3 +48,12 @@ instead of revoking the session. Nothing changes in the web.
 npm run tf -- doctor --production
 npm run tf -- config check --backend
 ```
+
+Also before you open to the public:
+
+- Write your own terms and privacy policy in `content/legal/` (`terms.en.md`, `terms.es.md`, `privacy.en.md`,
+  `privacy.es.md`), or point `LEGAL` to the pages of your site. Until then `/terms` and `/privacy` show an example text
+  marked as an example. The Docker image copies the `content/` folder of the project; with a read-only image you can mount
+  it instead (`content/legal` next to `server.js`).
+- In the backend set `PAYMENTS.RETURN_URL` to `<web origin>/billing/return` and `PAYMENTS.CANCEL_URL` to
+  `<web origin>/billing/plans?canceled=1` (see [Paying](checkout.md)).

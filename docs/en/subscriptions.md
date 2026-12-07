@@ -6,9 +6,9 @@ backend has the module **billing** (`billing` in `GET /app/capabilities`). Witho
 multi-company (`multi`) apps behave the same; the only difference is who the subscription belongs to (the user, or the
 company).
 
-> What is not open yet: anything that charges money. A change that costs something shows its quote and the screen says
-> that payments are not open; it does not charge. Changes that charge nothing, the free trial, canceling and resuming
-> all work now. (In the code those places are marked `TODO(2b.3)`.)
+> Anything that charges money goes through the checkout (see [Paying](checkout.md)): buying a plan, a change that
+> charges, paying a period by hand and the trial with the card at the start. Where the backend has no payment provider
+> on, those buttons do not appear and the screens say there is no way to pay yet.
 
 ## Who can do what
 
@@ -24,8 +24,7 @@ most SaaS (industry standard: whoever pays decides).
 
 ## What the customer sees: `/billing`
 
-The menu entry **Subscription** opens `/billing`, with two tabs: **Plan** and **Usage** (the tab of payments arrives
-with the payment phase).
+The menu entry **Subscription** opens `/billing`, with two tabs: **Plan** and **Usage** (the tab of payments is not part of this version).
 
 The **Plan** tab shows the plan and its price, the state, the dates and how the next period is paid, with the actions
 that fit the state. The state is a badge:
@@ -80,8 +79,9 @@ Which one do I choose? Going down at the end or now: the screen offers the end o
 for it and gets the most from it; this is the industry standard (Stripe, Paddle and most SaaS do the same). Going down
 now with a refund is a business decision that this version does not offer.
 
-Going up while payments are not open: the quote is shown, and the dialog only has **Close** (there is no **Confirm
-change** button, because it would charge).
+Going up: the quote is shown with what it charges now, and the dialog leads to the checkout (**Pay**), where only the
+difference is paid and the change applies when the backend says the payment succeeded. Where there is no way to pay, the
+dialog says so and only has **Close**; it never changes anything without paying.
 
 ### Undoing a downgrade
 
@@ -115,7 +115,7 @@ The trial follows the setting `billing.trial_payment_method` of the whole app, a
 | Mode    | When the card is asked        | What the customer does here                                                                                     |
 | ------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `end`   | When the trial ends.          | **Start free trial of 14 days** starts it right away, with no card. Before it ends, the screen says what to do. |
-| `start` | Now, before the trial starts. | The card is asked first. That step needs the payment phase, so there is no button yet (never a dead one).       |
+| `start` | Now, before the trial starts. | **Start 14 days free with a card** opens the checkout: the card is saved and nothing is charged today.          |
 
 **It is used once.** After someone had a trial of an account, the card of the plan says «You already used your free
 trial» and offers no button, even if the subscription ended. This is how every service with a trial avoids repeated
@@ -168,14 +168,14 @@ notice is shown once, and signing in again works for their other companies.
 
 ## Errors you can see
 
-| Situation                                             | What the screen says                                                            |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Resume something that is not set to end               | There is nothing to resume: the subscription is not set to end.                 |
-| Undo a change that is no longer scheduled             | There is no change of plan waiting.                                             |
-| A plan that is not sold any more                      | That plan or price cannot be chosen now. Pick another one.                      |
-| Cancel what is already over                           | That subscription is already over.                                              |
-| A change that would charge, while payments are closed | «This change charges money and payments are not open yet. Nothing was changed.» |
-| A plan limit                                          | The notice of limits, with or without **Change plan**.                          |
+| Situation                                      | What the screen says                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Resume something that is not set to end        | There is nothing to resume: the subscription is not set to end.                       |
+| Undo a change that is no longer scheduled      | There is no change of plan waiting.                                                   |
+| A plan that is not sold any more               | That plan or price cannot be chosen now. Pick another one.                            |
+| Cancel what is already over                    | That subscription is already over.                                                    |
+| A change that would charge, with no way to pay | «This change charges money and there is no way to pay here yet. Nothing was changed.» |
+| A plan limit                                   | The notice of limits, with or without **Change plan**.                                |
 
 Each change that is sent carries an idempotency key, so pressing twice, or a retry after a network failure, never does it
 twice.

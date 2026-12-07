@@ -9,6 +9,7 @@ import { readPlanIntent } from "@/lib/session/write";
 import { loadBilling, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { canManageBilling } from "./access";
+import { methodsOf } from "./payment-rules";
 import { PlanChooser } from "./components/plan-chooser";
 import { SubscriptionSummary } from "./components/subscription-summary";
 import { UsageBars } from "./components/usage-bars";
@@ -22,7 +23,7 @@ const HREF = "/billing";
  * page does). The menu rule then decides who may open it (hiding is comfort; this is the closed door). Everybody in the
  * company may read it; changing it needs the permission `organization.billing` (the owner, in a single-company app).
  */
-async function openBillingPage() {
+export async function openBillingPage() {
   await requireContext();
   const billing = await loadBilling();
   if (!billing.available) notFound();
@@ -55,11 +56,14 @@ async function Frame({ crumb, children }: { crumb?: string; children: ReactNode 
 export async function SubscriptionPage() {
   const { access } = await openBillingPage();
   if (access === null) return <NoAccess />;
-  const mine = await getMySubscription(access.session);
+  const [mine, catalog] = await Promise.all([getMySubscription(access.session), loadPublicPlans()]);
   return (
     <Frame>
       {mine.ok ? (
         <SubscriptionSummary
+          payable={
+            catalog.ok && methodsOf(catalog.value.providers, { savesCard: false }).length > 0
+          }
           data={mine.value}
           now={new Date().toISOString()}
           canManage={canManageBilling(access.context)}
@@ -95,15 +99,19 @@ const first = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? value[0] : value;
 
 /**
- * `/billing/plans`: choose or change the plan. The plan the visitor chose on the price page (in the address, or in the
- * small cookie that kept it through the sign-up) is pointed out; the cookie is used up by the chooser once it shows it.
+ * `/billing/plans`: choose or change the plan. The plan the person chose before (in the address, or on the SERVER as
+ * `plan_intent` of the context, so it follows them to any device; the small cookie of the browser is only the fallback) is
+ * pointed out; the chooser uses it up once it shows it. `?canceled=1` is where a canceled checkout comes back to.
  */
 export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { access, billing } = await openBillingPage();
   if (access === null) return <NoAccess />;
   const [t, params] = await Promise.all([getTranslations("billing.choose"), searchParams]);
+  const stored = access.context.planIntent;
   const intent =
-    planIntentFrom(first(params.plan), first(params.price)) ?? (await readPlanIntent());
+    planIntentFrom(first(params.plan), first(params.price)) ??
+    (stored === null ? null : { plan: stored.plan, price: stored.price }) ??
+    (await readPlanIntent());
   const [catalog, mine] = await Promise.all([loadPublicPlans(), getMySubscription(access.session)]);
   return (
     <>
@@ -132,6 +140,8 @@ export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<P
           mine={mine.value}
           canManage={canManageBilling(access.context)}
           intent={intent}
+          canceled={first(params.canceled) === "1"}
+          payable={methodsOf(catalog.value.providers, { savesCard: false }).length > 0}
         />
       )}
     </>

@@ -398,6 +398,70 @@
       },
       "additionalProperties": false
     },
+    "LEGAL": {
+      "default": {
+        "TERMS": {
+          "SOURCE": "file",
+          "URL": ""
+        },
+        "PRIVACY": {
+          "SOURCE": "file",
+          "URL": ""
+        }
+      },
+      "type": "object",
+      "properties": {
+        "TERMS": {
+          "default": {
+            "SOURCE": "file",
+            "URL": ""
+          },
+          "type": "object",
+          "properties": {
+            "SOURCE": {
+              "default": "file",
+              "description": "\"file\": the text is content/legal/<name>.<language>.md of the project (the example template while there is none). \"link\": the page is somewhere else (URL)",
+              "type": "string",
+              "enum": [
+                "file",
+                "link"
+              ]
+            },
+            "URL": {
+              "default": "",
+              "description": "The https address of the page when SOURCE is \"link\"; empty otherwise",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "PRIVACY": {
+          "default": {
+            "SOURCE": "file",
+            "URL": ""
+          },
+          "type": "object",
+          "properties": {
+            "SOURCE": {
+              "default": "file",
+              "description": "\"file\": the text is content/legal/<name>.<language>.md of the project (the example template while there is none). \"link\": the page is somewhere else (URL)",
+              "type": "string",
+              "enum": [
+                "file",
+                "link"
+              ]
+            },
+            "URL": {
+              "default": "",
+              "description": "The https address of the page when SOURCE is \"link\"; empty otherwise",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "I18N": {
       "default": {
         "DEFAULT_LOCALE": "en",

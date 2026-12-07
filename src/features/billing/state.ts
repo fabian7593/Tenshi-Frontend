@@ -1,5 +1,6 @@
 import type { ErrorView } from "@/lib/api-error";
 import type { ChangeQuote } from "./change-rules";
+import type { CheckoutOutcome, PaymentView } from "./payment-rules";
 import type { PriceView } from "./plan-rules";
 import type { Target } from "./admin-rules";
 import type { QuotaNotice } from "./quota";
@@ -49,6 +50,30 @@ export interface ChangeState {
   quota?: QuotaNotice;
   scheduled?: boolean;
   effectiveAt?: string;
+}
+
+/**
+ * Result of the action that pays (buy, change, renew, trial with the card). The screen follows `outcome`; `lost` says
+ * no answer came back (the same key is sent again); `blocked` is the `409` of the backend while another payment of the
+ * person has an unknown result ("we are confirming, do not pay again"); `trialUnavailable` is `409 trial_not_available`.
+ */
+export interface CheckoutState {
+  outcome?: CheckoutOutcome;
+  /** When the plan paid runs to (ISO), for the success screen. */
+  until?: string | null;
+  view?: ErrorView;
+  lost?: true;
+  blocked?: true;
+  trialUnavailable?: true;
+  quota?: QuotaNotice;
+}
+
+/** Result of reading a payment on the return page. */
+export interface PaymentState {
+  payment?: PaymentView;
+  view?: ErrorView;
+  /** The reference is not one of my payments. */
+  notFound?: true;
 }
 
 /** Result of the search of who a gift goes to. */

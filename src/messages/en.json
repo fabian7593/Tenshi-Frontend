@@ -115,7 +115,9 @@
       "already_canceled": "That subscription is already over.",
       "idempotency_key_reused": "That attempt was already used with other data. Try again.",
       "invalid_request": "Check what you chose and try again.",
-      "payment_needed": "This step needs a payment, and payments are not open yet.",
+      "payment_needed": "This step needs a payment. Choose how to pay in the checkout.",
+      "trial_not_available": "You already used your free trial. Nothing was charged.",
+      "payment_being_verified": "We are confirming your last payment. Do not pay again.",
       "quota_exceeded": "You reached a limit of your plan. It starts again when the period resets."
     }
   },
@@ -312,6 +314,7 @@
       "invalidForm": "Check what you typed and try again.",
       "tooManyRequests": "Too many attempts. Wait a moment and try again.",
       "unavailable": "The service is not answering. Try again in a moment.",
+      "consentsRequired": "The terms changed while you were typing. Reload the page, read them and accept again.",
       "expired": "Your sign-in took too long. Start again."
     },
     "providers": {

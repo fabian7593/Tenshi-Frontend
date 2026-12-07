@@ -363,8 +363,9 @@ Minimum needed, with the reason. None of them blocks 2a.
   - The price list is cached with `unstable_cache` (30 s, `TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`, tag `plans`); every
     plan or price action invalidates it. A stale copy is served once while a new one is read (stale-while-revalidate).
   - The plan chosen on `/pricing` travels as `?plan=&price=` through register, sign-in and the confirmation page, and waits
-    in the httpOnly cookie `tenshi_plan` (7 days, `code` or `code:price`). Limits: another device loses it; social sign-up
-    does not carry it.
+    in the httpOnly cookie `tenshi_plan` (7 days, `code` or `code:price`). Limits of 2b.1 (another device loses it; social
+    sign-up does not carry it): lifted in 2b.3, where the choice lives on the server (`plan_intent`) and the cookie is only
+    a fallback.
   - A signed-in visitor's button goes to `/app` (`TODO(2b.2)` in `pricing-grid.tsx`): the screen that chooses the plan
     belongs to 2b.2.
   - The mock backend answers `GET /plans`, `/plan/*` and `/plan_price/*`, and has `/__billing` (`on`, `trial`, `empty`,
@@ -379,10 +380,10 @@ Minimum needed, with the reason. None of them blocks 2a.
   - The rule (c) is shown from the backend quote (`GET /me/subscription/change/quote`): up applies now with a prorated
     charge, down at the end of the period, a trial changes now and charges nothing. The confirm button exists only when the
     quote charges nothing; a change that charges is refused by the web (`payment_needed`) and shows "Close" only. These
-    places carry `TODO(2b.3)` (quote that charges, trial with the card at the start, paying a late or manual period, adding
-    a payment method).
+    places carried `TODO(2b.3)` (quote that charges, trial with the card at the start, paying a late or manual period,
+    adding a payment method); 2b.3 replaced every one with the checkout.
   - The trial is started once (`trial_available`); the card of the plan then says it was used. With `trial_payment_method`
-    `start` there is no button yet (it needs the card).
+    `start` there was no button yet (it needs the card): 2b.3 opens the checkout from it.
   - The plan chosen on the price page now also survives a social sign-up (`oauth-handlers.ts` writes the cookie) and lands
     the person on `/billing/plans`; `/billing` joined the allowed `returnTo` paths. The chooser keeps the choice from its first
     render because using up the cookie draws the page again without it.
@@ -399,3 +400,42 @@ Minimum needed, with the reason. None of them blocks 2a.
     and `/subscriptions`, and `/__billing` takes `sub` (scenario), `owner`, `trialAvailable` and `usage`. The mock gives
     `organization.billing` to the owner role only.
   - Tests: `e2e/subscription.spec.ts` and `e2e/platform-subscriptions.spec.ts` (and vitest next to each rule).
+
+- **2b.3 (2026-12-07):** paying. Everything that charges money goes through one screen, `/billing/checkout`
+  (`kind=buy|change|renew|trial`), and the way back from a hosted page is `/billing/return?payment=<reference>`; the guide
+  is `docs/en/checkout.md` (`docs/es/checkout.md`). Also in this phase: the terms at sign-up, the gate of terms, the public
+  legal pages and the plan chosen on the server. Contract synced from backend 2.1k.4. Decisions to approve:
+  - The amount is never computed by the web: the summary shows the price, the quote or the price now paid; the backend takes
+    the amount from the plan. The only success is `status: succeeded` from the backend (`payment-rules.ts`,
+    `return-rules.ts`).
+  - Methods come from `GET /plans` `payment_providers`: cards first (Stripe, Tilopay), then PayPal, then the rest. Only a
+    provider with a `redirect` flow is offered (hosted page: the smallest PCI scope), plus the `fake` provider with test
+    cards (`fake_tok_success|decline|timeout|unreachable`) when the backend has it. Everything else is `TODO(2c)`:
+    `authenticate`, `embedded`, `manual_instructions` show "not available here yet" and never a success.
+  - One `Idempotency-Key` per attempt (`crypto.randomUUID()`); the same key is reused only when no answer came back
+    (network, timeout, 5xx); any real answer (paid, refused, failed) ends the attempt and the next one gets a new key. A
+    second click while a call is running is ignored.
+  - `unknown` and the `409` without a code say "Estamos confirmando tu pago; no vuelvas a pagar" and block nothing else.
+  - The return page sends only the five Tilopay keys (`token`, `code`, `brand`, `crd`, `last-digits`) to
+    `POST /me/payments/:id/confirm`, polls `GET /me/payments/:id` with growing waits (1 s x 1.6, up to 8 s) for
+    `TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS` (new variable, default 60, 3 to 600) and then says it keeps confirming.
+    `PAYMENTS.RETURN_URL` = `<origin>/billing/return`; `PAYMENTS.CANCEL_URL` = `<origin>/billing/plans?canceled=1`.
+  - CONTRACT GAP: there is no lookup of a payment by its reference; the return page uses `GET /me/payments?q=<reference>`
+    and takes the exact match. A `GET /me/payments/by_reference/{reference}` would be cleaner.
+  - Every `TODO(2b.3)` button is now a link to the checkout (paid price, upgrade with `charge_now > 0`, "Pagar ahora" for a
+    manual or late renewal via `POST /me/subscription/renew`, "Elegir cómo pagar" at the end of a no-card trial, the trial
+    with a card at the start). The trial is requested with `trial: true`; `409 trial_not_available` says the trial was
+    used and refreshes. A canceled or expired subscription now offers a purchase.
+  - Terms: `required_consents` of the capabilities gives one checkbox per text, each linked to its page; the web sends the
+    versions the backend published. `consents_missing` of `/me/context` puts one gate in front of the app pages (not the
+    account area) and posts `POST /privacy/consents/batch`. `/terms` and `/privacy` are configurable (`LEGAL`: a markdown
+    file per language in `content/legal`, or an https link); the default is an example template, marked as an example.
+  - The plan chosen lives on the server: register sends `plan_intent`, a social sign-up with the cookie does
+    `PUT /me/plan_intent`, sign-in on any device lands on `/billing/plans` with it (after "create your company" in multi
+    mode) and it is forgotten (`DELETE`) when the person subscribes or starts the trial. The cookie is a fallback.
+  - Template configurability (principle XIII): without billing or payments there is no checkout (404) and no links; `single`
+    and `multi`, trial `end` and `start`, automatic and manual renewal, no `required_consents` and no fake provider all work.
+  - The mock backend gained payments (`e2e/mock-backend/payments.ts`: mandatory `Idempotency-Key`, 422 on a reused key with
+    another request, `pending` to `succeeded` after N queries, `confirm`, the 409) and consents and plan intents
+    (`intents.ts`, `/__intents`); `/__billing` takes `providers`, `pollsToSucceed`, `redirectOutcome`, `forced`, `blocked`.
+  - Tests: `e2e/checkout.spec.ts`, `e2e/consents.spec.ts` and vitest next to each rule.

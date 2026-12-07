@@ -9,6 +9,7 @@ export type { SignInNotice } from "./components/sign-in-form";
 export { TwoFactorForm } from "./components/two-factor-form";
 export { ForgotPasswordForm } from "./components/forgot-form";
 export {
+  AcceptTermsPage,
   ConfirmEmailPage,
   ConfirmPage,
   ForgotPasswordRoute,

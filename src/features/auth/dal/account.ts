@@ -12,7 +12,17 @@ const failed = (requestId: string): Result<never, ApiError> => ({
 
 /** `POST /auth/register`: the account stays pending until the person opens the link of the email. */
 export async function register(
-  input: { firstName: string; lastName: string; email: string; password: string; language: string },
+  input: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    language: string;
+    /** The consents accepted, each with the version the backend named (`required_consents`). */
+    consents?: readonly { type: string; version: string }[];
+    /** The plan chosen on the price page: the backend keeps it for the person (an invalid one is ignored there). */
+    planIntent?: { plan: string; price: number | null } | null;
+  },
   clientIp: string | undefined,
 ): Promise<Result<unknown, ApiError>> {
   return tenshi().request({
@@ -24,6 +34,12 @@ export async function register(
       email: input.email,
       password: input.password,
       language: input.language,
+      ...(input.consents !== undefined && input.consents.length > 0
+        ? { consents: input.consents.map(({ type, version }) => ({ type, version })) }
+        : {}),
+      ...(input.planIntent === undefined || input.planIntent === null
+        ? {}
+        : { plan_intent: { plan_code: input.planIntent.plan, price_id: input.planIntent.price } }),
     },
     clientIp,
     schema: anyEnvelope,

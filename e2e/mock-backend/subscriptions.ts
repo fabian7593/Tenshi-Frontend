@@ -1,4 +1,5 @@
 import type { createCompaniesMock } from "./companies";
+import type { createPaymentsMock } from "./payments";
 import type { createPlansMock, Plan, Price } from "./plans";
 import type { Call, Reply } from "./platform";
 import { USERS, findUser, type MockUser } from "./users";
@@ -14,6 +15,7 @@ import { USERS, findUser, type MockUser } from "./users";
 
 type Companies = ReturnType<typeof createCompaniesMock>;
 type Plans = ReturnType<typeof createPlansMock>;
+type Payments = ReturnType<typeof createPaymentsMock>;
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOTICE_DAYS = 7;
@@ -44,6 +46,7 @@ export type Scenario =
   | "teamActive"
   | "activeManual"
   | "payDue"
+  | "payDueYearly"
   | "trial"
   | "pastDueAuto"
   | "pastDueManual"
@@ -56,6 +59,7 @@ const SCENARIOS: readonly Scenario[] = [
   "teamActive",
   "activeManual",
   "payDue",
+  "payDueYearly",
   "trial",
   "pastDueAuto",
   "pastDueManual",
@@ -82,6 +86,7 @@ const ok = (data: unknown, extra = {}): Reply => ({
 });
 const TEXT: Record<number, string> = {
   400: "Bad Request",
+  422: "Unprocessable Entity",
   402: "Payment Required",
   403: "Forbidden",
   404: "Not Found",
@@ -110,7 +115,7 @@ export interface SubscriptionsWho {
   can: (permission: string) => boolean;
 }
 
-export function createSubscriptionsMock(plans: Plans, companies: Companies) {
+export function createSubscriptionsMock(plans: Plans, companies: Companies, pay: Payments) {
   const subs = new Map<string, Sub | null>();
   const trialUsed = new Set<string>();
   const keys = new Map<string, { fingerprint: string; reply: Reply }>();
@@ -164,6 +169,9 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
         return { ...base, auto: false, card: null, end: now + 25 * DAY };
       case "payDue":
         return { ...base, auto: false, card: null, end: now + 5 * DAY };
+      // On the yearly price of Pro (id 2) while the plan still sells the monthly one first
+      case "payDueYearly":
+        return { ...base, priceId: 2, auto: false, card: null, end: now + 5 * DAY };
       case "trial": {
         const savedCard = plans.lookup.trialMode() === "start";
         return {
@@ -255,6 +263,10 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
     const current = live(sub) ? priceOf(sub) : undefined;
     const fallback = plans.lookup.defaultPlan();
     const plan = current?.plan ?? fallback;
+    // Like the backend: `plan.price` is the FIRST price the plan sells; `subscription.price` is the one the subscription
+    // is on, which is what a renewal charges
+    const first = plan?.prices.find((item) => item.status === "active");
+    const paid = current?.price;
     return ok({
       plan:
         plan === undefined
@@ -262,12 +274,29 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
           : {
               code: plan.code,
               name: plan.name,
-              price: current?.price.amount ?? 0,
-              currency: "USD",
-              interval: current?.price.interval ?? null,
+              price: first?.amount ?? 0,
+              currency: first?.currency ?? "USD",
+              interval: first?.interval ?? null,
               is_default: plan.is_default,
             },
-      subscription: sub === null ? null : wire(sub),
+      subscription:
+        sub === null
+          ? null
+          : {
+              ...wire(sub),
+              price:
+                paid === undefined
+                  ? null
+                  : {
+                      price_id: paid.id,
+                      amount: paid.amount,
+                      amount_display: (paid.amount / 100).toFixed(2),
+                      currency: paid.currency,
+                      type: paid.type,
+                      interval: paid.interval,
+                      interval_count: paid.interval_count,
+                    },
+            },
       trial_available: !live(sub) && state.trialAvailable && !trialUsed.has(owner),
     });
   };
@@ -345,22 +374,31 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
   const needsBilling = (who: SubscriptionsWho): Reply | null =>
     who.user.tenancy === "single" || who.can("organization.billing") ? null : refuse(403, null);
 
-  /** A call with an `Idempotency-Key`: the same key and body answers the same, another body is refused. */
+  /**
+   * A call with an `Idempotency-Key` (mandatory): the same key and the same request answers the same, another request
+   * with that key is refused with 422 (as the real backend does).
+   */
   const once = (call: Call, owner: string, make: () => Reply): Reply => {
     if (call.idempotencyKey === undefined || call.idempotencyKey.length < 8)
       return refuse(400, "invalid_request");
-    const slot = `${owner}|${call.path}|${call.idempotencyKey}`;
-    const fingerprint = JSON.stringify(call.body);
+    const slot = `${owner}|${call.idempotencyKey}`;
+    const fingerprint = `${call.path}|${JSON.stringify(call.body)}`;
     const seen = keys.get(slot);
     if (seen !== undefined)
-      return seen.fingerprint === fingerprint ? seen.reply : refuse(409, "idempotency_key_reused");
+      return seen.fingerprint === fingerprint ? seen.reply : refuse(422, "idempotency_key_reused");
     const reply = make();
     if (reply.status < 400) keys.set(slot, { fingerprint, reply });
     return reply;
   };
 
+  /** Whether the provider the person paid with renews the subscription by itself (and keeps the card). */
+  const autoOf = (provider: unknown): boolean =>
+    pay.providers().find((item) => item.name === provider)?.renews_automatically === true;
+
   const meRoute = (call: Call, who: SubscriptionsWho): Reply | null => {
     const { method, path, query, body } = call;
+    if (path.startsWith("/me/payments"))
+      return plans.isOn() ? pay.route(call, ownerOf(who)) : refuse(404, null);
     if (!path.startsWith("/me/subscription") && path !== "/me/usage") return null;
     if (!plans.isOn()) return refuse(404, null);
     const owner = ownerOf(who);
@@ -383,10 +421,11 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
           return refuse(400, "invalid_plan");
         if (live(sub)) return refuse(409, "invalid_request");
         const free = target.price.trial_days > 0 && state.trialAvailable && !trialUsed.has(owner);
-        // The card at the start, or a price with no trial: a payment has to happen first (phase 2b.3)
-        if (!free || plans.lookup.trialMode() === "start") return ok({ subscription: null });
+        const wantsTrial = body.trial === true;
+        // A trial that was asked for and is not there (used already, or this price has none): nothing is charged
+        if (wantsTrial && !free) return refuse(409, "trial_not_available");
         const now = Date.now();
-        const created: Sub = {
+        const trial = (): Sub => ({
           ...active(owner),
           planCode: target.plan.code,
           priceId: target.price.id,
@@ -396,10 +435,86 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
           trialEndsAt: now + target.price.trial_days * DAY,
           auto: false,
           card: null,
-        };
-        subs.set(owner, created);
-        trialUsed.add(owner);
-        return ok({ subscription: wire(created) });
+        });
+        if (wantsTrial && plans.lookup.trialMode() === "end") {
+          const created = trial();
+          subs.set(owner, created);
+          trialUsed.add(owner);
+          return ok({
+            payment: null,
+            next_action: { type: "none", url: null },
+            subscription: wire(created),
+          });
+        }
+        if (typeof body.provider !== "string") return refuse(400, "invalid_request");
+        const auto = autoOf(body.provider);
+        // The card at the start: a payment of 0 that saves the card; the trial begins when it succeeds
+        if (wantsTrial)
+          return pay.start({
+            owner,
+            amount: 0,
+            currency: target.price.currency,
+            purpose: "trial_setup",
+            provider: body.provider,
+            flow: body.flow,
+            token: body.payment_method_token,
+            key: call.idempotencyKey ?? "",
+            apply: () => {
+              const created = { ...trial(), auto, card: auto ? active(owner).card : null };
+              subs.set(owner, created);
+              trialUsed.add(owner);
+              return wire(created);
+            },
+          });
+        return pay.start({
+          owner,
+          amount: target.price.amount,
+          currency: target.price.currency,
+          purpose: "subscription",
+          provider: body.provider,
+          flow: body.flow,
+          token: body.payment_method_token,
+          key: call.idempotencyKey ?? "",
+          apply: () => {
+            const created: Sub = {
+              ...active(owner),
+              planCode: target.plan.code,
+              priceId: target.price.id,
+              start: now,
+              end: now + lengthOf(target.price),
+              auto,
+              card: auto ? active(owner).card : null,
+            };
+            subs.set(owner, created);
+            return wire(created);
+          },
+        });
+      });
+    }
+    if (path === "/me/subscription/renew") {
+      return once(call, owner, () => {
+        if (!live(sub)) return refuse(404, "not_found");
+        const current = priceOf(sub);
+        if (current === undefined || typeof body.provider !== "string")
+          return refuse(400, "invalid_request");
+        return pay.start({
+          owner,
+          amount: current.price.amount,
+          currency: current.price.currency,
+          purpose: "subscription_renewal",
+          provider: body.provider,
+          flow: body.flow,
+          token: body.payment_method_token,
+          key: call.idempotencyKey ?? "",
+          apply: () => {
+            sub.end = Math.max(sub.end, Date.now()) + lengthOf(current.price);
+            sub.status = "active";
+            sub.pastDueSince = null;
+            sub.nextRetryAt = null;
+            sub.graceEndsAt = null;
+            return wire(sub);
+          },
+        });
       });
     }
     if (path === "/me/subscription/change") {
@@ -407,7 +522,29 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies) {
         if (!live(sub)) return refuse(404, "not_found");
         const result = quoteOf(sub, Number(body.price_id));
         if (!("quote" in result)) return result;
-        if (result.quote.charge_now > 0) return refuse(402, "payment_required");
+        const target = result.target;
+        const charge = result.quote.charge_now;
+        if (charge > 0) {
+          if (typeof body.provider !== "string" || !pay.offered())
+            return refuse(402, "payment_required");
+          return pay.start({
+            owner,
+            amount: charge,
+            currency: "USD",
+            purpose: "subscription_change",
+            provider: body.provider,
+            flow: body.flow,
+            token: body.payment_method_token,
+            key: call.idempotencyKey ?? "",
+            apply: () => {
+              sub.planCode = target.plan.code;
+              sub.priceId = target.price.id;
+              sub.scheduled = null;
+              state.lastChange = { priceId: target.price.id, status: "applied" };
+              return wire(sub);
+            },
+          });
+        }
         const status = result.quote.applies === "now" ? "applied" : "scheduled";
         if (status === "applied") {
           sub.planCode = result.target.plan.code;

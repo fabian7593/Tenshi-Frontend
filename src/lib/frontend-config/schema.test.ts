@@ -55,6 +55,18 @@ describe("frontend configuration", () => {
     expect(result.ok).toBe(false);
   });
 
+  it("takes the legal pages from a file by default, and a link only with an https address", () => {
+    const base = resolveFrontendConfig([{}]);
+    expect(base.ok && base.config.LEGAL.TERMS).toEqual({ SOURCE: "file", URL: "" });
+    const linked = resolveFrontendConfig([
+      { LEGAL: { PRIVACY: { SOURCE: "link", URL: "https://example.com/privacy" } } },
+    ]);
+    expect(linked.ok && linked.config.LEGAL.PRIVACY.URL).toBe("https://example.com/privacy");
+    for (const URL of ["http://example.com/p", "javascript:alert(1)", "", "not a url"]) {
+      expect(resolveFrontendConfig([{ LEGAL: { TERMS: { SOURCE: "link", URL } } }]).ok).toBe(false);
+    }
+  });
+
   it("refuses values that look like secrets without echoing them", () => {
     const value = `v1:${"A".repeat(43)}=`;
     const result = resolveFrontendConfig([{ BRAND: { NAME: value } }]);

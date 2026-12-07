@@ -40,14 +40,18 @@ export async function createCompanyAction(
   _previous: CompanyState,
   formData: FormData,
 ): Promise<CompanyState> {
-  const { session } = await requireContext();
+  const { session, context } = await requireContext();
   const name = readCompanyName(formData.get("name"));
   if (!name.ok) return { view: name.view };
   const created = await addCompany(session, name.name);
   if (!created.ok) return failed(created.error);
   const entered = await enterCompany(session, created.value.id);
   if (!entered.ok) return failed(entered.error);
-  return redirect((await readPlanIntent()) === null ? "/app" : "/billing/plans");
+  // The plan chosen lives on the server (`plan_intent`); the cookie of this browser is only the fallback
+  const chose =
+    context.modules.has("billing") &&
+    (context.planIntent !== null || (await readPlanIntent()) !== null);
+  return redirect(chose ? "/billing/plans" : "/app");
 }
 
 /** Renames the company of the session (`PUT /organization/edit`). Needs `organization.update`. */

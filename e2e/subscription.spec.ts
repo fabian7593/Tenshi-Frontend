@@ -60,7 +60,7 @@ test.describe("choosing a plan and the free trial", () => {
     // The trial ended and the subscription is over: the trial does not come back
     await billing(request, { sub: "none", owner: USERS.client });
     await open(page, "/billing/plans");
-    await expect(card(page, "pro")).toHaveAttribute("data-offer", "trialUsed");
+    await expect(card(page, "pro")).toHaveAttribute("data-offer", "buy");
     await expect(card(page, "pro").getByTestId("trial-used")).toHaveText(
       "You already used your free trial",
     );
@@ -116,7 +116,7 @@ test.describe("changing the plan", () => {
     await expect(page.getByTestId("subscription-scheduled")).toHaveCount(0);
   });
 
-  test("an upgrade shows what it charges and, while payments are not open, only lets you close", async ({
+  test("an upgrade shows what it charges and leads to the checkout, and closing it changes nothing", async ({
     page,
     request,
   }) => {
@@ -129,8 +129,12 @@ test.describe("changing the plan", () => {
     await expect(dialog).toContainText("You move up now");
     await expect(quote).toContainText("Charged now");
     await expect(quote).toContainText("Credit for the time you did not use");
-    await expect(dialog).toContainText("payments are not open yet");
+    await expect(dialog).toContainText("The next step is to choose how to pay");
     await expect(dialog.getByRole("button", { name: "Confirm change" })).toHaveCount(0);
+    await expect(dialog.getByTestId("change-pay")).toHaveAttribute(
+      "href",
+      /^\/billing\/checkout\?kind=change/,
+    );
     await dialog.getByRole("button", { name: "Close" }).first().click();
     await expect(dialog).toHaveCount(0);
     // Nothing changed

@@ -208,7 +208,7 @@ const planWire = (plan: Plan, admin: boolean) => ({
 const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
 const KEY = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
 
-export function createPlansMock() {
+export function createPlansMock(providers: () => unknown[] = () => []) {
   let plans = seed();
   let nextPlan = 10;
   let nextPrice = 100;
@@ -357,7 +357,7 @@ export function createPlansMock() {
               : wire;
           }),
           default_plan: plans.find((plan) => plan.is_default)?.code ?? "",
-          payment_providers: [],
+          payment_providers: providers(),
         },
         "Get Plans Successful",
       );

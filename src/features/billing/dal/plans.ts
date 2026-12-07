@@ -14,6 +14,7 @@ import {
   type Result,
 } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
+import type { ProviderView } from "../payment-rules";
 import type { PlanView, PriceView } from "../plan-rules";
 import { planWire, toPlanView, toPriceView } from "./wire";
 
@@ -30,13 +31,22 @@ const publicListWire = envelope(
   z.object({
     plans: z.array(planWire),
     default_plan: z.string(),
-    payment_providers: z.array(z.object({ name: z.string(), flows: z.array(z.string()) })),
+    payment_providers: z.array(
+      z.object({
+        name: z.string(),
+        flows: z.array(z.string()),
+        renews_automatically: z.boolean().optional(),
+        saves_card_for_trial: z.boolean().optional(),
+      }),
+    ),
   }),
 );
 
 export interface PublicCatalog {
   plans: PlanView[];
   defaultPlan: string;
+  /** The payment providers that are on (empty when the payments module is off): the checkout offers these. */
+  providers: ProviderView[];
 }
 
 /** Fails (throws) when the backend does not answer, so the failure is never kept in the cache. */
@@ -46,6 +56,12 @@ async function readPublic(): Promise<PublicCatalog> {
   return {
     plans: result.value.data.plans.map(toPlanView),
     defaultPlan: result.value.data.default_plan,
+    providers: result.value.data.payment_providers.map((provider) => ({
+      name: provider.name,
+      flows: provider.flows,
+      renewsAutomatically: provider.renews_automatically ?? false,
+      savesCardForTrial: provider.saves_card_for_trial ?? false,
+    })),
   };
 }
 

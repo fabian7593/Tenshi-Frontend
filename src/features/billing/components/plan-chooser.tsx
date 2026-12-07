@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Button, InlineAlert, cn } from "@/components/ui";
+import { InlineAlert, cn } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { TrialPaymentMethod } from "@/lib/capabilities";
 import type { PlanIntent } from "@/lib/session/plan-intent";
@@ -19,6 +19,7 @@ import {
 } from "../plan-rules";
 import type { QuotaNotice } from "../quota";
 import { offerFor, type MySubscription } from "../subscription-rules";
+import { CardAction } from "./card-action";
 import { ChangeDialog } from "./change-dialog";
 import { IntervalSwitch } from "./interval-switch";
 import { LimitReached } from "./limit-reached";
@@ -26,9 +27,9 @@ import { PriceCard } from "./price-card";
 
 /**
  * The screen that chooses or changes the plan: the same cards as the price page, the plan of the account marked, the
- * plan the visitor chose on the price page pointed out (and its cookie used up). With no subscription a price with a
- * free trial and no card at the start starts the trial (once); with one, another recurring price opens the quote of the
- * change. Anything that needs a payment has no button yet: TODO(2b.3).
+ * plan the person chose before (kept on the server, with the cookie as a fallback) pointed out and then used up. With no
+ * subscription a price with a free trial and no card at the start starts the trial (once); anything that pays goes to the
+ * checkout; with a subscription, another recurring price opens the quote of the change.
  */
 export function PlanChooser({
   plans,
@@ -37,7 +38,13 @@ export function PlanChooser({
   mine,
   canManage,
   intent: arrived,
+  canceled = false,
+  payable,
 }: {
+  /** The backend has a way to pay that this web can use: without it no card leads to the checkout. */
+  payable: boolean;
+  /** The customer came back from a checkout they canceled: nothing was charged. */
+  canceled?: boolean;
   plans: readonly PlanView[];
   trialMode: TrialPaymentMethod;
   /** When the page was drawn (ISO). */
@@ -89,6 +96,8 @@ export function PlanChooser({
       } else {
         setQuota(result.quota ?? null);
         setFailure(result.quota === undefined ? errors.text(result.view) : undefined);
+        // The trial was used (even a second ago in another tab): the cards are drawn again without it
+        if (result.view?.reason === "trial_not_available") router.refresh();
       }
     });
   };
@@ -102,6 +111,13 @@ export function PlanChooser({
           </p>
         </InlineAlert>
       )}
+      {canceled ? (
+        <InlineAlert tone="info">
+          <p className="m-0" data-testid="checkout-canceled">
+            {t("canceled")}
+          </p>
+        </InlineAlert>
+      ) : null}
       {quota === null ? null : <LimitReached notice={quota} canChange={canManage} />}
       {failure === undefined ? null : (
         <InlineAlert tone="danger">
@@ -116,7 +132,7 @@ export function PlanChooser({
         </InlineAlert>
       )}
       {canManage ? (
-        <p className="m-0 text-center text-sm text-muted">{t("payLater")}</p>
+        <p className="m-0 text-center text-sm text-muted">{t("paySafe")}</p>
       ) : (
         <p className="m-0 text-center text-sm text-muted" data-testid="choose-read-only">
           {t("readOnly")}
@@ -159,38 +175,19 @@ export function PlanChooser({
                 featured={primary}
                 trial={trial}
                 action={
-                  offer.kind === "current" ? (
-                    <Button variant="secondary" size="lg" className="w-full" disabled>
-                      {t("currentBadge")}
-                    </Button>
-                  ) : offer.kind === "trialUsed" ? (
-                    <p className="m-0 text-center text-sm text-muted" data-testid="trial-used">
-                      {t("trialUsed")}
-                    </p>
-                  ) : offer.kind === "startTrial" && canManage && price !== null ? (
-                    <Button
-                      variant={primary ? "primary" : "secondary"}
-                      size="lg"
-                      className="w-full"
-                      loading={pending}
-                      onClick={() => {
-                        startTrial(plan.code, price.id);
-                      }}
-                    >
-                      {t("trialStart", { days: offer.days })}
-                    </Button>
-                  ) : offer.kind === "change" && canManage && price !== null ? (
-                    <Button
-                      variant={primary ? "primary" : "secondary"}
-                      size="lg"
-                      className="w-full"
-                      onClick={() => {
-                        setChanging({ priceId: price.id, name: plan.name });
-                      }}
-                    >
-                      {t("change", { name: plan.name })}
-                    </Button>
-                  ) : null
+                  <CardAction
+                    offer={offer}
+                    plan={plan}
+                    price={price}
+                    primary={primary}
+                    canManage={canManage}
+                    payable={payable}
+                    pending={pending}
+                    onStartTrial={startTrial}
+                    onChange={(priceId, name) => {
+                      setChanging({ priceId, name });
+                    }}
+                  />
                 }
               />
             </div>
@@ -200,6 +197,7 @@ export function PlanChooser({
       <p className="m-0 text-center text-[13px] text-muted">{pricing("note")}</p>
       {changing === null ? null : (
         <ChangeDialog
+          payable={payable}
           priceId={changing.priceId}
           planName={changing.name}
           onClose={() => {

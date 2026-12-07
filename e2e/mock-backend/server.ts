@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { createCompaniesMock, forbidden, invalid, ok, refuse } from "./companies";
 import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
+import { createIntentsMock } from "./intents";
+import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
 import { createPlatformMock, type Reply } from "./platform";
 import { createSubscriptionsMock } from "./subscriptions";
@@ -89,10 +91,12 @@ export function createMockBackend(options: MockOptions) {
   const refreshTokens = new Map<string, { sid: string; used: boolean }>();
   const challenges = new Map<string, { user: MockUser; wrong: number }>();
   const preferences = new Map<string, Record<string, unknown>>();
-  const plans = createPlansMock();
+  const payments = createPaymentsMock();
+  const plans = createPlansMock(payments.providers);
+  const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability);
   const companies = createCompaniesMock();
-  const subscriptions = createSubscriptionsMock(plans, companies);
+  const subscriptions = createSubscriptionsMock(plans, companies, payments);
   const people = createMembersMock(companies);
   const oauth = createOAuthMock();
   const support = createSupportMock();
@@ -271,6 +275,7 @@ export function createMockBackend(options: MockOptions) {
               organization_id: visit.organizationId,
             },
       permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
+      ...intents.context(session.user.email),
       ui: session.user.ui,
       modules: session.user.modules.filter((name) => name !== "billing" || plans.isOn()),
       tenancy: session.user.tenancy,
@@ -308,6 +313,8 @@ export function createMockBackend(options: MockOptions) {
       preferences.clear();
       platform.reset();
       plans.reset();
+      payments.reset();
+      intents.reset();
       subscriptions.reset();
       companies.reset();
       support.reset();
@@ -368,7 +375,16 @@ export function createMockBackend(options: MockOptions) {
     // and puts the subscriptions in a state of the screens (`sub`, `owner`, `trialAvailable`, `usage`)
     if (path === "/__billing") {
       const body = await readBody(request);
-      return send(response, 200, { ...plans.control(body), ...subscriptions.control(body) });
+      return send(response, 200, {
+        ...plans.control(body),
+        ...subscriptions.control(body),
+        ...payments.control(body),
+      });
+    }
+    // The consents the sign-up asks (`consents`: off, on or newTerms) and the people who accepted them
+    if (path === "/__intents") {
+      const body = await readBody(request);
+      return send(response, 200, intents.control(body));
     }
     if (path === "/__config") {
       Object.assign(config, await readBody(request));
@@ -464,8 +480,20 @@ export function createMockBackend(options: MockOptions) {
     const oauthStart = /^\/auth\/oauth\/([^/]+)\/start$/.exec(path);
     if (method === "GET" && oauthStart)
       return reply(oauth.start(oauthStart[1] ?? "", url.searchParams.get("client_state"), origin));
+    const refused = intents.guardRegister(call);
+    if (refused !== null) return reply(refused);
     const publicReply = platform.publicRoute(call) ?? plans.publicRoute(call);
-    if (publicReply !== null) return reply(publicReply);
+    if (publicReply !== null) {
+      intents.afterRegister(call, publicReply);
+      const caps = publicReply.body as { data?: Record<string, unknown> } | null;
+      if (
+        call.path === "/app/capabilities" &&
+        caps?.data !== undefined &&
+        intents.required().length > 0
+      )
+        caps.data.required_consents = intents.required();
+      return reply(publicReply);
+    }
     if (method === "POST" && path === "/auth/oauth/exchange") {
       const outcome = oauth.exchange(body);
       if ("status" in outcome) return reply(outcome);
@@ -679,6 +707,8 @@ export function createMockBackend(options: MockOptions) {
       support: session.visit !== undefined,
       origin: options.webOrigin ?? origin,
     });
+    const intentReply = intents.route(call, session.user);
+    if (intentReply !== null) return reply(intentReply);
     const subscriptionReply = subscriptions.route(call, {
       user: session.user,
       organizationId: session.org,

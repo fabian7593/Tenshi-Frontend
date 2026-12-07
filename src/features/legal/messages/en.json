@@ -1,0 +1,24 @@
+{
+  "legal": {
+    "terms": { "title": "Terms of service" },
+    "privacy": { "title": "Privacy policy" },
+    "template": "This is an example text that comes with the template. Replace it with your own before you open to the public.",
+    "consents": {
+      "legend": "Terms and privacy",
+      "accept": {
+        "terms": "I accept the <link>terms of service</link>.",
+        "privacy": "I accept the <link>privacy policy</link>.",
+        "other": "I accept: {type}."
+      },
+      "required": "You need to accept this to continue."
+    },
+    "gate": {
+      "metaTitle": "Accept the terms",
+      "title": "Accept the terms to continue",
+      "description": "We updated the texts below. Accept them to keep using the app.",
+      "submit": "Accept and continue",
+      "failed": "We could not save your answer. Try again.",
+      "account": "Go to my account"
+    }
+  }
+}

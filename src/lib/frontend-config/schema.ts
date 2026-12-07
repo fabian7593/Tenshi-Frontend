@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { legalProblem, legalSchema } from "./legal";
 
 /**
  * `tenshi-frontend-config.json` (specs/090-configuration-and-templates.md, section 1).
@@ -49,6 +50,8 @@ const themeColors = z
 
 const feature = z.union([z.literal("auto"), z.boolean()]);
 const pageFeature = z.boolean();
+
+export { LEGAL_SOURCES } from "./legal";
 
 export const frontendConfigSchema = z
   .object({
@@ -143,6 +146,7 @@ export const frontendConfigSchema = z
       })
       .strict()
       .default({ SHAPE: "auto" }),
+    LEGAL: legalSchema,
     I18N: z
       .object({
         DEFAULT_LOCALE: z.enum(["en", "es"]).default("en"),
@@ -279,6 +283,8 @@ export function validateFrontendConfig(raw: unknown): FrontendConfigResult {
     };
   }
   const warnings: ConfigIssue[] = [];
+  const legal = legalProblem(parsed.data.LEGAL);
+  if (legal !== null) return { ok: false, issues: [legal] };
   const { LOCALES, DEFAULT_LOCALE } = parsed.data.I18N;
   if (!LOCALES.includes(DEFAULT_LOCALE)) {
     return {

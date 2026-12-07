@@ -81,7 +81,9 @@ export async function startTrial(
   idempotencyKey: string,
 ): Promise<Result<SubscriptionView | null, ApiError>> {
   const result = await call(session, "POST", "/me/subscription", startWire, {
-    body: { plan_code: input.planCode, price_id: input.priceId },
+    // `trial: true`: the person asked for the free trial and nothing else. If it is not available (used, even a second ago
+    // in another tab) the backend answers `409 trial_not_available` and charges nothing; without it, it would be paid.
+    body: { plan_code: input.planCode, price_id: input.priceId, trial: true },
     idempotencyKey,
   });
   if (!result.ok) return result;

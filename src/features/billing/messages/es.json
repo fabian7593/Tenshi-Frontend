@@ -42,14 +42,16 @@
         "undone": "Se deshizo el cambio de plan."
       },
       "notice": {
-        "pastDueAuto": "El último cobro no se pudo hacer.",
+        "pastDueAuto": "El último cobro no se pudo hacer. El proveedor de pagos lo reintenta por su cuenta.",
         "pastDueManual": "Tu pago está atrasado.",
-        "retry": "Volvemos a intentarlo el {date}.",
+        "retry": "Próximo intento: el {date}.",
         "grace": "Conservas el acceso hasta el {date}.",
         "ending": "Tu suscripción termina el {date}. Sigues con acceso hasta entonces y no se cobra de nuevo.",
         "trialSaved": "Tu prueba gratis termina el {date}. Después se cobra el medio de pago guardado.",
         "trialNoCard": "Tu prueba gratis termina el {date}. Antes de esa fecha elige cómo pagarás para quedarte con el plan.",
-        "payDue": "Es hora de pagar: este periodo termina el {date}."
+        "payDue": "Es hora de pagar: este periodo termina el {date}.",
+        "payNow": "Pagar ahora",
+        "chooseHow": "Elegir cómo pagar"
       },
       "resume": {
         "button": "Reanudar suscripción",
@@ -112,20 +114,144 @@
       "change": "Cambiar de plan",
       "askOwner": "Pide al dueño o a un admin de la empresa que cambie el plan."
     },
+    "checkout": {
+      "metaTitle": "Pagar",
+      "title": "Pagar",
+      "description": {
+        "buy": "Revisa tu pedido y elige cómo pagar.",
+        "change": "Pasas al plan nuevo ahora y pagas solo la diferencia.",
+        "renew": "Paga un periodo más de tu plan.",
+        "trial": "Guarda tu tarjeta para empezar la prueba gratis. Hoy no se cobra nada."
+      },
+      "back": "Volver",
+      "order": {
+        "title": "Tu pedido",
+        "plan": "Plan",
+        "interval": "Facturación",
+        "price": "Precio del plan nuevo",
+        "credit": "Crédito por el tiempo que no usaste",
+        "newPeriod": "Periodo nuevo",
+        "newPeriodRange": "{start} al {end}",
+        "afterTrial": "Se cobra el {date}",
+        "nextPeriod": "Periodo a pagar",
+        "renewNote": "Un periodo más de tu plan actual",
+        "total": "Total de hoy",
+        "totalUnknown": "Lo fija tu plan",
+        "dueToday": "Se cobra hoy",
+        "trialNote": "Tu prueba gratis dura {days, plural, one {# día} other {# días}}. Puedes cancelar antes de que termine y no se cobra nada."
+      },
+      "method": {
+        "label": "¿Cómo quieres pagar?",
+        "auto": "Se renueva sola",
+        "manual": "Pagas cada periodo tú mismo"
+      },
+      "providers": {
+        "stripe": "Tarjeta (Stripe)",
+        "tilopay": "Tarjeta (Tilopay)",
+        "paypal": "PayPal",
+        "fake": "Pago de prueba"
+      },
+      "testCard": {
+        "label": "Tarjeta de prueba",
+        "hosted": "Página alojada del proveedor de prueba",
+        "fake_tok_success": "Tarjeta que funciona",
+        "fake_tok_decline": "Tarjeta que se rechaza",
+        "fake_tok_timeout": "Se cobra, pero se pierde la respuesta",
+        "fake_tok_unreachable": "La petición nunca llega",
+        "note": "Solo para desarrollo: este proveedor de prueba no cobra nada."
+      },
+      "pay": {
+        "now": "Pagar {amount}",
+        "renew": "Pagar {amount} ahora",
+        "renewNoAmount": "Pagar el próximo periodo",
+        "trial": "Guardar tarjeta y empezar la prueba gratis"
+      },
+      "retry": "Intentar de nuevo",
+      "readOnly": "Pide al dueño o a un admin de la empresa que pague.",
+      "readOnlySingle": "No puedes pagar esta suscripción.",
+      "noMethods": "Todavía no hay cómo pagar aquí.",
+      "legal": "Al pagar aceptas los <terms>términos del servicio</terms> y la <privacy>política de privacidad</privacy>.",
+      "result": {
+        "doneTitle": "Pago confirmado",
+        "trialTitle": "Empezó tu prueba gratis",
+        "doneBody": "Tu plan está activo.",
+        "doneUntil": "Tu plan está activo hasta el {date}.",
+        "trialUntil": "No se cobró nada. Tu prueba gratis termina el {date}.",
+        "reference": "Referencia del pago: {reference}",
+        "toSubscription": "Ir a mi suscripción",
+        "redirecting": "Te llevamos a la página segura del proveedor de pagos…",
+        "redirectLink": "Ir ahora",
+        "unavailable": "Esta forma de pagar todavía no está disponible aquí. Elige otra.",
+        "failed": "El pago no se completó.",
+        "unknown": "Estamos confirmando tu pago. No vuelvas a pagar.",
+        "unknownBody": "Tu banco todavía no nos dijo el resultado. Cuando lo haga, se actualiza tu plan y te avisamos.",
+        "followPayment": "Seguir este pago",
+        "waiting": "Tu pago está en camino. Te llevamos a la página que lo sigue.",
+        "trialUsed": "Ya usaste tu prueba gratis. No se cobró nada.",
+        "backToPlans": "Volver a los planes",
+        "lost": "No recibimos respuesta y el pago anterior puede haberse hecho. Presiona el botón para preguntar de nuevo: no se cobrará dos veces.",
+        "refunded": "Este pago fue reembolsado",
+        "refundedBody": "El dinero del pago {reference} te fue devuelto. Ahora no se cobra nada."
+      },
+      "failure": {
+        "generic": "Prueba con otra tarjeta u otra forma de pago.",
+        "card_declined": "La tarjeta fue rechazada. Prueba con otra tarjeta u otra forma de pago.",
+        "insufficient_funds": "La tarjeta no tiene fondos para este pago.",
+        "expired_card": "La tarjeta está vencida.",
+        "authentication_failed": "El banco no pudo confirmar que eres tú.",
+        "processing_error": "El proveedor no pudo procesar el pago. Inténtalo de nuevo."
+      }
+    },
+    "return": {
+      "metaTitle": "Tu pago",
+      "waiting": {
+        "title": "Confirmando tu pago…",
+        "body": "Esperamos la respuesta del proveedor de pagos. Suele tardar unos segundos."
+      },
+      "success": {
+        "title": "Pago confirmado",
+        "body": "Tu plan está activo. ¡Gracias!",
+        "trialBody": "Tu tarjeta quedó guardada y empezó tu prueba gratis. Hoy no se cobró nada."
+      },
+      "failed": { "title": "El pago no se completó" },
+      "refunded": {
+        "title": "Este pago fue reembolsado",
+        "body": "El dinero de este pago te fue devuelto, así que no cuenta como pagado."
+      },
+      "unknown": {
+        "title": "Estamos confirmando tu pago",
+        "body": "No vuelvas a pagar. Todavía no tenemos el resultado; cuando lo tengamos, se actualiza tu plan y te avisamos."
+      },
+      "stillConfirming": {
+        "title": "Seguimos confirmando",
+        "body": "Seguimos confirmando tu pago. Puedes salir de esta página, te avisaremos."
+      },
+      "missing": {
+        "title": "No encontramos ese pago",
+        "body": "La dirección no trae un pago tuyo. Revisa tu suscripción."
+      },
+      "reference": "Referencia del pago: {reference}",
+      "toSubscription": "Ir a mi suscripción",
+      "tryAgain": "Elegir un plan de nuevo",
+      "notAConfirmation": "Volver de la página de pago no confirma nada por sí solo: esperamos a que el proveedor nos lo diga."
+    },
     "choose": {
       "metaTitle": "Elegir un plan",
       "title": "Elegir un plan",
-      "description": "Elige el plan y el periodo. Los cambios que cobran dinero todavía no están abiertos.",
+      "description": "Elige el plan y el periodo.",
       "current": "Tu plan",
       "currentBadge": "Plan actual",
       "trialStart": "Empezar prueba gratis de {days, plural, one {# día} other {# días}}",
       "trialStarted": "Empezó tu prueba gratis. Termina el {date}.",
+      "trialStartCard": "Empezar {days, plural, one {# día} other {# días}} gratis con tarjeta",
       "trialUsed": "Ya usaste tu prueba gratis",
+      "buy": "Elegir {name}",
       "change": "Cambiar a {name}",
       "back": "Volver a la suscripción",
       "readOnly": "Pide al dueño o a un admin de la empresa que elija o cambie el plan.",
       "chosen": "Elegiste {name} en la página de precios.",
-      "payLater": "Pagar un plan todavía no está abierto. Aún puedes empezar una prueba gratis y cambiar entre planes que ahora no cobran."
+      "canceled": "Cancelaste el pago. No se cobró nada. Elige un plan cuando quieras.",
+      "paySafe": "Pagas en la página segura del proveedor de pagos. Nosotros nunca vemos tu tarjeta."
     },
     "change": {
       "title": "Cambiar a {name}",
@@ -142,7 +268,9 @@
       "newPeriod": "Periodo nuevo",
       "newPeriodRange": "{start} al {end}",
       "nothingCharged": "No se cobra nada.",
-      "payUnavailable": "Este cambio cobra dinero y los pagos todavía no están abiertos. No se cambió nada.",
+      "payUnavailable": "Este cambio cobra dinero y todavía no hay cómo pagar aquí. No se cambió nada.",
+      "payNext": "Este cambio cobra dinero. El siguiente paso es elegir cómo pagar.",
+      "pay": "Pagar",
       "confirm": "Confirmar el cambio",
       "close": "Cerrar",
       "cancel": "Cancelar",

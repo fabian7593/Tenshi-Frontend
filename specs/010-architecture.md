@@ -122,6 +122,8 @@ the backend).
 | `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` | Reverse proxies in front of the web (default 1). The visitor IP is the entry of `X-Forwarded-For` that many places from the right; 0 forwards no IP. The leftmost entries are written by the client and never trusted |
 | `TENSHI_FRONTEND_LOG_LEVEL`    | `error`, `warn`, `info`, `debug`                                                                               |
 | `TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS` | Optional. Seconds the public price list is kept (1 to 3600, default 30); changes made in the plan screens refresh it at once |
+| `TENSHI_API_PAYMENT_TIMEOUT_MS` | Optional. Deadline of a call that pays (1000 to 180000, default 30000), longer than the 15 s the backend waits for a provider |
+| `TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS` | Optional. Seconds the return page of a payment keeps asking the backend (3 to 600, default 60) |
 
 **Public settings** live in `tenshi-frontend-config.json` (committed, no secrets; see [090](090-configuration-and-templates.md)): name, brand tokens, default locale,
 logo. `npm run tf -- doctor` checks the environment and prints names, never values.

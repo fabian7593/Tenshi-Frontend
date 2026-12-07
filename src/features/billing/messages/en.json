@@ -42,14 +42,16 @@
         "undone": "The change of plan was undone."
       },
       "notice": {
-        "pastDueAuto": "The last charge did not go through.",
+        "pastDueAuto": "The last charge did not go through. The payment provider tries again by itself.",
         "pastDueManual": "Your payment is late.",
-        "retry": "We try again on {date}.",
+        "retry": "Next try: {date}.",
         "grace": "You keep your access until {date}.",
         "ending": "Your subscription ends on {date}. You keep your access until then and it is not charged again.",
         "trialSaved": "Your free trial ends on {date}. Then the saved payment method is charged.",
         "trialNoCard": "Your free trial ends on {date}. Before then, choose how you will pay to keep the plan.",
-        "payDue": "It is time to pay: this period ends on {date}."
+        "payDue": "It is time to pay: this period ends on {date}.",
+        "payNow": "Pay now",
+        "chooseHow": "Choose how to pay"
       },
       "resume": {
         "button": "Resume subscription",
@@ -112,20 +114,144 @@
       "change": "Change plan",
       "askOwner": "Ask the owner or an admin of the company to change the plan."
     },
+    "checkout": {
+      "metaTitle": "Checkout",
+      "title": "Checkout",
+      "description": {
+        "buy": "Check your order and choose how to pay.",
+        "change": "You move to the new plan now and pay only the difference.",
+        "renew": "Pay one more period of your plan.",
+        "trial": "Save your card to start the free trial. Nothing is charged today."
+      },
+      "back": "Back",
+      "order": {
+        "title": "Your order",
+        "plan": "Plan",
+        "interval": "Billing",
+        "price": "Price of the new plan",
+        "credit": "Credit for the time you did not use",
+        "newPeriod": "New period",
+        "newPeriodRange": "{start} to {end}",
+        "afterTrial": "Charged on {date}",
+        "nextPeriod": "Period to pay",
+        "renewNote": "One more period of your current plan",
+        "total": "Total today",
+        "totalUnknown": "Set by your plan",
+        "dueToday": "Charged today",
+        "trialNote": "Your free trial lasts {days, plural, one {# day} other {# days}}. You can cancel before it ends and nothing is charged."
+      },
+      "method": {
+        "label": "How do you want to pay?",
+        "auto": "Renews by itself",
+        "manual": "You pay each period yourself"
+      },
+      "providers": {
+        "stripe": "Card (Stripe)",
+        "tilopay": "Card (Tilopay)",
+        "paypal": "PayPal",
+        "fake": "Test payment"
+      },
+      "testCard": {
+        "label": "Test card",
+        "hosted": "Hosted page of the test provider",
+        "fake_tok_success": "Card that works",
+        "fake_tok_decline": "Card that is declined",
+        "fake_tok_timeout": "Charged, but the answer is lost",
+        "fake_tok_unreachable": "The request never arrives",
+        "note": "Only for development: this test provider charges nothing."
+      },
+      "pay": {
+        "now": "Pay {amount}",
+        "renew": "Pay {amount} now",
+        "renewNoAmount": "Pay the next period",
+        "trial": "Save card and start the free trial"
+      },
+      "retry": "Try again",
+      "readOnly": "Ask the owner or an admin of the company to pay.",
+      "readOnlySingle": "You cannot pay this subscription.",
+      "noMethods": "There is no way to pay here yet.",
+      "legal": "By paying you accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
+      "result": {
+        "doneTitle": "Payment confirmed",
+        "trialTitle": "Your free trial started",
+        "doneBody": "Your plan is active.",
+        "doneUntil": "Your plan is active until {date}.",
+        "trialUntil": "Nothing was charged. Your free trial ends on {date}.",
+        "reference": "Payment reference: {reference}",
+        "toSubscription": "Go to my subscription",
+        "redirecting": "Taking you to the secure page of the payment provider…",
+        "redirectLink": "Go there now",
+        "unavailable": "This way of paying is not available here yet. Choose another one.",
+        "failed": "The payment did not go through.",
+        "unknown": "We are confirming your payment. Do not pay again.",
+        "unknownBody": "Your bank has not told us the result yet. When it does, your plan is updated and we notify you.",
+        "followPayment": "Follow this payment",
+        "waiting": "Your payment is on its way. We are taking you to the page that follows it.",
+        "trialUsed": "You already used your free trial. Nothing was charged.",
+        "backToPlans": "Back to the plans",
+        "lost": "We got no answer, and the previous payment may have gone through. Press the button to ask again: it will not be charged twice.",
+        "refunded": "This payment was refunded",
+        "refundedBody": "The money of payment {reference} went back to you. Nothing is charged now."
+      },
+      "failure": {
+        "generic": "Try another card or another way of paying.",
+        "card_declined": "The card was declined. Try another card or another way of paying.",
+        "insufficient_funds": "The card has no funds for this payment.",
+        "expired_card": "The card has expired.",
+        "authentication_failed": "The bank could not confirm that it is you.",
+        "processing_error": "The provider could not process the payment. Try again."
+      }
+    },
+    "return": {
+      "metaTitle": "Your payment",
+      "waiting": {
+        "title": "Confirming your payment…",
+        "body": "We are waiting for the answer of the payment provider. This usually takes a few seconds."
+      },
+      "success": {
+        "title": "Payment confirmed",
+        "body": "Your plan is active. Thank you!",
+        "trialBody": "Your card is saved and your free trial started. Nothing was charged today."
+      },
+      "failed": { "title": "The payment did not go through" },
+      "refunded": {
+        "title": "This payment was refunded",
+        "body": "The money of this payment went back to you, so it does not count as paid."
+      },
+      "unknown": {
+        "title": "We are confirming your payment",
+        "body": "Do not pay again. We have not got the result yet; when we do, your plan is updated and we notify you."
+      },
+      "stillConfirming": {
+        "title": "We keep confirming",
+        "body": "We keep confirming your payment. You can leave this page, we will notify you."
+      },
+      "missing": {
+        "title": "We did not find that payment",
+        "body": "The address has no payment of yours. Check your subscription."
+      },
+      "reference": "Payment reference: {reference}",
+      "toSubscription": "Go to my subscription",
+      "tryAgain": "Choose a plan again",
+      "notAConfirmation": "Coming back from the payment page does not confirm anything by itself: we wait for the provider to tell us."
+    },
     "choose": {
       "metaTitle": "Choose a plan",
       "title": "Choose a plan",
-      "description": "Pick the plan and the period. Changes that charge money are not open yet.",
+      "description": "Pick the plan and the period.",
       "current": "Your plan",
       "currentBadge": "Current plan",
       "trialStart": "Start free trial of {days, plural, one {# day} other {# days}}",
       "trialStarted": "Your free trial started. It ends on {date}.",
+      "trialStartCard": "Start {days, plural, one {# day} other {# days}} free with a card",
       "trialUsed": "You already used your free trial",
+      "buy": "Choose {name}",
       "change": "Change to {name}",
       "back": "Back to the subscription",
       "readOnly": "Ask the owner or an admin of the company to choose or change the plan.",
       "chosen": "You chose {name} on the price page.",
-      "payLater": "Paying for a plan is not open yet. You can still start a free trial and change between plans that charge nothing now."
+      "canceled": "You canceled the payment. Nothing was charged. Choose a plan when you are ready.",
+      "paySafe": "You pay on the secure page of the payment provider. We never see your card."
     },
     "change": {
       "title": "Change to {name}",
@@ -142,7 +268,9 @@
       "newPeriod": "New period",
       "newPeriodRange": "{start} to {end}",
       "nothingCharged": "Nothing is charged.",
-      "payUnavailable": "This change charges money and payments are not open yet. Nothing was changed.",
+      "payUnavailable": "This change charges money and there is no way to pay here yet. Nothing was changed.",
+      "payNext": "This change charges money. The next step is to choose how to pay.",
+      "pay": "Pay",
       "confirm": "Confirm change",
       "close": "Close",
       "cancel": "Cancel",

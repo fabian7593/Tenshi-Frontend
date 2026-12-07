@@ -54,6 +54,8 @@ export default defineConfig({
         TENSHI_FRONTEND_LOG_LEVEL: "error",
         // The price list is read again after one second, so a test starts from what the mock says now
         TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS: "1",
+        // The return page asks for a short time, so the "we keep confirming" message can be seen in a test
+        TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS: "8",
       },
     },
   ],

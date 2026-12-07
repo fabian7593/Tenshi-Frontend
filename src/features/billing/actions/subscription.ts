@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { clearPlanIntent } from "@/lib/session/write";
-import { requireContext } from "@/features/auth/server";
+import { forgetPlanIntent, requireContext } from "@/features/auth/server";
 import { canManageBilling } from "../access";
 import { quoteAction } from "../change-rules";
 import { failureOf } from "../failure";
@@ -59,6 +59,9 @@ export async function startTrialAction(
   if (!result.ok) return failureOf(result.error);
   // No subscription yet: a payment method has to be saved first (the card at the start), which is phase 2b.3
   if (result.value === null) return { view: PAYMENT_NEEDED };
+  // The plan the person chose before is used up: it is forgotten on the server (and the cookie of this browser)
+  await forgetPlanIntent(session);
+  await clearPlanIntent();
   changed();
   return { ok: true, endsAt: result.value.trialEndsAt ?? result.value.currentPeriodEnd };
 }
@@ -135,7 +138,10 @@ export async function resumeSubscriptionAction(): Promise<SubscriptionState> {
   return { ok: true };
 }
 
-/** The screen that chooses the plan used the plan of the price page: the cookie that kept it is not needed any more. */
+/**
+ * The screen that chooses the plan used the plan of the price page: the cookie of this browser is not needed any more.
+ * The plan the SERVER keeps stays (it follows the person to any device) until they subscribe or start the trial.
+ */
 export async function consumePlanIntentAction(): Promise<void> {
   await requireContext();
   await clearPlanIntent();

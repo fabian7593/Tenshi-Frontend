@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -14,6 +15,7 @@ import {
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { changePlanAction, quoteChangeAction } from "../actions/subscription";
 import { quoteAction, summaryOf, type ChangeQuote } from "../change-rules";
+import { checkoutHref } from "../checkout-rules";
 import { formatMoney } from "../money";
 import type { QuotaNotice } from "../quota";
 import type { QuoteState } from "../state";
@@ -23,13 +25,16 @@ import { LimitReached } from "./limit-reached";
  * The dialog of a change of plan. It asks the backend what the change would do (`quote`: it writes nothing) and shows it:
  * going up or down, what is charged now, the credit for the time not used, when it applies and the new dates. A change
  * that charges nothing is confirmed with one click (with an `Idempotency-Key` that stays the same on a retry); a change
- * that charges money only shows the quote and closes, because the payment belongs to phase 2b.3: TODO(2b.3).
+ * that charges money shows the quote and leads to the checkout ("Pay"), where the person chooses how to pay.
  */
 export function ChangeDialog({
   priceId,
   planName,
+  payable,
   onClose,
 }: {
+  /** There is a way to pay here: the dialog leads to the checkout. */
+  payable: boolean;
   priceId: number;
   planName: string;
   onClose: () => void;
@@ -115,11 +120,21 @@ export function ChangeDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            {quote !== undefined && !pay ? t("cancel") : t("close")}
+            {quote !== undefined ? t("cancel") : t("close")}
           </Button>
           {quote !== undefined && !pay ? (
             <Button variant="primary" loading={pending} onClick={confirm}>
               {t("confirm")}
+            </Button>
+          ) : null}
+          {quote !== undefined && pay && payable ? (
+            <Button asChild variant="primary">
+              <Link
+                href={checkoutHref({ kind: "change", planCode: null, priceId })}
+                data-testid="change-pay"
+              >
+                {t("pay")}
+              </Link>
             </Button>
           ) : null}
         </>
@@ -146,7 +161,7 @@ export function ChangeDialog({
           <div className="flex flex-col gap-3">
             <DescriptionList items={items} />
             <p className="m-0 text-sm text-muted">
-              {pay ? t("payUnavailable") : t("nothingCharged")}
+              {pay ? (payable ? t("payNext") : t("payUnavailable")) : t("nothingCharged")}
             </p>
           </div>
         )}

@@ -50,6 +50,22 @@ export interface SubscriptionView {
   renewalNoticeAt: string | null;
   scheduledChange: ScheduledChangeView | null;
   paymentMethod: PaymentMethodView | null;
+  /**
+   * The price the subscription is on: what one more period costs (what the renewal charges). It can be the yearly price
+   * while `plan` shows the first price the plan sells. `null`: unknown (a plan with no price, a price that is gone, or an
+   * answer of an action, which does not carry it).
+   */
+  price: SubscriptionPriceView | null;
+}
+
+export interface SubscriptionPriceView {
+  priceId: number;
+  /** Minor units of one more period, before a coupon. */
+  amount: number;
+  currency: string;
+  /** `null` for a lifetime price. */
+  interval: Interval | null;
+  intervalCount: number;
 }
 
 /** The plan the account is on and the price it pays (`plan` of `GET /me/subscription`). */
@@ -82,6 +98,11 @@ export function stateOf(subscription: SubscriptionView | null): StateKey {
   if (subscription.cancelAtPeriodEnd) return "ending";
   if (subscription.status === "past_due") return "pastDue";
   return subscription.status === "trialing" ? "trialing" : "active";
+}
+
+/** The period started less than two minutes ago: the person is probably looking at the payment that started it. */
+export function startedJustNow(subscription: SubscriptionView, now: number = Date.now()): boolean {
+  return now - new Date(subscription.currentPeriodStart).getTime() < 120_000;
 }
 
 /** How the next period is paid, in words the page can show. `null`: nothing to say (no subscription, or it is over). */
@@ -169,16 +190,20 @@ export function isCurrentPrice(
 /** The first thing a card offers a person, from what they have now. */
 export type CardOffer =
   | { kind: "current" }
+  /** The free trial with no payment method (the default): one click starts it. */
   | { kind: "startTrial"; days: number }
-  /** The trial is gone and the price is paid: choosing it belongs to the payment phase (TODO(2b.3)). */
-  | { kind: "trialUsed" }
+  /** The free trial that asks for the card at the start: the checkout saves it, and nothing is charged today. */
+  | { kind: "trialWithCard"; days: number }
+  /** A price that is paid now: the checkout. `trialUsed`: it has a trial but this owner already had it. */
+  | { kind: "buy"; trialUsed: boolean }
   | { kind: "change" }
-  /** A price that needs a payment first, or one the screen does not change to: no button (TODO(2b.3)). */
+  /** A free price, or one the screen does not change to. */
   | { kind: "none" };
 
 /**
- * What the button of a card does. Without a subscription a price with a free trial starts it (only with no card at the
- * start, and only once); any other first choice needs a payment. With one, another recurring price is a change.
+ * What the button of a card does. Without a subscription (or after one ended) a price with a free trial starts it (once;
+ * with the card at the start it goes through the checkout); any other first choice is bought in the checkout. With a
+ * subscription, another recurring price is a change.
  */
 export function offerFor(input: {
   plan: PlanView;
@@ -191,14 +216,17 @@ export function offerFor(input: {
   const { plan, price, current, subscription, trialAvailable, trialMode } = input;
   if (isCurrentPrice(plan, price, current) && (subscription !== null || plan.isDefault))
     return { kind: "current" };
-  if (price === null) return { kind: "none" };
-  if (subscription === null) {
-    if (price.trialDays > 0 && trialAvailable && trialMode === "end")
-      return { kind: "startTrial", days: price.trialDays };
-    if (price.trialDays > 0 && !trialAvailable && trialMode === "end") return { kind: "trialUsed" };
-    return { kind: "none" };
+  if (price === null || price.amount <= 0) return { kind: "none" };
+  if (
+    subscription === null ||
+    subscription.status === "canceled" ||
+    subscription.status === "expired"
+  ) {
+    if (price.trialDays > 0 && trialAvailable)
+      return trialMode === "end"
+        ? { kind: "startTrial", days: price.trialDays }
+        : { kind: "trialWithCard", days: price.trialDays };
+    return { kind: "buy", trialUsed: price.trialDays > 0 && !trialAvailable };
   }
-  if (subscription.status === "canceled" || subscription.status === "expired")
-    return { kind: "none" };
   return price.type === "recurring" ? { kind: "change" } : { kind: "none" };
 }

@@ -135,6 +135,20 @@ describe("parseEnvironment in production", () => {
     expect(ok.ok && ok.config.logLevel).toBe("debug");
   });
 
+  it("gives the calls that pay a longer deadline than the backend waits for the provider", () => {
+    const millis = (value?: string) =>
+      parseEnvironment(
+        productionEnv(value === undefined ? {} : { TENSHI_API_PAYMENT_TIMEOUT_MS: value }),
+      );
+    // 30 s by default: more than the 15 s the backend waits for a payment provider
+    expect(millis().ok && millis()).toMatchObject({ config: { apiPaymentTimeoutMs: 30_000 } });
+    expect(millis("45000").ok && millis("45000")).toMatchObject({
+      config: { apiPaymentTimeoutMs: 45_000 },
+    });
+    for (const bad of ["10", "soon", "1.5", "999999"])
+      expect(problemsOf(millis(bad))[0]?.name).toBe("TENSHI_API_PAYMENT_TIMEOUT_MS");
+  });
+
   it("validates the trusted proxy hops", () => {
     const hops = (value: string) =>
       parseEnvironment(productionEnv({ TENSHI_FRONTEND_TRUSTED_PROXY_HOPS: value }));
@@ -158,6 +172,18 @@ describe("parseEnvironment in production", () => {
     });
     for (const bad of ["0", "3601", "1.5", "soon", "-5"]) {
       expect(problemsOf(seconds(bad))[0]?.name).toBe("TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS");
+    }
+  });
+
+  it("validates how long the return page of a payment keeps asking", () => {
+    const seconds = (value?: string) =>
+      parseEnvironment(
+        productionEnv(value === undefined ? {} : { TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS: value }),
+      );
+    expect(seconds().ok && seconds()).toMatchObject({ config: { paymentWaitSeconds: 60 } });
+    expect(seconds("3").ok && seconds("3")).toMatchObject({ config: { paymentWaitSeconds: 3 } });
+    for (const bad of ["2", "601", "1.5", "long", "-5"]) {
+      expect(problemsOf(seconds(bad))[0]?.name).toBe("TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS");
     }
   });
 

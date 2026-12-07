@@ -3,7 +3,7 @@
 import { MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useState, type SyntheticEvent } from "react";
 import {
   Button,
   EmptyState,
@@ -14,6 +14,7 @@ import {
   PasswordInput,
   useRuleMessages,
 } from "@/components/ui";
+import { ConsentBoxes, type LegalKind, type LegalLink } from "@/features/legal";
 import type { OAuthErrorCode } from "@/lib/config/oauth";
 import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
 import { registerAction } from "../actions/register";
@@ -33,8 +34,14 @@ export function RegisterForm({
   providers = [],
   oauthError,
   choice = null,
+  consents = [],
+  legalLinks = null,
 }: {
   choice?: RegisterChoice | null;
+  /** The consents the backend asks at sign-up (`required_consents`); none = the plain form. */
+  consents?: readonly { type: string }[];
+  /** Where the terms and the privacy text live (the pages of the web or the project's own links). */
+  legalLinks?: Record<LegalKind, LegalLink> | null;
   policy?: PasswordPolicy;
   /** Login providers the backend offers: the same buttons as the sign-in page, with the "or". */
   providers?: readonly string[];
@@ -44,10 +51,19 @@ export function RegisterForm({
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(registerAction, {});
   const [password, setPassword] = useState("");
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const [triedWithout, setTriedWithout] = useState(false);
   const ruleText = useRuleMessages();
-  const { errors, onSubmit } = useClientValidation(
+  const { errors, onSubmit: validate } = useClientValidation(
     registerSchemaFor(policy ?? DEFAULT_PASSWORD_POLICY),
   );
+  const allTicked = consents.every(({ type }) => ticked[type] === true);
+  // A form without every box ticked is not sent: the boxes show what is missing (the backend refuses it anyway)
+  const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    if (!allTicked) setTriedWithout(true);
+    validate(event);
+    if (!allTicked) event.preventDefault();
+  };
 
   if (state.done === true) {
     return (
@@ -148,6 +164,20 @@ export function RegisterForm({
         )}
       </Field>
       <PasswordChecklist password={password} policy={policy} />
+      {consents.length > 0 && legalLinks !== null ? (
+        <ConsentBoxes
+          consents={consents}
+          links={legalLinks}
+          value={ticked}
+          showErrors={
+            triedWithout ||
+            consents.some(({ type }) => state.fields?.[`consent_${type}`] !== undefined)
+          }
+          onChange={(type, accepted) => {
+            setTicked((current) => ({ ...current, [type]: accepted }));
+          }}
+        />
+      ) : null}
       <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">
         {t("register.submit")}
       </Button>

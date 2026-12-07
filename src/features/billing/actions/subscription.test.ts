@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   context: ((): Record<string, unknown> => ({ tenancy: "single" }))(),
   clearPlanIntent: vi.fn(() => Promise.resolve()),
+  forgetPlanIntent: vi.fn(() => Promise.resolve({ ok: true, value: true })),
   quote: vi.fn(),
   changePlan: vi.fn(),
   startTrial: vi.fn(),
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("@/lib/session/write", () => ({ clearPlanIntent: mocks.clearPlanIntent }));
 vi.mock("@/features/auth/server", () => ({
+  forgetPlanIntent: mocks.forgetPlanIntent,
   requireContext: () => Promise.resolve({ session: { at: "token" }, context: mocks.context }),
 }));
 vi.mock("../dal/subscription", () => ({
@@ -50,8 +52,9 @@ beforeEach(() => {
 });
 
 describe("the plan cookie", () => {
-  it("is deleted once the screen of the plans used it", async () => {
+  it("is deleted in the browser once the plans screen used it, but the server keeps the plan for other devices", async () => {
     await consumePlanIntentAction();
+    expect(mocks.forgetPlanIntent).not.toHaveBeenCalled();
     expect(mocks.clearPlanIntent).toHaveBeenCalledTimes(1);
   });
 });
@@ -117,6 +120,9 @@ describe("startTrialAction", () => {
       { planCode: "pro", priceId: 1 },
       KEY,
     );
+    // The plan chosen before is used up: the server forgets it and so does the browser
+    expect(mocks.forgetPlanIntent).toHaveBeenCalledTimes(1);
+    expect(mocks.clearPlanIntent).toHaveBeenCalledTimes(1);
   });
 
   it("needs a payment when the backend started nothing (the card at the start)", async () => {

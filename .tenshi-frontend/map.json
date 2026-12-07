@@ -50,6 +50,7 @@
     "name": "auth",
     "routes": [
       "/[area]/[[...path]]",
+      "/accept-terms",
       "/confirm-email/[token]",
       "/confirm/[token]",
       "/forgot-password",
@@ -62,6 +63,7 @@
     ],
     "permissions": [],
     "operations": [
+      "DELETE /me/plan_intent",
       "GET /app/capabilities",
       "GET /auth/password-policy",
       "GET /me/context",
@@ -77,22 +79,28 @@
       "POST /auth/resend_confirmation",
       "POST /forgot_password",
       "POST /me/organization",
+      "POST /privacy/consents/batch",
+      "PUT /me/plan_intent",
       "PUT /me/preferences"
     ],
     "tests": [
       "auth/actions/actions.test.ts",
       "auth/components/account-forms.test.tsx",
       "auth/components/forms.test.tsx",
+      "auth/consent-gate-rules.test.ts",
       "auth/dal/auth-dal.test.ts",
       "auth/dal/dal.test.ts",
-      "auth/oauth-messages.test.ts"
+      "auth/oauth-messages.test.ts",
+      "auth/plan-landing.test.ts"
     ]
   },
   {
     "name": "billing",
     "routes": [
       "/billing",
+      "/billing/checkout",
       "/billing/plans",
+      "/billing/return",
       "/billing/usage",
       "/platform/plans",
       "/platform/plans/[id]",
@@ -115,15 +123,21 @@
       "GET /plans"
     ],
     "tests": [
+      "billing/actions/checkout.test.ts",
       "billing/actions/subscription.test.ts",
       "billing/admin-rules.test.ts",
       "billing/change-rules.test.ts",
+      "billing/checkout-result-rules.test.ts",
+      "billing/checkout-rules.test.ts",
       "billing/components/billing-screens.test.tsx",
+      "billing/components/checkout-form.test.tsx",
       "billing/money.test.ts",
+      "billing/payment-rules.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
       "billing/plan-rules.test.ts",
       "billing/quota.test.ts",
+      "billing/return-rules.test.ts",
       "billing/subscription-rules.test.ts",
       "billing/usage-rules.test.ts"
     ]
@@ -138,6 +152,19 @@
     "tests": [
       "home/home.test.tsx",
       "home/nav.test.ts"
+    ]
+  },
+  {
+    "name": "legal",
+    "routes": [
+      "/privacy",
+      "/terms"
+    ],
+    "permissions": [],
+    "operations": [],
+    "tests": [
+      "legal/components/consent-boxes.test.tsx",
+      "legal/legal.test.ts"
     ]
   },
   {

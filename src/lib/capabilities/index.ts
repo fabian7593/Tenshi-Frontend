@@ -44,6 +44,8 @@ export const capabilitiesWireSchema = z.object({
     })
     .nullable()
     .optional(),
+  /** Backend 2.1k4: the consents the sign-up form must ask, each at its current version (an empty list: none). */
+  required_consents: z.array(z.object({ type: z.string(), version: z.string() })).optional(),
   sessions: z
     .object({ max_per_user: z.number().optional(), on_limit: z.string().optional() })
     .optional(),
@@ -182,6 +184,20 @@ export function resolveBilling(capabilities: Capabilities | null): BillingFlags 
     trialPaymentMethod: billing?.trial_payment_method ?? "end",
     renewalNoticeDays: billing?.renewal_notice_days ?? 7,
   };
+}
+
+/** A consent the person must accept: its type (`terms`, `privacy`...) and the version of the text now in force. */
+export interface RequiredConsent {
+  type: string;
+  version: string;
+}
+
+/**
+ * What the sign-up asks (`required_consents` of the capabilities). Empty when the project asks none, or when the backend
+ * did not say: then the form is the plain one and the backend still judges the request.
+ */
+export function resolveRequiredConsents(capabilities: Capabilities | null): RequiredConsent[] {
+  return capabilities?.required_consents ?? [];
 }
 
 export interface CapabilityWarning {

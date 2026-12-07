@@ -1,0 +1,182 @@
+import { describe, expect, it } from "vitest";
+import {
+  attemptAfter,
+  attemptFor,
+  attemptSlot,
+  isSettled,
+  methodsOf,
+  nextActionOf,
+  offersTestCards,
+  outcomeOf,
+  parseAttempt,
+  safeRedirectUrl,
+  serializeAttempt,
+  type Attempt,
+  type PaymentView,
+  type ProviderView,
+} from "./payment-rules";
+
+const payment = (status: string, extra: Partial<PaymentView> = {}): PaymentView => ({
+  id: 1,
+  reference: "PAY-ABCD1234",
+  status,
+  amount: 1900,
+  currency: "USD",
+  provider: "stripe",
+  purpose: "subscription",
+  failureReason: null,
+  succeededAt: null,
+  ...extra,
+});
+const NONE = nextActionOf({ type: "none" });
+const provider = (name: string, flows: string[], savesCardForTrial = true): ProviderView => ({
+  name,
+  flows,
+  renewsAutomatically: true,
+  savesCardForTrial,
+});
+
+describe("what an answer of the backend means", () => {
+  it("is a success only when the backend says succeeded", () => {
+    expect(outcomeOf(payment("succeeded"), NONE).kind).toBe("done");
+    for (const status of ["pending", "processing", "requires_action"]) {
+      expect(outcomeOf(payment(status), NONE).kind).not.toBe("done");
+    }
+    // A status the web does not know is never read as a success
+    expect(outcomeOf(payment("paid"), NONE).kind).not.toBe("done");
+    expect(outcomeOf(null, NONE).kind).toBe("failed");
+  });
+
+  it("never reads a refunded payment as a success: it is neutral", () => {
+    for (const status of ["refunded", "partially_refunded"]) {
+      expect(outcomeOf(payment(status), NONE).kind).not.toBe("done");
+      expect(outcomeOf(payment(status), NONE)).toMatchObject({ kind: "refunded" });
+      expect(isSettled(status)).toBe(true);
+    }
+    expect(isSettled("pending")).toBe(false);
+    expect(isSettled("unknown")).toBe(false);
+  });
+
+  it("reads an answer with a subscription and no payment as done (nothing was to be charged), not as a failure", () => {
+    expect(outcomeOf(null, NONE, true)).toEqual({ kind: "done", payment: null });
+    expect(outcomeOf(null, NONE, false).kind).toBe("failed");
+  });
+
+  it("follows a redirect only to a safe address", () => {
+    const redirect = (url: string | null) =>
+      outcomeOf(payment("pending"), nextActionOf({ type: "redirect", url }));
+    expect(redirect("https://pay.example.com/x")).toMatchObject({ kind: "redirect" });
+    expect(redirect("javascript:alert(1)").kind).toBe("unavailable");
+    expect(redirect("http://pay.example.com/x").kind).toBe("unavailable");
+    expect(redirect(null).kind).toBe("unavailable");
+    expect(safeRedirectUrl("http://localhost:3101/billing/return?payment=PAY-1")).not.toBeNull();
+  });
+
+  it("shows the methods this version cannot do as unavailable, never as a success", () => {
+    for (const type of ["authenticate", "embedded", "manual_instructions", "weird"]) {
+      expect(outcomeOf(payment("requires_action"), nextActionOf({ type })).kind).toBe(
+        "unavailable",
+      );
+    }
+  });
+
+  it("keeps the reason of a failure, and tells the customer not to pay again on unknown", () => {
+    expect(outcomeOf(payment("failed", { failureReason: "card_declined" }), NONE)).toMatchObject({
+      kind: "failed",
+      reason: "card_declined",
+    });
+    expect(outcomeOf(payment("unknown"), NONE)).toEqual({
+      kind: "unknown",
+      reference: "PAY-ABCD1234",
+    });
+    expect(outcomeOf(payment("pending"), NONE).kind).toBe("waiting");
+  });
+});
+
+describe("the methods to pay with", () => {
+  it("puts the cards first, then PayPal, and leaves out what cannot be paid here yet", () => {
+    const methods = methodsOf(
+      [
+        provider("paypal", ["redirect"], false),
+        provider("tilopay", ["redirect"]),
+        provider("stripe", ["redirect", "embedded"]),
+        provider("mystery", ["embedded"]),
+        provider("fake", ["direct", "redirect"]),
+      ],
+      { savesCard: false },
+    );
+    expect(methods.map((method) => method.provider)).toEqual([
+      "stripe",
+      "tilopay",
+      "paypal",
+      "fake",
+    ]);
+    expect(offersTestCards(methods)).toBe(true);
+  });
+
+  it("offers no test cards when the backend does not have the fake provider", () => {
+    const methods = methodsOf([provider("stripe", ["redirect"])], { savesCard: false });
+    expect(offersTestCards(methods)).toBe(false);
+  });
+
+  it("offers only providers that can save a card for a trial with the card at the start", () => {
+    const methods = methodsOf(
+      [provider("stripe", ["redirect"]), provider("paypal", ["redirect"], false)],
+      { savesCard: true },
+    );
+    expect(methods.map((method) => method.provider)).toEqual(["stripe"]);
+  });
+
+  it("uses the hosted page of the fake provider when it has no direct flow either", () => {
+    expect(methodsOf([provider("fake", ["direct"])], { savesCard: false })[0]?.flow).toBe("direct");
+    expect(methodsOf([provider("fake", ["embedded"])], { savesCard: false })).toEqual([]);
+  });
+});
+
+describe("the attempt: one key tied to its data", () => {
+  const FIRST = { provider: "fake", flow: "direct", token: "fake_tok_timeout" } as const;
+  const OTHER = { provider: "stripe", flow: "redirect", token: null } as const;
+
+  it("makes one key and reuses it, with the SAME data, while no answer came back", () => {
+    let made = 0;
+    const make = () => `key-${String(++made)}0000`;
+    const first = attemptFor(null, FIRST, make);
+    expect(first).toEqual({ key: "key-10000", data: FIRST });
+    // The form says something else now (another provider): the attempt that was lost is repeated as it was
+    const again = attemptFor(first, OTHER, make);
+    expect(again).toEqual(first);
+    expect(made).toBe(1);
+  });
+
+  it("keeps the attempt only after a lost answer; any clear answer ends it", () => {
+    const attempt: Attempt = { key: "old-key-0000", data: FIRST };
+    expect(attemptAfter(attempt, "lost")).toBe(attempt);
+    expect(attemptAfter(attempt, "answered")).toBeNull();
+    // The next attempt after an answer starts with nothing saved, so it gets a NEW key and the new data
+    expect(attemptFor(attemptAfter(attempt, "answered"), OTHER, () => "new-key-0000")).toEqual({
+      key: "new-key-0000",
+      data: OTHER,
+    });
+  });
+
+  it("is kept in the tab and read back exactly, and anything else in the tab is dropped", () => {
+    const attempt: Attempt = { key: "attempt-0001", data: FIRST };
+    expect(parseAttempt(serializeAttempt(attempt))).toEqual(attempt);
+    expect(parseAttempt(null)).toBeNull();
+    expect(parseAttempt("not json")).toBeNull();
+    expect(parseAttempt(JSON.stringify({ key: "short", data: FIRST }))).toBeNull();
+    expect(
+      parseAttempt(JSON.stringify({ key: "attempt-0001", data: { ...FIRST, flow: "x" } })),
+    ).toBeNull();
+    expect(
+      parseAttempt(JSON.stringify({ key: "attempt-0001", data: { ...FIRST, token: "card-4242" } })),
+    ).toBeNull();
+  });
+
+  it("has one place per checkout, so another plan has its own attempt", () => {
+    const team = attemptSlot({ kind: "buy", planCode: "team", priceId: 3 });
+    expect(team).toBe(attemptSlot({ kind: "buy", planCode: "team", priceId: 3 }));
+    expect(team).not.toBe(attemptSlot({ kind: "buy", planCode: "pro", priceId: 2 }));
+    expect(team).not.toBe(attemptSlot({ kind: "renew", planCode: null, priceId: null }));
+  });
+});

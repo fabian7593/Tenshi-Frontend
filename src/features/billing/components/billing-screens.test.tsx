@@ -48,6 +48,7 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   renewalNoticeAt: null,
   scheduledChange: null,
   paymentMethod: { brand: "Visa", last4: "4242" },
+  price: null,
   ...patch,
 });
 const mine = (subscription: SubscriptionView | null): MySubscription => ({
@@ -63,7 +64,7 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   trialAvailable: true,
 });
 const summary = (data: MySubscription, canManage = true) =>
-  show(<SubscriptionSummary data={data} now={NOW} canManage={canManage} single={false} />);
+  show(<SubscriptionSummary data={data} now={NOW} canManage={canManage} single={false} payable />);
 
 describe("SubscriptionSummary, the text of each state", () => {
   it("says how much, until when and that it renews by itself with the card", () => {
@@ -73,6 +74,18 @@ describe("SubscriptionSummary, the text of each state", () => {
       "Renews by itself on December 27, 2026 with Visa •••• 4242.",
     );
     expect(screen.getByTestId("subscription-state")).toHaveAttribute("data-state", "active");
+  });
+
+  it("shows the price the subscription is on (the yearly one), not the first price of the plan", () => {
+    summary(
+      mine(
+        sub({
+          price: { priceId: 2, amount: 19000, currency: "USD", interval: "year", intervalCount: 1 },
+        }),
+      ),
+    );
+    expect(screen.getByText("$190 per year")).toBeInTheDocument();
+    expect(screen.queryByText("$19 per month")).not.toBeInTheDocument();
   });
 
   it("invents no card when the payment method is unknown", () => {
@@ -120,15 +133,19 @@ describe("SubscriptionSummary, the text of each state", () => {
     } as const;
     const { unmount } = summary(mine(sub(late)));
     expect(screen.getByTestId("subscription-notice")).toHaveTextContent(
-      "The last charge did not go through. We try again on December 8, 2026. You keep your access until December 12, 2026.",
+      "The last charge did not go through. The payment provider tries again by itself. Next try: December 8, 2026. You keep your access until December 12, 2026.",
     );
+    // The provider retries by itself: nothing to press (changing the card is for phase 2c)
+    expect(screen.queryByTestId("pay-now")).not.toBeInTheDocument();
     unmount();
     summary(mine(sub({ ...late, renewsAutomatically: false, paymentMethod: null })));
     const notice = screen.getByTestId("subscription-notice");
     expect(notice).toHaveTextContent(
       "Your payment is late. You keep your access until December 12, 2026.",
     );
-    expect(notice).not.toHaveTextContent("We try again");
+    expect(notice).not.toHaveTextContent("Next try");
+    // Paid by hand: the button is there
+    expect(screen.getByTestId("pay-now")).toBeInTheDocument();
   });
 
   it("warns that the trial ends, with the saved payment method or without it", () => {

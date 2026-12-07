@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { checkOAuthProviders } from "./oauth";
-import { checkPlansRevalidate, checkProxyHops, checkTimeout } from "./whole";
+import {
+  checkPaymentTimeout,
+  checkPaymentWait,
+  checkPlansRevalidate,
+  checkProxyHops,
+  checkTimeout,
+} from "./whole";
 
 /**
  * Environment of Tenshi Frontend (specs/010-architecture.md, section 5).
@@ -25,10 +31,12 @@ export const ENV_NAMES = [
   "TENSHI_FRONTEND_SESSION_KEYS",
   "TENSHI_FRONTEND_ORIGIN",
   "TENSHI_API_TIMEOUT_MS",
+  "TENSHI_API_PAYMENT_TIMEOUT_MS",
   "TENSHI_FRONTEND_TRUSTED_PROXY_HOPS",
   "TENSHI_FRONTEND_OAUTH_PROVIDERS",
   "TENSHI_FRONTEND_LOG_LEVEL",
   "TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS",
+  "TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS",
 ] as const;
 export type EnvName = (typeof ENV_NAMES)[number];
 
@@ -48,6 +56,8 @@ export interface WebConfig {
   /** True when the origin is https: cookies are Secure and use the __Host- prefix. */
   secureOrigin: boolean;
   apiTimeoutMs: number;
+  /** The deadline of a call that pays: longer than the wait of the backend for the payment provider. */
+  apiPaymentTimeoutMs: number;
   /** Reverse proxies in front of the web: the visitor IP is that many entries from the right of X-Forwarded-For. */
   trustedProxyHops: number;
   /**
@@ -58,6 +68,8 @@ export interface WebConfig {
   logLevel: LogLevel;
   /** How long the public price list is kept before it is read again (a change in the platform refreshes it at once). */
   plansRevalidateSeconds: number;
+  /** How long the return page of a payment keeps asking for the result before it says "we keep confirming". */
+  paymentWaitSeconds: number;
   production: boolean;
 }
 
@@ -277,6 +289,7 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
   const sessionKeys = checkSessionKeys(env.TENSHI_FRONTEND_SESSION_KEYS, production, problems);
   const origin = checkOrigin(env.TENSHI_FRONTEND_ORIGIN, production, problems);
   const apiTimeoutMs = checkTimeout(env.TENSHI_API_TIMEOUT_MS, problems);
+  const apiPaymentTimeoutMs = checkPaymentTimeout(env.TENSHI_API_PAYMENT_TIMEOUT_MS, problems);
   const trustedProxyHops = checkProxyHops(env.TENSHI_FRONTEND_TRUSTED_PROXY_HOPS, problems);
   const oauthProviders = checkOAuthProviders(env.TENSHI_FRONTEND_OAUTH_PROVIDERS, problems);
   const logLevel = checkLogLevel(env.TENSHI_FRONTEND_LOG_LEVEL, problems);
@@ -284,6 +297,7 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
     env.TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS,
     problems,
   );
+  const paymentWaitSeconds = checkPaymentWait(env.TENSHI_FRONTEND_PAYMENT_WAIT_SECONDS, problems);
   if (production) checkRepeated(env, problems);
 
   if (
@@ -304,10 +318,12 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
       origin: origin.origin,
       secureOrigin: origin.secure,
       apiTimeoutMs,
+      apiPaymentTimeoutMs,
       trustedProxyHops,
       oauthProviders,
       logLevel,
       plansRevalidateSeconds,
+      paymentWaitSeconds,
       production,
     },
   };
