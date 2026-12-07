@@ -33,14 +33,14 @@ test.describe("the buttons", () => {
     await expect(page.getByText("or", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Continue with GitHub" })).toHaveAttribute(
       "href",
-      "/oauth/github/start?return=/register",
+      "/oauth/github/start?return=%2Fregister",
     );
     await open(page, INVITATION_PATH);
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole("heading", { name: "You have an invitation" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveAttribute(
       "href",
-      "/oauth/google/start?return=/welcome",
+      "/oauth/google/start?return=%2Fwelcome",
     );
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   });

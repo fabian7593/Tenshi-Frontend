@@ -1,0 +1,204 @@
+import type { Interval, PlanView, PriceView } from "./plan-rules";
+
+/**
+ * The rules of the screen "My subscription" (specs/100-phase-2-saas.md, section 4.4). Pure: the page draws what these
+ * functions say, so what a state means is written once and tested once. Dates are ISO texts; `now` is always given.
+ */
+
+export const SUBSCRIPTION_STATUSES = [
+  "trialing",
+  "active",
+  "past_due",
+  "canceled",
+  "expired",
+] as const;
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+
+/** The card that paid the subscription last, only what the provider told (never more). */
+export interface PaymentMethodView {
+  brand: string;
+  last4: string;
+}
+
+/** A downgrade that waits for the end of the period (`scheduled_change` of the backend). */
+export interface ScheduledChangeView {
+  priceId: number;
+  planCode: string;
+  planName: string;
+  amount: number;
+  currency: string;
+  interval: Interval | null;
+  appliesAt: string;
+}
+
+export interface SubscriptionView {
+  id: number;
+  status: SubscriptionStatus;
+  planCode: string;
+  currentPeriodStart: string;
+  /** The last day paid (for a prepaid price, the end of the periods paid). */
+  currentPeriodEnd: string;
+  cancelAtPeriodEnd: boolean;
+  trialEndsAt: string | null;
+  pastDueSince: string | null;
+  nextRetryAt: string | null;
+  graceEndsAt: string | null;
+  hasSavedPaymentMethod: boolean;
+  /** The provider or Tenshi charges each period; `false`: the customer pays by hand. */
+  renewsAutomatically: boolean;
+  /** When the notice "pay now" goes (or went) to whoever pays by hand; `null` when none applies. */
+  renewalNoticeAt: string | null;
+  scheduledChange: ScheduledChangeView | null;
+  paymentMethod: PaymentMethodView | null;
+}
+
+/** The plan the account is on and the price it pays (`plan` of `GET /me/subscription`). */
+export interface CurrentPlanView {
+  code: string;
+  name: string;
+  /** Minor units of the price now paid; 0 for a plan with no price. */
+  amount: number;
+  currency: string;
+  interval: Interval | null;
+  isDefault: boolean;
+}
+
+export interface MySubscription {
+  plan: CurrentPlanView | null;
+  /** `null`: the account is on the default plan. */
+  subscription: SubscriptionView | null;
+  /** The owner never had a free trial and has no current subscription. */
+  trialAvailable: boolean;
+}
+
+/** The state shown as a badge. A subscription set to end says so before anything else. */
+export type StateKey =
+  "free" | "trialing" | "active" | "pastDue" | "ending" | "canceled" | "expired";
+
+export function stateOf(subscription: SubscriptionView | null): StateKey {
+  if (subscription === null) return "free";
+  if (subscription.status === "expired") return "expired";
+  if (subscription.status === "canceled") return "canceled";
+  if (subscription.cancelAtPeriodEnd) return "ending";
+  if (subscription.status === "past_due") return "pastDue";
+  return subscription.status === "trialing" ? "trialing" : "active";
+}
+
+/** How the next period is paid, in words the page can show. `null`: nothing to say (no subscription, or it is over). */
+export type RenewalLine =
+  | { kind: "auto"; on: string; card: PaymentMethodView | null }
+  | { kind: "manual"; on: string; noticeAt: string | null }
+  | { kind: "ends"; on: string }
+  | { kind: "trialEnds"; on: string };
+
+export function renewalOf(subscription: SubscriptionView | null): RenewalLine | null {
+  if (subscription === null) return null;
+  if (subscription.status === "canceled" || subscription.status === "expired") return null;
+  const end = subscription.currentPeriodEnd;
+  if (subscription.cancelAtPeriodEnd) return { kind: "ends", on: end };
+  if (subscription.status === "trialing" && subscription.trialEndsAt !== null)
+    return { kind: "trialEnds", on: subscription.trialEndsAt };
+  if (subscription.renewsAutomatically)
+    return { kind: "auto", on: end, card: subscription.paymentMethod };
+  return { kind: "manual", on: end, noticeAt: subscription.renewalNoticeAt };
+}
+
+/** A notice written inside the page (the notices of the whole app belong to phase 2d). */
+export type Notice =
+  | {
+      kind: "pastDue";
+      /** The charge is made by itself (a card, a provider); `false`: the person pays by hand. */
+      byItself: boolean;
+      nextRetryAt: string | null;
+      graceEndsAt: string | null;
+    }
+  | { kind: "ending"; on: string }
+  /** The trial ends: with a payment method kept it is charged; without one the person chooses how to pay. */
+  | { kind: "trialEnding"; on: string; card: PaymentMethodView | null; saved: boolean }
+  | { kind: "payDue"; on: string };
+
+const time = (iso: string): number => new Date(iso).getTime();
+
+/** The notices that apply now, the most urgent first. A change of state needs no change in the page, only a new read. */
+export function noticesOf(subscription: SubscriptionView | null, now: Date): Notice[] {
+  if (subscription === null) return [];
+  if (subscription.status === "canceled" || subscription.status === "expired") return [];
+  const notices: Notice[] = [];
+  if (subscription.status === "past_due") {
+    notices.push({
+      kind: "pastDue",
+      byItself: subscription.renewsAutomatically,
+      nextRetryAt: subscription.nextRetryAt,
+      graceEndsAt: subscription.graceEndsAt,
+    });
+  }
+  if (subscription.cancelAtPeriodEnd) {
+    notices.push({ kind: "ending", on: subscription.currentPeriodEnd });
+    return notices;
+  }
+  if (subscription.status === "trialing" && subscription.trialEndsAt !== null) {
+    notices.push({
+      kind: "trialEnding",
+      on: subscription.trialEndsAt,
+      card: subscription.paymentMethod,
+      saved: subscription.hasSavedPaymentMethod || subscription.paymentMethod !== null,
+    });
+  }
+  if (
+    subscription.status === "active" &&
+    !subscription.renewsAutomatically &&
+    subscription.renewalNoticeAt !== null &&
+    time(subscription.renewalNoticeAt) <= now.getTime()
+  ) {
+    notices.push({ kind: "payDue", on: subscription.currentPeriodEnd });
+  }
+  return notices;
+}
+
+/** The price of the plan card that is the one the account pays now (same plan, same amount and interval). */
+export function isCurrentPrice(
+  plan: Pick<PlanView, "code">,
+  price: PriceView | null,
+  current: CurrentPlanView | null,
+): boolean {
+  if (current === null || plan.code !== current.code) return false;
+  if (price === null) return current.amount === 0;
+  return price.amount === current.amount && price.interval === current.interval;
+}
+
+/** The first thing a card offers a person, from what they have now. */
+export type CardOffer =
+  | { kind: "current" }
+  | { kind: "startTrial"; days: number }
+  /** The trial is gone and the price is paid: choosing it belongs to the payment phase (TODO(2b.3)). */
+  | { kind: "trialUsed" }
+  | { kind: "change" }
+  /** A price that needs a payment first, or one the screen does not change to: no button (TODO(2b.3)). */
+  | { kind: "none" };
+
+/**
+ * What the button of a card does. Without a subscription a price with a free trial starts it (only with no card at the
+ * start, and only once); any other first choice needs a payment. With one, another recurring price is a change.
+ */
+export function offerFor(input: {
+  plan: PlanView;
+  price: PriceView | null;
+  current: CurrentPlanView | null;
+  subscription: SubscriptionView | null;
+  trialAvailable: boolean;
+  trialMode: "start" | "end";
+}): CardOffer {
+  const { plan, price, current, subscription, trialAvailable, trialMode } = input;
+  if (isCurrentPrice(plan, price, current) && (subscription !== null || plan.isDefault))
+    return { kind: "current" };
+  if (price === null) return { kind: "none" };
+  if (subscription === null) {
+    if (price.trialDays > 0 && trialAvailable && trialMode === "end")
+      return { kind: "startTrial", days: price.trialDays };
+    if (price.trialDays > 0 && !trialAvailable && trialMode === "end") return { kind: "trialUsed" };
+    return { kind: "none" };
+  }
+  if (subscription.status === "canceled" || subscription.status === "expired")
+    return { kind: "none" };
+  return price.type === "recurring" ? { kind: "change" } : { kind: "none" };
+}

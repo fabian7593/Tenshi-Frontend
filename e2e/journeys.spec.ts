@@ -247,7 +247,7 @@ test.describe("menu and access", () => {
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Command palette" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("option")).toHaveCount(7); // Home, Company and its tabs (Members, Invitations, Company settings), Account, Sign out
+    await expect(dialog.getByRole("option")).toHaveCount(8); // Home, Subscription, Company and its tabs (Members, Invitations, Company settings), Account, Sign out
     await page.keyboard.type("account");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/account$/);

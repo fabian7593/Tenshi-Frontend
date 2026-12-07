@@ -13,6 +13,7 @@ import {
 import { can } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadSaas, requireContext } from "@/features/auth/server";
+import { CompanyPlanSection } from "@/features/billing/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import {
   closeCompanyByIdAction,
@@ -151,6 +152,11 @@ export async function CompanyDetailPage({ id }: { id: string }) {
             <DescriptionList items={items} />
           </CardContent>
         </Card>
+        <CompanyPlanSection
+          session={session}
+          context={context}
+          company={{ id: company.id, name: company.name }}
+        />
         {actions.close ? (
           <section
             aria-labelledby="console-danger"

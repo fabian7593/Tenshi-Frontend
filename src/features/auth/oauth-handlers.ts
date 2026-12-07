@@ -5,7 +5,13 @@ import { getConfig } from "@/lib/config/server";
 import { isOAuthProviderName, oauthErrorCode, oauthReturnPath } from "@/lib/config/oauth";
 import { reasonOfError } from "@/lib/api-error";
 import { readSession } from "@/lib/session/server";
-import { consumeOAuthPending, writeChallengeCookie, writeOAuthPending } from "@/lib/session/write";
+import type { PlanIntent } from "@/lib/session/plan-intent";
+import {
+  consumeOAuthPending,
+  writeChallengeCookie,
+  writeOAuthPending,
+  writePlanIntent,
+} from "@/lib/session/write";
 import { loadOAuthProviders } from "./dal/features";
 import { oauthConfirmLink, oauthExchange, oauthStart } from "./dal/oauth";
 import { redirect } from "next/navigation";
@@ -30,6 +36,7 @@ function backTo(origin: string, path: string, code: string | null | undefined): 
 export async function handleOAuthStart(
   provider: string,
   returnRaw?: string | null,
+  plan: PlanIntent | null = null,
 ): Promise<Response> {
   const config = getConfig();
   if (!isOAuthProviderName(provider) || !(await loadOAuthProviders()).includes(provider))
@@ -44,6 +51,8 @@ export async function handleOAuthStart(
       result.error.kind === "http" ? reasonOfError(result.error) : null,
     );
   await writeOAuthPending({ kind: "login", clientState, returnTo });
+  // The plan chosen on the price page waits in its cookie, as after the form of the sign-up
+  if (plan !== null) await writePlanIntent(plan);
   return NextResponse.redirect(result.value, 303);
 }
 

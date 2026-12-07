@@ -1,6 +1,238 @@
 {
   "billing": {
-    "nav": { "plans": "Planes" },
+    "nav": { "plans": "Planes", "subscription": "Suscripción", "subscriptions": "Suscripciones" },
+    "subscription": {
+      "metaTitle": "Suscripción",
+      "title": "Suscripción",
+      "description": "Tu plan, cómo se paga y cuánto de él has usado.",
+      "tabs": { "label": "Secciones de la suscripción", "plan": "Plan", "usage": "Uso" },
+      "state": {
+        "free": "Plan gratis",
+        "trialing": "Prueba gratis",
+        "active": "Activa",
+        "pastDue": "Pago atrasado",
+        "ending": "Termina pronto",
+        "canceled": "Cancelada",
+        "expired": "Vencida"
+      },
+      "plan": {
+        "title": "Tu plan",
+        "price": "Precio",
+        "status": "Estado",
+        "paidUntil": "Pagado hasta",
+        "trialUntil": "Prueba gratis hasta",
+        "renewal": "Próximo periodo",
+        "free": "Estás en el plan gratis.",
+        "freeBody": "Elige un plan cuando quieras para tener más espacio.",
+        "noPrice": "Sin cobro",
+        "choose": "Elegir un plan",
+        "change": "Cambiar de plan"
+      },
+      "renewal": {
+        "autoCard": "Se renueva sola el {date} con {brand} •••• {last4}.",
+        "auto": "Se renueva sola el {date}.",
+        "manualNotice": "Pagas cada periodo tú mismo. Te avisamos el {date}.",
+        "manual": "Pagas cada periodo tú mismo.",
+        "ends": "Termina el {date} y no se renueva.",
+        "trialEnds": "La prueba gratis termina el {date}."
+      },
+      "scheduled": {
+        "text": "Cambia a {plan} el {date}.",
+        "undo": "Deshacer el cambio",
+        "undone": "Se deshizo el cambio de plan."
+      },
+      "notice": {
+        "pastDueAuto": "El último cobro no se pudo hacer.",
+        "pastDueManual": "Tu pago está atrasado.",
+        "retry": "Volvemos a intentarlo el {date}.",
+        "grace": "Conservas el acceso hasta el {date}.",
+        "ending": "Tu suscripción termina el {date}. Sigues con acceso hasta entonces y no se cobra de nuevo.",
+        "trialSaved": "Tu prueba gratis termina el {date}. Después se cobra el medio de pago guardado.",
+        "trialNoCard": "Tu prueba gratis termina el {date}. Antes de esa fecha elige cómo pagarás para quedarte con el plan.",
+        "payDue": "Es hora de pagar: este periodo termina el {date}."
+      },
+      "resume": {
+        "button": "Reanudar suscripción",
+        "done": "Suscripción reanudada. Se renueva como siempre."
+      },
+      "cancel": {
+        "button": "Cancelar suscripción",
+        "title": "¿Cancelar tu suscripción?",
+        "body": "Sigues con acceso hasta el {date}; no se cobra de nuevo; puedes reanudar antes.",
+        "bodyTrial": "La prueba termina el {date} y no se cobra nada.",
+        "reason": "¿Por qué te vas? (opcional)",
+        "reasonNone": "Prefiero no decirlo",
+        "reasons": {
+          "too_expensive": "Es muy cara",
+          "missing_features": "Le falta algo que necesito",
+          "not_using": "No la estoy usando",
+          "switching": "Me paso a otra cosa",
+          "other": "Otra razón"
+        },
+        "comment": "¿Algo más? (opcional)",
+        "commentHint": "Hasta {max} caracteres.",
+        "confirm": "Cancelar suscripción",
+        "keep": "Mantenerla",
+        "done": "Suscripción cancelada. Sigues con acceso hasta el {date}."
+      },
+      "readOnly": "Pide al dueño o a un admin de la empresa que cambie la suscripción.",
+      "readOnlySingle": "Ahora no puedes cambiar la suscripción."
+    },
+    "usage": {
+      "metaTitle": "Uso",
+      "title": "Uso",
+      "description": "Lo que incluye tu plan y cuánto has usado.",
+      "empty": {
+        "title": "Nada que medir",
+        "body": "Tu plan no tiene límites que contar."
+      },
+      "level": {
+        "ok": "Dentro del límite",
+        "warning": "Cerca del límite",
+        "danger": "Límite alcanzado",
+        "unlimited": "Sin límite"
+      },
+      "used": "{used} de {limit} usados",
+      "usedUnlimited": "{used} usados",
+      "remaining": "Quedan {remaining}",
+      "unlimited": "Sin límite",
+      "resets": "Vuelve a empezar el {date}",
+      "neverResets": "No vuelve a empezar",
+      "bar": "Uso de {name}"
+    },
+    "limit": {
+      "upgradeTitle": "Llegaste a un límite de tu plan",
+      "upgrade": "Usaste todo de {name}. Cambia a un plan con más espacio para seguir.",
+      "upgradeAny": "Usaste todo lo que permite este plan. Cambia a un plan con más espacio para seguir.",
+      "waitTitle": "Llegaste a un límite",
+      "wait": "Usaste todo de {name}. Espera a que el conteo se reinicie.",
+      "waitAny": "Usaste todo lo permitido por ahora. Espera a que el conteo se reinicie.",
+      "waitUntil": "Usaste todo de {name}. El conteo se reinicia el {date}.",
+      "waitAnyUntil": "Usaste todo lo permitido por ahora. El conteo se reinicia el {date}.",
+      "change": "Cambiar de plan",
+      "askOwner": "Pide al dueño o a un admin de la empresa que cambie el plan."
+    },
+    "choose": {
+      "metaTitle": "Elegir un plan",
+      "title": "Elegir un plan",
+      "description": "Elige el plan y el periodo. Los cambios que cobran dinero todavía no están abiertos.",
+      "current": "Tu plan",
+      "currentBadge": "Plan actual",
+      "trialStart": "Empezar prueba gratis de {days, plural, one {# día} other {# días}}",
+      "trialStarted": "Empezó tu prueba gratis. Termina el {date}.",
+      "trialUsed": "Ya usaste tu prueba gratis",
+      "change": "Cambiar a {name}",
+      "back": "Volver a la suscripción",
+      "readOnly": "Pide al dueño o a un admin de la empresa que elija o cambie el plan.",
+      "chosen": "Elegiste {name} en la página de precios.",
+      "payLater": "Pagar un plan todavía no está abierto. Aún puedes empezar una prueba gratis y cambiar entre planes que ahora no cobran."
+    },
+    "change": {
+      "title": "Cambiar a {name}",
+      "loading": "Calculando lo que hace el cambio…",
+      "upgradeNow": "Subes ahora. El plan nuevo empieza hoy y pagas solo la diferencia.",
+      "upgradeTrial": "Estás en la prueba gratis: el cambio se hace ahora y no se cobra nada.",
+      "downgradeAtEnd": "Bajas al final del periodo que ya pagaste. Hasta entonces conservas tu plan actual.",
+      "downgradeNow": "Bajas ahora.",
+      "chargeNow": "Se cobra ahora",
+      "credit": "Crédito por el tiempo que no usaste",
+      "applies": "Se aplica",
+      "appliesNow": "Ahora",
+      "appliesOn": "El {date}",
+      "newPeriod": "Periodo nuevo",
+      "newPeriodRange": "{start} al {end}",
+      "nothingCharged": "No se cobra nada.",
+      "payUnavailable": "Este cambio cobra dinero y los pagos todavía no están abiertos. No se cambió nada.",
+      "confirm": "Confirmar el cambio",
+      "close": "Cerrar",
+      "cancel": "Cancelar",
+      "doneNow": "Plan cambiado.",
+      "doneLater": "El cambio queda para el {date}."
+    },
+    "admin": {
+      "title": "Suscripciones",
+      "description": "La suscripción de cada empresa, con su plan y su estado. Puedes regalar un plan, cambiarlo o terminarlo.",
+      "descriptionSingle": "La suscripción de cada usuario, con su plan y su estado. Puedes regalar un plan, cambiarlo o terminarlo.",
+      "search": "Busca por empresa, dueño o correo",
+      "searchSingle": "Busca por usuario o correo",
+      "columns": {
+        "company": "Empresa",
+        "user": "Usuario",
+        "owner": "Dueño",
+        "plan": "Plan",
+        "status": "Estado",
+        "periodEnd": "Termina el periodo",
+        "renews": "Se renueva sola"
+      },
+      "renews": { "yes": "Sí", "no": "No, se paga a mano" },
+      "empty": {
+        "title": "Aquí no hay suscripciones",
+        "body": "Nadie tiene una suscripción que coincida. Regala un plan para empezar una."
+      },
+      "give": "Regalar un plan",
+      "cancelLabel": "Cancelar",
+      "actions": {
+        "changePlan": "Cambiar de plan",
+        "extend": "Alargar el final",
+        "cancelAtEnd": "Cancelar al final del periodo",
+        "endNow": "Terminar ya",
+        "open": "Abrir empresa"
+      },
+      "giveDialog": {
+        "title": "Regalar un plan",
+        "body": "El plan se regala sin pago. La empresa o el usuario lo tiene hasta el final que elijas.",
+        "target": "Empresa",
+        "targetUser": "Usuario",
+        "targetSearch": "Busca por nombre",
+        "targetEmpty": "Nadie coincide",
+        "targetHint": "Escribe al menos dos letras.",
+        "plan": "Plan",
+        "planPlaceholder": "Elige un plan",
+        "end": "Último día (opcional)",
+        "endHint": "Vacío: el plan decide cuánto dura.",
+        "confirm": "Regalar plan",
+        "done": "Plan regalado."
+      },
+      "changeDialog": {
+        "title": "Cambiar de plan",
+        "body": "La suscripción de {who} pasa al plan que elijas, sin pago.",
+        "confirm": "Cambiar plan",
+        "done": "Plan cambiado."
+      },
+      "extendDialog": {
+        "title": "Alargar el final",
+        "body": "Fija el último día del periodo de {who}. Tiene que ser un día futuro.",
+        "day": "Último día",
+        "confirm": "Guardar el día",
+        "done": "Fecha de fin guardada."
+      },
+      "cancelDialog": {
+        "title": "¿Cancelar al final del periodo?",
+        "body": "{who} conserva el plan hasta el {date} y no se renueva.",
+        "confirm": "Cancelar al final",
+        "cancel": "Mantenerla",
+        "done": "Terminará al final del periodo."
+      },
+      "endDialog": {
+        "title": "¿Terminar la suscripción ahora?",
+        "body": "{who} pierde el plan ya mismo y no se devuelve nada. No se puede deshacer.",
+        "confirm": "Terminar ya",
+        "cancel": "Mantenerla",
+        "done": "Suscripción terminada."
+      },
+      "errors": {
+        "invalid": "Revisa lo elegido y el día: tiene que ser un día real y futuro.",
+        "past": "El día tiene que ser futuro."
+      },
+      "companyCard": {
+        "title": "Plan",
+        "none": "En el plan por defecto: no tiene una suscripción propia.",
+        "manage": "Suscripciones",
+        "plan": "Plan",
+        "status": "Estado",
+        "periodEnd": "Termina el periodo"
+      }
+    },
     "pricing": {
       "metaTitle": "Planes y precios",
       "title": "Planes y precios",

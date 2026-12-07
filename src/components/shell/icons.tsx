@@ -1,5 +1,7 @@
 import {
   Building2,
+  CreditCard,
+  Receipt,
   Home,
   LayoutDashboard,
   Menu,
@@ -23,6 +25,8 @@ const icons: Record<string, LucideIcon> = {
   scroll: ScrollText,
   settings: Settings,
   tag: Tag,
+  card: CreditCard,
+  receipt: Receipt,
 };
 
 export function iconFor(name: string): LucideIcon {

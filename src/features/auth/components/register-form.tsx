@@ -151,7 +151,7 @@ export function RegisterForm({
       <Button type="submit" variant="primary" size="lg" loading={pending} className="w-full">
         {t("register.submit")}
       </Button>
-      <OAuthButtons providers={providers} returnTo="/register" />
+      <OAuthButtons providers={providers} returnTo="/register" plan={choice} />
       <p className="text-center text-sm text-muted">
         {t("register.haveAccount")}{" "}
         <Link href={`/sign-in${intentQuery(choice)}`} className="underline underline-offset-4">

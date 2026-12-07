@@ -21,8 +21,8 @@ funciones, y la prueba gratis.
   - `end`: «14 días gratis, sin tarjeta». La tarjeta se pide cuando termina la prueba.
   - `start`: «14 días gratis. Te pedimos la tarjeta ahora y no cobramos nada hasta el 20 de diciembre». La tarjeta se
     pide al empezar y el primer cobro es el día en que termina la prueba.
-- **El botón.** Sin sesión va a `/register?plan=<código>&price=<id>`. Con sesión va por ahora a `/app`: la pantalla que
-  cambia el plan llega con la fase de la suscripción.
+- **El botón.** Sin sesión va a `/register?plan=<código>&price=<id>`. Con sesión va a `/billing/plans?plan=<código>&price=<id>`,
+  la pantalla que elige o cambia el plan (ver [La suscripción](subscriptions.md)).
 - **Sin planes a la venta.** Un mensaje corto dice que los precios aún no están publicados. Nunca hay una página de
   «próximamente».
 
@@ -35,8 +35,7 @@ El plan elegido va en la dirección (`?plan=&price=`), en dos campos ocultos del
 cookie pequeña de la web (`tenshi_plan`, httpOnly, 7 días, solo dos identificadores) para que sobreviva a la
 confirmación del correo, que puede abrirse más tarde. El enlace de inicio de sesión después de confirmar también lo
 lleva. Un plan que no está en la página de precios se descarta. Límites: abrir el enlace de confirmación en otro
-dispositivo pierde la cookie (el backend no puede llevar el plan dentro del correo), y el registro social aún no lo
-lleva.
+dispositivo pierde la cookie (el backend no puede llevar el plan dentro del correo). El registro social también lo lleva, y al iniciar sesión la persona aterriza en `/billing/plans` con el plan señalado.
 
 ## Crear un plan (plataforma, **Planes**)
 
@@ -97,5 +96,5 @@ escribe su propio texto (el mensaje del backend nunca llega a la pantalla).
 
 ## Lo que aún no está
 
-El botón de una tarjeta para una persona con sesión va a `/app` hasta que existan las pantallas de la suscripción (la
-fase siguiente).
+Un plan que necesita un pago no tiene botón en la pantalla que elige un plan hasta que exista la fase de pagos. La prueba
+gratis, los cambios que no cobran, cancelar y reanudar ya funcionan: ver [La suscripción](subscriptions.md).

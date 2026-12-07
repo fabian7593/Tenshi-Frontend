@@ -1,0 +1,81 @@
+import type { TableSpec } from "@/lib/table";
+import type { SubscriptionView } from "./subscription-rules";
+
+/**
+ * The rules of the subscriptions of the platform (`/platform/subscriptions`). Pure: the table, the menu of a row and
+ * the actions check the same functions, and the backend judges again every time.
+ */
+
+/** What the backend can filter the subscriptions by (`GET /subscriptions`; it has no sort). */
+export const SUBSCRIPTIONS_TABLE: TableSpec = {
+  sorts: [],
+  filters: ["status", "plan_code"],
+  defaultSize: 25,
+};
+
+/** A subscription of the list: the subscription itself and who pays it (a company, or a user in a single-company app). */
+export interface SubscriptionRow extends SubscriptionView {
+  planName: string;
+  organizationId: string | null;
+  organizationName: string | null;
+  /** The owner of the company, or the user itself in a single-company app. */
+  ownerName: string | null;
+  ownerEmail: string | null;
+  userId: string | null;
+}
+
+/** Who a gift goes to: a company (multi-tenant) or a user (single). */
+export interface Target {
+  kind: "company" | "user";
+  id: string;
+  label: string;
+}
+
+/** What the platform may do with one subscription, from its state and the permissions of the person. */
+export interface RowActions {
+  changePlan: boolean;
+  extend: boolean;
+  cancelAtEnd: boolean;
+  endNow: boolean;
+}
+
+const isOver = (row: Pick<SubscriptionView, "status">): boolean =>
+  row.status === "canceled" || row.status === "expired";
+
+export function rowActions(
+  row: Pick<SubscriptionView, "status" | "cancelAtPeriodEnd">,
+  has: (permission: string) => boolean,
+): RowActions {
+  const update = has("subscription.update") && !isOver(row);
+  return {
+    changePlan: update,
+    extend: update,
+    cancelAtEnd: update && !row.cancelAtPeriodEnd,
+    endNow: update,
+  };
+}
+
+/** A whole-day text from a date field (`YYYY-MM-DD`) as the end of that day in UTC, or `null` when it is not a date. */
+export function endOfDay(day: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const date = new Date(`${day}T23:59:59.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day
+    ? null
+    : date.toISOString();
+}
+
+/** The end of period must be a real day, after `now`. `null` when it is fine, else the code of the problem. */
+export function periodEndIssue(day: string, now: Date): "invalid" | "past" | null {
+  const iso = endOfDay(day);
+  if (iso === null) return "invalid";
+  // The day must come after today (UTC): the end of today is still ahead, but it is not "a day in the future"
+  return day <= now.toISOString().slice(0, 10) ? "past" : null;
+}
+
+/** The date field value (`YYYY-MM-DD`) of an ISO date. */
+export const dayOf = (iso: string): string => iso.slice(0, 10);
+
+/** The text a person types to end a subscription now (the name of who pays it). */
+export const confirmTextOf = (
+  row: Pick<SubscriptionRow, "organizationName" | "ownerEmail" | "planName">,
+): string => row.organizationName ?? row.ownerEmail ?? row.planName;

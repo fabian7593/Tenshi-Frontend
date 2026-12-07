@@ -1,11 +1,20 @@
 import { createHash } from "node:crypto";
-import { needsRenewal, capReached, withTokens, type SessionData } from "./payload";
+import {
+  needsRenewal,
+  capReached,
+  withTokens,
+  type CompanyEndReason,
+  type SessionData,
+} from "./payload";
 
 /** Answer of the backend to `POST /auth/refresh_token`, reduced to what the renewal needs. */
 export type RefreshOutcome =
   | { kind: "ok"; accessToken: string; refreshToken: string }
-  /** The backend refused the refresh token (revoked, expired, reused): the session is over. */
-  | { kind: "rejected" }
+  /**
+   * The backend refused the refresh token (revoked, expired, reused): the session is over. `reason` is there when the
+   * backend ended it on purpose because the company was suspended or closed.
+   */
+  | { kind: "rejected"; reason?: CompanyEndReason }
   /** The backend did not answer (network, timeout, 5xx, 429): the session is kept. */
   | { kind: "unavailable" };
 
@@ -23,7 +32,10 @@ export type RefreshFunction = (
 export type RenewalOutcome =
   | { kind: "valid"; data: SessionData }
   | { kind: "renewed"; data: SessionData }
-  | { kind: "ended"; reason: "expired_absolute" | "expired_idle" | "refresh_rejected" }
+  | {
+      kind: "ended";
+      reason: "expired_absolute" | "expired_idle" | "refresh_rejected" | CompanyEndReason;
+    }
   | { kind: "unavailable"; data: SessionData };
 
 export interface RenewerOptions {
@@ -120,7 +132,8 @@ export function createRenewer(options: RenewerOptions): Renewer {
 
     const outcome = await refreshOnce(key, data.rt, context);
     if (outcome.kind === "ok") return { kind: "renewed", data: withTokens(data, outcome, now()) };
-    if (outcome.kind === "rejected") return { kind: "ended", reason: "refresh_rejected" };
+    if (outcome.kind === "rejected")
+      return { kind: "ended", reason: outcome.reason ?? "refresh_rejected" };
     return { kind: "unavailable", data };
   }
 

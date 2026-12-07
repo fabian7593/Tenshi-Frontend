@@ -8,13 +8,18 @@ export interface ProgressProps {
   label: string;
   /** 0 to 100. `null` means "working, unknown how long". */
   value: number | null;
-  tone?: "accent" | "success" | "danger";
+  tone?: "accent" | "success" | "warning" | "danger";
   /** Show the percentage next to the bar. */
   showValue?: boolean;
   className?: string;
 }
 
-const toneClass = { accent: "bg-accent", success: "bg-success", danger: "bg-danger" } as const;
+const toneClass = {
+  accent: "bg-accent",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+} as const;
 
 /** A bar that shows how far a task is (or that it is working, with `value={null}`). */
 export function Progress({

@@ -38,6 +38,23 @@ export type SessionData = z.infer<typeof sessionDataSchema>;
 
 export type SessionError = UnsealError | "invalid" | "expired_absolute" | "expired_idle";
 
+/**
+ * Why the backend ended a session on purpose, when it says so (`data.reason` of the `401` of the refresh): the company
+ * the person was working in was suspended or closed by the platform. Any other refusal carries no reason.
+ */
+export const COMPANY_END_REASONS = ["organization_suspended", "organization_closed"] as const;
+export type CompanyEndReason = (typeof COMPANY_END_REASONS)[number];
+
+export const isCompanyEndReason = (value: unknown): value is CompanyEndReason =>
+  (COMPANY_END_REASONS as readonly unknown[]).includes(value);
+
+/** The notice of the sign-in page for a session that ended because of its company (`?support=`), or `null`. */
+export function endNoticeOf(reason: string): "suspended" | "closed" | null {
+  if (reason === "organization_suspended") return "suspended";
+  if (reason === "organization_closed") return "closed";
+  return null;
+}
+
 /** Claims of the access token that the web reads (the signature is checked by the backend, not here). */
 export interface TokenClaims {
   exp: number | null;

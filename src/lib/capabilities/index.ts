@@ -35,7 +35,13 @@ export const capabilitiesWireSchema = z.object({
     .optional(),
   /** Backend 2.1k: `null` when the module billing is off; otherwise how the free trial asks for the card. */
   billing: z
-    .object({ trial_payment_method: z.enum(["end", "start"]).optional() })
+    .object({
+      trial_payment_method: z.enum(["end", "start"]).optional(),
+      /** Backend 2.1k2: days before the end of a period when whoever pays by hand is told to pay (0: no notice). */
+      renewal_notice_days: z.number().int().min(0).optional(),
+      /** Backend 2.1k2: how PayPal renews a plan while PayPal is on; `null`: PayPal is off. */
+      paypal_renewal: z.enum(["manual", "automatic"]).nullable().optional(),
+    })
     .nullable()
     .optional(),
   sessions: z
@@ -161,6 +167,8 @@ export interface BillingFlags {
   available: boolean;
   /** `"start"`: the card is asked when the trial starts. `"end"` (the backend default): no card until the trial ends. */
   trialPaymentMethod: TrialPaymentMethod;
+  /** Days before a period ends when whoever pays by hand is told to pay; 0: no notice. */
+  renewalNoticeDays: number;
 }
 
 /**
@@ -172,6 +180,7 @@ export function resolveBilling(capabilities: Capabilities | null): BillingFlags 
   return {
     available: billing !== null,
     trialPaymentMethod: billing?.trial_payment_method ?? "end",
+    renewalNoticeDays: billing?.renewal_notice_days ?? 7,
   };
 }
 

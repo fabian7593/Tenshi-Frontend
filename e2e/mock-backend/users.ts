@@ -44,6 +44,13 @@ const platformPermissions: Record<string, "all" | "own"> = {
   "notification.delete": "all",
 };
 
+/** The subscriptions of everyone: platform permissions (a company never holds them). */
+const subscriptionPermissions: Record<string, "all" | "own"> = {
+  "subscription.get_all": "all",
+  "subscription.create": "all",
+  "subscription.update": "all",
+};
+
 const ownerPermissions: Record<string, "all" | "own"> = {
   "organization.update": "all",
   "organization.close": "all",
@@ -56,7 +63,7 @@ export const USERS: readonly MockUser[] = [
     ...base,
     email: "ana.client@example.com",
     name: "Ana Rojas",
-    modules: [...base.modules, "oauth"],
+    modules: [...base.modules, "oauth", "billing"],
     role: { code: "client", name: "Client", level: 10, system_key: "client" },
     tenancy: "single",
     permissions: { "document.get_one": "own", "user.update": "all" },
@@ -75,6 +82,7 @@ export const USERS: readonly MockUser[] = [
       "plan.update": "all",
       "plan_price.create": "all",
       "plan_price.update": "all",
+      ...subscriptionPermissions,
     },
     ui: ["ui.users"],
   },
@@ -92,6 +100,7 @@ export const USERS: readonly MockUser[] = [
     name: "Olga Owner",
     role: { code: "org_owner", name: "Owner", level: 70, system_key: "owner" },
     tenancy: "multi",
+    modules: [...base.modules, "billing"],
     organizations: [
       { id: "org-1", name: "Acme Inc.", role: "owner" },
       { id: "org-2", name: "Globex", role: "owner" },
@@ -121,6 +130,7 @@ export const USERS: readonly MockUser[] = [
     name: "Mia Member",
     role: { code: "member", name: "Member", level: 20, system_key: null },
     tenancy: "multi",
+    modules: [...base.modules, "billing"],
     organizations: [{ id: "org-1", name: "Acme Inc.", role: "member" }],
     permissions: {},
     canCreateCompany: false,
@@ -201,7 +211,9 @@ export const USERS: readonly MockUser[] = [
       "organization.close": "all",
       "organization.suspend": "all",
       "organization.support_access": "all",
+      ...subscriptionPermissions,
     },
+    modules: [...base.modules, "billing"],
     ui: ["ui.users"],
   },
 ];

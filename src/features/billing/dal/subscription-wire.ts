@@ -1,0 +1,185 @@
+import { z } from "zod";
+import { INTERVALS, LIMIT_PERIODS, type Interval } from "../plan-rules";
+import type { ChangeQuote } from "../change-rules";
+import {
+  SUBSCRIPTION_STATUSES,
+  type CurrentPlanView,
+  type MySubscription,
+  type ScheduledChangeView,
+  type SubscriptionView,
+} from "../subscription-rules";
+import type { UsageMetric } from "../usage-rules";
+
+/**
+ * The subscription as the backend sends it (billing schemas `Subscription`, `SubscriptionDetail`, `Usage` and
+ * `ChangeQuote`). Amounts are integers in minor units; the `*_display` texts are never read. Dates stay ISO texts.
+ */
+
+const date = z.string().nullish();
+const interval = z.enum(INTERVALS).or(z.literal("")).nullish();
+
+const scheduledWire = z.object({
+  price_id: z.number().int(),
+  plan_code: z.string(),
+  plan_name: z.string(),
+  amount: z.number().int(),
+  currency: z.string(),
+  interval,
+  applies_at: z.string(),
+});
+
+/** One subscription: the fields of the list and of every action; the detail adds the next two. */
+export const subscriptionWire = z.object({
+  id: z.number().int(),
+  user_id: z.string().nullish(),
+  plan_code: z.string(),
+  status: z.enum(SUBSCRIPTION_STATUSES),
+  current_period_start: z.string(),
+  current_period_end: z.string(),
+  cancel_at_period_end: z.boolean(),
+  trial_ends_at: date,
+  past_due_since: date,
+  next_retry_at: date,
+  grace_ends_at: date,
+  has_saved_payment_method: z.boolean(),
+  renews_automatically: z.boolean(),
+  renewal_notice_at: date,
+  scheduled_change: scheduledWire.nullish(),
+  payment_method: z.object({ brand: z.string(), last4: z.string() }).nullish(),
+});
+export type SubscriptionWire = z.infer<typeof subscriptionWire>;
+
+const asInterval = (value: string | null | undefined): Interval | null =>
+  value === undefined || value === null || value === "" ? null : (value as Interval);
+
+function toScheduled(wire: z.infer<typeof scheduledWire>): ScheduledChangeView {
+  return {
+    priceId: wire.price_id,
+    planCode: wire.plan_code,
+    planName: wire.plan_name,
+    amount: wire.amount,
+    currency: wire.currency,
+    interval: asInterval(wire.interval),
+    appliesAt: wire.applies_at,
+  };
+}
+
+export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
+  return {
+    id: wire.id,
+    status: wire.status,
+    planCode: wire.plan_code,
+    currentPeriodStart: wire.current_period_start,
+    currentPeriodEnd: wire.current_period_end,
+    cancelAtPeriodEnd: wire.cancel_at_period_end,
+    trialEndsAt: wire.trial_ends_at ?? null,
+    pastDueSince: wire.past_due_since ?? null,
+    nextRetryAt: wire.next_retry_at ?? null,
+    graceEndsAt: wire.grace_ends_at ?? null,
+    hasSavedPaymentMethod: wire.has_saved_payment_method,
+    renewsAutomatically: wire.renews_automatically,
+    renewalNoticeAt: wire.renewal_notice_at ?? null,
+    scheduledChange: wire.scheduled_change == null ? null : toScheduled(wire.scheduled_change),
+    paymentMethod: wire.payment_method ?? null,
+  };
+}
+
+/** `data` of `GET /me/subscription`. */
+export const mySubscriptionWire = z.object({
+  plan: z
+    .object({
+      code: z.string(),
+      name: z.string(),
+      price: z.number().int(),
+      currency: z.string(),
+      interval,
+      is_default: z.boolean(),
+    })
+    .nullable(),
+  subscription: subscriptionWire.nullable(),
+  trial_available: z.boolean(),
+});
+
+export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySubscription {
+  const plan: CurrentPlanView | null =
+    wire.plan === null
+      ? null
+      : {
+          code: wire.plan.code,
+          name: wire.plan.name,
+          amount: wire.plan.price,
+          currency: wire.plan.currency,
+          interval: asInterval(wire.plan.interval),
+          isDefault: wire.plan.is_default,
+        };
+  return {
+    plan,
+    subscription: wire.subscription === null ? null : toSubscriptionView(wire.subscription),
+    trialAvailable: wire.trial_available,
+  };
+}
+
+/** `data` of `GET /me/usage`. */
+export const usageWire = z.object({
+  plan: z.string(),
+  metrics: z.array(
+    z.object({
+      metric: z.string(),
+      period: z.enum(LIMIT_PERIODS),
+      limit: z.number().nullable(),
+      used: z.number(),
+      remaining: z.number().nullable(),
+      resets_at: date,
+    }),
+  ),
+});
+
+export function toUsage(wire: z.infer<typeof usageWire>): UsageMetric[] {
+  return wire.metrics.map((item) => ({
+    metric: item.metric,
+    period: item.period,
+    limit: item.limit,
+    used: item.used,
+    remaining: item.remaining,
+    resetsAt: item.resets_at ?? null,
+  }));
+}
+
+/** `data` of `GET /me/subscription/change/quote`. */
+export const quoteWire = z.object({
+  kind: z.enum(["upgrade", "downgrade"]),
+  applies: z.enum(["now", "period_end"]),
+  in_trial: z.boolean(),
+  from_price_id: z.number().int(),
+  to_price_id: z.number().int(),
+  to_plan_code: z.string(),
+  currency: z.string(),
+  current_amount: z.number().int(),
+  new_amount: z.number().int(),
+  credit: z.number().int(),
+  charge_now: z.number().int(),
+  leftover_credit: z.number().int(),
+  effective_at: z.string(),
+  new_period_start: z.string(),
+  new_period_end: z.string(),
+});
+
+export function toQuote(wire: z.infer<typeof quoteWire>): ChangeQuote {
+  return {
+    kind: wire.kind,
+    applies: wire.applies,
+    inTrial: wire.in_trial,
+    fromPriceId: wire.from_price_id,
+    toPriceId: wire.to_price_id,
+    toPlanCode: wire.to_plan_code,
+    currency: wire.currency,
+    currentAmount: wire.current_amount,
+    newAmount: wire.new_amount,
+    credit: wire.credit,
+    chargeNow: wire.charge_now,
+    leftoverCredit: wire.leftover_credit,
+    effectiveAt: wire.effective_at,
+    newPeriodStart: wire.new_period_start,
+    newPeriodEnd: wire.new_period_end,
+  };
+}

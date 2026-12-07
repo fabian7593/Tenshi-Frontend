@@ -369,3 +369,33 @@ Minimum needed, with the reason. None of them blocks 2a.
     belongs to 2b.2.
   - The mock backend answers `GET /plans`, `/plan/*` and `/plan_price/*`, and has `/__billing` (`on`, `trial`, `empty`,
     `noYearly`).
+
+- **2b.2 (2026-12-07):** everything of the subscription that does not charge money, in `src/features/billing`; the guide is
+  `docs/en/subscriptions.md`. Screens: `/billing` (tabs Plan and Usage), `/billing/usage`, `/billing/plans` (the chooser),
+  `/platform/subscriptions` and a Plan card in the detail of a company. Decisions to approve:
+  - The menu entry "Subscription" sits in the `app` area (module billing; in a single-company app always, in a multi-company
+    app only inside a company), not under Organization or Account.
+  - Who changes the subscription: `canManageBilling` = a single-company app, or `organization.billing`. Everybody else reads.
+  - The rule (c) is shown from the backend quote (`GET /me/subscription/change/quote`): up applies now with a prorated
+    charge, down at the end of the period, a trial changes now and charges nothing. The confirm button exists only when the
+    quote charges nothing; a change that charges is refused by the web (`payment_needed`) and shows "Close" only. These
+    places carry `TODO(2b.3)` (quote that charges, trial with the card at the start, paying a late or manual period, adding
+    a payment method).
+  - The trial is started once (`trial_available`); the card of the plan then says it was used. With `trial_payment_method`
+    `start` there is no button yet (it needs the card).
+  - The plan chosen on the price page now also survives a social sign-up (`oauth-handlers.ts` writes the cookie) and lands
+    the person on `/billing/plans`; `/billing` joined the allowed `returnTo` paths. The chooser keeps the choice from its first
+    render because using up the cookie draws the page again without it.
+  - Quota failures: a 402 offers "Change plan"; a 429 with `quota_exceeded` (or a metric) only says when the count starts
+    again; a plain 429 stays a rate limit (`quota.ts`).
+  - Every action that changes a subscription sends an `Idempotency-Key` (`crypto.randomUUID()` per attempt, reused on retry).
+    The API client got an `idempotencyKey` option for it.
+  - Errors show web texts keyed by the code (`errors.reason.*`), never the `info` of the backend.
+  - Platform: the menu entry asks `subscription.get_all` or `subscription.update`; give, change, extend, cancel at the end and
+    end now (typing the name) each ask again. The day to extend to must come after today in UTC (`periodEndIssue`).
+  - A session whose company was suspended or closed lands on `/sign-in?support=suspended|closed` with a notice: the refresh
+    answers 401 with `data.reason` `organization_suspended|organization_closed` and the proxy redirects (303).
+  - The mock backend answers `/me/subscription*`, `/me/usage` (the seats of the company and the limits of the plan, together)
+    and `/subscriptions`, and `/__billing` takes `sub` (scenario), `owner`, `trialAvailable` and `usage`. The mock gives
+    `organization.billing` to the owner role only.
+  - Tests: `e2e/subscription.spec.ts` and `e2e/platform-subscriptions.spec.ts` (and vitest next to each rule).

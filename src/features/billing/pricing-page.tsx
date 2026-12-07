@@ -21,8 +21,8 @@ export async function PricingPage() {
     loadFeatures(),
     readSession(),
   ]);
-  // A person with a session goes to the app; the screen that chooses the plan comes with phase 2b.2
-  const destination = session !== null ? "app" : features.REGISTRATION ? "register" : "sign-in";
+  // A person with a session goes to the screen that chooses the plan of the subscription
+  const destination = session !== null ? "plans" : features.REGISTRATION ? "register" : "sign-in";
   return (
     <div className="flex flex-col gap-10">
       <header className="mx-auto flex max-w-2xl flex-col gap-3 text-center">

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, cn } from "@/components/ui";
+import { Button } from "@/components/ui";
 import type { TrialPaymentMethod } from "@/lib/capabilities";
 import { intentQuery } from "@/lib/session/plan-intent";
 import {
@@ -15,6 +15,7 @@ import {
   type PageInterval,
   type PlanView,
 } from "../plan-rules";
+import { IntervalSwitch } from "./interval-switch";
 import { PriceCard } from "./price-card";
 
 /**
@@ -31,8 +32,8 @@ export function PricingGrid({
   trialMode: TrialPaymentMethod;
   /** When the page was drawn (ISO), so the day of the first charge is counted from it. */
   now: string;
-  /** Where the button of a card goes: the sign-up with the plan chosen, the sign-in, or the app. */
-  destination: "register" | "sign-in" | "app";
+  /** Where the button of a card goes: the sign-up with the plan chosen, the sign-in, or the screen of the plans. */
+  destination: "register" | "sign-in" | "plans";
 }) {
   const t = useTranslations("billing.pricing");
   const intervals = availableIntervals(plans);
@@ -42,37 +43,12 @@ export function PricingGrid({
 
   return (
     <div className="flex flex-col gap-8">
-      {intervals.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <div
-            role="group"
-            aria-label={t("interval.label")}
-            className="inline-flex rounded-full border border-border bg-surface p-1"
-          >
-            {intervals.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={interval === value}
-                onClick={() => {
-                  chooseInterval(value);
-                }}
-                className={cn(
-                  "min-h-10 cursor-pointer rounded-full px-5 text-sm font-semibold transition-[color,background-color] duration-[var(--duration)]",
-                  interval === value
-                    ? "bg-accent text-accent-contrast"
-                    : "text-muted hover:bg-surface-hover hover:text-text active:bg-surface-2",
-                )}
-              >
-                {t(`interval.${value}`)}
-              </button>
-            ))}
-          </div>
-          {saving === null ? null : (
-            <span className="text-sm text-muted">{t("interval.saving", { percent: saving })}</span>
-          )}
-        </div>
-      ) : null}
+      <IntervalSwitch
+        intervals={intervals}
+        value={interval}
+        onChange={chooseInterval}
+        saving={saving}
+      />
       <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
         {plans.map((plan) => {
           const price = priceFor(plan, interval);
@@ -88,8 +64,7 @@ export function PricingGrid({
               ? `/register${intentQuery({ plan: plan.code, price: price?.id ?? null })}`
               : destination === "sign-in"
                 ? "/sign-in"
-                : // TODO(2b.2): the screen that chooses or changes the plan of the subscription replaces this link.
-                  "/app";
+                : `/billing/plans${intentQuery({ plan: plan.code, price: price?.id ?? null })}`;
           return (
             <PriceCard
               key={plan.code}

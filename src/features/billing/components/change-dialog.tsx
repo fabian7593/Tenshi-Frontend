@@ -1,0 +1,162 @@
+"use client";
+
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  Button,
+  DescriptionList,
+  Dialog,
+  Skeleton,
+  toast,
+  type DescriptionItem,
+} from "@/components/ui";
+import { useErrorText } from "@/lib/api-error/use-error-text";
+import { changePlanAction, quoteChangeAction } from "../actions/subscription";
+import { quoteAction, summaryOf, type ChangeQuote } from "../change-rules";
+import { formatMoney } from "../money";
+import type { QuotaNotice } from "../quota";
+import type { QuoteState } from "../state";
+import { LimitReached } from "./limit-reached";
+
+/**
+ * The dialog of a change of plan. It asks the backend what the change would do (`quote`: it writes nothing) and shows it:
+ * going up or down, what is charged now, the credit for the time not used, when it applies and the new dates. A change
+ * that charges nothing is confirmed with one click (with an `Idempotency-Key` that stays the same on a retry); a change
+ * that charges money only shows the quote and closes, because the payment belongs to phase 2b.3: TODO(2b.3).
+ */
+export function ChangeDialog({
+  priceId,
+  planName,
+  onClose,
+}: {
+  priceId: number;
+  planName: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations("billing.change");
+  const format = useFormatter();
+  const locale = useLocale();
+  const router = useRouter();
+  const errors = useErrorText();
+  const [state, setState] = useState<QuoteState | null>(null);
+  const [failure, setFailure] = useState<string | undefined>(undefined);
+  const [quota, setQuota] = useState<QuotaNotice | null>(null);
+  const [pending, startTransition] = useTransition();
+  // One key per attempt: the same one is sent again if the first answer was lost.
+  const key = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void quoteChangeAction(priceId).then((result) => {
+      if (!cancelled) setState(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [priceId]);
+
+  const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
+  const money = (amount: number, quote: ChangeQuote) => formatMoney(amount, quote.currency, locale);
+
+  const confirm = () => {
+    setFailure(undefined);
+    key.current ??= crypto.randomUUID();
+    const attempt = key.current;
+    startTransition(async () => {
+      const result = await changePlanAction(priceId, attempt);
+      if (result.ok === true) {
+        toast({
+          title:
+            result.scheduled === true && result.effectiveAt !== undefined
+              ? t("doneLater", { date: day(result.effectiveAt) })
+              : t("doneNow"),
+          tone: "success",
+        });
+        onClose();
+        router.refresh();
+      } else if (result.quota === undefined) setFailure(errors.text(result.view));
+      else setQuota(result.quota);
+    });
+  };
+
+  const quote = state?.quote;
+  const items: DescriptionItem[] =
+    quote === undefined
+      ? []
+      : [
+          { label: t("chargeNow"), value: money(quote.chargeNow, quote) },
+          ...(quote.credit > 0 ? [{ label: t("credit"), value: money(quote.credit, quote) }] : []),
+          {
+            label: t("applies"),
+            value:
+              quote.applies === "now"
+                ? t("appliesNow")
+                : t("appliesOn", { date: day(quote.effectiveAt) }),
+          },
+          {
+            label: t("newPeriod"),
+            value: t("newPeriodRange", {
+              start: day(quote.newPeriodStart),
+              end: day(quote.newPeriodEnd),
+            }),
+          },
+        ];
+  const pay = quote !== undefined && quoteAction(quote) === "pay";
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={t("title", { name: planName })}
+      description={quote === undefined ? undefined : t(summaryOf(quote))}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {quote !== undefined && !pay ? t("cancel") : t("close")}
+          </Button>
+          {quote !== undefined && !pay ? (
+            <Button variant="primary" loading={pending} onClick={confirm}>
+              {t("confirm")}
+            </Button>
+          ) : null}
+        </>
+      }
+    >
+      <div
+        data-testid="change-quote"
+        data-state={state === null ? "loading" : quote ? "ready" : "failed"}
+      >
+        {state === null ? (
+          <div className="flex flex-col gap-2" role="status" aria-label={t("loading")}>
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-5 w-1/2" />
+          </div>
+        ) : quote === undefined ? (
+          state.quota === undefined ? (
+            <p role="alert" className="m-0 text-sm font-medium text-danger">
+              {errors.text(state.view)}
+            </p>
+          ) : (
+            <LimitReached notice={state.quota} canChange={false} />
+          )
+        ) : (
+          <div className="flex flex-col gap-3">
+            <DescriptionList items={items} />
+            <p className="m-0 text-sm text-muted">
+              {pay ? t("payUnavailable") : t("nothingCharged")}
+            </p>
+          </div>
+        )}
+      </div>
+      {quota === null ? null : <LimitReached notice={quota} canChange={false} />}
+      {failure === undefined ? null : (
+        <p role="alert" className="m-0 text-[13px] font-medium text-danger">
+          {failure}
+        </p>
+      )}
+    </Dialog>
+  );
+}

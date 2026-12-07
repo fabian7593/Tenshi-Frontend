@@ -145,11 +145,11 @@ test.describe("the price page", () => {
     await expect(page.getByText("You chose the Free plan")).toBeVisible();
   });
 
-  test("someone who is signed in goes to the app", async ({ page }) => {
+  test("someone who is signed in goes to the plan chooser", async ({ page }) => {
     await signIn(page, USERS.client);
     await open(page, "/pricing");
     await card(page, "team").getByRole("link", { name: "Choose Team" }).click();
-    await expect(page).toHaveURL(/\/app$/);
+    await expect(page).toHaveURL(/\/billing\/plans\?plan=team&price=3$/);
   });
 
   test("without the module billing there is no price page and no link to it", async ({

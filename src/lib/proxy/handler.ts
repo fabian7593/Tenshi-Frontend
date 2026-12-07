@@ -14,6 +14,7 @@ import {
 } from "../session/cookies";
 import {
   cookieLifetimeSeconds,
+  endNoticeOf,
   openSession,
   sealSession,
   shouldTouch,
@@ -40,6 +41,8 @@ interface SessionStep {
   /** `undefined`: the request cookie stays; `null`: remove it; string: replace it. */
   requestCookie: string | null | undefined;
   data: SessionData | null;
+  /** The session ended because its company was suspended or closed: the sign-in page says why (`?support=`). */
+  notice?: "suspended" | "closed";
 }
 
 async function stepSession(request: NextRequest, deps: ProxyDeps): Promise<SessionStep> {
@@ -60,7 +63,10 @@ async function stepSession(request: NextRequest, deps: ProxyDeps): Promise<Sessi
   const outcome = await deps.renewer.ensureFresh(opened.value.data, {
     clientIp: clientIpFrom(request.headers, config.trustedProxyHops),
   });
-  if (outcome.kind === "ended") return clear;
+  if (outcome.kind === "ended") {
+    const notice = endNoticeOf(outcome.reason);
+    return notice === null ? clear : { ...clear, notice };
+  }
   if (outcome.kind === "unavailable")
     return { writes: [], requestCookie: undefined, data: outcome.data };
 
@@ -107,7 +113,16 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
     );
   }
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // A page the person asked for with a session that the platform just ended: they land on the sign-in with the reason
+  // (a call of a Server Action or of a script is not a page: it only loses the session)
+  const asksForPage =
+    (request.method === "GET" || request.method === "HEAD") &&
+    !request.nextUrl.pathname.startsWith("/api/");
+  const response =
+    session.notice !== undefined && asksForPage
+      ? // 303: the next request is a plain GET. The address is built on the configured origin (no host is guessed)
+        NextResponse.redirect(new URL(`/sign-in?support=${session.notice}`, config.origin), 303)
+      : NextResponse.next({ request: { headers: requestHeaders } });
   for (const [name, value] of Object.entries(security)) response.headers.set(name, value);
   for (const write of session.writes) response.cookies.set(write.name, write.value, write.options);
 

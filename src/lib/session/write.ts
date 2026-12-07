@@ -121,13 +121,23 @@ export async function clearInvitationToken(): Promise<void> {
   );
 }
 
-/** Keeps the plan the visitor chose on the price page, until phase 2b.2 uses it (a week at most). */
+/** Keeps the plan the visitor chose on the price page, until the screen that chooses the plan uses it (a week at most). */
 export async function writePlanIntent(intent: PlanIntent): Promise<void> {
   const config = getConfig();
   (await cookies()).set(
     cookieName(PLAN_INTENT_COOKIE, config.secureOrigin),
     encodeIntent(intent),
     sealedCookieOptions(config.secureOrigin, PLAN_INTENT_MAX_AGE_SECONDS),
+  );
+}
+
+/** The plan was used (the screen that chooses it opened with it): the cookie is not needed any more. */
+export async function clearPlanIntent(): Promise<void> {
+  const config = getConfig();
+  (await cookies()).set(
+    cookieName(PLAN_INTENT_COOKIE, config.secureOrigin),
+    "",
+    clearingCookieOptions(config.secureOrigin),
   );
 }
 

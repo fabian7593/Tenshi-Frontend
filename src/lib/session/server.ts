@@ -10,7 +10,7 @@ import { buildSignInPath } from "../security/return-to";
 import { RETURN_TO_HEADER } from "../security/nonce";
 import type { SessionContext } from "./context";
 import { cookieName, SESSION_COOKIE } from "./cookies";
-import { openSession, type SessionData } from "./payload";
+import { endNoticeOf, openSession, type SessionData } from "./payload";
 
 /** The session of this request, or null. Read once per request. */
 export const readSession = cache(async (): Promise<SessionData | null> => {
@@ -55,7 +55,11 @@ export async function requireContext(
   const session = await requireSession();
   const result = await loadOnce(loader, session);
   if (result.ok) return { session, context: result.value };
+  const ended = endedReason(result.error);
+  const notice = ended === null ? null : endNoticeOf(ended);
   if ("status" in result.error && result.error.status === 401) {
+    // The company was suspended or closed under the person: they are told why
+    if (notice !== null) return redirect(`/sign-in?support=${notice}`);
     // A visit of the platform that ran out of time: it signs in again, and lands on the console of the companies
     if (endedReason(result.error) === "support_visit_ended")
       return redirect("/sign-in?support=ended&returnTo=%2Fplatform%2Forganizations");
@@ -63,11 +67,7 @@ export async function requireContext(
     return redirect(buildSignInPath(headerStore.get(RETURN_TO_HEADER)));
   }
   // A token that slipped into a company the platform just suspended: the person is told why they are out
-  if (
-    "status" in result.error &&
-    result.error.status === 403 &&
-    endedReason(result.error) === "organization_suspended"
-  )
-    return redirect("/sign-in?support=suspended");
+  if ("status" in result.error && result.error.status === 403 && notice !== null)
+    return redirect(`/sign-in?support=${notice}`);
   throw new ContextUnavailableError(result.error.kind);
 }

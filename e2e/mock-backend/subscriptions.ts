@@ -1,0 +1,617 @@
+import type { createCompaniesMock } from "./companies";
+import type { createPlansMock, Plan, Price } from "./plans";
+import type { Call, Reply } from "./platform";
+import { USERS, findUser, type MockUser } from "./users";
+
+/**
+ * The subscriptions of the mock backend (module billing): "my subscription" (`/me/subscription*`, `/me/usage`) and the
+ * routes of the platform (`/subscriptions`). It answers like the backend of phase 2b: a free trial with no card, a quote
+ * for a change (up applies now with a prorated charge, down waits for the end of the period), cancel with a reason and
+ * resume, a refresh of a suspended or closed company. The state is one subscription per owner (the company in a
+ * multi-tenant app, the user in a single-company one) and `control` puts it in any of the states the screens draw.
+ * Test-only; dates are counted from the moment of the call.
+ */
+
+type Companies = ReturnType<typeof createCompaniesMock>;
+type Plans = ReturnType<typeof createPlansMock>;
+
+const DAY = 24 * 60 * 60 * 1000;
+const NOTICE_DAYS = 7;
+const REASONS = ["too_expensive", "missing_features", "not_using", "switching", "other"];
+
+interface Sub {
+  id: number;
+  owner: string;
+  planCode: string;
+  priceId: number;
+  status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+  start: number;
+  end: number;
+  cancelAtEnd: boolean;
+  trialEndsAt: number | null;
+  pastDueSince: number | null;
+  nextRetryAt: number | null;
+  graceEndsAt: number | null;
+  auto: boolean;
+  card: { brand: string; last4: string } | null;
+  scheduled: { priceId: number; appliesAt: number } | null;
+}
+
+export type Scenario =
+  | "seed"
+  | "none"
+  | "activeAuto"
+  | "teamActive"
+  | "activeManual"
+  | "payDue"
+  | "trial"
+  | "pastDueAuto"
+  | "pastDueManual"
+  | "ending"
+  | "scheduled";
+const SCENARIOS: readonly Scenario[] = [
+  "seed",
+  "none",
+  "activeAuto",
+  "teamActive",
+  "activeManual",
+  "payDue",
+  "trial",
+  "pastDueAuto",
+  "pastDueManual",
+  "ending",
+  "scheduled",
+];
+type UsageLevel = "normal" | "warn" | "full";
+
+const envelope = (
+  status: number,
+  message: string,
+  data: unknown,
+  info: string | null,
+  extra = {},
+) => ({
+  status: { id: status === 200 ? 1 : status, message, http_code: status },
+  data,
+  info,
+  ...extra,
+});
+const ok = (data: unknown, extra = {}): Reply => ({
+  status: 200,
+  body: envelope(200, "Success", data, "Success", extra),
+});
+const TEXT: Record<number, string> = {
+  400: "Bad Request",
+  402: "Payment Required",
+  403: "Forbidden",
+  404: "Not Found",
+  409: "Conflict",
+};
+/** A refusal with its `reason` (the `info` is developer text that must never reach a screen). */
+const refuse = (status: number, reason: string | null): Reply => ({
+  status,
+  body: envelope(
+    status,
+    TEXT[status] ?? "Bad Request",
+    reason === null ? null : { reason },
+    "INTERNAL-ONLY subscription rule",
+  ),
+});
+
+const iso = (time: number): string => new Date(time).toISOString();
+const monthOf = (price: Price): number =>
+  price.interval === "year" ? price.amount / 12 : price.amount;
+const lengthOf = (price: Price): number => (price.interval === "year" ? 365 : 30) * DAY;
+
+export interface SubscriptionsWho {
+  user: MockUser;
+  organizationId: string | null;
+  /** Whether the person holds a permission where they work (the owner of a company has `organization.billing`). */
+  can: (permission: string) => boolean;
+}
+
+export function createSubscriptionsMock(plans: Plans, companies: Companies) {
+  const subs = new Map<string, Sub | null>();
+  const trialUsed = new Set<string>();
+  const keys = new Map<string, { fingerprint: string; reply: Reply }>();
+  const state = {
+    scenario: "seed" as Scenario,
+    trialAvailable: true,
+    usage: "normal" as UsageLevel,
+    lastCancel: null as { reason: string | null; comment: string | null } | null,
+    lastChange: null as { priceId: number; status: string } | null,
+  };
+  let nextId = 1;
+
+  const ownerOf = (who: SubscriptionsWho): string => who.organizationId ?? who.user.email;
+
+  /** An active Pro subscription of a card that renews by itself, in the middle of its month. */
+  const active = (owner: string): Sub => {
+    const now = Date.now();
+    return {
+      id: nextId++,
+      owner,
+      planCode: "pro",
+      priceId: 1,
+      status: "active",
+      start: now - 10 * DAY,
+      end: now + 20 * DAY,
+      cancelAtEnd: false,
+      trialEndsAt: null,
+      pastDueSince: null,
+      nextRetryAt: null,
+      graceEndsAt: null,
+      auto: true,
+      card: { brand: "Visa", last4: "4242" },
+      scheduled: null,
+    };
+  };
+
+  /** A subscription of the shape each scenario names, for `owner`. */
+  const build = (owner: string, scenario: Scenario): Sub | null => {
+    const now = Date.now();
+    const base = active(owner);
+    switch (scenario) {
+      case "none":
+        return null;
+      case "seed":
+        return owner === "org-1" || owner === "org-5" ? base : null;
+      case "activeAuto":
+        return base;
+      case "teamActive":
+        return { ...base, planCode: "team", priceId: 3 };
+      case "activeManual":
+        return { ...base, auto: false, card: null, end: now + 25 * DAY };
+      case "payDue":
+        return { ...base, auto: false, card: null, end: now + 5 * DAY };
+      case "trial": {
+        const savedCard = plans.lookup.trialMode() === "start";
+        return {
+          ...base,
+          status: "trialing",
+          start: now - 4 * DAY,
+          end: now + 10 * DAY,
+          trialEndsAt: now + 10 * DAY,
+          auto: savedCard,
+          card: savedCard ? base.card : null,
+        };
+      }
+      case "pastDueAuto":
+        return {
+          ...base,
+          status: "past_due",
+          pastDueSince: now - 2 * DAY,
+          nextRetryAt: now + 1 * DAY,
+          graceEndsAt: now + 5 * DAY,
+        };
+      case "pastDueManual":
+        return {
+          ...base,
+          status: "past_due",
+          auto: false,
+          card: null,
+          pastDueSince: now - 2 * DAY,
+          graceEndsAt: now + 5 * DAY,
+        };
+      case "ending":
+        return { ...base, cancelAtEnd: true, end: now + 12 * DAY };
+      case "scheduled":
+        return {
+          ...base,
+          planCode: "team",
+          priceId: 3,
+          scheduled: { priceId: 1, appliesAt: base.end },
+        };
+    }
+  };
+
+  const get = (owner: string): Sub | null => {
+    if (!subs.has(owner)) subs.set(owner, build(owner, state.scenario));
+    return subs.get(owner) ?? null;
+  };
+  const live = (sub: Sub | null): sub is Sub =>
+    sub !== null && sub.status !== "canceled" && sub.status !== "expired";
+
+  const priceOf = (sub: Sub) => plans.lookup.price(sub.priceId);
+
+  const wire = (sub: Sub) => {
+    const renewalNotice = !sub.auto && sub.status === "active" ? sub.end - NOTICE_DAYS * DAY : null;
+    const target = sub.scheduled === null ? undefined : plans.lookup.price(sub.scheduled.priceId);
+    return {
+      id: sub.id,
+      user_id: null,
+      plan_code: sub.planCode,
+      status: sub.status,
+      current_period_start: iso(sub.start),
+      current_period_end: iso(sub.end),
+      cancel_at_period_end: sub.cancelAtEnd,
+      trial_ends_at: sub.trialEndsAt === null ? null : iso(sub.trialEndsAt),
+      past_due_since: sub.pastDueSince === null ? null : iso(sub.pastDueSince),
+      next_retry_at: sub.nextRetryAt === null ? null : iso(sub.nextRetryAt),
+      grace_ends_at: sub.graceEndsAt === null ? null : iso(sub.graceEndsAt),
+      has_saved_payment_method: sub.card !== null,
+      renews_automatically: sub.auto,
+      renewal_notice_at: renewalNotice === null ? null : iso(renewalNotice),
+      scheduled_change:
+        sub.scheduled === null || target === undefined
+          ? null
+          : {
+              price_id: target.price.id,
+              plan_code: target.plan.code,
+              plan_name: target.plan.name,
+              amount: target.price.amount,
+              currency: target.price.currency,
+              interval: target.price.interval,
+              applies_at: iso(sub.scheduled.appliesAt),
+            },
+      payment_method: sub.auto ? sub.card : null,
+    };
+  };
+
+  const mine = (who: SubscriptionsWho): Reply => {
+    const owner = ownerOf(who);
+    const sub = get(owner);
+    // A subscription that is over leaves the account on the default plan again
+    const current = live(sub) ? priceOf(sub) : undefined;
+    const fallback = plans.lookup.defaultPlan();
+    const plan = current?.plan ?? fallback;
+    return ok({
+      plan:
+        plan === undefined
+          ? null
+          : {
+              code: plan.code,
+              name: plan.name,
+              price: current?.price.amount ?? 0,
+              currency: "USD",
+              interval: current?.price.interval ?? null,
+              is_default: plan.is_default,
+            },
+      subscription: sub === null ? null : wire(sub),
+      trial_available: !live(sub) && state.trialAvailable && !trialUsed.has(owner),
+    });
+  };
+
+  /** `used / limit` of each metric, from the usage level the test picked. */
+  const usage = (who: SubscriptionsWho): Reply => {
+    const sub = get(ownerOf(who));
+    const plan = (live(sub) ? priceOf(sub)?.plan : undefined) ?? plans.lookup.defaultPlan();
+    if (plan === undefined) return ok({ plan: "", metrics: [] });
+    const share = state.usage === "full" ? 1 : state.usage === "warn" ? 0.85 : 0.2;
+    const metrics: Record<string, unknown>[] = Object.entries(plan.limits).map(
+      ([metric, limit]) => {
+        const period = /_per_(day|week|month)$/.exec(metric)?.[1] ?? "total";
+        const used = Math.floor(limit * share);
+        const reset = period === "total" ? null : iso(Date.now() + 3 * DAY);
+        return { metric, period, limit, used, remaining: limit - used, resets_at: reset };
+      },
+    );
+    // A metric with no limit, to draw "no limit" (paid plans only)
+    if (metrics.length > 0 && !plan.is_default)
+      metrics.push({
+        metric: "exports_per_month",
+        period: "month",
+        limit: null,
+        used: 120,
+        remaining: null,
+        resets_at: iso(Date.now() + 10 * DAY),
+      });
+    return ok({ plan: plan.code, metrics });
+  };
+
+  /** What a change to `priceId` would do, or the refusal. */
+  const quoteOf = (sub: Sub, priceId: unknown) => {
+    const target = plans.lookup.price(priceId);
+    const current = priceOf(sub);
+    if (
+      target === undefined ||
+      current === undefined ||
+      target.price.status !== "active" ||
+      target.price.type !== "recurring" ||
+      target.plan.status !== "active" ||
+      target.price.id === current.price.id
+    )
+      return refuse(400, "invalid_plan");
+    const now = Date.now();
+    const trial = sub.status === "trialing";
+    const up = monthOf(target.price) > monthOf(current.price);
+    const left = Math.max(0, sub.end - now) / lengthOf(current.price);
+    const credit = trial || !up ? 0 : Math.round(current.price.amount * left);
+    const chargeNow = trial || !up ? 0 : Math.max(0, target.price.amount - credit);
+    const now_ = trial || up;
+    const effective = now_ ? now : sub.end;
+    return {
+      target,
+      quote: {
+        kind: up ? "upgrade" : "downgrade",
+        applies: now_ ? "now" : "period_end",
+        in_trial: trial,
+        from_price_id: current.price.id,
+        to_price_id: target.price.id,
+        to_plan_code: target.plan.code,
+        currency: "USD",
+        current_amount: current.price.amount,
+        new_amount: target.price.amount,
+        credit,
+        charge_now: chargeNow,
+        leftover_credit: 0,
+        effective_at: iso(effective),
+        new_period_start: iso(effective),
+        new_period_end: iso(effective + lengthOf(target.price)),
+      },
+    };
+  };
+
+  const needsBilling = (who: SubscriptionsWho): Reply | null =>
+    who.user.tenancy === "single" || who.can("organization.billing") ? null : refuse(403, null);
+
+  /** A call with an `Idempotency-Key`: the same key and body answers the same, another body is refused. */
+  const once = (call: Call, owner: string, make: () => Reply): Reply => {
+    if (call.idempotencyKey === undefined || call.idempotencyKey.length < 8)
+      return refuse(400, "invalid_request");
+    const slot = `${owner}|${call.path}|${call.idempotencyKey}`;
+    const fingerprint = JSON.stringify(call.body);
+    const seen = keys.get(slot);
+    if (seen !== undefined)
+      return seen.fingerprint === fingerprint ? seen.reply : refuse(409, "idempotency_key_reused");
+    const reply = make();
+    if (reply.status < 400) keys.set(slot, { fingerprint, reply });
+    return reply;
+  };
+
+  const meRoute = (call: Call, who: SubscriptionsWho): Reply | null => {
+    const { method, path, query, body } = call;
+    if (!path.startsWith("/me/subscription") && path !== "/me/usage") return null;
+    if (!plans.isOn()) return refuse(404, null);
+    const owner = ownerOf(who);
+    if (method === "GET" && path === "/me/subscription") return mine(who);
+    if (method === "GET" && path === "/me/usage") return usage(who);
+    const denied = needsBilling(who);
+    const sub = get(owner);
+    if (method === "GET" && path === "/me/subscription/change/quote") {
+      if (denied !== null) return denied;
+      if (!live(sub)) return refuse(404, "not_found");
+      const result = quoteOf(sub, Number(query.get("price_id")));
+      return "quote" in result ? ok(result.quote) : result;
+    }
+    if (method !== "POST") return null;
+    if (denied !== null) return denied;
+    if (path === "/me/subscription") {
+      return once(call, owner, () => {
+        const target = plans.lookup.price(body.price_id);
+        if (target === undefined || target.plan.code !== body.plan_code)
+          return refuse(400, "invalid_plan");
+        if (live(sub)) return refuse(409, "invalid_request");
+        const free = target.price.trial_days > 0 && state.trialAvailable && !trialUsed.has(owner);
+        // The card at the start, or a price with no trial: a payment has to happen first (phase 2b.3)
+        if (!free || plans.lookup.trialMode() === "start") return ok({ subscription: null });
+        const now = Date.now();
+        const created: Sub = {
+          ...active(owner),
+          planCode: target.plan.code,
+          priceId: target.price.id,
+          status: "trialing",
+          start: now,
+          end: now + target.price.trial_days * DAY,
+          trialEndsAt: now + target.price.trial_days * DAY,
+          auto: false,
+          card: null,
+        };
+        subs.set(owner, created);
+        trialUsed.add(owner);
+        return ok({ subscription: wire(created) });
+      });
+    }
+    if (path === "/me/subscription/change") {
+      return once(call, owner, () => {
+        if (!live(sub)) return refuse(404, "not_found");
+        const result = quoteOf(sub, Number(body.price_id));
+        if (!("quote" in result)) return result;
+        if (result.quote.charge_now > 0) return refuse(402, "payment_required");
+        const status = result.quote.applies === "now" ? "applied" : "scheduled";
+        if (status === "applied") {
+          sub.planCode = result.target.plan.code;
+          sub.priceId = result.target.price.id;
+          sub.scheduled = null;
+        } else sub.scheduled = { priceId: result.target.price.id, appliesAt: sub.end };
+        state.lastChange = { priceId: result.target.price.id, status };
+        return ok({
+          change: { status, effective_at: result.quote.effective_at },
+          subscription: wire(sub),
+        });
+      });
+    }
+    if (path === "/me/subscription/change/cancel") {
+      if (!live(sub)) return refuse(404, "not_found");
+      if (sub.scheduled === null) return refuse(409, "no_scheduled_change");
+      sub.scheduled = null;
+      return ok(wire(sub));
+    }
+    if (path === "/me/subscription/cancel") {
+      if (!live(sub)) return refuse(404, "not_found");
+      const reason = typeof body.reason === "string" ? body.reason : null;
+      const comment = typeof body.comment === "string" ? body.comment.slice(0, 500) : null;
+      if (reason !== null && !REASONS.includes(reason)) return refuse(400, "invalid_request");
+      if (sub.cancelAtEnd) return refuse(409, "already_canceled");
+      sub.cancelAtEnd = true;
+      state.lastCancel = { reason, comment };
+      return ok(wire(sub));
+    }
+    if (path === "/me/subscription/resume") {
+      if (!live(sub)) return refuse(404, "not_found");
+      if (who.organizationId !== null && companies.store.company(who.organizationId)?.closesAt)
+        return refuse(409, "closing_scheduled");
+      if (!sub.cancelAtEnd) return refuse(409, "nothing_to_resume");
+      sub.cancelAtEnd = false;
+      return ok(wire(sub));
+    }
+    return null;
+  };
+
+  // ---- the routes of the platform ----
+
+  const nameOf = (email: string): string => findUser(email)?.name ?? email;
+  const rowOf = (sub: Sub, plan: Plan | undefined) => {
+    const company = companies.store.company(sub.owner);
+    const ownerEmail =
+      company === undefined
+        ? sub.owner
+        : (companies.store
+            .members()
+            .find(
+              (member) =>
+                member.organizationId === sub.owner &&
+                member.role === "owner" &&
+                member.status === "active",
+            )?.email ?? null);
+    const [first = "", ...rest] = ownerEmail === null ? [] : nameOf(ownerEmail).split(" ");
+    return {
+      ...wire(sub),
+      user_id: company === undefined ? sub.owner : null,
+      organization_id: company === undefined ? null : sub.owner,
+      organization_name: company?.name ?? null,
+      plan_name: plan?.name ?? sub.planCode,
+      owner:
+        ownerEmail === null
+          ? null
+          : { id: ownerEmail, first_name: first, last_name: rest.join(" "), email: ownerEmail },
+    };
+  };
+  /** Every owner that can have a subscription: the companies, and the users of a single-company app. */
+  const owners = (): string[] => [
+    ...[1, 2, 3, 4, 5, 6, 7, 8]
+      .map((index) => `org-${String(index)}`)
+      .filter((id) => companies.store.company(id) !== undefined),
+    ...USERS.filter((user) => user.tenancy === "single").map((user) => user.email),
+  ];
+
+  const adminRoute = (call: Call, who: SubscriptionsWho): Reply | null => {
+    const { method, path, query, body } = call;
+    if (!path.startsWith("/subscriptions")) return null;
+    if (!plans.isOn()) return refuse(404, null);
+    const allow = (key: string) => who.user.permissions[key] !== undefined;
+    if (method === "GET" && path === "/subscriptions") {
+      if (!allow("subscription.get_all")) return refuse(403, null);
+      const q = (query.get("q") ?? "").toLowerCase();
+      const status = query.get("status");
+      const planCode = query.get("plan_code");
+      const organization = query.get("organization_id");
+      const rows = owners()
+        .map((owner) => get(owner))
+        .filter((sub): sub is Sub => sub !== null)
+        .map((sub) => rowOf(sub, plans.lookup.plan(sub.planCode)))
+        .filter(
+          (row) =>
+            (status === null || row.status === status) &&
+            (planCode === null || row.plan_code === planCode) &&
+            (organization === null || row.organization_id === organization) &&
+            (q === "" ||
+              [row.organization_name, row.plan_name, row.owner?.email, row.owner?.first_name]
+                .join(" ")
+                .toLowerCase()
+                .includes(q)),
+        );
+      const size = Math.min(100, Math.max(1, Number(query.get("size") ?? 25) || 25));
+      const page = Math.max(1, Number(query.get("page") ?? 1) || 1);
+      return ok(rows.slice((page - 1) * size, page * size), {
+        pagination: {
+          total: rows.length,
+          page,
+          size,
+          total_pages: Math.max(1, Math.ceil(rows.length / size)),
+        },
+      });
+    }
+    if (method === "POST" && path === "/subscriptions") {
+      if (!allow("subscription.create")) return refuse(403, null);
+      const owner =
+        typeof body.organization_id === "string"
+          ? body.organization_id
+          : typeof body.user_id === "string"
+            ? body.user_id
+            : null;
+      const plan = plans.lookup.plan(body.plan_code);
+      const known = owner !== null && owners().includes(owner);
+      if (!known || plan === undefined || plan.status !== "active")
+        return refuse(400, "invalid_plan");
+      if (live(get(owner))) return refuse(409, "invalid_request");
+      const now = Date.now();
+      const end =
+        typeof body.current_period_end === "string" ? Date.parse(body.current_period_end) : NaN;
+      const priceId = plan.prices.find((price) => price.status === "active")?.id ?? 0;
+      const gift: Sub = {
+        ...active(owner),
+        planCode: plan.code,
+        priceId,
+        start: now,
+        end: Number.isNaN(end) ? now + 30 * DAY : end,
+        auto: false,
+        card: null,
+      };
+      subs.set(owner, gift);
+      return ok(rowOf(gift, plan));
+    }
+    const one = /^\/subscriptions\/(\d+)$/.exec(path);
+    if (method === "PUT" && one) {
+      if (!allow("subscription.update")) return refuse(403, null);
+      const found = owners()
+        .map((owner) => get(owner))
+        .find((sub) => sub?.id === Number(one[1]));
+      if (found === undefined || found === null) return refuse(404, "not_found");
+      if (typeof body.plan_code === "string") {
+        const plan = plans.lookup.plan(body.plan_code);
+        if (plan === undefined || plan.status !== "active") return refuse(400, "invalid_plan");
+        found.planCode = plan.code;
+        found.priceId = plan.prices.find((price) => price.status === "active")?.id ?? found.priceId;
+        found.scheduled = null;
+      }
+      if (typeof body.current_period_end === "string")
+        found.end = Date.parse(body.current_period_end);
+      if (typeof body.cancel_at_period_end === "boolean")
+        found.cancelAtEnd = body.cancel_at_period_end;
+      if (body.status === "canceled" || body.status === "expired") found.status = body.status;
+      return ok(rowOf(found, plans.lookup.plan(found.planCode)));
+    }
+    return null;
+  };
+
+  return {
+    reset: () => {
+      subs.clear();
+      trialUsed.clear();
+      keys.clear();
+      nextId = 1;
+      Object.assign(state, {
+        scenario: "seed",
+        trialAvailable: true,
+        usage: "normal",
+        lastCancel: null,
+        lastChange: null,
+      });
+    },
+    /**
+     * `/__billing`: `sub` puts every owner in one of the states of the screens (or `owner` just one), `trialAvailable`
+     * says whether the free trial is still there, and `usage` fills the usage bars (normal, warn at 85 %, full).
+     */
+    control: (body: Record<string, unknown>) => {
+      const scenario = SCENARIOS.find((item) => item === body.sub);
+      if (scenario !== undefined) {
+        if (typeof body.owner === "string") subs.set(body.owner, build(body.owner, scenario));
+        else {
+          subs.clear();
+          state.scenario = scenario;
+        }
+      }
+      if (typeof body.trialAvailable === "boolean") {
+        state.trialAvailable = body.trialAvailable;
+        if (body.trialAvailable) trialUsed.clear();
+      }
+      if (body.usage === "normal" || body.usage === "warn" || body.usage === "full")
+        state.usage = body.usage;
+      return { ...state };
+    },
+    /** The routes of the subscription of the person and of the platform; `null` when the call is not one of them. */
+    route: (call: Call, who: SubscriptionsWho): Reply | null =>
+      meRoute(call, who) ?? adminRoute(call, who),
+  };
+}

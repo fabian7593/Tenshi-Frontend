@@ -166,6 +166,37 @@ describe("session", () => {
     expect(result.headers.get("x-middleware-request-cookie")).toBe("a=1");
   });
 
+  it.each([
+    ["organization_suspended", "suspended"],
+    ["organization_closed", "closed"],
+  ] as const)(
+    "sends a page to the sign-in with the reason when the company was %s",
+    async (reason, notice) => {
+      const data = createSessionData(tokens(0, 30), clock);
+      const result = await run({
+        cookie: `__Host-tenshi_session=${sealed(data)}`,
+        refresh: () => Promise.resolve({ kind: "rejected", reason }),
+      }).response;
+      expect(result.status).toBe(303);
+      expect(result.headers.get("location")?.endsWith(`/sign-in?support=${notice}`)).toBe(true);
+      expect(setCookies(result).find((line) => line.startsWith("__Host-tenshi_session="))).toMatch(
+        /Max-Age=0/i,
+      );
+      expect(result.headers.get("x-frame-options")).toBe("DENY");
+    },
+  );
+
+  it("only clears the session, with no redirect, for a call that is not a page", async () => {
+    const data = createSessionData(tokens(0, 30), clock);
+    const result = await run({
+      path: "/api/health",
+      cookie: `__Host-tenshi_session=${sealed(data)}`,
+      refresh: () => Promise.resolve({ kind: "rejected", reason: "organization_suspended" }),
+    }).response;
+    expect(result.status).toBe(200);
+    expect(result.headers.get("location")).toBeNull();
+  });
+
   it("keeps the session when the backend is down", async () => {
     const data = createSessionData(tokens(0, 30), clock);
     const result = await run({

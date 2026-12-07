@@ -1,3 +1,4 @@
 export { billingNav } from "./nav";
 export { PricingPage } from "./pricing-page";
-export { PlanEditorPage, PlansPage } from "./platform-pages";
+export { PlanEditorPage, PlansPage, SubscriptionsAdminPage } from "./platform-pages";
+export { ChoosePlanPage, SubscriptionPage, UsagePage } from "./subscription-pages";

@@ -19,8 +19,8 @@ name, description, the final price in US dollars, how often it renews, limits, c
   - `end`: "14 days free, no card needed". The card is asked when the trial ends.
   - `start`: "14 days free. We ask for your card now and charge nothing until December 20." The card is asked at the start
     and the first charge is on the day the trial ends.
-- **The button.** Signed out, it goes to `/register?plan=<code>&price=<id>`. Signed in, it goes to `/app` for now: the
-  screen that changes the plan arrives with the subscription phase.
+- **The button.** Signed out, it goes to `/register?plan=<code>&price=<id>`. Signed in, it goes to `/billing/plans?plan=<code>&price=<id>`,
+  the screen that chooses or changes the plan (see [The subscription](subscriptions.md)).
 - **No plans on sale.** A short message says prices are not published yet. There is never a "coming soon" page.
 
 The list is kept for a short time (30 seconds by default, `TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`), so a busy page does
@@ -32,7 +32,7 @@ The chosen plan rides in the address (`?plan=&price=`), in two hidden fields of 
 cookie of the web (`tenshi_plan`, httpOnly, 7 days, only two ids) so it survives the email confirmation, which may be
 opened later. The sign-in link after the confirmation carries it too. A plan that is not on the price page is dropped.
 Limits: opening the confirmation link on another device loses the cookie (the backend cannot carry the plan inside the
-email), and a social sign-up does not carry it yet.
+email). A social sign-up carries it too, and after signing in the person lands on `/billing/plans` with the plan pointed out.
 
 ## Creating a plan (platform, **Plans**)
 
@@ -91,4 +91,5 @@ The backend gives no stable code for these, so the web names the case from what 
 
 ## What is not here yet
 
-The button of a card for a signed-in person goes to `/app` until the subscription screens (next phase) exist.
+A plan that needs a payment has no button on the screen that chooses a plan until the payment phase exists. The free trial,
+changes that charge nothing, canceling and resuming already work: see [The subscription](subscriptions.md).

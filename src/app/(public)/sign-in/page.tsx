@@ -40,7 +40,10 @@ export default async function SignInPage({
         emailChanged: emailChanged !== undefined,
         left: left !== undefined,
         transferred: transferred !== undefined,
-        support: support === "ended" || support === "suspended" ? support : undefined,
+        support:
+          support === "ended" || support === "suspended" || support === "closed"
+            ? support
+            : undefined,
       }}
       plan={planIntentFrom(plan, price)}
       providers={features.oauthProviders}

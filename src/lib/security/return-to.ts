@@ -1,5 +1,5 @@
 /** Areas a return path may point to (allow-list). Anything else falls back. */
-export const RETURN_TO_PREFIXES = ["/app", "/org", "/platform", "/account"] as const;
+export const RETURN_TO_PREFIXES = ["/app", "/org", "/platform", "/account", "/billing"] as const;
 
 export const MAX_RETURN_TO_LENGTH = 512;
 

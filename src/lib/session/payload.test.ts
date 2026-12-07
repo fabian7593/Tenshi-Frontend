@@ -5,6 +5,8 @@ import {
   capReached,
   cookieLifetimeSeconds,
   createSessionData,
+  endNoticeOf,
+  isCompanyEndReason,
   needsRenewal,
   openSession,
   readClaims,
@@ -146,5 +148,21 @@ describe("sealSession and openSession", () => {
       "sid",
       "v",
     ]);
+  });
+});
+
+describe("why a session ended", () => {
+  it("knows the two reasons of a company that the platform stopped", () => {
+    expect(isCompanyEndReason("organization_suspended")).toBe(true);
+    expect(isCompanyEndReason("organization_closed")).toBe(true);
+    expect(isCompanyEndReason("invalid_token")).toBe(false);
+    expect(isCompanyEndReason(undefined)).toBe(false);
+  });
+
+  it("turns each reason into the notice of the sign-in page, and nothing for any other end", () => {
+    expect(endNoticeOf("organization_suspended")).toBe("suspended");
+    expect(endNoticeOf("organization_closed")).toBe("closed");
+    expect(endNoticeOf("refresh_rejected")).toBeNull();
+    expect(endNoticeOf("expired_idle")).toBeNull();
   });
 });

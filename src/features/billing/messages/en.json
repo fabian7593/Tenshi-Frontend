@@ -1,6 +1,238 @@
 {
   "billing": {
-    "nav": { "plans": "Plans" },
+    "nav": { "plans": "Plans", "subscription": "Subscription", "subscriptions": "Subscriptions" },
+    "subscription": {
+      "metaTitle": "Subscription",
+      "title": "Subscription",
+      "description": "Your plan, how it is paid and how much of it you have used.",
+      "tabs": { "label": "Subscription sections", "plan": "Plan", "usage": "Usage" },
+      "state": {
+        "free": "Free plan",
+        "trialing": "Free trial",
+        "active": "Active",
+        "pastDue": "Payment late",
+        "ending": "Ends soon",
+        "canceled": "Canceled",
+        "expired": "Expired"
+      },
+      "plan": {
+        "title": "Your plan",
+        "price": "Price",
+        "status": "Status",
+        "paidUntil": "Paid until",
+        "trialUntil": "Free trial until",
+        "renewal": "Next period",
+        "free": "You are on the free plan.",
+        "freeBody": "Choose a plan any time to get more room.",
+        "noPrice": "No charge",
+        "choose": "Choose a plan",
+        "change": "Change plan"
+      },
+      "renewal": {
+        "autoCard": "Renews by itself on {date} with {brand} •••• {last4}.",
+        "auto": "Renews by itself on {date}.",
+        "manualNotice": "You pay each period yourself. We remind you on {date}.",
+        "manual": "You pay each period yourself.",
+        "ends": "Ends on {date} and is not renewed.",
+        "trialEnds": "The free trial ends on {date}."
+      },
+      "scheduled": {
+        "text": "Changes to {plan} on {date}.",
+        "undo": "Undo the change",
+        "undone": "The change of plan was undone."
+      },
+      "notice": {
+        "pastDueAuto": "The last charge did not go through.",
+        "pastDueManual": "Your payment is late.",
+        "retry": "We try again on {date}.",
+        "grace": "You keep your access until {date}.",
+        "ending": "Your subscription ends on {date}. You keep your access until then and it is not charged again.",
+        "trialSaved": "Your free trial ends on {date}. Then the saved payment method is charged.",
+        "trialNoCard": "Your free trial ends on {date}. Before then, choose how you will pay to keep the plan.",
+        "payDue": "It is time to pay: this period ends on {date}."
+      },
+      "resume": {
+        "button": "Resume subscription",
+        "done": "Subscription resumed. It renews as usual."
+      },
+      "cancel": {
+        "button": "Cancel subscription",
+        "title": "Cancel your subscription?",
+        "body": "You keep your access until {date}. It is not charged again, and you can resume before then.",
+        "bodyTrial": "The free trial ends on {date} and nothing is charged.",
+        "reason": "Why are you leaving? (optional)",
+        "reasonNone": "I prefer not to say",
+        "reasons": {
+          "too_expensive": "It is too expensive",
+          "missing_features": "It lacks something I need",
+          "not_using": "I am not using it",
+          "switching": "I am switching to something else",
+          "other": "Another reason"
+        },
+        "comment": "Anything else? (optional)",
+        "commentHint": "Up to {max} characters.",
+        "confirm": "Cancel subscription",
+        "keep": "Keep it",
+        "done": "Subscription canceled. You keep your access until {date}."
+      },
+      "readOnly": "Ask the owner or an admin of the company to change the subscription.",
+      "readOnlySingle": "You cannot change the subscription now."
+    },
+    "usage": {
+      "metaTitle": "Usage",
+      "title": "Usage",
+      "description": "What your plan includes and how much you have used.",
+      "empty": {
+        "title": "Nothing to measure",
+        "body": "Your plan has no limits to count."
+      },
+      "level": {
+        "ok": "Within the limit",
+        "warning": "Close to the limit",
+        "danger": "Limit reached",
+        "unlimited": "No limit"
+      },
+      "used": "{used} of {limit} used",
+      "usedUnlimited": "{used} used",
+      "remaining": "{remaining} left",
+      "unlimited": "No limit",
+      "resets": "Starts again on {date}",
+      "neverResets": "Does not start again",
+      "bar": "Use of {name}"
+    },
+    "limit": {
+      "upgradeTitle": "You reached a limit of your plan",
+      "upgrade": "You used all of {name}. Change to a plan with more room to keep going.",
+      "upgradeAny": "You used everything this plan allows. Change to a plan with more room to keep going.",
+      "waitTitle": "You reached a limit",
+      "wait": "You used all of {name}. Wait for the count to start again.",
+      "waitAny": "You used everything allowed for now. Wait for the count to start again.",
+      "waitUntil": "You used all of {name}. The count starts again on {date}.",
+      "waitAnyUntil": "You used everything allowed for now. The count starts again on {date}.",
+      "change": "Change plan",
+      "askOwner": "Ask the owner or an admin of the company to change the plan."
+    },
+    "choose": {
+      "metaTitle": "Choose a plan",
+      "title": "Choose a plan",
+      "description": "Pick the plan and the period. Changes that charge money are not open yet.",
+      "current": "Your plan",
+      "currentBadge": "Current plan",
+      "trialStart": "Start free trial of {days, plural, one {# day} other {# days}}",
+      "trialStarted": "Your free trial started. It ends on {date}.",
+      "trialUsed": "You already used your free trial",
+      "change": "Change to {name}",
+      "back": "Back to the subscription",
+      "readOnly": "Ask the owner or an admin of the company to choose or change the plan.",
+      "chosen": "You chose {name} on the price page.",
+      "payLater": "Paying for a plan is not open yet. You can still start a free trial and change between plans that charge nothing now."
+    },
+    "change": {
+      "title": "Change to {name}",
+      "loading": "Calculating what the change does…",
+      "upgradeNow": "You move up now. The new plan starts today and you pay only the difference.",
+      "upgradeTrial": "You are in your free trial, so the change is made now and nothing is charged.",
+      "downgradeAtEnd": "You move down at the end of the period you already paid. Until then you keep your current plan.",
+      "downgradeNow": "You move down now.",
+      "chargeNow": "Charged now",
+      "credit": "Credit for the time you did not use",
+      "applies": "Applies",
+      "appliesNow": "Now",
+      "appliesOn": "On {date}",
+      "newPeriod": "New period",
+      "newPeriodRange": "{start} to {end}",
+      "nothingCharged": "Nothing is charged.",
+      "payUnavailable": "This change charges money and payments are not open yet. Nothing was changed.",
+      "confirm": "Confirm change",
+      "close": "Close",
+      "cancel": "Cancel",
+      "doneNow": "Plan changed.",
+      "doneLater": "The change is set for {date}."
+    },
+    "admin": {
+      "title": "Subscriptions",
+      "description": "The subscription of every company, with its plan and its state. You can give a plan, change it or end it.",
+      "descriptionSingle": "The subscription of every user, with its plan and its state. You can give a plan, change it or end it.",
+      "search": "Search by company, owner or email",
+      "searchSingle": "Search by user or email",
+      "columns": {
+        "company": "Company",
+        "user": "User",
+        "owner": "Owner",
+        "plan": "Plan",
+        "status": "Status",
+        "periodEnd": "Period ends",
+        "renews": "Renews by itself"
+      },
+      "renews": { "yes": "Yes", "no": "No, paid by hand" },
+      "empty": {
+        "title": "No subscriptions here",
+        "body": "Nobody has a subscription that matches. Give a plan to start one."
+      },
+      "give": "Give a plan",
+      "cancelLabel": "Cancel",
+      "actions": {
+        "changePlan": "Change plan",
+        "extend": "Extend the end",
+        "cancelAtEnd": "Cancel at the end of the period",
+        "endNow": "End now",
+        "open": "Open company"
+      },
+      "giveDialog": {
+        "title": "Give a plan",
+        "body": "The plan is given with no payment. The company or user has it until the end you choose.",
+        "target": "Company",
+        "targetUser": "User",
+        "targetSearch": "Search by name",
+        "targetEmpty": "Nobody matches",
+        "targetHint": "Type at least two letters.",
+        "plan": "Plan",
+        "planPlaceholder": "Choose a plan",
+        "end": "Last day (optional)",
+        "endHint": "Empty: the plan decides how long it lasts.",
+        "confirm": "Give plan",
+        "done": "Plan given."
+      },
+      "changeDialog": {
+        "title": "Change plan",
+        "body": "The subscription of {who} moves to the plan you choose, with no payment.",
+        "confirm": "Change plan",
+        "done": "Plan changed."
+      },
+      "extendDialog": {
+        "title": "Extend the end",
+        "body": "Set the last day of the period of {who}. It must be a day in the future.",
+        "day": "Last day",
+        "confirm": "Save the day",
+        "done": "End date saved."
+      },
+      "cancelDialog": {
+        "title": "Cancel at the end of the period?",
+        "body": "{who} keeps the plan until {date} and it is not renewed.",
+        "confirm": "Cancel at the end",
+        "cancel": "Keep it",
+        "done": "It will end at the end of the period."
+      },
+      "endDialog": {
+        "title": "End the subscription now?",
+        "body": "{who} loses the plan right now and nothing is refunded. This cannot be undone.",
+        "confirm": "End now",
+        "cancel": "Keep it",
+        "done": "Subscription ended."
+      },
+      "errors": {
+        "invalid": "Check the choice and the day: it must be a real day in the future.",
+        "past": "The day must be in the future."
+      },
+      "companyCard": {
+        "title": "Plan",
+        "none": "On the default plan: it has no subscription of its own.",
+        "manage": "Subscriptions",
+        "plan": "Plan",
+        "status": "Status",
+        "periodEnd": "Period ends"
+      }
+    },
     "pricing": {
       "metaTitle": "Plans and prices",
       "title": "Plans and prices",

@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
+import { reasonOfError } from "@/lib/api-error";
 import { envelope, tenshi } from "@/lib/tenshi";
+import { isCompanyEndReason } from "@/lib/session/payload";
 import type { RefreshFunction, RefreshOutcome } from "@/lib/session/renew";
 
 const tokensSchema = envelope(
@@ -11,7 +13,8 @@ const tokensSchema = envelope(
 const REJECTED = new Set([400, 401, 403]);
 
 /**
- * `POST /auth/refresh_token` (the token travels in the body, never in a URL). X A refusal ends the session; an answer that does not come keeps it.
+ * `POST /auth/refresh_token` (the token travels in the body, never in a URL). A refusal ends the session, and says why
+ * when the platform suspended or closed the company the person was in; an answer that does not come keeps it.
  */
 export const refreshTokens: RefreshFunction = async (
   refreshToken,
@@ -36,5 +39,6 @@ export const refreshTokens: RefreshFunction = async (
   if (error.kind !== "http" || !REJECTED.has(error.status)) return { kind: "unavailable" };
   // A wrong API key of the web is a setup error of the operator: it must not sign everybody out
   if (error.message !== null && /api[ -]?key/i.test(error.message)) return { kind: "unavailable" };
-  return { kind: "rejected" };
+  const reason = reasonOfError(error);
+  return isCompanyEndReason(reason) ? { kind: "rejected", reason } : { kind: "rejected" };
 };

@@ -108,7 +108,15 @@
       "support_read_only": "Support mode: view only. This change was not made.",
       "support_not_allowed": "Support mode does not allow handing a company over or closing it.",
       "support_visit_ended": "The support visit ended.",
-      "not_in_support": "This session is not a support visit."
+      "not_in_support": "This session is not a support visit.",
+      "nothing_to_resume": "There is nothing to resume: the subscription is not set to end.",
+      "no_scheduled_change": "There is no change of plan waiting. It may have been applied or undone already.",
+      "invalid_plan": "That plan or price cannot be chosen now. Pick another one.",
+      "already_canceled": "That subscription is already over.",
+      "idempotency_key_reused": "That attempt was already used with other data. Try again.",
+      "invalid_request": "Check what you chose and try again.",
+      "payment_needed": "This step needs a payment, and payments are not open yet.",
+      "quota_exceeded": "You reached a limit of your plan. It starts again when the period resets."
     }
   },
   "common": {

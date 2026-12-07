@@ -91,26 +91,41 @@
   {
     "name": "billing",
     "routes": [
+      "/billing",
+      "/billing/plans",
+      "/billing/usage",
       "/platform/plans",
       "/platform/plans/[id]",
       "/platform/plans/new",
+      "/platform/subscriptions",
       "/pricing"
     ],
     "permissions": [
+      "organization.billing",
       "plan.create",
       "plan.get_all",
       "plan.update",
       "plan_price.create",
-      "plan_price.update"
+      "plan_price.update",
+      "subscription.create",
+      "subscription.get_all",
+      "subscription.update"
     ],
     "operations": [
       "GET /plans"
     ],
     "tests": [
+      "billing/actions/subscription.test.ts",
+      "billing/admin-rules.test.ts",
+      "billing/change-rules.test.ts",
+      "billing/components/billing-screens.test.tsx",
       "billing/money.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
-      "billing/plan-rules.test.ts"
+      "billing/plan-rules.test.ts",
+      "billing/quota.test.ts",
+      "billing/subscription-rules.test.ts",
+      "billing/usage-rules.test.ts"
     ]
   },
   {

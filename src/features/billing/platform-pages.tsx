@@ -5,10 +5,14 @@ import { can, hasModule } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadBilling, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { SUBSCRIPTIONS_TABLE } from "./admin-rules";
 import { PlanEditor } from "./components/plan-editor";
 import { PlansTable } from "./components/plans-table";
+import { SubscriptionsTable } from "./components/subscriptions-table";
 import { getPlan, listPlans } from "./dal/plans";
+import { listSubscriptions } from "./dal/subscriptions-admin";
 import { PLANS_TABLE } from "./list-rules";
+import { loadPlanChoices } from "./plan-choices";
 
 const HREF = "/platform/plans";
 
@@ -45,6 +49,52 @@ export async function PlansPage({ searchParams }: { searchParams: Promise<Search
         state={state}
         error={!list.ok}
         permissions={["plan.create", "plan.update"].filter((key) => can(access.context, key))}
+      />
+    </>
+  );
+}
+
+const SUBSCRIPTIONS_HREF = "/platform/subscriptions";
+
+/**
+ * `/platform/subscriptions`: the subscriptions of everyone (of every company, or of every user in a single-company app),
+ * with search and filters done by the backend, and the actions of the platform on them. Same doors as the plans: the
+ * module billing, then the menu rule.
+ */
+export async function SubscriptionsAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  await requireContext();
+  const billing = await loadBilling();
+  if (!billing.available) notFound();
+  const access = await openPage(SUBSCRIPTIONS_HREF);
+  if (access === null) return <NoAccess />;
+  const single = access.context.tenancy === "single";
+  const [t, state, plans] = await Promise.all([
+    getTranslations("billing.admin"),
+    searchParams.then((params) => parseTableState(params, SUBSCRIPTIONS_TABLE)),
+    loadPlanChoices(access.session, access.context),
+  ]);
+  const list = await listSubscriptions(access.session, toBackendQuery(state));
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={single ? t("descriptionSingle") : t("description")}
+        crumbs={await pageCrumbs(SUBSCRIPTIONS_HREF)}
+      />
+      <SubscriptionsTable
+        rows={list.ok ? list.value.rows : []}
+        total={list.ok ? list.value.total : 0}
+        state={state}
+        error={!list.ok}
+        permissions={["subscription.create", "subscription.update"].filter((key) =>
+          can(access.context, key),
+        )}
+        plans={plans}
+        single={single}
       />
     </>
   );

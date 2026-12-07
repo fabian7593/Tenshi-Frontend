@@ -1,0 +1,45 @@
+/**
+ * The rules of the change of plan (spec 100, owner answer 1, option (c)): going up applies now with a prorated charge
+ * and a credit for the time not used; going down waits for the end of the period the person already paid. The quote
+ * (`GET /me/subscription/change/quote`) is the backend's own calculation: the web never works money out, it shows it.
+ */
+
+export interface ChangeQuote {
+  kind: "upgrade" | "downgrade";
+  /** `now`, or `period_end` (a downgrade waits for the end of the period). */
+  applies: "now" | "period_end";
+  inTrial: boolean;
+  fromPriceId: number;
+  toPriceId: number;
+  toPlanCode: string;
+  currency: string;
+  currentAmount: number;
+  newAmount: number;
+  /** What the unused time of the current price is worth, in minor units. */
+  credit: number;
+  /** What is charged at the moment of the change, in minor units (0 when nothing is). */
+  chargeNow: number;
+  leftoverCredit: number;
+  effectiveAt: string;
+  newPeriodStart: string;
+  newPeriodEnd: string;
+}
+
+/**
+ * What the dialog offers once it shows the quote. A change that charges nothing (going down, or any change in the
+ * middle of a trial) is confirmed with one click. A change that charges needs a payment, which belongs to phase 2b.3:
+ * until then the dialog only shows what would happen and closes.
+ */
+export type QuoteAction = "confirm" | "pay";
+
+export const quoteAction = (quote: Pick<ChangeQuote, "chargeNow">): QuoteAction =>
+  quote.chargeNow > 0 ? "pay" : "confirm";
+
+/** The text key of the first sentence of the dialog: what the change does and when. */
+export type QuoteSummary = "upgradeNow" | "upgradeTrial" | "downgradeAtEnd" | "downgradeNow";
+
+export function summaryOf(quote: Pick<ChangeQuote, "kind" | "applies" | "inTrial">): QuoteSummary {
+  if (quote.inTrial) return "upgradeTrial";
+  if (quote.kind === "upgrade") return "upgradeNow";
+  return quote.applies === "period_end" ? "downgradeAtEnd" : "downgradeNow";
+}

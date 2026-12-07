@@ -1,0 +1,137 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoViolations } from "./axe";
+import {
+  THEMES,
+  USERS,
+  open,
+  refreshPrices,
+  resetMock,
+  signIn,
+  useTheme,
+  visible,
+} from "./helpers";
+
+const PLATFORM = "sue.super@example.com";
+
+test.beforeEach(async ({ request, page }) => {
+  await resetMock(request);
+  await refreshPrices(page);
+});
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const row = (page: Page, company: string) =>
+  page.getByRole("row").filter({ has: page.getByRole("link", { name: company, exact: true }) });
+const menu = async (page: Page, company: string, action: string) => {
+  await page.getByRole("button", { name: `Actions for ${company}` }).click();
+  await page.getByRole("menuitem", { name: action }).click();
+};
+const dayFromNow = (days: number): string =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
+test.describe("the subscriptions of the platform", () => {
+  test("the super admin lists them, filters and finds the plan of a company", async ({ page }) => {
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/subscriptions");
+    await expect(page.getByRole("heading", { name: "Subscriptions", level: 1 })).toBeVisible();
+    await expect(row(page, "Acme Inc.")).toContainText("Pro");
+    await expect(row(page, "Hooli")).toContainText("Active");
+    await expect(page.getByRole("link", { name: "Globex", exact: true })).toHaveCount(0);
+
+    await page.getByRole("searchbox").fill("hool");
+    await expect(page).toHaveURL(/q=hool/);
+    await expect(row(page, "Hooli")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Acme Inc.", exact: true })).toHaveCount(0);
+
+    await open(page, "/platform/organizations/org-5");
+    await expect(page.getByTestId("company-plan-card")).toContainText("Pro");
+    await open(page, "/platform/organizations/org-2");
+    await expect(page.getByTestId("company-plan-card")).toContainText("default plan");
+  });
+
+  test("gives a plan to a company, extends it, cancels at the end and ends it now", async ({
+    page,
+  }) => {
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/subscriptions");
+
+    // Give: Globex has no subscription of its own
+    await page.getByRole("button", { name: "Give a plan" }).click();
+    let dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: "Give plan" })).toBeDisabled();
+    await dialog.getByPlaceholder("Search by name").fill("glob");
+    await dialog.getByRole("radio", { name: /Globex/ }).click();
+    await dialog.getByRole("combobox", { name: "Plan" }).click();
+    await page.getByRole("option", { name: "Team" }).click();
+    await dialog.getByRole("button", { name: "Give plan" }).click();
+    await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
+    await expect(row(page, "Globex")).toContainText("Team");
+
+    // Extend: a day in the past is refused by the form, a day in the future is saved
+    await menu(page, "Globex", "Extend the end");
+    dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Last day").fill(dayFromNow(-2));
+    await expect(dialog.getByText("The day must be in the future.")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Save the day" })).toBeDisabled();
+    await dialog.getByLabel("Last day").fill(dayFromNow(90));
+    await dialog.getByRole("button", { name: "Save the day" }).click();
+    await expect(page.getByText("End date saved.", { exact: true })).toBeVisible();
+
+    // Cancel at the end of the period
+    await menu(page, "Globex", "Cancel at the end of the period");
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel at the end" }).click();
+    await expect(
+      page.getByText("It will end at the end of the period.", { exact: true }),
+    ).toBeVisible();
+    await expect(row(page, "Globex")).toContainText("Ends soon");
+
+    // End now: the name of the company is typed first
+    await menu(page, "Hooli", "End now");
+    dialog = page.getByRole("dialog");
+    const end = dialog.getByRole("button", { name: "End now" });
+    await expect(end).toBeDisabled();
+    await dialog.getByLabel(/Type .* to confirm/).fill("Hooli");
+    await end.click();
+    await expect(page.getByText("Subscription ended.", { exact: true })).toBeVisible();
+    await expect(row(page, "Hooli")).toContainText("Canceled");
+  });
+
+  test("a company admin and a client do not see the subscriptions of the platform", async ({
+    page,
+  }) => {
+    for (const email of [USERS.owner, USERS.client, USERS.admin]) {
+      await signIn(page, email);
+      await expect(page.getByRole("link", { name: "Subscriptions", exact: true })).toHaveCount(0);
+      await open(page, "/platform/subscriptions");
+      await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
+      await page.context().clearCookies();
+    }
+  });
+
+  test("the list holds on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/subscriptions");
+    await expect(visible(page, "link", "Acme Inc.")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await open(page, "/platform/organizations/org-5");
+    await expect(page.getByTestId("company-plan-card")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  for (const theme of THEMES) {
+    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
+      await useTheme(page, theme);
+      await signIn(page, PLATFORM);
+      await open(page, "/platform/subscriptions");
+      await expect(page.getByRole("heading", { name: "Subscriptions", level: 1 })).toBeVisible();
+      await expectNoViolations(page, `the subscriptions (${theme})`);
+      await open(page, "/platform/organizations/org-5");
+      await expect(page.getByTestId("company-plan-card")).toBeVisible();
+      await expectNoViolations(page, `the plan of a company (${theme})`);
+      await page.getByRole("button", { name: "End now" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectNoViolations(page, `the dialog to end it (${theme})`, true);
+    });
+  }
+});

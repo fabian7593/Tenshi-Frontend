@@ -164,7 +164,8 @@ test.describe("the plans of the platform", () => {
     await visible(page, "button", "Actions for Team").click();
     await page.getByRole("menuitem", { name: "Archive" }).click();
     await page.getByRole("button", { name: "Archive plan" }).click();
-    await expect(page.getByText("Team archived")).toBeVisible();
+    // The toast, not the live region that also reads it aloud for a moment ("Notifications Team archived")
+    await expect(page.getByText("Team archived", { exact: true })).toBeVisible();
 
     await open(page, "/pricing");
     await expect(priceCard(page, "team")).toHaveCount(0);

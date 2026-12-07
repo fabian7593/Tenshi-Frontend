@@ -32,6 +32,11 @@ export interface RequestOptions<S extends z.ZodType | undefined = undefined> {
   accessToken?: string;
   /** IP of the visitor, forwarded in X-Forwarded-For so the backend limits per visitor. */
   clientIp?: string;
+  /**
+   * The `Idempotency-Key` of a call that must happen once (a purchase, a change of plan): the same key with the same
+   * body answers the same result, so a retry after a timeout never repeats it. One key per attempt, made by the caller.
+   */
+  idempotencyKey?: string;
   /** Request id to follow the call end to end; one is generated when missing. */
   requestId?: string;
   /** Overrides the default deadline of the client. */

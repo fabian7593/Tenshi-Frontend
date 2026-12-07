@@ -5,8 +5,13 @@ import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
 import { RETURN_TO_PREFIXES, safeReturnTo } from "@/lib/security/return-to";
 import { createSessionData, type Tokens } from "@/lib/session/payload";
-import { landingPath } from "@/lib/session/context";
-import { writeLocaleCookie, writeSessionCookie, writeThemeCookie } from "@/lib/session/write";
+import { hasModule, landingPath, needsCompany } from "@/lib/session/context";
+import {
+  readPlanIntent,
+  writeLocaleCookie,
+  writeSessionCookie,
+  writeThemeCookie,
+} from "@/lib/session/write";
 import { isSupportedLocale } from "@/lib/i18n/locale";
 import { loadSessionContext } from "../dal/context";
 import type { ApiError } from "../dal/sign-in";
@@ -46,6 +51,12 @@ export async function startSession(
     await writeThemeCookie(context.value.theme);
   }
   await writeSessionCookie(session);
-  const landing = context.ok ? landingPath(context.value) : "/app";
+  // A visitor who chose a plan on the price page lands on the screen that chooses it (a person with no company yet
+  // first creates one: that step goes on to it)
+  const chose =
+    context.ok && hasModule(context.value, "billing") && !needsCompany(context.value)
+      ? (await readPlanIntent()) !== null
+      : false;
+  const landing = context.ok ? (chose ? "/billing/plans" : landingPath(context.value)) : "/app";
   return redirect(safeReturnTo(returnTo, landing, [...RETURN_TO_PREFIXES, ...extraPaths]));
 }

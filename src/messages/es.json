@@ -108,7 +108,15 @@
       "support_read_only": "Modo soporte: solo ver. No se hizo este cambio.",
       "support_not_allowed": "El modo soporte no permite traspasar una empresa ni cerrarla.",
       "support_visit_ended": "La visita de soporte terminó.",
-      "not_in_support": "Esta sesión no es una visita de soporte."
+      "not_in_support": "Esta sesión no es una visita de soporte.",
+      "nothing_to_resume": "No hay nada que reanudar: la suscripción no está marcada para terminar.",
+      "no_scheduled_change": "No hay ningún cambio de plan en espera. Puede que ya se aplicara o se deshiciera.",
+      "invalid_plan": "Ese plan o precio no se puede elegir ahora. Elige otro.",
+      "already_canceled": "Esa suscripción ya terminó.",
+      "idempotency_key_reused": "Ese intento ya se usó con otros datos. Inténtalo de nuevo.",
+      "invalid_request": "Revisa lo que elegiste e inténtalo de nuevo.",
+      "payment_needed": "Este paso necesita un pago y los pagos todavía no están abiertos.",
+      "quota_exceeded": "Llegaste a un límite de tu plan. Vuelve a empezar cuando se reinicie el periodo."
     }
   },
   "common": {

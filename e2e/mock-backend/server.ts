@@ -5,6 +5,7 @@ import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createPlansMock } from "./plans";
 import { createPlatformMock, type Reply } from "./platform";
+import { createSubscriptionsMock } from "./subscriptions";
 import { setCustomRoles } from "./roles";
 import { createSupportMock, supportAccess, type Visit } from "./support";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
@@ -53,6 +54,8 @@ interface Session {
   user: MockUser;
   org: string | null;
   revoked: boolean;
+  /** Why the whole company ended this session (`organization_suspended` or `organization_closed`), if it did. */
+  endReason?: string;
   /** Set when the session is a support visit of the platform inside `org`. */
   visit?: Visit;
 }
@@ -89,6 +92,7 @@ export function createMockBackend(options: MockOptions) {
   const plans = createPlansMock();
   const platform = createPlatformMock(plans.capability);
   const companies = createCompaniesMock();
+  const subscriptions = createSubscriptionsMock(plans, companies);
   const people = createMembersMock(companies);
   const oauth = createOAuthMock();
   const support = createSupportMock();
@@ -304,6 +308,7 @@ export function createMockBackend(options: MockOptions) {
       preferences.clear();
       platform.reset();
       plans.reset();
+      subscriptions.reset();
       companies.reset();
       support.reset();
       oauth.reset();
@@ -359,8 +364,12 @@ export function createMockBackend(options: MockOptions) {
       if (typeof body.foreign === "boolean") oauth.scenario.foreign = body.foreign;
       return send(response, 200, oauth.scenario);
     }
-    // Turns the module billing off (`on: false`) or picks when a trial asks for a payment method (`trial`: end or start)
-    if (path === "/__billing") return send(response, 200, plans.control(await readBody(request)));
+    // Turns the module billing off (`on: false`), picks when a trial asks for a payment method (`trial`: end or start),
+    // and puts the subscriptions in a state of the screens (`sub`, `owner`, `trialAvailable`, `usage`)
+    if (path === "/__billing") {
+      const body = await readBody(request);
+      return send(response, 200, { ...plans.control(body), ...subscriptions.control(body) });
+    }
     if (path === "/__config") {
       Object.assign(config, await readBody(request));
       return send(response, 200, config);
@@ -404,7 +413,14 @@ export function createMockBackend(options: MockOptions) {
       return send(response, 401, envelope(401, "Unauthorized", null, "Invalid API key"), record);
     }
     const body = method === "GET" ? {} : await readBody(request);
-    const call = { method, path, query: url.searchParams, body };
+    const idempotencyKey = request.headers["idempotency-key"];
+    const call = {
+      method,
+      path,
+      query: url.searchParams,
+      body,
+      ...(typeof idempotencyKey === "string" ? { idempotencyKey } : {}),
+    };
     const endSessionsOf = (email: string) => {
       for (const other of sessions.values()) if (other.user.email === email) other.revoked = true;
     };
@@ -420,8 +436,18 @@ export function createMockBackend(options: MockOptions) {
             // A suspension leaves the visits of the platform alone (they may still look at the company)
             if (other.visit !== undefined && value.headers?.["x-keep-support"] !== undefined)
               continue;
-            if (other.org === organizationId && (email === undefined || other.user.email === email))
+            if (
+              other.org === organizationId &&
+              (email === undefined || other.user.email === email)
+            ) {
               other.revoked = true;
+              // A suspended or closed company says so when the session tries to renew
+              if (email === undefined)
+                other.endReason =
+                  value.headers?.["x-keep-support"] === undefined
+                    ? "organization_closed"
+                    : "organization_suspended";
+            }
           }
         }
       }
@@ -528,6 +554,18 @@ export function createMockBackend(options: MockOptions) {
       const entry =
         typeof body.refresh_token === "string" ? refreshTokens.get(body.refresh_token) : undefined;
       const session = entry === undefined ? undefined : sessions.get(entry.sid);
+      if (session?.revoked === true && session.endReason !== undefined)
+        return send(
+          response,
+          401,
+          envelope(
+            401,
+            "Unauthorized",
+            { reason: session.endReason },
+            "INTERNAL-ONLY company over",
+          ),
+          record,
+        );
       if (entry === undefined || session === undefined || session.revoked)
         return unauthorized(response, record);
       if (session.visit !== undefined && support.isOver(session.visit))
@@ -641,9 +679,26 @@ export function createMockBackend(options: MockOptions) {
       support: session.visit !== undefined,
       origin: options.webOrigin ?? origin,
     });
+    const subscriptionReply = subscriptions.route(call, {
+      user: session.user,
+      organizationId: session.org,
+      can: (permission) =>
+        companies.effective(session.user, session.org, session.visit !== undefined).permissions[
+          permission
+        ] !== undefined,
+    });
+    // `/me/usage` has the seats of the company (people) and the limits of the plan (subscriptions): one list of both
+    if (call.path === "/me/usage" && peopleReply !== null && subscriptionReply?.status === 200) {
+      const seats = (peopleReply.body as { data?: { metrics?: unknown[] } } | null)?.data?.metrics;
+      const plan = subscriptionReply.body as { data?: { metrics?: unknown[] } } | null;
+      if (plan?.data?.metrics !== undefined && seats !== undefined)
+        plan.data.metrics = [...seats, ...plan.data.metrics];
+      return reply(subscriptionReply);
+    }
     if (peopleReply !== null) return reply(peopleReply);
     const planReply = plans.route(call, session.user);
     if (planReply !== null) return reply(planReply);
+    if (subscriptionReply !== null) return reply(subscriptionReply);
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);
     if (method === "GET" && path === "/me/context") {

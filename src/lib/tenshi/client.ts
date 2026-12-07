@@ -29,6 +29,8 @@ export interface TenshiClient {
 
 const IP_CHARS = /^[0-9a-fA-F:.]{2,45}$/;
 const REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
+/** What a key of idempotency may be: the one the web makes (a UUID) and anything alike. */
+export const IDEMPOTENCY_KEY = /^[A-Za-z0-9._-]{8,64}$/;
 
 /** Builds the absolute URL, refusing any path that could leave the backend (SSRF defense). */
 export function buildUrl(
@@ -114,6 +116,8 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
     if (call.accessToken !== undefined) headers.set("authorization", `Bearer ${call.accessToken}`);
     if (call.clientIp !== undefined && IP_CHARS.test(call.clientIp))
       headers.set("x-forwarded-for", call.clientIp);
+    if (call.idempotencyKey !== undefined && IDEMPOTENCY_KEY.test(call.idempotencyKey))
+      headers.set("idempotency-key", call.idempotencyKey);
     if (call.body !== undefined) headers.set("content-type", "application/json");
 
     const deadline = AbortSignal.timeout(timeoutMs);

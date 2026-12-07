@@ -151,7 +151,9 @@ export const OWNER: MockRole = {
   assignable: false,
   contextCode: "org_owner",
   systemKey: "owner",
-  permissions: everywhere(OWNER_PERMISSIONS),
+  // `organization.billing` is the permission of the subscription of the company: the owner has it; it is not in the
+  // editable catalog of the mock, so the roles screens stay as they were
+  permissions: { ...everywhere(OWNER_PERMISSIONS), "organization.billing": "all" },
   kind: "template",
   basedOn: null,
   orgEditable: false,

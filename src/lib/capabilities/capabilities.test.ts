@@ -25,16 +25,20 @@ describe("resolveBilling", () => {
     expect(resolveBilling(parse({ trial_payment_method: "start" }))).toEqual({
       available: true,
       trialPaymentMethod: "start",
+      renewalNoticeDays: 7,
     });
   });
 
   it("takes billing as present, with the card at the end, when the backend did not say", () => {
-    expect(resolveBilling(null)).toEqual({ available: true, trialPaymentMethod: "end" });
-    expect(resolveBilling(parse(undefined))).toEqual({
-      available: true,
-      trialPaymentMethod: "end",
-    });
-    expect(resolveBilling(parse({}))).toEqual({ available: true, trialPaymentMethod: "end" });
+    const unknown = { available: true, trialPaymentMethod: "end", renewalNoticeDays: 7 };
+    expect(resolveBilling(null)).toEqual(unknown);
+    expect(resolveBilling(parse(undefined))).toEqual(unknown);
+    expect(resolveBilling(parse({}))).toEqual(unknown);
+  });
+
+  it("reads the days before the end of a period when whoever pays by hand is told", () => {
+    expect(resolveBilling(parse({ renewal_notice_days: 3 })).renewalNoticeDays).toBe(3);
+    expect(resolveBilling(parse({ renewal_notice_days: 0 })).renewalNoticeDays).toBe(0);
   });
 });
 

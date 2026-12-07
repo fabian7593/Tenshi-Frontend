@@ -1,0 +1,194 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Button, Dialog, Field, Select, Textarea, toast, type SelectOption } from "@/components/ui";
+import { useErrorText } from "@/lib/api-error/use-error-text";
+import {
+  cancelSubscriptionAction,
+  resumeSubscriptionAction,
+  undoChangeAction,
+} from "../actions/subscription";
+import { CANCEL_COMMENT_MAX, CANCEL_REASONS } from "../cancel-rules";
+import type { SubscriptionState } from "../state";
+
+/**
+ * Runs an action of the subscription: the toast on success and a new read of the page; the failure comes back as codes
+ * and is written with the texts of the web (never the `info` of the backend).
+ */
+function useSubscriptionAction() {
+  const router = useRouter();
+  const errors = useErrorText();
+  const [pending, startTransition] = useTransition();
+  const [failure, setFailure] = useState<string | undefined>(undefined);
+  const run = (
+    action: () => Promise<SubscriptionState>,
+    done: string,
+    after?: () => void,
+  ): void => {
+    setFailure(undefined);
+    startTransition(async () => {
+      const result = await action();
+      if (result.ok === true) {
+        toast({ title: done, tone: "success" });
+        after?.();
+        router.refresh();
+      } else setFailure(errors.text(result.view));
+    });
+  };
+  return {
+    run,
+    pending,
+    failure,
+    clear: () => {
+      setFailure(undefined);
+    },
+  };
+}
+
+/** "Resume subscription": takes back the cancel while the period has not ended; nothing is charged. */
+export function ResumeButton() {
+  const t = useTranslations("billing.subscription");
+  const { run, pending, failure } = useSubscriptionAction();
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <Button
+        size="sm"
+        variant="secondary"
+        loading={pending}
+        onClick={() => {
+          run(resumeSubscriptionAction, t("resume.done"));
+        }}
+      >
+        {t("resume.button")}
+      </Button>
+      {failure === undefined ? null : (
+        <span role="alert" className="text-[13px] font-medium text-danger">
+          {failure}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** "Undo the change": takes back the downgrade that waits for the end of the period. */
+export function UndoChangeButton() {
+  const t = useTranslations("billing.subscription");
+  const { run, pending, failure } = useSubscriptionAction();
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <Button
+        size="sm"
+        variant="secondary"
+        loading={pending}
+        onClick={() => {
+          run(undoChangeAction, t("scheduled.undone"));
+        }}
+      >
+        {t("scheduled.undo")}
+      </Button>
+      {failure === undefined ? null : (
+        <span role="alert" className="text-[13px] font-medium text-danger">
+          {failure}
+        </span>
+      )}
+    </span>
+  );
+}
+
+const NO_REASON = "none";
+
+/**
+ * "Cancel subscription": the access stays until the end of what is paid (or, in a trial, until the trial ends and nothing
+ * is charged). The reason (one of five) and the comment are optional and only go to the audit of the backend.
+ */
+export function CancelButton({ endsOn, trial }: { endsOn: string; trial: boolean }) {
+  const t = useTranslations("billing.subscription");
+  const format = useFormatter();
+  const { run, pending, failure, clear } = useSubscriptionAction();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState(NO_REASON);
+  const [comment, setComment] = useState("");
+  const date = format.dateTime(new Date(endsOn), { dateStyle: "long" });
+  const options: SelectOption[] = [
+    { value: NO_REASON, label: t("cancel.reasonNone") },
+    ...CANCEL_REASONS.map((value) => ({ value, label: t(`cancel.reasons.${value}`) })),
+  ];
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) clear();
+      }}
+      trigger={<Button variant="secondary">{t("cancel.button")}</Button>}
+      title={t("cancel.title")}
+      description={trial ? t("cancel.bodyTrial", { date }) : t("cancel.body", { date })}
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOpen(false);
+              clear();
+            }}
+          >
+            {t("cancel.keep")}
+          </Button>
+          <Button
+            variant="danger"
+            loading={pending}
+            onClick={() => {
+              run(
+                () => cancelSubscriptionAction(reason === NO_REASON ? "" : reason, comment),
+                t("cancel.done", { date }),
+                () => {
+                  setOpen(false);
+                  setReason(NO_REASON);
+                  setComment("");
+                },
+              );
+            }}
+          >
+            {t("cancel.confirm")}
+          </Button>
+        </>
+      }
+    >
+      <Field label={t("cancel.reason")}>
+        {(control) => (
+          <Select
+            id={control.id}
+            label={t("cancel.reason")}
+            value={reason}
+            onValueChange={setReason}
+            options={options}
+          />
+        )}
+      </Field>
+      <Field
+        label={t("cancel.comment")}
+        hint={t("cancel.commentHint", { max: CANCEL_COMMENT_MAX })}
+      >
+        {(control) => (
+          <Textarea
+            {...control}
+            rows={3}
+            maxLength={CANCEL_COMMENT_MAX}
+            value={comment}
+            onChange={(event) => {
+              setComment(event.target.value);
+            }}
+          />
+        )}
+      </Field>
+      {failure === undefined ? null : (
+        <p role="alert" className="m-0 text-[13px] font-medium text-danger">
+          {failure}
+        </p>
+      )}
+    </Dialog>
+  );
+}

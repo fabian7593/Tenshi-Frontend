@@ -8,6 +8,7 @@ import {
   clearInvitationToken,
   clearSessionCookie,
   readInvitationToken,
+  readPlanIntent,
   writeClosingHidden,
 } from "@/lib/session/write";
 import { enterCompany, requireContext } from "@/features/auth/server";
@@ -32,7 +33,8 @@ const failed = (error: Parameters<typeof errorViewOf>[0]): CompanyState => ({
 /**
  * Creates a company (`POST /organization/add`), enters it (`POST /me/organization`) and goes to the start page. It is
  * the one action behind the "Create your company" screen and the dialog of the switcher: the backend decides if the
- * account may (`creation_not_allowed`, `organization_limit`) and the form shows the text of its code.
+ * account may (`creation_not_allowed`, `organization_limit`) and the form shows the text of its code. A visitor who
+ * chose a plan on the price page goes on to the screen that chooses it, now that the company exists.
  */
 export async function createCompanyAction(
   _previous: CompanyState,
@@ -45,7 +47,7 @@ export async function createCompanyAction(
   if (!created.ok) return failed(created.error);
   const entered = await enterCompany(session, created.value.id);
   if (!entered.ok) return failed(entered.error);
-  return redirect("/app");
+  return redirect((await readPlanIntent()) === null ? "/app" : "/billing/plans");
 }
 
 /** Renames the company of the session (`PUT /organization/edit`). Needs `organization.update`. */

@@ -16,6 +16,8 @@ export interface Call {
   path: string;
   query: URLSearchParams;
   body: Record<string, unknown>;
+  /** The `Idempotency-Key` header of the request, when it had one. */
+  idempotencyKey?: string;
 }
 export interface Actor {
   user: MockUser;

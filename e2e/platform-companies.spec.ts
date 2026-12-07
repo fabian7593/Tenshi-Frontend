@@ -84,7 +84,7 @@ test.describe("the console of the companies", () => {
     await page.getByRole("link", { name: "Hooli" }).click();
     await expect(page).toHaveURL(/\/platform\/organizations\/org-5$/);
     await expect(page.getByRole("heading", { name: "Hooli", level: 1 })).toBeVisible();
-    await expect(page.getByText("Pro", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("company-plan-card")).toContainText("Pro");
     // No button to delete a company and none to add people
     await expect(
       page.getByRole("button", { name: /delete|add (a )?(person|member)/i }),

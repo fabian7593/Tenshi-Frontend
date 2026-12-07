@@ -1,0 +1,115 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { errorViewOf, type ErrorView } from "@/lib/api-error";
+import { can } from "@/lib/session";
+import { requireContext } from "@/features/auth/server";
+import { endOfDay, periodEndIssue } from "../admin-rules";
+import {
+  changeSubscription,
+  giveSubscription,
+  searchCompanies,
+  searchUsers,
+  type SubscriptionChange,
+} from "../dal/subscriptions-admin";
+import type { SubscriptionState, TargetsState } from "../state";
+
+/**
+ * The actions of the platform on the subscriptions of everyone: give a plan, change it, extend it, cancel it at the end
+ * of the period and end it now. Each one asks for its permission first (hiding a button is comfort; this is the closed
+ * door), checks what the browser sent, and lets the backend judge again; the backend also keeps every change in its
+ * audit. A failure comes back as codes, never as the `info` of the backend.
+ */
+
+const FORBIDDEN: ErrorView = { kind: "forbidden" };
+const INVALID: ErrorView = { kind: "refused" };
+
+const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
+/** An id of a company or a user, as the backend writes it: letters, digits, `_` and `-`. */
+const TARGET_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const isId = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value > 0;
+
+/** The lists of the platform and the page of a company are read again after a change. */
+function changed(): void {
+  revalidatePath("/platform/subscriptions", "layout");
+  revalidatePath("/platform/organizations", "layout");
+}
+
+/** Gives a plan with no payment: to a company in a multi-tenant app, to a user in a single-company one. */
+export async function giveSubscriptionAction(
+  kind: "company" | "user",
+  targetId: string,
+  planCode: string,
+  periodDay: string,
+): Promise<SubscriptionState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "subscription.create")) return { view: FORBIDDEN };
+  const right = kind === (context.tenancy === "multi" ? "company" : "user");
+  if (!right || !TARGET_ID.test(targetId) || !PLAN_CODE.test(planCode)) return { view: INVALID };
+  let periodEnd: string | null = null;
+  if (periodDay !== "") {
+    if (periodEndIssue(periodDay, new Date()) !== null) return { view: INVALID };
+    periodEnd = endOfDay(periodDay);
+  }
+  const result = await giveSubscription(
+    session,
+    { kind, id: targetId, label: "" },
+    {
+      planCode,
+      periodEnd,
+    },
+  );
+  if (!result.ok) return { view: errorViewOf(result.error) };
+  changed();
+  return { ok: true };
+}
+
+async function update(id: number, change: SubscriptionChange): Promise<SubscriptionState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "subscription.update")) return { view: FORBIDDEN };
+  if (!isId(id)) return { view: INVALID };
+  const result = await changeSubscription(session, id, change);
+  if (!result.ok) return { view: errorViewOf(result.error) };
+  changed();
+  return { ok: true };
+}
+
+/** Moves the subscription to another plan, with no payment. */
+export async function changeSubscriptionPlanAction(
+  id: number,
+  planCode: string,
+): Promise<SubscriptionState> {
+  if (!PLAN_CODE.test(planCode)) return { view: INVALID };
+  return update(id, { planCode });
+}
+
+/** Sets the last day of the period (a day in the future). */
+export async function extendSubscriptionAction(
+  id: number,
+  periodDay: string,
+): Promise<SubscriptionState> {
+  const end = periodEndIssue(periodDay, new Date()) === null ? endOfDay(periodDay) : null;
+  if (end === null) return { view: INVALID };
+  return update(id, { periodEnd: end });
+}
+
+/** The subscription stays until the end of the period and is not renewed. */
+export async function cancelSubscriptionAtEndAction(id: number): Promise<SubscriptionState> {
+  return update(id, { cancelAtPeriodEnd: true });
+}
+
+/** Ends the subscription now (`status: canceled`): the access stops at once and nothing is refunded. */
+export async function endSubscriptionNowAction(id: number): Promise<SubscriptionState> {
+  return update(id, { status: "canceled" });
+}
+
+/** The companies (or, in a single-company app, the users) that a gift can go to, matching what was typed. */
+export async function searchTargetsAction(text: string): Promise<TargetsState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "subscription.create")) return { targets: [], view: FORBIDDEN };
+  const q = text.trim().slice(0, 200);
+  const result =
+    context.tenancy === "multi" ? await searchCompanies(session, q) : await searchUsers(session, q);
+  return result.ok ? { targets: result.value } : { targets: [], view: errorViewOf(result.error) };
+}

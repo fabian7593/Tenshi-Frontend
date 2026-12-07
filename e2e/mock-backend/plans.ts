@@ -9,7 +9,7 @@ import type { MockUser } from "./users";
  */
 
 type Status = "active" | "archived";
-interface Price {
+export interface Price {
   id: number;
   type: "recurring" | "prepaid" | "lifetime";
   amount: number;
@@ -22,7 +22,7 @@ interface Price {
   /** Some subscription uses it: it can only be archived. */
   used: boolean;
 }
-interface Plan {
+export interface Plan {
   id: number;
   code: string;
   name: string;
@@ -330,8 +330,17 @@ export function createPlansMock() {
       return { ...billing };
     },
     /** What `GET /app/capabilities` says about billing: `null` when the module is off. */
-    capability: () => (billing.on ? { trial_payment_method: billing.trial } : null),
+    capability: () =>
+      billing.on ? { trial_payment_method: billing.trial, renewal_notice_days: 7 } : null,
     isOn: () => billing.on,
+    /** The plan of a code and the price of an id (with its plan), for the subscriptions of the mock. */
+    lookup: {
+      plan: (code: unknown): Plan | undefined => plans.find((plan) => plan.code === code),
+      price: (id: unknown): { plan: Plan; price: Price } | undefined => findPrice(id),
+      defaultPlan: (): Plan | undefined => plans.find((plan) => plan.is_default),
+      /** When a trial asks for the payment method: at the `start` or at the `end`. */
+      trialMode: (): "end" | "start" => billing.trial,
+    },
     /** Public routes: no session. */
     publicRoute: (call: Call): Reply | null => {
       if (call.method !== "GET" || call.path !== "/plans") return null;

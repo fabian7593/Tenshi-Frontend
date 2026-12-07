@@ -86,6 +86,17 @@ describe("createRenewer", () => {
     });
   });
 
+  it.each(["organization_suspended", "organization_closed"] as const)(
+    "says why the session ended when the backend answers %s",
+    async (reason) => {
+      const refresh = vi.fn<RefreshFunction>().mockResolvedValue({ kind: "rejected", reason });
+      expect(await createRenewer({ refresh, now }).ensureFresh(expiring())).toEqual({
+        kind: "ended",
+        reason,
+      });
+    },
+  );
+
   it("keeps the session when the backend does not answer, also when the call throws", async () => {
     const down = createRenewer({ refresh: () => Promise.resolve({ kind: "unavailable" }), now });
     expect((await down.ensureFresh(expiring())).kind).toBe("unavailable");

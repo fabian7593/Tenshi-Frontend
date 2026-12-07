@@ -26,8 +26,11 @@ export interface SignInNotice {
   left?: boolean;
   /** The person just handed their company over: the sessions in it ended, and they enter again with their new role. */
   transferred?: boolean;
-  /** The visit of the platform to a company ran out of time, or the company was suspended while the person was in it. */
-  support?: "ended" | "suspended";
+  /**
+   * The visit of the platform to a company ran out of time, or the company was suspended or closed while the person was
+   * in it.
+   */
+  support?: "ended" | "suspended" | "closed";
 }
 
 /** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
@@ -115,7 +118,7 @@ export function SignInForm({
           {t("signIn.submit")}
         </Button>
       </form>
-      <OAuthButtons providers={providers} />
+      <OAuthButtons providers={providers} plan={plan} />
       {registration ? (
         <p className="text-center text-sm text-muted">
           {t("signIn.noAccount")}{" "}

@@ -313,7 +313,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start"), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days and paypal_renewal), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -2149,7 +2149,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read the payment again from its provider (after coming back from a hosted checkout) */
+        /**
+         * Read the payment again from its provider (after coming back from a hosted checkout)
+         * @description A page that saves a card (Tilopay, for a recurring plan or a free trial that asks for the card first) sends the customer back with token, code, crd, brand and last-digits in the query. Send them as return: the server charges the saved card (when the payment has an amount) and the payment is paid only if that charge is approved. The same call twice charges once: the second one finds the payment already claimed. A charge without a clear answer leaves the payment unknown (status "unknown") until the reconciliation reads it.
+         */
         post: operations["postMePaymentsByIdConfirm"];
         delete?: never;
         options?: never;
@@ -2353,7 +2356,7 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS).
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { brand, last4 } of the card that paid the subscription last, only what the provider told (the fake provider and Tilopay say it; the Stripe and PayPal adapters do not report the card yet); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization.
          */
         get: operations["getMeSubscription"];
         put?: never;
@@ -2377,7 +2380,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel at the end of the current period (the plan works until then; nothing is refunded) */
+        /**
+         * Cancel at the end of the current period (the plan works until then; nothing is refunded)
+         * @description The body is optional: { reason?, comment? }. reason is one of too_expensive, missing_features, not_using, switching, other (any other value is a 400 naming the field); comment is free text, trimmed and cut at 500 characters. Both are kept in the event subscription.canceled and the audit (nothing is stored in the subscription). Without a body it works as it always did. Multi-tenant: needs organization.billing.
+         */
         post: operations["postMeSubscriptionCancel"];
         delete?: never;
         options?: never;
@@ -2402,6 +2408,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/subscription/change/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo the downgrade that waits for the end of the period; the plan and the price stay as they are
+         * @description A downgrade waits for the end of the period (PLANS.DOWNGRADE_AT_PERIOD_END): GET /me/subscription shows it in subscription.scheduled_change. This route undoes it: the subscription keeps its price and the renewal charges that price. No payment is made and there is no body. 409 no_scheduled_change when none waits (a retry after a timeout answers that, harmlessly). The answer is the subscription as GET /me/subscription shows it (scheduled_change null). Audited as subscription.change_canceled. Multi-tenant: needs organization.billing.
+         */
+        post: operations["postMeSubscriptionChangeCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/subscription/change/quote": {
         parameters: {
             query?: never;
@@ -2416,6 +2442,26 @@ export interface paths {
         get: operations["getMeSubscriptionChangeQuote"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/subscription/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay one more period of the current subscription (the notice "pay your next period" leads here)
+         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the plan and the price of the current subscription (the client sends neither) and the period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. Multi-tenant: needs organization.billing.
+         */
+        post: operations["postMeSubscriptionRenew"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4087,10 +4133,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every subscription (admin), filtered by user_id, status or plan_code */
+        /**
+         * Every subscription (admin), filtered by user_id, status, plan_code, organization_id or a text
+         * @description Multi-tenant mode: a route of the platform. The super admin, or a platform role acting outside every company, lists the subscriptions of every company (organization_id narrows to one, q searches the name of the company and the name and email of its owner); anyone acting inside a company (its admin included) gets a 403. Each row has organization_id and organization_name (null in single mode), owner { id, first_name, last_name, email } (the owner of the company; the user itself in single mode) and plan_name. Paged like every list.
+         */
         get: operations["getSubscriptions"];
         put?: never;
-        /** Assign a plan to a user without a payment (admin) */
+        /**
+         * Assign a plan to a company (multi-tenant) or a user (single) without a payment (admin)
+         * @description Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? }.
+         */
         post: operations["postSubscriptions"];
         delete?: never;
         options?: never;
@@ -4106,7 +4158,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin) */
+        /**
+         * Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin)
+         * @description Multi-tenant mode: a route of the platform. The super admin, or a platform role outside every company, changes the subscription of any company (the audit says via platform when it is not its active one); anyone acting inside a company gets a 403. status canceled or expired ends it now.
+         */
         put: operations["putSubscriptionsById"];
         post?: never;
         delete?: never;
@@ -5658,7 +5713,9 @@ export interface components {
         };
         MySubscription: {
             plan: components["schemas"]["Plan"] | null;
-            subscription: components["schemas"]["Subscription"] | null;
+            subscription: components["schemas"]["CurrentSubscription"] | null;
+            /** @description true: the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription, so a plan with a trial starts it */
+            trial_available: boolean;
         };
         SubscribeResult: {
             payment?: components["schemas"]["BillingPayment"] | null;
@@ -5716,6 +5773,13 @@ export interface components {
             /** @description The payment provider that charges it; null for a plan an admin assigned */
             provider: string | null;
             has_saved_payment_method: boolean;
+            /** @description true: the next period is charged without the customer (the provider renews it, or Tenshi charges the saved method); false: the customer pays each period by hand */
+            renews_automatically: boolean;
+            /**
+             * Format: date-time
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             */
+            renewal_notice_at: string | null;
             /** Format: date-time */
             created_date: string;
         };
@@ -5730,6 +5794,87 @@ export interface components {
             } & {
                 [key: string]: unknown;
             };
+        };
+        CurrentSubscription: {
+            id: number;
+            /** @description The user that owns it (the payer) */
+            user_id: string;
+            plan_code: string;
+            /** @enum {string} */
+            status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+            /** Format: date-time */
+            current_period_start: string;
+            /**
+             * Format: date-time
+             * @description When the period ends; the renewal is charged then
+             */
+            current_period_end: string;
+            /** @description true: it ends at current_period_end instead of renewing (POST /me/subscription/resume undoes it) */
+            cancel_at_period_end: boolean;
+            /** Format: date-time */
+            canceled_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the free trial ends; null when it is not a trial
+             */
+            trial_ends_at: string | null;
+            /**
+             * Format: date-time
+             * @description Since when the renewal charge is failing; null when it is not late
+             */
+            past_due_since: string | null;
+            /**
+             * Format: date-time
+             * @description When the charge is tried again; null: none left, or it cannot be charged by itself
+             */
+            next_retry_at: string | null;
+            /**
+             * Format: date-time
+             * @description Until when a late subscription keeps working; then it expires
+             */
+            grace_ends_at: string | null;
+            /** @description Retries of the renewal charge made since it became late */
+            renewal_attempts: number;
+            /** Format: date-time */
+            ended_at: string | null;
+            /** @description The payment provider that charges it; null for a plan an admin assigned */
+            provider: string | null;
+            has_saved_payment_method: boolean;
+            /** @description true: the next period is charged without the customer (the provider renews it, or Tenshi charges the saved method); false: the customer pays each period by hand */
+            renews_automatically: boolean;
+            /**
+             * Format: date-time
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             */
+            renewal_notice_at: string | null;
+            /** Format: date-time */
+            created_date: string;
+            /** @description The downgrade that waits for the end of the period (POST /me/subscription/change/cancel undoes it); null when none waits or the subscription is set to end at the period end */
+            scheduled_change: {
+                /** @description The price the subscription moves to */
+                price_id: number;
+                plan_code: string;
+                plan_name: string;
+                /** @description What the new price charges each period */
+                amount: number;
+                /** @description The amount as a decimal text ("7.00") */
+                amount_display: string;
+                currency: string;
+                /** @enum {string|null} */
+                interval: "day" | "week" | "month" | "year" | null;
+                /**
+                 * Format: date-time
+                 * @description When it applies: the end of the current period (current_period_end)
+                 */
+                applies_at: string;
+            } | null;
+            /** @description The card that paid the subscription last, only what the provider told (brand and last 4 digits); null when it told nothing (a bank transfer, a provider that does not say) */
+            payment_method: {
+                /** @description visa, mastercard... as the provider said it */
+                brand: string;
+                /** @description The last 4 digits */
+                last4: string;
+            } | null;
         };
         ChangeQuote: {
             /** @enum {string} */
@@ -5809,6 +5954,13 @@ export interface components {
             /** @description The payment provider that charges it; null for a plan an admin assigned */
             provider: string | null;
             has_saved_payment_method: boolean;
+            /** @description true: the next period is charged without the customer (the provider renews it, or Tenshi charges the saved method); false: the customer pays each period by hand */
+            renews_automatically: boolean;
+            /**
+             * Format: date-time
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             */
+            renewal_notice_at: string | null;
             /** Format: date-time */
             created_date: string;
             /** @description false: it was not set to end (nothing to undo) */
@@ -6262,7 +6414,79 @@ export interface components {
             payment_providers: {
                 name: string;
                 flows: string[];
+                /** @description true: with this provider the next period is charged without the customer (Stripe, PayPal with RENEWAL "automatic", Tilopay with its saved card); false: the customer pays each period and gets a notice */
+                renews_automatically: boolean;
+                /** @description true: the provider can save a payment method without charging it, so a free trial can ask for the card at the start (PLANS.TRIAL_PAYMENT_METHOD "start") */
+                saves_card_for_trial: boolean;
             }[];
+        };
+        SubscriptionRow: {
+            id: number;
+            /** @description The user that owns it (the payer) */
+            user_id: string;
+            plan_code: string;
+            /** @enum {string} */
+            status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+            /** Format: date-time */
+            current_period_start: string;
+            /**
+             * Format: date-time
+             * @description When the period ends; the renewal is charged then
+             */
+            current_period_end: string;
+            /** @description true: it ends at current_period_end instead of renewing (POST /me/subscription/resume undoes it) */
+            cancel_at_period_end: boolean;
+            /** Format: date-time */
+            canceled_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the free trial ends; null when it is not a trial
+             */
+            trial_ends_at: string | null;
+            /**
+             * Format: date-time
+             * @description Since when the renewal charge is failing; null when it is not late
+             */
+            past_due_since: string | null;
+            /**
+             * Format: date-time
+             * @description When the charge is tried again; null: none left, or it cannot be charged by itself
+             */
+            next_retry_at: string | null;
+            /**
+             * Format: date-time
+             * @description Until when a late subscription keeps working; then it expires
+             */
+            grace_ends_at: string | null;
+            /** @description Retries of the renewal charge made since it became late */
+            renewal_attempts: number;
+            /** Format: date-time */
+            ended_at: string | null;
+            /** @description The payment provider that charges it; null for a plan an admin assigned */
+            provider: string | null;
+            has_saved_payment_method: boolean;
+            /** @description true: the next period is charged without the customer (the provider renews it, or Tenshi charges the saved method); false: the customer pays each period by hand */
+            renews_automatically: boolean;
+            /**
+             * Format: date-time
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             */
+            renewal_notice_at: string | null;
+            /** Format: date-time */
+            created_date: string;
+            /** @description The company that owns the subscription (multi-tenant mode); null in single mode */
+            organization_id: string | null;
+            /** @description The name of that company */
+            organization_name: string | null;
+            /** @description The owner of the company (the active member with the owner role); the user itself in single mode */
+            owner: {
+                id: string;
+                first_name: string | null;
+                last_name: string | null;
+                email: string | null;
+            };
+            /** @description The name of the plan (null when the plan no longer exists) */
+            plan_name: string | null;
         };
         Plan: {
             id: number;
@@ -7611,7 +7835,9 @@ export interface operations {
                      *           "sub_accounts": false
                      *         },
                      *         "billing": {
-                     *           "trial_payment_method": "end"
+                     *           "trial_payment_method": "end",
+                     *           "renewal_notice_days": 7,
+                     *           "paypal_renewal": "manual"
                      *         },
                      *         "sessions": {
                      *           "max_per_user": 0,
@@ -7682,10 +7908,13 @@ export interface operations {
                                 /** @description Reserved (2.1l) */
                                 sub_accounts: boolean;
                             };
-                            /** @description null when the module billing is off. trial_payment_method is the live PLANS.TRIAL_PAYMENT_METHOD: "end" = the free trial starts with no card and the owner adds one before it ends; "start" = the checkout saves a payment method first (nothing is charged) and the trial starts when it is saved */
+                            /** @description null when the module billing is off. trial_payment_method is the live PLANS.TRIAL_PAYMENT_METHOD: "end" = the free trial starts with no card and the owner adds one before it ends; "start" = the checkout saves a payment method first (nothing is charged) and the trial starts when it is saved. renewal_notice_days is the live PLANS.RENEWAL_NOTICE_DAYS (days before the end of a period when an owner that pays by hand is told to pay; 0 = no notice). paypal_renewal is the live PAYMENTS.PROVIDERS.PAYPAL.RENEWAL while PayPal is on: "manual" = PayPal charges one payment at a time and the customer pays each period; "automatic" = a PayPal subscription charges each period; null = PayPal is off */
                             billing?: {
                                 /** @enum {string} */
                                 trial_payment_method?: "end" | "start";
+                                renewal_notice_days?: number;
+                                /** @enum {string|null} */
+                                paypal_renewal?: "manual" | "automatic" | null;
                             } | null;
                             sessions?: {
                                 /** @description 0 = no limit */
@@ -13857,11 +14086,23 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "return": {
+                 *         "token": "{{card_token}}",
+                 *         "code": "1",
+                 *         "brand": "VISA",
+                 *         "last-digits": "4242"
+                 *       }
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The query of the redirect back from the page that saved the card */
+                    return?: {
+                        [key: string]: string;
+                    };
                 };
             };
         };
@@ -14633,8 +14874,25 @@ export interface operations {
                      *           "ended_at": null,
                      *           "provider": "stripe",
                      *           "has_saved_payment_method": true,
-                     *           "created_date": "2026-12-01T09:00:00.000Z"
-                     *         }
+                     *           "renews_automatically": true,
+                     *           "renewal_notice_at": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "scheduled_change": {
+                     *             "price_id": 11,
+                     *             "plan_code": "starter",
+                     *             "plan_name": "Starter",
+                     *             "amount": 300,
+                     *             "amount_display": "3.00",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "applies_at": "2027-01-01T09:00:00.000Z"
+                     *           },
+                     *           "payment_method": {
+                     *             "brand": "visa",
+                     *             "last4": "4242"
+                     *           }
+                     *         },
+                     *         "trial_available": false
                      *       },
                      *       "info": "The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter"
                      *     }
@@ -14669,16 +14927,27 @@ export interface operations {
                 /**
                  * @example {
                  *       "plan_code": "pro",
+                 *       "price_id": "{{price_id}}",
+                 *       "coupon_code": "WELCOME10",
                  *       "provider": "{{payment_provider}}",
                  *       "flow": "direct",
                  *       "payment_method_token": "{{payment_method_token}}"
                  *     }
                  */
                 "application/json": {
+                    /** @description The plan to buy (GET /plans) */
                     plan_code: string;
+                    /** @description One of the active prices of the plan (for example the yearly one); without it, the first price to sell */
+                    price_id?: number;
+                    /** @description A coupon to redeem with this request (GET /me/coupons/quote shows what it does); the same Idempotency-Key never redeems twice */
+                    coupon_code?: string;
+                    /** @description The payment provider (GET /plans payment_providers) */
                     provider?: string;
+                    /** @description direct, redirect... */
                     flow?: string;
+                    /** @description The token of the payment method from the provider's client library (never card data) */
                     payment_method_token?: string;
+                    /** @description For a provider that is paid by hand (a bank transfer) */
                     manual_method?: string;
                 };
             };
@@ -14739,6 +15008,8 @@ export interface operations {
                      *           "ended_at": null,
                      *           "provider": "stripe",
                      *           "has_saved_payment_method": true,
+                     *           "renews_automatically": true,
+                     *           "renewal_notice_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         }
                      *       },
@@ -14765,11 +15036,22 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "reason": "too_expensive",
+                 *       "comment": "I only needed it for a month"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /**
+                     * @description Why the owner cancels (kept in the event subscription.canceled and the audit)
+                     * @enum {string}
+                     */
+                    reason?: "too_expensive" | "missing_features" | "not_using" | "switching" | "other";
+                    /** @description Free text; trimmed and cut at 500 characters */
+                    comment?: string;
                 };
             };
         };
@@ -14804,6 +15086,8 @@ export interface operations {
                      *         "ended_at": null,
                      *         "provider": "stripe",
                      *         "has_saved_payment_method": true,
+                     *         "renews_automatically": true,
+                     *         "renewal_notice_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z"
                      *       },
                      *       "info": "Cancel at the end of the current period (the plan works until then; nothing is refunded)"
@@ -14898,6 +15182,8 @@ export interface operations {
                      *           "ended_at": null,
                      *           "provider": "stripe",
                      *           "has_saved_payment_method": true,
+                     *           "renews_automatically": true,
+                     *           "renewal_notice_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         },
                      *         "payment": {
@@ -14931,6 +15217,77 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ChangeResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postMeSubscriptionChangeCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                /** @example {} */
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 41,
+                     *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *         "plan_code": "pro",
+                     *         "status": "active",
+                     *         "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "cancel_at_period_end": false,
+                     *         "canceled_at": null,
+                     *         "trial_ends_at": null,
+                     *         "past_due_since": null,
+                     *         "next_retry_at": null,
+                     *         "grace_ends_at": null,
+                     *         "renewal_attempts": 0,
+                     *         "ended_at": null,
+                     *         "provider": "stripe",
+                     *         "has_saved_payment_method": true,
+                     *         "renews_automatically": true,
+                     *         "renewal_notice_at": null,
+                     *         "created_date": "2026-12-01T09:00:00.000Z",
+                     *         "scheduled_change": null,
+                     *         "payment_method": {
+                     *           "brand": "visa",
+                     *           "last4": "4242"
+                     *         }
+                     *       },
+                     *       "info": "Undo the downgrade that waits for the end of the period; the plan and the price stay as they are"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CurrentSubscription"];
                         info?: string | null;
                     };
                 };
@@ -15000,6 +15357,113 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    postMeSubscriptionRenew: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required: a new value per operation (a UUID). The same key again answers the first result; the same key with another body answers 422.
+                 * @example {{idempotency_key}}
+                 */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "provider": "{{payment_provider}}",
+                 *       "flow": "redirect"
+                 *     }
+                 */
+                "application/json": {
+                    provider?: string;
+                    flow?: string;
+                    payment_method_token?: string;
+                    manual_method?: string;
+                    coupon_code?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "payment": {
+                     *           "id": 90,
+                     *           "reference": "pay_8f3a1c",
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "amount": 700,
+                     *           "amount_display": "7.00",
+                     *           "currency": "USD",
+                     *           "status": "succeeded",
+                     *           "flow": "direct",
+                     *           "provider": "stripe",
+                     *           "purpose": "renewal",
+                     *           "plan_code": "pro",
+                     *           "subscription_id": 41,
+                     *           "amount_refunded": 0,
+                     *           "failure_reason": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "succeeded_at": "2026-12-01T09:00:00.000Z",
+                     *           "next_action": {
+                     *             "type": "none"
+                     *           }
+                     *         },
+                     *         "next_action": {
+                     *           "type": "none"
+                     *         },
+                     *         "subscription": {
+                     *           "id": 41,
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "plan_code": "pro",
+                     *           "status": "active",
+                     *           "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *           "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *           "cancel_at_period_end": false,
+                     *           "canceled_at": null,
+                     *           "trial_ends_at": null,
+                     *           "past_due_since": null,
+                     *           "next_retry_at": null,
+                     *           "grace_ends_at": null,
+                     *           "renewal_attempts": 0,
+                     *           "ended_at": null,
+                     *           "provider": "stripe",
+                     *           "has_saved_payment_method": true,
+                     *           "renews_automatically": true,
+                     *           "renewal_notice_at": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         }
+                     *       },
+                     *       "info": "Pay one more period of the current subscription (the notice \"pay your next period\" leads here)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["SubscribeResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postMeSubscriptionResume: {
         parameters: {
             query?: never;
@@ -15046,6 +15510,8 @@ export interface operations {
                      *         "ended_at": null,
                      *         "provider": "stripe",
                      *         "has_saved_payment_method": true,
+                     *         "renews_automatically": true,
+                     *         "renewal_notice_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "resumed": true
                      *       },
@@ -19216,7 +19682,9 @@ export interface operations {
                      *             "flows": [
                      *               "direct",
                      *               "redirect"
-                     *             ]
+                     *             ],
+                     *             "renews_automatically": true,
+                     *             "saves_card_for_trial": true
                      *           }
                      *         ]
                      *       },
@@ -21149,7 +21617,13 @@ export interface operations {
     };
     getSubscriptions: {
         parameters: {
-            query?: never;
+            query?: {
+                user_id?: string;
+                status?: "trialing" | "active" | "past_due" | "canceled" | "expired";
+                plan_code?: string;
+                organization_id?: string;
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -21187,19 +21661,31 @@ export interface operations {
                      *           "ended_at": null,
                      *           "provider": "stripe",
                      *           "has_saved_payment_method": true,
-                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *           "renews_automatically": true,
+                     *           "renewal_notice_at": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
+                     *           "organization_name": "Acme S.A.",
+                     *           "owner": {
+                     *             "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *             "first_name": "Ana",
+                     *             "last_name": "Ejemplo",
+                     *             "email": "ana@acme.example"
+                     *           },
+                     *           "plan_name": "Pro"
                      *         }
                      *       ],
-                     *       "info": "Every subscription (admin), filtered by user_id, status or plan_code"
+                     *       "info": "Every subscription (admin), filtered by user_id, status, plan_code, organization_id or a text"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Subscription"][];
+                        data: components["schemas"]["SubscriptionRow"][];
                         info?: string | null;
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -21213,11 +21699,26 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "organization_id": "{{organization_id}}",
+                 *       "plan_code": "pro"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The code of the plan to give (GET /plans) */
+                    plan_code: string;
+                    /** @description Multi-tenant mode (required there): the company that gets the plan, never the active company of the caller */
+                    organization_id?: string;
+                    /** @description Single mode (required there): the user that gets the plan */
+                    user_id?: string;
+                    /**
+                     * Format: date-time
+                     * @description Until when the plan lasts (default: one period of its price)
+                     */
+                    current_period_end?: string;
                 };
             };
         };
@@ -21252,14 +21753,25 @@ export interface operations {
                      *         "ended_at": null,
                      *         "provider": "stripe",
                      *         "has_saved_payment_method": true,
-                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *         "renews_automatically": true,
+                     *         "renewal_notice_at": null,
+                     *         "created_date": "2026-12-01T09:00:00.000Z",
+                     *         "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
+                     *         "organization_name": "Acme S.A.",
+                     *         "owner": {
+                     *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "first_name": "Ana",
+                     *           "last_name": "Ejemplo",
+                     *           "email": "ana@acme.example"
+                     *         },
+                     *         "plan_name": "Pro"
                      *       },
-                     *       "info": "Assign a plan to a user without a payment (admin)"
+                     *       "info": "Assign a plan to a company (multi-tenant) or a user (single) without a payment (admin)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Subscription"];
+                        data: components["schemas"]["SubscriptionRow"];
                         info?: string | null;
                     };
                 };
@@ -21282,11 +21794,28 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "cancel_at_period_end": true
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description Another plan, by its code */
+                    plan_code?: string;
+                    /**
+                     * Format: date-time
+                     * @description A new end of the period
+                     */
+                    current_period_end?: string;
+                    /** @description true: it ends at current_period_end instead of renewing */
+                    cancel_at_period_end?: boolean;
+                    /**
+                     * @description Ends the subscription now
+                     * @enum {string}
+                     */
+                    status?: "canceled" | "expired";
                 };
             };
         };
@@ -21321,14 +21850,25 @@ export interface operations {
                      *         "ended_at": null,
                      *         "provider": "stripe",
                      *         "has_saved_payment_method": true,
-                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *         "renews_automatically": true,
+                     *         "renewal_notice_at": null,
+                     *         "created_date": "2026-12-01T09:00:00.000Z",
+                     *         "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
+                     *         "organization_name": "Acme S.A.",
+                     *         "owner": {
+                     *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "first_name": "Ana",
+                     *           "last_name": "Ejemplo",
+                     *           "email": "ana@acme.example"
+                     *         },
+                     *         "plan_name": "Pro"
                      *       },
                      *       "info": "Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Subscription"];
+                        data: components["schemas"]["SubscriptionRow"];
                         info?: string | null;
                     };
                 };
