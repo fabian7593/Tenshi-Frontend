@@ -19,6 +19,8 @@ const allBrowsers = Boolean(process.env.CI) || process.env.E2E_ALL_BROWSERS === 
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
+  // The tests against the real backend have their own configuration (playwright.real.config.ts)
+  testIgnore: "**/real/**",
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),

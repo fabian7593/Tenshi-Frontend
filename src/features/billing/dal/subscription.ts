@@ -111,7 +111,8 @@ export async function changePlan(
   idempotencyKey: string,
 ): Promise<Result<ChangeResult, ApiError>> {
   const result = await call(session, "POST", "/me/subscription/change", changeWire, {
-    body: { price_id: String(priceId) },
+    // A whole number: the contract says `string` here, but the real backend refuses anything that is not an integer
+    body: { price_id: priceId },
     idempotencyKey,
   });
   if (!result.ok) return result;

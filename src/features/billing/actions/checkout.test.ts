@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   context: ((): Record<string, unknown> => ({ tenancy: "single" }))(),
   clearPlanIntent: vi.fn(() => Promise.resolve()),
+  readPlanIntent: vi.fn(() => Promise.resolve<{ plan: string; price: number } | null>(null)),
   forgetPlanIntent: vi.fn(() => Promise.resolve({ ok: true, value: true })),
   subscribe: vi.fn(),
   renew: vi.fn(),
@@ -11,7 +12,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
-vi.mock("@/lib/session/write", () => ({ clearPlanIntent: mocks.clearPlanIntent }));
+vi.mock("@/lib/session/write", () => ({
+  clearPlanIntent: mocks.clearPlanIntent,
+  readPlanIntent: mocks.readPlanIntent,
+}));
 vi.mock("@/features/auth/server", () => ({
   forgetPlanIntent: mocks.forgetPlanIntent,
   requireContext: () => Promise.resolve({ session: { at: "token" }, context: mocks.context }),
@@ -83,7 +87,23 @@ beforeEach(() => {
 });
 
 describe("checkoutAction", () => {
+  it("does not write a cookie when there is none to clear (a change would be redirected away from its success screen)", async () => {
+    mocks.payChange.mockResolvedValue(answer("succeeded"));
+    const state = await checkoutAction(
+      input({
+        kind: "change",
+        planCode: null,
+        provider: "fake",
+        flow: "direct",
+        token: "fake_tok_success",
+      }),
+    );
+    expect(state.outcome?.kind).toBe("done");
+    expect(mocks.clearPlanIntent).not.toHaveBeenCalled();
+  });
+
   it("is a success only when the backend says succeeded, and then forgets the plan chosen", async () => {
+    mocks.readPlanIntent.mockResolvedValue({ plan: "team", price: 3 });
     mocks.subscribe.mockResolvedValue(answer("succeeded"));
     const state = await checkoutAction(
       input({ provider: "fake", flow: "direct", token: "fake_tok_success" }),

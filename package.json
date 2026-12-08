@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "e2e": "next build && playwright test",
+    "e2e:real": "tsx scripts/e2e-real.ts",
     "e2e:all": "next build && tsx scripts/e2e-all.ts",
     "tf": "tsx scripts/tf.ts",
     "tw": "tsx scripts/tw.ts",

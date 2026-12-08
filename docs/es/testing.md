@@ -13,6 +13,7 @@
 | `npm run secret-scan`                    | Compila con valores canario y busca en la salida                                     |
 | `npm run e2e`                            | Compila y corre Playwright en Chromium contra el backend falso                       |
 | `npm run e2e:all`                        | Lo mismo en Chromium, Firefox y WebKit (lo hace el CI)                               |
+| `npm run e2e:real`                       | Compila y corre los caminos principales en Chromium contra el backend REAL (abajo)   |
 | `npm run tf -- check`                    | Todo lo que corre el CI, en el mismo orden                                           |
 
 ## La prueba de contraste
@@ -29,3 +30,62 @@ inventados y valores solo de prueba; responde `GET /app/capabilities` y `GET /me
 
 Si un `next dev` está corriendo en la misma carpeta, compila en otro lugar para no romperlo:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (sirve cualquier carpeta `.next-<nombre>`).
+
+### Las dos suites de extremo a extremo
+
+| Suite                     | Dónde                | Contra                    | Navegadores                            | Cuándo corre                                        |
+| ------------------------- | -------------------- | ------------------------- | -------------------------------------- | --------------------------------------------------- |
+| Falsa (`npm run e2e`)     | `e2e/*.spec.ts`      | `e2e/mock-backend`        | Chromium (CI: también Firefox, WebKit) | En cada cambio, rápida, sin servicios               |
+| Real (`npm run e2e:real`) | `e2e/real/*.spec.ts` | El backend real y MariaDB | Chromium                               | Antes de una versión, y en el job `e2e-real` del CI |
+
+La suite falsa revisa rápido cada pantalla y cada estado, incluso los que el backend real no puede producir a pedido. La
+suite real comprueba que los caminos principales funcionan con lo de verdad: base de datos real, correos reales (se leen
+de la bandeja de salida), el proveedor de pago de prueba, las reglas reales. Es más lenta, así que cubre los caminos que
+ganan o pierden dinero y no repite lo que ya cubre la falsa. **Cada fase futura agrega su camino principal a
+`e2e/real`.**
+
+### Correr la suite real, paso a paso
+
+1. Ten una carpeta del backend en la versión de `contract/VERSION`, con sus dependencias instaladas, y una MariaDB que el
+   backend pueda usar (la suite corre `npm run setup -- --yes` del backend, que se puede repetir sin riesgo, y luego
+   `npm run dev`).
+2. Escribe un archivo de ajustes (líneas `CLAVE=valor`) fuera del repositorio. Necesita el puerto del backend
+   (`TENSHI_PORT`), su clave de API (`TENSHI_SECRET_API_KEY`), las claves de sesión de la web
+   (`TENSHI_FRONTEND_SESSION_KEYS`), el super admin (`TENSHI_SUPER_ADMIN_EMAIL`, `TENSHI_SUPER_ADMIN_PASSWORD`), la
+   carpeta de correos (`TENSHI__EMAIL__OUTBOX_DIR`, con `TENSHI__EMAIL__PROVIDER=outbox`), la base de datos y los JWT del
+   backend, multi-empresa con puestos, y `TENSHI__COMPANY__FRONT_END_HOST` (la dirección de la web, por defecto
+   `http://localhost:3102`).
+3. Señala las dos cosas y corre:
+
+```
+TENSHI_BACKEND_DIR=/ruta/al/backend TENSHI_E2E_REAL_ENV=/ruta/e2e-real.env npm run e2e:real
+```
+
+| Variable              | Significado                                                      |
+| --------------------- | ---------------------------------------------------------------- |
+| `TENSHI_BACKEND_DIR`  | Carpeta del backend. Sin ella la suite se salta y dice qué falta |
+| `TENSHI_E2E_REAL_ENV` | El archivo de ajustes del paso 2. Sin él la suite se salta       |
+
+El comando compila la web en su propia carpeta (`.next-e2e-real`, para que los precios en caché de la suite falsa no se
+cuelen), arranca el backend en su puerto y la web con `next start` en el 3102, y corre una prueba a la vez. Las
+direcciones de retorno y cancelación del pago las pone el código; el límite de peticiones del backend se sube para la
+corrida porque la web le llama desde una sola dirección. Si otro programa ocupa un puerto, la corrida se detiene con el
+número del puerto: la suite nunca detiene un proceso. Una corrida completa tarda unos cuatro minutos.
+
+**Datos.** No se borra nada ni se vacía ninguna base. Cada corrida crea sus propias cuentas
+(`e2e-<corrida>-<n>@example.com`) y sus propios planes; al final se archivan (nunca se borran) los planes cuyo código
+empieza con `e2e-`. El super admin del archivo de ajustes es la única cuenta existente que se usa.
+
+**Correos.** El backend escribe cada correo como un archivo en la carpeta de salida. `e2e/real/outbox.ts` encuentra ahí,
+por destinatario, el enlace de confirmación y el de invitación, y la prueba lo abre en el navegador.
+
+**Qué más se comprueba.** Un guardia hace fallar cualquier prueba si la web responde 5xx, si una respuesta no es JSON, o
+si la clave de API o la dirección del backend aparecen en lo que recibe el navegador. Las llamadas directas al backend se
+validan contra `contract/openapi.json` con un validador pequeño (`e2e/real/schema.ts`): un campo distinto del contrato
+hace fallar la prueba. La suite no guarda trazas ni capturas, porque el super admin escribe una contraseña real.
+
+**Si falla.** Lee el primer error, no el último. Un tiempo agotado al arrancar los servidores significa que el backend no
+pudo arrancar: corre a mano `npm run setup -- --yes` en su carpeta y lee su mensaje. Un error de puerto en uso significa
+que otro programa escucha ahí. Un error de contrato nombra la ruta y el campo. Una prueba sola se repite con
+`npm run e2e:real -- e2e/real/<archivo>.spec.ts`; las demás no dependen de ella, salvo las dos de `plan-and-purchase` y
+las tres de `subscription-changes`, que corren en orden.

@@ -20,6 +20,13 @@ Every acceptance criterion of a phase names its test.
 without the three. On a developer machine `npm run e2e` runs only Chromium (about three times faster);
 `npm run e2e:all` runs the three when a change touches browser-specific behavior (layout, focus, dialogs, fonts).
 
+**Real-backend suite (phase 2b.4).** `npm run e2e:real` (`playwright.real.config.ts`, `e2e/real/`) runs the main paths in
+Chromium against the real backend and MariaDB: it starts both, reads the emails from the outbox, validates what the browser
+receives and what the backend answers against `contract/openapi.json`, and never deletes data (test plans are archived).
+It skips itself without `TENSHI_BACKEND_DIR` and `TENSHI_E2E_REAL_ENV`. **Rule: every phase that adds a main path (a
+payment, a role, a screen that changes money or access) adds its path to `e2e/real` in the same phase.** See
+`docs/en/testing.md`.
+
 ## 2. CI (GitHub Actions)
 
 `npm ci` → audit → typecheck → lint → messages complete → contract check → map check → unit and component tests →

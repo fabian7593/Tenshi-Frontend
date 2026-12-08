@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { errorViewOf } from "@/lib/api-error";
 import type { SessionData } from "@/lib/session/payload";
 import { forgetPlanIntent, requireContext } from "@/features/auth/server";
-import { clearPlanIntent } from "@/lib/session/write";
+import { clearPlanIntent, readPlanIntent } from "@/lib/session/write";
 import { canManageBilling } from "../access";
 import { CHECKOUT_KINDS, type CheckoutKind } from "../checkout-rules";
 import { confirmPayment, getPayment, payChange, renew, subscribe } from "../dal/payments";
@@ -106,7 +106,9 @@ async function stateOfAnswer(answer: PaymentAnswer, session: SessionData): Promi
   if (outcome.kind !== "done") return { outcome };
   // Paid: the plan chosen before is used up (the backend removes it by itself, the cookie of this browser is cleared)
   await forgetPlanIntent(session);
-  await clearPlanIntent();
+  // Only when this browser has the cookie: an action that writes a cookie makes Next draw the page again, and the page of a
+  // change that was just made sees nothing left to pay and redirects, which would swallow the «Payment confirmed» screen
+  if ((await readPlanIntent()) !== null) await clearPlanIntent();
   // No revalidation of /billing here: this very page is `buy` and would redirect to the plans (the subscription is alive
   // now) and swallow the success screen. The pages of billing are dynamic: they read the backend on every visit.
   const sub = answer.subscription;

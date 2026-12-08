@@ -149,7 +149,8 @@ export async function payChange(
   idempotencyKey: string,
 ): Promise<Result<PaymentAnswer, ApiError>> {
   const result = await call(session, "POST", "/me/subscription/change", answerWire, {
-    body: { price_id: String(input.priceId), ...methodBody(input.method) },
+    // A whole number: the contract says `string` here, but the real backend refuses anything that is not an integer
+    body: { price_id: input.priceId, ...methodBody(input.method) },
     idempotencyKey,
     pays: true,
   });

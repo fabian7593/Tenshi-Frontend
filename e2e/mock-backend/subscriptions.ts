@@ -520,6 +520,9 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
     if (path === "/me/subscription/change") {
       return once(call, owner, () => {
         if (!live(sub)) return refuse(404, "not_found");
+        // As the real backend: a whole number, never the text of one (the contract says string, the backend says integer)
+        if (!Number.isInteger(body.price_id) || Number(body.price_id) <= 0)
+          return refuse(400, "invalid_request");
         const result = quoteOf(sub, Number(body.price_id));
         if (!("quote" in result)) return result;
         const target = result.target;
