@@ -3,23 +3,57 @@
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useState } from "react";
 import { Button, InlineAlert } from "@/components/ui";
+import { cancelPaymentAction } from "../actions/payments";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { CheckoutKind } from "../checkout-rules";
 import { resultKindOf } from "../checkout-result-rules";
 import type { CheckoutState } from "../state";
+import { ManualPayment } from "./manual-payment";
+import { StripeAuthenticatePanel, StripeElementPanel, TestFramePanel } from "./provider-panels";
 
 /**
  * What the checkout says after the button was pressed (see `resultKindOf`). A success is only the one the backend
  * confirmed (`succeeded`); everything the web cannot do yet is said as "not available here yet", never as a success.
  */
-export function CheckoutResult({ state, kind }: { state: CheckoutState; kind: CheckoutKind }) {
+export function CheckoutResult({
+  state,
+  kind,
+  onOther,
+  reviewHours = 0,
+}: {
+  state: CheckoutState;
+  kind: CheckoutKind;
+  /** The person wants to pay another way: the payment that waits is canceled and the form comes back. */
+  onOther: () => void;
+  /** The time the project promises to review a receipt (`PAYMENTS.MANUAL_REVIEW_HOURS`). */
+  reviewHours?: number;
+}) {
   const t = useTranslations("billing.checkout.result");
   const reasons = useTranslations("billing.checkout.failure");
   const errors = useErrorText();
   const format = useFormatter();
   const shown = resultKindOf(state);
   const outcome = state.outcome;
+
+  // "Pay another way" with a payment that waits: it is canceled first, so nothing stays open; a failure to cancel does not
+  // keep the person from choosing (the backend closes what nobody pays)
+  const [leaving, setLeaving] = useState(false);
+  const other = () => {
+    if (leaving) return;
+    setLeaving(true);
+    const id = outcome !== undefined && "payment" in outcome ? (outcome.payment?.id ?? null) : null;
+    void (async () => {
+      try {
+        if (id !== null) await cancelPaymentAction(id);
+      } catch {
+        // nothing to do: the form comes back either way
+      }
+      setLeaving(false);
+      onOther();
+    })();
+  };
 
   if (shown === "done" && outcome?.kind === "done") {
     const until = state.until ?? null;
@@ -76,8 +110,26 @@ export function CheckoutResult({ state, kind }: { state: CheckoutState; kind: Ch
         </p>
       </InlineAlert>
     );
+  if (shown === "authenticate" && outcome?.kind === "authenticate")
+    return <StripeAuthenticatePanel outcome={outcome} onOther={other} />;
+  if (shown === "embedded" && outcome?.kind === "embedded")
+    // A secret AND a publishable key is a provider with an SDK; otherwise the page of the provider is framed
+    return outcome.clientSecret !== null && outcome.publishableKey !== null ? (
+      <StripeElementPanel outcome={outcome} onOther={other} />
+    ) : (
+      <TestFramePanel outcome={outcome} onOther={other} />
+    );
+  if (shown === "manual" && outcome?.kind === "manual")
+    return (
+      <ManualPayment
+        paymentId={outcome.payment.id}
+        instructions={outcome.instructions}
+        proofs={[]}
+        reviewHours={reviewHours}
+        onCanceled={onOther}
+      />
+    );
   if (shown === "unavailable")
-    // TODO(2c): 3-D Secure (`authenticate`), embedded forms and bank transfers (`manual_instructions`) arrive in phase 2c
     return (
       <InlineAlert tone="warning">
         <p className="m-0" data-testid="checkout-unavailable">

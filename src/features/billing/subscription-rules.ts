@@ -17,7 +17,27 @@ export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 /** The card that paid the subscription last, only what the provider told (never more). */
 export interface PaymentMethodView {
   brand: string;
-  last4: string;
+  /** `null` for a wallet (the PayPal account has no card number): show the brand alone, never "•••• null". */
+  last4: string | null;
+}
+
+/**
+ * What paying the next period charges (`subscription.next_charge`, backend 2.1n.2): the price of the next period (the one
+ * of a downgrade that waits, when there is one) minus the coupon and minus the credit. The same numbers `POST /renew`
+ * charges. The web writes them; it never works them out. `null`: nobody asks the customer to pay it.
+ */
+export interface NextChargeView {
+  priceId: number;
+  planCode: string;
+  /** The list price of the next period (minor units). */
+  amount: number;
+  discount: number;
+  credit: number;
+  /** What `/renew` charges: never below 0. */
+  total: number;
+  currency: string;
+  interval: Interval | null;
+  intervalCount: number;
 }
 
 /** A downgrade that waits for the end of the period (`scheduled_change` of the backend). */
@@ -56,6 +76,8 @@ export interface SubscriptionView {
    * answer of an action, which does not carry it).
    */
   price: SubscriptionPriceView | null;
+  /** What the next period charges (see `NextChargeView`); `null` when the answer does not carry it or nothing is asked. */
+  nextCharge: NextChargeView | null;
 }
 
 export interface SubscriptionPriceView {

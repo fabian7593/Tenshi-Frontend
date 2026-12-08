@@ -88,6 +88,15 @@ The backend always decides what a person may do (creating a company, the limit o
 
 See [Paying](checkout.md#terms-and-privacy). The payment providers ask for the addresses of both pages.
 
+### `PAYMENTS`
+
+| Key                   | Values                      | Meaning                                                                                                                                         |
+| --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COUPONS`             | `true` (default) or `false` | Shows the coupon field in the checkout and the coupons card in My payments. The backend still decides whether a coupon is valid                 |
+| `MANUAL_REVIEW_HOURS` | `0` to `720` (default `48`) | The hours the screen promises for reviewing a transfer receipt. `0` promises no time. It is a promise of the project, not a rule of the backend |
+
+See [Paying](checkout.md#coupons) and [bank transfer](checkout.md#paying-by-bank-transfer).
+
 ### `I18N`
 
 | Key              | Values               | Meaning                                     |

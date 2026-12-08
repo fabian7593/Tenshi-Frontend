@@ -19,6 +19,7 @@ license. This file is written by `npm run licenses -- --notices`; do not edit it
 | @radix-ui/react-tabs | 1.2.1 | MIT |
 | @radix-ui/react-toast | 1.3.1 | MIT |
 | @radix-ui/react-tooltip | 1.4.1 | MIT |
+| @stripe/stripe-js | 10.5.0 | MIT |
 | class-variance-authority | 0.7.1 | Apache-2.0 |
 | clsx | 2.1.1 | MIT |
 | cmdk | 1.1.1 | MIT |

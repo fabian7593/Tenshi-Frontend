@@ -1,11 +1,22 @@
 {
   "billing": {
-    "nav": { "plans": "Planes", "subscription": "Suscripción", "subscriptions": "Suscripciones" },
+    "nav": {
+      "plans": "Planes",
+      "subscription": "Suscripción",
+      "subscriptions": "Suscripciones"
+    },
     "subscription": {
       "metaTitle": "Suscripción",
       "title": "Suscripción",
       "description": "Tu plan, cómo se paga y cuánto de él has usado.",
-      "tabs": { "label": "Secciones de la suscripción", "plan": "Plan", "usage": "Uso" },
+      "tabs": {
+        "label": "Secciones de la suscripción",
+        "plan": "Plan",
+        "usage": "Uso",
+        "payments": "Pagos",
+        "receipts": "Recibos",
+        "details": "Datos de facturación"
+      },
       "state": {
         "free": "Plan gratis",
         "trialing": "Prueba gratis",
@@ -26,7 +37,8 @@
         "freeBody": "Elige un plan cuando quieras para tener más espacio.",
         "noPrice": "Sin cobro",
         "choose": "Elegir un plan",
-        "change": "Cambiar de plan"
+        "change": "Cambiar de plan",
+        "nextCharge": "Próximo cobro"
       },
       "renewal": {
         "autoCard": "Se renueva sola el {date} con {brand} •••• {last4}.",
@@ -34,12 +46,14 @@
         "manualNotice": "Pagas cada periodo tú mismo. Te avisamos el {date}.",
         "manual": "Pagas cada periodo tú mismo.",
         "ends": "Termina el {date} y no se renueva.",
-        "trialEnds": "La prueba gratis termina el {date}."
+        "trialEnds": "La prueba gratis termina el {date}.",
+        "autoWallet": "Se renueva sola el {date} con {brand}."
       },
       "scheduled": {
         "text": "Cambia a {plan} el {date}.",
         "undo": "Deshacer el cambio",
-        "undone": "Se deshizo el cambio de plan."
+        "undone": "Se deshizo el cambio de plan.",
+        "paidAlready": "El próximo período ya está pagado al precio del plan nuevo, así que este cambio no se puede deshacer."
       },
       "notice": {
         "pastDueAuto": "El último cobro no se pudo hacer. El proveedor de pagos lo reintenta por su cuenta.",
@@ -78,7 +92,12 @@
         "done": "Suscripción cancelada. Sigues con acceso hasta el {date}."
       },
       "readOnly": "Pide al dueño o a un admin de la empresa que cambie la suscripción.",
-      "readOnlySingle": "Ahora no puedes cambiar la suscripción."
+      "readOnlySingle": "Ahora no puedes cambiar la suscripción.",
+      "nextCharge": {
+        "price": "Precio {amount}",
+        "discount": "cupón −{amount}",
+        "credit": "crédito −{amount}"
+      }
     },
     "usage": {
       "metaTitle": "Uso",
@@ -138,7 +157,10 @@
         "total": "Total de hoy",
         "totalUnknown": "Lo fija tu plan",
         "dueToday": "Se cobra hoy",
-        "trialNote": "Tu prueba gratis dura {days, plural, one {# día} other {# días}}. Puedes cancelar antes de que termine y no se cobra nada."
+        "trialNote": "Tu prueba gratis dura {days, plural, one {# día} other {# días}}. Puedes cancelar antes de que termine y no se cobra nada.",
+        "discount": "Descuento del cupón",
+        "creditRenew": "Crédito que tienes",
+        "downgradeNote": "Después de este período tu plan cambia a {plan} el {date}."
       },
       "method": {
         "label": "¿Cómo quieres pagar?",
@@ -149,7 +171,8 @@
         "stripe": "Tarjeta (Stripe)",
         "tilopay": "Tarjeta (Tilopay)",
         "paypal": "PayPal",
-        "fake": "Pago de prueba"
+        "fake": "Pago de prueba",
+        "manual": "Transferencia bancaria"
       },
       "testCard": {
         "label": "Tarjeta de prueba",
@@ -158,7 +181,9 @@
         "fake_tok_decline": "Tarjeta que se rechaza",
         "fake_tok_timeout": "Se cobra, pero se pierde la respuesta",
         "fake_tok_unreachable": "La petición nunca llega",
-        "note": "Solo para desarrollo: este proveedor de prueba no cobra nada."
+        "note": "Solo para desarrollo: este proveedor de prueba no cobra nada.",
+        "embedded": "Página de prueba dentro de esta página",
+        "fake_tok_3ds": "Tarjeta que pide confirmación (3-D Secure)"
       },
       "pay": {
         "now": "Pagar {amount}",
@@ -199,7 +224,41 @@
         "insufficient_funds": "La tarjeta no tiene fondos para este pago.",
         "expired_card": "La tarjeta está vencida.",
         "authentication_failed": "El banco no pudo confirmar que eres tú.",
+        "rejected": "El comprobante no fue aceptado. Sube uno nuevo desde el pago.",
         "processing_error": "El proveedor no pudo procesar el pago. Inténtalo de nuevo."
+      },
+      "coupon": {
+        "have": "¿Tienes un cupón?",
+        "label": "Código del cupón",
+        "apply": "Aplicar",
+        "remove": "Quitar",
+        "applied": "Cupón {code}",
+        "discount": "{duration, select, once {Descuenta {amount} del primer cobro.} repeating {Descuenta {amount}, durante {charges, plural, one {# cobro} other {# cobros}}.} other {Descuenta {amount} en cada cobro.}}",
+        "total": "Primer cobro: {amount}",
+        "renewNote": "El monto final, con el crédito que tienes, se confirma al pagar.",
+        "problem": {
+          "not_found": "Ese cupón no existe. Revisa el código.",
+          "not_redeemable": "Ese cupón venció o ya no es válido.",
+          "limit_reached": "Ese cupón ya no tiene usos disponibles.",
+          "not_applicable": "Ese cupón no vale para este plan.",
+          "invalid": "Escribe el código tal como te lo dieron.",
+          "tooMany": "Demasiados intentos. Espera un momento y vuelve a intentar.",
+          "forbidden": "No puedes usar cupones en esta cuenta.",
+          "unavailable": "Los cupones no están disponibles ahora."
+        }
+      },
+      "panel": {
+        "unavailable": "No se pudo abrir esta forma de pago. Elige otra.",
+        "other": "Pagar de otra forma",
+        "secure": "Tu tarjeta se escribe en un formulario seguro del proveedor de pagos. Nosotros nunca la vemos.",
+        "loading": "Cargando el formulario seguro…",
+        "elementLabel": "Datos de la tarjeta",
+        "failed": "El pago no se completó. Revisa tus datos y vuelve a intentar.",
+        "pay": "Pagar ahora",
+        "authenticating": "Tu banco te pide confirmar el pago…",
+        "authFailed": "El banco no pudo confirmar el pago.",
+        "retry": "Intentar de nuevo",
+        "frameTitle": "Página de pago"
       }
     },
     "return": {
@@ -213,7 +272,9 @@
         "body": "Tu plan está activo. ¡Gracias!",
         "trialBody": "Tu tarjeta quedó guardada y empezó tu prueba gratis. Hoy no se cobró nada."
       },
-      "failed": { "title": "El pago no se completó" },
+      "failed": {
+        "title": "El pago no se completó"
+      },
       "refunded": {
         "title": "Este pago fue reembolsado",
         "body": "El dinero de este pago te fue devuelto, así que no cuenta como pagado."
@@ -292,7 +353,10 @@
         "periodEnd": "Termina el periodo",
         "renews": "Se renueva sola"
       },
-      "renews": { "yes": "Sí", "no": "No, se paga a mano" },
+      "renews": {
+        "yes": "Sí",
+        "no": "No, se paga a mano"
+      },
       "empty": {
         "title": "Aquí no hay suscripciones",
         "body": "Nadie tiene una suscripción que coincida. Regala un plan para empezar una."
@@ -411,7 +475,9 @@
         "total": "{amount} {name} en total"
       },
       "credits": "{amount} créditos de {type} cada periodo",
-      "creditTypes": { "ai": "IA" }
+      "creditTypes": {
+        "ai": "IA"
+      }
     },
     "plans": {
       "title": "Planes",
@@ -425,15 +491,25 @@
         "price": "Precio",
         "subscribers": "Suscriptores"
       },
-      "status": { "active": "A la venta", "archived": "Archivado" },
+      "status": {
+        "active": "A la venta",
+        "archived": "Archivado"
+      },
       "default": "Por defecto",
-      "public": { "yes": "Sí", "no": "No" },
+      "public": {
+        "yes": "Sí",
+        "no": "No"
+      },
       "subscribersWithTrial": "{count} ({trial} en prueba)",
       "empty": {
         "title": "Todavía no hay planes",
         "body": "Crea el primer plan, con sus límites y su precio, y aparecerá en la página de precios."
       },
-      "actions": { "edit": "Editar", "open": "Abrir", "archive": "Archivar" },
+      "actions": {
+        "edit": "Editar",
+        "open": "Abrir",
+        "archive": "Archivar"
+      },
       "archived": "{name} archivado",
       "archive": {
         "title": "¿Archivar {name}?",
@@ -473,7 +549,12 @@
         "name": "Qué se limita",
         "amount": "Límite",
         "period": "Por",
-        "periods": { "day": "Día", "week": "Semana", "month": "Mes", "total": "En total" },
+        "periods": {
+          "day": "Día",
+          "week": "Semana",
+          "month": "Mes",
+          "total": "En total"
+        },
         "remove": "Quitar límite",
         "add": "Agregar un límite"
       },
@@ -501,7 +582,10 @@
       "preview": {
         "title": "Vista previa",
         "hint": "La tarjeta como la ven los visitantes en la página de precios.",
-        "cta": { "trial": "Empezar prueba gratis", "choose": "Elegir plan" }
+        "cta": {
+          "trial": "Empezar prueba gratis",
+          "choose": "Elegir plan"
+        }
       }
     },
     "prices": {
@@ -514,7 +598,10 @@
         "lifetime": "Pago único"
       },
       "trialDays": "{days, plural, one {# día gratis} other {# días gratis}}",
-      "status": { "active": "A la venta", "archived": "Archivado" },
+      "status": {
+        "active": "A la venta",
+        "archived": "Archivado"
+      },
       "edit": "Editar",
       "archive": "Archivar",
       "add": "Agregar un precio",
@@ -545,7 +632,12 @@
       "amountHint": "En {currency}, con decimales, por ejemplo 9,99. Es el precio final.",
       "amountPreview": "Se guardará como {amount}.",
       "interval": "Periodo",
-      "intervals": { "day": "Día", "week": "Semana", "month": "Mes", "year": "Año" },
+      "intervals": {
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes",
+        "year": "Año"
+      },
       "every": "Cada cuántos periodos",
       "periods": "Periodos que cubre el pago",
       "periodsHint": "Cuántos periodos cubre un solo pago.",
@@ -561,6 +653,177 @@
       "subscribersNote": "Este plan tiene suscriptores. Si alguien ya usa este precio no puede cambiar: te ofreceremos archivarlo.",
       "inUse": "Alguien ya usa este precio, así que no puede cambiar. Archívalo y agrega uno nuevo: quienes lo tienen conservan lo que compraron.",
       "archiveInstead": "Archivar este precio"
+    },
+    "manual": {
+      "intro": "Haz la transferencia con estos datos y sube el comprobante. Tu plan empieza cuando lo aprobemos.",
+      "amount": "Monto a pagar",
+      "reference": "Referencia",
+      "referenceHint": "Escríbela en el concepto de la transferencia para que encontremos tu pago.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "fields": {
+        "bank": "Banco",
+        "account": "Cuenta",
+        "account_number": "Número de cuenta",
+        "iban": "IBAN",
+        "holder": "Titular de la cuenta",
+        "account_name": "Titular de la cuenta",
+        "phone": "Teléfono",
+        "sinpe": "SINPE Móvil",
+        "id": "Cédula",
+        "swift": "SWIFT"
+      },
+      "previewAlt": "Vista previa de {name}",
+      "problem": {
+        "empty": "Ese archivo está vacío.",
+        "type": "Sube un PNG, JPG, WEBP o PDF.",
+        "size": "El archivo es muy grande. El máximo es 5 MB."
+      },
+      "upload": {
+        "title": "Sube tu comprobante",
+        "prompt": "Suelta el comprobante aquí o elige un archivo",
+        "rules": "PNG, JPG, WEBP o PDF, hasta {size}",
+        "remove": "Quitar {name}",
+        "send": "Enviar el comprobante",
+        "retry": "Intentar de nuevo",
+        "type": "No se aceptó el archivo. Sube un PNG, JPG, WEBP o PDF.",
+        "size": "El archivo es muy grande.",
+        "closed": "Este pago ya no espera un comprobante.",
+        "forbidden": "No puedes subir un comprobante para este pago.",
+        "tooMany": "Demasiados intentos. Espera un momento y vuelve a intentar.",
+        "network": "Falló la conexión. Vuelve a intentar con el mismo archivo.",
+        "other": "No se pudo enviar el comprobante. Vuelve a intentar."
+      },
+      "review": {
+        "title": "Tu comprobante está en revisión",
+        "within": "Lo revisamos en {hours, plural, one {# hora} other {# horas}}. Te avisamos apenas se apruebe.",
+        "body": "Lo revisamos lo antes posible y te avisamos cuando se apruebe.",
+        "file": "{name} ({size}) enviado {date}",
+        "rejected": "El último comprobante no fue aceptado. Sube uno nuevo."
+      },
+      "cancel": "Cancelar este pago",
+      "cancelFailed": "No se pudo cancelar el pago. Vuelve a intentar."
+    },
+    "payments": {
+      "metaTitle": "Mis pagos",
+      "crumb": "Pagos",
+      "title": "Mis pagos",
+      "description": "Todos los pagos de tu suscripción, con su estado.",
+      "search": "Buscar por referencia",
+      "columns": {
+        "reference": "Referencia",
+        "date": "Fecha",
+        "amount": "Monto",
+        "status": "Estado",
+        "purpose": "Para",
+        "provider": "Método"
+      },
+      "status": {
+        "pending": "En espera",
+        "requires_action": "Requiere tu acción",
+        "processing": "Procesando",
+        "succeeded": "Pagado",
+        "failed": "Fallido",
+        "canceled": "Cancelado",
+        "expired": "Vencido",
+        "partially_refunded": "Devuelto en parte",
+        "refunded": "Devuelto",
+        "unknown": "Confirmando"
+      },
+      "purpose": {
+        "subscription": "Suscripción",
+        "renewal": "Renovación",
+        "change": "Cambio de plan",
+        "trial_setup": "Tarjeta para la prueba gratis"
+      },
+      "empty": {
+        "title": "Todavía no hay pagos",
+        "body": "Cuando pagues, el pago aparece aquí."
+      },
+      "detail": {
+        "title": "Pago {reference}",
+        "refunded": "Devuelto",
+        "paidOn": "Pagado el",
+        "continue": "Continuar a la página de pago",
+        "cancel": "Cancelar este pago",
+        "cancelFailed": "No se pudo cancelar el pago. Vuelve a intentar."
+      }
+    },
+    "coupons": {
+      "title": "Cupones",
+      "description": "Canjea un cupón para descontar los próximos cobros de tu suscripción.",
+      "empty": "No has canjeado ningún cupón.",
+      "label": "Código del cupón",
+      "hint": "El código que te dieron, con o sin mayúsculas.",
+      "redeem": "Canjear",
+      "done": "Cupón canjeado.",
+      "off": {
+        "percent": "{percent} % de descuento",
+        "amount": "{amount} de descuento",
+        "unknown": "Descuento"
+      },
+      "status": {
+        "active": "Activo",
+        "used": "Usado"
+      }
+    },
+    "receipts": {
+      "metaTitle": "Recibos",
+      "crumb": "Recibos",
+      "title": "Recibos",
+      "description": "Descripción",
+      "empty": {
+        "title": "Todavía no hay recibos",
+        "body": "Tus recibos aparecen aquí cuando se confirma un pago."
+      },
+      "refunded": "Devuelto {amount}",
+      "number": "Recibo {number}",
+      "download": "Descargar PDF",
+      "issued": "Emitido el {date}",
+      "seller": "De",
+      "buyer": "Para",
+      "noParty": "Sin datos",
+      "taxId": "Cédula {id}",
+      "lines": "Líneas del recibo",
+      "amount": "Monto",
+      "discount": "Descuento del cupón",
+      "credit": "Crédito aplicado",
+      "total": "Total",
+      "paymentRef": "Pago {reference}",
+      "methodCard": "Pagado con {brand} •••• {last4}",
+      "methodWallet": "Pagado con {brand}",
+      "refundLine": "{amount} devueltos el {date}"
+    },
+    "details": {
+      "metaTitle": "Datos de facturación",
+      "crumb": "Datos de facturación",
+      "title": "Datos de facturación",
+      "description": "El nombre y la dirección que aparecen en tus recibos.",
+      "explain": "Estos datos van en los recibos que recibas de ahora en adelante. Un recibo ya emitido no cambia.",
+      "fields": {
+        "legal_name": "Nombre legal",
+        "tax_id": "Identificación fiscal",
+        "address_line1": "Dirección",
+        "address_line2": "Dirección, línea 2",
+        "city": "Ciudad",
+        "state": "Estado o provincia",
+        "postal_code": "Código postal",
+        "country": "País (2 letras)",
+        "email": "Correo para los recibos"
+      },
+      "hints": {
+        "country": "Por ejemplo CR, MX o US.",
+        "tax_id": "El número fiscal de tu empresa o el personal."
+      },
+      "problem": {
+        "too_long": "Usa hasta {max} caracteres.",
+        "format": "Revisa este valor.",
+        "unavailable": "No se pudieron guardar los datos. Vuelve a intentar."
+      },
+      "save": "Guardar datos",
+      "saved": "Datos de facturación guardados.",
+      "note": "Deja un campo vacío para quitarlo.",
+      "readOnly": "Solo el dueño o un admin de la empresa puede cambiar estos datos."
     }
   }
 }

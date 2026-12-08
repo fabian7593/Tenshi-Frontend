@@ -22,25 +22,31 @@ function useSubscriptionAction() {
   const errors = useErrorText();
   const [pending, startTransition] = useTransition();
   const [failure, setFailure] = useState<string | undefined>(undefined);
+  const [reason, setReason] = useState<string | undefined>(undefined);
   const run = (
     action: () => Promise<SubscriptionState>,
     done: string,
     after?: () => void,
   ): void => {
     setFailure(undefined);
+    setReason(undefined);
     startTransition(async () => {
       const result = await action();
       if (result.ok === true) {
         toast({ title: done, tone: "success" });
         after?.();
         router.refresh();
-      } else setFailure(errors.text(result.view));
+      } else {
+        setReason(result.view?.reason);
+        setFailure(errors.text(result.view));
+      }
     });
   };
   return {
     run,
     pending,
     failure,
+    reason,
     clear: () => {
       setFailure(undefined);
     },
@@ -75,7 +81,15 @@ export function ResumeButton() {
 /** "Undo the change": takes back the downgrade that waits for the end of the period. */
 export function UndoChangeButton() {
   const t = useTranslations("billing.subscription");
-  const { run, pending, failure } = useSubscriptionAction();
+  const { run, pending, failure, reason } = useSubscriptionAction();
+  // `next_period_paid`: the next period was already paid at the price of the new plan, so the change cannot be undone: the
+  // button goes and the text says why (it comes back with the page when the subscription changes)
+  if (reason === "next_period_paid")
+    return (
+      <span role="status" className="text-[13px] text-muted" data-testid="undo-paid">
+        {t("scheduled.paidAlready")}
+      </span>
+    );
   return (
     <span className="flex flex-col items-start gap-1">
       <Button

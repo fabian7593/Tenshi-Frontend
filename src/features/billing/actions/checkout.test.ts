@@ -47,6 +47,7 @@ const input = (extra: Partial<CheckoutInput> = {}): CheckoutInput => ({
   provider: "stripe",
   flow: "redirect",
   token: null,
+  coupon: null,
   key: KEY,
   ...extra,
 });
@@ -174,7 +175,8 @@ describe("checkoutAction", () => {
       { key: "short" },
       { kind: "buy", priceId: null },
       { planCode: "Not A Code" },
-      { flow: "embedded" },
+      { flow: "weird" },
+      { coupon: "bad code!" },
     ];
     for (const extra of bad)
       expect(await checkoutAction(input(extra))).toEqual({ view: { kind: "refused" } });

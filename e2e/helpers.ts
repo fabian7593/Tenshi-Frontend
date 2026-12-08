@@ -39,11 +39,20 @@ export async function submitSignIn(
 }
 
 export async function signIn(page: Page, email: string, path = "/sign-in"): Promise<void> {
+  // Signing in writes the theme of the account ("system"): a theme a test chose before (useTheme) is put back after it
+  const chosen = (await page.context().cookies(E2E.webOrigin)).find(
+    (cookie) => cookie.name === "tenshi_theme",
+  )?.value;
   await page.goto(path);
   await submitSignIn(page, email);
   await expect(page).not.toHaveURL(/\/sign-in/);
   // After a client-side redirect the title arrives a moment later
   await expect(page).toHaveTitle(/\S/);
+  if (chosen === "dark" || chosen === "light") {
+    await page.context().addCookies([{ name: "tenshi_theme", value: chosen, url: E2E.webOrigin }]);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", chosen);
+  }
 }
 
 /** The visible one of the controls that the shell draws once per layout (phone, tablet and computer). */

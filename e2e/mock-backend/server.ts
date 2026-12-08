@@ -4,6 +4,7 @@ import { createCompaniesMock, forbidden, invalid, ok, refuse } from "./companies
 import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createIntentsMock } from "./intents";
+import { createBillingExtrasMock } from "./billing-extras";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
 import { createPlatformMock, type Reply } from "./platform";
@@ -91,12 +92,13 @@ export function createMockBackend(options: MockOptions) {
   const refreshTokens = new Map<string, { sid: string; used: boolean }>();
   const challenges = new Map<string, { user: MockUser; wrong: number }>();
   const preferences = new Map<string, Record<string, unknown>>();
-  const payments = createPaymentsMock();
+  const extras = createBillingExtrasMock();
+  const payments = createPaymentsMock(extras);
   const plans = createPlansMock(payments.providers);
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability);
   const companies = createCompaniesMock();
-  const subscriptions = createSubscriptionsMock(plans, companies, payments);
+  const subscriptions = createSubscriptionsMock(plans, companies, payments, extras);
   const people = createMembersMock(companies);
   const oauth = createOAuthMock();
   const support = createSupportMock();
@@ -314,6 +316,7 @@ export function createMockBackend(options: MockOptions) {
       platform.reset();
       plans.reset();
       payments.reset();
+      extras.reset();
       intents.reset();
       subscriptions.reset();
       companies.reset();
@@ -379,6 +382,7 @@ export function createMockBackend(options: MockOptions) {
         ...plans.control(body),
         ...subscriptions.control(body),
         ...payments.control(body),
+        ...extras.control(body),
       });
     }
     // The consents the sign-up asks (`consents`: off, on or newTerms) and the people who accepted them
@@ -411,6 +415,25 @@ export function createMockBackend(options: MockOptions) {
       return send(response, 200, { ok: true, on: body.on === true });
     }
 
+    // The pages of the test provider (served by the backend itself, with no API key: a browser opens them)
+    if (path.startsWith("/payments/fake/checkout")) {
+      payments.setOrigin(origin);
+      const chunks: Buffer[] = [];
+      if (method !== "GET") for await (const chunk of request) chunks.push(chunk as Buffer);
+      const page = payments.page(
+        method,
+        path,
+        url.searchParams,
+        Buffer.concat(chunks).toString("utf8"),
+      );
+      response.writeHead(page.status, {
+        "content-type": "text/html; charset=utf-8",
+        ...(page.location === undefined ? {} : { location: page.location }),
+      });
+      response.end(page.html);
+      return;
+    }
+
     const record: CallRecord = {
       method,
       path,
@@ -428,13 +451,23 @@ export function createMockBackend(options: MockOptions) {
     if (request.headers["x-api-key"] !== options.apiKey) {
       return send(response, 401, envelope(401, "Unauthorized", null, "Invalid API key"), record);
     }
-    const body = method === "GET" ? {} : await readBody(request);
+    payments.setOrigin(origin);
+    // A file (multipart) is kept as it came; everything else is JSON
+    const contentType = request.headers["content-type"] ?? "";
+    let raw: Buffer | undefined;
+    if (method !== "GET" && contentType.startsWith("multipart/form-data")) {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(chunk as Buffer);
+      raw = Buffer.concat(chunks);
+    }
+    const body = method === "GET" || raw !== undefined ? {} : await readBody(request);
     const idempotencyKey = request.headers["idempotency-key"];
     const call = {
       method,
       path,
       query: url.searchParams,
       body,
+      ...(raw === undefined ? {} : { raw, contentType }),
       ...(typeof idempotencyKey === "string" ? { idempotencyKey } : {}),
     };
     const endSessionsOf = (email: string) => {
@@ -468,6 +501,16 @@ export function createMockBackend(options: MockOptions) {
         }
       }
       record.status = value.status;
+      if (value.raw !== undefined) {
+        response.writeHead(value.status, {
+          "content-type": value.raw.type,
+          ...(value.raw.disposition === undefined
+            ? {}
+            : { "content-disposition": value.raw.disposition }),
+        });
+        response.end(value.raw.bytes);
+        return;
+      }
       response.writeHead(value.status, {
         "content-type": "application/json",
         ...(value.headers?.location === undefined ? {} : { location: value.headers.location }),

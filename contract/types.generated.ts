@@ -831,7 +831,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /coupon/add */
+        /** Create a coupon */
         post: operations["postCouponAdd"];
         delete?: never;
         options?: never;
@@ -881,7 +881,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /coupon/edit */
+        /** Edit a coupon (the name, the limits, the dates and the targets) */
         put: operations["putCouponEdit"];
         post?: never;
         delete?: never;
@@ -2247,7 +2247,10 @@ export interface paths {
         };
         /** GET /me/preferences */
         get: operations["getMePreferences"];
-        /** PUT /me/preferences */
+        /**
+         * Change my preferences (only the keys sent)
+         * @description Send an object with at least one preference: { "theme": "dark" }. A key that is not defined is a 400 naming it, a value that does not fit the definition of its key is a 400, and null puts the key back to its default. GET /me/preferences lists the keys with their type, values and default. The answer is every preference after the change.
+         */
         put: operations["putMePreferences"];
         post?: never;
         delete?: never;
@@ -2383,7 +2386,7 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on ({ price_id, amount, amount_display, currency, type, interval, interval_count }): what a renewal (POST /me/subscription/renew) charges before a coupon; it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization.
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization.
          */
         get: operations["getMeSubscription"];
         put?: never;
@@ -2429,7 +2432,7 @@ export interface paths {
         put?: never;
         /**
          * Change the plan: upgrade now (prorated charge) or downgrade at the end of the period
-         * @description An upgrade with a charge answers a payment and its next_action; a downgrade waits for the end of the period (change.status "scheduled"). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
+         * @description An upgrade with a charge answers a payment and its next_action; a downgrade waits for the end of the period (change.status "scheduled"). When the owner already paid the next period (before the end), a change now credits what was paid and not used: the unused part of the period in course plus the paid period. When that cannot be known exactly, or a downgrade would replace a paid one, it answers 409 with data { reason: "next_period_paid" } and the change can be made when the paid period starts. While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
          */
         post: operations["postMeSubscriptionChange"];
         delete?: never;
@@ -2449,7 +2452,7 @@ export interface paths {
         put?: never;
         /**
          * Undo the downgrade that waits for the end of the period; the plan and the price stay as they are
-         * @description A downgrade waits for the end of the period (PLANS.DOWNGRADE_AT_PERIOD_END): GET /me/subscription shows it in subscription.scheduled_change. This route undoes it: the subscription keeps its price and the renewal charges that price. No payment is made and there is no body. 409 no_scheduled_change when none waits (a retry after a timeout answers that, harmlessly). The answer is the subscription as GET /me/subscription shows it (scheduled_change null). Audited as subscription.change_canceled. Multi-tenant: needs organization.billing.
+         * @description A downgrade waits for the end of the period (PLANS.DOWNGRADE_AT_PERIOD_END): GET /me/subscription shows it in subscription.scheduled_change. This route undoes it: the subscription keeps its price and the renewal charges that price. No payment is made and there is no body. 409 no_scheduled_change when none waits (a retry after a timeout answers that, harmlessly). 409 next_period_paid when the owner already paid the next period at the price of the downgrade (the new plan starts when that period does: it cannot be undone). The answer is the subscription as GET /me/subscription shows it (scheduled_change null). Audited as subscription.change_canceled. Multi-tenant: needs organization.billing.
          */
         post: operations["postMeSubscriptionChangeCancel"];
         delete?: never;
@@ -2489,7 +2492,7 @@ export interface paths {
         put?: never;
         /**
          * Pay one more period of the current subscription (the notice "pay your next period" leads here)
-         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the plan and the price of the current subscription (the client sends neither) and the period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. What it charges is subscription.price of GET /me/subscription (before a coupon). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it). Multi-tenant: needs organization.billing.
+         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the NEXT CHARGE of the current subscription (the client sends no plan and no price): the price of the next period (the one of the downgrade that waits, when one does) minus the coupon of the owner and minus its credit, which is subscription.next_charge.total of GET /me/subscription and the amount of the notice subscription.renewal_due. When that is 0 (a coupon of 100 %, or a credit that covers it) nothing is charged and it renews at once (payment null). The period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. A downgrade that waits is paid at its lower price: the owner keeps the plan it has until the old end and the downgrade is applied then (no charge, with the credits of the new plan); meanwhile POST /me/subscription/change/cancel answers 409 next_period_paid. The same Idempotency-Key answers the first payment again (it never charges twice). The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it). Multi-tenant: needs organization.billing.
          */
         post: operations["postMeSubscriptionRenew"];
         delete?: never;
@@ -3298,7 +3301,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /payments/{id}/approve */
+        /**
+         * Approve a manual payment whose money arrived
+         * @description Only a manual payment that waits for its receipt to be reviewed. It succeeds and what it paid is applied. Always audited.
+         */
         post: operations["postPaymentsByIdApprove"];
         delete?: never;
         options?: never;
@@ -3383,7 +3389,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /payments/{id}/refunds/{refundId}/resolve */
+        /**
+         * Close an open refund by hand, after checking the dashboard of the provider
+         * @description Only a refund that is pending or unknown. status says what happened at the provider; note is kept in the audit (up to 250 characters). Always audited.
+         */
         post: operations["postPaymentsByIdRefundsByRefundIdResolve"];
         delete?: never;
         options?: never;
@@ -3400,8 +3409,91 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /payments/{id}/reject */
+        /**
+         * Reject a manual payment whose money did not arrive
+         * @description Only a manual payment that waits for its receipt to be reviewed. It fails with the reason. Always audited.
+         */
         post: operations["postPaymentsByIdReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/fake/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Checkout page of the fake provider (redirect flow, test mode)
+         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). Shows the amount and the reference; its buttons send a signed webhook as a real provider would.
+         */
+        get: operations["getPaymentsFakeCheckout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/fake/checkout/{payment}/{result}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A button of the fake checkout: sends the signed webhook and goes back to the application
+         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). result: pay_save (pays and saves the card), pay_once (pays, no saved method), decline, cancel (sends nothing) on the checkout pages; approve, fail on the 3-D Secure screen. The event goes through POST /payments/webhooks/fake's own path (signature, stored once, queue). 303 to PAYMENTS.RETURN_URL (CANCEL_URL for cancel); the embedded page answers HTML. 403 without the token of the page, 409 when the payment is no longer waiting.
+         */
+        post: operations["postPaymentsFakeCheckoutByPaymentByResult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/fake/checkout/3ds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bank screen of the fake provider (3-D Secure, test mode)
+         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). Approve or Fail.
+         */
+        get: operations["getPaymentsFakeCheckout3ds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/fake/checkout/embedded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Checkout page of the fake provider for an iframe (embedded flow, test mode)
+         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). The only page that may be framed, and only by SERVER.CORS.ALLOWED_ORIGINS (frame-ancestors). After a button it tells the parent with postMessage { type: "tenshi:fake-payment", payment, status } to COMPANY.FRONT_END_HOST.
+         */
+        get: operations["getPaymentsFakeCheckoutEmbedded"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3642,7 +3734,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /privacy/account */
+        /**
+         * Erase my account
+         * @description Anonymizes the account and erases its data. It needs proof that the owner is the one asking: { password } (an account with a password), or { code } (the code of the authenticator app, or a recovery code, when 2FA is on). An account with no password (a social login only) needs a recent login instead and sends no body. A wrong proof answers 401 and counts for the lock of the account.
+         */
         delete: operations["deletePrivacyAccount"];
         options?: never;
         head?: never;
@@ -3659,7 +3754,10 @@ export interface paths {
         /** GET /privacy/consents */
         get: operations["getPrivacyConsents"];
         put?: never;
-        /** POST /privacy/consents */
+        /**
+         * Grant one consent
+         * @description Body { type, version }: type is one of PRIVACY.CONSENT_TYPES and version the text that was accepted (up to 50 characters). A missing field answers 400 naming it; an unknown type, or a version that is empty or too long, answers 400. The answer is the consent.
+         */
         post: operations["postPrivacyConsents"];
         delete?: never;
         options?: never;
@@ -3693,7 +3791,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /privacy/consents/batch */
+        /**
+         * Grant several consents at once (all or none)
+         * @description Body { consents: [{ type, version }] }: at most 20, each as in POST /privacy/consents. All or none: an empty list, more than 20, or one with an unknown type or no version answers 400 and nothing is saved. It is how a screen that asks the account to accept the new texts (GET /me/context consents_missing) answers with one call. The answer is the list of the consents granted.
+         */
         post: operations["postPrivacyConsentsBatch"];
         delete?: never;
         options?: never;
@@ -4075,7 +4176,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every role */
+        /**
+         * The global roles of a level lower than the caller's
+         * @description Nobody sees the roles of their own level or higher (the super admin sees all). GET /roles/:code of one of those answers 404, as if it did not exist.
+         */
         get: operations["getRoles"];
         put?: never;
         /** POST /roles */
@@ -5925,11 +6029,11 @@ export interface components {
             renewal_notice_at: string | null;
             /** Format: date-time */
             created_date: string;
-            /** @description The price the subscription is on: what a renewal charges (it can be the yearly price while GET /me/subscription "plan" shows the first price the plan sells); null for a plan an admin assigned with no price, or a price that no longer exists */
+            /** @description The price the subscription is on now (it can be the yearly price while GET /me/subscription "plan" shows the first price the plan sells); null for a plan an admin assigned with no price, or a price that no longer exists. It is NOT what the next period charges: that is next_charge */
             price: {
                 /** @description The price the subscription is on */
                 price_id: number;
-                /** @description What one more period costs at this price, before a coupon (what POST /me/subscription/renew charges) */
+                /** @description What one more period costs at this price, before a coupon. What the next period charges is subscription.next_charge (it can be the price of a downgrade that waits, minus the coupon and the credit) */
                 amount: number;
                 /** @description The amount as a decimal text ("190.00") */
                 amount_display: string;
@@ -5940,6 +6044,28 @@ export interface components {
                  * @description null for a lifetime price
                  * @enum {string|null}
                  */
+                interval: "day" | "week" | "month" | "year" | null;
+                /** @description Every how many intervals it renews */
+                interval_count: number;
+            } | null;
+            /** @description What paying the next period charges (POST /me/subscription/renew): the price of the next period (a downgrade that waits changes it), minus the coupon and the credit of the owner. null when nobody asks the customer to pay it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). Added in 2.1n.2 */
+            next_charge: {
+                /** @description The price of the next period: the downgrade's when one waits, else the price the subscription is on */
+                price_id: number;
+                /** @description The plan of that price */
+                plan_code: string;
+                /** @description The list price of the next period */
+                amount: number;
+                /** @description What the coupon of the owner takes off */
+                discount: number;
+                /** @description What the credit of the owner takes off (never more than what is left to pay) */
+                credit: number;
+                /** @description What POST /me/subscription/renew charges: amount - discount - credit, never below 0. The notice to pay and the renewal Tenshi makes by itself charge the same */
+                total: number;
+                /** @description The total as a decimal text ("9.00") */
+                total_display: string;
+                currency: string;
+                /** @enum {string|null} */
                 interval: "day" | "week" | "month" | "year" | null;
                 /** @description Every how many intervals it renews */
                 interval_count: number;
@@ -5959,7 +6085,7 @@ export interface components {
                 interval: "day" | "week" | "month" | "year" | null;
                 /**
                  * Format: date-time
-                 * @description When it applies: the end of the current period (current_period_end)
+                 * @description When it applies: the end of the current period (current_period_end). When the owner already paid the next period at this lower price, it is the start of that paid period (the plan changes then, with no charge)
                  */
                 applies_at: string;
             } | null;
@@ -8027,7 +8153,10 @@ export interface operations {
                                 /** @enum {string} */
                                 trial_payment_method?: "end" | "start";
                                 renewal_notice_days?: number;
-                                /** @enum {string|null} */
+                                /**
+                                 * @description manual, automatic, or null when PayPal is off
+                                 * @enum {string|null}
+                                 */
                                 paypal_renewal?: "manual" | "automatic" | null;
                             } | null;
                             /** @description PRIVACY.REQUIRED_CONSENTS: the consents the sign-up form must ask (a checkbox each, with its link to the text) and send in POST /auth/register consents, each at this version. [] when the project asks none. After a new version of a text, GET /me/context consents_missing tells who must accept again */
@@ -9451,11 +9580,52 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "code": "WELCOME10",
+                 *       "name": "Welcome 10 %",
+                 *       "discount_type": "percent",
+                 *       "percent_off": 10,
+                 *       "duration": "once",
+                 *       "max_redemptions": 100
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description What the customer types: 2 to 50 letters, digits, "_" or "-" (kept upper case) */
+                    code: string;
+                    /** @enum {string} */
+                    discount_type: "percent" | "amount";
+                    /** @description Required for a percent coupon */
+                    percent_off?: number;
+                    /** @description Required for an amount coupon: minor units of currency (500 = 5.00) */
+                    amount_off?: number;
+                    /** @description Required for an amount coupon: ISO 4217 such as USD */
+                    currency?: string;
+                    /**
+                     * @description For how many charges it discounts
+                     * @default once
+                     * @enum {string}
+                     */
+                    duration?: "once" | "repeating" | "forever";
+                    /** @description Required when duration is repeating: how many charges */
+                    duration_periods?: number;
+                    /** @description The name the admin sees */
+                    name: string;
+                    /** @description How many owners may redeem it in total (null = no limit) */
+                    max_redemptions?: number | null;
+                    /** @description How many times one owner may redeem it */
+                    max_per_owner?: number;
+                    /**
+                     * Format: date-time
+                     * @description Until when it can be redeemed (null = no end)
+                     */
+                    expires_at?: string | null;
+                    /** @description Plan codes it applies to (empty or null = every plan) */
+                    applies_to_plans?: string[] | null;
+                    /** @description Price ids it applies to (empty or null = every price) */
+                    applies_to_prices?: number[] | null;
                 };
             };
         };
@@ -9493,7 +9663,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "POST /coupon/add"
+                     *       "info": "Create a coupon"
                      *     }
                      */
                     "application/json": {
@@ -9643,11 +9813,30 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "name": "Welcome 10 %",
+                 *       "max_redemptions": 200
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The name the admin sees */
+                    name?: string;
+                    /** @description How many owners may redeem it in total (null = no limit) */
+                    max_redemptions?: number | null;
+                    /** @description How many times one owner may redeem it */
+                    max_per_owner?: number;
+                    /**
+                     * Format: date-time
+                     * @description Until when it can be redeemed (null = no end)
+                     */
+                    expires_at?: string | null;
+                    /** @description Plan codes it applies to (empty or null = every plan) */
+                    applies_to_plans?: string[] | null;
+                    /** @description Price ids it applies to (empty or null = every price) */
+                    applies_to_prices?: number[] | null;
                 };
             };
         };
@@ -9685,7 +9874,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "PUT /coupon/edit"
+                     *       "info": "Edit a coupon (the name, the limits, the dates and the targets)"
                      *     }
                      */
                     "application/json": {
@@ -12903,15 +13092,19 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    legal_name?: string;
-                    tax_id?: string;
-                    address_line1?: string;
-                    address_line2?: string;
-                    city?: string;
-                    state?: string;
-                    postal_code?: string;
-                    country?: string;
-                    email?: string;
+                    /** @description Name on the receipts */
+                    legal_name?: string | null;
+                    /** @description Tax id (VAT, RFC, cedula...) */
+                    tax_id?: string | null;
+                    address_line1?: string | null;
+                    address_line2?: string | null;
+                    city?: string | null;
+                    state?: string | null;
+                    postal_code?: string | null;
+                    /** @description ISO 3166-1 alpha-2 (upper or lower case; kept upper case); "" or null clears it */
+                    country?: string | null;
+                    /** @description Where the receipts are also sent (an email address) */
+                    email?: string | null;
                 };
             };
         };
@@ -14567,9 +14760,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "theme": "dark"
+                 *     }
+                 */
                 "application/json": {
                     [key: string]: unknown;
                 };
@@ -14590,7 +14787,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /me/preferences"
+                     *       "info": "Change my preferences (only the keys sent)"
                      *     }
                      */
                     "application/json": {
@@ -15117,6 +15314,18 @@ export interface operations {
                      *             "interval": "month",
                      *             "applies_at": "2027-01-01T09:00:00.000Z"
                      *           },
+                     *           "next_charge": {
+                     *             "price_id": 11,
+                     *             "plan_code": "starter",
+                     *             "amount": 300,
+                     *             "discount": 50,
+                     *             "credit": 100,
+                     *             "total": 150,
+                     *             "total_display": "1.50",
+                     *             "currency": "USD",
+                     *             "interval": "month",
+                     *             "interval_count": 1
+                     *           },
                      *           "payment_method": {
                      *             "type": "card",
                      *             "brand": "visa",
@@ -15363,10 +15572,16 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    price_id: string;
+                    /** @description The id of the new price: an active recurring price (GET /plans). A number, not a text */
+                    price_id: number;
+                    /** @description The payment provider that charges the prorated amount of an upgrade (GET /plans payment_providers); a subscription that Tenshi charges with a saved card uses that card */
                     provider?: string;
+                    /** @description direct, redirect... (GET /plans payment_providers flows) */
                     flow?: string;
+                    /** @description The token of the payment method from the provider's client library (never card data) */
                     payment_method_token?: string;
+                    /** @description For a provider that is paid by hand (a bank transfer) */
+                    manual_method?: string;
                 };
             };
         };
@@ -15519,6 +15734,18 @@ export interface operations {
                      *           "interval_count": 1
                      *         },
                      *         "scheduled_change": null,
+                     *         "next_charge": {
+                     *           "price_id": 11,
+                     *           "plan_code": "starter",
+                     *           "amount": 300,
+                     *           "discount": 50,
+                     *           "credit": 100,
+                     *           "total": 150,
+                     *           "total_display": "1.50",
+                     *           "currency": "USD",
+                     *           "interval": "month",
+                     *           "interval_count": 1
+                     *         },
                      *         "payment_method": {
                      *           "type": "card",
                      *           "brand": "visa",
@@ -15622,10 +15849,15 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
+                    /** @description The payment provider (GET /plans payment_providers); the one of the subscription when it has a saved method */
                     provider?: string;
+                    /** @description direct, redirect... (GET /plans payment_providers flows) */
                     flow?: string;
+                    /** @description The token of the payment method from the provider's client library (never card data) */
                     payment_method_token?: string;
+                    /** @description For a provider that is paid by hand (a bank transfer) */
                     manual_method?: string;
+                    /** @description A coupon to redeem with this request; the same Idempotency-Key never redeems twice */
                     coupon_code?: string;
                 };
             };
@@ -18566,11 +18798,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "note": "Transfer received"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description A note kept with the review of the receipt */
+                    note?: string;
                 };
             };
         };
@@ -18589,7 +18826,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /payments/{id}/approve"
+                     *       "info": "Approve a manual payment whose money arrived"
                      *     }
                      */
                     "application/json": {
@@ -18791,7 +19028,9 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    amount?: number;
+                    /** @description What to refund, in minor units (700 = 7.00); at most what is left of the payment. Without it (or null) the whole rest is refunded */
+                    amount?: number | null;
+                    /** @description Why (up to 250 characters are kept) */
                     reason?: string;
                 };
             };
@@ -18869,11 +19108,22 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "status": "succeeded",
+                 *       "note": "Checked in the dashboard of the provider"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /**
+                     * @description succeeded: the provider refunded it; failed: it did not
+                     * @enum {string}
+                     */
+                    status: "succeeded" | "failed";
+                    /** @description A note for the audit (up to 250 characters) */
+                    note?: string;
                 };
             };
         };
@@ -18892,7 +19142,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /payments/{id}/refunds/{refundId}/resolve"
+                     *       "info": "Close an open refund by hand, after checking the dashboard of the provider"
                      *     }
                      */
                     "application/json": {
@@ -18919,11 +19169,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "reason": "The transfer did not arrive"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description Why it was rejected (kept with the payment and the review of the receipt) */
+                    reason?: string;
                 };
             };
         };
@@ -18942,7 +19197,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /payments/{id}/reject"
+                     *       "info": "Reject a manual payment whose money did not arrive"
                      *     }
                      */
                     "application/json": {
@@ -18956,6 +19211,187 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getPaymentsFakeCheckout: {
+        parameters: {
+            query: {
+                payment: string;
+                reference?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": "<value>",
+                     *       "info": "Checkout page of the fake provider (redirect flow, test mode)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: string;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postPaymentsFakeCheckoutByPaymentByResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: string;
+                result: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "token": "{{checkout_token}}",
+                 *       "view": "checkout"
+                 *     }
+                 */
+                "application/x-www-form-urlencoded": {
+                    /** @description The token of the page (hidden field) */
+                    token: string;
+                    /**
+                     * @description The page the button is on
+                     * @enum {string}
+                     */
+                    view?: "checkout" | "embedded" | "3ds";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": "<value>",
+                     *       "info": "A button of the fake checkout: sends the signed webhook and goes back to the application"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: string;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getPaymentsFakeCheckout3ds: {
+        parameters: {
+            query: {
+                payment: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": "<value>",
+                     *       "info": "The bank screen of the fake provider (3-D Secure, test mode)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: string;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getPaymentsFakeCheckoutEmbedded: {
+        parameters: {
+            query: {
+                payment: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": "<value>",
+                     *       "info": "Checkout page of the fake provider for an iframe (embedded flow, test mode)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: string;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -19099,11 +19535,55 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "plan_id": 3,
+                 *       "type": "recurring",
+                 *       "amount": 700,
+                 *       "currency": "USD",
+                 *       "interval": "month",
+                 *       "interval_count": 1,
+                 *       "trial_days": 7
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The plan of the price */
+                    plan_id: number;
+                    /**
+                     * @description recurring renews each period; prepaid pays period_count periods at once; lifetime is one payment
+                     * @default recurring
+                     * @enum {string}
+                     */
+                    type?: "recurring" | "prepaid" | "lifetime";
+                    /** @description Minor units of the currency (700 = 7.00), never a decimal number */
+                    amount: number;
+                    /** @description ISO 4217 such as USD or CRC (any case; kept upper case) */
+                    currency: string;
+                    /**
+                     * @description Required for recurring and prepaid; a lifetime price has none
+                     * @enum {string}
+                     */
+                    interval?: "day" | "week" | "month" | "year";
+                    /**
+                     * @description Every how many intervals it renews
+                     * @default 1
+                     */
+                    interval_count?: number;
+                    /** @description Required for a prepaid price: how many periods one payment covers */
+                    period_count?: number;
+                    /**
+                     * @description Days of free trial
+                     * @default 0
+                     */
+                    trial_days?: number;
+                    /** @description The id of this price at each payment provider, for example { "STRIPE": "price_..." } */
+                    provider_price_ids?: {
+                        [key: string]: string;
+                    } | null;
+                    /** @default 0 */
+                    sort_order?: number;
                 };
             };
         };
@@ -19267,11 +19747,50 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "type": "recurring",
+                 *       "amount": 800,
+                 *       "currency": "USD",
+                 *       "interval": "month"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /**
+                     * @description recurring renews each period; prepaid pays period_count periods at once; lifetime is one payment
+                     * @default recurring
+                     * @enum {string}
+                     */
+                    type?: "recurring" | "prepaid" | "lifetime";
+                    /** @description Minor units of the currency (700 = 7.00), never a decimal number */
+                    amount: number;
+                    /** @description ISO 4217 such as USD or CRC (any case; kept upper case) */
+                    currency: string;
+                    /**
+                     * @description Required for recurring and prepaid; a lifetime price has none
+                     * @enum {string}
+                     */
+                    interval?: "day" | "week" | "month" | "year";
+                    /**
+                     * @description Every how many intervals it renews
+                     * @default 1
+                     */
+                    interval_count?: number;
+                    /** @description Required for a prepaid price: how many periods one payment covers */
+                    period_count?: number;
+                    /**
+                     * @description Days of free trial
+                     * @default 0
+                     */
+                    trial_days?: number;
+                    /** @description The id of this price at each payment provider, for example { "STRIPE": "price_..." } */
+                    provider_price_ids?: {
+                        [key: string]: string;
+                    } | null;
+                    /** @default 0 */
+                    sort_order?: number;
                 };
             };
         };
@@ -19330,11 +19849,46 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "code": "pro",
+                 *       "name": "Pro",
+                 *       "description": "For small teams",
+                 *       "is_public": true,
+                 *       "limits": {
+                 *         "matches_per_week": 50
+                 *       },
+                 *       "features": [
+                 *         "export"
+                 *       ],
+                 *       "credits": {
+                 *         "ai": 100
+                 *       }
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description Lower case letters, digits, "_" or "-" (at most 50); it never changes */
+                    code: string;
+                    /** @description The name people see */
+                    name: string;
+                    description?: string | null;
+                    /** @description true: it is listed in GET /plans */
+                    is_public?: boolean;
+                    /** @description true: the plan of whoever has no subscription (only one plan is) */
+                    is_default?: boolean;
+                    sort_order?: number;
+                    /** @description metric -> limit, for example { "matches_per_week": 2 }; when sent it replaces every limit of the plan */
+                    limits?: {
+                        [key: string]: number;
+                    };
+                    /** @description The feature flags of the plan (letters, digits, "_" or "."); when sent it replaces them */
+                    features?: string[];
+                    /** @description credit type -> credits each period, for example { "ai": 100 }; when sent it replaces them */
+                    credits?: {
+                        [key: string]: number;
+                    };
                 };
             };
         };
@@ -19566,11 +20120,33 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "name": "Pro",
+                 *       "is_public": true
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The name people see */
+                    name?: string;
+                    description?: string | null;
+                    /** @description true: it is listed in GET /plans */
+                    is_public?: boolean;
+                    /** @description true: the plan of whoever has no subscription (only one plan is) */
+                    is_default?: boolean;
+                    sort_order?: number;
+                    /** @description metric -> limit, for example { "matches_per_week": 2 }; when sent it replaces every limit of the plan */
+                    limits?: {
+                        [key: string]: number;
+                    };
+                    /** @description The feature flags of the plan (letters, digits, "_" or "."); when sent it replaces them */
+                    features?: string[];
+                    /** @description credit type -> credits each period, for example { "ai": 100 }; when sent it replaces them */
+                    credits?: {
+                        [key: string]: number;
+                    };
                 };
             };
         };
@@ -19972,7 +20548,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "DELETE /privacy/account"
+                     *       "info": "Erase my account"
                      *     }
                      */
                     "application/json": {
@@ -20032,11 +20608,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "type": "terms",
+                 *       "version": "2026-01"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description One of PRIVACY.CONSENT_TYPES (GET /app/capabilities required_consents lists the ones a sign-up asks), for example terms, privacy or marketing */
+                    type: string;
+                    /** @description The version of the text that was accepted, up to 50 characters (a number is kept as text) */
+                    version: string | number;
                 };
             };
         };
@@ -20054,13 +20638,28 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /privacy/consents"
+                     *       "data": {
+                     *         "type": "terms",
+                     *         "version": "2026-01",
+                     *         "granted_at": "2026-12-01T09:00:00.000Z",
+                     *         "revoked_at": null,
+                     *         "active": true
+                     *       },
+                     *       "info": "Grant one consent"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            type: string;
+                            version: string;
+                            /** Format: date-time */
+                            granted_at: string;
+                            /** Format: date-time */
+                            revoked_at: string | null;
+                            /** @description false once it was revoked */
+                            active: boolean;
+                        };
                         info?: string | null;
                     };
                 };
@@ -20120,11 +20719,30 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "consents": [
+                 *         {
+                 *           "type": "terms",
+                 *           "version": "2026-01"
+                 *         },
+                 *         {
+                 *           "type": "privacy",
+                 *           "version": "2026-01"
+                 *         }
+                 *       ]
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The consents to grant (1 to 20) */
+                    consents: {
+                        /** @description One of PRIVACY.CONSENT_TYPES (GET /app/capabilities required_consents lists the ones a sign-up asks), for example terms, privacy or marketing */
+                        type: string;
+                        /** @description The version of the text that was accepted, up to 50 characters (a number is kept as text) */
+                        version: string | number;
+                    }[];
                 };
             };
         };
@@ -20142,13 +20760,37 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "POST /privacy/consents/batch"
+                     *       "data": [
+                     *         {
+                     *           "type": "terms",
+                     *           "version": "2026-01",
+                     *           "granted_at": "2026-12-01T09:00:00.000Z",
+                     *           "revoked_at": null,
+                     *           "active": true
+                     *         },
+                     *         {
+                     *           "type": "privacy",
+                     *           "version": "2026-01",
+                     *           "granted_at": "2026-12-01T09:00:00.000Z",
+                     *           "revoked_at": null,
+                     *           "active": true
+                     *         }
+                     *       ],
+                     *       "info": "Grant several consents at once (all or none)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            type: string;
+                            version: string;
+                            /** Format: date-time */
+                            granted_at: string;
+                            /** Format: date-time */
+                            revoked_at: string | null;
+                            /** @description false once it was revoked */
+                            active: boolean;
+                        }[];
                         info?: string | null;
                     };
                 };
@@ -21475,7 +22117,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "Every role",
+                     *       "info": "The global roles of a level lower than the caller's",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,

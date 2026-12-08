@@ -1,3 +1,4 @@
+import type { createBillingExtrasMock } from "./billing-extras";
 import type { Call, Reply } from "./platform";
 
 /**
@@ -10,7 +11,8 @@ import type { Call, Reply } from "./platform";
 
 const WEB = "http://localhost:3101";
 
-type ProviderSet = "off" | "fake" | "all" | "cardless";
+type Extras = ReturnType<typeof createBillingExtrasMock>;
+type ProviderSet = "off" | "fake" | "all" | "cardless" | "full" | "manual";
 type Outcome = "succeeded" | "failed" | "unknown" | "refunded" | "never";
 type Forced = "authenticate" | "embedded" | "manual_instructions" | null;
 
@@ -25,12 +27,31 @@ export interface PaymentRecord {
   flow: string;
   purpose: string;
   failure: string | null;
+  /** The id of the payment AT the provider: the test pages carry it in their address. */
+  pid: string;
+  createdAt: number;
+  planCode: string | null;
+  description: string;
+  discount: number;
+  credit: number;
+  couponCode: string | null;
+  proofs: Proof[];
   polls: number;
   settledAt: number | null;
   /** What a success does (starts the subscription, applies the change, extends the period). */
   apply: (() => unknown) | null;
   subscription: unknown;
   key: string;
+}
+
+export interface Proof {
+  id: number;
+  file_name: string;
+  content_type: string;
+  size: number;
+  status: string;
+  review_note: string | null;
+  created_date: string;
 }
 
 export interface StartPayment {
@@ -43,6 +64,12 @@ export interface StartPayment {
   token: unknown;
   key: string;
   apply: () => unknown;
+  /** What the receipt says and what was taken off the price (the subscriptions mock works them out). */
+  description?: string;
+  planCode?: string;
+  discount?: number;
+  credit?: number;
+  coupon?: unknown;
 }
 
 const envelope = (
@@ -71,9 +98,10 @@ const refuse = (status: number, reason: string | null): Reply => ({
   ),
 });
 
-export function createPaymentsMock() {
+export function createPaymentsMock(extras: Extras) {
   let records: PaymentRecord[] = [];
   let nextId = 1;
+  let nextProof = 1;
   const state = {
     providers: "fake" as ProviderSet,
     pollsToSucceed: 2,
@@ -81,6 +109,10 @@ export function createPaymentsMock() {
     forced: null as Forced,
     blocked: false,
     lastConfirm: null as Record<string, unknown> | null,
+    /** The credit of the owner for the time it did not use: it comes off the next charge. */
+    credit: 0,
+    /** Where a browser reaches this mock (the test pages are on it). */
+    origin: "http://localhost:4010",
     /** How many times `POST /me/payments/:id/confirm` was called (the return page asks once on arrival). */
     confirms: 0,
   };
@@ -88,7 +120,7 @@ export function createPaymentsMock() {
   const providers = (): Record<string, unknown>[] => {
     const fake = {
       name: "fake",
-      flows: ["direct", "redirect"],
+      flows: ["direct", "redirect", "embedded"],
       renews_automatically: true,
       saves_card_for_trial: true,
     };
@@ -104,9 +136,17 @@ export function createPaymentsMock() {
       renews_automatically: false,
       saves_card_for_trial: false,
     };
+    const manual = {
+      name: "manual",
+      flows: ["manual"],
+      renews_automatically: false,
+      saves_card_for_trial: false,
+    };
     if (state.providers === "off") return [];
     if (state.providers === "fake") return [fake];
     if (state.providers === "cardless") return [paypal];
+    if (state.providers === "manual") return [manual];
+    if (state.providers === "full") return [stripe, paypal, fake, manual];
     return [stripe, paypal, fake];
   };
 
@@ -117,6 +157,38 @@ export function createPaymentsMock() {
       return {
         type: "redirect",
         url: `${WEB}/billing/return?payment=${encodeURIComponent(record.reference)}`,
+      };
+    // As the real test provider: 3-D Secure has a secret that means nothing to an SDK AND the page of the bank
+    if (record.status === "requires_action" && record.flow === "direct")
+      return {
+        type: "authenticate",
+        provider: "fake",
+        client_secret: `${record.pid}_secret_fake`,
+        url: `${state.origin}/payments/fake/checkout/3ds?payment=${record.pid}`,
+      };
+    if (record.status === "pending" && record.flow === "embedded")
+      return {
+        type: "embedded",
+        provider: "fake",
+        client_secret: `${record.pid}_secret_fake`,
+        iframe_url: `${state.origin}/payments/fake/checkout/embedded?payment=${record.pid}`,
+      };
+    if (record.status === "pending" && record.flow === "manual")
+      return {
+        type: "manual_instructions",
+        method: "BANK_TRANSFER",
+        reference: record.reference,
+        amount: record.amount,
+        currency: record.currency,
+        amount_display: `${(record.amount / 100).toFixed(2)} ${record.currency}`,
+        instructions: {
+          label: "Bank transfer",
+          bank: "Banco Test",
+          account: "CR05 0152 0200 1026 2840 66",
+          holder: "Tenshi Demo SA",
+          instructions: "Write the reference in the concept of the transfer.",
+        },
+        upload_url: `/me/payments/${String(record.id)}/proof`,
       };
     return { type: "none", url: null };
   };
@@ -135,6 +207,10 @@ export function createPaymentsMock() {
         ? new Date(record.settledAt).toISOString()
         : null,
     next_action: nextActionOf(record),
+    flow: record.flow,
+    amount_refunded: record.status === "refunded" ? record.amount : 0,
+    created_date: new Date(record.createdAt).toISOString(),
+    plan_code: record.planCode,
   });
 
   const settle = (record: PaymentRecord, status: string, failure: string | null = null) => {
@@ -144,11 +220,26 @@ export function createPaymentsMock() {
     if (status === "succeeded" && record.apply !== null) {
       record.subscription = record.apply();
       record.apply = null;
+      extras.consume(record.owner, record.couponCode);
+      extras.issue({
+        owner: record.owner,
+        paymentId: record.id,
+        reference: record.reference,
+        provider: record.provider,
+        currency: record.currency,
+        amount: record.amount,
+        discount: record.discount,
+        credit: record.credit,
+        description: record.description,
+      });
     }
   };
 
   /** Each question about a payment that waits for its hosted page moves it one step closer to its end. */
   const poll = (record: PaymentRecord) => {
+    // Only a payment that goes through the hosted page of a provider is moved by the questions about it; the test pages,
+    // the 3-D Secure and the transfers are decided by what the person (or the admin) does
+    if (record.flow !== "redirect") return;
     record.polls += 1;
     if (record.status !== "pending" || record.polls < state.pollsToSucceed) return;
     if (state.redirectOutcome === "never") return;
@@ -158,6 +249,135 @@ export function createPaymentsMock() {
       state.blocked = true;
     } else if (state.redirectOutcome === "refunded") settle(record, "refunded");
     else settle(record, "succeeded");
+  };
+
+  const PROOF_TYPES = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
+
+  /** `POST /me/payments/:id/proof`: one file (multipart) for a transfer that waits. */
+  const proofOf = (record: PaymentRecord, call: Call): Reply => {
+    if (record.flow !== "manual") return refuse(400, "flow_not_supported");
+    if (record.status !== "pending") return refuse(409, "invalid_transition");
+    const raw = call.raw;
+    const boundary = /boundary=([^;]+)/.exec(call.contentType ?? "")?.[1];
+    if (raw === undefined || boundary === undefined) return refuse(400, "invalid_request");
+    const head = raw.indexOf("\r\n\r\n");
+    const end = raw.lastIndexOf(`\r\n--${boundary}`);
+    if (head < 0 || end < head) return refuse(400, "invalid_request");
+    const header = raw.subarray(0, head).toString("latin1");
+    const name = /filename="([^"]*)"/.exec(header)?.[1] ?? "";
+    const type = (/content-type:\s*([^\r\n]+)/i.exec(header)?.[1] ?? "").trim().toLowerCase();
+    const size = end - (head + 4);
+    if (name === "" || size <= 0 || !PROOF_TYPES.includes(type))
+      return refuse(400, "invalid_request");
+    if (size > 5 * 1024 * 1024) return refuse(400, "invalid_request");
+    const proof: Proof = {
+      id: nextProof++,
+      file_name: name,
+      content_type: type,
+      size,
+      status: "submitted",
+      review_note: null,
+      created_date: new Date().toISOString(),
+    };
+    record.proofs.push(proof);
+    return ok(proof);
+  };
+
+  const WHERE: Record<string, string> = {
+    "": "checkout",
+    "/embedded": "embedded",
+    "/3ds": "3ds",
+  };
+  const LABELS: Record<string, string> = {
+    pay_save: "Pay and save the card",
+    pay_once: "Pay once",
+    decline: "Decline",
+    cancel: "Cancel",
+    approve: "Approve",
+    fail: "Fail",
+  };
+  const BUTTONS: Record<string, string[]> = {
+    checkout: ["pay_save", "pay_once", "decline", "cancel"],
+    embedded: ["pay_save", "pay_once", "decline", "cancel"],
+    "3ds": ["approve", "fail"],
+  };
+  const html = (title: string, inner: string, script = ""): string =>
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title></head><body><main><p role="note">Test provider: no real money moves.</p>${inner}</main>${script}</body></html>`;
+
+  /** The pages of the test provider, like the real backend's: the page with buttons, and what a button does. */
+  const fakePage = (
+    method: string,
+    path: string,
+    query: URLSearchParams,
+    form: string,
+  ): { status: number; html: string; location?: string } => {
+    const base = "/payments/fake/checkout";
+    const rest = path.slice(base.length);
+    if (method === "GET" && rest in WHERE) {
+      const view = WHERE[rest] as string;
+      const record = records.find((item) => item.pid === query.get("payment"));
+      if (record === undefined)
+        return { status: 404, html: html("Not found", "<h1>Payment not found</h1>") };
+      const waiting = view === "3ds" ? "requires_action" : "pending";
+      if (record.status !== waiting)
+        return {
+          status: 200,
+          html: html(
+            "Payment closed",
+            `<h1>This payment is already closed</h1><p>${record.status}</p>`,
+          ),
+        };
+      const buttons = (BUTTONS[view] ?? [])
+        .map(
+          (result) =>
+            `<button type="submit" formaction="${base}/${record.pid}/${result}">${LABELS[result]}</button>`,
+        )
+        .join("");
+      return {
+        status: 200,
+        html: html(
+          "Test checkout",
+          `<h1>${view === "3ds" ? "Bank authentication (3-D Secure)" : "Test checkout"}</h1><p>${(record.amount / 100).toFixed(2)} ${record.currency}</p><p>${record.reference}</p><form method="post" action="${base}/${record.pid}/approve"><input type="hidden" name="view" value="${view}">${buttons}</form>`,
+        ),
+      };
+    }
+    const press = /^\/([A-Za-z0-9_-]+)\/(pay_save|pay_once|decline|cancel|approve|fail)$/.exec(
+      rest,
+    );
+    if (method === "POST" && press !== null) {
+      const record = records.find((item) => item.pid === press[1]);
+      if (record === undefined)
+        return { status: 404, html: html("Not found", "<h1>Payment not found</h1>") };
+      const result = press[2];
+      const view = new URLSearchParams(form).get("view");
+      if (record.status === "pending" || record.status === "requires_action") {
+        if (result === "decline") settle(record, "failed", "card_declined");
+        else if (result === "fail") settle(record, "failed", "authentication_failed");
+        else if (result === "cancel") settle(record, "canceled");
+        else settle(record, "succeeded");
+      }
+      if (view === "embedded") {
+        const message = JSON.stringify({
+          type: "tenshi:fake-payment",
+          payment: record.pid,
+          status: record.status,
+        });
+        return {
+          status: 200,
+          html: html(
+            "Payment sent",
+            "<h1>Payment sent.</h1>",
+            `<script>window.parent.postMessage(${message}, ${JSON.stringify(WEB)});</script>`,
+          ),
+        };
+      }
+      return {
+        status: 303,
+        html: "",
+        location: `${WEB}/billing/return?payment=${encodeURIComponent(record.reference)}`,
+      };
+    }
+    return { status: 404, html: html("Not found", "<h1>Not found</h1>") };
   };
 
   const answer = (record: PaymentRecord): Reply =>
@@ -171,7 +391,9 @@ export function createPaymentsMock() {
     reset: () => {
       records = [];
       nextId = 1;
+      nextProof = 1;
       Object.assign(state, {
+        credit: 0,
         providers: "fake",
         pollsToSucceed: 2,
         redirectOutcome: "succeeded",
@@ -181,12 +403,14 @@ export function createPaymentsMock() {
         confirms: 0,
       });
     },
+    /** The credit of the owner for the time it did not use (a test sets it): it comes off the next charge. */
+    credit: (): number => state.credit,
     /** The providers `GET /plans` lists. */
     providers,
     offered: (): boolean => providers().length > 0,
     /** `/__billing`: which providers, how a hosted payment ends, and what has been charged. */
     control: (body: Record<string, unknown>) => {
-      if (["off", "fake", "all", "cardless"].includes(String(body.providers)))
+      if (["off", "fake", "all", "cardless", "full", "manual"].includes(String(body.providers)))
         state.providers = body.providers as ProviderSet;
       if (typeof body.pollsToSucceed === "number") state.pollsToSucceed = body.pollsToSucceed;
       if (
@@ -203,6 +427,18 @@ export function createPaymentsMock() {
             ? body.forced
             : null;
       if (typeof body.blocked === "boolean") state.blocked = body.blocked;
+      if (typeof body.credit === "number") state.credit = body.credit;
+      // An admin decides a transfer: the payment succeeds (and the plan starts) or fails
+      const decided = records.find((record) => record.id === Number(body.approve ?? body.reject));
+      if (decided !== undefined && decided.status === "pending") {
+        if (body.approve !== undefined) {
+          for (const proof of decided.proofs) proof.status = "approved";
+          settle(decided, "succeeded");
+        } else {
+          for (const proof of decided.proofs) proof.status = "rejected";
+          settle(decided, "failed", "rejected");
+        }
+      }
       return {
         payments: records.map((record) => ({
           id: record.id,
@@ -213,6 +449,7 @@ export function createPaymentsMock() {
           flow: record.flow,
           purpose: record.purpose,
           key: record.key,
+          proofs: record.proofs.length,
         })),
         paymentState: { ...state },
         charged: records
@@ -233,6 +470,14 @@ export function createPaymentsMock() {
       const id = nextId++;
       const record: PaymentRecord = {
         id,
+        pid: `fake_pay_${String(id)}`,
+        createdAt: Date.now(),
+        planCode: input.planCode ?? null,
+        description: input.description ?? "Subscription",
+        discount: input.discount ?? 0,
+        credit: input.credit ?? 0,
+        couponCode: typeof input.coupon === "string" && input.coupon !== "" ? input.coupon : null,
+        proofs: [],
         reference: `PAY-MK${String(id).padStart(6, "0")}`,
         owner: input.owner,
         amount: input.amount,
@@ -256,7 +501,8 @@ export function createPaymentsMock() {
         else if (token === "fake_tok_timeout" || token === "fake_tok_unreachable") {
           settle(record, "unknown");
           state.blocked = true;
-        } else settle(record, "succeeded");
+        } else if (token === "fake_tok_3ds") record.status = "requires_action";
+        else settle(record, "succeeded");
       } else if (state.forced !== null) record.status = "requires_action";
       return answer(record);
     },
@@ -266,29 +512,64 @@ export function createPaymentsMock() {
       if (!path.startsWith("/me/payments")) return null;
       if (method === "GET" && path === "/me/payments") {
         const q = (query.get("q") ?? "").toLowerCase();
-        const rows = records
+        const status = query.get("status");
+        const sort = query.get("sort") ?? "created_date";
+        const direction = query.get("order") === "asc" ? 1 : -1;
+        const size = Math.min(Math.max(Number(query.get("size") ?? 25) || 25, 1), 200);
+        const page = Math.max(Number(query.get("page") ?? 1) || 1, 1);
+        const mine = records
           .filter((record) => record.owner === owner)
           .filter((record) => q === "" || record.reference.toLowerCase().includes(q))
-          .map(wire);
+          .filter((record) => status === null || status === "" || record.status === status)
+          .sort((a, b) => {
+            const left =
+              sort === "amount" ? a.amount : sort === "status" ? a.status : a.createdAt || a.id;
+            const right =
+              sort === "amount" ? b.amount : sort === "status" ? b.status : b.createdAt || b.id;
+            const order = left < right ? -1 : left > right ? 1 : a.id - b.id;
+            return order * direction;
+          });
+        const rows = mine.slice((page - 1) * size, page * size).map(wire);
         return ok(rows, {
-          pagination: { total: rows.length, page: 1, size: 25, total_pages: 1 },
+          pagination: {
+            total: mine.length,
+            page,
+            size,
+            total_pages: Math.max(1, Math.ceil(mine.length / size)),
+          },
         });
       }
-      const one = /^\/me\/payments\/(\d+)(\/confirm)?$/.exec(path);
+      const one = /^\/me\/payments\/(\d+)(\/(confirm|cancel|proof))?$/.exec(path);
       if (one === null) return null;
       const record = records.find((item) => item.id === Number(one[1]) && item.owner === owner);
       if (record === undefined) return refuse(404, "not_found");
-      if (method === "GET" && one[2] === undefined) {
+      const action = one[3];
+      if (method === "GET" && action === undefined) {
         poll(record);
-        return ok(wire(record));
+        return ok({ ...wire(record), proofs: record.proofs });
       }
-      if (method === "POST" && one[2] !== undefined) {
+      if (method === "POST" && action === "confirm") {
         state.lastConfirm = (body.return ?? null) as Record<string, unknown> | null;
         state.confirms += 1;
         poll(record);
         return ok(wire(record));
       }
+      if (method === "POST" && action === "cancel") {
+        // Only a payment nobody decided: anything else is a 409 with no reason, as the real backend answers
+        if (record.status !== "pending" && record.status !== "requires_action")
+          return refuse(409, null);
+        settle(record, "canceled");
+        return ok(wire(record));
+      }
+      if (method === "POST" && action === "proof") return proofOf(record, call);
       return null;
     },
+    /** The mock is reached at this origin: the test pages are on it. */
+    setOrigin: (origin: string) => {
+      state.origin = origin;
+    },
+    /** The pages of the test provider and what their buttons do. */
+    page: (method: string, path: string, query: URLSearchParams, form: string) =>
+      fakePage(method, path, query, form),
   };
 }

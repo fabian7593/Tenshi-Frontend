@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  attemptAfter,
-  attemptFor,
-  attemptSlot,
   isSettled,
-  methodsOf,
   nextActionOf,
   offersTestCards,
   outcomeOf,
-  parseAttempt,
   safeRedirectUrl,
-  serializeAttempt,
-  type Attempt,
   type PaymentView,
   type ProviderView,
 } from "./payment-rules";
+import {
+  attemptAfter,
+  attemptFor,
+  attemptSlot,
+  parseAttempt,
+  serializeAttempt,
+  type Attempt,
+} from "./attempt-rules";
+import { methodsOf } from "./provider-adapters";
 
 const payment = (status: string, extra: Partial<PaymentView> = {}): PaymentView => ({
   id: 1,
@@ -34,6 +36,7 @@ const provider = (name: string, flows: string[], savesCardForTrial = true): Prov
   flows,
   renewsAutomatically: true,
   savesCardForTrial,
+  publicConfig: null,
 });
 
 describe("what an answer of the backend means", () => {
@@ -72,12 +75,84 @@ describe("what an answer of the backend means", () => {
     expect(safeRedirectUrl("http://localhost:3101/billing/return?payment=PAY-1")).not.toBeNull();
   });
 
-  it("shows the methods this version cannot do as unavailable, never as a success", () => {
-    for (const type of ["authenticate", "embedded", "manual_instructions", "weird"]) {
-      expect(outcomeOf(payment("requires_action"), nextActionOf({ type })).kind).toBe(
-        "unavailable",
-      );
-    }
+  it("opens 3-D Secure with the secret when there is one, and on the page of the bank when there is only an address", () => {
+    const pay = payment("requires_action");
+    expect(
+      outcomeOf(
+        pay,
+        nextActionOf({
+          type: "authenticate",
+          client_secret: "pi_1_secret",
+          publishable_key: "pk_test_x",
+        }),
+      ),
+    ).toMatchObject({
+      kind: "authenticate",
+      clientSecret: "pi_1_secret",
+      publishableKey: "pk_test_x",
+    });
+    expect(
+      outcomeOf(pay, nextActionOf({ type: "authenticate", url: "https://bank.example.com/3ds" })),
+    ).toMatchObject({ kind: "redirect", url: "https://bank.example.com/3ds" });
+    expect(outcomeOf(pay, nextActionOf({ type: "authenticate" })).kind).toBe("unavailable");
+  });
+
+  it("draws an embedded form with a secret, a token or a safe frame address, and nothing else", () => {
+    const pay = payment("requires_action");
+    expect(
+      outcomeOf(
+        pay,
+        nextActionOf({ type: "embedded", client_secret: "pi_1_secret", publishable_key: "pk" }),
+      ).kind,
+    ).toBe("embedded");
+    expect(
+      outcomeOf(
+        pay,
+        nextActionOf({
+          type: "embedded",
+          iframe_url: "http://localhost:4020/payments/fake/checkout/embedded?payment=x",
+        }),
+      ),
+    ).toMatchObject({
+      kind: "embedded",
+      iframeUrl: "http://localhost:4020/payments/fake/checkout/embedded?payment=x",
+    });
+    expect(
+      outcomeOf(pay, nextActionOf({ type: "embedded", iframe_url: "javascript:alert(1)" })).kind,
+    ).toBe("unavailable");
+    expect(outcomeOf(pay, nextActionOf({ type: "embedded" })).kind).toBe("unavailable");
+  });
+
+  it("shows the instructions of a transfer, and is never a success until the backend says succeeded", () => {
+    const manual = nextActionOf({
+      type: "manual_instructions",
+      method: "bank_transfer",
+      reference: "PAY-ABCD1234",
+      amount: 1900,
+      currency: "USD",
+      amount_display: "$19.00",
+      instructions: { bank: "Banco X", account: 123 },
+    });
+    expect(outcomeOf(payment("requires_action"), manual)).toMatchObject({
+      kind: "manual",
+      instructions: {
+        reference: "PAY-ABCD1234",
+        fields: [
+          { key: "bank", value: "Banco X" },
+          { key: "account", value: "123" },
+        ],
+      },
+    });
+    // The same answer once the backend says succeeded is a success, and a failed one is a failure
+    expect(outcomeOf(payment("succeeded"), manual).kind).toBe("done");
+    expect(outcomeOf(payment("failed"), manual).kind).toBe("failed");
+    // No reference to write: nothing to show
+    expect(
+      outcomeOf(payment("requires_action"), nextActionOf({ type: "manual_instructions" })).kind,
+    ).toBe("unavailable");
+    expect(outcomeOf(payment("requires_action"), nextActionOf({ type: "weird" })).kind).toBe(
+      "unavailable",
+    );
   });
 
   it("keeps the reason of a failure, and tells the customer not to pay again on unknown", () => {
@@ -134,8 +209,13 @@ describe("the methods to pay with", () => {
 });
 
 describe("the attempt: one key tied to its data", () => {
-  const FIRST = { provider: "fake", flow: "direct", token: "fake_tok_timeout" } as const;
-  const OTHER = { provider: "stripe", flow: "redirect", token: null } as const;
+  const FIRST = {
+    provider: "fake",
+    flow: "direct",
+    token: "fake_tok_timeout",
+    coupon: null,
+  } as const;
+  const OTHER = { provider: "stripe", flow: "redirect", token: null, coupon: null } as const;
 
   it("makes one key and reuses it, with the SAME data, while no answer came back", () => {
     let made = 0;

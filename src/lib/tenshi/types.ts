@@ -28,6 +28,13 @@ export interface RequestOptions<S extends z.ZodType | undefined = undefined> {
   query?: Readonly<Record<string, string | number | boolean | undefined>>;
   /** JSON body. */
   body?: unknown;
+  /** A file to send as `multipart/form-data` (the body is then this, not JSON). */
+  formData?: FormData;
+  /**
+   * The answer is a file (a PDF): a good answer is returned as `{ bytes, contentType, disposition }` and is not read as
+   * JSON. An error answer is read as always.
+   */
+  binary?: boolean;
   /** Access token of the user, sent as Bearer. */
   accessToken?: string;
   /** IP of the visitor, forwarded in X-Forwarded-For so the backend limits per visitor. */

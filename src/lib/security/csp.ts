@@ -4,6 +4,12 @@ export interface CspOptions {
   development?: boolean;
   /** Adds `upgrade-insecure-requests` (only when the origin is https). */
   upgradeInsecure?: boolean;
+  /** Extra sources of a payment provider, only on the routes of the checkout (see `provider-sources.ts`). */
+  extra?: {
+    script: readonly string[];
+    frame: readonly string[];
+    connect: readonly string[];
+  } | null;
 }
 
 /**
@@ -13,15 +19,19 @@ export interface CspOptions {
 export function buildCsp(options: CspOptions): string {
   const nonce = `'nonce-${options.nonce}'`;
   const development = options.development === true;
+  const extra = options.extra ?? null;
+  const more = (list: readonly string[] | undefined): string =>
+    list === undefined || list.length === 0 ? "" : ` ${list.join(" ")}`;
   const directives: string[] = [
     "default-src 'self'",
-    `script-src 'self' ${nonce} 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' ${nonce} 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}${more(extra?.script)}`,
     // Inline style attributes (positioning by the UI library) cannot run script; style elements need the nonce
     `style-src 'self' ${development ? "'unsafe-inline'" : nonce}`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
+    `connect-src 'self'${development ? " ws://localhost:* ws://127.0.0.1:*" : ""}${more(extra?.connect)}`,
+    ...(extra !== null && extra.frame.length > 0 ? [`frame-src 'self'${more(extra.frame)}`] : []),
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",

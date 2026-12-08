@@ -22,9 +22,7 @@ describe("the result of pressing pay", () => {
     expect(
       resultKindOf({ outcome: { kind: "refunded", payment: { ...payment, status: "refunded" } } }),
     ).toBe("refunded");
-    expect(resultKindOf({ outcome: { kind: "unavailable", method: "embedded" } })).toBe(
-      "unavailable",
-    );
+    expect(resultKindOf({ outcome: { kind: "unavailable", method: "other" } })).toBe("unavailable");
     expect(resultKindOf({ outcome: { kind: "failed", reason: "card_declined", payment } })).toBe(
       "failed",
     );

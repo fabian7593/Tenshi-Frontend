@@ -9,7 +9,9 @@ export const rolesNav: NavEntry[] = [
     icon: "shield",
     href: "/platform/roles",
     module: "roles",
-    requires: { anyOf: ["role.get_all"] },
+    // Managing roles, not listing them: in a multi-company app the owner and the admin of a company list the role templates
+    // to give one (`role.get_all`), and the screen of the roles is for who may manage them
+    requires: { anyOf: ["role.manage"] },
     order: 20,
     mobile: "more",
   },

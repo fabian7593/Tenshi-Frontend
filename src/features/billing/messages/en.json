@@ -1,11 +1,22 @@
 {
   "billing": {
-    "nav": { "plans": "Plans", "subscription": "Subscription", "subscriptions": "Subscriptions" },
+    "nav": {
+      "plans": "Plans",
+      "subscription": "Subscription",
+      "subscriptions": "Subscriptions"
+    },
     "subscription": {
       "metaTitle": "Subscription",
       "title": "Subscription",
       "description": "Your plan, how it is paid and how much of it you have used.",
-      "tabs": { "label": "Subscription sections", "plan": "Plan", "usage": "Usage" },
+      "tabs": {
+        "label": "Subscription sections",
+        "plan": "Plan",
+        "usage": "Usage",
+        "payments": "Payments",
+        "receipts": "Receipts",
+        "details": "Billing details"
+      },
       "state": {
         "free": "Free plan",
         "trialing": "Free trial",
@@ -26,7 +37,8 @@
         "freeBody": "Choose a plan any time to get more room.",
         "noPrice": "No charge",
         "choose": "Choose a plan",
-        "change": "Change plan"
+        "change": "Change plan",
+        "nextCharge": "Next charge"
       },
       "renewal": {
         "autoCard": "Renews by itself on {date} with {brand} •••• {last4}.",
@@ -34,12 +46,14 @@
         "manualNotice": "You pay each period yourself. We remind you on {date}.",
         "manual": "You pay each period yourself.",
         "ends": "Ends on {date} and is not renewed.",
-        "trialEnds": "The free trial ends on {date}."
+        "trialEnds": "The free trial ends on {date}.",
+        "autoWallet": "Renews by itself on {date} with {brand}."
       },
       "scheduled": {
         "text": "Changes to {plan} on {date}.",
         "undo": "Undo the change",
-        "undone": "The change of plan was undone."
+        "undone": "The change of plan was undone.",
+        "paidAlready": "The next period is already paid at the price of the new plan, so this change cannot be undone."
       },
       "notice": {
         "pastDueAuto": "The last charge did not go through. The payment provider tries again by itself.",
@@ -78,7 +92,12 @@
         "done": "Subscription canceled. You keep your access until {date}."
       },
       "readOnly": "Ask the owner or an admin of the company to change the subscription.",
-      "readOnlySingle": "You cannot change the subscription now."
+      "readOnlySingle": "You cannot change the subscription now.",
+      "nextCharge": {
+        "price": "Price {amount}",
+        "discount": "coupon −{amount}",
+        "credit": "credit −{amount}"
+      }
     },
     "usage": {
       "metaTitle": "Usage",
@@ -138,7 +157,10 @@
         "total": "Total today",
         "totalUnknown": "Set by your plan",
         "dueToday": "Charged today",
-        "trialNote": "Your free trial lasts {days, plural, one {# day} other {# days}}. You can cancel before it ends and nothing is charged."
+        "trialNote": "Your free trial lasts {days, plural, one {# day} other {# days}}. You can cancel before it ends and nothing is charged.",
+        "discount": "Coupon discount",
+        "creditRenew": "Credit you have",
+        "downgradeNote": "After this period your plan changes to {plan} on {date}."
       },
       "method": {
         "label": "How do you want to pay?",
@@ -149,7 +171,8 @@
         "stripe": "Card (Stripe)",
         "tilopay": "Card (Tilopay)",
         "paypal": "PayPal",
-        "fake": "Test payment"
+        "fake": "Test payment",
+        "manual": "Bank transfer"
       },
       "testCard": {
         "label": "Test card",
@@ -158,7 +181,9 @@
         "fake_tok_decline": "Card that is declined",
         "fake_tok_timeout": "Charged, but the answer is lost",
         "fake_tok_unreachable": "The request never arrives",
-        "note": "Only for development: this test provider charges nothing."
+        "note": "Only for development: this test provider charges nothing.",
+        "embedded": "Test page inside this page",
+        "fake_tok_3ds": "Card that asks for confirmation (3-D Secure)"
       },
       "pay": {
         "now": "Pay {amount}",
@@ -199,7 +224,41 @@
         "insufficient_funds": "The card has no funds for this payment.",
         "expired_card": "The card has expired.",
         "authentication_failed": "The bank could not confirm that it is you.",
+        "rejected": "The receipt was not accepted. Upload a new one from the payment.",
         "processing_error": "The provider could not process the payment. Try again."
+      },
+      "coupon": {
+        "have": "Have a coupon?",
+        "label": "Coupon code",
+        "apply": "Apply",
+        "remove": "Remove",
+        "applied": "Coupon {code}",
+        "discount": "{duration, select, once {Takes {amount} off the first charge.} repeating {Takes {amount} off, for {charges, plural, one {# charge} other {# charges}}.} other {Takes {amount} off every charge.}}",
+        "total": "First charge: {amount}",
+        "renewNote": "The final amount, with the credit you have, is confirmed when you pay.",
+        "problem": {
+          "not_found": "That coupon does not exist. Check the code.",
+          "not_redeemable": "That coupon has expired or is no longer valid.",
+          "limit_reached": "That coupon has no uses left.",
+          "not_applicable": "That coupon is not valid for this plan.",
+          "invalid": "Type the code as it was given to you.",
+          "tooMany": "Too many tries. Wait a moment and try again.",
+          "forbidden": "You cannot use coupons in this account.",
+          "unavailable": "Coupons are not available right now."
+        }
+      },
+      "panel": {
+        "unavailable": "This way of paying could not be opened. Choose another one.",
+        "other": "Pay another way",
+        "secure": "Your card is typed in a secure form of the payment provider. We never see it.",
+        "loading": "Loading the secure form…",
+        "elementLabel": "Card details",
+        "failed": "The payment did not go through. Check your details and try again.",
+        "pay": "Pay now",
+        "authenticating": "Your bank is asking you to confirm the payment…",
+        "authFailed": "The bank could not confirm the payment.",
+        "retry": "Try again",
+        "frameTitle": "Payment page"
       }
     },
     "return": {
@@ -213,7 +272,9 @@
         "body": "Your plan is active. Thank you!",
         "trialBody": "Your card is saved and your free trial started. Nothing was charged today."
       },
-      "failed": { "title": "The payment did not go through" },
+      "failed": {
+        "title": "The payment did not go through"
+      },
       "refunded": {
         "title": "This payment was refunded",
         "body": "The money of this payment went back to you, so it does not count as paid."
@@ -292,7 +353,10 @@
         "periodEnd": "Period ends",
         "renews": "Renews by itself"
       },
-      "renews": { "yes": "Yes", "no": "No, paid by hand" },
+      "renews": {
+        "yes": "Yes",
+        "no": "No, paid by hand"
+      },
       "empty": {
         "title": "No subscriptions here",
         "body": "Nobody has a subscription that matches. Give a plan to start one."
@@ -376,7 +440,11 @@
         "year": "Yearly",
         "saving": "Save up to {percent}% with the yearly price"
       },
-      "cta": { "trial": "Start free trial", "free": "Start free", "choose": "Choose {name}" }
+      "cta": {
+        "trial": "Start free trial",
+        "free": "Start free",
+        "choose": "Choose {name}"
+      }
     },
     "card": {
       "featured": "Most chosen",
@@ -407,7 +475,9 @@
         "total": "{amount} {name} in total"
       },
       "credits": "{amount} {type} credits each period",
-      "creditTypes": { "ai": "AI" }
+      "creditTypes": {
+        "ai": "AI"
+      }
     },
     "plans": {
       "title": "Plans",
@@ -421,15 +491,25 @@
         "price": "Price",
         "subscribers": "Subscribers"
       },
-      "status": { "active": "On sale", "archived": "Archived" },
+      "status": {
+        "active": "On sale",
+        "archived": "Archived"
+      },
       "default": "Default",
-      "public": { "yes": "Yes", "no": "No" },
+      "public": {
+        "yes": "Yes",
+        "no": "No"
+      },
       "subscribersWithTrial": "{count} ({trial} in trial)",
       "empty": {
         "title": "No plans yet",
         "body": "Create the first plan, with its limits and its price, and it will appear on the price page."
       },
-      "actions": { "edit": "Edit", "open": "Open", "archive": "Archive" },
+      "actions": {
+        "edit": "Edit",
+        "open": "Open",
+        "archive": "Archive"
+      },
       "archived": "{name} archived",
       "archive": {
         "title": "Archive {name}?",
@@ -469,7 +549,12 @@
         "name": "What is limited",
         "amount": "Limit",
         "period": "Per",
-        "periods": { "day": "Day", "week": "Week", "month": "Month", "total": "In total" },
+        "periods": {
+          "day": "Day",
+          "week": "Week",
+          "month": "Month",
+          "total": "In total"
+        },
         "remove": "Remove limit",
         "add": "Add a limit"
       },
@@ -497,7 +582,10 @@
       "preview": {
         "title": "Preview",
         "hint": "The card as visitors see it on the price page.",
-        "cta": { "trial": "Start free trial", "choose": "Choose plan" }
+        "cta": {
+          "trial": "Start free trial",
+          "choose": "Choose plan"
+        }
       }
     },
     "prices": {
@@ -510,7 +598,10 @@
         "lifetime": "Paid once"
       },
       "trialDays": "{days, plural, one {# day free} other {# days free}}",
-      "status": { "active": "On sale", "archived": "Archived" },
+      "status": {
+        "active": "On sale",
+        "archived": "Archived"
+      },
       "edit": "Edit",
       "archive": "Archive",
       "add": "Add a price",
@@ -541,7 +632,12 @@
       "amountHint": "In {currency}, with decimals, for example 9.99. It is the final price.",
       "amountPreview": "It will be saved as {amount}.",
       "interval": "Period",
-      "intervals": { "day": "Day", "week": "Week", "month": "Month", "year": "Year" },
+      "intervals": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      },
       "every": "Every how many periods",
       "periods": "Periods paid at once",
       "periodsHint": "How many periods one payment covers.",
@@ -557,6 +653,177 @@
       "subscribersNote": "This plan has subscribers. If someone already uses this price it cannot change: you will be offered to archive it.",
       "inUse": "Someone already uses this price, so it cannot change. Archive it and add a new one: the people who have it keep what they bought.",
       "archiveInstead": "Archive this price"
+    },
+    "manual": {
+      "intro": "Make the transfer with these details, then upload the receipt. Your plan starts when we approve it.",
+      "amount": "Amount to pay",
+      "reference": "Reference",
+      "referenceHint": "Write it in the concept of the transfer so we can find your payment.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "fields": {
+        "bank": "Bank",
+        "account": "Account",
+        "account_number": "Account number",
+        "iban": "IBAN",
+        "holder": "Account holder",
+        "account_name": "Account holder",
+        "phone": "Phone",
+        "sinpe": "SINPE Móvil",
+        "id": "ID",
+        "swift": "SWIFT"
+      },
+      "previewAlt": "Preview of {name}",
+      "problem": {
+        "empty": "That file is empty.",
+        "type": "Upload a PNG, JPG, WEBP or PDF.",
+        "size": "The file is too big. The most is 5 MB."
+      },
+      "upload": {
+        "title": "Upload your receipt",
+        "prompt": "Drop the receipt here or choose a file",
+        "rules": "PNG, JPG, WEBP or PDF, up to {size}",
+        "remove": "Remove {name}",
+        "send": "Send the receipt",
+        "retry": "Try again",
+        "type": "The file was not accepted. Upload a PNG, JPG, WEBP or PDF.",
+        "size": "The file is too big.",
+        "closed": "This payment is no longer waiting for a receipt.",
+        "forbidden": "You cannot upload a receipt for this payment.",
+        "tooMany": "Too many tries. Wait a moment and try again.",
+        "network": "The connection failed. Try again with the same file.",
+        "other": "The receipt could not be sent. Try again."
+      },
+      "review": {
+        "title": "Your receipt is in review",
+        "within": "We review it within {hours, plural, one {# hour} other {# hours}}. We notify you as soon as it is approved.",
+        "body": "We review it as soon as we can and notify you when it is approved.",
+        "file": "{name} ({size}) sent {date}",
+        "rejected": "The last receipt was not accepted. Upload a new one."
+      },
+      "cancel": "Cancel this payment",
+      "cancelFailed": "The payment could not be canceled. Try again."
+    },
+    "payments": {
+      "metaTitle": "My payments",
+      "crumb": "Payments",
+      "title": "My payments",
+      "description": "Every payment of your subscription, with its state.",
+      "search": "Search by reference",
+      "columns": {
+        "reference": "Reference",
+        "date": "Date",
+        "amount": "Amount",
+        "status": "Status",
+        "purpose": "For",
+        "provider": "Method"
+      },
+      "status": {
+        "pending": "Waiting",
+        "requires_action": "Needs your action",
+        "processing": "Processing",
+        "succeeded": "Paid",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "expired": "Expired",
+        "partially_refunded": "Partly refunded",
+        "refunded": "Refunded",
+        "unknown": "Confirming"
+      },
+      "purpose": {
+        "subscription": "Subscription",
+        "renewal": "Renewal",
+        "change": "Change of plan",
+        "trial_setup": "Card for the free trial"
+      },
+      "empty": {
+        "title": "No payments yet",
+        "body": "When you pay, the payment shows up here."
+      },
+      "detail": {
+        "title": "Payment {reference}",
+        "refunded": "Given back",
+        "paidOn": "Paid on",
+        "continue": "Continue to the payment page",
+        "cancel": "Cancel this payment",
+        "cancelFailed": "The payment could not be canceled. Try again."
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "description": "Redeem a coupon to discount the next charges of your subscription.",
+      "empty": "You have not redeemed any coupon.",
+      "label": "Coupon code",
+      "hint": "The code you were given, with or without capitals.",
+      "redeem": "Redeem",
+      "done": "Coupon redeemed.",
+      "off": {
+        "percent": "{percent} % off",
+        "amount": "{amount} off",
+        "unknown": "Discount"
+      },
+      "status": {
+        "active": "Active",
+        "used": "Used"
+      }
+    },
+    "receipts": {
+      "metaTitle": "Receipts",
+      "crumb": "Receipts",
+      "title": "Receipts",
+      "description": "Description",
+      "empty": {
+        "title": "No receipts yet",
+        "body": "Your receipts appear here when a payment is confirmed."
+      },
+      "refunded": "Given back {amount}",
+      "number": "Receipt {number}",
+      "download": "Download PDF",
+      "issued": "Issued on {date}",
+      "seller": "From",
+      "buyer": "To",
+      "noParty": "No details",
+      "taxId": "Tax ID {id}",
+      "lines": "Lines of the receipt",
+      "amount": "Amount",
+      "discount": "Coupon discount",
+      "credit": "Credit applied",
+      "total": "Total",
+      "paymentRef": "Payment {reference}",
+      "methodCard": "Paid with {brand} •••• {last4}",
+      "methodWallet": "Paid with {brand}",
+      "refundLine": "{amount} given back on {date}"
+    },
+    "details": {
+      "metaTitle": "Billing details",
+      "crumb": "Billing details",
+      "title": "Billing details",
+      "description": "The name and address that appear on your receipts.",
+      "explain": "These details go on the receipts you get from now on. A receipt that was already issued does not change.",
+      "fields": {
+        "legal_name": "Legal name",
+        "tax_id": "Tax ID",
+        "address_line1": "Address",
+        "address_line2": "Address, line 2",
+        "city": "City",
+        "state": "State or province",
+        "postal_code": "Postal code",
+        "country": "Country (2 letters)",
+        "email": "Email for receipts"
+      },
+      "hints": {
+        "country": "For example CR, MX or US.",
+        "tax_id": "Your company or personal tax number."
+      },
+      "problem": {
+        "too_long": "Use up to {max} characters.",
+        "format": "Check this value.",
+        "unavailable": "The details could not be saved. Try again."
+      },
+      "save": "Save details",
+      "saved": "Billing details saved.",
+      "note": "Leave a field empty to remove it.",
+      "readOnly": "Only the owner or an admin of the company can change these details."
     }
   }
 }

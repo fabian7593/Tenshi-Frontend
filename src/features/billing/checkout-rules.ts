@@ -67,6 +67,12 @@ export interface OrderView {
   trialDays: number;
   /** The first charge after the trial (ISO), when the screen can say it. */
   chargeOn: string | null;
+  /** Only the order of the next period: what `next_charge` took off, and the downgrade that waits (if any). */
+  renewal?: {
+    discount: number;
+    credit: number;
+    downgrade: { planName: string; on: string } | null;
+  } | null;
 }
 
 /** The plan and price a request points at, from the public list. */
@@ -137,17 +143,30 @@ export function orderOfChange(
 export function orderOfRenewal(mine: MySubscription): OrderView | null {
   const { plan, subscription } = mine;
   if (plan === null || subscription === null) return null;
+  const next = subscription.nextCharge;
   const price = subscription.price;
+  const scheduled = subscription.scheduledChange;
+  // What `/renew` will charge is `next_charge` (coupon and credit already taken off, the price of a waiting downgrade),
+  // never `subscription.price`, which is the price the subscription is on today. Without it: the neutral text.
   return {
     kind: "renew",
-    planName: plan.name,
-    interval: price === null ? null : price.interval,
-    intervalCount: price === null ? 1 : price.intervalCount,
-    currency: price === null ? plan.currency : price.currency,
-    amount: price === null ? 0 : price.amount,
-    dueNow: price === null ? null : price.amount,
+    planName: next === null || scheduled === null ? plan.name : scheduled.planName,
+    interval: next === null ? (price?.interval ?? null) : next.interval,
+    intervalCount: next === null ? (price?.intervalCount ?? 1) : next.intervalCount,
+    currency: next === null ? (price?.currency ?? plan.currency) : next.currency,
+    amount: next === null ? 0 : next.amount,
+    dueNow: next === null ? null : next.total,
     quote: null,
     trialDays: 0,
     chargeOn: null,
+    renewal:
+      next === null
+        ? null
+        : {
+            discount: next.discount,
+            credit: next.credit,
+            downgrade:
+              scheduled === null ? null : { planName: scheduled.planName, on: scheduled.appliesAt },
+          },
   };
 }

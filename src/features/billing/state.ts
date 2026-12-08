@@ -1,6 +1,9 @@
 import type { ErrorView } from "@/lib/api-error";
 import type { ChangeQuote } from "./change-rules";
 import type { CheckoutOutcome, PaymentView } from "./payment-rules";
+import type { CouponProblem, CouponQuote } from "./coupon-rules";
+import type { BillingDetailsValues } from "./billing-details-rules";
+import type { ProofView } from "./payment-list-rules";
 import type { PriceView } from "./plan-rules";
 import type { Target } from "./admin-rules";
 import type { QuotaNotice } from "./quota";
@@ -79,5 +82,38 @@ export interface PaymentState {
 /** Result of the search of who a gift goes to. */
 export interface TargetsState {
   targets: Target[];
+  view?: ErrorView;
+}
+
+/** Result of asking what a coupon would do: the quote of the backend, or the problem in words of the web. */
+export interface CouponState {
+  quote?: CouponQuote;
+  problem?: CouponProblem;
+}
+
+/** Result of redeeming a coupon on its own. */
+export interface RedeemState {
+  ok?: true;
+  problem?: CouponProblem;
+}
+
+/** Result of canceling a payment that was waiting. */
+export interface CancelPaymentState {
+  ok?: true;
+  view?: ErrorView;
+  /** The payment is no longer waiting (it was decided meanwhile): the detail is read again. */
+  closed?: true;
+}
+
+/** Result of saving the billing details: the values as the backend keeps them, or the codes of what is wrong. */
+export interface BillingDetailsState {
+  ok?: true;
+  view?: ErrorView;
+  values?: BillingDetailsValues;
+}
+
+/** Result of reading a proof after an upload (the screen shows what the backend kept). */
+export interface ProofState {
+  proof?: ProofView;
   view?: ErrorView;
 }

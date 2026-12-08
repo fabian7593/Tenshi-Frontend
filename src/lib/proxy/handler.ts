@@ -3,6 +3,7 @@ import type { WebConfig } from "../config/schema";
 import { resolveLocale } from "../i18n/locale";
 import { clientIpFrom } from "../security/client-ip";
 import { buildSecurityHeaders } from "../security/headers";
+import { isCheckoutPath, sourcesFor, type OfferedProvider } from "../security/provider-sources";
 import { NONCE_HEADER, RETURN_TO_HEADER } from "../security/nonce";
 import {
   clearingCookieOptions,
@@ -28,6 +29,11 @@ export interface ProxyDeps {
   renewer: Renewer;
   now: () => number;
   nonce: () => string;
+  /**
+   * The payment providers the backend offers right now. Asked only on the routes of the checkout, to open the domains of
+   * the provider widgets there and nowhere else. Missing or failing: the strict policy stays.
+   */
+  providers?: () => Promise<readonly OfferedProvider[]>;
 }
 
 /** Headers that only the proxy may set: a copy that came with the request is never trusted. */
@@ -92,10 +98,19 @@ async function stepSession(request: NextRequest, deps: ProxyDeps): Promise<Sessi
 export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promise<NextResponse> {
   const { config } = deps;
   const nonce = deps.nonce();
+  let extra = null;
+  if (deps.providers !== undefined && isCheckoutPath(request.nextUrl.pathname)) {
+    try {
+      extra = sourcesFor(await deps.providers(), new URL(config.apiUrl).origin);
+    } catch {
+      extra = null;
+    }
+  }
   const security = buildSecurityHeaders({
     nonce,
     production: config.production,
     secureOrigin: config.secureOrigin,
+    extra,
   });
 
   const requestHeaders = new Headers(request.headers);

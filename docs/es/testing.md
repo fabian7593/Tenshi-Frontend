@@ -72,6 +72,8 @@ direcciones de retorno y cancelación del pago las pone el código; el límite d
 corrida porque la web le llama desde una sola dirección. Si otro programa ocupa un puerto, la corrida se detiene con el
 número del puerto: la suite nunca detiene un proceso. Una corrida completa tarda unos cuatro minutos.
 
+**Caminos del dinero (2c.1).** `e2e/real/billing-money.spec.ts` paga por la página alojada del proveedor de prueba (`Pagar una vez`, y luego el siguiente periodo por el monto `subscription.next_charge.total`), por 3-D Secure (`fake_tok_3ds`, la página del banco que sirve el backend), con un cupón que crea el super admin, por transferencia con comprobante (aprobada por el super admin), y lee el recibo y su PDF. Las páginas alojadas necesitan `COMPANY.BACKEND_HOST` en los ajustes del backend (el job del CI lo pone en `http://localhost:4020`). La suite con mock tiene `e2e/payments.spec.ts` para los mismos caminos, más el doble clic, 390 px, accesibilidad en claro y oscuro y el teclado.
+
 **Datos.** No se borra nada ni se vacía ninguna base. Cada corrida crea sus propias cuentas
 (`e2e-<corrida>-<n>@example.com`) y sus propios planes; al final se archivan (nunca se borran) los planes cuyo código
 empieza con `e2e-`. El super admin del archivo de ajustes es la única cuenta existente que se usa.

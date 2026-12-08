@@ -10,6 +10,8 @@ export interface Reply {
   status: number;
   body: unknown;
   headers?: Record<string, string>;
+  /** A file, not JSON (the PDF of a receipt). */
+  raw?: { type: string; bytes: Buffer; disposition?: string };
 }
 export interface Call {
   method: string;
@@ -18,6 +20,9 @@ export interface Call {
   body: Record<string, unknown>;
   /** The `Idempotency-Key` header of the request, when it had one. */
   idempotencyKey?: string;
+  /** The bytes of a multipart request (a receipt uploaded), which `body` cannot hold. */
+  raw?: Buffer;
+  contentType?: string;
 }
 export interface Actor {
   user: MockUser;

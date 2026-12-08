@@ -88,6 +88,15 @@ El backend siempre decide lo que una persona puede hacer (crear una empresa, el 
 
 Ver [Pagar](checkout.md#términos-y-privacidad). Los proveedores de pago piden las direcciones de ambas páginas.
 
+### `PAYMENTS`
+
+| Key                   | Values                         | Meaning                                                                                                                                                          |
+| --------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COUPONS`             | `true` (por defecto) o `false` | Muestra el campo de cupón en el checkout y la tarjeta de cupones en Mis pagos. El backend sigue decidiendo si un cupón vale                                      |
+| `MANUAL_REVIEW_HOURS` | `0` a `720` (por defecto `48`) | Las horas que la pantalla promete para revisar el comprobante de una transferencia. `0` no promete tiempo. Es una promesa del proyecto, no una regla del backend |
+
+Ver [Pagar](checkout.md#cupones) y [transferencia](checkout.md#pagar-por-transferencia).
+
 ### `I18N`
 
 | Clave            | Valores                  | Significado                                       |

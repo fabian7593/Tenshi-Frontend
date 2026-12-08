@@ -37,6 +37,7 @@ const publicListWire = envelope(
         flows: z.array(z.string()),
         renews_automatically: z.boolean().optional(),
         saves_card_for_trial: z.boolean().optional(),
+        public_config: z.record(z.string(), z.string()).nullish(),
       }),
     ),
   }),
@@ -61,6 +62,7 @@ async function readPublic(): Promise<PublicCatalog> {
       flows: provider.flows,
       renewsAutomatically: provider.renews_automatically ?? false,
       savesCardForTrial: provider.saves_card_for_trial ?? false,
+      publicConfig: provider.public_config ?? null,
     })),
   };
 }

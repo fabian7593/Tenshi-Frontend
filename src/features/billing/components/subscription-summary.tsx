@@ -78,8 +78,10 @@ export function SubscriptionSummary({
   const renewalText = (line: RenewalLine): string => {
     switch (line.kind) {
       case "auto":
-        return line.card === null
-          ? t("renewal.auto", { date: day(line.on) })
+        if (line.card === null) return t("renewal.auto", { date: day(line.on) });
+        // A wallet (the PayPal account) has no card number: the brand alone, never a "null" at the end
+        return line.card.last4 === null
+          ? t("renewal.autoWallet", { date: day(line.on), brand: line.card.brand })
           : t("renewal.autoCard", {
               date: day(line.on),
               brand: line.card.brand,
@@ -120,6 +122,8 @@ export function SubscriptionSummary({
   };
 
   const renewal = subscription === null ? null : renewalOf(subscription);
+  // What the next period charges is the backend's own number (price, coupon and credit): the web never works it out
+  const next = live && !subscription.cancelAtPeriodEnd ? subscription.nextCharge : null;
   const items: DescriptionItem[] = [
     { label: t("plan.title"), value: <span className="font-semibold">{plan?.name ?? ""}</span> },
     { label: t("plan.price"), value: price },
@@ -148,6 +152,41 @@ export function SubscriptionSummary({
           {
             label: t("plan.renewal"),
             value: <span data-testid="subscription-renewal">{renewalText(renewal)}</span>,
+          },
+        ]),
+    ...(next === null
+      ? []
+      : [
+          {
+            label: t("plan.nextCharge"),
+            value: (
+              <span className="flex flex-col gap-0.5" data-testid="subscription-next-charge">
+                <span className="font-semibold">
+                  {formatMoney(next.total, next.currency, locale)}
+                </span>
+                {next.discount > 0 || next.credit > 0 ? (
+                  <span className="text-[13px] text-muted">
+                    {[
+                      t("nextCharge.price", {
+                        amount: formatMoney(next.amount, next.currency, locale),
+                      }),
+                      next.discount > 0
+                        ? t("nextCharge.discount", {
+                            amount: formatMoney(next.discount, next.currency, locale),
+                          })
+                        : null,
+                      next.credit > 0
+                        ? t("nextCharge.credit", {
+                            amount: formatMoney(next.credit, next.currency, locale),
+                          })
+                        : null,
+                    ]
+                      .filter((part): part is string => part !== null)
+                      .join(" · ")}
+                  </span>
+                ) : null}
+              </span>
+            ),
           },
         ]),
   ];

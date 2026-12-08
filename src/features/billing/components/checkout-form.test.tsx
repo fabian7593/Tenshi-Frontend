@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import common from "../../../messages/en.json";
 import billing from "../messages/en.json";
-import { attemptSlot } from "../payment-rules";
+import { attemptSlot } from "../attempt-rules";
 import type { CheckoutInput } from "../actions/checkout";
 import { CheckoutForm } from "./checkout-form";
 
@@ -18,8 +18,20 @@ const LINKS = {
   privacy: { href: "/privacy", external: false },
 };
 const METHODS = [
-  { provider: "fake", flow: "direct", renewsAutomatically: true },
-  { provider: "stripe", flow: "redirect", renewsAutomatically: true },
+  {
+    provider: "fake",
+    flow: "direct",
+    flows: ["direct", "redirect"],
+    renewsAutomatically: true,
+    publicConfig: null,
+  },
+  {
+    provider: "stripe",
+    flow: "redirect",
+    flows: ["redirect"],
+    renewsAutomatically: true,
+    publicConfig: null,
+  },
 ] as const;
 const SLOT = attemptSlot({ kind: "buy", planCode: "team", priceId: 3 });
 

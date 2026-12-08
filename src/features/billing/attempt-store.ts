@@ -1,4 +1,4 @@
-import { serializeAttempt, type Attempt } from "./payment-rules";
+import { serializeAttempt, type Attempt } from "./attempt-rules";
 
 /**
  * What the checkout and the return page remember in the tab (`sessionStorage`: it survives a reload and a step back, and

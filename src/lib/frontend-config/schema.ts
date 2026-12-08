@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { legalProblem, legalSchema } from "./legal";
+import { paymentsSchema } from "./payments";
 
 /**
  * `tenshi-frontend-config.json` (specs/090-configuration-and-templates.md, section 1).
@@ -147,6 +148,7 @@ export const frontendConfigSchema = z
       .strict()
       .default({ SHAPE: "auto" }),
     LEGAL: legalSchema,
+    PAYMENTS: paymentsSchema,
     I18N: z
       .object({
         DEFAULT_LOCALE: z.enum(["en", "es"]).default("en"),

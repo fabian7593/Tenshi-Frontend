@@ -1,3 +1,4 @@
+import type { createBillingExtrasMock } from "./billing-extras";
 import type { createCompaniesMock } from "./companies";
 import type { createPaymentsMock } from "./payments";
 import type { createPlansMock, Plan, Price } from "./plans";
@@ -16,6 +17,7 @@ import { USERS, findUser, type MockUser } from "./users";
 type Companies = ReturnType<typeof createCompaniesMock>;
 type Plans = ReturnType<typeof createPlansMock>;
 type Payments = ReturnType<typeof createPaymentsMock>;
+type Extras = ReturnType<typeof createBillingExtrasMock>;
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOTICE_DAYS = 7;
@@ -37,6 +39,8 @@ interface Sub {
   auto: boolean;
   card: { brand: string; last4: string } | null;
   scheduled: { priceId: number; appliesAt: number } | null;
+  /** The next period was paid while a downgrade waited: the change can no longer be undone. */
+  nextPaid?: boolean;
 }
 
 export type Scenario =
@@ -51,7 +55,8 @@ export type Scenario =
   | "pastDueAuto"
   | "pastDueManual"
   | "ending"
-  | "scheduled";
+  | "scheduled"
+  | "scheduledManual";
 const SCENARIOS: readonly Scenario[] = [
   "seed",
   "none",
@@ -65,6 +70,7 @@ const SCENARIOS: readonly Scenario[] = [
   "pastDueManual",
   "ending",
   "scheduled",
+  "scheduledManual",
 ];
 type UsageLevel = "normal" | "warn" | "full";
 
@@ -115,7 +121,12 @@ export interface SubscriptionsWho {
   can: (permission: string) => boolean;
 }
 
-export function createSubscriptionsMock(plans: Plans, companies: Companies, pay: Payments) {
+export function createSubscriptionsMock(
+  plans: Plans,
+  companies: Companies,
+  pay: Payments,
+  extras: Extras,
+) {
   const subs = new Map<string, Sub | null>();
   const trialUsed = new Set<string>();
   const keys = new Map<string, { fingerprint: string; reply: Reply }>();
@@ -210,6 +221,17 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
           priceId: 3,
           scheduled: { priceId: 1, appliesAt: base.end },
         };
+      // A downgrade that waits, paid by hand: the next period is the one of the plan it goes to
+      case "scheduledManual":
+        return {
+          ...base,
+          planCode: "team",
+          priceId: 3,
+          auto: false,
+          card: null,
+          end: now + 5 * DAY,
+          scheduled: { priceId: 1, appliesAt: now + 5 * DAY },
+        };
     }
   };
 
@@ -221,6 +243,38 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
     sub !== null && sub.status !== "canceled" && sub.status !== "expired";
 
   const priceOf = (sub: Sub) => plans.lookup.price(sub.priceId);
+
+  /**
+   * What paying the next period charges, as the backend works it out (`next_charge`): the price of the next period (the
+   * one of a downgrade that waits) minus the coupons of the owner and its credit. `null` when nobody asks the customer
+   * to pay it: the subscription ends, it renews by itself, or its price has no period.
+   */
+  const nextChargeOf = (sub: Sub, code: unknown = null) => {
+    if (!live(sub) || sub.cancelAtEnd || sub.auto || sub.status === "trialing") return null;
+    const target =
+      sub.scheduled === null ? priceOf(sub) : plans.lookup.price(sub.scheduled.priceId);
+    if (target === undefined || target.price.amount <= 0 || target.price.interval === null)
+      return null;
+    const amount = target.price.amount;
+    const discount = extras.discountFor(sub.owner, amount, code);
+    const credit = Math.min(pay.credit(), amount - discount);
+    const total = amount - discount - credit;
+    return {
+      target,
+      value: {
+        price_id: target.price.id,
+        plan_code: target.plan.code,
+        amount,
+        discount,
+        credit,
+        total,
+        total_display: (total / 100).toFixed(2),
+        currency: target.price.currency,
+        interval: target.price.interval,
+        interval_count: target.price.interval_count,
+      },
+    };
+  };
 
   const wire = (sub: Sub) => {
     const renewalNotice = !sub.auto && sub.status === "active" ? sub.end - NOTICE_DAYS * DAY : null;
@@ -253,6 +307,7 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
               applies_at: iso(sub.scheduled.appliesAt),
             },
       payment_method: sub.auto ? sub.card : null,
+      next_charge: nextChargeOf(sub)?.value ?? null,
     };
   };
 
@@ -399,6 +454,16 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
     const { method, path, query, body } = call;
     if (path.startsWith("/me/payments"))
       return plans.isOn() ? pay.route(call, ownerOf(who)) : refuse(404, null);
+    if (
+      path.startsWith("/me/coupons") ||
+      path.startsWith("/me/receipts") ||
+      path === "/me/billing_details"
+    ) {
+      if (!plans.isOn()) return refuse(404, null);
+      const denied = needsBilling(who);
+      if (denied !== null) return denied;
+      return extras.route(call, ownerOf(who), (id) => plans.lookup.price(id)?.price);
+    }
     if (!path.startsWith("/me/subscription") && path !== "/me/usage") return null;
     if (!plans.isOn()) return refuse(404, null);
     const owner = ownerOf(who);
@@ -466,11 +531,18 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
               return wire(created);
             },
           });
+        const refusedCoupon = extras.check(body.coupon_code);
+        if (refusedCoupon !== null) return refusedCoupon;
+        const discount = extras.discountFor(owner, target.price.amount, body.coupon_code ?? "");
         return pay.start({
           owner,
-          amount: target.price.amount,
+          amount: target.price.amount - discount,
           currency: target.price.currency,
           purpose: "subscription",
+          description: `${target.plan.name} plan`,
+          planCode: target.plan.code,
+          discount,
+          coupon: body.coupon_code,
           provider: body.provider,
           flow: body.flow,
           token: body.payment_method_token,
@@ -497,11 +569,22 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
         const current = priceOf(sub);
         if (current === undefined || typeof body.provider !== "string")
           return refuse(400, "invalid_request");
+        const refusedCoupon = extras.check(body.coupon_code);
+        if (refusedCoupon !== null) return refusedCoupon;
+        // What the next period costs now (a downgrade that waits changes the price), with the coupon sent with this call
+        const next = nextChargeOf({ ...sub, auto: false }, body.coupon_code ?? "");
+        const price = next?.target.price ?? current.price;
+        const amount = next === null ? price.amount : next.value.total;
         return pay.start({
           owner,
-          amount: current.price.amount,
-          currency: current.price.currency,
+          amount,
+          currency: price.currency,
           purpose: "subscription_renewal",
+          description: `${(next?.target.plan ?? current.plan).name} plan, next period`,
+          planCode: (next?.target.plan ?? current.plan).code,
+          discount: next?.value.discount ?? 0,
+          credit: next?.value.credit ?? 0,
+          coupon: body.coupon_code,
           provider: body.provider,
           flow: body.flow,
           token: body.payment_method_token,
@@ -512,6 +595,8 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
             sub.pastDueSince = null;
             sub.nextRetryAt = null;
             sub.graceEndsAt = null;
+            // The plan and the price stay as they are until the day the downgrade applies; the change is paid for now
+            if (sub.scheduled !== null) sub.nextPaid = true;
             return wire(sub);
           },
         });
@@ -520,7 +605,7 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
     if (path === "/me/subscription/change") {
       return once(call, owner, () => {
         if (!live(sub)) return refuse(404, "not_found");
-        // As the real backend: a whole number, never the text of one (the contract says string, the backend says integer)
+        // As the real backend: a whole number, never the text of one
         if (!Number.isInteger(body.price_id) || Number(body.price_id) <= 0)
           return refuse(400, "invalid_request");
         const result = quoteOf(sub, Number(body.price_id));
@@ -564,6 +649,7 @@ export function createSubscriptionsMock(plans: Plans, companies: Companies, pay:
     if (path === "/me/subscription/change/cancel") {
       if (!live(sub)) return refuse(404, "not_found");
       if (sub.scheduled === null) return refuse(409, "no_scheduled_change");
+      if (sub.nextPaid === true) return refuse(409, "next_period_paid");
       sub.scheduled = null;
       return ok(wire(sub));
     }

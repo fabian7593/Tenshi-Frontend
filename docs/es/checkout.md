@@ -5,11 +5,9 @@ tiene los módulos **billing** y **payments** con al menos un proveedor activo. 
 dirección responde 404 y ninguna pantalla enlaza a ella. Las apps de una empresa (`single`) y de varias (`multi`) se
 comportan igual; solo cambia quién paga (el usuario, o el dueño o un admin de la empresa).
 
-> Lo que todavía no está abierto (marcado `TODO(2c)` en el código): pagar con 3-D Secure dentro de la página
-> (`authenticate`), con un formulario del proveedor dentro de la página (`embedded`) o por transferencia
-> (`manual_instructions`). Si el backend pide una de esas, la pantalla dice «Esta forma de pagar todavía no está disponible
-> aquí» y nunca muestra un éxito. Los proveedores que solo tienen esas formas no se ofrecen. Hoy todo proveedor se paga en
-> su propia página (`redirect`).
+> Toda forma que el backend puede pedir está abierta: la página alojada (`redirect`), 3-D Secure (`authenticate`), un formulario
+> del proveedor dentro de la página (`embedded`) y la transferencia (`manual_instructions`). Cualquier otra que el backend invente
+> dice «Esta forma de pagar no está disponible aquí» y nunca se muestra como pagada.
 
 ## La pantalla única: `/billing/checkout`
 
@@ -40,18 +38,21 @@ permiso y el backend decide.
 1. La web envía la petición al backend con una cabecera `Idempotency-Key` hecha para este intento.
 2. El backend responde con el pago y lo que sigue (`next_action`). La web lo sigue:
 
-| El backend dice                                   | La web hace                                                                                   |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `next_action: none` y `succeeded`                 | Muestra «Pago confirmado» (el único éxito que existe)                                         |
-| Una suscripción y **ningún** pago (`null`)        | También listo: no había nada que cobrar (un cambio sin costo). Nunca se lee como pago fallido |
-| `refunded` o `partially_refunded`                 | Un neutro «Este pago fue reembolsado». Nunca un éxito: el dinero volvió                       |
-| `redirect`                                        | Va a la página de pago del proveedor (solo `https`, o `http` en esta máquina para desarrollo) |
-| `authenticate`, `embedded`, `manual_instructions` | «Todavía no disponible aquí». Nunca un éxito. `TODO(2c)`                                      |
-| `failed`                                          | Dice por qué (el código del backend, en el idioma del cliente) y ofrece **Intentar de nuevo** |
-| `unknown`                                         | «Estamos confirmando tu pago. No vuelvas a pagar.»                                            |
-| `409` con `reason: payment_being_verified`        | El mismo texto que `unknown`: otro pago de la persona tiene un resultado desconocido          |
-| Cualquier otro `409` (sin `reason`)               | Un error común: el pago ya estaba cancelado, o no puede dar ese paso                          |
-| Sin respuesta (red, tiempo, 5xx)                  | «No recibimos respuesta y el pago anterior puede haberse hecho.» Se puede repetir el intento  |
+| El backend dice                            | La web hace                                                                                        |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `next_action: none` y `succeeded`          | Muestra «Pago confirmado» (el único éxito que existe)                                              |
+| Una suscripción y **ningún** pago (`null`) | También listo: no había nada que cobrar (un cambio sin costo). Nunca se lee como pago fallido      |
+| `refunded` o `partially_refunded`          | Un neutro «Este pago fue reembolsado». Nunca un éxito: el dinero volvió                            |
+| `redirect`                                 | Va a la página de pago del proveedor (solo `https`, o `http` en esta máquina para desarrollo)      |
+| `authenticate`                             | El banco pide confirmar (3-D Secure) y la página de regreso le pregunta al backend                 |
+| `embedded`                                 | El formulario de la tarjeta del proveedor dentro de la página y la página de regreso pregunta      |
+| `manual_instructions`                      | Los datos de la transferencia y la subida del comprobante; el pago sigue `pending` hasta aprobarse |
+| Cualquier otra                             | «No disponible aquí». Nunca un éxito                                                               |
+| `failed`                                   | Dice por qué (el código del backend, en el idioma del cliente) y ofrece **Intentar de nuevo**      |
+| `unknown`                                  | «Estamos confirmando tu pago. No vuelvas a pagar.»                                                 |
+| `409` con `reason: payment_being_verified` | El mismo texto que `unknown`: otro pago de la persona tiene un resultado desconocido               |
+| Cualquier otro `409` (sin `reason`)        | Un error común: el pago ya estaba cancelado, o no puede dar ese paso                               |
+| Sin respuesta (red, tiempo, 5xx)           | «No recibimos respuesta y el pago anterior puede haberse hecho.» Se puede repetir el intento       |
 
 ### Por qué hay una clave por intento
 
@@ -117,36 +118,148 @@ y Tilopay piden registrar estas direcciones también de su lado.
 
 | Forma               | Lo que ve el cliente                                                   | Los datos de la tarjeta tocan tus servidores | Sirve para                                          | Estándar de la industria |
 | ------------------- | ---------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------- | ------------------------ |
-| **Redirect** (hoy)  | La página del proveedor y luego de vuelta a tu web                     | No                                           | Casi todos los proyectos; el menor trabajo y riesgo | Sí                       |
-| Formulario embebido | El formulario de la tarjeta dentro de tu página (iframe del proveedor) | No (es el iframe del proveedor)              | Cuando la imagen de la página importa mucho         | Sí (`TODO(2c)`)          |
-| Transferencia       | Instrucciones para pagar fuera de la web                               | No                                           | Mercados donde las tarjetas son raras               | Sí (`TODO(2c)`)          |
+| **Redirect**        | La página del proveedor y luego de vuelta a tu web                     | No                                           | Casi todos los proyectos; el menor trabajo y riesgo | Sí                       |
+| Formulario embebido | El formulario de la tarjeta dentro de tu página (iframe del proveedor) | No (es el iframe del proveedor)              | Cuando la imagen de la página importa mucho         | Sí                       |
+| 3-D Secure          | La confirmación del banco, en el marco del proveedor                   | No                                           | Todo pago con tarjeta donde el banco lo pida        | Sí (SCA/PSD2)            |
+| Transferencia       | Datos para pagar fuera de la web y un comprobante para subir           | No                                           | Mercados donde las tarjetas son raras               | Sí                       |
 
 La página alojada (redirect) es la opción que deja tu alcance **PCI** lo más pequeño posible: el número de la tarjeta se
-escribe en el sitio del proveedor y tu web y tu backend nunca lo ven. Por eso la web no tiene campo para el número de
-tarjeta.
+escribe en el sitio del proveedor y tu web y tu backend nunca lo ven. El formulario embebido también es **SAQ A**, porque el
+iframe es del proveedor. Por eso la web no tiene campo para el número de tarjeta.
 
 ### Pagos de prueba (desarrollo)
 
 El proveedor `fake` del backend no cobra nada. Cuando está activo, la pantalla muestra un selector **Tarjeta de prueba**:
 
-| Tarjeta de prueba                     | Token                  | Lo que responde el backend                                                               |
-| ------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
-| Página del proveedor de prueba        | (redirect)             | El mismo flujo que un proveedor real                                                     |
-| Tarjeta que funciona                  | `fake_tok_success`     | `succeeded` al instante                                                                  |
-| Tarjeta rechazada                     | `fake_tok_decline`     | `failed` con `card_declined`                                                             |
-| Se cobró, pero se perdió la respuesta | `fake_tok_timeout`     | `unknown`                                                                                |
-| La petición nunca llega               | `fake_tok_unreachable` | `200` con `unknown`; luego los pagos nuevos se rechazan con `409 payment_being_verified` |
+| Tarjeta de prueba                     | Token                  | Lo que responde el backend                                                                   |
+| ------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
+| Página del proveedor de prueba        | (redirect)             | El mismo flujo que un proveedor real                                                         |
+| Tarjeta que funciona                  | `fake_tok_success`     | `succeeded` al instante                                                                      |
+| Tarjeta rechazada                     | `fake_tok_decline`     | `failed` con `card_declined`                                                                 |
+| Se cobró, pero se perdió la respuesta | `fake_tok_timeout`     | `unknown`                                                                                    |
+| La petición nunca llega               | `fake_tok_unreachable` | `200` con `unknown`; luego los pagos nuevos se rechazan con `409 payment_being_verified`     |
+| Tarjeta que pide confirmación         | `fake_tok_3ds`         | `requires_action` con `authenticate` y la `url` de una página del banco con Aprobar / Fallar |
+| Página de prueba dentro de esta       | (embebida)             | `embedded` con el `iframe_url` de una página del backend                                     |
 
 Sin el proveedor `fake` no hay selector. En producción nadie lo ve a menos que el backend tenga ahí el proveedor de prueba.
 
 Dos cosas que conviene saber del proveedor de prueba:
 
-- La opción **página alojada** va a `https://checkout.fake.invalid`, salvo que el backend tenga
-  `PAYMENTS.PROVIDERS.FAKE.CHECKOUT_URL` apuntando a una página tuya. Ese pago termina **solo** con un webhook firmado (o un
-  `confirm` que lo lea): nadie paga en esa página, así que para un pago completo y rápido usa una tarjeta de prueba.
+- La opción **página alojada** va a una página que sirve el backend (`COMPANY.BACKEND_HOST` + `/payments/fake/checkout`, o
+  `PAYMENTS.PROVIDERS.FAKE.CHECKOUT_URL` si está puesto) con los botones **Pagar y guardar la tarjeta**, **Pagar una vez**,
+  **Rechazar** y **Cancelar**. Cada botón devuelve al cliente a `/billing/return`, que le pregunta al backend. «Pagar una vez»
+  no guarda la tarjeta, así que la suscripción se renueva a mano.
 - «La petición nunca llega» es un caso del **backend** (su proveedor no responde): la respuesta es `unknown` y se le dice al
   cliente que no vuelva a pagar. El caso en que la llamada no llega a la web (se cae la red entre el navegador y la web) es
   otro: se prueba cortando la llamada, y termina en «No recibimos respuesta» con la misma clave.
+
+## Pagar dentro de la página: 3-D Secure y el formulario de tarjeta
+
+El backend dice por qué camino va cada pago (`next_action`). Además de la página alojada (`redirect`), la web abre otros tres:
+
+| `next_action`         | Lo que ve el cliente                                                                                                                     | Quién dibuja el formulario      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `authenticate`        | El banco pide confirmar el pago (3-D Secure): se abre el marco del proveedor, o la página del banco si hay una `url`                     | El proveedor (su SDK o marco)   |
+| `embedded`            | El formulario de la tarjeta del proveedor dentro del checkout (Payment Element de Stripe). El cliente pulsa **Pagar ahora** en la página | El proveedor (iframe)           |
+| `manual_instructions` | Los datos de una transferencia y un lugar para subir el comprobante (abajo)                                                              | Nadie: el dinero se mueve fuera |
+
+Las reglas que lo mantienen seguro, iguales para todo proveedor:
+
+- El SDK de un proveedor se abre solo cuando el backend da un `client_secret` **y** una clave pública (la trae la respuesta, o
+  `GET /plans` la da en `payment_providers[].public_config.publishable_key`). Sin las dos, la web sigue la `url` de la
+  respuesta (una página del proveedor) y, si tampoco hay, dice «No se pudo abrir esta forma de pagar» y ofrece otra. Nunca se
+  muestra como pagado.
+- El resultado nunca se toma del SDK ni del mensaje de un marco. Cuando el banco o el formulario terminan, el cliente va a
+  `/billing/return`, que le pregunta al backend, y solo `succeeded` es un éxito.
+- El número de la tarjeta se escribe en el iframe del proveedor: nunca llega a tu web ni a tu backend (**PCI SAQ A**, el nivel
+  más bajo). La web no tiene campo de tarjeta.
+- El código del SDK se carga **solo** en el checkout y en la página de regreso, y la Content-Security-Policy de esas dos páginas
+  es la única que abre los dominios de los proveedores (abajo). Todo lo demás conserva la política estricta.
+- Cambiar de idea es limpio: **Pagar de otra forma** cancela el pago que espera (`POST /me/payments/:id/cancel`) antes de que el
+  cliente elija otra vez, así no queda nada pendiente.
+- La clave del intento y sus datos (forma de pagar, cupón) siguen juntos, como arriba.
+
+### Qué proveedor usa qué flujo (decisiones que puedes cambiar en `provider-adapters.ts`)
+
+Es el único archivo que conoce nombres de proveedores; el resto de la web habla de flujos.
+
+| Proveedor       | Flujo que pide la web                                                                                            | Por qué                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Stripe          | `embedded` (Payment Element) cuando se conoce la clave pública y no es una prueba con tarjeta; si no, `redirect` | Estándar de la industria; la tarjeta no te toca |
+| PayPal          | `redirect`                                                                                                       | Su propia página de aprobación                  |
+| Tilopay         | `redirect`                                                                                                       | Su propia página                                |
+| Prueba (`fake`) | `redirect` (página alojada), `embedded` (un marco) o una tarjeta de prueba (`direct`)                            | Solo desarrollo                                 |
+| Manual          | `manual` (transferencia con comprobante)                                                                         | Mercados donde las tarjetas son raras           |
+
+**¿Cuál elijo?** Si tus clientes tienen tarjeta: Stripe `embedded` los deja en tu página; si quieres el menor trabajo, deja
+`redirect`. PayPal y Tilopay no piden nada de ti en la web. Un flujo con el token de la tarjeta escrita en un campo tuyo no se
+ofrece a propósito: pondría el número de la tarjeta en tu página.
+
+### Content-Security-Policy y los dominios de los proveedores
+
+El checkout y la página de regreso le preguntan al backend qué proveedores ofrece (`GET /plans`, guardado 30 segundos en el
+proxy) y abren **solo** los dominios de esos proveedores en su política: Stripe (`js.stripe.com`, `api.stripe.com`,
+`hooks.stripe.com`, `m.stripe.network` para scripts y marcos), PayPal y Tilopay solo como destino del formulario. El marco del
+proveedor de prueba es el origen de la API del backend.
+
+> **Las páginas del proveedor de prueba.** El backend las sirve en `COMPANY.BACKEND_HOST` (o en
+> `PAYMENTS.PROVIDERS.FAKE.CHECKOUT_URL` si está puesto). En desarrollo pon `COMPANY.BACKEND_HOST` con la dirección del
+> backend (por ejemplo `http://localhost:4020`) para que abran las páginas de prueba alojada, embebida y de 3-D Secure, y para
+> que la política permita el marco.
+
+## Pagar por transferencia
+
+Cuando el backend tiene el proveedor **manual** (`PAYMENTS.PROVIDERS.MANUAL`), el checkout lo ofrece como forma de pago. Al pulsar
+el botón se crea un pago que espera (`pending`) y la pantalla pasa a la transferencia:
+
+1. Los **datos** que da el backend: el monto, la **referencia** que el cliente escribe en el concepto y los datos del banco o
+   de SINPE (cada campo con su botón **Copiar**). Se usa el primer método activo del backend.
+2. El cliente **sube el comprobante** (PNG, JPG, WEBP o PDF, hasta 5 MB: el mismo límite de `PAYMENTS.PROOF_MAX_MB`), con
+   barra de progreso. La web revisa tipo y tamaño, y el backend los revisa otra vez. Un comprobante que no se aceptó se puede
+   reemplazar.
+3. El pago sigue `pending` y la pantalla dice **«Tu comprobante está en revisión»** con las horas que prometes
+   (`PAYMENTS.MANUAL_REVIEW_HOURS` de la web, 48 por defecto; `0` no promete tiempo).
+4. Un administrador lo **aprueba** o lo **rechaza** en la plataforma. Aprobado: el pago es `succeeded`, el plan empieza y se
+   avisa al cliente. Rechazado: el pago es `failed` con «El comprobante no fue aceptado» y el cliente empieza de nuevo. Mientras
+   tanto el cliente sigue el pago en **Mis pagos**.
+5. Mientras el pago espera el comprobante, **Cancelar este pago** lo cierra.
+
+La subida pasa por una ruta de la web (`/billing/payments/:id/proof`) que revisa el origen, la sesión, el permiso y el tamaño
+antes de enviarla al backend con la clave de API, que el navegador nunca ve.
+
+## Cupones
+
+Un cupón es un código que da el proyecto (una oferta). La web **nunca calcula un descuento**: se lo pregunta al backend
+(`GET /me/coupons/quote`) y muestra lo que responde.
+
+- En el checkout de una compra y de una renovación aparece **¿Tienes un cupón?**. Al aplicarlo se ve el descuento y el monto del
+  primer cobro; el backend cobra con el mismo código. En una renovación la web muestra solo el descuento: el monto final, con
+  el crédito que tiene el cliente, se confirma al pagar.
+- Las razones por las que se rechaza un código se dicen en el idioma del cliente: no existe, venció, no tiene usos, no vale
+  para este plan.
+- En **Mis pagos** una tarjeta lista los cupones que el cliente canjeó y deja canjear uno para los próximos cobros
+  (`POST /me/coupons/redeem`).
+- Con `PAYMENTS.COUPONS` apagado (`tenshi-frontend-config.json`) nada de esto se muestra; el backend sigue decidiendo.
+
+## Mis pagos, recibos y datos de facturación
+
+Tres pestañas más junto a **Uso** (solo aparecen cuando hay una forma de pagar y la persona administra la facturación; las
+demás no ven nada y las direcciones responden 404):
+
+| Pestaña                  | Dirección                                    | Qué tiene                                                                                                                                                                                                               |
+| ------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pagos**                | `/billing/payments`, `/billing/payments/:id` | Cada pago con su estado; búsqueda por referencia y filtro por estado. El detalle tiene las líneas, la razón del fallo, **Continuar a la página de pago** o **Cancelar** mientras espera, y el panel de la transferencia |
+| **Recibos**              | `/billing/receipts`, `/billing/receipts/:id` | Los 100 recibos más nuevos (el backend no los filtra); el detalle tiene las líneas, el descuento y el crédito, y **Descargar PDF** (la web lo entrega, sin clave en el navegador)                                       |
+| **Datos de facturación** | `/billing/details`                           | Razón social, identificación tributaria y dirección que van en los **próximos** recibos. Un recibo ya emitido nunca cambia. Solo el dueño o un admin edita; los demás leen                                              |
+
+El estado de un pago es siempre el del backend: un pago está **Pagado** solo cuando dice `succeeded`.
+
+## Qué cobra una renovación
+
+La suscripción muestra **Próximo cobro** (`subscription.next_charge`): el monto, el descuento del cupón y el crédito que el
+backend aplicará, y el total. Está vacío cuando la suscripción termina, se renueva sola (cobra el proveedor) o no tiene precio.
+Cuando un **cambio a un plan menor** espera el fin del periodo y el siguiente periodo ya se pagó, el cambio ya no se puede
+deshacer (`409 next_period_paid`) y la pantalla lo dice.
 
 ## La prueba gratis y la tarjeta
 
@@ -231,11 +344,14 @@ navegador:
 
 Nada de esto se impone a un proyecto (principio: todo es configurable):
 
-| Si tu proyecto…                    | Entonces…                                                                                                                                                                                                                           |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No tiene módulo billing o payments | `/billing/checkout` da 404 y ninguna pantalla enlaza a él                                                                                                                                                                           |
-| Es `single` o `multi`              | Las mismas pantallas; cambia quién paga                                                                                                                                                                                             |
-| Usa prueba al `end` o al `start`   | Cambia el botón de la prueba (un clic, o el checkout)                                                                                                                                                                               |
-| Renueva sola o a mano              | Las formas de pago lo dicen; **Pagar ahora** aparece solo en renovaciones que se pagan a mano (por vencer o atrasadas). Una atrasada que el proveedor reintenta sola lo dice y no tiene botón (cambiar la tarjeta es de la fase 2c) |
-| No tiene `required_consents`       | Un registro simple y sin compuerta                                                                                                                                                                                                  |
-| No tiene el proveedor `fake`       | Sin selector de tarjetas de prueba                                                                                                                                                                                                  |
+| Si tu proyecto…                                                 | Entonces…                                                                                                                                                                                                                           |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No tiene módulo billing o payments                              | `/billing/checkout` da 404 y ninguna pantalla enlaza a él                                                                                                                                                                           |
+| Es `single` o `multi`                                           | Las mismas pantallas; cambia quién paga                                                                                                                                                                                             |
+| Usa prueba al `end` o al `start`                                | Cambia el botón de la prueba (un clic, o el checkout)                                                                                                                                                                               |
+| Renueva sola o a mano                                           | Las formas de pago lo dicen; **Pagar ahora** aparece solo en renovaciones que se pagan a mano (por vencer o atrasadas). Una atrasada que el proveedor reintenta sola lo dice y no tiene botón (cambiar la tarjeta es de la fase 2c) |
+| No tiene `required_consents`                                    | Un registro simple y sin compuerta                                                                                                                                                                                                  |
+| Apaga `PAYMENTS.COUPONS`                                        | Sin campo de cupón en el checkout ni tarjeta de cupones en Mis pagos                                                                                                                                                                |
+| No tiene proveedor manual                                       | Sin transferencia ni subida de comprobante                                                                                                                                                                                          |
+| No hay forma de pagar o la persona no administra la facturación | Sin pestañas de Pagos, Recibos ni Datos de facturación, y sus direcciones dan 404                                                                                                                                                   |
+| No tiene el proveedor `fake`                                    | Sin selector de tarjetas de prueba                                                                                                                                                                                                  |

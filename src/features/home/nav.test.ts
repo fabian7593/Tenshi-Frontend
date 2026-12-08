@@ -51,7 +51,7 @@ describe("entries of the platform features (specs/030, section 4)", () => {
     const context = makeContext({
       permissions: new Map([
         ["user.get_all", "all"],
-        ["role.get_all", "all"],
+        ["role.manage", "all"],
         ["audit.get_all", "all"],
       ]),
       modules: new Set(["users", "roles", "audit"]),
@@ -61,10 +61,18 @@ describe("entries of the platform features (specs/030, section 4)", () => {
     );
   });
 
+  it("hides the roles from who can only list them (an owner of a company lists the templates to give one)", () => {
+    const lister = makeContext({
+      permissions: new Map([["role.get_all", "all"]]),
+      modules: new Set(["users", "roles"]),
+    });
+    expect(entries(lister)).not.toContain("platform.roles");
+  });
+
   it("hides them without the permission or when the module is off", () => {
     expect(entries(makeContext({ permissions: new Map() }))).not.toContain("platform.users");
     const off = makeContext({
-      permissions: new Map([["role.get_all", "all"]]),
+      permissions: new Map([["role.manage", "all"]]),
       modules: new Set(["users"]),
     });
     expect(entries(off)).not.toContain("platform.roles");

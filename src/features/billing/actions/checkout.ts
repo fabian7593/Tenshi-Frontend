@@ -10,7 +10,8 @@ import { CHECKOUT_KINDS, type CheckoutKind } from "../checkout-rules";
 import { confirmPayment, getPayment, payChange, renew, subscribe } from "../dal/payments";
 import type { Method, PaymentAnswer } from "../dal/payments";
 import { failureOf } from "../failure";
-import { FAKE_PROVIDER, isFakeToken, outcomeOf } from "../payment-rules";
+import { cleanCouponCode, takesCoupon } from "../coupon-rules";
+import { FAKE_PROVIDER, isFakeToken, isFlow, outcomeOf } from "../payment-rules";
 import { returnParamsOf } from "../return-rules";
 import type { CheckoutState, PaymentState } from "../state";
 
@@ -36,17 +37,26 @@ export interface CheckoutInput {
   flow: string;
   /** The test card of the fake provider; `null` for every other way. */
   token: string | null;
+  /** A coupon that rides with this payment (a purchase, or the next period); `null`: none. */
+  coupon: string | null;
   /** The `Idempotency-Key` of this attempt. */
   key: string;
 }
 
 const INVALID: CheckoutState = { view: { kind: "refused" } };
 
-/** What the browser asks to pay with, checked: a real provider has a hosted page, only the fake takes a test token. */
+/**
+ * What the browser asks to pay with, checked. A provider is paid on its hosted page (`redirect`), in its own element
+ * inside this page (`embedded`: the card never touches this web or the backend), or by hand (`manual`: a transfer). Only
+ * the test provider takes a token (`direct`): a real card is never typed into this web.
+ */
 function methodOf(input: CheckoutInput): Method | null {
   if (!PROVIDER.test(input.provider)) return null;
-  if (input.flow === "redirect") return { provider: input.provider, flow: "redirect", token: null };
-  if (input.flow === "direct" && input.provider === FAKE_PROVIDER && isFakeToken(input.token))
+  const flow: unknown = input.flow;
+  if (!isFlow(flow)) return null;
+  if (flow === "redirect" || flow === "embedded" || flow === "manual")
+    return { provider: input.provider, flow, token: null };
+  if (input.provider === FAKE_PROVIDER && isFakeToken(input.token))
     return { provider: input.provider, flow: "direct", token: input.token };
   return null;
 }
@@ -67,19 +77,28 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
     return INVALID;
 
   const { kind, planCode, priceId } = input;
+  // A coupon rides only with a purchase or the next period, and only a well formed code is sent (the backend judges it)
+  const coupon = takesCoupon(kind) && input.coupon !== null ? cleanCouponCode(input.coupon) : null;
+  if (input.coupon !== null && takesCoupon(kind) && coupon === null) return INVALID;
   const needsPrice = kind === "buy" || kind === "trial" || kind === "change";
   if (needsPrice && !isId(priceId)) return INVALID;
   if ((kind === "buy" || kind === "trial") && (planCode === null || !PLAN_CODE.test(planCode)))
     return INVALID;
 
   let result;
-  if (kind === "renew") result = await renew(session, { method }, input.key);
+  if (kind === "renew") result = await renew(session, { method, couponCode: coupon }, input.key);
   else if (kind === "change")
     result = await payChange(session, { priceId: priceId as number, method }, input.key);
   else
     result = await subscribe(
       session,
-      { planCode: planCode as string, priceId: priceId as number, trial: kind === "trial", method },
+      {
+        planCode: planCode as string,
+        priceId: priceId as number,
+        trial: kind === "trial",
+        method,
+        couponCode: coupon,
+      },
       input.key,
     );
 
@@ -107,7 +126,7 @@ async function stateOfAnswer(answer: PaymentAnswer, session: SessionData): Promi
   // Paid: the plan chosen before is used up (the backend removes it by itself, the cookie of this browser is cleared)
   await forgetPlanIntent(session);
   // Only when this browser has the cookie: an action that writes a cookie makes Next draw the page again, and the page of a
-  // change that was just made sees nothing left to pay and redirects, which would swallow the «Payment confirmed» screen
+  // change that was just made sees nothing left to pay and redirects, which would swallow the Â«Payment confirmedÂ» screen
   if ((await readPlanIntent()) !== null) await clearPlanIntent();
   // No revalidation of /billing here: this very page is `buy` and would redirect to the plans (the subscription is alive
   // now) and swallow the success screen. The pages of billing are dynamic: they read the backend on every visit.

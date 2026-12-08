@@ -31,6 +31,7 @@ function run(
     cookie?: string;
     refresh?: RefreshFunction;
     config?: WebConfig;
+    providers?: () => Promise<{ name: string; flows: string[] }[]>;
   } = {},
 ) {
   const refresh =
@@ -46,6 +47,7 @@ function run(
       renewer: createRenewer({ refresh, now: () => clock }),
       now: () => clock,
       nonce: () => "NONCE",
+      ...(init.providers === undefined ? {} : { providers: init.providers }),
     }),
   };
 }
@@ -283,5 +285,31 @@ describe("locale cookie", () => {
     expect(setCookies(result).find((line) => line.startsWith("tenshi_locale="))).toMatch(
       /^tenshi_locale=en/,
     );
+  });
+});
+
+describe("the policy of the checkout routes", () => {
+  const stripe = () => Promise.resolve([{ name: "stripe", flows: ["redirect", "embedded"] }]);
+  const csp = async (
+    path: string,
+    providers?: () => Promise<{ name: string; flows: string[] }[]>,
+  ) =>
+    (await run({ path, ...(providers === undefined ? {} : { providers }) }).response).headers.get(
+      "content-security-policy",
+    );
+
+  it("opens the domains of the provider on the checkout and the return page, and nowhere else", async () => {
+    expect(await csp("/billing/checkout", stripe)).toContain("https://js.stripe.com");
+    expect(await csp("/billing/return", stripe)).toContain("https://js.stripe.com");
+    expect(await csp("/billing", stripe)).not.toContain("stripe");
+    expect(await csp("/account", stripe)).not.toContain("stripe");
+  });
+
+  it("keeps the strict policy when the backend offers nothing to open, or cannot be asked", async () => {
+    expect(await csp("/billing/checkout", () => Promise.resolve([]))).not.toContain("stripe");
+    expect(await csp("/billing/checkout", () => Promise.reject(new Error("down")))).not.toContain(
+      "frame-src",
+    );
+    expect(await csp("/billing/checkout")).not.toContain("frame-src");
   });
 });

@@ -12,7 +12,14 @@ import {
 } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import { getConfig } from "@/lib/config/server";
-import { nextActionOf, type NextActionView, type PaymentView } from "../payment-rules";
+import {
+  nextActionOf,
+  type Flow,
+  type NextActionView,
+  type PaymentView,
+  type RawNextAction,
+} from "../payment-rules";
+import type { PaymentDetailView, PaymentRow, ProofView } from "../payment-list-rules";
 import type { SubscriptionView } from "../subscription-rules";
 import { subscriptionWire, toSubscriptionView } from "./subscription-wire";
 
@@ -30,6 +37,8 @@ function call<S extends z.ZodType>(
   schema: S,
   options: {
     body?: unknown;
+    /** A file, sent as multipart. */
+    formData?: FormData;
     query?: Record<string, string | number>;
     idempotencyKey?: string;
     /** A call that moves money waits longer than the others: the backend itself waits for the provider (15 s). */
@@ -47,7 +56,26 @@ function call<S extends z.ZodType>(
   });
 }
 
-const nextActionWire = z.object({ type: z.string(), url: z.string().nullish() }).loose();
+/** What the backend says to do next: every type brings its own fields, all of them optional here. */
+const nextActionWire = z
+  .object({
+    type: z.string(),
+    url: z.string().nullish(),
+    provider: z.string().nullish(),
+    client_secret: z.string().nullish(),
+    publishable_key: z.string().nullish(),
+    iframe_url: z.string().nullish(),
+    sdk_token: z.string().nullish(),
+    method: z.string().nullish(),
+    reference: z.string().nullish(),
+    amount: z.number().nullish(),
+    currency: z.string().nullish(),
+    amount_display: z.string().nullish(),
+    instructions: z.record(z.string(), z.unknown()).nullish(),
+  })
+  .loose();
+const rawAction = (wire: z.infer<typeof nextActionWire> | undefined): RawNextAction | undefined =>
+  wire;
 
 export const paymentWire = z.object({
   id: z.number().int(),
@@ -59,6 +87,10 @@ export const paymentWire = z.object({
   purpose: z.string().optional(),
   failure_reason: z.string().nullish(),
   succeeded_at: z.string().nullish(),
+  flow: z.string().nullish(),
+  amount_refunded: z.number().int().nullish(),
+  created_date: z.string().nullish(),
+  plan_code: z.string().nullish(),
   next_action: nextActionWire.optional(),
 });
 type PaymentWire = z.infer<typeof paymentWire>;
@@ -98,7 +130,7 @@ function toAnswer(data: z.infer<typeof answerWire>["data"]): PaymentAnswer {
   return {
     payment,
     // The answer carries the next action at the top; the payment repeats it
-    nextAction: nextActionOf(data.next_action ?? data.payment?.next_action),
+    nextAction: nextActionOf(rawAction(data.next_action ?? data.payment?.next_action)),
     subscription:
       data.subscription === null || data.subscription === undefined
         ? null
@@ -109,7 +141,7 @@ function toAnswer(data: z.infer<typeof answerWire>["data"]): PaymentAnswer {
 /** How the payment is made: the provider, the flow, and (only the fake provider) the token of a test card. */
 export interface Method {
   provider: string;
-  flow: "redirect" | "direct";
+  flow: Flow;
   token: string | null;
 }
 
@@ -126,7 +158,14 @@ const methodBody = (method: Method): Record<string, string> => ({
  */
 export async function subscribe(
   session: SessionData,
-  input: { planCode: string; priceId: number; trial: boolean; method: Method },
+  input: {
+    planCode: string;
+    priceId: number;
+    trial: boolean;
+    method: Method;
+    /** A coupon to redeem with this purchase (the same key never redeems it twice). */
+    couponCode?: string | null;
+  },
   idempotencyKey: string,
 ): Promise<Result<PaymentAnswer, ApiError>> {
   const result = await call(session, "POST", "/me/subscription", answerWire, {
@@ -134,6 +173,7 @@ export async function subscribe(
       plan_code: input.planCode,
       price_id: input.priceId,
       ...(input.trial ? { trial: true } : {}),
+      ...(input.couponCode == null ? {} : { coupon_code: input.couponCode }),
       ...methodBody(input.method),
     },
     idempotencyKey,
@@ -149,7 +189,6 @@ export async function payChange(
   idempotencyKey: string,
 ): Promise<Result<PaymentAnswer, ApiError>> {
   const result = await call(session, "POST", "/me/subscription/change", answerWire, {
-    // A whole number: the contract says `string` here, but the real backend refuses anything that is not an integer
     body: { price_id: input.priceId, ...methodBody(input.method) },
     idempotencyKey,
     pays: true,
@@ -160,11 +199,14 @@ export async function payChange(
 /** `POST /me/subscription/renew`: pays one more period of the CURRENT subscription (the web sends neither plan nor price). */
 export async function renew(
   session: SessionData,
-  input: { method: Method },
+  input: { method: Method; couponCode?: string | null },
   idempotencyKey: string,
 ): Promise<Result<PaymentAnswer, ApiError>> {
   const result = await call(session, "POST", "/me/subscription/renew", answerWire, {
-    body: methodBody(input.method),
+    body: {
+      ...methodBody(input.method),
+      ...(input.couponCode == null ? {} : { coupon_code: input.couponCode }),
+    },
     idempotencyKey,
     pays: true,
   });
@@ -215,4 +257,104 @@ export async function confirmPayment(
     pays: true,
   });
   return result.ok ? ok(toPayment(result.value.data)) : result;
+}
+
+const proofWire = z.object({
+  id: z.number().int(),
+  file_name: z.string(),
+  content_type: z.string(),
+  size: z.number().int(),
+  status: z.string(),
+  review_note: z.string().nullish(),
+  created_date: z.string().nullish(),
+});
+
+const rowWire = paymentWire;
+const detailFullWire = envelope(
+  paymentWire.extend({ proofs: z.array(proofWire.partial({ status: true })).nullish() }),
+);
+
+const toRow = (wire: PaymentWire): PaymentRow => ({
+  ...toPayment(wire),
+  flow: wire.flow ?? null,
+  amountRefunded: wire.amount_refunded ?? 0,
+  createdAt: wire.created_date ?? null,
+  planCode: wire.plan_code ?? null,
+});
+
+/** `GET /me/payments`: one page of my payments (the organization's in multi mode), searched and sorted by the backend. */
+export async function listMyPayments(
+  session: SessionData,
+  query: Record<string, string | number>,
+): Promise<Result<{ rows: PaymentRow[]; total: number }, ApiError>> {
+  const result = await call(session, "GET", "/me/payments", listEnvelope(rowWire), { query });
+  if (!result.ok) return result;
+  return ok({
+    rows: result.value.data.map(toRow),
+    total: result.value.pagination?.total ?? result.value.data.length,
+  });
+}
+
+/** `GET /me/payments/{id}`: one payment with what to do next and the receipts uploaded for it. */
+export async function getPaymentDetail(
+  session: SessionData,
+  id: number,
+): Promise<Result<PaymentDetailView, ApiError>> {
+  const result = await call(session, "GET", `/me/payments/${String(id)}`, detailFullWire, {
+    pays: true,
+  });
+  if (!result.ok) return result;
+  const wire = result.value.data;
+  const proofs: ProofView[] = (wire.proofs ?? []).map((proof) => ({
+    id: proof.id,
+    fileName: proof.file_name,
+    contentType: proof.content_type,
+    size: proof.size,
+    status: proof.status ?? "pending",
+    reviewNote: proof.review_note ?? null,
+    createdAt: proof.created_date ?? null,
+  }));
+  return ok({ ...toRow(wire), nextAction: nextActionOf(rawAction(wire.next_action)), proofs });
+}
+
+/** `POST /me/payments/{id}/cancel`: stops a payment that is still waiting (a transfer nobody made, a page left open). */
+export async function cancelMyPayment(
+  session: SessionData,
+  id: number,
+): Promise<Result<PaymentView, ApiError>> {
+  const result = await call(session, "POST", `/me/payments/${String(id)}/cancel`, detailWire, {
+    body: {},
+  });
+  return result.ok ? ok(toPayment(result.value.data)) : result;
+}
+
+/**
+ * `POST /me/payments/{id}/proof`: the receipt of a payment made by hand, one file (multipart). The bytes go from the
+ * browser to the web and from the web to the backend; the token never reaches the browser.
+ */
+export async function uploadProof(
+  session: SessionData,
+  id: number,
+  file: File,
+): Promise<Result<ProofView, ApiError>> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  const result = await call(
+    session,
+    "POST",
+    `/me/payments/${String(id)}/proof`,
+    envelope(proofWire),
+    { formData: form, pays: true },
+  );
+  if (!result.ok) return result;
+  const proof = result.value.data;
+  return ok({
+    id: proof.id,
+    fileName: proof.file_name,
+    contentType: proof.content_type,
+    size: proof.size,
+    status: proof.status,
+    reviewNote: proof.review_note ?? null,
+    createdAt: proof.created_date ?? null,
+  });
 }

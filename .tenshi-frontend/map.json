@@ -99,7 +99,12 @@
     "routes": [
       "/billing",
       "/billing/checkout",
+      "/billing/details",
+      "/billing/payments",
+      "/billing/payments/[id]",
       "/billing/plans",
+      "/billing/receipts",
+      "/billing/receipts/[id]",
       "/billing/return",
       "/billing/usage",
       "/platform/plans",
@@ -120,24 +125,40 @@
       "subscription.update"
     ],
     "operations": [
-      "GET /plans"
+      "GET /me/billing_details",
+      "GET /me/coupons",
+      "GET /me/coupons/quote",
+      "GET /me/receipts",
+      "GET /me/receipts/get",
+      "GET /me/receipts/pdf",
+      "GET /plans",
+      "POST /me/coupons/redeem",
+      "PUT /me/billing_details"
     ],
     "tests": [
       "billing/actions/checkout.test.ts",
       "billing/actions/subscription.test.ts",
       "billing/admin-rules.test.ts",
+      "billing/billing-details-rules.test.ts",
       "billing/change-rules.test.ts",
       "billing/checkout-result-rules.test.ts",
       "billing/checkout-rules.test.ts",
       "billing/components/billing-screens.test.tsx",
       "billing/components/checkout-form.test.tsx",
+      "billing/components/provider-panels.test.tsx",
+      "billing/coupon-rules.test.ts",
+      "billing/frame-rules.test.ts",
       "billing/money.test.ts",
+      "billing/payment-list-rules.test.ts",
       "billing/payment-rules.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
       "billing/plan-rules.test.ts",
+      "billing/proof-rules.test.ts",
+      "billing/provider-adapters.test.ts",
       "billing/quota.test.ts",
       "billing/return-rules.test.ts",
+      "billing/route-handlers.test.ts",
       "billing/subscription-rules.test.ts",
       "billing/usage-rules.test.ts"
     ]
@@ -247,7 +268,6 @@
       "/platform/roles/new"
     ],
     "permissions": [
-      "role.get_all",
       "role.manage",
       "user.get_all"
     ],

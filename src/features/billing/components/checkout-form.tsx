@@ -1,27 +1,30 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { Button, InlineAlert, RadioGroup, Select } from "@/components/ui";
+import type { CouponQuote } from "../coupon-rules";
+import { takesCoupon } from "../coupon-rules";
 import type { LegalKind, LegalLink } from "@/features/legal";
 import { checkoutAction } from "../actions/checkout";
 import { attemptSnapshot, clearAttempt, subscribeAttempts, writeAttempt } from "../attempt-store";
 import { formStays, resultKindOf } from "../checkout-result-rules";
 import type { CheckoutKind } from "../checkout-rules";
 import {
-  FAKE_PROVIDER,
-  FAKE_TOKENS,
   attemptAfter,
   attemptFor,
   attemptSlot,
   parseAttempt,
   type Attempt,
-  type MethodOption,
-} from "../payment-rules";
+} from "../attempt-rules";
+import { FAKE_PROVIDER, FAKE_TOKENS, type Flow, type MethodOption } from "../payment-rules";
+import { formatMoney } from "../money";
+import { resolveOutcome } from "../provider-adapters";
 import type { CheckoutState } from "../state";
 import { CheckoutResult } from "./checkout-result";
+import { CouponField } from "./coupon-field";
 
 /** A link to a legal text: a page of this web, or the page of the project's own site (opened in a new tab). */
 function LegalAnchor({ link, children }: { link: LegalLink; children: ReactNode }) {
@@ -43,6 +46,8 @@ function LegalAnchor({ link, children }: { link: LegalLink; children: ReactNode 
 
 /** The way of the fake provider that goes through its hosted page, as the other providers do. */
 const HOSTED = "redirect";
+/** The way of the fake provider that draws its page inside this one (an iframe). */
+const IN_PAGE = "embedded";
 
 /**
  * The method picker and the one button that pays. The attempt has ONE `Idempotency-Key`, kept in the tab TOGETHER with
@@ -60,6 +65,8 @@ export function CheckoutForm({
   methods,
   payLabel,
   legal,
+  couponPriceId = null,
+  reviewHours = 0,
 }: {
   kind: CheckoutKind;
   planCode: string | null;
@@ -68,12 +75,18 @@ export function CheckoutForm({
   /** The text of the button, with the amount the backend says is due (the page wrote it). */
   payLabel: string;
   legal: Record<LegalKind, LegalLink>;
+  /** The price a coupon is quoted against (`PAYMENTS.COUPONS` on, buy and renew only); `null`: no coupon field. */
+  couponPriceId?: number | null;
+  /** `PAYMENTS.MANUAL_REVIEW_HOURS`: the time a receipt takes to be reviewed. */
+  reviewHours?: number;
 }) {
   const t = useTranslations("billing.checkout");
+  const locale = useLocale();
   const router = useRouter();
   const [pickedProvider, setPickedProvider] = useState(methods[0]?.provider ?? "");
   const [pickedCard, setPickedCard] = useState<string>(HOSTED);
   const [state, setState] = useState<CheckoutState | null>(null);
+  const [quote, setQuote] = useState<CouponQuote | null>(null);
   const [pending, startTransition] = useTransition();
   const busy = useRef(false);
 
@@ -102,23 +115,35 @@ export function CheckoutForm({
       ? pickedCard
       : kept.data.flow === "direct" && kept.data.token !== null
         ? kept.data.token
-        : HOSTED;
+        : kept.data.flow === "embedded"
+          ? IN_PAGE
+          : HOSTED;
 
   const shown = resultKindOf(shownState);
   const fake = provider === FAKE_PROVIDER;
   const chosen = methods.find((method) => method.provider === provider);
+  const couponAllowed = couponPriceId !== null && takesCoupon(kind) && kept === null;
   const labelOf = (name: string) => (t.has(`providers.${name}`) ? t(`providers.${name}`) : name);
 
   const pay = () => {
     if (busy.current || (kept === null && chosen === undefined)) return;
-    // The fake provider takes a test card ("redirect" = its hosted page); every other provider is paid on its own page
-    const direct = fake && card !== HOSTED;
+    // The fake provider takes a test card ("redirect" = its hosted page, "embedded" = its page inside this one); every
+    // other provider is paid the way its adapter says (`chosen.flow`)
+    const direct = fake && card !== HOSTED && card !== IN_PAGE;
+    const flow: Flow = fake
+      ? direct
+        ? "direct"
+        : card === IN_PAGE
+          ? "embedded"
+          : "redirect"
+      : (chosen?.flow ?? "redirect");
     const attempt = attemptFor(
       kept,
       {
         provider,
-        flow: direct ? "direct" : "redirect",
+        flow,
         token: direct ? card : null,
+        coupon: couponAllowed ? (quote?.code ?? null) : null,
       },
       () => crypto.randomUUID(),
     );
@@ -137,6 +162,7 @@ export function CheckoutForm({
             provider: attempt.data.provider,
             flow: attempt.data.flow,
             token: attempt.data.token,
+            coupon: attempt.data.coupon,
             key: attempt.key,
           });
         } catch {
@@ -148,8 +174,10 @@ export function CheckoutForm({
           clearAttempt(slot);
           setMemory(null);
         }
-        setState(result);
-        const outcome = result.outcome;
+        // An authentication goes to the SDK of the provider or to its page, whichever the answer allows
+        const outcome =
+          result.outcome === undefined ? undefined : resolveOutcome(result.outcome, methods);
+        setState(outcome === undefined ? result : { ...result, outcome });
         if (outcome?.kind === "redirect") window.location.assign(outcome.url);
         else if (outcome?.kind === "waiting")
           router.push(`/billing/return?payment=${encodeURIComponent(outcome.reference)}`);
@@ -162,7 +190,16 @@ export function CheckoutForm({
   const retry = shown === "failed" || shown === "error" || shown === "lost";
   return (
     <div className="flex flex-col gap-5">
-      {shownState === null ? null : <CheckoutResult state={shownState} kind={kind} />}
+      {shownState === null ? null : (
+        <CheckoutResult
+          state={shownState}
+          kind={kind}
+          reviewHours={reviewHours}
+          onOther={() => {
+            setState(null);
+          }}
+        />
+      )}
       {formStays(shown) ? (
         <>
           <RadioGroup
@@ -184,12 +221,24 @@ export function CheckoutForm({
                 onValueChange={setPickedCard}
                 options={[
                   { value: HOSTED, label: t("testCard.hosted") },
+                  ...(chosen?.flows.includes("embedded") === true
+                    ? [{ value: IN_PAGE, label: t("testCard.embedded") }]
+                    : []),
                   ...FAKE_TOKENS.map((token) => ({ value: token, label: t(`testCard.${token}`) })),
                 ]}
                 disabled={pending || locked}
               />
               <InlineAlert tone="info">{t("testCard.note")}</InlineAlert>
             </div>
+          ) : null}
+          {couponAllowed ? (
+            <CouponField
+              priceId={couponPriceId}
+              applied={quote}
+              onApplied={setQuote}
+              disabled={pending}
+              showTotal={kind !== "renew"}
+            />
           ) : null}
           <Button
             variant="primary"
@@ -200,7 +249,12 @@ export function CheckoutForm({
             onClick={pay}
             data-testid="checkout-pay"
           >
-            {retry ? t("retry") : payLabel}
+            {retry
+              ? t("retry")
+              : couponAllowed && quote !== null && kind === "buy"
+                ? // The first charge with the coupon, as the backend quoted it
+                  t("pay.now", { amount: formatMoney(quote.total, quote.currency, locale) })
+                : payLabel}
           </Button>
         </>
       ) : null}

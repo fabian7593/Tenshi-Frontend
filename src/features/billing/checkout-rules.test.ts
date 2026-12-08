@@ -19,6 +19,7 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   scheduledChange: null,
   paymentMethod: null,
   price: null,
+  nextCharge: null,
   ...patch,
 });
 
@@ -36,12 +37,25 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   trialAvailable: false,
 });
 
+const NEXT = {
+  priceId: 2,
+  planCode: "pro",
+  amount: 19000,
+  discount: 0,
+  credit: 0,
+  total: 19000,
+  currency: "USD",
+  interval: "year",
+  intervalCount: 1,
+} as const;
+
 describe("orderOfRenewal", () => {
-  it("charges the price the subscription is on, not the first price of the plan", () => {
+  it("charges what the backend says the next period costs (`next_charge`), not the first price of the plan", () => {
     const order = orderOfRenewal(
       mine(
         sub({
           price: { priceId: 2, amount: 19000, currency: "USD", interval: "year", intervalCount: 1 },
+          nextCharge: NEXT,
         }),
       ),
     );
@@ -51,6 +65,41 @@ describe("orderOfRenewal", () => {
       dueNow: 19000,
       interval: "year",
       intervalCount: 1,
+    });
+  });
+
+  it("charges the total of the backend, with the coupon and the credit already taken off", () => {
+    const order = orderOfRenewal(
+      mine(sub({ nextCharge: { ...NEXT, discount: 3000, credit: 2000, total: 14000 } })),
+    );
+    expect(order).toMatchObject({
+      amount: 19000,
+      dueNow: 14000,
+      renewal: { discount: 3000, credit: 2000, downgrade: null },
+    });
+  });
+
+  it("names the plan that waits when a downgrade is scheduled, and says when it applies", () => {
+    const order = orderOfRenewal(
+      mine(
+        sub({
+          nextCharge: { ...NEXT, planCode: "basic", amount: 900, total: 900, interval: "month" },
+          scheduledChange: {
+            priceId: 5,
+            planCode: "basic",
+            planName: "Basic",
+            amount: 900,
+            currency: "USD",
+            interval: "month",
+            appliesAt: "2027-11-27T00:00:00Z",
+          },
+        }),
+      ),
+    );
+    expect(order).toMatchObject({
+      planName: "Basic",
+      dueNow: 900,
+      renewal: { downgrade: { planName: "Basic", on: "2027-11-27T00:00:00Z" } },
     });
   });
 

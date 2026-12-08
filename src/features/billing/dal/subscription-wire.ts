@@ -36,6 +36,18 @@ const scheduledWire = z.object({
   applies_at: z.string(),
 });
 
+const nextChargeWire = z.object({
+  price_id: z.number().int(),
+  plan_code: z.string(),
+  amount: z.number().int(),
+  discount: z.number().int(),
+  credit: z.number().int(),
+  total: z.number().int(),
+  currency: z.string(),
+  interval,
+  interval_count: z.number().int(),
+});
+
 /** One subscription: the fields of the list and of every action; the detail adds the next two. */
 export const subscriptionWire = z.object({
   id: z.number().int(),
@@ -53,9 +65,12 @@ export const subscriptionWire = z.object({
   renews_automatically: z.boolean(),
   renewal_notice_at: date,
   scheduled_change: scheduledWire.nullish(),
-  payment_method: z.object({ brand: z.string(), last4: z.string() }).nullish(),
+  // A wallet (PayPal) has no card number: `last4` is null (backend 2.1n)
+  payment_method: z.object({ brand: z.string(), last4: z.string().nullish() }).nullish(),
   /** Only `GET /me/subscription` carries it. */
   price: priceWire.nullish(),
+  /** Only `GET /me/subscription` carries it (backend 2.1n.2): what paying the next period charges. */
+  next_charge: nextChargeWire.nullish(),
 });
 export type SubscriptionWire = z.infer<typeof subscriptionWire>;
 
@@ -90,7 +105,24 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
     renewsAutomatically: wire.renews_automatically,
     renewalNoticeAt: wire.renewal_notice_at ?? null,
     scheduledChange: wire.scheduled_change == null ? null : toScheduled(wire.scheduled_change),
-    paymentMethod: wire.payment_method ?? null,
+    paymentMethod:
+      wire.payment_method == null
+        ? null
+        : { brand: wire.payment_method.brand, last4: wire.payment_method.last4 ?? null },
+    nextCharge:
+      wire.next_charge == null
+        ? null
+        : {
+            priceId: wire.next_charge.price_id,
+            planCode: wire.next_charge.plan_code,
+            amount: wire.next_charge.amount,
+            discount: wire.next_charge.discount,
+            credit: wire.next_charge.credit,
+            total: wire.next_charge.total,
+            currency: wire.next_charge.currency,
+            interval: asInterval(wire.next_charge.interval),
+            intervalCount: wire.next_charge.interval_count,
+          },
     price:
       wire.price == null
         ? null

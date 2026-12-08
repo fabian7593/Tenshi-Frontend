@@ -462,6 +462,28 @@
       },
       "additionalProperties": false
     },
+    "PAYMENTS": {
+      "default": {
+        "COUPONS": true,
+        "MANUAL_REVIEW_HOURS": 48
+      },
+      "type": "object",
+      "properties": {
+        "COUPONS": {
+          "default": true,
+          "description": "Shows the coupon field at the checkout and the coupons of the payments tab. The backend still decides: without the coupons module the field hides itself",
+          "type": "boolean"
+        },
+        "MANUAL_REVIEW_HOURS": {
+          "default": 48,
+          "description": "How long, in hours, your team takes to review the receipt of a bank transfer. It is the promise written on the screen \"in review\"; 0 says no time",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 720
+        }
+      },
+      "additionalProperties": false
+    },
     "I18N": {
       "default": {
         "DEFAULT_LOCALE": "en",

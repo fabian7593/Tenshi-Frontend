@@ -88,6 +88,36 @@ async function readLimited(response: Response, limit: number): Promise<string | 
   return text + decoder.decode();
 }
 
+/** Reads the body as bytes up to the limit; returns null when it is bigger. */
+async function readBytesLimited(response: Response, limit: number): Promise<Uint8Array | null> {
+  const declared = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > limit) {
+    await response.body?.cancel();
+    return null;
+  }
+  if (response.body === null) return new Uint8Array();
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(received);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return bytes;
+}
+
 export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
   const doFetch = options.fetch ?? fetch;
   const newId = options.generateRequestId ?? randomUUID;
@@ -118,7 +148,9 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
       headers.set("x-forwarded-for", call.clientIp);
     if (call.idempotencyKey !== undefined && IDEMPOTENCY_KEY.test(call.idempotencyKey))
       headers.set("idempotency-key", call.idempotencyKey);
-    if (call.body !== undefined) headers.set("content-type", "application/json");
+    if (call.body !== undefined && call.formData === undefined)
+      headers.set("content-type", "application/json");
+    if (call.binary === true) headers.set("accept", "*/*");
 
     const deadline = AbortSignal.timeout(timeoutMs);
     const signal = call.signal ? AbortSignal.any([deadline, call.signal]) : deadline;
@@ -128,7 +160,13 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
       response = await doFetch(url, {
         method: call.method ?? "GET",
         headers,
-        body: call.body === undefined ? undefined : JSON.stringify(call.body),
+        // A file goes as multipart (the runtime writes the boundary); everything else is JSON
+        body:
+          call.formData !== undefined
+            ? call.formData
+            : call.body === undefined
+              ? undefined
+              : JSON.stringify(call.body),
         redirect: call.redirect ?? "error",
         cache: "no-store",
         signal,
@@ -151,6 +189,28 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
         });
       }
       return ok({ redirect: location } as Output<S>);
+    }
+
+    // A file (a PDF): the bytes of a good answer are handed over as they are; an error answer is read as text below
+    if (call.binary === true && response.ok) {
+      try {
+        const bytes = await readBytesLimited(response, maxBytes);
+        if (bytes === null)
+          return err({
+            kind: "invalid_response",
+            requestId,
+            message: "the answer is too big",
+            status: response.status,
+          });
+        return ok({
+          bytes,
+          contentType: response.headers.get("content-type") ?? "application/octet-stream",
+          disposition: response.headers.get("content-disposition"),
+        } as Output<S>);
+      } catch {
+        if (deadline.aborted) return err({ kind: "timeout", requestId, timeoutMs });
+        return err({ kind: "network", requestId, message: "the answer could not be read" });
+      }
     }
 
     let text: string | null;

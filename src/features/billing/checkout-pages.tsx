@@ -23,7 +23,7 @@ import {
   type OrderView,
 } from "./checkout-rules";
 import { formatMoney } from "./money";
-import { methodsOf } from "./payment-rules";
+import { methodsOf } from "./provider-adapters";
 import { startedJustNow, stateOf } from "./subscription-rules";
 import { isReference, returnParamsOf } from "./return-rules";
 import { openBillingPage } from "./subscription-pages";
@@ -87,6 +87,14 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
 
   const methods = methodsOf(catalog.value.providers, { savesCard: request.kind === "trial" });
   const canPay = canManageBilling(access.context);
+  // A coupon is quoted against the price that is charged: the one chosen, or the one of the next period (`next_charge`)
+  const couponPriceId = !frontendConfig.PAYMENTS.COUPONS
+    ? null
+    : request.kind === "buy"
+      ? request.priceId
+      : request.kind === "renew"
+        ? (mine.value.subscription?.nextCharge?.priceId ?? null)
+        : null;
   const amount = order.dueNow === null ? null : formatMoney(order.dueNow, order.currency, locale);
   const payLabel =
     request.kind === "trial"
@@ -104,7 +112,8 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
         description={t(`description.${request.kind}`)}
         crumbs={await pageCrumbs("/billing", t("title"))}
         actions={
-          <Button asChild variant="secondary">
+          /* On a phone the breadcrumb already is the way back (the pattern of the shell): one back, not two */
+          <Button asChild variant="secondary" className="max-md:hidden">
             <Link href={request.kind === "renew" ? "/billing" : "/billing/plans"}>
               <ArrowLeft aria-hidden="true" />
               {t("back")}
@@ -135,6 +144,8 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
               methods={methods}
               payLabel={payLabel}
               legal={legalLinks(frontendConfig.LEGAL)}
+              couponPriceId={couponPriceId}
+              reviewHours={frontendConfig.PAYMENTS.MANUAL_REVIEW_HOURS}
             />
           )}
         </div>

@@ -1,10 +1,12 @@
-import { buildCsp } from "./csp";
+import { buildCsp, type CspOptions } from "./csp";
 
 export interface HeaderOptions {
   nonce: string;
   production: boolean;
   /** The public origin is https: HSTS and upgrade-insecure-requests apply. */
   secureOrigin: boolean;
+  /** Extra sources of a payment provider (the routes of the checkout only). */
+  extra?: CspOptions["extra"];
 }
 
 export const PERMISSIONS_POLICY = [
@@ -30,6 +32,7 @@ export function buildSecurityHeaders(options: HeaderOptions): Record<string, str
       nonce: options.nonce,
       development: !options.production,
       upgradeInsecure: options.production && options.secureOrigin,
+      extra: options.extra ?? null,
     }),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",

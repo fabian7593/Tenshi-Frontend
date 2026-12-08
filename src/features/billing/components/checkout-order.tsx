@@ -48,7 +48,15 @@ export function CheckoutOrder({ order }: { order: OrderView }) {
       value: money(order.amount),
     });
   } else if (order.kind === "renew") {
-    items.push({ label: t("nextPeriod"), value: t("renewNote") });
+    const renewal = order.renewal ?? null;
+    if (renewal === null) items.push({ label: t("nextPeriod"), value: t("renewNote") });
+    else {
+      items.push({ label: t("price"), value: money(order.amount) });
+      if (renewal.discount > 0)
+        items.push({ label: t("discount"), value: `− ${money(renewal.discount)}` });
+      if (renewal.credit > 0)
+        items.push({ label: t("creditRenew"), value: `− ${money(renewal.credit)}` });
+    }
   }
 
   return (
@@ -65,6 +73,14 @@ export function CheckoutOrder({ order }: { order: OrderView }) {
           <span>{order.kind === "trial" ? t("dueToday") : t("total")}</span>
           <span>{order.dueNow === null ? t("totalUnknown") : money(order.dueNow)}</span>
         </p>
+        {order.renewal?.downgrade != null ? (
+          <p className="m-0 text-sm text-muted" data-testid="checkout-downgrade-note">
+            {t("downgradeNote", {
+              plan: order.renewal.downgrade.planName,
+              date: day(order.renewal.downgrade.on),
+            })}
+          </p>
+        ) : null}
         {order.kind === "trial" ? (
           <p className="m-0 text-sm text-muted" data-testid="checkout-trial-note">
             {t("trialNote", { days: order.trialDays })}

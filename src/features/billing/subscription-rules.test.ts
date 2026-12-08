@@ -29,6 +29,7 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   scheduledChange: null,
   paymentMethod: { brand: "Visa", last4: "4242" },
   price: null,
+  nextCharge: null,
   ...patch,
 });
 

@@ -410,8 +410,8 @@ Minimum needed, with the reason. None of them blocks 2a.
     `return-rules.ts`).
   - Methods come from `GET /plans` `payment_providers`: cards first (Stripe, Tilopay), then PayPal, then the rest. Only a
     provider with a `redirect` flow is offered (hosted page: the smallest PCI scope), plus the `fake` provider with test
-    cards (`fake_tok_success|decline|timeout|unreachable`) when the backend has it. Everything else is `TODO(2c)`:
-    `authenticate`, `embedded`, `manual_instructions` show "not available here yet" and never a success.
+    cards (`fake_tok_success|decline|timeout|unreachable`) when the backend has it. The other flows were opened in 2c.1
+    (below).
   - One `Idempotency-Key` per attempt (`crypto.randomUUID()`); the same key is reused only when no answer came back
     (network, timeout, 5xx); any real answer (paid, refused, failed) ends the attempt and the next one gets a new key. A
     second click while a call is running is ignored.
@@ -439,3 +439,25 @@ Minimum needed, with the reason. None of them blocks 2a.
     another request, `pending` to `succeeded` after N queries, `confirm`, the 409) and consents and plan intents
     (`intents.ts`, `/__intents`); `/__billing` takes `providers`, `pollsToSucceed`, `redirectOutcome`, `forced`, `blocked`.
   - Tests: `e2e/checkout.spec.ts`, `e2e/consents.spec.ts` and vitest next to each rule.
+
+- **2c.1 (2026-12-07):** everything the customer pays. Guide: `docs/en/checkout.md` (`docs/es/checkout.md`). Contract synced
+  from backend e321053. Decisions to approve:
+  - The flows (`authenticate`, `embedded`, `manual`) are chosen in one table, `provider-adapters.ts`, the only file with
+    provider names. PayPal and Tilopay stay `redirect`; Stripe uses `embedded` (Payment Element) only with the public key
+    and not for a trial with the card; a card-token `direct` flow is not offered (the Payment Element covers it).
+  - An SDK opens only with a `client_secret` AND a public key (from the answer or `public_config` of `GET /plans`); without
+    both the `url` of the answer is followed, else "could not be opened". The result is always the return page asking the
+    backend. The CSP of `/billing/checkout` and `/billing/return` opens the domains of the providers the backend offers
+    (`GET /plans`, 30 s in the proxy); the test provider's frame is the API origin, and its pages need
+    `COMPANY.BACKEND_HOST`.
+  - Transfer: instructions, copy buttons, receipt upload through a web route (origin, session, permission and size checked)
+    with progress, "in review" with `PAYMENTS.MANUAL_REVIEW_HOURS`, cancel while it waits. The backend default method is
+    used (`manual_method` is not sent).
+  - Coupons: the quote is the backend's (buy and renew; on a renewal only the discount is shown); `PAYMENTS.COUPONS` turns
+    them off. My payments (search, state filter, detail), receipts (newest 100, PDF streamed by the web) and billing
+    details (owner or admin edits) are tabs that exist only with a way to pay and `organization.billing`.
+  - The subscription shows `next_charge`; a scheduled downgrade whose next period is paid cannot be undone
+    (`409 next_period_paid`). Review fixes of 2b.4: roles nav needs `role.manage`, an unlisted role code is monospace,
+    the duplicate Back on mobile is gone.
+  - Tests: `e2e/payments.spec.ts` (mock), `e2e/real/billing-money.spec.ts` (real), vitest next to each rule. The mock
+    backend gained coupons, receipts, billing details, 3DS, embedded and manual flows.

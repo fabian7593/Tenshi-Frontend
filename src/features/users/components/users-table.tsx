@@ -46,7 +46,8 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
   const status = useTranslations("users.status");
   const [pending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState<Pending>(null);
-  const roleName = (code: string) => roles.find((role) => role.code === code)?.name ?? code;
+  // A role the backend does not list (it is at or above the level of who asks) shows its code, in monospace
+  const roleName = (code: string) => roles.find((role) => role.code === code)?.name ?? null;
 
   const run = (
     action: () => Promise<{ ok?: boolean; backend?: ErrorView; error?: string }>,
@@ -83,7 +84,14 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
       id: "role",
       header: t("columns.role"),
       sortKey: "role_code",
-      cell: (row) => <Badge tone="violet">{roleName(row.roleCode)}</Badge>,
+      cell: (row) => {
+        const name = roleName(row.roleCode);
+        return (
+          <Badge tone="violet" className={name === null ? "font-mono" : undefined}>
+            {name ?? row.roleCode}
+          </Badge>
+        );
+      },
     },
     {
       id: "status",

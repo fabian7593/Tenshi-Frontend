@@ -9,11 +9,12 @@ import { readPlanIntent } from "@/lib/session/write";
 import { loadBilling, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { canManageBilling } from "./access";
-import { methodsOf } from "./payment-rules";
+import { methodsOf } from "./provider-adapters";
 import { PlanChooser } from "./components/plan-chooser";
 import { SubscriptionSummary } from "./components/subscription-summary";
 import { UsageBars } from "./components/usage-bars";
 import { loadPublicPlans } from "./dal/plans";
+import { billingTabs } from "./tabs";
 import { getMySubscription, getMyUsage } from "./dal/subscription";
 
 const HREF = "/billing";
@@ -31,7 +32,16 @@ export async function openBillingPage() {
 }
 
 /** The title and the two tabs (Plan and Usage) of the subscription; the pages sit inside it. */
-async function Frame({ crumb, children }: { crumb?: string; children: ReactNode }) {
+async function Frame({
+  crumb,
+  money,
+  children,
+}: {
+  crumb?: string;
+  /** The tabs of the customer's money are shown (a way to pay exists and the person manages the billing). */
+  money: boolean;
+  children: ReactNode;
+}) {
   const t = await getTranslations("billing.subscription");
   return (
     <>
@@ -40,13 +50,7 @@ async function Frame({ crumb, children }: { crumb?: string; children: ReactNode 
         description={t("description")}
         crumbs={await pageCrumbs(HREF, crumb)}
       />
-      <TabNav
-        label={t("tabs.label")}
-        items={[
-          { href: "/billing", label: t("tabs.plan"), exact: true },
-          { href: "/billing/usage", label: t("tabs.usage") },
-        ]}
-      />
+      <TabNav label={t("tabs.label")} items={await billingTabs(money)} />
       {children}
     </>
   );
@@ -57,13 +61,12 @@ export async function SubscriptionPage() {
   const { access } = await openBillingPage();
   if (access === null) return <NoAccess />;
   const [mine, catalog] = await Promise.all([getMySubscription(access.session), loadPublicPlans()]);
+  const payable = catalog.ok && methodsOf(catalog.value.providers, { savesCard: false }).length > 0;
   return (
-    <Frame>
+    <Frame money={payable && canManageBilling(access.context)}>
       {mine.ok ? (
         <SubscriptionSummary
-          payable={
-            catalog.ok && methodsOf(catalog.value.providers, { savesCard: false }).length > 0
-          }
+          payable={payable}
           data={mine.value}
           now={new Date().toISOString()}
           canManage={canManageBilling(access.context)}
@@ -80,10 +83,14 @@ export async function SubscriptionPage() {
 export async function UsagePage() {
   const { access } = await openBillingPage();
   if (access === null) return <NoAccess />;
-  const usage = await getMyUsage(access.session);
+  const [usage, catalog] = await Promise.all([getMyUsage(access.session), loadPublicPlans()]);
   const t = await getTranslations("billing.usage");
+  const money =
+    catalog.ok &&
+    methodsOf(catalog.value.providers, { savesCard: false }).length > 0 &&
+    canManageBilling(access.context);
   return (
-    <Frame>
+    <Frame money={money}>
       <p className="m-0 text-sm text-muted">{t("description")}</p>
       {usage.ok ? (
         <UsageBars metrics={usage.value} canChange={canManageBilling(access.context)} />
@@ -120,7 +127,8 @@ export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<P
         description={t("description")}
         crumbs={await pageCrumbs(HREF, t("title"))}
         actions={
-          <Button asChild variant="secondary">
+          /* On a phone the breadcrumb already is the way back (the pattern of the shell): one back, not two */
+          <Button asChild variant="secondary" className="max-md:hidden">
             <Link href="/billing">
               <ArrowLeft aria-hidden="true" />
               {t("back")}

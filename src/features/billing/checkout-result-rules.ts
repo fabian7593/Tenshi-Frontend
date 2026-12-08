@@ -7,7 +7,10 @@ import type { CheckoutState } from "./state";
  * - `done`: the backend said `succeeded`. The only success there is.
  * - `refunded`: the payment was given back; neutral, never a success.
  * - `redirect`: on the way to the hosted page of the provider.
- * - `unavailable`: the backend asked for something this web cannot do yet (TODO(2c): 3-D Secure, embedded, transfer).
+ * - `authenticate`: the bank asks the person to confirm the card (3-D Secure) inside the page.
+ * - `embedded`: the provider's own form (or a framed page) is shown inside the page.
+ * - `manual`: pay outside the web (a bank transfer) and upload the receipt.
+ * - `unavailable`: the backend asked for something the web does not know (an unknown `next_action` type).
  * - `failed`: refused; the person may try again with a NEW key.
  * - `unknown`: the result is not known yet, so do NOT pay again. `blocked` is the same, answered by the `409` of the
  *   backend when another payment of the person has an unknown result.
@@ -22,6 +25,9 @@ export type ResultKind =
   | "done"
   | "refunded"
   | "redirect"
+  | "authenticate"
+  | "embedded"
+  | "manual"
   | "unavailable"
   | "failed"
   | "unknown"
@@ -46,6 +52,9 @@ export function formStays(kind: ResultKind): boolean {
     "done",
     "refunded",
     "redirect",
+    "authenticate",
+    "embedded",
+    "manual",
     "unknown",
     "blocked",
     "waiting",
