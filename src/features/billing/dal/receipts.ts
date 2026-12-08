@@ -27,7 +27,7 @@ const party = z.object({
   email: z.string().nullish(),
 });
 
-const fullWire = summaryWire.extend({
+export const fullWire = summaryWire.extend({
   language: z.string().nullish(),
   seller: party,
   buyer: party,
@@ -96,10 +96,13 @@ export async function getReceipt(
     accessToken: session.at,
     schema: envelope(fullWire),
   });
-  if (!result.ok) return result;
-  const wire = result.value.data;
+  return result.ok ? ok(toReceiptView(result.value.data)) : result;
+}
+
+/** One receipt in full as the screens read it (the customer's `/me/receipts/get` and the platform's `/payments/{id}/receipt`). */
+export function toReceiptView(wire: z.infer<typeof fullWire>): ReceiptView {
   const method = wire.payment.method ?? null;
-  return ok({
+  return {
     ...toRow(wire),
     language: wire.language ?? "en",
     seller: toParty(wire.seller),
@@ -118,7 +121,7 @@ export async function getReceipt(
             wallet: method.type === "wallet",
           },
     refunds: wire.refunds ?? [],
-  });
+  };
 }
 
 /** The PDF of a receipt as the backend made it (in the language it was issued in). */

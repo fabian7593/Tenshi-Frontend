@@ -51,6 +51,20 @@ const subscriptionPermissions: Record<string, "all" | "own"> = {
   "subscription.update": "all",
 };
 
+/** The payments of everyone (read and decide) and the coupons: platform permissions (a company never holds them). */
+const paymentPermissions: Record<string, "all" | "own"> = {
+  "payment.get_all": "all",
+  "payment.get_by_id": "all",
+  "payment.update": "all",
+};
+const couponPermissions: Record<string, "all" | "own"> = {
+  "coupon.get_all": "all",
+  "coupon.get_by_id": "all",
+  "coupon.create": "all",
+  "coupon.update": "all",
+  "coupon.delete": "all",
+};
+
 const ownerPermissions: Record<string, "all" | "own"> = {
   "organization.update": "all",
   "organization.close": "all",
@@ -83,8 +97,26 @@ export const USERS: readonly MockUser[] = [
       "plan_price.create": "all",
       "plan_price.update": "all",
       ...subscriptionPermissions,
+      ...paymentPermissions,
+      ...couponPermissions,
     },
     ui: ["ui.users"],
+  },
+  {
+    ...base,
+    email: "paula.payments@example.com",
+    name: "Paula Payments",
+    role: { code: "admin", name: "Administrator", level: 80, system_key: "admin" },
+    tenancy: "single",
+    modules: [...base.modules, "billing"],
+    // Reads the payments and the coupons, and decides nothing
+    permissions: {
+      ...platformPermissions,
+      "payment.get_all": "all",
+      "payment.get_by_id": "all",
+      "coupon.get_all": "all",
+      "coupon.get_by_id": "all",
+    },
   },
   {
     ...base,
@@ -212,6 +244,7 @@ export const USERS: readonly MockUser[] = [
       "organization.suspend": "all",
       "organization.support_access": "all",
       ...subscriptionPermissions,
+      ...paymentPermissions,
     },
     modules: [...base.modules, "billing"],
     ui: ["ui.users"],

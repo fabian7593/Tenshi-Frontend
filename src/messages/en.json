@@ -60,6 +60,15 @@
       "trial_days": "Free trial days"
     },
     "reason": {
+      "refund_too_much": "That is more than what is left to give back on this payment.",
+      "payment_not_refundable": "This payment cannot be refunded in its current state.",
+      "payment_already_decided": "Someone already approved or rejected this payment. Reload the page.",
+      "payment_not_manual": "Only payments by transfer are approved or rejected by hand.",
+      "refund_not_open": "That refund is already closed. Reload the page.",
+      "provider_error": "The payment provider did not answer. Nothing was changed; try again in a moment.",
+      "coupon_code_taken": "A coupon with that code already exists. Use another code.",
+      "coupon_already_archived": "That coupon is already archived.",
+      "coupon_in_use": "That coupon was already used, so it cannot be deleted. Archive it instead.",
       "invalid": "Check what you typed and try again.",
       "not_found": "That does not exist any more.",
       "not_member": "You are not a member of that company.",

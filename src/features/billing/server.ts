@@ -5,3 +5,5 @@ export { CompanyPlanSection } from "./company-plan-section";
 /** The providers the backend offers right now: the proxy opens the CSP of the checkout routes with them. */
 export { offeredProviders } from "./dal/offered";
 export { handleProofUpload, handleReceiptPdf } from "./route-handlers";
+/** The two files of a payment that the platform opens (a customer's receipt, the PDF of the receipt). */
+export { handleAdminProof, handleAdminReceiptPdf } from "./route-handlers-admin";

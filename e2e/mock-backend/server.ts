@@ -771,6 +771,13 @@ export function createMockBackend(options: MockOptions) {
     if (peopleReply !== null) return reply(peopleReply);
     const planReply = plans.route(call, session.user);
     if (planReply !== null) return reply(planReply);
+    // The payments and the coupons of the platform: what the person may do is what its role holds
+    const holds = (permission: string): boolean =>
+      session.user.permissions[permission] !== undefined;
+    const paymentReply = payments.adminRoute(call, holds, plans.isOn() && payments.offered());
+    if (paymentReply !== null) return reply(paymentReply);
+    const couponReply = plans.isOn() ? extras.adminRoute(call, holds) : null;
+    if (couponReply !== null) return reply(couponReply);
     if (subscriptionReply !== null) return reply(subscriptionReply);
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);

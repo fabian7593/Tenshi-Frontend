@@ -38,7 +38,20 @@ interface CouponDef {
   problem: "not_redeemable" | "limit_reached" | "not_applicable" | null;
 }
 
-const COUPONS: readonly CouponDef[] = [
+/** A coupon with what the platform keeps about it (`/coupon/*`); the ones the screens of the customer use are a subset. */
+interface AdminCoupon extends CouponDef {
+  currency: string | null;
+  archived: boolean;
+  expiresAt: string | null;
+  maxRedemptions: number | null;
+  maxPerOwner: number;
+  redeemed: number;
+  plans: string[];
+  prices: number[];
+  createdAt: string;
+}
+
+const SEED: readonly CouponDef[] = [
   {
     id: 1,
     code: "SUMMER20",
@@ -107,6 +120,20 @@ const COUPONS: readonly CouponDef[] = [
   },
 ];
 
+const seedCoupons = (): AdminCoupon[] =>
+  SEED.map((coupon, index) => ({
+    ...coupon,
+    currency: coupon.type === "amount" ? "USD" : null,
+    archived: false,
+    expiresAt: coupon.problem === "not_redeemable" ? "2020-12-31T23:59:59.000Z" : null,
+    maxRedemptions: coupon.problem === "limit_reached" ? 5 : null,
+    maxPerOwner: 1,
+    redeemed: coupon.problem === "limit_reached" ? 5 : 0,
+    plans: [],
+    prices: [],
+    createdAt: new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
+  }));
+
 export interface Receipt {
   id: number;
   owner: string;
@@ -146,11 +173,24 @@ export function createBillingExtrasMock() {
   let details = new Map<string, Record<string, string | null>>();
   let nextReceipt = 1;
   let nextRedemption = 1;
+  let coupons = seedCoupons();
+  let nextCoupon = coupons.length + 1;
   const redeemKeys = new Map<string, Reply>();
   const state = { couponsOn: true };
 
-  const find = (code: unknown): CouponDef | undefined =>
-    COUPONS.find(
+  /** Why a coupon cannot be redeemed now: the seeds say it themselves, the ones the platform made are worked out. */
+  const problemNow = (coupon: AdminCoupon): CouponDef["problem"] => {
+    if (coupon.problem !== null) return coupon.problem;
+    if (coupon.archived) return "not_redeemable";
+    if (coupon.expiresAt !== null && new Date(coupon.expiresAt) <= new Date())
+      return "not_redeemable";
+    if (coupon.maxRedemptions !== null && coupon.redeemed >= coupon.maxRedemptions)
+      return "limit_reached";
+    return null;
+  };
+
+  const find = (code: unknown): AdminCoupon | undefined =>
+    coupons.find(
       (coupon) =>
         coupon.code ===
         String(code ?? "")
@@ -175,10 +215,11 @@ export function createBillingExtrasMock() {
         : (coupon.amountOff ?? 0),
     );
 
-  const problemOf = (code: unknown): Reply | CouponDef => {
+  const problemOf = (code: unknown): Reply | AdminCoupon => {
     const coupon = find(code);
     if (coupon === undefined) return refuse(404, "not_found");
-    if (coupon.problem !== null) return refuse(409, coupon.problem);
+    const problem = problemNow(coupon);
+    if (problem !== null) return refuse(409, problem);
     return coupon;
   };
 
@@ -202,14 +243,14 @@ export function createBillingExtrasMock() {
   const discountFor = (owner: string, amount: number, code: unknown): number => {
     if (typeof code === "string" && code !== "") {
       const coupon = find(code);
-      return coupon === undefined || coupon.problem !== null ? 0 : takeOff(coupon, amount);
+      return coupon === undefined || problemNow(coupon) !== null ? 0 : takeOff(coupon, amount);
     }
     const mine = redemptions.filter(
       (item) => item.owner === owner && (item.left === null || item.left > 0),
     );
     let left = amount;
     for (const item of mine) {
-      const coupon = COUPONS.find((candidate) => candidate.code === item.code);
+      const coupon = coupons.find((candidate) => candidate.code === item.code);
       if (coupon !== undefined) left -= takeOff(coupon, left);
     }
     return amount - left;
@@ -230,10 +271,12 @@ export function createBillingExtrasMock() {
     if (coupon === undefined) return;
     const found = redemptions.find((item) => item.owner === owner && item.code === coupon.code);
     if (found !== undefined && found.left !== null) found.left -= 1;
+    // A code typed at the checkout is redeemed there: it counts as one use of the coupon
+    else if (found === undefined) coupon.redeemed += 1;
   };
 
   const redemptionWire = (item: (typeof redemptions)[number]) => {
-    const coupon = COUPONS.find((candidate) => candidate.code === item.code);
+    const coupon = coupons.find((candidate) => candidate.code === item.code);
     return {
       id: item.id,
       code: item.code,
@@ -241,7 +284,7 @@ export function createBillingExtrasMock() {
       discount_type: coupon?.type ?? null,
       percent_off: coupon?.percentOff ?? null,
       amount_off: coupon?.amountOff ?? null,
-      currency: coupon?.type === "amount" ? "USD" : null,
+      currency: coupon?.currency ?? null,
       duration: coupon?.duration ?? null,
       uses_left: item.left,
       status: item.left === null || item.left > 0 ? "active" : "used",
@@ -332,12 +375,20 @@ export function createBillingExtrasMock() {
       details = new Map();
       nextReceipt = 1;
       nextRedemption = 1;
+      coupons = seedCoupons();
+      nextCoupon = coupons.length + 1;
       redeemKeys.clear();
       state.couponsOn = true;
     },
     control: (body: Record<string, unknown>) => {
       if (typeof body.couponsOn === "boolean") state.couponsOn = body.couponsOn;
       return {
+        coupons: coupons.map((coupon) => ({
+          id: coupon.id,
+          code: coupon.code,
+          redeemed: coupon.redeemed,
+          archived: coupon.archived,
+        })),
         receipts: receipts.map((receipt) => ({
           id: receipt.id,
           reference: receipt.reference,
@@ -350,6 +401,188 @@ export function createBillingExtrasMock() {
     check,
     discountFor,
     consume,
+    /** The receipt of a payment as the platform reads it (`GET /payments/:id/receipt`), or `undefined` while none exists. */
+    receiptOfPayment: (paymentId: number) => {
+      const receipt = receipts.find((item) => item.paymentId === paymentId);
+      return receipt === undefined
+        ? undefined
+        : { json: fullOf(receipt), pdf: PDF, number: summaryOf(receipt).number };
+    },
+    /** A refund was made on a payment: its receipt keeps the total given back. */
+    refunded: (paymentId: number, total: number): void => {
+      const receipt = receipts.find((item) => item.paymentId === paymentId);
+      if (receipt !== undefined) receipt.refunded = total;
+    },
+    /** `/coupon/*`: the coupons of the platform. `allow` says whether the person holds a permission. */
+    adminRoute: (call: Call, allow: (permission: string) => boolean): Reply | null => {
+      const { method, path, query, body } = call;
+      if (!path.startsWith("/coupon/")) return null;
+      if (!state.couponsOn) return refuse(404, null);
+      const denied: Reply = { status: 403, body: envelope(403, "Forbidden", null) };
+      const bad = (field: string, code: string): Reply => ({
+        status: 400,
+        body: envelope(400, "Bad Request", { errors: [{ field, code }] }),
+      });
+      const wireOf = (coupon: AdminCoupon) => ({
+        id: coupon.id,
+        code: coupon.code,
+        name: coupon.name,
+        discount_type: coupon.type,
+        percent_off: coupon.percentOff,
+        amount_off: coupon.amountOff,
+        currency: coupon.currency,
+        duration: coupon.duration,
+        duration_periods: coupon.duration === "repeating" ? coupon.charges : null,
+        max_redemptions: coupon.maxRedemptions,
+        redeemed_count: coupon.redeemed,
+        max_per_owner: coupon.maxPerOwner,
+        expires_at: coupon.expiresAt,
+        applies_to_plans: coupon.plans,
+        applies_to_prices: coupon.prices,
+        status: coupon.archived ? "archived" : "active",
+        created_date: coupon.createdAt,
+      });
+      const one = (): AdminCoupon | undefined =>
+        coupons.find((coupon) => coupon.id === Number(query.get("id")));
+      // What the screens of the customer need: the limits and the day are read from the body
+      const limits = (target: AdminCoupon): Reply | null => {
+        if (typeof body.name !== "string" || body.name.trim() === "")
+          return bad("name", "required");
+        target.name = body.name.trim();
+        target.maxRedemptions =
+          typeof body.max_redemptions === "number" ? body.max_redemptions : null;
+        if (typeof body.max_per_owner === "number") target.maxPerOwner = body.max_per_owner;
+        target.expiresAt = typeof body.expires_at === "string" ? body.expires_at : null;
+        target.plans = Array.isArray(body.applies_to_plans)
+          ? body.applies_to_plans.map(String)
+          : [];
+        target.prices = Array.isArray(body.applies_to_prices)
+          ? body.applies_to_prices.map(Number)
+          : [];
+        return null;
+      };
+      if (method === "GET" && path === "/coupon/get_all") {
+        if (!allow("coupon.get_all")) return denied;
+        const q = (query.get("q") ?? "").toLowerCase();
+        const status = query.get("status");
+        const type = query.get("discount_type");
+        const sort = query.get("sort") ?? "created_date";
+        const direction = query.get("order") === "asc" ? 1 : -1;
+        const key = (coupon: AdminCoupon): string | number =>
+          sort === "code"
+            ? coupon.code
+            : sort === "name"
+              ? coupon.name
+              : sort === "redeemed_count"
+                ? coupon.redeemed
+                : sort === "expires_at"
+                  ? (coupon.expiresAt ?? "")
+                  : coupon.createdAt;
+        const rows = coupons
+          .filter(
+            (coupon) =>
+              (q === "" ||
+                coupon.code.toLowerCase().includes(q) ||
+                coupon.name.toLowerCase().includes(q)) &&
+              (status === null ||
+                status === "" ||
+                (coupon.archived ? "archived" : "active") === status) &&
+              (type === null || type === "" || coupon.type === type),
+          )
+          .sort((a, b) => {
+            const left = key(a);
+            const right = key(b);
+            return (left < right ? -1 : left > right ? 1 : a.id - b.id) * direction;
+          });
+        const size = Math.min(200, Math.max(1, Number(query.get("size") ?? 25) || 25));
+        const page = Math.max(1, Number(query.get("page") ?? 1) || 1);
+        return ok(rows.slice((page - 1) * size, page * size).map(wireOf), {
+          pagination: {
+            total: rows.length,
+            page,
+            size,
+            total_pages: Math.max(1, Math.ceil(rows.length / size)),
+          },
+        });
+      }
+      if (method === "GET" && path === "/coupon/get") {
+        if (!allow("coupon.get_by_id")) return denied;
+        const found = one();
+        return found === undefined ? refuse(404, null) : ok(wireOf(found));
+      }
+      if (method === "POST" && path === "/coupon/add") {
+        if (!allow("coupon.create")) return denied;
+        const code = String(body.code ?? "").toUpperCase();
+        if (!/^[A-Z0-9][A-Z0-9_-]{1,49}$/.test(code)) return bad("code", "format");
+        if (coupons.some((coupon) => coupon.code === code)) return refuse(409, null);
+        const type = body.discount_type === "amount" ? "amount" : "percent";
+        if (
+          type === "percent" &&
+          !(Number(body.percent_off) >= 1 && Number(body.percent_off) <= 100)
+        )
+          return bad("percent_off", "range");
+        if (type === "amount" && !(Number(body.amount_off) > 0)) return bad("amount_off", "range");
+        if (type === "amount" && !/^[A-Z]{3}$/.test(String(body.currency ?? "")))
+          return bad("currency", "format");
+        const duration =
+          body.duration === "repeating" || body.duration === "forever" ? body.duration : "once";
+        if (duration === "repeating" && !(Number(body.duration_periods) >= 1))
+          return bad("duration_periods", "range");
+        const made: AdminCoupon = {
+          id: nextCoupon++,
+          code,
+          name: "",
+          type,
+          percentOff: type === "percent" ? Number(body.percent_off) : null,
+          amountOff: type === "amount" ? Number(body.amount_off) : null,
+          duration,
+          charges:
+            duration === "once"
+              ? 1
+              : duration === "repeating"
+                ? Number(body.duration_periods)
+                : null,
+          problem: null,
+          currency: type === "amount" ? String(body.currency) : null,
+          archived: false,
+          expiresAt: null,
+          maxRedemptions: null,
+          maxPerOwner: 1,
+          redeemed: 0,
+          plans: [],
+          prices: [],
+          createdAt: new Date().toISOString(),
+        };
+        const refused = limits(made);
+        if (refused !== null) return refused;
+        coupons.push(made);
+        return ok(wireOf(made));
+      }
+      if (method === "PUT" && path === "/coupon/edit") {
+        if (!allow("coupon.update")) return denied;
+        const found = one();
+        if (found === undefined) return refuse(404, null);
+        if (found.archived) return refuse(409, null);
+        return limits(found) ?? ok(wireOf(found));
+      }
+      if (method === "POST" && path === "/coupon/archive") {
+        if (!allow("coupon.update")) return denied;
+        const found = one();
+        if (found === undefined) return refuse(404, null);
+        if (found.archived) return refuse(409, null);
+        found.archived = true;
+        return ok(wireOf(found));
+      }
+      if (method === "DELETE" && path === "/coupon/delete") {
+        if (!allow("coupon.delete")) return denied;
+        const found = one();
+        if (found === undefined) return refuse(404, null);
+        if (found.redeemed > 0) return refuse(409, null);
+        coupons = coupons.filter((coupon) => coupon !== found);
+        return ok(null);
+      }
+      return null;
+    },
     /** A receipt for a payment of money that went through. */
     issue: (input: Omit<Receipt, "id" | "issuedAt" | "refunded">): void => {
       if (input.amount <= 0) return;
@@ -382,6 +615,7 @@ export function createBillingExtrasMock() {
           if (existing !== undefined) return ok(redemptionWire(existing));
           const made = { id: nextRedemption++, owner, code: found.code, left: found.charges };
           redemptions.push(made);
+          found.redeemed += 1;
           return ok(redemptionWire(made));
         })();
         redeemKeys.set(`${owner}:${key}`, reply);

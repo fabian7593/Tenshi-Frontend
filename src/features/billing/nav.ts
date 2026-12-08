@@ -1,4 +1,5 @@
 import type { NavEntry } from "@/lib/session";
+import { frontendConfig } from "../../../tenshi-web.config";
 
 /**
  * The billing entries of the menu. They exist only where the module billing is on (the price page is public and has no
@@ -40,6 +41,30 @@ export const billingNav: NavEntry[] = [
     module: "billing",
     requires: { anyOf: ["subscription.get_all", "subscription.update"] },
     order: 65,
+    mobile: "more",
+  },
+  {
+    id: "platform.payments",
+    area: "platform",
+    labelKey: "billing.nav.payments",
+    icon: "card",
+    href: "/platform/payments",
+    module: "billing",
+    requires: { anyOf: ["payment.get_all", "payment.update"] },
+    order: 70,
+    mobile: "more",
+  },
+  {
+    id: "platform.coupons",
+    area: "platform",
+    labelKey: "billing.nav.coupons",
+    icon: "tag",
+    href: "/platform/coupons",
+    module: "billing",
+    requires: { anyOf: ["coupon.get_all", "coupon.update"] },
+    // Coupons are a switch of the template: off, the entry does not exist (the page answers 404 as well)
+    visible: () => frontendConfig.PAYMENTS.COUPONS,
+    order: 75,
     mobile: "more",
   },
 ];

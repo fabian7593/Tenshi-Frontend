@@ -224,6 +224,8 @@ el botón se crea un pago que espera (`pending`) y la pantalla pasa a la transfe
    tanto el cliente sigue el pago en **Mis pagos**.
 5. Mientras el pago espera el comprobante, **Cancelar este pago** lo cierra.
 
+Cómo la revisa el administrador está en [Pagos de la plataforma](platform-payments.md#aprobar-o-rechazar-una-transferencia). Para probar todas las formas de pagar con las llaves de prueba de los proveedores: [guía del sandbox](payments-sandbox.md).
+
 La subida pasa por una ruta de la web (`/billing/payments/:id/proof`) que revisa el origen, la sesión, el permiso y el tamaño
 antes de enviarla al backend con la clave de API, que el navegador nunca ve.
 

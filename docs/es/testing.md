@@ -74,6 +74,8 @@ número del puerto: la suite nunca detiene un proceso. Una corrida completa tard
 
 **Caminos del dinero (2c.1).** `e2e/real/billing-money.spec.ts` paga por la página alojada del proveedor de prueba (`Pagar una vez`, y luego el siguiente periodo por el monto `subscription.next_charge.total`), por 3-D Secure (`fake_tok_3ds`, la página del banco que sirve el backend), con un cupón que crea el super admin, por transferencia con comprobante (aprobada por el super admin), y lee el recibo y su PDF. Las páginas alojadas necesitan `COMPANY.BACKEND_HOST` en los ajustes del backend (el job del CI lo pone en `http://localhost:4020`). La suite con mock tiene `e2e/payments.spec.ts` para los mismos caminos, más el doble clic, 390 px, accesibilidad en claro y oscuro y el teclado.
 
+**Pagos de la plataforma (2c.2).** `e2e/real/platform-payments.spec.ts`: el super admin aprueba una transferencia desde `/platform/payments` y el plan empieza, devuelve una parte de un pago con tarjeta (los montos que se muestran son los del backend) y crea un cupón que un cliente usa en el checkout y que luego se archiva. La suite con mock tiene `e2e/platform-payments.spec.ts` (aprobar, rechazar con motivo, reembolsos total y parcial, un reembolso que queda abierto y su resolución, cupones, quién no puede entrar, 390 px, claro y oscuro, teclado). Para probar los proveedores reales a mano: [guía del sandbox](payments-sandbox.md).
+
 **Datos.** No se borra nada ni se vacía ninguna base. Cada corrida crea sus propias cuentas
 (`e2e-<corrida>-<n>@example.com`) y sus propios planes; al final se archivan (nunca se borran) los planes cuyo código
 empieza con `e2e-`. El super admin del archivo de ajustes es la única cuenta existente que se usa.

@@ -223,6 +223,8 @@ the button creates a payment that waits (`pending`) and the screen changes to th
    again. Until then the customer follows the payment in **My payments**.
 5. While the payment waits for the receipt, **Cancel this payment** closes it.
 
+How the administrator reviews it is in [Payments of the platform](platform-payments.md#approve-or-reject-a-transfer). To try every way of paying with the test keys of the providers: [sandbox guide](payments-sandbox.md).
+
 The upload goes through a route of the web (`/billing/payments/:id/proof`) that checks the origin, the session, the
 permission and the size before sending it to the backend with the API key, which the browser never sees.
 

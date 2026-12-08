@@ -3,7 +3,9 @@
     "nav": {
       "plans": "Planes",
       "subscription": "Suscripción",
-      "subscriptions": "Suscripciones"
+      "subscriptions": "Suscripciones",
+      "payments": "Pagos",
+      "coupons": "Cupones"
     },
     "subscription": {
       "metaTitle": "Suscripción",
@@ -224,7 +226,7 @@
         "insufficient_funds": "La tarjeta no tiene fondos para este pago.",
         "expired_card": "La tarjeta está vencida.",
         "authentication_failed": "El banco no pudo confirmar que eres tú.",
-        "rejected": "El comprobante no fue aceptado. Sube uno nuevo desde el pago.",
+        "rejected": "El comprobante no fue aceptado, así que el pago se rechazó. Puedes pagar de nuevo.",
         "processing_error": "El proveedor no pudo procesar el pago. Inténtalo de nuevo."
       },
       "coupon": {
@@ -704,6 +706,274 @@
       "cancel": "Cancelar este pago",
       "cancelFailed": "No se pudo cancelar el pago. Vuelve a intentar."
     },
+    "platformPayments": {
+      "title": "Pagos",
+      "description": "Todos los pagos de todas las empresas: lo que se cobró, cómo se pagó y lo que se devolvió.",
+      "descriptionSingle": "Todos los pagos de la aplicación: lo que se cobró, cómo se pagó y lo que se devolvió.",
+      "search": "Buscar por referencia",
+      "columns": {
+        "reference": "Referencia",
+        "date": "Fecha",
+        "amount": "Monto",
+        "status": "Estado",
+        "provider": "Método",
+        "flow": "Cómo",
+        "purpose": "Para",
+        "account": "Cuenta",
+        "user": "Usuario",
+        "refunded": "Devuelto"
+      },
+      "filters": {
+        "from": "Desde",
+        "to": "Hasta",
+        "account": "Cuenta",
+        "accountPlaceholder": "Id de la cuenta"
+      },
+      "flows": {
+        "direct": "En la aplicación",
+        "redirect": "Página del proveedor",
+        "embedded": "Formulario incrustado",
+        "manual": "Transferencia"
+      },
+      "empty": {
+        "title": "No hay pagos",
+        "body": "Cambia los filtros o espera al primer pago."
+      },
+      "detail": {
+        "title": "Pago {reference}",
+        "refunded": "Devuelto",
+        "left": "quedan {amount}",
+        "plan": "Plan",
+        "paidOn": "Pagado el",
+        "rejected": "Se rechazó el comprobante.",
+        "rejectedWith": "Se rechazó el comprobante: {reason}",
+        "manualOff": "Las transferencias están apagadas en esta aplicación: este pago se puede leer, pero no aprobar ni rechazar."
+      },
+      "approve": {
+        "open": "Aprobar",
+        "title": "¿Aprobar este pago?",
+        "body": "Pago {reference}. Ya comprobaste que el dinero llegó.",
+        "effect": "La suscripción empieza de inmediato y el cliente recibe su recibo. No se puede deshacer.",
+        "note": "Nota para el registro (opcional)",
+        "noteHint": "Solo la plataforma la ve.",
+        "tooLong": "Usa como máximo {max} caracteres.",
+        "confirm": "Aprobar pago",
+        "cancel": "Cancelar",
+        "done": "Pago aprobado."
+      },
+      "reject": {
+        "open": "Rechazar",
+        "title": "¿Rechazar este pago?",
+        "body": "Pago {reference}.",
+        "effect": "El cliente ve tu motivo y puede pagar de nuevo. No se cobra nada.",
+        "reason": "Motivo para el cliente",
+        "reasonHint": "Por ejemplo: el monto no coincide, o el comprobante no se lee.",
+        "required": "Escribe el motivo: el cliente lo va a leer.",
+        "tooLong": "Usa como máximo {max} caracteres.",
+        "confirm": "Rechazar pago",
+        "cancel": "Cancelar",
+        "done": "Pago rechazado."
+      },
+      "refund": {
+        "open": "Devolver dinero",
+        "title": "Devolver dinero",
+        "body": "Pago {reference}. Todavía se pueden devolver {left}.",
+        "mode": "Cuánto",
+        "full": "Todo lo que queda ({amount})",
+        "partial": "Una parte",
+        "partialHint": "En una devolución parcial el pago sigue vigente.",
+        "amount": "Monto a devolver",
+        "amountHint": "Hasta {max}.",
+        "invalidAmount": "Escribe un monto mayor que cero.",
+        "tooMuch": "Se pueden devolver como máximo {max}.",
+        "reason": "Motivo (opcional)",
+        "reasonHint": "Queda en el registro y el proveedor puede mostrarlo.",
+        "tooLong": "Usa como máximo {max} caracteres.",
+        "typeToConfirm": "Para confirmar, escribe {amount}",
+        "confirm": "Devolver {amount}",
+        "confirmNone": "Devolver dinero",
+        "cancel": "Cancelar",
+        "done": "Devolución hecha.",
+        "pendingDone": "El proveedor todavía no respondió. La devolución queda abierta hasta que lo haga.",
+        "providerNote": "El proveedor devuelve el dinero a la tarjeta o cuenta del cliente.",
+        "manualNote": "Fue una transferencia: la aplicación solo registra la devolución. Devuelve el dinero a mano."
+      },
+      "resolve": {
+        "title": "Cerrar la devolución abierta",
+        "body": "La devolución de {amount} del pago {reference} no tiene respuesta del proveedor.",
+        "what": "¿Qué pasó?",
+        "check": "Compruébalo en el panel del proveedor antes de elegir.",
+        "succeeded": "El dinero se devolvió",
+        "succeededHint": "La devolución cuenta como hecha.",
+        "failed": "El dinero no se devolvió",
+        "failedHint": "Ese monto se puede volver a devolver.",
+        "note": "Nota (opcional)",
+        "noteHint": "Solo la plataforma la ve.",
+        "tooLong": "Usa como máximo {max} caracteres.",
+        "confirm": "Cerrar devolución",
+        "cancel": "Cancelar",
+        "done": "Devolución cerrada."
+      },
+      "proofs": {
+        "title": "Comprobantes del cliente",
+        "none": "El cliente no ha subido ningún comprobante.",
+        "meta": "{size} · {date}",
+        "alt": "Comprobante {name}",
+        "open": "Abrir archivo",
+        "note": "Nota de la revisión: {note}",
+        "status": {
+          "submitted": "Por revisar",
+          "pending": "Por revisar",
+          "approved": "Aprobado",
+          "rejected": "Rechazado"
+        }
+      },
+      "refunds": {
+        "title": "Devoluciones",
+        "none": "No se devolvió nada de este pago.",
+        "pendingHelp": "El proveedor no respondió. Compruébalo allá y ciérrala aquí.",
+        "unknownHelp": "Se perdió la respuesta. Compruébalo en el panel del proveedor y ciérrala aquí.",
+        "failedHelp": "El proveedor no pudo devolver el dinero. Ese monto se puede volver a devolver.",
+        "resolve": "Cerrar devolución"
+      },
+      "refundStatus": {
+        "pending": "En espera",
+        "unknown": "Sin saber",
+        "succeeded": "Devuelta",
+        "failed": "Fallida"
+      },
+      "receipt": {
+        "title": "Recibo",
+        "line": "Recibo {number} por {total}, emitido el {date}.",
+        "refund": "Se devolvieron {amount} el {date}.",
+        "download": "Descargar PDF"
+      },
+      "events": {
+        "title": "Eventos del proveedor",
+        "none": "El proveedor no ha enviado nada de este pago."
+      }
+    },
+    "platformCoupons": {
+      "title": "Cupones",
+      "description": "Códigos de descuento que los clientes escriben al pagar. Un cupón que ya se usó se archiva, nunca se borra.",
+      "search": "Buscar por código o nombre",
+      "new": "Nuevo cupón",
+      "noEnd": "Sin fin",
+      "columns": {
+        "code": "Código",
+        "name": "Nombre",
+        "discount": "Descuento",
+        "duration": "Dura",
+        "used": "Usos",
+        "expires": "Último día",
+        "status": "Estado",
+        "created": "Creado"
+      },
+      "state": {
+        "active": "Activo",
+        "expired": "Vencido",
+        "usedUp": "Sin usos",
+        "archived": "Archivado"
+      },
+      "types": {
+        "percent": "Porcentaje",
+        "amount": "Monto fijo"
+      },
+      "durations": {
+        "once": "Primer cobro",
+        "repeating": "Algunos cobros",
+        "forever": "Todos los cobros"
+      },
+      "discount": {
+        "percent": "{percent} % menos",
+        "amount": "{amount} menos"
+      },
+      "duration": {
+        "once": "Primer cobro",
+        "forever": "Todos los cobros",
+        "repeating": "{count, plural, one {# cobro} other {# cobros}}"
+      },
+      "usage": {
+        "unlimited": "{count}",
+        "limited": "{count} de {max}"
+      },
+      "empty": {
+        "title": "Aún no hay cupones",
+        "body": "Crea el primero para ofrecer un descuento."
+      },
+      "actions": {
+        "open": "Abrir",
+        "edit": "Editar",
+        "archive": "Archivar",
+        "delete": "Borrar"
+      },
+      "archiveDialog": {
+        "title": "¿Archivar este cupón?",
+        "body": "Nadie podrá usar {code}. Los descuentos que ya dio se quedan como estaban.",
+        "confirm": "Archivar",
+        "cancel": "Cancelar",
+        "done": "Cupón {code} archivado."
+      },
+      "deleteDialog": {
+        "title": "¿Borrar este cupón?",
+        "body": "{code} nunca se usó, así que se borra para siempre. No se puede deshacer.",
+        "confirm": "Borrar",
+        "cancel": "Cancelar",
+        "done": "Cupón {code} borrado."
+      },
+      "editor": {
+        "newTitle": "Nuevo cupón",
+        "newBody": "Elige el código, lo que descuenta y sus límites.",
+        "editBody": "Cupón {code}.",
+        "archivedBody": "Este cupón está archivado. Nadie puede usarlo y no se puede cambiar.",
+        "usedBody": "Usos: {used}. Lo que descuenta ya no puede cambiar, por eso un cupón usado se archiva en vez de borrarse.",
+        "readOnly": "Puedes leer este cupón, pero no cambiarlo.",
+        "basics": {
+          "title": "Datos básicos",
+          "code": "Código",
+          "codeHint": "Letras, números, guiones y guiones bajos. El cliente lo escribe sin importar las mayúsculas.",
+          "codeFixed": "El código no se puede cambiar después de crear el cupón.",
+          "name": "Nombre"
+        },
+        "discount": {
+          "title": "Descuento",
+          "body": "Lo que descuenta. Queda fijo al crear el cupón.",
+          "fixed": "Esta parte ya no puede cambiar.",
+          "type": "Tipo",
+          "percent": "Porcentaje de descuento",
+          "percentHint": "Un número de 1 a 100.",
+          "amount": "Monto de descuento",
+          "currency": "Moneda",
+          "currencyHint": "Tres letras, como USD.",
+          "duration": "Por cuánto tiempo",
+          "durationHint": "En cuántos cobros de una suscripción se aplica.",
+          "periods": "Cantidad de cobros"
+        },
+        "limits": {
+          "title": "Límites",
+          "body": "Deja un campo vacío para no poner límite.",
+          "max": "Usos en total",
+          "maxHint": "Cuántas veces se puede usar en total.",
+          "perOwner": "Usos por cliente",
+          "perOwnerHint": "Cuántas veces lo puede usar la misma cuenta.",
+          "expires": "Último día",
+          "expiresHint": "Funciona hasta el final de este día."
+        },
+        "plans": {
+          "title": "Planes",
+          "body": "Elige los planes a los que aplica. Sin ninguno elegido aplica a todos.",
+          "none": "No hay planes para elegir.",
+          "prices": "{count, plural, one {# precio específico también está elegido y se queda como está.} other {# precios específicos también están elegidos y se quedan como están.}}"
+        },
+        "create": "Crear cupón",
+        "created": "Cupón creado.",
+        "save": "Guardar cambios",
+        "saved": "Cambios guardados.",
+        "cancel": "Volver a los cupones",
+        "archive": "Archivar",
+        "delete": "Borrar"
+      }
+    },
     "payments": {
       "metaTitle": "Mis pagos",
       "crumb": "Pagos",
@@ -744,6 +1014,10 @@
         "title": "Pago {reference}",
         "refunded": "Devuelto",
         "paidOn": "Pagado el",
+        "rejected": "Tu comprobante no fue aceptado, así que este pago se rechazó.",
+        "rejectedWith": "Tu comprobante no fue aceptado: {reason}",
+        "payAgain": "Pagar de nuevo",
+        "refundNote": "Se devolvieron {amount} de este pago. Las tarjetas y cuentas pueden tardar unos días en mostrarlo.",
         "continue": "Continuar a la página de pago",
         "cancel": "Cancelar este pago",
         "cancelFailed": "No se pudo cancelar el pago. Vuelve a intentar."

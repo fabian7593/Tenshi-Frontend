@@ -78,7 +78,18 @@ test("a company on a monthly plan moves up: the difference is charged once, and 
   // A reload, a step back and the same address again: nothing more is charged
   await page.reload();
   await page.goBack();
-  await open(page, `/billing/checkout?kind=change&price=${plans.top.priceIds[0] ?? 0}`);
+  await page.waitForLoadState("networkidle");
+  // The checkout of a change to the plan the company already has sends it back to the plans. The redirect of the server
+  // component comes as a client navigation when the page already started streaming, and the browser reports that as the
+  // first navigation being interrupted: only that error is expected, and the test then waits for the address
+  await page
+    .goto(`/billing/checkout?kind=change&price=${plans.top.priceIds[0] ?? 0}`, {
+      waitUntil: "commit",
+    })
+    .catch((error: unknown) => {
+      if (!String(error).includes("interrupted by another navigation")) throw error;
+    });
+  await expect(page).toHaveURL(/\/billing\/plans/);
   expect((await payments(real.api, owner)).length).toBe(2);
 
   await open(page, "/billing");

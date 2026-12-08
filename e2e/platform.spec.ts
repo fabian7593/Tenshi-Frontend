@@ -19,13 +19,13 @@ test.describe("users table", () => {
   test("shows the table with pagination from the server", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
     await expect(rowsOf(page)).toHaveCount(26);
-    // 45 generated people + the 6 mock accounts (one more, Rita Reader, came with the notification tests)
-    await expect(page.getByText("Showing 1 to 25 of 60")).toBeVisible();
+    // 45 generated people + the 7 mock accounts (Rita Reader came with the notification tests, Paula Payments with the payments of the platform)
+    await expect(page.getByText("Showing 1 to 25 of 61")).toBeVisible();
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText("Showing 26 to 50 of 60")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 61")).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Showing 26 to 50 of 60")).toBeVisible();
+    await expect(page.getByText("Showing 26 to 50 of 61")).toBeVisible();
   });
 
   test("search, filters, sort and size live in the URL and survive a reload", async ({ page }) => {

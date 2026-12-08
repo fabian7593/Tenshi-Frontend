@@ -3,7 +3,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./button";
 import { cn } from "./cn";
 import { Field } from "./field";
@@ -33,6 +33,8 @@ export function Dialog({
   className,
 }: DialogProps) {
   const t = useTranslations("ui");
+  // A dialog opened by state, without a trigger, gives the focus back to what had it before (a trigger does it by itself)
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       {trigger === undefined ? null : (
@@ -42,8 +44,18 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay animate-[tw-fade-in_var(--duration)_var(--ease)]" />
         <DialogPrimitive.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
+          onOpenAutoFocus={() => {
+            opener.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (trigger !== undefined || opener.current === null || !opener.current.isConnected)
+              return;
+            event.preventDefault();
+            opener.current.focus();
+          }}
           className={cn(
-            "fixed start-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-surface p-6 shadow-pop rtl:translate-x-1/2",
+            "fixed start-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border border-border bg-surface p-6 shadow-pop rtl:translate-x-1/2",
             "animate-[tw-pop-in_var(--duration-slow)_var(--ease)]",
             className,
           )}

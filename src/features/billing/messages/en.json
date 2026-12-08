@@ -3,7 +3,9 @@
     "nav": {
       "plans": "Plans",
       "subscription": "Subscription",
-      "subscriptions": "Subscriptions"
+      "subscriptions": "Subscriptions",
+      "payments": "Payments",
+      "coupons": "Coupons"
     },
     "subscription": {
       "metaTitle": "Subscription",
@@ -224,7 +226,7 @@
         "insufficient_funds": "The card has no funds for this payment.",
         "expired_card": "The card has expired.",
         "authentication_failed": "The bank could not confirm that it is you.",
-        "rejected": "The receipt was not accepted. Upload a new one from the payment.",
+        "rejected": "The receipt was not accepted, so the payment was rejected. You can pay again.",
         "processing_error": "The provider could not process the payment. Try again."
       },
       "coupon": {
@@ -704,6 +706,274 @@
       "cancel": "Cancel this payment",
       "cancelFailed": "The payment could not be canceled. Try again."
     },
+    "platformPayments": {
+      "title": "Payments",
+      "description": "Every payment of every company: what was charged, how it was paid and what was given back.",
+      "descriptionSingle": "Every payment of the app: what was charged, how it was paid and what was given back.",
+      "search": "Search by reference",
+      "columns": {
+        "reference": "Reference",
+        "date": "Date",
+        "amount": "Amount",
+        "status": "Status",
+        "provider": "Method",
+        "flow": "How",
+        "purpose": "For",
+        "account": "Account",
+        "user": "User",
+        "refunded": "Given back"
+      },
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "account": "Account",
+        "accountPlaceholder": "Account id"
+      },
+      "flows": {
+        "direct": "In the app",
+        "redirect": "Provider page",
+        "embedded": "Embedded form",
+        "manual": "Transfer"
+      },
+      "empty": {
+        "title": "No payments found",
+        "body": "Change the filters, or wait for the first payment."
+      },
+      "detail": {
+        "title": "Payment {reference}",
+        "refunded": "Given back",
+        "left": "{amount} left",
+        "plan": "Plan",
+        "paidOn": "Paid on",
+        "rejected": "The receipt was rejected.",
+        "rejectedWith": "The receipt was rejected: {reason}",
+        "manualOff": "Transfers are off in this app, so this payment can be read but not approved or rejected."
+      },
+      "approve": {
+        "open": "Approve",
+        "title": "Approve this payment?",
+        "body": "Payment {reference}. You have checked the money arrived.",
+        "effect": "The subscription starts right away and the customer gets a receipt. This cannot be undone.",
+        "note": "Note for the record (optional)",
+        "noteHint": "Only the platform sees it.",
+        "tooLong": "Use at most {max} characters.",
+        "confirm": "Approve payment",
+        "cancel": "Cancel",
+        "done": "Payment approved."
+      },
+      "reject": {
+        "open": "Reject",
+        "title": "Reject this payment?",
+        "body": "Payment {reference}.",
+        "effect": "The customer sees your reason and can pay again. Nothing is charged.",
+        "reason": "Reason for the customer",
+        "reasonHint": "For example: the amount does not match, or the receipt is not readable.",
+        "required": "Write the reason: the customer will read it.",
+        "tooLong": "Use at most {max} characters.",
+        "confirm": "Reject payment",
+        "cancel": "Cancel",
+        "done": "Payment rejected."
+      },
+      "refund": {
+        "open": "Give money back",
+        "title": "Give money back",
+        "body": "Payment {reference}. You can still give back {left}.",
+        "mode": "How much",
+        "full": "All that is left ({amount})",
+        "partial": "Part of it",
+        "partialHint": "For a partial refund the payment stays valid.",
+        "amount": "Amount to give back",
+        "amountHint": "Up to {max}.",
+        "invalidAmount": "Type an amount greater than zero.",
+        "tooMuch": "You can give back at most {max}.",
+        "reason": "Reason (optional)",
+        "reasonHint": "It is kept in the record and the provider may show it.",
+        "tooLong": "Use at most {max} characters.",
+        "typeToConfirm": "To confirm, type {amount}",
+        "confirm": "Give back {amount}",
+        "confirmNone": "Give money back",
+        "cancel": "Cancel",
+        "done": "Refund made.",
+        "pendingDone": "The provider has not answered yet. The refund stays open until it does.",
+        "providerNote": "The provider returns the money to the customer's card or account.",
+        "manualNote": "This was a transfer: the app only records the refund. Send the money back by hand."
+      },
+      "resolve": {
+        "title": "Close the open refund",
+        "body": "The refund of {amount} on payment {reference} has no answer from the provider.",
+        "what": "What happened?",
+        "check": "Check it in the provider's panel before you choose.",
+        "succeeded": "The money was given back",
+        "succeededHint": "The refund counts as made.",
+        "failed": "The money was not given back",
+        "failedHint": "The amount can be refunded again.",
+        "note": "Note (optional)",
+        "noteHint": "Only the platform sees it.",
+        "tooLong": "Use at most {max} characters.",
+        "confirm": "Close refund",
+        "cancel": "Cancel",
+        "done": "Refund closed."
+      },
+      "proofs": {
+        "title": "Receipts from the customer",
+        "none": "The customer has not uploaded a receipt.",
+        "meta": "{size} · {date}",
+        "alt": "Receipt {name}",
+        "open": "Open file",
+        "note": "Review note: {note}",
+        "status": {
+          "submitted": "To review",
+          "pending": "To review",
+          "approved": "Approved",
+          "rejected": "Rejected"
+        }
+      },
+      "refunds": {
+        "title": "Refunds",
+        "none": "Nothing was given back on this payment.",
+        "pendingHelp": "The provider has not answered. Check it there and then close it here.",
+        "unknownHelp": "The answer was lost. Check it in the provider's panel and then close it here.",
+        "failedHelp": "The provider could not give the money back. The amount can be refunded again.",
+        "resolve": "Close refund"
+      },
+      "refundStatus": {
+        "pending": "Waiting",
+        "unknown": "Unknown",
+        "succeeded": "Given back",
+        "failed": "Failed"
+      },
+      "receipt": {
+        "title": "Receipt",
+        "line": "Receipt {number} for {total}, issued on {date}.",
+        "refund": "Given back {amount} on {date}.",
+        "download": "Download PDF"
+      },
+      "events": {
+        "title": "Provider events",
+        "none": "The provider has not sent anything for this payment."
+      }
+    },
+    "platformCoupons": {
+      "title": "Coupons",
+      "description": "Discount codes that customers type when they pay. A coupon that was used is archived, never deleted.",
+      "search": "Search by code or name",
+      "new": "New coupon",
+      "noEnd": "No end",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "discount": "Discount",
+        "duration": "Lasts",
+        "used": "Used",
+        "expires": "Last day",
+        "status": "Status",
+        "created": "Created"
+      },
+      "state": {
+        "active": "Active",
+        "expired": "Expired",
+        "usedUp": "No uses left",
+        "archived": "Archived"
+      },
+      "types": {
+        "percent": "Percent",
+        "amount": "Fixed amount"
+      },
+      "durations": {
+        "once": "First charge",
+        "repeating": "Some charges",
+        "forever": "Every charge"
+      },
+      "discount": {
+        "percent": "{percent} % off",
+        "amount": "{amount} off"
+      },
+      "duration": {
+        "once": "First charge",
+        "forever": "Every charge",
+        "repeating": "{count, plural, one {# charge} other {# charges}}"
+      },
+      "usage": {
+        "unlimited": "{count}",
+        "limited": "{count} of {max}"
+      },
+      "empty": {
+        "title": "No coupons yet",
+        "body": "Create the first one to offer a discount."
+      },
+      "actions": {
+        "open": "Open",
+        "edit": "Edit",
+        "archive": "Archive",
+        "delete": "Delete"
+      },
+      "archiveDialog": {
+        "title": "Archive this coupon?",
+        "body": "Nobody can use {code} any more. The discounts it already gave stay as they were.",
+        "confirm": "Archive",
+        "cancel": "Cancel",
+        "done": "Coupon {code} archived."
+      },
+      "deleteDialog": {
+        "title": "Delete this coupon?",
+        "body": "{code} was never used, so it is removed for good. This cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "done": "Coupon {code} deleted."
+      },
+      "editor": {
+        "newTitle": "New coupon",
+        "newBody": "Choose the code, what it takes off and its limits.",
+        "editBody": "Coupon {code}.",
+        "archivedBody": "This coupon is archived. Nobody can use it and it cannot be changed.",
+        "usedBody": "Used {used}. What it takes off cannot change any more, so a used coupon is archived instead of deleted.",
+        "readOnly": "You can read this coupon but not change it.",
+        "basics": {
+          "title": "Basics",
+          "code": "Code",
+          "codeHint": "Letters, numbers, dashes and underscores. Customers type it without caring about capitals.",
+          "codeFixed": "The code cannot change after the coupon is created.",
+          "name": "Name"
+        },
+        "discount": {
+          "title": "Discount",
+          "body": "What it takes off. It is fixed when the coupon is created.",
+          "fixed": "This part cannot change any more.",
+          "type": "Type",
+          "percent": "Percent off",
+          "percentHint": "A number from 1 to 100.",
+          "amount": "Amount off",
+          "currency": "Currency",
+          "currencyHint": "Three letters, like USD.",
+          "duration": "For how long",
+          "durationHint": "On how many charges of a subscription it applies.",
+          "periods": "Number of charges"
+        },
+        "limits": {
+          "title": "Limits",
+          "body": "Leave a field empty for no limit.",
+          "max": "Total uses",
+          "maxHint": "How many times it can be used in all.",
+          "perOwner": "Uses per customer",
+          "perOwnerHint": "How many times the same account can use it.",
+          "expires": "Last day",
+          "expiresHint": "It works until the end of this day."
+        },
+        "plans": {
+          "title": "Plans",
+          "body": "Choose the plans it applies to. With none chosen it applies to all.",
+          "none": "There are no plans to choose.",
+          "prices": "{count, plural, one {# specific price is also chosen and stays as it is.} other {# specific prices are also chosen and stay as they are.}}"
+        },
+        "create": "Create coupon",
+        "created": "Coupon created.",
+        "save": "Save changes",
+        "saved": "Changes saved.",
+        "cancel": "Back to coupons",
+        "archive": "Archive",
+        "delete": "Delete"
+      }
+    },
     "payments": {
       "metaTitle": "My payments",
       "crumb": "Payments",
@@ -744,6 +1014,10 @@
         "title": "Payment {reference}",
         "refunded": "Given back",
         "paidOn": "Paid on",
+        "rejected": "Your receipt was not accepted, so this payment was rejected.",
+        "rejectedWith": "Your receipt was not accepted: {reason}",
+        "payAgain": "Pay again",
+        "refundNote": "{amount} of this payment was given back. Cards and accounts can take a few days to show it.",
         "continue": "Continue to the payment page",
         "cancel": "Cancel this payment",
         "cancelFailed": "The payment could not be canceled. Try again."

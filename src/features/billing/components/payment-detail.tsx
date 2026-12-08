@@ -2,12 +2,13 @@
 
 import { ExternalLink } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, DescriptionList, InlineAlert } from "@/components/ui";
 import { cancelPaymentAction } from "../actions/payments";
 import { formatMoney } from "../money";
-import { actionsOf, type PaymentDetailView } from "../payment-list-rules";
+import { actionsOf, rejectionOf, type PaymentDetailView } from "../payment-list-rules";
 import { ManualPayment } from "./manual-payment";
 import { PaymentBadge } from "./payments-table";
 
@@ -36,6 +37,7 @@ export function PaymentDetail({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  const rejection = rejectionOf(payment.failureReason);
   const actions = actionsOf(payment, canManage);
   const instructions = actions.manual ? payment.nextAction.manual : null;
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
@@ -97,7 +99,30 @@ export function PaymentDetail({
       {payment.failureReason !== null ? (
         <InlineAlert tone="danger">
           <p className="m-0" data-testid="payment-failure">
-            {reasons(failureKey(payment.failureReason))}
+            {rejection.rejected
+              ? rejection.note === null
+                ? t("detail.rejected")
+                : t("detail.rejectedWith", { reason: rejection.note })
+              : reasons(failureKey(payment.failureReason))}
+          </p>
+          {rejection.rejected ? (
+            <Button asChild variant="secondary" size="sm" className="mt-2 self-start">
+              <Link
+                href={payment.purpose === "renewal" ? "/billing" : "/billing/plans"}
+                data-testid="payment-pay-again"
+              >
+                {t("detail.payAgain")}
+              </Link>
+            </Button>
+          ) : null}
+        </InlineAlert>
+      ) : null}
+      {payment.amountRefunded > 0 ? (
+        <InlineAlert tone="info">
+          <p className="m-0" data-testid="payment-refund-note">
+            {t("detail.refundNote", {
+              amount: formatMoney(payment.amountRefunded, payment.currency, locale),
+            })}
           </p>
         </InlineAlert>
       ) : null}

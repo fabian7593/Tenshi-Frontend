@@ -71,6 +71,8 @@ suite never stops a process. A full run takes about four minutes.
 
 **Money paths (2c.1).** `e2e/real/billing-money.spec.ts` pays through the hosted page of the fake provider (`Pay once`, then the next period for the amount `subscription.next_charge.total`), through 3-D Secure (`fake_tok_3ds`, the page of the bank served by the backend), with a coupon the super admin makes, by transfer with a receipt (approved by the super admin), and reads the receipt and its PDF. The hosted pages need `COMPANY.BACKEND_HOST` in the backend settings (the CI job sets it to `http://localhost:4020`). The mock suite has `e2e/payments.spec.ts` for the same paths, plus a double click, 390 px, light and dark accessibility and the keyboard.
 
+**Payments of the platform (2c.2).** `e2e/real/platform-payments.spec.ts`: the super admin approves a transfer from `/platform/payments` and the plan starts, gives back part of a card payment (the amounts shown are the backend's), and makes a coupon that a customer uses in the checkout and that is then archived. The mock suite has `e2e/platform-payments.spec.ts` (approve, reject with a reason, total and partial refunds, a refund left open and its resolution, coupons, who cannot enter, 390 px, light and dark, keyboard). To try the real providers by hand: [sandbox guide](payments-sandbox.md).
+
 **Data.** Nothing is deleted and no database is emptied. Every run makes its own accounts
 (`e2e-<run>-<n>@example.com`) and its own plans; at the end, the plans whose code starts with `e2e-` are archived, never
 deleted. The super admin of the settings file is the only existing account that is used.

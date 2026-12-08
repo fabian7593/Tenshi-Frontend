@@ -70,6 +70,18 @@ export function toneOf(status: string): "success" | "warning" | "danger" | "neut
   return "warning";
 }
 
+/**
+ * A transfer that an admin rejected fails with `rejected: <reason>` (or just `rejected` when no reason was written). The
+ * reason is what the admin wrote for the customer to read; every other failure reason is a code of the provider.
+ */
+export function rejectionOf(
+  failureReason: string | null,
+): { rejected: false } | { rejected: true; note: string | null } {
+  if (failureReason === null || !/^rejected(:|$)/.test(failureReason)) return { rejected: false };
+  const note = failureReason.slice("rejected".length).replace(/^:\s*/, "").trim();
+  return { rejected: true, note: note === "" ? null : note };
+}
+
 /** A payment the customer may still cancel: it has not been decided, and an unknown one is being verified (409). */
 export const isOpen = (status: string): boolean =>
   status === "pending" || status === "requires_action";

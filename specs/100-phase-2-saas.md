@@ -461,3 +461,22 @@ Minimum needed, with the reason. None of them blocks 2a.
     the duplicate Back on mobile is gone.
   - Tests: `e2e/payments.spec.ts` (mock), `e2e/real/billing-money.spec.ts` (real), vitest next to each rule. The mock
     backend gained coupons, receipts, billing details, 3DS, embedded and manual flows.
+
+- **2c.2 (2026-12-08):** the payments of the platform and the sandbox guide; with it, **phase 2c is closed** (the owner tries the
+  real providers with the guide). Guides: `docs/en/platform-payments.md`, `docs/en/payments-sandbox.md` (and `docs/es`).
+  Contract synced from backend 2972c4d. Decisions to approve:
+  - `/platform/payments` (list with filters in the address, search by `PAY-...`, columns menu; detail with receipts viewed
+    through a route of the web, receipt and PDF, refunds, webhooks), approve and reject of a manual payment (reject asks for a
+    reason the customer reads and can pay again), refunds (total or partial, the maximum comes from the backend, the amount is
+    typed back, a refund the provider leaves open stays visible with **Resolve**) and `/platform/coupons` (CRUD; a used coupon
+    is archived, never deleted, and what moves money is frozen). Permissions `payment.get_all` / `payment.update` and
+    `coupon.get_all` / `coupon.update`, checked again in every Server Action. Each money action carries its own
+    `Idempotency-Key`.
+  - The customer sees the rejection reason in My payments with **Pay again**, and a refund in the payment and the receipt.
+  - Configurable (XIII): no billing or payments, 404 and no links; no manual provider, no approve or reject; `PAYMENTS.COUPONS`
+    off, no coupons screen; `single` and `multi` (the column of the company is the account).
+  - Tests: `e2e/platform-payments.spec.ts` (mock), `e2e/real/platform-payments.spec.ts` (real), vitest next to each rule.
+    The mock backend answers like the real one (`e2e/mock-backend/payments-admin.ts`, controls in `/__billing`).
+  - Closing of 2c: everything that pays (2c.1) and everything the platform does with the payments (2c.2) is done. What cannot
+    be proved without accounts (Stripe public key and Payment Element, PayPal, Tilopay, the manual provider with real data, the
+    frame of the test provider with the real `COMPANY.BACKEND_HOST`) is the owner's checklist in `payments-sandbox.md`.

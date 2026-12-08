@@ -83,14 +83,17 @@ test.describe("notification screens of the 2.1 backend", () => {
     await open(page, "/platform/notification/3");
     const send = page.getByRole("button", { name: "Send me a test" });
     await send.click();
-    await expect(page.getByText("Sent by email and the app")).toBeVisible();
+    // exact: the live region that announces the toast holds the same words after a title while it speaks
+    await expect(page.getByText("Sent by email and the app", { exact: true })).toBeVisible();
     for (let count = 0; count < 4; count += 1) {
       await expect(send).toBeEnabled();
       await send.click();
     }
     await expect(send).toBeEnabled();
     await send.click();
-    await expect(page.getByText("Too many tests. Wait a minute and try again.")).toBeVisible();
+    await expect(
+      page.getByText("Too many tests. Wait a minute and try again.", { exact: true }),
+    ).toBeVisible();
   });
 
   test("a reader cannot send a test", async ({ page }) => {

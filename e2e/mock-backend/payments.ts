@@ -1,4 +1,5 @@
 import type { createBillingExtrasMock } from "./billing-extras";
+import { createPaymentsAdminMock, type EventRecord, type RefundRecord } from "./payments-admin";
 import type { Call, Reply } from "./platform";
 
 /**
@@ -36,6 +37,9 @@ export interface PaymentRecord {
   credit: number;
   couponCode: string | null;
   proofs: Proof[];
+  /** What the platform gave back (`/payments/:id/refund`) and the webhooks the provider sent. */
+  refunds: RefundRecord[];
+  events: EventRecord[];
   polls: number;
   settledAt: number | null;
   /** What a success does (starts the subscription, applies the change, extends the period). */
@@ -208,7 +212,12 @@ export function createPaymentsMock(extras: Extras) {
         : null,
     next_action: nextActionOf(record),
     flow: record.flow,
-    amount_refunded: record.status === "refunded" ? record.amount : 0,
+    amount_refunded:
+      record.refunds.length === 0
+        ? record.status === "refunded"
+          ? record.amount
+          : 0
+        : admin.refundedOf(record),
     created_date: new Date(record.createdAt).toISOString(),
     plan_code: record.planCode,
   });
@@ -234,6 +243,13 @@ export function createPaymentsMock(extras: Extras) {
       });
     }
   };
+
+  const admin = createPaymentsAdminMock({
+    records: () => records,
+    settle,
+    wire,
+    extras,
+  });
 
   /** Each question about a payment that waits for its hosted page moves it one step closer to its end. */
   const poll = (record: PaymentRecord) => {
@@ -392,6 +408,7 @@ export function createPaymentsMock(extras: Extras) {
       records = [];
       nextId = 1;
       nextProof = 1;
+      admin.reset();
       Object.assign(state, {
         credit: 0,
         providers: "fake",
@@ -428,6 +445,78 @@ export function createPaymentsMock(extras: Extras) {
             : null;
       if (typeof body.blocked === "boolean") state.blocked = body.blocked;
       if (typeof body.credit === "number") state.credit = body.credit;
+      // Payments that already exist, as a list of the platform needs them: `seedPayments` is a list of partial records
+      if (Array.isArray(body.seedPayments)) {
+        for (const item of body.seedPayments as Record<string, unknown>[]) {
+          const id = nextId++;
+          const amount = typeof item.amount === "number" ? item.amount : 1000;
+          const status = typeof item.status === "string" ? item.status : "succeeded";
+          const manual = item.flow === "manual" || item.provider === "manual";
+          const record: PaymentRecord = {
+            id,
+            pid: `fake_pay_${String(id)}`,
+            createdAt:
+              typeof item.createdAt === "string" ? new Date(item.createdAt).getTime() : Date.now(),
+            planCode: typeof item.planCode === "string" ? item.planCode : "pro",
+            description: "Pro plan",
+            discount: 0,
+            credit: 0,
+            couponCode: null,
+            proofs: [],
+            refunds: [],
+            events: [],
+            reference: `PAY-MK${String(id).padStart(6, "0")}`,
+            owner: typeof item.owner === "string" ? item.owner : "sam.super@example.com",
+            amount,
+            currency: "USD",
+            status,
+            provider:
+              typeof item.provider === "string" ? item.provider : manual ? "manual" : "fake",
+            flow: typeof item.flow === "string" ? item.flow : manual ? "manual" : "direct",
+            purpose: typeof item.purpose === "string" ? item.purpose : "subscription",
+            failure: typeof item.failure === "string" ? item.failure : null,
+            polls: 0,
+            settledAt: status === "succeeded" ? Date.now() : null,
+            apply: null,
+            subscription: null,
+            key: `seed-${String(id)}`,
+          };
+          const proofs = typeof item.proofs === "number" ? item.proofs : 0;
+          for (let index = 0; index < proofs; index += 1)
+            record.proofs.push({
+              id: nextProof++,
+              file_name: `receipt-${String(index + 1)}.png`,
+              content_type: "image/png",
+              size: 2048,
+              status: "submitted",
+              review_note: null,
+              created_date: new Date().toISOString(),
+            });
+          if (item.events === true)
+            record.events.push({
+              id: id * 10,
+              provider: record.provider,
+              type: "payment.succeeded",
+              status: "processed",
+              error: null,
+              receivedAt: Date.now(),
+            });
+          records.push(record);
+          if (status === "succeeded")
+            extras.issue({
+              owner: record.owner,
+              paymentId: record.id,
+              reference: record.reference,
+              provider: record.provider,
+              currency: record.currency,
+              amount: record.amount,
+              discount: 0,
+              credit: 0,
+              description: record.description,
+            });
+        }
+      }
+      const adminState = admin.control(body);
       // An admin decides a transfer: the payment succeeds (and the plan starts) or fails
       const decided = records.find((record) => record.id === Number(body.approve ?? body.reject));
       if (decided !== undefined && decided.status === "pending") {
@@ -450,7 +539,10 @@ export function createPaymentsMock(extras: Extras) {
           purpose: record.purpose,
           key: record.key,
           proofs: record.proofs.length,
+          refunded: admin.refundedOf(record),
+          failure: record.failure,
         })),
+        ...adminState,
         paymentState: { ...state },
         charged: records
           .filter((record) => record.status === "succeeded")
@@ -478,6 +570,8 @@ export function createPaymentsMock(extras: Extras) {
         credit: input.credit ?? 0,
         couponCode: typeof input.coupon === "string" && input.coupon !== "" ? input.coupon : null,
         proofs: [],
+        refunds: [],
+        events: [],
         reference: `PAY-MK${String(id).padStart(6, "0")}`,
         owner: input.owner,
         amount: input.amount,
@@ -564,6 +658,8 @@ export function createPaymentsMock(extras: Extras) {
       if (method === "POST" && action === "proof") return proofOf(record, call);
       return null;
     },
+    /** `/payments*` of the platform (list, detail, decisions, refunds, receipts). */
+    adminRoute: admin.route,
     /** The mock is reached at this origin: the test pages are on it. */
     setOrigin: (origin: string) => {
       state.origin = origin;

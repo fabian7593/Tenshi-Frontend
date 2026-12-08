@@ -313,7 +313,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days and paypal_renewal), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal and cancel_reasons), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -2412,7 +2412,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel at the end of the current period (the plan works until then; nothing is refunded)
-         * @description The body is optional: { reason?, comment? }. reason is one of too_expensive, missing_features, not_using, switching, other (any other value is a 400 naming the field); comment is free text, trimmed and cut at 500 characters. Both are kept in the event subscription.canceled and the audit (nothing is stored in the subscription). Without a body it works as it always did. Multi-tenant: needs organization.billing.
+         * @description The body is optional: { reason?, comment? }. reason is one of too_expensive, missing_features, not_using, switching, other (any other value is a 400 naming the field); comment is free text, trimmed and cut at 500 characters. Both are kept in the subscription (cancel_reason and cancel_comment: GET /subscriptions/metrics counts the cancellations by reason; POST /me/subscription/resume clears them there), in the event subscription.canceled and in the audit (those two keep the history). GET /app/capabilities billing.cancel_reasons lists the reasons the form offers. Without a body it works as it always did. Multi-tenant: needs organization.billing.
          */
         post: operations["postMeSubscriptionCancel"];
         delete?: never;
@@ -3032,6 +3032,94 @@ export interface paths {
         put?: never;
         /** Create an organization (its creator becomes its owner) */
         post: operations["postOrganizationAdd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The branding of the active company: what it saved, what applies now and the limits
+         * @description Needs organization.update. mode is TENANCY.ORG_BRANDING (404 reason branding_off when it is off). level is what applies to this company now: the switch and its plan together (the plan features branding and white_label). With level none (the plan was lowered) the saved values are still here but nothing applies them; they are never erased. limits tells the form the size of the logo, the slug rules and the contrast it needs.
+         */
+        get: operations["getOrganizationBranding"];
+        /**
+         * Change the branding of the active company (a field that is not sent stays; null clears display_name and accent_color)
+         * @description Needs organization.update and the plan feature branding. accent_color (#rgb or #rrggbb) is checked against the WCAG 2.x contrast on the light and the dark theme (400 reason low_contrast with data.details: one entry per theme with ok, reason too_light or too_dark, the ratio and the one required) and the text on it (black or white). hide_powered_by and slug are white label: they need TENANCY.ORG_BRANDING white_label (404 reason white_label_off) and the plan feature white_label (402 reason feature_not_in_plan). slug is 3 to 40 characters, lower case letters, digits and single hyphens, not a reserved word; another company has it: 409 reason slug_taken; another company gave it up less than 90 days ago: 409 reason slug_retired with available_at. The slug the company gives up is held back from other companies for 90 days.
+         */
+        put: operations["putOrganizationBranding"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/branding/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the logo from a finished upload of the person
+         * @description Needs organization.update and the plan feature branding. Upload the file first (module uploads, tus: POST /uploads/files) and send its upload id here. The type is read from the bytes: PNG, JPEG or WebP (never SVG), at most 512 KB, 64 to 2048 pixels on each side; otherwise 400 with data.errors upload_id and params.reason (not_complete, file_size, dimensions, unsupported_type). The bytes are copied, so the upload may be cleaned later. Without the module uploads: 404 reason uploads_off.
+         */
+        post: operations["postOrganizationBrandingLogo"];
+        /**
+         * Remove the logo of the active company
+         * @description Needs organization.update. The company has no logo afterwards; the stored file is kept (nothing is deleted).
+         */
+        delete: operations["deleteOrganizationBrandingLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/branding/logo_file/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PUBLIC: the logo of a company as an image
+         * @description No API key and no JWT (an <img> sends none). file is the last part of logo.url (24 hexadecimal characters and the extension): the address changes with every new logo, so it is kept an hour. 404 when the logo was removed or replaced, the company is closed, or its plan does not apply branding.
+         */
+        get: operations["getOrganizationBrandingLogoFileByFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/branding/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PUBLIC: what a stranger sees of a white label company, by its slug
+         * @description Needs the API key, no JWT (it feeds the sign-in page /o/{slug}/sign-in before login). It answers only the name shown, the logo, the accent color and whether the brand of the SaaS is hidden: never members, plan or state. The same 404 (reason not_found) answers a slug that does not exist, a closed company and a company whose plan does not include white label, or TENANCY.ORG_BRANDING that is not white_label. Kept 30 seconds (Cache-Control: public, max-age=30).
+         */
+        get: operations["getOrganizationBrandingPublic"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4321,6 +4409,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subscriptions/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The business metrics of the platform: MRR, ARR, subscriptions by state and plan, trials, churn by reason, revenue and 12 months
+         * @description A route of the platform (permission subscription.metrics_read; multi-tenant mode: the super admin, or a platform role outside every company; anyone acting inside a company gets a 403). Amounts are minor units BY CURRENCY ({ "USD": 12000, "CRC": 450000 }): amounts of different currencies are never added. mrr is what the next renewal of every active subscription charges, per month (a year is divided by 12), with the price the subscription is on now minus the recurring discount of its coupon and never minus its credit; a past_due subscription still in its grace days counts unless mrr_past_due is exclude; trials, paused companies and prepaid or lifetime prices do not. arr is mrr x 12. counts, plans and mrr are about NOW; the rest (new_subscriptions, trials_started, trials_converted, conversion_rate, churned, churned_by_reason, churn_rate, revenue) is about the range from..to (a date alone means the whole day in UTC; the default is the last 30 days; at most 366 days). series is the last 12 calendar months. The definitions (MRR, ARR, churn, conversion, revenue) are in "Business metrics" of the billing guide. A 400 names the field when from, to or mrr_past_due is wrong. Kept 60 seconds when the module cache is on.
+         */
+        get: operations["getSubscriptionsMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/udc/add": {
         parameters: {
             query?: never;
@@ -5580,6 +5688,17 @@ export interface components {
                  */
                 closes_at: string | null;
             } | null;
+            /** @description The branding of the active company that applies now (TENANCY.ORG_BRANDING basic or white_label and a plan that includes it): the web paints the shell with it. null in single mode, with no company, with the switch off, or when the plan does not include the feature (what the company saved is kept, not applied). */
+            branding: {
+                /** @description The name the company shows: its display name, or its name */
+                display_name: string;
+                /** @description The address of the logo, relative to the API (GET it with no token); null: no logo */
+                logo_url: string | null;
+                /** @description #rrggbb; null: the color of the SaaS */
+                accent_color: string | null;
+                /** @description true: hide the brand of the SaaS (white label only) */
+                hide_powered_by: boolean;
+            } | null;
             /** @description Set when this session is a support visit (the platform super admin entered the company with POST /organization/support_session): show a banner with the reason and the end time. null in a normal session. */
             support: {
                 /**
@@ -6348,6 +6467,84 @@ export interface components {
             /** Format: date-time */
             updated_date: string;
         };
+        OrganizationBranding: {
+            /**
+             * @description TENANCY.ORG_BRANDING (the routes answer 404 branding_off when it is off)
+             * @enum {string}
+             */
+            mode: "basic" | "white_label";
+            /**
+             * @description What applies to this company now: the switch and its plan together. none: the plan does not include the feature (what it saved is kept, not applied)
+             * @enum {string}
+             */
+            level: "none" | "basic" | "white_label";
+            /** @description level is not none */
+            applied: boolean;
+            /** @description The plan of the company (null without the module billing) */
+            plan: string | null;
+            features: {
+                /** @description The plan of the company includes the feature branding (without the module billing: true) */
+                branding: boolean;
+                /** @description The plan of the company includes the feature white_label (without the module billing: true) */
+                white_label: boolean;
+            };
+            /** @description The name of the company */
+            name: string;
+            /** @description The name it shows when it differs from its name */
+            display_name: string | null;
+            /** @description #rrggbb; it passed the contrast check when it was saved */
+            accent_color: string | null;
+            /** @description Hide the brand of the SaaS (it applies with the level white_label) */
+            hide_powered_by: boolean;
+            /** @description The address of its sign-in page, /o/{slug}/sign-in (it applies with the level white_label) */
+            slug: string | null;
+            logo: {
+                /** @description Relative to the API, public */
+                url: string;
+                content_type: string;
+                width: number;
+                height: number;
+            } | null;
+            /** @description The text color on the accent (black or white, the higher contrast, like ON_ACCENT auto) and its ratio */
+            on_accent: {
+                color: string;
+                ratio: number;
+            } | null;
+            limits: {
+                logo: {
+                    max_bytes: number;
+                    min_pixels: number;
+                    max_pixels: number;
+                    content_types: string[];
+                };
+                slug: {
+                    min_length: number;
+                    max_length: number;
+                    /** @description How many days another company waits before it takes a slug this company gave up */
+                    wait_days: number;
+                };
+                accent: {
+                    /** @description WCAG 2.x ratio the accent needs against each background (3: non-text, AA) */
+                    min_contrast: number;
+                    /** @description WCAG 2.x ratio of the text on the accent (4.5: normal text, AA) */
+                    on_accent_min_contrast: number;
+                    light_background: string;
+                    dark_background: string;
+                };
+            };
+            /** @description The module uploads is on, so the logo can be set */
+            logo_uploads_available: boolean;
+        };
+        OrganizationBrandingApplied: {
+            /** @description The name the company shows: its display name, or its name */
+            display_name: string;
+            /** @description The address of the logo (relative to the API: GET it with no token); null: no logo */
+            logo_url: string | null;
+            /** @description #rrggbb; null: the color of the SaaS */
+            accent_color: string | null;
+            /** @description true: hide the brand of the SaaS (white label only) */
+            hide_powered_by: boolean;
+        };
         OrganizationClosePreview: {
             organization_id: string;
             /** @enum {string} */
@@ -6717,6 +6914,102 @@ export interface components {
             };
             /** @description The name of the plan (null when the plan no longer exists) */
             plan_name: string | null;
+        };
+        SubscriptionMetrics: {
+            /**
+             * Format: date-time
+             * @description When it was calculated (the answer is kept 60 seconds when the module cache is on)
+             */
+            generated_at: string;
+            /** @enum {string} */
+            tenancy: "single" | "multi";
+            /**
+             * @description What a count counts: a company (multi-tenant mode) or an account (single mode). Every owner has at most one current subscription
+             * @enum {string}
+             */
+            counted_by: "organization" | "user";
+            /** @description The range the "in the range" fields are about: from included, to excluded */
+            range: {
+                /** Format: date-time */
+                from: string;
+                /** Format: date-time */
+                to: string;
+            };
+            /**
+             * @description Whether a past_due subscription still in its grace days is in mrr (the query mrr_past_due)
+             * @enum {string}
+             */
+            mrr_past_due: "include" | "exclude";
+            /** @description Monthly recurring revenue now: the price the next renewal charges (the current price minus the recurring discount of the coupon, never minus the credit), normalized to a month, of every active subscription and, with mrr_past_due include, every past_due one in its grace days. No trials, no paused ones, no prepaid or lifetime prices. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
+            mrr: {
+                [key: string]: number;
+            };
+            /** @description Annual recurring revenue: mrr x 12. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
+            arr: {
+                [key: string]: number;
+            };
+            /** @description The current subscriptions now. A paused one (the company is suspended) is only in paused; cancel_scheduled are the ones that end at the end of the period (they are also in active, trialing or past_due) */
+            counts: {
+                active: number;
+                trialing: number;
+                past_due: number;
+                cancel_scheduled: number;
+                paused: number;
+            };
+            /** @description By plan: the subscribers (active and past_due, not paused) and their mrr */
+            plans: {
+                plan_code: string;
+                /** @description null when the plan no longer exists */
+                plan_name: string | null;
+                subscribers: number;
+                /** @description The mrr of the plan. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
+                mrr: {
+                    [key: string]: number;
+                };
+            }[];
+            /** @description New paid subscriptions in the range: not one that started as a free trial (those are trials_started and, when they pay, trials_converted) and not one that replaces another because the owner bought another plan. New customers that pay in the range = new_subscriptions + trials_converted */
+            new_subscriptions: number;
+            /** @description Free trials that started in the range */
+            trials_started: number;
+            /** @description Free trials whose first paid period started in the range (a charge of 0, a coupon of 100 % or a credit, counts as paid) */
+            trials_converted: number;
+            /** @description trials_converted / trials_started of the range (0 to 1, 4 decimals); null when no trial started */
+            conversion_rate: number | null;
+            /** @description Subscriptions that ended (canceled or expired) in the range. Not churn: a free trial that ended without ever paying, and a subscription that another plan bought by the same owner replaced (plan_replaced) */
+            churned: number;
+            /** @description churned by why: what the owner chose (too_expensive, missing_features, not_using, switching, other), what the platform did (organization_closed, admin, provider_canceled), unknown (canceled with no reason), expired_unpaid (the renewal never got paid) and expired (a prepaid or lifetime subscription whose periods ended). The values add up to churned */
+            churned_by_reason: {
+                too_expensive: number;
+                missing_features: number;
+                not_using: number;
+                switching: number;
+                other: number;
+                organization_closed: number;
+                admin: number;
+                provider_canceled: number;
+                unknown: number;
+                expired_unpaid: number;
+                expired: number;
+            };
+            /** @description The paying subscriptions on the first day of the range (started before, not ended, past their trial): the base of churn_rate */
+            active_at_start: number;
+            /** @description churned / active_at_start (0 to 1, 4 decimals); null when there were none at the start */
+            churn_rate: number | null;
+            /** @description What was charged with success in the range minus what was refunded in it (payments of plans and of packs of credits; a charge of 0 has no payment and adds 0). It is empty when the module payments is off. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
+            revenue: {
+                [key: string]: number;
+            };
+            /** @description The last 12 calendar months of the clock of the server, the current one included, oldest first. The mrr of a past month is not kept: only the one of now is given */
+            series: {
+                /** @description "2026-12" */
+                month: string;
+                new: number;
+                churned: number;
+                /** @description The revenue of the month. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
+                revenue: {
+                    [key: string]: number;
+                };
+            }[];
         };
         Plan: {
             id: number;
@@ -8067,7 +8360,14 @@ export interface operations {
                      *         "billing": {
                      *           "trial_payment_method": "end",
                      *           "renewal_notice_days": 7,
-                     *           "paypal_renewal": "manual"
+                     *           "paypal_renewal": "manual",
+                     *           "cancel_reasons": [
+                     *             "too_expensive",
+                     *             "missing_features",
+                     *             "not_using",
+                     *             "switching",
+                     *             "other"
+                     *           ]
                      *         },
                      *         "required_consents": [
                      *           {
@@ -8141,7 +8441,7 @@ export interface operations {
                                 /** @description How long a support visit lasts at most, in minutes (TENANCY.SUPPORT_SESSION_MINUTES): after it the visit ends on its own */
                                 support_session_minutes: number;
                                 /**
-                                 * @description Reserved (2.1l)
+                                 * @description Company branding (2.1l.1): off = no routes (404 branding_off); basic = logo, accent color and display name of each company; white_label = basic plus hiding the brand of the SaaS, a sign-in page per company and its sender name. Always off in single mode. This is what the app offers: whether the plan of the active company includes it (plan features branding and white_label) is in GET /organization/branding (level, features) and GET /me/context (branding is null when it does not apply)
                                  * @enum {string}
                                  */
                                 org_branding: "off" | "basic" | "white_label";
@@ -8158,6 +8458,8 @@ export interface operations {
                                  * @enum {string|null}
                                  */
                                 paypal_renewal?: "manual" | "automatic" | null;
+                                /** @description The reasons POST /me/subscription/cancel accepts in reason (the cancel form offers them in this order): too_expensive, missing_features, not_using, switching, other. The only list: the web does not keep its own */
+                                cancel_reasons?: string[];
                             } | null;
                             /** @description PRIVACY.REQUIRED_CONSENTS: the consents the sign-up form must ask (a checkbox each, with its link to the text) and send in POST /auth/register consents, each at this version. [] when the project asks none. After a new version of a text, GET /me/context consents_missing tells who must accept again */
                             required_consents?: {
@@ -13190,6 +13492,7 @@ export interface operations {
                      *           "role": "admin",
                      *           "closes_at": null
                      *         },
+                     *         "branding": null,
                      *         "support": null,
                      *         "can_create_organization": true,
                      *         "create_organization_denied": null,
@@ -15488,7 +15791,7 @@ export interface operations {
                  */
                 "application/json": {
                     /**
-                     * @description Why the owner cancels (kept in the event subscription.canceled and the audit)
+                     * @description Why the owner cancels (GET /app/capabilities billing.cancel_reasons is the list). Kept in the subscription (cancel_reason, counted by GET /subscriptions/metrics), in the event subscription.canceled and in the audit
                      * @enum {string}
                      */
                     reason?: "too_expensive" | "missing_features" | "not_using" | "switching" | "other";
@@ -17999,6 +18302,459 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["OrganizationDetail"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "white_label",
+                     *         "level": "white_label",
+                     *         "applied": true,
+                     *         "plan": "pro",
+                     *         "features": {
+                     *           "branding": true,
+                     *           "white_label": true
+                     *         },
+                     *         "name": "Example Inc.",
+                     *         "display_name": "Example",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example",
+                     *         "logo": {
+                     *           "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *           "content_type": "image/png",
+                     *           "width": 256,
+                     *           "height": 256
+                     *         },
+                     *         "on_accent": {
+                     *           "color": "#ffffff",
+                     *           "ratio": 5.93
+                     *         },
+                     *         "limits": {
+                     *           "logo": {
+                     *             "max_bytes": 524288,
+                     *             "min_pixels": 64,
+                     *             "max_pixels": 2048,
+                     *             "content_types": [
+                     *               "image/png",
+                     *               "image/jpeg",
+                     *               "image/webp"
+                     *             ]
+                     *           },
+                     *           "slug": {
+                     *             "min_length": 3,
+                     *             "max_length": 40,
+                     *             "wait_days": 90
+                     *           },
+                     *           "accent": {
+                     *             "min_contrast": 3,
+                     *             "on_accent_min_contrast": 4.5,
+                     *             "light_background": "#ffffff",
+                     *             "dark_background": "#17131f"
+                     *           }
+                     *         },
+                     *         "logo_uploads_available": true
+                     *       },
+                     *       "info": "The branding of the active company: what it saved, what applies now and the limits"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBranding"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putOrganizationBranding: {
+        parameters: {
+            query: {
+                id: string | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "display_name": "Example",
+                 *       "accent_color": "#0369a1",
+                 *       "hide_powered_by": true,
+                 *       "slug": "example"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The name shown when it differs from the name of the company; null clears it */
+                    display_name?: string | null;
+                    /** @description A hex color (#0369a1); null clears it */
+                    accent_color?: string | null;
+                    /** @description White label: hide the brand of the SaaS */
+                    hide_powered_by?: boolean;
+                    /** @description White label: the address of the sign-in page /o/{slug}/sign-in */
+                    slug?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "white_label",
+                     *         "level": "white_label",
+                     *         "applied": true,
+                     *         "plan": "pro",
+                     *         "features": {
+                     *           "branding": true,
+                     *           "white_label": true
+                     *         },
+                     *         "name": "Example Inc.",
+                     *         "display_name": "Example",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example",
+                     *         "logo": {
+                     *           "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *           "content_type": "image/png",
+                     *           "width": 256,
+                     *           "height": 256
+                     *         },
+                     *         "on_accent": {
+                     *           "color": "#ffffff",
+                     *           "ratio": 5.93
+                     *         },
+                     *         "limits": {
+                     *           "logo": {
+                     *             "max_bytes": 524288,
+                     *             "min_pixels": 64,
+                     *             "max_pixels": 2048,
+                     *             "content_types": [
+                     *               "image/png",
+                     *               "image/jpeg",
+                     *               "image/webp"
+                     *             ]
+                     *           },
+                     *           "slug": {
+                     *             "min_length": 3,
+                     *             "max_length": 40,
+                     *             "wait_days": 90
+                     *           },
+                     *           "accent": {
+                     *             "min_contrast": 3,
+                     *             "on_accent_min_contrast": 4.5,
+                     *             "light_background": "#ffffff",
+                     *             "dark_background": "#17131f"
+                     *           }
+                     *         },
+                     *         "logo_uploads_available": true
+                     *       },
+                     *       "info": "Change the branding of the active company (a field that is not sent stays; null clears display_name and accent_color)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBranding"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationBrandingLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "upload_id": "b93ce671e04da111488270d2bf320384"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The tus id of a finished upload of yours (the last part of its address) */
+                    upload_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "white_label",
+                     *         "level": "white_label",
+                     *         "applied": true,
+                     *         "plan": "pro",
+                     *         "features": {
+                     *           "branding": true,
+                     *           "white_label": true
+                     *         },
+                     *         "name": "Example Inc.",
+                     *         "display_name": "Example",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example",
+                     *         "logo": {
+                     *           "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *           "content_type": "image/png",
+                     *           "width": 256,
+                     *           "height": 256
+                     *         },
+                     *         "on_accent": {
+                     *           "color": "#ffffff",
+                     *           "ratio": 5.93
+                     *         },
+                     *         "limits": {
+                     *           "logo": {
+                     *             "max_bytes": 524288,
+                     *             "min_pixels": 64,
+                     *             "max_pixels": 2048,
+                     *             "content_types": [
+                     *               "image/png",
+                     *               "image/jpeg",
+                     *               "image/webp"
+                     *             ]
+                     *           },
+                     *           "slug": {
+                     *             "min_length": 3,
+                     *             "max_length": 40,
+                     *             "wait_days": 90
+                     *           },
+                     *           "accent": {
+                     *             "min_contrast": 3,
+                     *             "on_accent_min_contrast": 4.5,
+                     *             "light_background": "#ffffff",
+                     *             "dark_background": "#17131f"
+                     *           }
+                     *         },
+                     *         "logo_uploads_available": true
+                     *       },
+                     *       "info": "Set the logo from a finished upload of the person"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBranding"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteOrganizationBrandingLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "white_label",
+                     *         "level": "white_label",
+                     *         "applied": true,
+                     *         "plan": "pro",
+                     *         "features": {
+                     *           "branding": true,
+                     *           "white_label": true
+                     *         },
+                     *         "name": "Example Inc.",
+                     *         "display_name": "Example",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example",
+                     *         "logo": null,
+                     *         "on_accent": {
+                     *           "color": "#ffffff",
+                     *           "ratio": 5.93
+                     *         },
+                     *         "limits": {
+                     *           "logo": {
+                     *             "max_bytes": 524288,
+                     *             "min_pixels": 64,
+                     *             "max_pixels": 2048,
+                     *             "content_types": [
+                     *               "image/png",
+                     *               "image/jpeg",
+                     *               "image/webp"
+                     *             ]
+                     *           },
+                     *           "slug": {
+                     *             "min_length": 3,
+                     *             "max_length": 40,
+                     *             "wait_days": 90
+                     *           },
+                     *           "accent": {
+                     *             "min_contrast": 3,
+                     *             "on_accent_min_contrast": 4.5,
+                     *             "light_background": "#ffffff",
+                     *             "dark_background": "#17131f"
+                     *           }
+                     *         },
+                     *         "logo_uploads_available": true
+                     *       },
+                     *       "info": "Remove the logo of the active company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBranding"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationBrandingLogoFileByFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            400: components["responses"]["Error400"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationBrandingPublic: {
+        parameters: {
+            query: {
+                slug: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "display_name": "Example",
+                     *         "logo_url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true
+                     *       },
+                     *       "info": "PUBLIC: what a stranger sees of a white label company, by its slug"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBrandingApplied"];
                         info?: string | null;
                     };
                 };
@@ -22811,6 +23567,136 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getSubscriptionsMetrics: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                mrr_past_due?: "include" | "exclude";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "generated_at": "2026-12-01T09:00:00.000Z",
+                     *         "tenancy": "multi",
+                     *         "counted_by": "organization",
+                     *         "range": {
+                     *           "from": "2026-11-01T00:00:00.000Z",
+                     *           "to": "2026-12-01T09:00:00.000Z"
+                     *         },
+                     *         "mrr_past_due": "include",
+                     *         "mrr": {
+                     *           "USD": 12000,
+                     *           "CRC": 450000
+                     *         },
+                     *         "arr": {
+                     *           "USD": 144000,
+                     *           "CRC": 5400000
+                     *         },
+                     *         "counts": {
+                     *           "active": 18,
+                     *           "trialing": 4,
+                     *           "past_due": 2,
+                     *           "cancel_scheduled": 3,
+                     *           "paused": 1
+                     *         },
+                     *         "plans": [
+                     *           {
+                     *             "plan_code": "pro",
+                     *             "plan_name": "Pro",
+                     *             "subscribers": 14,
+                     *             "mrr": {
+                     *               "USD": 9800
+                     *             }
+                     *           },
+                     *           {
+                     *             "plan_code": "business",
+                     *             "plan_name": "Business",
+                     *             "subscribers": 6,
+                     *             "mrr": {
+                     *               "USD": 2200,
+                     *               "CRC": 450000
+                     *             }
+                     *           }
+                     *         ],
+                     *         "new_subscriptions": 9,
+                     *         "trials_started": 6,
+                     *         "trials_converted": 4,
+                     *         "conversion_rate": 0.6667,
+                     *         "churned": 3,
+                     *         "churned_by_reason": {
+                     *           "too_expensive": 1,
+                     *           "missing_features": 0,
+                     *           "not_using": 1,
+                     *           "switching": 0,
+                     *           "other": 0,
+                     *           "organization_closed": 0,
+                     *           "admin": 0,
+                     *           "provider_canceled": 0,
+                     *           "unknown": 0,
+                     *           "expired_unpaid": 1,
+                     *           "expired": 0
+                     *         },
+                     *         "active_at_start": 16,
+                     *         "churn_rate": 0.1875,
+                     *         "revenue": {
+                     *           "USD": 11300,
+                     *           "CRC": 450000
+                     *         },
+                     *         "series": [
+                     *           {
+                     *             "month": "2026-11",
+                     *             "new": 8,
+                     *             "churned": 2,
+                     *             "revenue": {
+                     *               "USD": 10500,
+                     *               "CRC": 450000
+                     *             }
+                     *           },
+                     *           {
+                     *             "month": "2026-12",
+                     *             "new": 1,
+                     *             "churned": 1,
+                     *             "revenue": {
+                     *               "USD": 800
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The business metrics of the platform: MRR, ARR, subscriptions by state and plan, trials, churn by reason, revenue and 12 months"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["SubscriptionMetrics"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };

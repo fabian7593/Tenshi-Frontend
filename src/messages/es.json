@@ -60,6 +60,15 @@
       "trial_days": "Días de prueba gratis"
     },
     "reason": {
+      "refund_too_much": "Es más de lo que queda por devolver de este pago.",
+      "payment_not_refundable": "Este pago no se puede devolver en su estado actual.",
+      "payment_already_decided": "Alguien ya aprobó o rechazó este pago. Recarga la página.",
+      "payment_not_manual": "Solo los pagos por transferencia se aprueban o rechazan a mano.",
+      "refund_not_open": "Esa devolución ya está cerrada. Recarga la página.",
+      "provider_error": "El proveedor de pagos no respondió. No se cambió nada; inténtalo en un momento.",
+      "coupon_code_taken": "Ya existe un cupón con ese código. Usa otro código.",
+      "coupon_already_archived": "Ese cupón ya está archivado.",
+      "coupon_in_use": "Ese cupón ya se usó, así que no se puede borrar. Archívalo.",
       "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
       "not_found": "Eso ya no existe.",
       "not_member": "No eres miembro de esa empresa.",
