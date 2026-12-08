@@ -8,7 +8,7 @@ import type { MySubscription } from "./subscription-rules";
  * Pure. The amounts are the BACKEND's (a price, a quote, the price now paid): the web never works money out.
  */
 
-export const CHECKOUT_KINDS = ["buy", "change", "renew", "trial"] as const;
+export const CHECKOUT_KINDS = ["buy", "change", "renew", "trial", "pack"] as const;
 export type CheckoutKind = (typeof CHECKOUT_KINDS)[number];
 
 export interface CheckoutRequest {
@@ -36,7 +36,9 @@ export function parseCheckoutRequest(query: Query): CheckoutRequest | null {
   const priceId = price !== undefined && ID.test(price) ? Number(price) : null;
   const planCode = plan !== undefined && PLAN_CODE.test(plan) ? plan : null;
   if (kind === "renew") return { kind, planCode: null, priceId: null };
-  if (kind === "change") return priceId === null ? null : { kind, planCode: null, priceId };
+  // A pack of credits (phase 2d): `price` carries the id of the PACK (the same checkout, no plan)
+  if (kind === "change" || kind === "pack")
+    return priceId === null ? null : { kind, planCode: null, priceId };
   if (kind === "buy" || kind === "trial")
     return planCode === null || priceId === null ? null : { kind, planCode, priceId };
   return null;
@@ -65,6 +67,8 @@ export interface OrderView {
   quote: ChangeQuote | null;
   /** A trial with the card: how many free days. */
   trialDays: number;
+  /** Only the order of a pack: how many credits it adds (when the payment succeeds). */
+  credits?: number;
   /** The first charge after the trial (ISO), when the screen can say it. */
   chargeOn: string | null;
   /** Only the order of the next period: what `next_charge` took off, and the downgrade that waits (if any). */
@@ -110,6 +114,28 @@ export function orderOfPrice(
     quote: null,
     trialDays: trial ? price.trialDays : 0,
     chargeOn: trial ? new Date(now.getTime() + price.trialDays * DAY).toISOString() : null,
+  };
+}
+
+/** The order of a pack of credits: its name, its price and the credits it adds once the backend says the payment succeeded. */
+export function orderOfPack(pack: {
+  name: string;
+  credits: number;
+  price: number;
+  currency: string;
+}): OrderView {
+  return {
+    kind: "pack",
+    planName: pack.name,
+    interval: null,
+    intervalCount: 1,
+    currency: pack.currency,
+    amount: pack.price,
+    dueNow: pack.price,
+    quote: null,
+    trialDays: 0,
+    chargeOn: null,
+    credits: pack.credits,
   };
 }
 

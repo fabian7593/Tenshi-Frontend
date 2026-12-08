@@ -86,6 +86,8 @@ export function ReturnStatus({
   }, [view, router]);
 
   const trial = current.purpose === "trial_setup";
+  // A pack of credits goes back to the wallet, not to the subscription
+  const pack = current.purpose === "credit_pack";
   return (
     <div
       className="mx-auto flex w-full max-w-xl flex-col items-start gap-4 rounded-lg border border-border bg-surface p-6"
@@ -108,11 +110,13 @@ export function ReturnStatus({
         <p className="m-0 text-muted">
           {view === "success" && trial
             ? t("success.trialBody")
-            : view === "failed"
-              ? current.failureReason !== null && reasons.has(current.failureReason)
-                ? reasons(current.failureReason)
-                : reasons("generic")
-              : t(`${view}.body`)}
+            : view === "success" && pack
+              ? t("success.packBody")
+              : view === "failed"
+                ? current.failureReason !== null && reasons.has(current.failureReason)
+                  ? reasons(current.failureReason)
+                  : reasons("generic")
+                : t(`${view}.body`)}
         </p>
       </div>
       <p className="m-0 text-[13px] text-muted">
@@ -120,10 +124,16 @@ export function ReturnStatus({
       </p>
       <Button asChild variant={view === "failed" ? "primary" : "secondary"}>
         <Link
-          href={view === "failed" ? "/billing/plans" : "/billing"}
+          href={pack ? "/credits" : view === "failed" ? "/billing/plans" : "/billing"}
           data-testid="return-continue"
         >
-          {view === "failed" ? t("tryAgain") : t("toSubscription")}
+          {pack
+            ? view === "failed"
+              ? t("tryAgainPack")
+              : t("toCredits")
+            : view === "failed"
+              ? t("tryAgain")
+              : t("toSubscription")}
         </Link>
       </Button>
       <p className="m-0 text-[13px] text-muted">{t("notAConfirmation")}</p>

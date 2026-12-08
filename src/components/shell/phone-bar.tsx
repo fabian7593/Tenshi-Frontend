@@ -6,6 +6,7 @@ import { IconButton } from "@/components/ui";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { usePalette } from "./command-center";
 import { Logo } from "./logo";
+import { CreditsChip } from "@/features/credits/components/credits-chip";
 import { NotificationsButton } from "./notifications-button";
 import { OrgSwitcher } from "./org-switcher";
 import { ThemeMenu } from "./theme-menu";
@@ -58,6 +59,7 @@ export function PhoneBar({
           <Search aria-hidden="true" />
         </IconButton>
       ) : null}
+      <CreditsChip />
       <NotificationsButton variant="filled" />
       {frontendConfig.THEME.USER_CAN_CHANGE ? (
         <ThemeMenu

@@ -55,6 +55,28 @@ export function CheckoutResult({
     })();
   };
 
+  if (shown === "done" && outcome?.kind === "done" && kind === "pack")
+    return (
+      <div
+        className="flex flex-col items-start gap-3 rounded-lg border border-border bg-surface p-5"
+        data-testid="checkout-success"
+        role="status"
+      >
+        <CheckCircle2 aria-hidden className="size-8 text-success" />
+        <h2 className="m-0 font-display text-xl font-bold">{t("packTitle")}</h2>
+        <p className="m-0 text-muted">{t("packBody")}</p>
+        {outcome.payment === null ? null : (
+          <p className="m-0 text-[13px] text-muted">
+            {t("reference", { reference: outcome.payment.reference })}
+          </p>
+        )}
+        <Button asChild variant="primary">
+          <Link href="/credits" data-testid="checkout-to-credits">
+            {t("toCredits")}
+          </Link>
+        </Button>
+      </div>
+    );
   if (shown === "done" && outcome?.kind === "done") {
     const until = state.until ?? null;
     return (

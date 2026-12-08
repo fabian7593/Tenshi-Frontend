@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { clearPlanIntent } from "@/lib/session/write";
-import { forgetPlanIntent, requireContext } from "@/features/auth/server";
+import { forgetPlanIntent, loadBilling, requireContext } from "@/features/auth/server";
 import { canManageBilling } from "../access";
 import { quoteAction } from "../change-rules";
 import { failureOf } from "../failure";
@@ -117,7 +117,8 @@ export async function cancelSubscriptionAction(
   const { session, ok } = await allowed();
   if (!ok) return { view: FORBIDDEN };
   const note = comment.trim();
-  if ((reason !== "" && !isCancelReason(reason)) || note.length > CANCEL_COMMENT_MAX)
+  const offered = (await loadBilling()).cancelReasons;
+  if ((reason !== "" && !isCancelReason(reason, offered)) || note.length > CANCEL_COMMENT_MAX)
     return { view: INVALID };
   const result = await cancelSubscription(session, {
     reason: reason === "" ? null : reason,

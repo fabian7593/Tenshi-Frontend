@@ -41,6 +41,8 @@ export const capabilitiesWireSchema = z.object({
       renewal_notice_days: z.number().int().min(0).optional(),
       /** Backend 2.1k2: how PayPal renews a plan while PayPal is on; `null`: PayPal is off. */
       paypal_renewal: z.enum(["manual", "automatic"]).nullable().optional(),
+      /** Backend 2.1o: the reasons a customer may give when canceling (the one list of the backend). */
+      cancel_reasons: z.array(z.string()).nullable().optional(),
     })
     .nullable()
     .optional(),
@@ -171,6 +173,8 @@ export interface BillingFlags {
   trialPaymentMethod: TrialPaymentMethod;
   /** Days before a period ends when whoever pays by hand is told to pay; 0: no notice. */
   renewalNoticeDays: number;
+  /** The reasons of the cancel form, in the order of the backend (`billing.cancel_reasons`); empty: no reason is offered. */
+  cancelReasons: readonly string[];
 }
 
 /**
@@ -183,6 +187,7 @@ export function resolveBilling(capabilities: Capabilities | null): BillingFlags 
     available: billing !== null,
     trialPaymentMethod: billing?.trial_payment_method ?? "end",
     renewalNoticeDays: billing?.renewal_notice_days ?? 7,
+    cancelReasons: billing?.cancel_reasons ?? [],
   };
 }
 

@@ -26,6 +26,36 @@ function setup(
   return { client, calls };
 }
 
+describe("the hook of refused calls", () => {
+  it("is told of every http refusal before the caller gets it, and never breaks the answer", async () => {
+    const seen: number[] = [];
+    const told = setup(() => json({ data: null }, { status: 402 }), {
+      onHttpError: (error) => {
+        seen.push(error.status);
+      },
+    });
+    const refused = await told.client.request({ path: "/a" });
+    expect(seen).toEqual([402]);
+    expect(!refused.ok && refused.error.kind === "http" && refused.error.status).toBe(402);
+
+    const broken = setup(() => json({ data: null }, { status: 402 }), {
+      onHttpError: () => {
+        throw new Error("the hook failed");
+      },
+    });
+    const still = await broken.client.request({ path: "/a" });
+    expect(!still.ok && still.error.kind === "http" && still.error.status).toBe(402);
+
+    const fine = setup(() => json({ data: 1 }), {
+      onHttpError: () => {
+        seen.push(0);
+      },
+    });
+    await fine.client.request({ path: "/a" });
+    expect(seen).toEqual([402]);
+  });
+});
+
 describe("manual redirects", () => {
   it("hands the Location over instead of failing, only for http(s) addresses", async () => {
     const redirect = (location: string | null) => () =>

@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useSyncExternalStore } from "react";
+import { Banner, Button } from "@/components/ui";
+import { hiddenOn, visibleNotice, type AppNotice, type NoticeKind } from "../rules";
+
+const KEY = "tenshi.notices.dismissed";
+const listeners = new Set<() => void>();
+
+function read(): string {
+  try {
+    return window.sessionStorage.getItem(KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+/** A notice dismissed in this tab stays dismissed until the tab closes (a session, as the spec says). */
+function dismiss(id: string): void {
+  const next = [
+    ...new Set([
+      ...read()
+        .split("\n")
+        .filter((item) => item !== ""),
+      id,
+    ]),
+  ].join("\n");
+  try {
+    window.sessionStorage.setItem(KEY, next);
+  } catch {
+    // A browser that refuses the storage keeps the banner until the next page: nothing else to do
+  }
+  listeners.forEach((listener) => {
+    listener();
+  });
+}
+
+/** Where each notice leads (a plain link: the checkout, the subscription, the wallet). */
+const LINK: Record<NoticeKind, { href: string; action: string; needsPay: boolean }> = {
+  pastDue: { href: "/billing/checkout?kind=renew", action: "payNow", needsPay: true },
+  payDue: { href: "/billing/checkout?kind=renew", action: "payNow", needsPay: true },
+  ending: { href: "/billing", action: "keepPlan", needsPay: true },
+  trialEnding: { href: "/billing", action: "seePlan", needsPay: false },
+  lowCredits: { href: "/credits", action: "buyCredits", needsPay: true },
+  paymentRejected: { href: "/billing/payments", action: "seePayment", needsPay: false },
+  paymentApproved: { href: "/billing/payments", action: "seePayment", needsPay: false },
+};
+
+/**
+ * The one banner of the app: the first notice by priority that was not dismissed in this session. The payment that failed has
+ * no close button. The dates are the backend's. A page that already says it in full (the subscription, the wallet) does not
+ * repeat it. What a person cannot do (pay, when only the owner or an admin can) is not offered: the text says who can.
+ */
+export function NoticeBanner({
+  notices,
+  canPay,
+}: {
+  notices: readonly AppNotice[];
+  canPay: boolean;
+}) {
+  const t = useTranslations("notices");
+  const format = useFormatter();
+  const pathname = usePathname();
+  const stored = useSyncExternalStore(subscribe, read, () => "");
+  const dismissed = new Set(stored.split("\n"));
+  const shown = visibleNotice(
+    notices.filter((notice) => !hiddenOn(notice.kind, pathname)),
+    dismissed,
+  );
+  const close = useCallback((id: string) => {
+    dismiss(id);
+  }, []);
+  if (shown === null) return null;
+  const link = LINK[shown.kind];
+  const date =
+    shown.date === null ? "" : format.dateTime(new Date(shown.date), { dateStyle: "long" });
+  const offer = !link.needsPay || canPay;
+  return (
+    <Banner
+      key={shown.id}
+      tone={shown.tone}
+      {...(shown.dismissible
+        ? {
+            closeLabel: t("close"),
+            onClose: () => {
+              close(shown.id);
+            },
+          }
+        : {})}
+      className="mb-4"
+    >
+      <div
+        className="flex flex-wrap items-center gap-x-4 gap-y-2"
+        data-testid={`notice-${shown.kind}`}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="m-0 font-semibold">{t(`${shown.kind}.title`)}</p>
+          <p className="m-0 text-sm">
+            {t(`${shown.kind}.body`, { date })}
+            {offer ? "" : ` ${t("askOwner")}`}
+          </p>
+        </div>
+        {offer ? (
+          <Button asChild size="sm" variant="secondary">
+            <Link href={link.href} data-testid="notice-action">
+              {t(`actions.${link.action}`)}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
+    </Banner>
+  );
+}

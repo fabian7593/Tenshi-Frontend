@@ -1,0 +1,61 @@
+{
+  "notices": {
+    "close": "Descartar este aviso",
+    "askOwner": "Pídeselo al propietario o a un administrador de la empresa.",
+    "actions": {
+      "payNow": "Pagar ahora",
+      "keepPlan": "Mantener mi plan",
+      "seePlan": "Ver mi plan",
+      "buyCredits": "Comprar créditos",
+      "seePayment": "Ver mis pagos"
+    },
+    "pastDue": {
+      "title": "Tu último pago falló",
+      "body": "Paga antes del {date} para conservar tu plan. Después de esa fecha el plan puede suspenderse."
+    },
+    "payDue": {
+      "title": "Tu plan necesita un pago",
+      "body": "Tu periodo actual termina el {date}. Paga el siguiente periodo para conservar tu plan."
+    },
+    "ending": {
+      "title": "Tu suscripción termina pronto",
+      "body": "Tu suscripción termina el {date}. Reanúdala antes si quieres conservar tu plan."
+    },
+    "trialEnding": {
+      "title": "Tu prueba gratis termina pronto",
+      "body": "Tu prueba termina el {date}. Revisa tu plan para no perder el acceso."
+    },
+    "lowCredits": {
+      "title": "Te quedan pocos créditos",
+      "body": "Te queda menos del 10 % de tu último paquete. Compra más para que tu trabajo no se detenga."
+    },
+    "paymentApproved": {
+      "title": "Tu pago fue aprobado",
+      "body": "Revisamos tu transferencia y la aprobamos. Gracias."
+    },
+    "paymentRejected": {
+      "title": "Tu pago fue rechazado",
+      "body": "No pudimos aprobar tu transferencia. Abre tus pagos para ver el motivo e intentarlo de nuevo."
+    },
+    "need": {
+      "close": "Cerrar",
+      "credits": {
+        "title": "No te quedan créditos",
+        "body": "Esta acción necesita créditos y tu billetera está vacía. Compra un paquete para continuar.",
+        "askOwner": "Esta acción necesita créditos y la billetera está vacía. Pídele al propietario o a un administrador de la empresa que compre un paquete.",
+        "action": "Comprar créditos"
+      },
+      "upgrade": {
+        "title": "Tu plan no incluye esto",
+        "body": "Llegaste a un límite de tu plan, o esta función no está en él. Cambia de plan para continuar.",
+        "askOwner": "Llegaste a un límite del plan, o esta función no está en él. Pídele al propietario o a un administrador de la empresa que cambie el plan.",
+        "action": "Cambiar de plan"
+      },
+      "wait": {
+        "title": "Llegaste a un límite por ahora",
+        "body": "Este límite se reinicia el {date}. Ningún plan lo sube: puedes intentarlo de nuevo entonces.",
+        "bodyNoDate": "Este límite se reinicia más adelante. Ningún plan lo sube: inténtalo en un rato."
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { decodeNeed, encodeNeed, NEED_COOKIE, needFromCookies, needOf, type Need } from "./index";
+import type { ApiError } from "../tenshi/types";
+
+const http = (
+  status: number,
+  data: unknown,
+  extra: { message?: string | null; retryAfter?: number | null } = {},
+): ApiError => ({
+  kind: "http",
+  status,
+  requestId: "req-12345678",
+  message: extra.message ?? null,
+  retryAfter: extra.retryAfter ?? null,
+  body: { status: { http_code: status }, data },
+});
+
+const NOW = new Date("2026-12-08T10:00:00.000Z");
+
+describe("needOf (the one place that reads a 402 or a quota 429)", () => {
+  it("a 402 with the reason of credits asks to buy credits", () => {
+    expect(needOf(http(402, { reason: "insufficient_credits", available: 0 }))).toEqual({
+      kind: "credits",
+    });
+  });
+
+  it("the text of the message is never read: only the reason decides", () => {
+    const error = http(402, null, { message: "This needs 5 AI credits and 0 are available" });
+    expect(needOf(error)).toEqual({ kind: "upgrade", metric: null });
+  });
+
+  it("any other 402 asks to change plan and keeps the metric when it is a clean name", () => {
+    expect(
+      needOf(
+        http(402, {
+          reason: "quota_exceeded",
+          metric: "matches_per_week",
+          limit: 5,
+          resets_at: "2026-12-14T00:00:00.000Z",
+        }),
+      ),
+    ).toEqual({
+      kind: "upgrade",
+      metric: "matches_per_week",
+    });
+    expect(needOf(http(402, { reason: "feature_not_in_plan" }))).toEqual({
+      kind: "upgrade",
+      metric: null,
+    });
+    expect(needOf(http(402, { metric: "not a metric!" }))).toEqual({
+      kind: "upgrade",
+      metric: null,
+    });
+    const plain = { ...http(402, null), body: "plain text" } as ApiError;
+    expect(needOf(plain)).toEqual({
+      kind: "upgrade",
+      metric: null,
+    });
+  });
+
+  it("a quota 429 says when the count starts again: resets_at of the backend, else Retry-After", () => {
+    const quota = { reason: "quota_exceeded", metric: "exports", limit: 10 };
+    expect(
+      needOf(
+        http(429, { ...quota, resets_at: "2026-12-09T00:00:00.000Z" }, { retryAfter: 60 }),
+        NOW,
+      ),
+    ).toEqual({ kind: "wait", metric: "exports", resetsAt: "2026-12-09T00:00:00.000Z" });
+    expect(needOf(http(429, { ...quota, resets_at: null }, { retryAfter: 3600 }), NOW)).toEqual({
+      kind: "wait",
+      metric: "exports",
+      resetsAt: "2026-12-08T11:00:00.000Z",
+    });
+    expect(needOf(http(429, { reason: "quota_exceeded" }), NOW)).toEqual({
+      kind: "wait",
+      metric: null,
+      resetsAt: null,
+    });
+  });
+
+  it("a plain rate limit, other statuses and failures without an answer are not a need", () => {
+    expect(needOf(http(429, null))).toBeNull();
+    expect(needOf(http(429, { reason: "rate_limited" }, { retryAfter: 5 }))).toBeNull();
+    expect(needOf(http(429, { reason: "provider_rate_limited" }))).toBeNull();
+    expect(needOf(http(429, { metric: "exports" }))).toBeNull();
+    expect(needOf(http(403, null))).toBeNull();
+    expect(needOf({ kind: "timeout", requestId: "req-12345678", timeoutMs: 10 })).toBeNull();
+  });
+});
+
+describe("the note in the cookie", () => {
+  const all: Need[] = [
+    { kind: "credits" },
+    { kind: "upgrade", metric: "exports" },
+    { kind: "upgrade", metric: null },
+    { kind: "wait", metric: "exports", resetsAt: "2026-12-09T00:00:00.000Z" },
+    { kind: "wait", metric: null, resetsAt: null },
+  ];
+
+  it("is written and read back the same", () => {
+    for (const need of all) expect(decodeNeed(encodeNeed(need))).toEqual(need);
+  });
+
+  it("ignores what this module did not write", () => {
+    for (const bad of [undefined, null, "", "other"]) expect(decodeNeed(bad)).toBeNull();
+    expect(decodeNeed("wait~x~not-a-date")).toEqual({ kind: "wait", metric: "x", resetsAt: null });
+    expect(decodeNeed("upgrade~../etc")).toEqual({ kind: "upgrade", metric: null });
+    expect(decodeNeed("wait~~garbage")).toEqual({ kind: "wait", metric: null, resetsAt: null });
+  });
+
+  it("is found among the other cookies of the page", () => {
+    const value = encodeURIComponent(encodeNeed({ kind: "upgrade", metric: "exports" }));
+    expect(needFromCookies(`a=1; ${NEED_COOKIE}=${value}; b=2`)).toEqual({
+      kind: "upgrade",
+      metric: "exports",
+    });
+    expect(needFromCookies("a=1; b=2")).toBeNull();
+    expect(needFromCookies(`${NEED_COOKIE}=%E0%A4%A`)).toBeNull();
+  });
+});

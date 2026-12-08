@@ -1,0 +1,155 @@
+# Credits: the wallet, the packs, the rates and the adjust
+
+How a customer sees and buys credits, and what the platform does with them. It exists only where the backend has the
+module **credits** on (it needs **billing**; buying a pack also needs **payments** with a provider). Without the module
+there is no wallet screen, no balance chip, no packs, no rates, no adjust and no credit notice: the address `/credits`
+shows nothing and no menu entry points to it. Single-company (`single`) and multi-company (`multi`) apps work the same;
+only the owner of the wallet changes (the account, or the company).
+
+> **What is a credit wallet?** A prepaid balance: the customer buys credits first and spends them later. It is the standard
+> way to sell metered work such as AI calls (OpenAI, Anthropic and most AI products charge this way): the customer never
+> gets a surprise bill, and you never run a call nobody paid for. Phase 2 only **shows and sells** credits. The calls that
+> spend them (and the rates that price them) arrive in phase 3.
+
+## The customer's wallet: `/credits`
+
+Menu: **Credits**. One screen with three parts, from top to bottom.
+
+### 1. The ring
+
+A ring and a legend with the numbers of the backend (`GET /me/credits`). The web never works a balance out:
+
+| Number            | Where it comes from                      | What it means for the customer                                                                        |
+| ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Available**     | `available` (`balance` minus `reserved`) | What can be spent now. It is the big number in the middle.                                            |
+| **Free to use**   | `available` minus what expires soon      | Credits with no near end date.                                                                        |
+| **Expiring soon** | `expiring_soon` (the sum of `credits`)   | Part of the available ones that ends in the next days (`CREDITS.EXPIRING_SOON_DAYS`). Use them first. |
+| **Reserved**      | `reserved`                               | Held while an AI call runs. What the call does not use goes back.                                     |
+
+The earliest end date is written under the legend («300 expire on 12 Dec»). The ring has a text alternative with the same
+four numbers, and with no credits it says so instead of drawing an empty circle.
+
+### 2. The packs
+
+The packs on sale (`GET /me/credits/packs`, only the active ones, in the order of the platform). Pressing **Buy** opens the
+same checkout as a plan (`/billing/checkout?kind=pack&price=<id of the pack>`): the order shows the pack and its credits, the
+customer picks the way to pay and presses one button. Who may buy: the owner and anyone with `organization.billing` (in a
+single-company app, the user); the others see a line that says whom to ask.
+
+**The credits count only when the payment is `succeeded`.** A declined card, a payment that is still pending (a bank transfer
+waiting for approval) or a refunded one add nothing, and the screen never says «bought» before the backend does. The success
+screen of a pack has a link **Go to my credits**. The page asks the backend for the balance again, so what the customer sees
+is what the backend holds. As with plans, each attempt carries its own `Idempotency-Key`: pressing the button twice, or the
+network failing and the person trying again, buys once.
+
+### 3. The history
+
+Every movement of the wallet, newest first (`GET /me/credits/history`), ten rows a page with **Previous** and **Next**; the page
+and the filter live in the address (`?page=2&type=consume`), so a link or the back button works. The chips filter by type, and
+the line under the chips explains the type that is chosen:
+
+| Type       | In the screen | What it is                                                         |
+| ---------- | ------------- | ------------------------------------------------------------------ |
+| `grant`    | Grant         | Credits that came with the plan or were given as a gift.           |
+| `purchase` | Purchase      | Credits bought in a pack.                                          |
+| `reserve`  | Reserve       | Credits held while an AI call runs, so they cannot be spent twice. |
+| `release`  | Release       | Held credits that were not used and came back.                     |
+| `consume`  | Use           | Credits spent by an AI call.                                       |
+| `expire`   | Expiry        | Credits that reached their end date.                               |
+| `refund`   | Refund        | Credits returned, for example after a refunded payment.            |
+| `adjust`   | Adjustment    | A manual correction made by the platform, always with a reason.    |
+
+A type the backend adds later is shown with its own code, never hidden and never as an error. Each row has the date, the type,
+the amount (with sign), the balance after it and the detail.
+
+### The balance chip
+
+In the top bar (and the phone bar) a small chip shows the available credits and leads to `/credits`. It is hidden without the
+module, without a wallet (a multi-company user who has not entered a company) or when the balance cannot be read; a failure of
+the chip never breaks the page.
+
+**Which one do I choose? Show the balance chip or not.** Show it (the default) when credits are something the customer spends
+all day, like AI calls: seeing the number removes the surprise. Leave it out when credits are a small extra of the product that
+people use now and then: the chip would be noise, and the **Credits** menu entry plus the low-credits notice are enough. The
+chip is one component in the shell; remove it from `topbar.tsx` and `phone-bar.tsx` to turn it off for the whole app.
+
+## The platform: packs, rates and adjust
+
+Everything here is for the platform role (the super admin or whoever holds the permission) and every action asks the
+permission again in the server; the backend decides.
+
+### Credit packs: `/platform/credit-packs`
+
+Needs `credit_pack.get_all` to see and `credit_pack.update` to change. The list shows every pack, the inactive ones too, with
+its credits, price, order and state. **New pack** asks for a name, the credits, the price (whole currency units with decimals,
+`7.00`, saved as minor units) and the currency (three letters). **After a pack exists, its credits, price and currency never
+change** (the backend only lets you edit the name, whether it is on sale and the order): if a price changes, deactivate the pack
+and create another one, so old receipts keep saying what the customer really bought. A pack that was sold cannot be deleted;
+deactivate it.
+
+### Credit rates: `/platform/credit-rates`
+
+Needs `ai_credit_rate.get_all` / `ai_credit_rate.update`. A rate says how many credits a million tokens cost, per provider and
+model (input, output and, optionally, cached input). **The rates are used by the AI calls of phase 3: today they are only stored
+and shown here, and the screen says so.** The default rate (`*` provider, `*` model) always exists and cannot be deleted: it is
+what any model without its own rate costs.
+
+### Adjusting a wallet
+
+On the detail of a company (`/platform/organizations/<id>`) in a multi-company app, or on the detail of a user in a single-company
+app, a **Credits** section shows the balance, the reserved and the available credits, and the button **Adjust credits** (needs
+`credits.adjust`). The dialog asks for:
+
+- **Amount**: a whole number other than 0. Positive adds, negative takes.
+- **Reason**: mandatory (up to 250 characters). It is written in the history of the customer and in the audit log.
+
+The web sends the adjust with an **`Idempotency-Key` that belongs to the attempt**: if the connection fails after the backend
+applied it and the person presses **Adjust** again, the same key goes again and the backend answers the same result, so the
+wallet moves once. A new attempt (the dialog opened again, or another amount or reason) gets a new key. When it works, the screen
+shows the **balance that the backend answers** (never one the web worked out) with a written confirmation.
+
+A negative adjust that would leave the balance below zero is refused by the backend (`409 below_zero`) and the screen says so.
+
+**Which one do I choose? Gift credits or adjust.** An adjust is a correction with a reason (a refund by hand, a mistake, goodwill
+after an outage). A regular gift (a welcome bonus) belongs in the plan (`credits` of the plan) so it renews and expires by the
+backend's rules, not in a person's hand.
+
+## The sheet of a refused call (`402` and `429`)
+
+Any call of any screen that the backend refuses with `402 Payment Required` or with `429 quota_exceeded` opens **one** sheet, from
+one place (the client of the API), not one per screen:
+
+| The backend says                                        | The sheet says                                           | Its button                            |
+| ------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- |
+| `402` with `data.reason` `insufficient_credits`         | You have no credits left                                 | **Buy credits** (to `/credits`)       |
+| Any other `402` (a quota, limit or feature of the plan) | Your plan does not include this                          | **Change plan** (to `/billing/plans`) |
+| `429` with `data.reason` `quota_exceeded`               | You reached a limit for now: it starts again on the date | none, only **Close**                  |
+
+Details that matter:
+
+- The web decides by the status and `data.reason` only, never by the text of the message (the text can change or be
+  translated). Branching on a stable code is the industry standard for API errors.
+- A `429` is **not** an upgrade: no plan raises that limit, so the sheet only says when the count starts again (from
+  `data.resets_at`, else `Retry-After`; without both, «later»). A plain rate limit (`429` `rate_limited` or
+  `provider_rate_limited`) opens no sheet: the screen shows its own error.
+- A person who cannot buy or change a plan (a member of a company) sees the same message with «Ask the owner or an admin»
+  and no button.
+- How it travels: the client of the API notices the refusal, and the Server Action leaves a short cookie (`tenshi_need`,
+  two minutes, only a code and a date, no secret). The browser reads it after the call, clears it and opens the sheet. A page that is
+  only being drawn cannot write cookies; it keeps showing its own error.
+- The sheet is not shown on the billing and credits screens themselves: they already explain the state and have the buttons.
+- The sheet is a normal dialog: it traps the focus, closes with Esc and gives the focus back.
+
+## What the template lets you turn off
+
+| You turn off…     | What disappears                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| module `credits`  | The wallet, the chip, the packs, the rates, the adjust and the credit notices                               |
+| module `billing`  | Everything above that needs a checkout (buying a pack), the plan-change sheet, and the subscription notices |
+| module `payments` | The **Buy** buttons (there is no way to pay); the wallet is still shown                                     |
+
+## Where to look in the code
+
+`src/features/credits` (rules and tests next to the screens), `src/features/notices` (the sheet host), `src/lib/need` (what a
+refused call asks), `e2e/mock-backend/credits.ts` (the mock that answers like the backend), `e2e/credits.spec.ts` and
+`e2e/real/credits.spec.ts`.

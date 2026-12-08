@@ -4,6 +4,7 @@ import { LoadError, PageHeader } from "@/components/ui";
 import { can } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadPasswordPolicy } from "@/features/auth/server";
+import { CreditsAdjustSection } from "@/features/credits";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import {
   getUser,
@@ -105,6 +106,9 @@ export async function UserDetailPage({ id }: { id: string }) {
         <UserForm user={user.value} roles={roleList} canEdit={can(context, "user.update")} />
         {canRole && roleList.length > 0 ? (
           <UserRoleCard userId={id} current={user.value.roleCode} roles={roleList} />
+        ) : null}
+        {context.tenancy === "single" ? (
+          <CreditsAdjustSection session={session} context={context} ownerType="user" ownerId={id} />
         ) : null}
         {sessions?.ok === true ? (
           <UserSessionsCard

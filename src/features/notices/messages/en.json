@@ -1,0 +1,61 @@
+{
+  "notices": {
+    "close": "Dismiss this notice",
+    "askOwner": "Ask the owner or an admin of the company.",
+    "actions": {
+      "payNow": "Pay now",
+      "keepPlan": "Keep my plan",
+      "seePlan": "See my plan",
+      "buyCredits": "Buy credits",
+      "seePayment": "See my payments"
+    },
+    "pastDue": {
+      "title": "Your last payment failed",
+      "body": "Pay before {date} to keep your plan. After that date the plan can be suspended."
+    },
+    "payDue": {
+      "title": "Your plan needs a payment",
+      "body": "Your current period ends on {date}. Pay the next period to keep your plan."
+    },
+    "ending": {
+      "title": "Your subscription ends soon",
+      "body": "Your subscription ends on {date}. Resume it before then if you want to keep your plan."
+    },
+    "trialEnding": {
+      "title": "Your free trial ends soon",
+      "body": "Your trial ends on {date}. Check your plan so you do not lose access."
+    },
+    "lowCredits": {
+      "title": "You are running low on credits",
+      "body": "You have less than 10% of your last pack left. Buy more so your work does not stop."
+    },
+    "paymentApproved": {
+      "title": "Your payment was approved",
+      "body": "We checked your transfer and approved it. Thank you."
+    },
+    "paymentRejected": {
+      "title": "Your payment was rejected",
+      "body": "We could not approve your transfer. Open your payments to see why and try again."
+    },
+    "need": {
+      "close": "Close",
+      "credits": {
+        "title": "You have no credits left",
+        "body": "This action needs credits and your wallet is empty. Buy a pack to continue.",
+        "askOwner": "This action needs credits and your wallet is empty. Ask the owner or an admin of the company to buy a pack.",
+        "action": "Buy credits"
+      },
+      "upgrade": {
+        "title": "Your plan does not include this",
+        "body": "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",
+        "askOwner": "You reached a limit of your plan, or this feature is not in it. Ask the owner or an admin of the company to change the plan.",
+        "action": "Change plan"
+      },
+      "wait": {
+        "title": "You reached a limit for now",
+        "body": "This limit starts again on {date}. No plan raises it: you can try again then.",
+        "bodyNoDate": "This limit starts again later. No plan raises it: try again in a while."
+      }
+    }
+  }
+}

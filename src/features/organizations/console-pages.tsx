@@ -14,6 +14,7 @@ import { can } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { CompanyPlanSection } from "@/features/billing/server";
+import { CreditsAdjustSection } from "@/features/credits";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import {
   closeCompanyByIdAction,
@@ -156,6 +157,12 @@ export async function CompanyDetailPage({ id }: { id: string }) {
           session={session}
           context={context}
           company={{ id: company.id, name: company.name }}
+        />
+        <CreditsAdjustSection
+          session={session}
+          context={context}
+          ownerType="organization"
+          ownerId={company.id}
         />
         {actions.close ? (
           <section

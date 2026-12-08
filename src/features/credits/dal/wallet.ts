@@ -1,0 +1,143 @@
+import "server-only";
+import { z } from "zod";
+import { envelope, listEnvelope, ok, paginationSchema, tenshi } from "@/lib/tenshi";
+import type { ApiError, Result } from "@/lib/tenshi";
+import type { SessionData } from "@/lib/session/payload";
+import type { LedgerPage, LedgerRow, PackView, WalletView } from "../rules";
+
+/**
+ * What the customer's credit screens read (`GET /me/credits`, `/me/credits/history`, `/me/credits/packs`). The owner of
+ * the wallet is the person, or the company in a multi-company app; the backend picks it from the session.
+ */
+
+const balanceWire = z.object({
+  owner: z.object({
+    type: z.enum(["user", "organization"]),
+    id: z.union([z.string(), z.number()]),
+  }),
+  balance: z.number().int(),
+  reserved: z.number().int(),
+  available: z.number().int(),
+  expiring_soon: z.array(z.object({ credits: z.number().int(), expires_at: z.string() })),
+});
+type BalanceWire = z.infer<typeof balanceWire>;
+
+export const toWallet = (wire: BalanceWire): WalletView => ({
+  ownerType: wire.owner.type,
+  ownerId: String(wire.owner.id),
+  balance: wire.balance,
+  reserved: wire.reserved,
+  available: wire.available,
+  expiringSoon: wire.expiring_soon.map((item) => ({
+    credits: item.credits,
+    expiresAt: item.expires_at,
+  })),
+});
+
+const rowWire = z.object({
+  id: z.number().int(),
+  type: z.string(),
+  amount: z.number().int(),
+  balance_after: z.number().int(),
+  reserved_after: z.number().int(),
+  available_after: z.number().int(),
+  reason: z.string().nullish(),
+  reference: z.string().nullish(),
+  created_date: z.string(),
+});
+
+export const toLedgerRow = (wire: z.infer<typeof rowWire>): LedgerRow => ({
+  id: wire.id,
+  type: wire.type,
+  amount: wire.amount,
+  balanceAfter: wire.balance_after,
+  reservedAfter: wire.reserved_after,
+  availableAfter: wire.available_after,
+  reason: wire.reason ?? null,
+  reference: wire.reference ?? null,
+  createdAt: wire.created_date,
+});
+
+/**
+ * The ledger as the backend sends it: the rows and their page numbers inside `data` (the shape the guide shows), or the
+ * usual list with `pagination` beside `data`. Both are read; the wallet screens do not care which one a version uses.
+ */
+const historyWire = z.object({
+  status: z.unknown(),
+  data: z.object({ rows: z.array(rowWire), pagination: paginationSchema.nullish() }),
+  pagination: paginationSchema.nullish(),
+});
+
+export const packWire = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  credits: z.number().int(),
+  price: z.number().int(),
+  currency: z.string(),
+  is_active: z.boolean(),
+  sort_order: z.number().int(),
+});
+
+export const toPack = (wire: z.infer<typeof packWire>): PackView => ({
+  id: wire.id,
+  name: wire.name,
+  credits: wire.credits,
+  price: wire.price,
+  currency: wire.currency,
+  isActive: wire.is_active,
+  sortOrder: wire.sort_order,
+});
+
+/** `GET /me/credits`: balance, reserved, available and what expires soon. */
+export async function getMyCredits(session: SessionData): Promise<Result<WalletView, ApiError>> {
+  const result = await tenshi().request({
+    path: "/me/credits",
+    accessToken: session.at,
+    schema: envelope(balanceWire),
+  });
+  return result.ok ? ok(toWallet(result.value.data)) : result;
+}
+
+/** `GET /me/credits/history`: one page of the ledger, the newest first, optionally of one `type`. */
+export async function getMyHistory(
+  session: SessionData,
+  query: { page: number; size: number; type?: string },
+): Promise<Result<LedgerPage, ApiError>> {
+  const result = await tenshi().request({
+    path: "/me/credits/history",
+    accessToken: session.at,
+    query: {
+      page: query.page,
+      size: query.size,
+      sort: "created_date",
+      order: "desc",
+      ...(query.type === undefined ? {} : { type: query.type }),
+    },
+    schema: historyWire,
+  });
+  if (!result.ok) return result;
+  const page = result.value.data.pagination ?? result.value.pagination ?? null;
+  return ok({
+    rows: result.value.data.rows.map(toLedgerRow),
+    total: page?.total ?? result.value.data.rows.length,
+    page: page?.page ?? query.page,
+    size: page?.size ?? query.size,
+  });
+}
+
+/** `GET /me/credits/packs`: the packs on sale, in the order the platform chose. */
+export async function getMyPacks(session: SessionData): Promise<Result<PackView[], ApiError>> {
+  const result = await tenshi().request({
+    path: "/me/credits/packs",
+    accessToken: session.at,
+    schema: listEnvelope(packWire),
+  });
+  return result.ok
+    ? ok(
+        result.value.data
+          .map(toPack)
+          .filter((pack) => pack.isActive)
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.credits - b.credits),
+      )
+    : result;
+}

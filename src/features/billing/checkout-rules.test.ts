@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderOfRenewal } from "./checkout-rules";
+import { orderOfPack, orderOfRenewal, parseCheckoutRequest } from "./checkout-rules";
 import type { MySubscription, SubscriptionView } from "./subscription-rules";
 
 const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
@@ -112,5 +112,32 @@ describe("orderOfRenewal", () => {
 
   it("has nothing to renew without a subscription", () => {
     expect(orderOfRenewal(mine(null))).toBeNull();
+  });
+});
+
+describe("the checkout of a pack of credits", () => {
+  it("reads the pack from `price` and needs no plan", () => {
+    expect(parseCheckoutRequest({ kind: "pack", price: "7" })).toEqual({
+      kind: "pack",
+      planCode: null,
+      priceId: 7,
+    });
+    expect(parseCheckoutRequest({ kind: "pack" })).toBeNull();
+    expect(parseCheckoutRequest({ kind: "pack", price: "x" })).toBeNull();
+  });
+
+  it("the order is the pack the backend sells: its credits, its price and nothing else", () => {
+    const order = orderOfPack({ name: "Starter", credits: 500, price: 500, currency: "USD" });
+    expect(order).toMatchObject({
+      kind: "pack",
+      planName: "Starter",
+      credits: 500,
+      amount: 500,
+      dueNow: 500,
+      currency: "USD",
+      interval: null,
+      quote: null,
+      trialDays: 0,
+    });
   });
 });

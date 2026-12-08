@@ -1,0 +1,176 @@
+{
+  "credits": {
+    "nav": {
+      "wallet": "Credits",
+      "packs": "Credit packs",
+      "rates": "Credit rates"
+    },
+    "chip": {
+      "label": "Credits: {count}",
+      "title": "Available credits"
+    },
+    "wallet": {
+      "metaTitle": "Credits",
+      "title": "Credits",
+      "description": "Your prepaid credits: what you can use now, what is held for work in progress and what expires soon.",
+      "ring": {
+        "label": "Credits: {free} free, {expiring} expiring soon, {reserved} reserved",
+        "available": "Available",
+        "free": "Free to use",
+        "expiring": "Expiring soon",
+        "reserved": "Reserved",
+        "empty": "No credits yet"
+      },
+      "legend": {
+        "free": "Free to use: credits you can spend now.",
+        "expiring": "Expiring soon: part of what is available that expires in the next days. Use it first.",
+        "reserved": "Reserved: held while an AI call is running. What is not used goes back."
+      },
+      "expiresOn": "{credits} expire on {date}",
+      "emptyTitle": "You have no credits yet",
+      "emptyBody": "Buy a pack to start. Credits are prepaid: you only spend what you use.",
+      "packs": {
+        "title": "Buy credits",
+        "description": "Pick a pack. You pay once and the credits arrive when the payment is confirmed.",
+        "credits": "{count} credits",
+        "buy": "Buy",
+        "none": "There are no packs on sale right now.",
+        "readOnly": "Only the owner or an admin can buy credits. Ask them to do it.",
+        "readOnlySingle": "You cannot buy credits with this account.",
+        "noBilling": "Buying credits is not available in this app."
+      },
+      "history": {
+        "title": "History",
+        "filterLabel": "Filter the history by type",
+        "all": "All",
+        "empty": "There are no movements of this type yet.",
+        "date": "Date",
+        "type": "Type",
+        "amount": "Amount",
+        "balance": "Balance after",
+        "reason": "Detail",
+        "explainTitle": "What each type means",
+        "page": "Page {page} of {pages}",
+        "previous": "Previous",
+        "next": "Next",
+        "pagination": "History pages"
+      },
+      "types": {
+        "grant": "Grant",
+        "purchase": "Purchase",
+        "reserve": "Reserve",
+        "release": "Release",
+        "consume": "Use",
+        "expire": "Expiry",
+        "refund": "Refund",
+        "adjust": "Adjustment"
+      },
+      "typeHelp": {
+        "grant": "Credits that came with your plan or were given as a gift.",
+        "purchase": "Credits you bought in a pack.",
+        "reserve": "Credits held while an AI call runs, so they cannot be spent twice.",
+        "release": "Held credits that were not used and came back.",
+        "consume": "Credits spent by an AI call.",
+        "expire": "Credits that reached their end date.",
+        "refund": "Credits returned, for example after a refunded payment.",
+        "adjust": "A manual correction made by the platform, always with a reason."
+      },
+      "loadError": "The credits could not be loaded."
+    },
+    "platform": {
+      "packs": {
+        "metaTitle": "Credit packs",
+        "title": "Credit packs",
+        "description": "The packs customers can buy. Credits and price of a pack never change once it exists: deactivate it and create another one.",
+        "new": "New pack",
+        "empty": "There are no packs yet.",
+        "inactive": "Inactive",
+        "active": "On sale",
+        "credits": "{count} credits",
+        "order": "Order {order}",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteTitle": "Delete this pack?",
+        "deleteBody": "{name} stops existing. If it was sold, deactivate it instead.",
+        "form": {
+          "createTitle": "New pack",
+          "editTitle": "Edit pack",
+          "name": "Name",
+          "credits": "Credits",
+          "price": "Price",
+          "priceHint": "Whole currency units with decimals, for example 7.00.",
+          "currency": "Currency",
+          "currencyHint": "Three letters, for example USD.",
+          "isActive": "On sale",
+          "sortOrder": "Order",
+          "sortOrderHint": "Smaller numbers first.",
+          "fixed": "The credits, the price and the currency of a pack cannot be changed.",
+          "save": "Save",
+          "cancel": "Cancel",
+          "saved": "Pack saved",
+          "deleted": "Pack deleted"
+        }
+      },
+      "rates": {
+        "metaTitle": "Credit rates",
+        "title": "Credit rates",
+        "description": "How many credits each million tokens cost, per provider and model. Phase 3 (AI calls) uses these rates; today they are only stored and shown here.",
+        "notice": "These rates are used by the AI calls that arrive in phase 3. Changing them now does not move any balance.",
+        "new": "New rate",
+        "empty": "There are no rates yet.",
+        "provider": "Provider",
+        "model": "Model",
+        "input": "Input",
+        "output": "Output",
+        "cached": "Cached input",
+        "cachedSame": "Same as input",
+        "perMillion": "credits per million tokens",
+        "any": "Any",
+        "default": "Default",
+        "edit": "Edit",
+        "actionsColumn": "Actions",
+        "delete": "Delete",
+        "deleteTitle": "Delete this rate?",
+        "deleteBody": "Calls for {model} go back to the default rate.",
+        "form": {
+          "createTitle": "New rate",
+          "editTitle": "Edit rate",
+          "provider": "Provider",
+          "providerHint": "Use * for any provider.",
+          "model": "Model",
+          "modelHint": "Use * for any model.",
+          "input": "Input credits per million tokens",
+          "output": "Output credits per million tokens",
+          "cached": "Cached input credits per million tokens",
+          "cachedHint": "Leave empty to charge cached input as input.",
+          "fixed": "The provider and the model of a rate cannot be changed.",
+          "save": "Save",
+          "cancel": "Cancel",
+          "saved": "Rate saved",
+          "deleted": "Rate deleted"
+        }
+      },
+      "adjust": {
+        "title": "Credits",
+        "description": "The wallet of this account. An adjustment adds or takes credits and is written in the history and the audit with its reason.",
+        "balance": "Balance",
+        "reserved": "Reserved",
+        "available": "Available",
+        "button": "Adjust credits",
+        "dialogTitle": "Adjust credits",
+        "dialogBody": "A positive number adds credits, a negative one takes them. The reason is mandatory and stays in the history.",
+        "amount": "Amount",
+        "amountHint": "A whole number other than 0, for example 500 or -200.",
+        "reason": "Reason",
+        "reasonHint": "Why you are adjusting. It is written in the ledger and the audit.",
+        "confirm": "Adjust",
+        "cancel": "Cancel",
+        "invalidAmount": "Enter a whole number other than 0.",
+        "invalidReason": "Write the reason (up to 250 characters).",
+        "done": "The adjustment was made. The new balance is {balance} credits ({available} available).",
+        "loadError": "The wallet could not be loaded.",
+        "retryNote": "If the connection fails, press Adjust again: the same attempt is never applied twice."
+      }
+    }
+  }
+}

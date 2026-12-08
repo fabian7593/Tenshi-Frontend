@@ -5,6 +5,8 @@ import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createIntentsMock } from "./intents";
 import { createBillingExtrasMock } from "./billing-extras";
+import { createCreditsMock } from "./credits";
+import { createMetricsMock } from "./metrics";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
 import { createPlatformMock, type Reply } from "./platform";
@@ -94,6 +96,8 @@ export function createMockBackend(options: MockOptions) {
   const preferences = new Map<string, Record<string, unknown>>();
   const extras = createBillingExtrasMock();
   const payments = createPaymentsMock(extras);
+  const credits = createCreditsMock(payments);
+  const metrics = createMetricsMock();
   const plans = createPlansMock(payments.providers);
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability);
@@ -279,7 +283,9 @@ export function createMockBackend(options: MockOptions) {
       permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
       ...intents.context(session.user.email),
       ui: session.user.ui,
-      modules: session.user.modules.filter((name) => name !== "billing" || plans.isOn()),
+      modules: session.user.modules.filter(
+        (name) => (name !== "billing" || plans.isOn()) && (name !== "credits" || credits.isOn()),
+      ),
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },
       preferences: {
@@ -317,6 +323,8 @@ export function createMockBackend(options: MockOptions) {
       plans.reset();
       payments.reset();
       extras.reset();
+      credits.reset();
+      metrics.reset();
       intents.reset();
       subscriptions.reset();
       companies.reset();
@@ -384,6 +392,16 @@ export function createMockBackend(options: MockOptions) {
         ...payments.control(body),
         ...extras.control(body),
       });
+    }
+    // The wallets, packs and rates of the credits (`on`, `owner` + `balance`/`reserved`/`expiring`/`history`, `refuse`)
+    if (path === "/__credits") {
+      const body = await readBody(request);
+      return send(response, 200, credits.control(body));
+    }
+    // The business metrics: `empty` answers no data at all
+    if (path === "/__metrics") {
+      const body = await readBody(request);
+      return send(response, 200, metrics.control(body));
     }
     // The consents the sign-up asks (`consents`: off, on or newTerms) and the people who accepted them
     if (path === "/__intents") {
@@ -738,6 +756,9 @@ export function createMockBackend(options: MockOptions) {
     const oauthUnlink = /^\/auth\/oauth\/([^/]+)$/.exec(path);
     if (method === "DELETE" && oauthUnlink)
       return reply(oauth.unlink(session.user.email, oauthUnlink[1] ?? ""));
+    // A path the control made answer a 402 or a quota 429 (the one sheet of the app is tested with it)
+    const needful = credits.refusal(call.path, call.method);
+    if (needful !== null) return reply(needful);
     const companyReply = companies.route(call, {
       user: session.user,
       organizationId: session.org,
@@ -778,6 +799,14 @@ export function createMockBackend(options: MockOptions) {
     if (paymentReply !== null) return reply(paymentReply);
     const couponReply = plans.isOn() ? extras.adminRoute(call, holds) : null;
     if (couponReply !== null) return reply(couponReply);
+    const creditsReply = credits.route(
+      call,
+      { user: session.user, organizationId: session.org },
+      holds,
+    );
+    if (creditsReply !== null) return reply(creditsReply);
+    const metricsReply = plans.isOn() ? metrics.route(call, holds) : null;
+    if (metricsReply !== null) return reply(metricsReply);
     if (subscriptionReply !== null) return reply(subscriptionReply);
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);

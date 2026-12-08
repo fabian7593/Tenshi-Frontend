@@ -30,7 +30,7 @@ import { subscriptionWire, toSubscriptionView } from "./subscription-wire";
  * carries an `Idempotency-Key` made for the attempt.
  */
 
-function call<S extends z.ZodType>(
+export function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -109,7 +109,7 @@ export function toPayment(wire: PaymentWire): PaymentView {
   };
 }
 
-const answerWire = envelope(
+export const answerWire = envelope(
   z.object({
     payment: paymentWire.nullish(),
     next_action: nextActionWire.optional(),
@@ -124,7 +124,7 @@ export interface PaymentAnswer {
   subscription: SubscriptionView | null;
 }
 
-function toAnswer(data: z.infer<typeof answerWire>["data"]): PaymentAnswer {
+export function toAnswer(data: z.infer<typeof answerWire>["data"]): PaymentAnswer {
   const payment =
     data.payment === null || data.payment === undefined ? null : toPayment(data.payment);
   return {
@@ -145,7 +145,7 @@ export interface Method {
   token: string | null;
 }
 
-const methodBody = (method: Method): Record<string, string> => ({
+export const methodBody = (method: Method): Record<string, string> => ({
   provider: method.provider,
   flow: method.flow,
   ...(method.token === null ? {} : { payment_method_token: method.token }),

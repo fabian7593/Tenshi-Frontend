@@ -34,6 +34,7 @@ export function SubscriptionSummary({
   canManage,
   single,
   payable,
+  cancelReasons,
 }: {
   /** The backend has a way to pay that this web can use (payments module on): without it there is no "Pay" at all. */
   payable: boolean;
@@ -43,6 +44,8 @@ export function SubscriptionSummary({
   canManage: boolean;
   /** A single-company app: the person is the owner, so "ask the owner" makes no sense. */
   single: boolean;
+  /** The reasons of the cancel form: the list of the backend (`billing.cancel_reasons`). */
+  cancelReasons: readonly string[];
 }) {
   const t = useTranslations("billing.subscription");
   const card = useTranslations("billing.card");
@@ -266,6 +269,7 @@ export function SubscriptionSummary({
                 <CancelButton
                   endsOn={subscription.trialEndsAt ?? subscription.currentPeriodEnd}
                   trial={subscription.status === "trialing"}
+                  reasons={cancelReasons}
                 />
               ) : null}
             </div>

@@ -55,6 +55,8 @@ export type Scenario =
   | "pastDueAuto"
   | "pastDueManual"
   | "ending"
+  | "endingSoon"
+  | "trialSoon"
   | "scheduled"
   | "scheduledManual";
 const SCENARIOS: readonly Scenario[] = [
@@ -68,6 +70,8 @@ const SCENARIOS: readonly Scenario[] = [
   "trial",
   "pastDueAuto",
   "pastDueManual",
+  "endingSoon",
+  "trialSoon",
   "ending",
   "scheduled",
   "scheduledManual",
@@ -214,6 +218,21 @@ export function createSubscriptionsMock(
         };
       case "ending":
         return { ...base, cancelAtEnd: true, end: now + 12 * DAY };
+      // Notices of the whole app (phase 2d): a subscription that ends in 4 days, and a trial that ends in 2
+      case "endingSoon":
+        return { ...base, cancelAtEnd: true, end: now + 4 * DAY };
+      case "trialSoon": {
+        const savedCard = plans.lookup.trialMode() === "start";
+        return {
+          ...base,
+          status: "trialing",
+          start: now - 12 * DAY,
+          end: now + 2 * DAY,
+          trialEndsAt: now + 2 * DAY,
+          auto: savedCard,
+          card: savedCard ? base.card : null,
+        };
+      }
       case "scheduled":
         return {
           ...base,

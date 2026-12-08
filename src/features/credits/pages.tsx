@@ -1,0 +1,172 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  InlineAlert,
+  LoadError,
+  PageHeader,
+} from "@/components/ui";
+import { hasModule, can } from "@/lib/session";
+import { requireContext } from "@/features/auth/server";
+import { canManageBilling, formatMoney } from "@/features/billing/server";
+import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { PackCards } from "./components/pack-cards";
+import { HistoryList } from "./components/history-list";
+import { WalletRing } from "./components/wallet-ring";
+import { PacksAdmin } from "./components/packs-admin";
+import { RatesAdmin } from "./components/rates-admin";
+import { getMyCredits, getMyHistory, getMyPacks } from "./dal/wallet";
+import { listPacks, listRates } from "./dal/platform";
+import { HISTORY_SIZE, parseHistoryQuery } from "./rules";
+import { CREDIT_PERMISSIONS as P } from "./state";
+
+type Params = Record<string, string | string[] | undefined>;
+
+/** `/credits`: the wallet of the customer. It exists only where the module `credits` is on (anywhere else: 404). */
+export async function CreditsPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const { context } = await requireContext();
+  if (!hasModule(context, "credits")) notFound();
+  const access = await openPage("/credits");
+  if (access === null) return <NoAccess />;
+  const query = parseHistoryQuery(await searchParams);
+  const [t, locale, wallet, history, packs] = await Promise.all([
+    getTranslations("credits.wallet"),
+    getLocale(),
+    getMyCredits(access.session),
+    getMyHistory(access.session, {
+      page: query.page,
+      size: HISTORY_SIZE,
+      ...(query.type === null ? {} : { type: query.type }),
+    }),
+    getMyPacks(access.session),
+  ]);
+  if (!wallet.ok) return <LoadError />;
+  const packList = packs.ok ? packs.value : [];
+  const prices = packList.map((pack) => formatMoney(pack.price, pack.currency, locale));
+  // Buying a pack goes through the billing checkout: without the module there is nothing to press
+  const billingOn = hasModule(access.context, "billing");
+  const canBuy = billingOn && canManageBilling(access.context);
+  const fresh = wallet.value.balance === 0 && wallet.value.reserved === 0;
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        crumbs={await pageCrumbs("/credits")}
+      />
+      <div className="grid w-full gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("ring.available")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <WalletRing wallet={wallet.value} />
+            {fresh ? (
+              <InlineAlert tone="info">
+                <p className="m-0 font-semibold" data-testid="wallet-empty">
+                  {t("emptyTitle")}
+                </p>
+                <p className="m-0">{t("emptyBody")}</p>
+              </InlineAlert>
+            ) : null}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("packs.title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <p className="m-0 text-sm text-muted">{t("packs.description")}</p>
+            {canBuy ? null : (
+              <InlineAlert tone="info">
+                <p className="m-0" data-testid="packs-read-only">
+                  {!billingOn
+                    ? t("packs.noBilling")
+                    : access.context.tenancy === "single"
+                      ? t("packs.readOnlySingle")
+                      : t("packs.readOnly")}
+                </p>
+              </InlineAlert>
+            )}
+            <PackCards packs={packList} prices={prices} canBuy={canBuy} />
+          </CardContent>
+        </Card>
+      </div>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>{t("history.title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {history.ok ? <HistoryList page={history.value} type={query.type} /> : <LoadError />}
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+async function openPlatform(href: string, module: string = "credits") {
+  const { context } = await requireContext();
+  if (!hasModule(context, module)) notFound();
+  return openPage(href);
+}
+
+/** `/platform/credit-packs`: the packs customers can buy (`credit_pack.*`). */
+export async function CreditPacksPage() {
+  const access = await openPlatform("/platform/credit-packs");
+  if (access === null) return <NoAccess />;
+  const [t, locale, list] = await Promise.all([
+    getTranslations("credits.platform.packs"),
+    getLocale(),
+    listPacks(access.session),
+  ]);
+  const permissions = Object.values(P).filter((key) => can(access.context, key));
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        crumbs={await pageCrumbs("/platform/credit-packs")}
+      />
+      {list.ok ? (
+        <PacksAdmin
+          packs={list.value.map((pack) => ({
+            ...pack,
+            priceText: formatMoney(pack.price, pack.currency, locale),
+          }))}
+          permissions={permissions}
+        />
+      ) : (
+        <LoadError />
+      )}
+    </>
+  );
+}
+
+/** `/platform/credit-rates`: what the tokens cost in credits (`ai_credit_rate.*`); used from phase 3 on. */
+export async function CreditRatesPage() {
+  const access = await openPlatform("/platform/credit-rates");
+  if (access === null) return <NoAccess />;
+  const [t, list] = await Promise.all([
+    getTranslations("credits.platform.rates"),
+    listRates(access.session),
+  ]);
+  const permissions = Object.values(P).filter((key) => can(access.context, key));
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        crumbs={await pageCrumbs("/platform/credit-rates")}
+      />
+      <InlineAlert tone="info">
+        <p className="m-0" data-testid="rates-notice">
+          {t("notice")}
+        </p>
+      </InlineAlert>
+      {list.ok ? <RatesAdmin rates={list.value} permissions={permissions} /> : <LoadError />}
+    </>
+  );
+}

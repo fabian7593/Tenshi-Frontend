@@ -1,5 +1,7 @@
 import {
+  BarChart3,
   Building2,
+  Coins,
   CreditCard,
   Receipt,
   Home,
@@ -27,6 +29,8 @@ const icons: Record<string, LucideIcon> = {
   tag: Tag,
   card: CreditCard,
   receipt: Receipt,
+  coins: Coins,
+  chart: BarChart3,
 };
 
 export function iconFor(name: string): LucideIcon {

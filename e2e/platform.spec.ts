@@ -163,7 +163,7 @@ test.describe("roles and permissions", () => {
     await expect(page).toHaveURL(/\/platform\/roles\/auditor/);
     await expect(page.getByRole("region", { name: "audit" })).toBeVisible();
     await expect(page.getByRole("region", { name: "users" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "credits" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "queue" })).toHaveCount(0);
     await page.getByRole("checkbox", { name: /audit.get_all/ }).check();
     await page.getByRole("button", { name: "Save permissions" }).click();
     await expect(page.getByText("Permissions saved.", { exact: true })).toBeVisible();
@@ -271,7 +271,7 @@ test.describe("generated feature: notification", () => {
     await expect(page.getByText("Hello there")).toBeVisible();
 
     // Edit
-    await page.getByRole("link", { name: "Edit" }).click();
+    await page.getByRole("link", { name: "Edit", exact: true }).click();
     await expect(page.getByLabel("Subject", { exact: true })).toHaveValue("Welcome");
     await page.getByLabel("Subject", { exact: true }).fill("Welcome back");
     await page.getByRole("button", { name: "Save changes" }).click();
@@ -299,7 +299,7 @@ test.describe("generated feature: notification", () => {
     await expect(page.getByRole("link", { name: "New record" })).toHaveCount(0);
     await open(page, "/platform/notification/1");
     await expect(page.getByRole("heading", { name: "notice_01", level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
     await open(page, "/platform/notification/new");
     await expect(page.getByRole("button", { name: "Create" })).toHaveCount(0);

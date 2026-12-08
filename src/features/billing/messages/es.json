@@ -142,12 +142,15 @@
         "buy": "Revisa tu pedido y elige cómo pagar.",
         "change": "Pasas al plan nuevo ahora y pagas solo la diferencia.",
         "renew": "Paga un periodo más de tu plan.",
-        "trial": "Guarda tu tarjeta para empezar la prueba gratis. Hoy no se cobra nada."
+        "trial": "Guarda tu tarjeta para empezar la prueba gratis. Hoy no se cobra nada.",
+        "pack": "Revisa tu paquete y elige cómo pagar. Los créditos llegan cuando se confirma el pago."
       },
       "back": "Volver",
       "order": {
         "title": "Tu pedido",
         "plan": "Plan",
+        "pack": "Paquete de créditos",
+        "credits": "Créditos",
         "interval": "Facturación",
         "price": "Precio del plan nuevo",
         "credit": "Crédito por el tiempo que no usaste",
@@ -200,6 +203,9 @@
       "legal": "Al pagar aceptas los <terms>términos del servicio</terms> y la <privacy>política de privacidad</privacy>.",
       "result": {
         "doneTitle": "Pago confirmado",
+        "packTitle": "Créditos agregados",
+        "packBody": "El pago se confirmó y los créditos ya están en tu billetera.",
+        "toCredits": "Ir a mis créditos",
         "trialTitle": "Empezó tu prueba gratis",
         "doneBody": "Tu plan está activo.",
         "doneUntil": "Tu plan está activo hasta el {date}.",
@@ -272,7 +278,8 @@
       "success": {
         "title": "Pago confirmado",
         "body": "Tu plan está activo. ¡Gracias!",
-        "trialBody": "Tu tarjeta quedó guardada y empezó tu prueba gratis. Hoy no se cobró nada."
+        "trialBody": "Tu tarjeta quedó guardada y empezó tu prueba gratis. Hoy no se cobró nada.",
+        "packBody": "Los créditos de tu paquete ya están en tu billetera. ¡Gracias!"
       },
       "failed": {
         "title": "El pago no se completó"
@@ -296,6 +303,8 @@
       "reference": "Referencia del pago: {reference}",
       "toSubscription": "Ir a mi suscripción",
       "tryAgain": "Elegir un plan de nuevo",
+      "toCredits": "Ir a mis créditos",
+      "tryAgainPack": "Volver a mis créditos",
       "notAConfirmation": "Volver de la página de pago no confirma nada por sí solo: esperamos a que el proveedor nos lo diga."
     },
     "choose": {
@@ -1004,7 +1013,8 @@
         "subscription": "Suscripción",
         "renewal": "Renovación",
         "change": "Cambio de plan",
-        "trial_setup": "Tarjeta para la prueba gratis"
+        "trial_setup": "Tarjeta para la prueba gratis",
+        "credit_pack": "Paquete de créditos"
       },
       "empty": {
         "title": "Todavía no hay pagos",

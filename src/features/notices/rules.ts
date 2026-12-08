@@ -1,0 +1,184 @@
+/**
+ * The rules of the notices of the whole app (specs/100-phase-2-saas.md, section 4.8). Pure: they read what the backend says
+ * (`/me/subscription`, `/me/credits`, `/me/payments`) and its dates; the web never works a date out from its own rules. One
+ * banner is shown at a time, by priority, and it can be dismissed for the session, except the payment that failed.
+ */
+
+/** The fields of the subscription that the notices read (a `SubscriptionView` has them all). */
+export interface NoticeSubscription {
+  status: string;
+  cancelAtPeriodEnd: boolean;
+  currentPeriodEnd: string;
+  trialEndsAt: string | null;
+  graceEndsAt: string | null;
+  renewsAutomatically: boolean;
+  renewalNoticeAt: string | null;
+}
+
+/** A payment of the person, as far as the notices need it. */
+export interface NoticePayment {
+  id: number;
+  flow: string | null;
+  status: string;
+  failureReason: string | null;
+  createdAt: string | null;
+}
+
+export interface NoticeInput {
+  now: Date;
+  subscription: NoticeSubscription | null;
+  /** `billing.renewal_notice_days` of the capabilities: how many days before the end the notice goes. */
+  renewalNoticeDays: number;
+  /** The wallet (module credits on): what is available and the credits of the last pack bought (`null`: none). */
+  credits: { available: number; lastPackCredits: number | null } | null;
+  /** The latest payments of the person, newest first. */
+  payments: readonly NoticePayment[];
+}
+
+export const NOTICE_KINDS = [
+  "pastDue",
+  "payDue",
+  "ending",
+  "trialEnding",
+  "lowCredits",
+  "paymentRejected",
+  "paymentApproved",
+] as const;
+export type NoticeKind = (typeof NOTICE_KINDS)[number];
+
+export interface AppNotice {
+  /** Stable: the same situation has the same id, so a dismissed notice stays dismissed for the session. */
+  id: string;
+  kind: NoticeKind;
+  tone: "danger" | "warning" | "info" | "success";
+  /** The failed payment cannot be dismissed: it stays until it is paid or the grace days end. */
+  dismissible: boolean;
+  /** The date the text says (ISO): the end of the grace days, of the period or of the trial. */
+  date: string | null;
+}
+
+/** Days before the end of a free trial when its notice goes. */
+export const TRIAL_NOTICE_DAYS = 3;
+/** Days a decided manual payment is still news. */
+export const DECISION_DAYS = 14;
+/** The default of `billing.renewal_notice_days`. */
+export const DEFAULT_RENEWAL_NOTICE_DAYS = 7;
+
+const DAY = 86_400_000;
+const time = (iso: string): number => new Date(iso).getTime();
+const within = (iso: string, now: Date, days: number): boolean => {
+  const left = time(iso) - now.getTime();
+  return left >= 0 && left <= days * DAY;
+};
+
+/** A transfer an admin rejected fails with `rejected` or `rejected: <reason>`. */
+const isRejection = (reason: string | null): boolean =>
+  reason !== null && /^rejected(:|$)/.test(reason);
+
+/**
+ * The notices that apply now, the most important first. The banner shows the first one that was not dismissed. The order:
+ * a payment that failed, a renewal that has to be paid by hand, a subscription that ends, a trial that ends, low credits and
+ * a manual payment that was decided.
+ */
+export function appNoticesOf(input: NoticeInput): AppNotice[] {
+  const { now, subscription, credits } = input;
+  const notices: AppNotice[] = [];
+  if (
+    subscription !== null &&
+    subscription.status !== "canceled" &&
+    subscription.status !== "expired"
+  ) {
+    if (subscription.status === "past_due")
+      notices.push({
+        id: "pastDue",
+        kind: "pastDue",
+        tone: "danger",
+        dismissible: false,
+        date: subscription.graceEndsAt,
+      });
+    if (
+      subscription.status === "active" &&
+      !subscription.cancelAtPeriodEnd &&
+      !subscription.renewsAutomatically &&
+      subscription.renewalNoticeAt !== null &&
+      time(subscription.renewalNoticeAt) <= now.getTime() &&
+      time(subscription.currentPeriodEnd) >= now.getTime()
+    )
+      notices.push({
+        id: `payDue:${subscription.currentPeriodEnd}`,
+        kind: "payDue",
+        tone: "warning",
+        dismissible: true,
+        date: subscription.currentPeriodEnd,
+      });
+    if (
+      subscription.cancelAtPeriodEnd &&
+      within(subscription.currentPeriodEnd, now, input.renewalNoticeDays)
+    )
+      notices.push({
+        id: `ending:${subscription.currentPeriodEnd}`,
+        kind: "ending",
+        tone: "warning",
+        dismissible: true,
+        date: subscription.currentPeriodEnd,
+      });
+    if (
+      subscription.status === "trialing" &&
+      subscription.trialEndsAt !== null &&
+      within(subscription.trialEndsAt, now, TRIAL_NOTICE_DAYS)
+    )
+      notices.push({
+        id: `trialEnding:${subscription.trialEndsAt}`,
+        kind: "trialEnding",
+        tone: "info",
+        dismissible: true,
+        date: subscription.trialEndsAt,
+      });
+  }
+  if (credits !== null && credits.lastPackCredits !== null && credits.lastPackCredits > 0) {
+    // Under 10 % of the last pack bought (an owner who never bought a pack has nothing to compare to)
+    if (credits.available * 100 < credits.lastPackCredits * 10)
+      notices.push({
+        id: "lowCredits",
+        kind: "lowCredits",
+        tone: "warning",
+        dismissible: true,
+        date: null,
+      });
+  }
+  const decided = input.payments.find(
+    (payment) =>
+      payment.flow === "manual" &&
+      payment.createdAt !== null &&
+      now.getTime() - time(payment.createdAt) <= DECISION_DAYS * DAY &&
+      (payment.status === "succeeded" ||
+        (payment.status === "failed" && isRejection(payment.failureReason))),
+  );
+  if (decided !== undefined) {
+    const approved = decided.status === "succeeded";
+    notices.push({
+      id: `payment:${String(decided.id)}`,
+      kind: approved ? "paymentApproved" : "paymentRejected",
+      tone: approved ? "success" : "danger",
+      dismissible: true,
+      date: null,
+    });
+  }
+  return notices;
+}
+
+/** The first notice that was not dismissed in this session; the failed payment is never dismissed. */
+export function visibleNotice(
+  notices: readonly AppNotice[],
+  dismissed: ReadonlySet<string>,
+): AppNotice | null {
+  return notices.find((notice) => !notice.dismissible || !dismissed.has(notice.id)) ?? null;
+}
+
+/** The pages that already say it in full: the banner of that kind is not repeated there. */
+export function hiddenOn(kind: NoticeKind, pathname: string): boolean {
+  const on = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+  if (kind === "lowCredits") return on("/credits");
+  if (kind === "paymentApproved" || kind === "paymentRejected") return on("/billing/payments");
+  return on("/billing");
+}

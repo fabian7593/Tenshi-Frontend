@@ -65,7 +65,16 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   trialAvailable: true,
 });
 const summary = (data: MySubscription, canManage = true) =>
-  show(<SubscriptionSummary data={data} now={NOW} canManage={canManage} single={false} payable />);
+  show(
+    <SubscriptionSummary
+      data={data}
+      now={NOW}
+      canManage={canManage}
+      single={false}
+      payable
+      cancelReasons={["too_expensive", "other"]}
+    />,
+  );
 
 describe("SubscriptionSummary, the text of each state", () => {
   it("says how much, until when and that it renews by itself with the card", () => {

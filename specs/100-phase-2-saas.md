@@ -480,3 +480,43 @@ Minimum needed, with the reason. None of them blocks 2a.
   - Closing of 2c: everything that pays (2c.1) and everything the platform does with the payments (2c.2) is done. What cannot
     be proved without accounts (Stripe public key and Payment Element, PayPal, Tilopay, the manual provider with real data, the
     frame of the test provider with the real `COMPANY.BACKEND_HOST`) is the owner's checklist in `payments-sandbox.md`.
+
+- **2d (2026-12-08):** credits, notices, the sheet of the 402 and the business panel; with it, **SaaS phase 2 is closed** (web).
+  Guides: `docs/en/credits.md`, `docs/en/notices.md`, `docs/en/business-metrics.md` (and `docs/es`). Contract synced from
+  backend 694e608 (2.1.0). Decisions to approve:
+  - The wallet lives at `/credits` in the app area (module `credits`; a multi-company user needs to have entered a company).
+    The balance chip is in the top bar and the phone bar, and is hidden without the module or the wallet. A pack is bought through
+    the same checkout (`/billing/checkout?kind=pack&price=<pack id>`) and counts only when the payment is `succeeded`; buying
+    needs the billing module too, because it uses the billing checkout and its providers.
+  - Platform: `/platform/credit-packs`, `/platform/credit-rates` (the screen says that the rates are used in phase 3) and the
+    **Adjust credits** section in the detail of a company (or of a user in `single`): a signed amount, a mandatory reason, one
+    `Idempotency-Key` per attempt, the balance the backend answers. The pack screens were written by hand: `/credit_pack/*` and
+    `/ai_credit_rate/*` have no typed schema in the contract, so `tf generate` refuses them (backend gap, below).
+  - Notices: one banner at a time by priority (failed payment, pay due, ending, trial ending, low credits, decided transfer);
+    only the failed payment cannot be dismissed; a dismissal lasts the session. They are read once per load, not by polling. A
+    decided manual payment is news for 14 days. The last pack is the newest `purchase` row of the history. The banner is not
+    shown on `/billing/*` (those pages say it in full).
+  - The sheet of the 402: one place (the client of the API leaves a short cookie `tenshi_need` from a Server Action, the browser
+    opens the sheet). `402` with `insufficient_credits` offers **Buy credits**, any other `402` offers **Change plan**, a `429`
+    `quota_exceeded` only says when the count starts again. A page that is only being drawn cannot write the cookie, so it keeps
+    its own error. The module moved to `src/lib/need` so the features can use it without importing `lib/tenshi`.
+  - Business panel `/platform/metrics` (permission `subscription.metrics_read`): money by currency, never summed; the grace-days
+    switch (`mrr_past_due`, on by default); new paying customers = `new_subscriptions` + `trials_converted`; every churn reason
+    with an English and Spanish text; info icon with the definition of the backend on every card; range 30 days, 90 days, 12
+    months or custom (366 days at most); CSV made on the web server. **Charts are hand-written SVG and CSS with a data table,
+    no charting library** (three simple bar charts; a library would add weight and its accessibility would still be ours).
+  - The cancel form reads `billing.cancel_reasons` from `GET /app/capabilities` and the mock does the same.
+  - Configurable (XIII): no credits means no wallet, chip, packs, rates, adjust or credit notices; no billing means no
+    subscription notices, no plan-change sheet and no panel; `single` and `multi`; both values of `trial_payment_method`.
+  - Backend gaps found and closed: (1) `/credit_pack/*` and `/ai_credit_rate/*` were not typed in `openapi.json` (typed in
+    2.1m); (2) the `402` of an AI call without credits and the quota `402`/`429` had no stable `data.reason` (2.1m.2: every 402
+    and every quota or rate-limit 429 carries one, the quota ones with `metric`, `limit` and `resets_at`; the web reads only
+    the reason, never the text). Still true: no built-in route spends a quota or credits (the app's own routes do, from phase
+    3), so the only real `402` that test data provokes is `feature_not_in_plan` (branding of a company).
+  - Tests: vitest next to each rule (the ring, the history chips, notice priority, the 80 and 100 thresholds, the 402 from the
+    client, the adjust key per attempt, the metrics format and the CSV); `e2e/credits.spec.ts`, `e2e/notices.spec.ts` and
+    `e2e/platform-metrics.spec.ts` (mock); `e2e/real/credits.spec.ts` and `e2e/real/metrics.spec.ts` (real). The mock backend
+    answers like the real one (`e2e/mock-backend/credits.ts` and `metrics.ts`, controls `/__credits` and `/__metrics`).
+  - Closing of phase 2: the customer sees and pays everything (2b, 2c, 2d) and the platform manages plans, subscriptions,
+    payments, coupons, credits and the business numbers. Phase 3 (AI calls that spend the credits) starts from the rates and
+    the sheet that are already here.

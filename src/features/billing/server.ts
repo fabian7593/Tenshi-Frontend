@@ -7,3 +7,10 @@ export { offeredProviders } from "./dal/offered";
 export { handleProofUpload, handleReceiptPdf } from "./route-handlers";
 /** The two files of a payment that the platform opens (a customer's receipt, the PDF of the receipt). */
 export { handleAdminProof, handleAdminReceiptPdf } from "./route-handlers-admin";
+/** What the notices of the app read from billing: my subscription and my latest payments. */
+export { loadBillingNoticeSource } from "./dal/notice-source";
+export type { BillingNoticeSource } from "./dal/notice-source";
+/** Who may change a subscription or buy: the owner and the admins (the person, in a single-company app). */
+export { canManageBilling } from "./access";
+/** The money helpers (minor units, formatting) other features use, so the amounts read the same everywhere. */
+export { decimalSeparator, formatMoney, fromMinorUnits, minorDigits, toMinorUnits } from "./money";

@@ -1,0 +1,21 @@
+import { loadBilling, requireContext } from "@/features/auth/server";
+import { canManageBilling } from "@/features/billing/server";
+import { hasWallet } from "@/features/credits/server";
+import { NeedSheetHost } from "./components/need-sheet-host";
+
+/**
+ * The one sheet of a refused call (402 or a quota 429), mounted once in the shell. The server only says what the person may
+ * do (buy credits: a wallet and the right to manage the billing; change plan: billing on and the same right); the sheet
+ * itself opens in the browser when the client of the API leaves its note.
+ */
+export async function NeedSheet() {
+  const { context } = await requireContext();
+  const billing = await loadBilling();
+  const manage = canManageBilling(context);
+  return (
+    <NeedSheetHost
+      canBuyCredits={manage && hasWallet(context)}
+      canChangePlan={manage && billing.available}
+    />
+  );
+}

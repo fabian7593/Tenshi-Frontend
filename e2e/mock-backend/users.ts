@@ -65,6 +65,23 @@ const couponPermissions: Record<string, "all" | "own"> = {
   "coupon.delete": "all",
 };
 
+/** The credits of the platform (packs, rates, wallets) and the business metrics: platform permissions. */
+const creditPermissions: Record<string, "all" | "own"> = {
+  "credit_pack.get_all": "all",
+  "credit_pack.get_by_id": "all",
+  "credit_pack.create": "all",
+  "credit_pack.update": "all",
+  "credit_pack.delete": "all",
+  "ai_credit_rate.get_all": "all",
+  "ai_credit_rate.get_by_id": "all",
+  "ai_credit_rate.create": "all",
+  "ai_credit_rate.update": "all",
+  "ai_credit_rate.delete": "all",
+  "credits.read": "all",
+  "credits.adjust": "all",
+  "subscription.metrics_read": "all",
+};
+
 const ownerPermissions: Record<string, "all" | "own"> = {
   "organization.update": "all",
   "organization.close": "all",
@@ -77,7 +94,7 @@ export const USERS: readonly MockUser[] = [
     ...base,
     email: "ana.client@example.com",
     name: "Ana Rojas",
-    modules: [...base.modules, "oauth", "billing"],
+    modules: [...base.modules, "oauth", "billing", "credits"],
     role: { code: "client", name: "Client", level: 10, system_key: "client" },
     tenancy: "single",
     permissions: { "document.get_one": "own", "user.update": "all" },
@@ -88,9 +105,10 @@ export const USERS: readonly MockUser[] = [
     name: "Sam Super",
     role: { code: "super_admin", name: "Super admin", level: 100, system_key: "super_admin" },
     tenancy: "single",
-    modules: [...base.modules, "billing"],
+    modules: [...base.modules, "billing", "credits"],
     permissions: {
       ...platformPermissions,
+      ...creditPermissions,
       "plan.get_all": "all",
       "plan.create": "all",
       "plan.update": "all",
@@ -132,7 +150,7 @@ export const USERS: readonly MockUser[] = [
     name: "Olga Owner",
     role: { code: "org_owner", name: "Owner", level: 70, system_key: "owner" },
     tenancy: "multi",
-    modules: [...base.modules, "billing"],
+    modules: [...base.modules, "billing", "credits"],
     organizations: [
       { id: "org-1", name: "Acme Inc.", role: "owner" },
       { id: "org-2", name: "Globex", role: "owner" },
@@ -162,7 +180,7 @@ export const USERS: readonly MockUser[] = [
     name: "Mia Member",
     role: { code: "member", name: "Member", level: 20, system_key: null },
     tenancy: "multi",
-    modules: [...base.modules, "billing"],
+    modules: [...base.modules, "billing", "credits"],
     organizations: [{ id: "org-1", name: "Acme Inc.", role: "member" }],
     permissions: {},
     canCreateCompany: false,
@@ -245,8 +263,9 @@ export const USERS: readonly MockUser[] = [
       "organization.support_access": "all",
       ...subscriptionPermissions,
       ...paymentPermissions,
+      ...creditPermissions,
     },
-    modules: [...base.modules, "billing"],
+    modules: [...base.modules, "billing", "credits"],
     ui: ["ui.users"],
   },
 ];

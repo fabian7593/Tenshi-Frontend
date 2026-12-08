@@ -1,0 +1,122 @@
+{
+  "metrics": {
+    "nav": "Business metrics",
+    "metaTitle": "Business metrics",
+    "title": "Business metrics",
+    "description": "How the business is doing: recurring revenue now, who pays, who leaves and why. Amounts are shown by currency and never added together.",
+    "loadError": "The metrics could not be loaded.",
+    "controls": {
+      "rangeLabel": "Range",
+      "preset": {
+        "30d": "30 days",
+        "90d": "90 days",
+        "12m": "12 months",
+        "custom": "Custom"
+      },
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "invalidCustom": "That range cannot be used (the end must not be before the start, and it can be at most 366 days). The last 30 days are shown.",
+      "mrrToggle": "Count customers in their grace days in the MRR",
+      "mrrOn": "Included",
+      "mrrOff": "Excluded",
+      "export": "Download CSV",
+      "rangeText": "Range: {from} to {to}",
+      "countedBy": {
+        "organization": "Counted by company.",
+        "user": "Counted by account."
+      },
+      "generated": "Calculated {date}."
+    },
+    "cards": {
+      "title": "Summary",
+      "noData": "No data",
+      "noMoney": "No amounts",
+      "helpLabel": "What is {name}?",
+      "mrr": {
+        "label": "MRR",
+        "help": "Monthly recurring revenue now, by currency. It is what the next renewal of every active subscription charges, per month (a year is divided by 12), with the recurring discount of the coupon taken off and never the credit. A past-due subscription in its grace days counts unless you exclude it. Trials, paused companies and prepaid or lifetime prices do not count."
+      },
+      "arr": {
+        "label": "ARR",
+        "help": "Annual recurring revenue: the MRR times 12, by currency."
+      },
+      "active": {
+        "label": "Active",
+        "help": "Current paying subscriptions now. A paused one (its company is suspended) is not counted here."
+      },
+      "trialing": {
+        "label": "In trial",
+        "help": "Subscriptions in a free trial now."
+      },
+      "pastDue": {
+        "label": "Past due",
+        "help": "Subscriptions whose renewal failed and are still inside their grace days."
+      },
+      "cancelScheduled": {
+        "label": "Cancel scheduled",
+        "help": "Subscriptions that end at the end of the period. They are also counted in active, in trial or past due, because they still pay until then."
+      },
+      "newPaying": {
+        "label": "New paying customers",
+        "help": "New customers that pay in the range: new paid subscriptions plus free trials that converted. A purchase that replaces another plan of the same owner is not new."
+      },
+      "revenue": {
+        "label": "Revenue of the range",
+        "help": "What was charged with success in the range minus what was refunded in it, by currency. Plans and packs of credits. Empty when the module payments is off."
+      },
+      "churn": {
+        "label": "Churn",
+        "help": "Subscriptions that ended (canceled or expired) in the range, and the churn rate: those that ended divided by the paying subscriptions at the start of the range. A free trial that never paid and a plan replaced by another plan of the same owner are not churn.",
+        "rate": "{count} ended, out of {base} paying at the start",
+        "count": "{count} ended"
+      },
+      "conversion": {
+        "label": "Trial conversion",
+        "help": "Free trials whose first paid period started in the range, divided by the trials that started in it. It is a ratio of the range, not of a cohort: with a short range it can pass 100 %.",
+        "detail": "{converted} of {started} trials"
+      }
+    },
+    "charts": {
+      "title": "Charts",
+      "showTable": "Show as a table",
+      "months": {
+        "title": "Last 12 months",
+        "alt": "Bar chart of new and ended subscriptions in each of the last 12 months. The table below has the same numbers.",
+        "new": "New",
+        "churned": "Ended",
+        "month": "Month",
+        "revenue": "Revenue"
+      },
+      "reasons": {
+        "title": "Why subscriptions ended",
+        "alt": "Horizontal bars with the subscriptions that ended in the range, by reason. The table below has the same numbers.",
+        "reason": "Reason",
+        "count": "Subscriptions",
+        "empty": "No subscription ended in this range."
+      },
+      "plans": {
+        "title": "Subscribers and MRR by plan",
+        "alt": "Horizontal bars with the subscribers of each plan. The table below has the subscribers and the MRR of each plan.",
+        "plan": "Plan",
+        "subscribers": "Subscribers",
+        "mrr": "MRR",
+        "empty": "There are no subscribers yet.",
+        "removed": "Plan removed"
+      }
+    },
+    "reasons": {
+      "too_expensive": "Too expensive",
+      "missing_features": "Missing features",
+      "not_using": "Not using it",
+      "switching": "Switching to another product",
+      "other": "Other reason",
+      "organization_closed": "Company closed",
+      "admin": "Ended by an admin",
+      "provider_canceled": "Canceled by the payment provider",
+      "unknown": "No reason given",
+      "expired_unpaid": "Expired after a failed renewal",
+      "expired": "Prepaid period ended"
+    }
+  }
+}

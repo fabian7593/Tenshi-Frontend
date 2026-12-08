@@ -28,9 +28,14 @@ export function CheckoutOrder({ order }: { order: OrderView }) {
       : card(`every.${order.interval}`, { count: order.intervalCount });
 
   const items: DescriptionItem[] = [
-    { label: t("plan"), value: <span className="font-semibold">{order.planName}</span> },
+    {
+      label: order.kind === "pack" ? t("pack") : t("plan"),
+      value: <span className="font-semibold">{order.planName}</span>,
+    },
     ...(every === null ? [] : [{ label: t("interval"), value: every }]),
   ];
+  if (order.kind === "pack" && order.credits !== undefined)
+    items.push({ label: t("credits"), value: format.number(order.credits) });
   if (order.quote !== null) {
     items.push({ label: t("price"), value: money(order.amount) });
     if (order.quote.credit > 0)

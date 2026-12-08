@@ -331,7 +331,20 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
     },
     /** What `GET /app/capabilities` says about billing: `null` when the module is off. */
     capability: () =>
-      billing.on ? { trial_payment_method: billing.trial, renewal_notice_days: 7 } : null,
+      billing.on
+        ? {
+            trial_payment_method: billing.trial,
+            renewal_notice_days: 7,
+            // The one list of the backend (the cancel form reads it from here)
+            cancel_reasons: [
+              "too_expensive",
+              "missing_features",
+              "not_using",
+              "switching",
+              "other",
+            ],
+          }
+        : null,
     isOn: () => billing.on,
     /** The plan of a code and the price of an id (with its plan), for the subscriptions of the mock. */
     lookup: {

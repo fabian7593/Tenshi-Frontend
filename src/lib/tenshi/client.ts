@@ -4,6 +4,8 @@ import { err, ok, type Result } from "../result";
 import type { ApiError, Output, RequestOptions } from "./types";
 import type { z } from "zod";
 
+export type HttpApiError = Extract<ApiError, { kind: "http" }>;
+
 export const DEFAULT_MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 
 export interface TenshiClientOptions {
@@ -15,6 +17,11 @@ export interface TenshiClientOptions {
   timeoutMs: number;
   /** Largest answer read; a bigger one is an `invalid_response`. */
   maxResponseBytes?: number;
+  /**
+   * Told of EVERY refused call (an `http` error), before the caller gets it. This is the one place that sees a `402` or a
+   * quota `429` of any call of any screen (`needOf`); the server wires it to leave a note for the browser.
+   */
+  onHttpError?: (error: HttpApiError) => void | Promise<void>;
   /** For tests. */
   fetch?: typeof fetch;
   /** For tests. */
@@ -241,14 +248,20 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
     }
 
     if (!response.ok) {
-      return err({
+      const refused: HttpApiError = {
         kind: "http",
         status: response.status,
         requestId,
         message: messageOf(json),
         retryAfter: parseRetryAfter(response.headers.get("retry-after")),
         body: json,
-      });
+      };
+      try {
+        await options.onHttpError?.(refused);
+      } catch {
+        // A hook that fails never changes what the caller gets
+      }
+      return err(refused);
     }
     if (!isJson) {
       return err({

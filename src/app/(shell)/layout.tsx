@@ -25,6 +25,7 @@ import {
   SupportBanner,
   SupportModeProvider,
 } from "@/features/organizations";
+import { AppNotices, NeedSheet } from "@/features/notices";
 import { LOCALES } from "@/lib/i18n/locale";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
@@ -130,6 +131,8 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
           />
         )}
         <ClosingNotice />
+        <AppNotices />
+        <NeedSheet />
         {/* A consent the backend says is missing (a social sign-up, a new version of the terms) stops the app pages:
             `requireContext` sends the person to `/accept-terms` before a page runs, on the server */}
         {children}

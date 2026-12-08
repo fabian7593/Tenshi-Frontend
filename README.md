@@ -30,22 +30,25 @@ Try another look without touching your files: `npm run tf -- preview --template=
 
 ## Documentation
 
-| English                                                              | Español                                                          |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [Getting started](docs/en/getting-started.md)                        | [Primeros pasos](docs/es/getting-started.md)                     |
-| [Configuration (every key)](docs/en/configuration.md)                | [Configuración (todas las claves)](docs/es/configuration.md)     |
-| [Templates and gallery](docs/en/templates.md)                        | [Plantillas y galería](docs/es/templates.md)                     |
-| [Architecture](docs/en/architecture.md)                              | [Arquitectura](docs/es/architecture.md)                          |
-| [Security](docs/en/security.md)                                      | [Seguridad](docs/es/security.md)                                 |
-| [SaaS shapes, companies and roles](docs/en/saas-and-roles.md)        | [Tipos de SaaS, empresas y roles](docs/es/saas-and-roles.md)     |
-| [Plans and prices](docs/en/plans-and-prices.md)                      | [Planes y precios](docs/es/plans-and-prices.md)                  |
-| [The subscription](docs/en/subscriptions.md)                         | [La suscripción](docs/es/subscriptions.md)                       |
-| [Paying: checkout, return and terms](docs/en/checkout.md)            | [Pagar: checkout, regreso y términos](docs/es/checkout.md)       |
-| [Payments and coupons of the platform](docs/en/platform-payments.md) | [Pagos y cupones de la plataforma](docs/es/platform-payments.md) |
-| [Testing payments in the sandbox](docs/en/payments-sandbox.md)       | [Probar pagos en el sandbox](docs/es/payments-sandbox.md)        |
-| [Deployment](docs/en/deployment.md)                                  | [Despliegue](docs/es/deployment.md)                              |
-| [Testing](docs/en/testing.md)                                        | [Pruebas](docs/es/testing.md)                                    |
-| [Generator and skills](docs/en/generator.md)                         | [Generador y skills](docs/es/generator.md)                       |
+| English                                                                       | Español                                                                                |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Getting started](docs/en/getting-started.md)                                 | [Primeros pasos](docs/es/getting-started.md)                                           |
+| [Configuration (every key)](docs/en/configuration.md)                         | [Configuración (todas las claves)](docs/es/configuration.md)                           |
+| [Templates and gallery](docs/en/templates.md)                                 | [Plantillas y galería](docs/es/templates.md)                                           |
+| [Architecture](docs/en/architecture.md)                                       | [Arquitectura](docs/es/architecture.md)                                                |
+| [Security](docs/en/security.md)                                               | [Seguridad](docs/es/security.md)                                                       |
+| [SaaS shapes, companies and roles](docs/en/saas-and-roles.md)                 | [Tipos de SaaS, empresas y roles](docs/es/saas-and-roles.md)                           |
+| [Plans and prices](docs/en/plans-and-prices.md)                               | [Planes y precios](docs/es/plans-and-prices.md)                                        |
+| [The subscription](docs/en/subscriptions.md)                                  | [La suscripción](docs/es/subscriptions.md)                                             |
+| [Paying: checkout, return and terms](docs/en/checkout.md)                     | [Pagar: checkout, regreso y términos](docs/es/checkout.md)                             |
+| [Payments and coupons of the platform](docs/en/platform-payments.md)          | [Pagos y cupones de la plataforma](docs/es/platform-payments.md)                       |
+| [Testing payments in the sandbox](docs/en/payments-sandbox.md)                | [Probar pagos en el sandbox](docs/es/payments-sandbox.md)                              |
+| [Credits: wallet, packs, rates, adjust and the 402 sheet](docs/en/credits.md) | [Créditos: billetera, paquetes, tarifas, ajuste y la hoja del 402](docs/es/credits.md) |
+| [Notices: banner and usage bars](docs/en/notices.md)                          | [Avisos: banner y barras de uso](docs/es/notices.md)                                   |
+| [The business panel (metrics)](docs/en/business-metrics.md)                   | [El panel de negocio (métricas)](docs/es/business-metrics.md)                          |
+| [Deployment](docs/en/deployment.md)                                           | [Despliegue](docs/es/deployment.md)                                                    |
+| [Testing](docs/en/testing.md)                                                 | [Pruebas](docs/es/testing.md)                                                          |
+| [Generator and skills](docs/en/generator.md)                                  | [Generador y skills](docs/es/generator.md)                                             |
 
 ## Commands
 

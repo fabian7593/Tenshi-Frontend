@@ -1,0 +1,112 @@
+import type { ApiError } from "../tenshi/types";
+
+/**
+ * What a refused call asks of the person: the one sheet of the app for a `402` or a quota `429` (specs/100-phase-2-saas.md,
+ * sections 4 and 4.8). It is decided in ONE place, the client of the API, and never per screen: any call of any screen
+ * that is refused this way leaves the same small note for the browser, which opens the sheet.
+ *
+ * - `credits`: the owner has no AI credits left (`402 insufficient_credits`): the sheet offers "Buy credits".
+ * - `upgrade`: a quota, a limit or a feature of the plan (any other `402`): the sheet offers "Change plan".
+ * - `wait`: a quota that no plan raises (`429 quota_exceeded`): the sheet only says when the count starts again.
+ *
+ * Pure module (the server writes the note, the browser reads it).
+ */
+export type Need =
+  | { kind: "credits" }
+  | { kind: "upgrade"; metric: string | null }
+  | { kind: "wait"; metric: string | null; resetsAt: string | null };
+
+/** The cookie that carries the note from the server to the browser. It holds no secret and lives for two minutes. */
+export const NEED_COOKIE = "tenshi_need";
+export const NEED_MAX_AGE_SECONDS = 120;
+
+/**
+ * The stable codes of `data.reason` this module reads (the backend sends one on every 402 and on every quota or rate-limit
+ * 429; the text of the message is for humans and is never read).
+ */
+const REASON_NO_CREDITS = "insufficient_credits";
+const REASON_QUOTA = "quota_exceeded";
+
+const METRIC = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
+
+const dataOf = (body: unknown): Record<string, unknown> => {
+  if (typeof body !== "object" || body === null) return {};
+  const data = (body as { data?: unknown }).data;
+  return typeof data === "object" && data !== null ? (data as Record<string, unknown>) : {};
+};
+
+const metricOf = (data: Record<string, unknown>): string | null =>
+  typeof data.metric === "string" && METRIC.test(data.metric) ? data.metric : null;
+
+/** When the count starts again: `data.resets_at` of the backend, else the `Retry-After` header, else unknown. */
+const resetsAtOf = (
+  data: Record<string, unknown>,
+  retryAfter: number | null,
+  now: Date,
+): string | null => {
+  const time = typeof data.resets_at === "string" ? Date.parse(data.resets_at) : Number.NaN;
+  if (!Number.isNaN(time)) return new Date(time).toISOString();
+  return retryAfter === null ? null : new Date(now.getTime() + retryAfter * 1000).toISOString();
+};
+
+/**
+ * The need of a failed call, or `null` when the failure is something else. It reads only the status and `data.reason`:
+ *   402 `insufficient_credits` → credits; any other 402 (a quota a better plan raises, a feature or a limit of the plan) → upgrade;
+ *   429 `quota_exceeded` → wait. A plain rate limit (429 `rate_limited`, `provider_rate_limited`) is not a need.
+ */
+export function needOf(error: ApiError, now: Date = new Date()): Need | null {
+  if (error.kind !== "http") return null;
+  const data = dataOf(error.body);
+  const reason = typeof data.reason === "string" ? data.reason : null;
+  if (error.status === 402) {
+    if (reason === REASON_NO_CREDITS) return { kind: "credits" };
+    return { kind: "upgrade", metric: metricOf(data) };
+  }
+  if (error.status === 429 && reason === REASON_QUOTA) {
+    return {
+      kind: "wait",
+      metric: metricOf(data),
+      resetsAt: resetsAtOf(data, error.retryAfter, now),
+    };
+  }
+  return null;
+}
+
+/** The note as text for the cookie: `credits`, `upgrade~<metric>` or `wait~<metric>~<date>` (empty parts are kept). */
+export function encodeNeed(need: Need): string {
+  if (need.kind === "credits") return "credits";
+  if (need.kind === "upgrade") return `upgrade~${need.metric ?? ""}`;
+  return `wait~${need.metric ?? ""}~${need.resetsAt ?? ""}`;
+}
+
+/** Reads the cookie back; anything that is not a note this module wrote is ignored (`null`). */
+export function decodeNeed(value: string | null | undefined): Need | null {
+  if (value === undefined || value === null || value === "") return null;
+  const [kind, metric = "", resetsAt = ""] = value.split("~");
+  const safeMetric = METRIC.test(metric) ? metric : null;
+  if (kind === "credits") return { kind: "credits" };
+  if (kind === "upgrade") return { kind: "upgrade", metric: safeMetric };
+  if (kind === "wait") {
+    const time = Date.parse(resetsAt);
+    return {
+      kind: "wait",
+      metric: safeMetric,
+      resetsAt: Number.isNaN(time) ? null : new Date(time).toISOString(),
+    };
+  }
+  return null;
+}
+
+/** The note in a `document.cookie` text, or `null`. */
+export function needFromCookies(cookieText: string): Need | null {
+  const found = cookieText
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${NEED_COOKIE}=`));
+  if (found === undefined) return null;
+  try {
+    return decodeNeed(decodeURIComponent(found.slice(NEED_COOKIE.length + 1)));
+  } catch {
+    return null;
+  }
+}

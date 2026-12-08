@@ -1,0 +1,168 @@
+import { describe, expect, it } from "vitest";
+import {
+  appNoticesOf,
+  hiddenOn,
+  visibleNotice,
+  type NoticeInput,
+  type NoticeSubscription,
+} from "./rules";
+
+const NOW = new Date("2026-12-08T12:00:00Z");
+const DAY = 86_400_000;
+const at = (days: number): string => new Date(NOW.getTime() + days * DAY).toISOString();
+
+const sub = (patch: Partial<NoticeSubscription> = {}): NoticeSubscription => ({
+  status: "active",
+  cancelAtPeriodEnd: false,
+  currentPeriodEnd: at(20),
+  trialEndsAt: null,
+  graceEndsAt: null,
+  renewsAutomatically: true,
+  renewalNoticeAt: null,
+  ...patch,
+});
+
+const input = (patch: Partial<NoticeInput> = {}): NoticeInput => ({
+  now: NOW,
+  subscription: sub(),
+  renewalNoticeDays: 7,
+  credits: null,
+  payments: [],
+  ...patch,
+});
+
+const kinds = (value: NoticeInput) => appNoticesOf(value).map((notice) => notice.kind);
+
+describe("the notices of the app", () => {
+  it("a healthy subscription has none", () => {
+    expect(kinds(input())).toEqual([]);
+    expect(kinds(input({ subscription: null }))).toEqual([]);
+  });
+
+  it("a payment that failed carries the end of the grace days and cannot be dismissed", () => {
+    const [notice] = appNoticesOf(
+      input({ subscription: sub({ status: "past_due", graceEndsAt: at(3) }) }),
+    );
+    expect(notice).toMatchObject({
+      kind: "pastDue",
+      dismissible: false,
+      tone: "danger",
+      date: at(3),
+    });
+  });
+
+  it("the subscription that ends warns inside the days of billing.renewal_notice_days", () => {
+    const ending = (days: number, window: number) =>
+      kinds(
+        input({
+          renewalNoticeDays: window,
+          subscription: sub({ cancelAtPeriodEnd: true, currentPeriodEnd: at(days) }),
+        }),
+      );
+    expect(ending(7, 7)).toEqual(["ending"]);
+    expect(ending(8, 7)).toEqual([]);
+    expect(ending(12, 14)).toEqual(["ending"]);
+    expect(ending(-1, 7)).toEqual([]);
+  });
+
+  it("a renewal paid by hand warns once its notice date came", () => {
+    const manual = { renewsAutomatically: false, currentPeriodEnd: at(5) };
+    expect(kinds(input({ subscription: sub({ ...manual, renewalNoticeAt: at(-1) }) }))).toEqual([
+      "payDue",
+    ]);
+    expect(kinds(input({ subscription: sub({ ...manual, renewalNoticeAt: at(1) }) }))).toEqual([]);
+  });
+
+  it("the trial warns in its last 3 days", () => {
+    const trial = (days: number) =>
+      kinds(input({ subscription: sub({ status: "trialing", trialEndsAt: at(days) }) }));
+    expect(trial(3)).toEqual(["trialEnding"]);
+    expect(trial(2.5)).toEqual(["trialEnding"]);
+    expect(trial(4)).toEqual([]);
+  });
+
+  it("low credits is under 10 % of the last pack, and silent without a pack", () => {
+    const credits = (available: number, last: number | null) =>
+      kinds(input({ credits: { available, lastPackCredits: last } }));
+    expect(credits(49, 500)).toEqual(["lowCredits"]);
+    expect(credits(50, 500)).toEqual([]);
+    expect(credits(0, null)).toEqual([]);
+  });
+
+  it("a manual payment that was decided is news for two weeks", () => {
+    const payment = (patch: Record<string, unknown>) => ({
+      id: 9,
+      flow: "manual",
+      status: "succeeded",
+      failureReason: null,
+      createdAt: at(-2),
+      ...patch,
+    });
+    expect(kinds(input({ payments: [payment({})] }))).toEqual(["paymentApproved"]);
+    expect(
+      kinds(input({ payments: [payment({ status: "failed", failureReason: "rejected" })] })),
+    ).toEqual(["paymentRejected"]);
+    expect(kinds(input({ payments: [payment({ createdAt: at(-20) })] }))).toEqual([]);
+    expect(kinds(input({ payments: [payment({ flow: "redirect" })] }))).toEqual([]);
+    expect(
+      kinds(input({ payments: [payment({ status: "failed", failureReason: "card" })] })),
+    ).toEqual([]);
+  });
+
+  it("the order of priority: failed payment, renewal, ending, trial, credits, payment decision", () => {
+    const all = appNoticesOf(
+      input({
+        subscription: sub({
+          status: "past_due",
+          graceEndsAt: at(2),
+          cancelAtPeriodEnd: true,
+          currentPeriodEnd: at(3),
+        }),
+        credits: { available: 1, lastPackCredits: 1000 },
+        payments: [
+          { id: 1, flow: "manual", status: "succeeded", failureReason: null, createdAt: at(-1) },
+        ],
+      }),
+    );
+    expect(all.map((notice) => notice.kind)).toEqual([
+      "pastDue",
+      "ending",
+      "lowCredits",
+      "paymentApproved",
+    ]);
+  });
+
+  it("a canceled or expired subscription says nothing", () => {
+    expect(
+      kinds(input({ subscription: sub({ status: "canceled", cancelAtPeriodEnd: true }) })),
+    ).toEqual([]);
+    expect(kinds(input({ subscription: sub({ status: "expired" }) }))).toEqual([]);
+  });
+});
+
+describe("which notice is shown", () => {
+  const list = appNoticesOf(
+    input({
+      subscription: sub({ status: "past_due", graceEndsAt: at(2) }),
+      credits: { available: 1, lastPackCredits: 1000 },
+    }),
+  );
+
+  it("shows the first one, and a dismissed one gives its place to the next", () => {
+    expect(visibleNotice(list, new Set())?.kind).toBe("pastDue");
+    expect(visibleNotice(list.slice(1), new Set(["lowCredits"]))).toBeNull();
+  });
+
+  it("the payment that failed is shown even if its id was dismissed", () => {
+    expect(visibleNotice(list, new Set(["pastDue", "lowCredits"]))?.kind).toBe("pastDue");
+  });
+
+  it("a page that already says it does not repeat it", () => {
+    expect(hiddenOn("pastDue", "/billing")).toBe(true);
+    expect(hiddenOn("pastDue", "/billing/plans")).toBe(true);
+    expect(hiddenOn("pastDue", "/credits")).toBe(false);
+    expect(hiddenOn("lowCredits", "/credits")).toBe(true);
+    expect(hiddenOn("lowCredits", "/billing")).toBe(false);
+    expect(hiddenOn("paymentApproved", "/billing/payments")).toBe(true);
+  });
+});

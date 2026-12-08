@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { confirmTextOf, dayOf, endOfDay, periodEndIssue, rowActions } from "./admin-rules";
-import { isCancelReason } from "./cancel-rules";
+import { cancelReasonKey, isCancelReason } from "./cancel-rules";
 
 const both = (permission: string) =>
   permission === "subscription.update" || permission === "subscription.create";
@@ -61,10 +61,16 @@ describe("confirmTextOf", () => {
 });
 
 describe("isCancelReason", () => {
-  it("accepts only the five reasons of the contract", () => {
-    for (const reason of ["too_expensive", "missing_features", "not_using", "switching", "other"])
-      expect(isCancelReason(reason)).toBe(true);
-    expect(isCancelReason("because")).toBe(false);
-    expect(isCancelReason("")).toBe(false);
+  const offered = ["too_expensive", "missing_features", "not_using", "switching", "other"];
+  it("accepts only the reasons the backend offers", () => {
+    for (const reason of offered) expect(isCancelReason(reason, offered)).toBe(true);
+    expect(isCancelReason("because", offered)).toBe(false);
+    expect(isCancelReason("", offered)).toBe(false);
+    expect(isCancelReason("too_expensive", [])).toBe(false);
+  });
+
+  it("writes a reason the web has no text for as other", () => {
+    expect(cancelReasonKey("switching")).toBe("switching");
+    expect(cancelReasonKey("moved_abroad")).toBe("other");
   });
 });

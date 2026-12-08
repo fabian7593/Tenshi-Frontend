@@ -4,12 +4,14 @@ import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 import { Button, EmptyState, InlineAlert, LoadError, PageHeader } from "@/components/ui";
 import { NoAccess, pageCrumbs } from "@/features/home";
+import { hasModule } from "@/lib/session";
 import { legalLinks } from "@/features/legal";
 import { getConfig } from "@/lib/config/server";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { canManageBilling } from "./access";
 import { getChangeQuote, getMySubscription } from "./dal/subscription";
 import { findPaymentByReference } from "./dal/payments";
+import { findPackOnSale } from "./dal/pack-order";
 import { loadPublicPlans } from "./dal/plans";
 import { CheckoutForm } from "./components/checkout-form";
 import { CheckoutOrder } from "./components/checkout-order";
@@ -17,6 +19,7 @@ import { ReturnStatus } from "./components/return-status";
 import {
   findPrice,
   orderOfChange,
+  orderOfPack,
   orderOfPrice,
   orderOfRenewal,
   parseCheckoutRequest,
@@ -65,7 +68,15 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
   if (request.kind === "buy" && live && !justStarted) return redirect("/billing/plans");
 
   let order: OrderView | null = null;
-  if (request.kind === "buy" || request.kind === "trial") {
+  if (request.kind === "pack") {
+    // A pack of credits: the module must be on, and the pack must still be on sale
+    if (!hasModule(access.context, "credits")) notFound();
+    const pack =
+      request.priceId === null ? null : await findPackOnSale(access.session, request.priceId);
+    if (pack === null || !pack.ok) return <LoadError />;
+    if (pack.value !== null) order = orderOfPack(pack.value);
+    if (order === null) return redirect("/credits");
+  } else if (request.kind === "buy" || request.kind === "trial") {
     const found = findPrice(plans, request);
     if (found !== null) {
       const trialOk = found.price.trialDays > 0 && mine.value.trialAvailable;
@@ -84,6 +95,8 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
     order = orderOfRenewal(mine.value);
   }
   if (order === null) return redirect(request.kind === "renew" ? "/billing" : "/billing/plans");
+  const backHref =
+    request.kind === "pack" ? "/credits" : request.kind === "renew" ? "/billing" : "/billing/plans";
 
   const methods = methodsOf(catalog.value.providers, { savesCard: request.kind === "trial" });
   const canPay = canManageBilling(access.context);
@@ -114,7 +127,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
         actions={
           /* On a phone the breadcrumb already is the way back (the pattern of the shell): one back, not two */
           <Button asChild variant="secondary" className="max-md:hidden">
-            <Link href={request.kind === "renew" ? "/billing" : "/billing/plans"}>
+            <Link href={backHref}>
               <ArrowLeft aria-hidden="true" />
               {t("back")}
             </Link>

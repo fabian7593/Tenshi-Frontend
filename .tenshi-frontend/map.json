@@ -137,6 +137,7 @@
       "GET /me/billing_details",
       "GET /me/coupons",
       "GET /me/coupons/quote",
+      "GET /me/credits/packs",
       "GET /me/receipts",
       "GET /me/receipts/get",
       "GET /me/receipts/pdf",
@@ -178,6 +179,28 @@
     ]
   },
   {
+    "name": "credits",
+    "routes": [
+      "/credits",
+      "/platform/credit-packs",
+      "/platform/credit-rates"
+    ],
+    "permissions": [
+      "ai_credit_rate.get_all",
+      "ai_credit_rate.update",
+      "credit_pack.get_all",
+      "credit_pack.update"
+    ],
+    "operations": [
+      "GET /me/credits",
+      "GET /me/credits/history",
+      "GET /me/credits/packs"
+    ],
+    "tests": [
+      "credits/rules.test.ts"
+    ]
+  },
+  {
     "name": "home",
     "routes": [
       "/[area]/[[...path]]"
@@ -200,6 +223,30 @@
     "tests": [
       "legal/components/consent-boxes.test.tsx",
       "legal/legal.test.ts"
+    ]
+  },
+  {
+    "name": "metrics",
+    "routes": [
+      "/platform/metrics"
+    ],
+    "permissions": [
+      "subscription.metrics_read"
+    ],
+    "operations": [
+      "GET /subscriptions/metrics"
+    ],
+    "tests": [
+      "metrics/rules.test.ts"
+    ]
+  },
+  {
+    "name": "notices",
+    "routes": [],
+    "permissions": [],
+    "operations": [],
+    "tests": [
+      "notices/rules.test.ts"
     ]
   },
   {

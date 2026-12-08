@@ -142,12 +142,15 @@
         "buy": "Check your order and choose how to pay.",
         "change": "You move to the new plan now and pay only the difference.",
         "renew": "Pay one more period of your plan.",
-        "trial": "Save your card to start the free trial. Nothing is charged today."
+        "trial": "Save your card to start the free trial. Nothing is charged today.",
+        "pack": "Check your pack and choose how to pay. The credits arrive when the payment is confirmed."
       },
       "back": "Back",
       "order": {
         "title": "Your order",
         "plan": "Plan",
+        "pack": "Pack of credits",
+        "credits": "Credits",
         "interval": "Billing",
         "price": "Price of the new plan",
         "credit": "Credit for the time you did not use",
@@ -200,6 +203,9 @@
       "legal": "By paying you accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
       "result": {
         "doneTitle": "Payment confirmed",
+        "packTitle": "Credits added",
+        "packBody": "The payment was confirmed and the credits are in your wallet.",
+        "toCredits": "Go to my credits",
         "trialTitle": "Your free trial started",
         "doneBody": "Your plan is active.",
         "doneUntil": "Your plan is active until {date}.",
@@ -272,7 +278,8 @@
       "success": {
         "title": "Payment confirmed",
         "body": "Your plan is active. Thank you!",
-        "trialBody": "Your card is saved and your free trial started. Nothing was charged today."
+        "trialBody": "Your card is saved and your free trial started. Nothing was charged today.",
+        "packBody": "The credits of your pack are in your wallet. Thank you!"
       },
       "failed": {
         "title": "The payment did not go through"
@@ -296,6 +303,8 @@
       "reference": "Payment reference: {reference}",
       "toSubscription": "Go to my subscription",
       "tryAgain": "Choose a plan again",
+      "toCredits": "Go to my credits",
+      "tryAgainPack": "Back to my credits",
       "notAConfirmation": "Coming back from the payment page does not confirm anything by itself: we wait for the provider to tell us."
     },
     "choose": {
@@ -1004,7 +1013,8 @@
         "subscription": "Subscription",
         "renewal": "Renewal",
         "change": "Change of plan",
-        "trial_setup": "Card for the free trial"
+        "trial_setup": "Card for the free trial",
+        "credit_pack": "Credit pack"
       },
       "empty": {
         "title": "No payments yet",

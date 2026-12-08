@@ -6,6 +6,7 @@ import { Button, IconButton } from "@/components/ui";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { usePalette } from "./command-center";
 import { LanguageMenu } from "./language-menu";
+import { CreditsChip } from "@/features/credits/components/credits-chip";
 import { NotificationsButton } from "./notifications-button";
 import { OrgSwitcher } from "./org-switcher";
 import { ThemeMenu } from "./theme-menu";
@@ -60,6 +61,7 @@ export function Topbar({
             allCompaniesHref={props.allCompaniesHref ?? null}
           />
         ) : null}
+        <CreditsChip />
         <NotificationsButton />
         {THEME.USER_CAN_CHANGE ? (
           <ThemeMenu theme={theme} onChange={onThemeChange} setPreference={actions.setPreference} />

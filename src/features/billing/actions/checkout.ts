@@ -8,6 +8,8 @@ import { clearPlanIntent, readPlanIntent } from "@/lib/session/write";
 import { canManageBilling } from "../access";
 import { CHECKOUT_KINDS, type CheckoutKind } from "../checkout-rules";
 import { confirmPayment, getPayment, payChange, renew, subscribe } from "../dal/payments";
+import { buyPack } from "../dal/pack-order";
+import { hasModule } from "@/lib/session";
 import type { Method, PaymentAnswer } from "../dal/payments";
 import { failureOf } from "../failure";
 import { cleanCouponCode, takesCoupon } from "../coupon-rules";
@@ -80,13 +82,17 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
   // A coupon rides only with a purchase or the next period, and only a well formed code is sent (the backend judges it)
   const coupon = takesCoupon(kind) && input.coupon !== null ? cleanCouponCode(input.coupon) : null;
   if (input.coupon !== null && takesCoupon(kind) && coupon === null) return INVALID;
-  const needsPrice = kind === "buy" || kind === "trial" || kind === "change";
+  const needsPrice = kind === "buy" || kind === "trial" || kind === "change" || kind === "pack";
+  // A pack of credits is for a wallet: the module must be on (the backend answers 404 otherwise, this is the closed door)
+  if (kind === "pack" && !hasModule(context, "credits")) return INVALID;
   if (needsPrice && !isId(priceId)) return INVALID;
   if ((kind === "buy" || kind === "trial") && (planCode === null || !PLAN_CODE.test(planCode)))
     return INVALID;
 
   let result;
   if (kind === "renew") result = await renew(session, { method, couponCode: coupon }, input.key);
+  else if (kind === "pack")
+    result = await buyPack(session, { packId: priceId as number, method }, input.key);
   else if (kind === "change")
     result = await payChange(session, { priceId: priceId as number, method }, input.key);
   else

@@ -1,0 +1,155 @@
+# Créditos: la billetera, los paquetes, las tarifas y el ajuste
+
+Cómo ve y compra créditos un cliente, y qué hace la plataforma con ellos. Existe solo donde el backend tiene encendido el
+módulo **credits** (necesita **billing**; comprar un paquete necesita además **payments** con un proveedor). Sin el módulo no
+hay pantalla de billetera, ni chip de saldo, ni paquetes, ni tarifas, ni ajuste, ni avisos de créditos: la dirección
+`/credits` no muestra nada y ningún menú apunta a ella. Las apps de una sola empresa (`single`) y de varias (`multi`) se
+comportan igual; solo cambia el dueño de la billetera (la cuenta o la empresa).
+
+> **¿Qué es una billetera de créditos?** Un saldo prepagado: el cliente compra créditos primero y los gasta después. Es la forma
+> estándar de vender trabajo medido, como las llamadas de IA (OpenAI, Anthropic y casi todos los productos de IA cobran así): el
+> cliente nunca recibe una factura sorpresa y tú nunca ejecutas una llamada que nadie pagó. La fase 2 solo **muestra y vende**
+> créditos. Las llamadas que los gastan (y las tarifas que las valoran) llegan en la fase 3.
+
+## La billetera del cliente: `/credits`
+
+Menú: **Créditos**. Una pantalla con tres partes, de arriba abajo.
+
+### 1. El anillo
+
+Un anillo y una leyenda con los números del backend (`GET /me/credits`). La web nunca calcula un saldo:
+
+| Número              | De dónde sale                            | Qué significa para el cliente                                                                           |
+| ------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Disponible**      | `available` (`balance` menos `reserved`) | Lo que se puede gastar ya. Es el número grande del centro.                                              |
+| **Libre para usar** | `available` menos lo que vence pronto    | Créditos sin fecha de fin cercana.                                                                      |
+| **Vencen pronto**   | `expiring_soon` (la suma de `credits`)   | Parte de lo disponible que termina en los próximos días (`CREDITS.EXPIRING_SOON_DAYS`). Úsalos primero. |
+| **Reservado**       | `reserved`                               | Retenido mientras corre una llamada de IA. Lo que la llamada no use vuelve.                             |
+
+La fecha de fin más próxima se escribe bajo la leyenda («300 vencen el 12 dic»). El anillo tiene un texto alternativo con los
+mismos cuatro números y, sin créditos, lo dice en vez de dibujar un círculo vacío.
+
+### 2. Los paquetes
+
+Los paquetes a la venta (`GET /me/credits/packs`, solo los activos, en el orden de la plataforma). **Comprar** abre el mismo
+checkout que un plan (`/billing/checkout?kind=pack&price=<id del paquete>`): el pedido muestra el paquete y sus créditos, el
+cliente elige cómo pagar y pulsa un botón. Quién puede comprar: el dueño y quien tenga `organization.billing` (en una app de una
+sola empresa, el usuario); los demás ven una línea que dice a quién pedírselo.
+
+**Los créditos cuentan solo cuando el pago está `succeeded`.** Una tarjeta rechazada, un pago pendiente (una transferencia que
+espera aprobación) o uno reembolsado no suman nada, y la pantalla nunca dice «comprado» antes que el backend. La pantalla de
+éxito de un paquete tiene un enlace **Ir a mis créditos**. La página vuelve a pedir el saldo al backend, así que lo que ve el
+cliente es lo que tiene el backend. Igual que con los planes, cada intento lleva su propia `Idempotency-Key`: pulsar dos veces, o
+que falle la red y la persona reintente, compra una sola vez.
+
+### 3. El historial
+
+Cada movimiento de la billetera, el más nuevo primero (`GET /me/credits/history`), diez filas por página con **Anterior** y
+**Siguiente**; la página y el filtro viven en la dirección (`?page=2&type=consume`), así que un enlace o el botón de atrás
+funcionan. Los chips filtran por tipo y la línea bajo los chips explica el tipo elegido:
+
+| Tipo       | En pantalla | Qué es                                                                            |
+| ---------- | ----------- | --------------------------------------------------------------------------------- |
+| `grant`    | Regalo      | Créditos que venían con el plan o se dieron de regalo.                            |
+| `purchase` | Compra      | Créditos comprados en un paquete.                                                 |
+| `reserve`  | Reserva     | Créditos retenidos mientras corre una llamada de IA, para no gastarlos dos veces. |
+| `release`  | Liberación  | Créditos retenidos que no se usaron y volvieron.                                  |
+| `consume`  | Uso         | Créditos gastados por una llamada de IA.                                          |
+| `expire`   | Vencimiento | Créditos que llegaron a su fecha de fin.                                          |
+| `refund`   | Reembolso   | Créditos devueltos, por ejemplo tras un pago reembolsado.                         |
+| `adjust`   | Ajuste      | Una corrección manual de la plataforma, siempre con motivo.                       |
+
+Un tipo que el backend agregue después se muestra con su propio código, nunca se oculta ni se vuelve error. Cada fila tiene la
+fecha, el tipo, el monto (con signo), el saldo después y el detalle.
+
+### El chip de saldo
+
+En la barra superior (y la del teléfono) un chip pequeño muestra los créditos disponibles y lleva a `/credits`. Se oculta sin el
+módulo, sin billetera (un usuario de varias empresas que no ha entrado a una) o cuando el saldo no se puede leer; un fallo del
+chip nunca rompe la página.
+
+**¿Cuál elijo? Mostrar el chip de saldo o no.** Muéstralo (lo normal) cuando los créditos son algo que el cliente gasta todo el
+día, como las llamadas de IA: ver el número quita la sorpresa. Quítalo cuando los créditos son un extra pequeño del producto que
+se usa de vez en cuando: el chip sería ruido, y bastan la entrada **Créditos** del menú y el aviso de créditos bajos. El chip es
+un componente del shell; quítalo de `topbar.tsx` y `phone-bar.tsx` para apagarlo en toda la app.
+
+## La plataforma: paquetes, tarifas y ajuste
+
+Todo esto es para el rol de plataforma (el super admin o quien tenga el permiso) y cada acción vuelve a pedir el permiso en el
+servidor; el backend decide.
+
+### Paquetes de créditos: `/platform/credit-packs`
+
+Necesita `credit_pack.get_all` para ver y `credit_pack.update` para cambiar. La lista muestra todos los paquetes, también los
+inactivos, con sus créditos, precio, orden y estado. **Nuevo paquete** pide nombre, créditos, precio (unidades enteras de
+moneda con decimales, `7.00`, guardado en unidades menores) y moneda (tres letras). **Una vez creado, los créditos, el precio y
+la moneda de un paquete nunca cambian** (el backend solo deja editar el nombre, si está a la venta y el orden): si cambia el
+precio, desactiva el paquete y crea otro, así los recibos viejos siguen diciendo lo que el cliente compró de verdad. Un paquete
+que se vendió no se puede borrar; desactívalo.
+
+### Tarifas de créditos: `/platform/credit-rates`
+
+Necesita `ai_credit_rate.get_all` / `ai_credit_rate.update`. Una tarifa dice cuántos créditos cuesta un millón de tokens, por
+proveedor y modelo (entrada, salida y, opcionalmente, entrada en caché). **Las tarifas las usan las llamadas de IA de la fase 3:
+hoy solo se guardan y se muestran aquí, y la pantalla lo dice.** La tarifa por defecto (proveedor `*`, modelo `*`) siempre
+existe y no se puede borrar: es lo que cuesta cualquier modelo sin tarifa propia.
+
+### Ajustar una billetera
+
+En el detalle de una empresa (`/platform/organizations/<id>`) en una app de varias empresas, o en el detalle de un usuario en una
+de una sola, una sección **Créditos** muestra el saldo, lo reservado y lo disponible, y el botón **Ajustar créditos** (necesita
+`credits.adjust`). El diálogo pide:
+
+- **Monto**: un número entero distinto de 0. Positivo suma, negativo resta.
+- **Motivo**: obligatorio (hasta 250 caracteres). Se escribe en el historial del cliente y en la auditoría.
+
+La web envía el ajuste con una **`Idempotency-Key` que pertenece al intento**: si la conexión falla después de que el backend lo
+aplicó y la persona vuelve a pulsar **Ajustar**, sale la misma llave y el backend responde el mismo resultado, así que la
+billetera se mueve una vez. Un intento nuevo (el diálogo abierto otra vez, u otro monto o motivo) lleva una llave nueva. Cuando
+funciona, la pantalla muestra el **saldo que responde el backend** (nunca uno calculado por la web) con una confirmación escrita.
+
+Un ajuste negativo que dejaría el saldo bajo cero lo rechaza el backend (`409 below_zero`) y la pantalla lo dice.
+
+**¿Cuál elijo? Regalar créditos o ajustar.** Un ajuste es una corrección con motivo (un reembolso a mano, un error, buena
+voluntad tras una caída). Un regalo regular (un bono de bienvenida) va en el plan (`credits` del plan) para que se renueve y
+venza con las reglas del backend, no en la mano de una persona.
+
+## La hoja de una llamada rechazada (`402` y `429`)
+
+Cualquier llamada de cualquier pantalla que el backend rechace con `402 Payment Required` o con `429 quota_exceeded` abre **una**
+hoja, desde un solo lugar (el cliente de la API), no una por pantalla:
+
+| El backend dice                                             | La hoja dice                                                | Su botón                                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- |
+| `402` con `data.reason` `insufficient_credits`              | Te quedaste sin créditos                                    | **Comprar créditos** (a `/credits`)      |
+| Cualquier otro `402` (una cuota, límite o función del plan) | Tu plan no incluye esto                                     | **Cambiar de plan** (a `/billing/plans`) |
+| `429` con `data.reason` `quota_exceeded`                    | Llegaste a un límite por ahora: vuelve a contar en la fecha | ninguno, solo **Cerrar**                 |
+
+Detalles que importan:
+
+- La web decide solo por el estado y `data.reason`, nunca por el texto del mensaje (el texto puede cambiar o traducirse).
+  Decidir por un código estable es el estándar de la industria para los errores de una API.
+- Un `429` **no** es una mejora de plan: ningún plan sube ese límite, así que la hoja solo dice cuándo vuelve a contar (por
+  `data.resets_at`, si no por `Retry-After`; sin ninguno, «más tarde»). Un límite de frecuencia común (`429` `rate_limited` o
+  `provider_rate_limited`) no abre la hoja: la pantalla muestra su propio error.
+- Quien no puede comprar ni cambiar el plan (un miembro de una empresa) ve el mismo mensaje con «Pídeselo al dueño o a un admin»
+  y sin botón.
+- Cómo viaja: el cliente de la API nota el rechazo y la Server Action deja una cookie corta (`tenshi_need`, dos minutos, solo un
+  código y una fecha, sin secretos). El navegador la lee tras la llamada, la borra y abre la hoja. Una página que solo se está
+  dibujando no puede escribir cookies; sigue mostrando su propio error.
+- La hoja no se muestra en las pantallas de facturación y de créditos: ya explican el estado y tienen los botones.
+- La hoja es un diálogo normal: atrapa el foco, se cierra con Esc y devuelve el foco.
+
+## Lo que la plantilla te deja apagar
+
+| Apagas…           | Qué desaparece                                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| módulo `credits`  | La billetera, el chip, los paquetes, las tarifas, el ajuste y los avisos de créditos                      |
+| módulo `billing`  | Todo lo que necesita checkout (comprar un paquete), la hoja de cambio de plan y los avisos de suscripción |
+| módulo `payments` | Los botones **Comprar** (no hay cómo pagar); la billetera se sigue mostrando                              |
+
+## Dónde mirar en el código
+
+`src/features/credits` (reglas y pruebas junto a las pantallas), `src/features/notices` (el host de la hoja), `src/lib/need` (lo
+que pide una llamada rechazada), `e2e/mock-backend/credits.ts` (el mock que responde como el backend), `e2e/credits.spec.ts` y
+`e2e/real/credits.spec.ts`.

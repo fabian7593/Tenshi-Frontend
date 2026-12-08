@@ -58,7 +58,7 @@ async function Frame({
 
 /** `/billing`: the plan, its price, state and dates, how the next period is paid, and the actions. */
 export async function SubscriptionPage() {
-  const { access } = await openBillingPage();
+  const { access, billing } = await openBillingPage();
   if (access === null) return <NoAccess />;
   const [mine, catalog] = await Promise.all([getMySubscription(access.session), loadPublicPlans()]);
   const payable = catalog.ok && methodsOf(catalog.value.providers, { savesCard: false }).length > 0;
@@ -71,6 +71,7 @@ export async function SubscriptionPage() {
           now={new Date().toISOString()}
           canManage={canManageBilling(access.context)}
           single={access.context.tenancy === "single"}
+          cancelReasons={billing.cancelReasons}
         />
       ) : (
         <LoadError />

@@ -10,7 +10,7 @@ import {
   resumeSubscriptionAction,
   undoChangeAction,
 } from "../actions/subscription";
-import { CANCEL_COMMENT_MAX, CANCEL_REASONS } from "../cancel-rules";
+import { CANCEL_COMMENT_MAX, cancelReasonKey } from "../cancel-rules";
 import type { SubscriptionState } from "../state";
 
 /**
@@ -117,7 +117,16 @@ const NO_REASON = "none";
  * "Cancel subscription": the access stays until the end of what is paid (or, in a trial, until the trial ends and nothing
  * is charged). The reason (one of five) and the comment are optional and only go to the audit of the backend.
  */
-export function CancelButton({ endsOn, trial }: { endsOn: string; trial: boolean }) {
+export function CancelButton({
+  endsOn,
+  trial,
+  reasons,
+}: {
+  endsOn: string;
+  trial: boolean;
+  /** The reasons the backend offers (`billing.cancel_reasons`); none: the reason field is not drawn. */
+  reasons: readonly string[];
+}) {
   const t = useTranslations("billing.subscription");
   const format = useFormatter();
   const { run, pending, failure, clear } = useSubscriptionAction();
@@ -127,7 +136,7 @@ export function CancelButton({ endsOn, trial }: { endsOn: string; trial: boolean
   const date = format.dateTime(new Date(endsOn), { dateStyle: "long" });
   const options: SelectOption[] = [
     { value: NO_REASON, label: t("cancel.reasonNone") },
-    ...CANCEL_REASONS.map((value) => ({ value, label: t(`cancel.reasons.${value}`) })),
+    ...reasons.map((value) => ({ value, label: t(`cancel.reasons.${cancelReasonKey(value)}`) })),
   ];
 
   return (
@@ -171,17 +180,19 @@ export function CancelButton({ endsOn, trial }: { endsOn: string; trial: boolean
         </>
       }
     >
-      <Field label={t("cancel.reason")}>
-        {(control) => (
-          <Select
-            id={control.id}
-            label={t("cancel.reason")}
-            value={reason}
-            onValueChange={setReason}
-            options={options}
-          />
-        )}
-      </Field>
+      {reasons.length === 0 ? null : (
+        <Field label={t("cancel.reason")}>
+          {(control) => (
+            <Select
+              id={control.id}
+              label={t("cancel.reason")}
+              value={reason}
+              onValueChange={setReason}
+              options={options}
+            />
+          )}
+        </Field>
+      )}
       <Field
         label={t("cancel.comment")}
         hint={t("cancel.commentHint", { max: CANCEL_COMMENT_MAX })}

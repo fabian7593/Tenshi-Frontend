@@ -16,6 +16,9 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/notification/messages/en.json")).default,
     async () => (await import("../features/organizations/messages/en.json")).default,
     async () => (await import("../features/billing/messages/en.json")).default,
+    async () => (await import("../features/credits/messages/en.json")).default,
+    async () => (await import("../features/metrics/messages/en.json")).default,
+    async () => (await import("../features/notices/messages/en.json")).default,
     async () => (await import("../features/legal/messages/en.json")).default,
   ],
   es: [
@@ -27,6 +30,9 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/notification/messages/es.json")).default,
     async () => (await import("../features/organizations/messages/es.json")).default,
     async () => (await import("../features/billing/messages/es.json")).default,
+    async () => (await import("../features/credits/messages/es.json")).default,
+    async () => (await import("../features/metrics/messages/es.json")).default,
+    async () => (await import("../features/notices/messages/es.json")).default,
     async () => (await import("../features/legal/messages/es.json")).default,
   ],
 };

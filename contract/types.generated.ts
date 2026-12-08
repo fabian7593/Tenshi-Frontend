@@ -28,7 +28,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /ai_credit_rate/add */
+        /** Set what a model costs in credits (per million tokens) */
         post: operations["postAiCreditRateAdd"];
         delete?: never;
         options?: never;
@@ -61,7 +61,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /ai_credit_rate/edit */
+        /** Change the rates of a model (its provider and model never change) */
         put: operations["putAiCreditRateEdit"];
         post?: never;
         delete?: never;
@@ -150,7 +150,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /ai/embed */
+        /** The embeddings of a list of texts */
         post: operations["postAiEmbed"];
         delete?: never;
         options?: never;
@@ -279,7 +279,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /ai/structured */
+        /** A task as validated JSON */
         post: operations["postAiStructured"];
         delete?: never;
         options?: never;
@@ -313,7 +313,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal and cancel_reasons), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -350,7 +350,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/2fa/confirm */
+        /** Turn the second factor on with the first code of the app; the answer holds the recovery codes once */
         post: operations["postAuth2faConfirm"];
         delete?: never;
         options?: never;
@@ -367,7 +367,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/2fa/disable */
+        /** Turn the second factor off (not allowed for a role that requires it) */
         post: operations["postAuth2faDisable"];
         delete?: never;
         options?: never;
@@ -384,7 +384,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/2fa/enroll */
+        /** Start the second factor for a role that requires it, with the challenge of the login */
         post: operations["postAuth2faEnroll"];
         delete?: never;
         options?: never;
@@ -401,7 +401,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/2fa/enroll/confirm */
+        /** Turn the second factor on with the challenge of the login and the first code; the answer holds the tokens */
         post: operations["postAuth2faEnrollConfirm"];
         delete?: never;
         options?: never;
@@ -418,7 +418,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/2fa/setup */
+        /** Start the second factor: the secret and the otpauth address for the QR */
         post: operations["postAuth2faSetup"];
         delete?: never;
         options?: never;
@@ -452,7 +452,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/2fa/verify */
+        /** Finish a login that asked for the second factor */
         post: operations["postAuth2faVerify"];
         delete?: never;
         options?: never;
@@ -506,7 +506,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /auth/logout_all */
+        /** Close every session of the account in every process */
         post: operations["postAuthLogoutAll"];
         delete?: never;
         options?: never;
@@ -848,7 +848,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /coupon/archive */
+        /** Stop redeeming a coupon (the redemptions it has stay) */
         post: operations["postCouponArchive"];
         delete?: never;
         options?: never;
@@ -933,7 +933,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /credit_pack/add */
+        /** Create a pack of credits for sale */
         post: operations["postCreditPackAdd"];
         delete?: never;
         options?: never;
@@ -966,7 +966,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /credit_pack/edit */
+        /** Edit a pack (its credits, price and currency never change: deactivate it and create another) */
         put: operations["putCreditPackEdit"];
         post?: never;
         delete?: never;
@@ -1259,7 +1259,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /email/send_email */
+        /** Send an email to the user with that address */
         post: operations["postEmailSendEmail"];
         delete?: never;
         options?: never;
@@ -1276,7 +1276,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /email/send_email_all_users */
+        /** Send an email to every active user that matches the filters of the query (gender, country_code, role, first_name, last_name) */
         post: operations["postEmailSendEmailAllUsers"];
         delete?: never;
         options?: never;
@@ -1377,7 +1377,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /examples/quota/match */
+        /** A sample route that spends 1 of the quota matches_per_week (402 when the plan has no more) */
         post: operations["postExamplesQuotaMatch"];
         delete?: never;
         options?: never;
@@ -1395,7 +1395,7 @@ export interface paths {
         /** GET /extractions */
         get: operations["getExtractions"];
         put?: never;
-        /** POST /extractions */
+        /** Extract the text of a finished upload (PDF, DOCX, plain text) */
         post: operations["postExtractions"];
         delete?: never;
         options?: never;
@@ -1481,7 +1481,7 @@ export interface paths {
         /** GET /imports */
         get: operations["getImports"];
         put?: never;
-        /** POST /imports */
+        /** Import the rows of a finished CSV upload with a registered importer */
         post: operations["postImports"];
         delete?: never;
         options?: never;
@@ -1566,7 +1566,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /jobs/{id}/cancel */
+        /** Cancel a job that has not started */
         post: operations["postJobsByIdCancel"];
         delete?: never;
         options?: never;
@@ -1583,7 +1583,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /jobs/{id}/retry */
+        /** Put a failed or dead job back in the queue */
         post: operations["postJobsByIdRetry"];
         delete?: never;
         options?: never;
@@ -1776,6 +1776,26 @@ export interface paths {
          * @description Texts are trimmed. country is ISO 3166-1 alpha-2 ("CR"), email an email address. A bad field answers 400 with data.errors (field and code). The receipts that were issued keep the details they had: only the next ones use the new details. Audited as billing_details.updated (the names of the fields, never their values).
          */
         put: operations["putMeBillingDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/client_workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The client workspaces the person may enter through the agencies they belong to
+         * @description Any JWT. Only what the rules of the agencies reach (scope all, or assigned and the person is assigned), and, after a transfer, only the workspaces whose client kept the agency. Enter one with POST /me/organization { organization_id }: the entry is audited. 404 sub_accounts_off with the switch off.
+         */
+        get: operations["getMeClientWorkspaces"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2386,7 +2406,7 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization.
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency.
          */
         get: operations["getMeSubscription"];
         put?: never;
@@ -2799,7 +2819,7 @@ export interface paths {
         put?: never;
         /**
          * Hand the ownership of the active organization to another active member (the owner keeps a role below)
-         * @description Only the owner (permission organization.transfer). previous_owner_role is the role the owner keeps: one the organization can give, below the owner (else 403 not_assignable or forbidden_level; an unknown code answers 400 unknown_role). Without it the owner becomes an admin when the organization can give that role, else a member. The sessions of both in the organization end: they enter again with the new role.
+         * @description Only the owner (permission organization.transfer). previous_owner_role is the role the owner keeps: one the organization can give, below the owner (else 403 not_assignable or forbidden_level; an unknown code answers 400 unknown_role). Without it the owner becomes an admin when the organization can give that role, else a member. The new owner counts one more company of theirs: 409 organization_limit when they own TENANCY.MAX_OWNED_ORGANIZATIONS already (the platform super admin has no limit). The sessions of both in the organization end: they enter again with the new role.
          */
         post: operations["postOrganizationMemberByIdTransferOwnership"];
         delete?: never;
@@ -3038,6 +3058,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organization/agency_access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Client side: what the agency that handed this workspace over may do in it
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.transfer (the owner of the workspace). 404 not_found when the workspace was not handed over by an agency. state pending: the agency has no access until the owner decides.
+         */
+        get: operations["getOrganizationAgencyAccess"];
+        /**
+         * Client side: the agency stays as a collaborator with this role at most
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.transfer. role_code is a role the owner may give a member (never the owner). The agency team enters with the lower of the role of its rule and this one. The sessions of the team end.
+         */
+        put: operations["putOrganizationAgencyAccess"];
+        post?: never;
+        /**
+         * Client side: the agency leaves this workspace for good
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.transfer. The workspace becomes a normal company that depends on no agency. Nothing is deleted; the sessions of the agency team in it end.
+         */
+        delete: operations["deleteOrganizationAgencyAccess"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/agency_rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The rules of the team access: which role of the agency enters the client workspaces with which role
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. Nothing is copied into the workspaces: the role is worked out when the person enters.
+         */
+        get: operations["getOrganizationAgencyRules"];
+        /**
+         * Set the rule of a role of the agency (creates it or changes it); the sessions of the people it covers inside the workspaces end
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_manage. Anti-escalation: agency_role must be below your level (the owner may also write the rule of the owner role), client_role is a role the companies may give, below your level, with no permission you lack, and never the owner (403 forbidden_level, permission_not_held, not_assignable). scope all (every workspace) needs you to reach every workspace; assigned (the default) only the workspaces the person is assigned to.
+         */
+        put: operations["putOrganizationAgencyRules"];
+        post?: never;
+        /**
+         * Remove the rule of a role of the agency: the people it covered lose the access to the workspaces at once
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_manage. The row stays as removed (history).
+         */
+        delete: operations["deleteOrganizationAgencyRules"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organization/branding": {
         parameters: {
             query?: never;
@@ -3118,6 +3194,98 @@ export interface paths {
          * @description Needs the API key, no JWT (it feeds the sign-in page /o/{slug}/sign-in before login). It answers only the name shown, the logo, the accent color and whether the brand of the SaaS is hidden: never members, plan or state. The same 404 (reason not_found) answers a slug that does not exist, a closed company and a company whose plan does not include white label, or TENANCY.ORG_BRANDING that is not white_label. Kept 30 seconds (Cache-Control: public, max-age=30).
          */
         get: operations["getOrganizationBrandingPublic"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The client workspaces of the active company (an agency), by name, paged
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. The workspaces that were handed over show transferred true and the role the client left to the agency.
+         */
+        get: operations["getOrganizationClients"];
+        put?: never;
+        /**
+         * Create a client workspace: a company of its own that belongs to the agency
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_manage. The workspace starts with NO members and no owner: the rules of the agency (PUT /organization/agency_rules) decide who of the team enters, and the agency owner needs a rule for the owner role to enter. While the agency pays for its workspaces (TENANCY.SUB_ACCOUNT_BILLING = parent, billing on) the plan limit client_workspaces caps them: a plan without that limit allows none, and the refusal is 402 reason client_workspaces_limit with limit, used, plan and upgrade_available. With billing each there is no agency cap.
+         */
+        post: operations["postOrganizationClients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/clients/{id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The people of the agency assigned to a client workspace
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. Only used by the rules with scope assigned.
+         */
+        get: operations["getOrganizationClientsByIdAssignments"];
+        put?: never;
+        /**
+         * Assign a person of the agency to a client workspace
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_manage. The person must be an active member of the agency, below your level, and not yourself; you must be able to enter the workspace yourself (an unknown workspace, or one you cannot enter, answers 404). Assigning again is harmless. Answers the people assigned.
+         */
+        post: operations["postOrganizationClientsByIdAssignments"];
+        /**
+         * Remove the assignment of a person: their sessions in that workspace end at once
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_manage. The person keeps the access that a rule with scope all gives them. Answers the people still assigned.
+         */
+        delete: operations["deleteOrganizationClientsByIdAssignments"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/clients/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand a client workspace over to its client: a person of the client becomes its owner
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_transfer (the owner of the agency). confirm must be the exact name of the workspace (written confirmation, 400 otherwise). The new owner is named by email or user_id (as in POST /organization_member/add) and must already be an ACTIVE MEMBER of the workspace, with a direct membership (invite them first): else 400 reason not_a_member, the same answer for a person who is not a member and for an email that has no account (it never tells which accounts exist); a person of the agency answers 400 reason agency_member. Their membership becomes the owner's; 409 organization_limit when they own TENANCY.MAX_OWNED_ORGANIZATIONS companies already. Nothing is deleted. The agency has NO access until the new owner decides (PUT or DELETE /organization/agency_access): its team's sessions in the workspace end now. From then on the workspace is not covered by the subscription of the agency (it uses its own plan, or the default), does not count against client_workspaces and no longer inherits the brand of the agency.
+         */
+        post: operations["postOrganizationClientsByIdTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/clients/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read-only overview of the client workspaces: members, state, plan and subscription, with totals
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. It only counts the children of THIS agency. totals is over all of them; items is the page. members.used / limit is the main usage (the limits of the plan are per workspace). With billing parent the plan shown is the one of the agency and covered_by_agency is true.
+         */
+        get: operations["getOrganizationClientsOverview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4270,7 +4438,7 @@ export interface paths {
          */
         get: operations["getRoles"];
         put?: never;
-        /** POST /roles */
+        /** Create a role */
         post: operations["postRoles"];
         delete?: never;
         options?: never;
@@ -4287,7 +4455,7 @@ export interface paths {
         };
         /** GET /roles/{code} */
         get: operations["getRolesByCode"];
-        /** PUT /roles/{code} */
+        /** Edit a role (send at least one field; the code never changes) */
         put: operations["putRolesByCode"];
         post?: never;
         /** DELETE /roles/{code} */
@@ -4305,7 +4473,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /roles/{code}/permissions */
+        /** Replace the permissions of a role with this list */
         put: operations["putRolesByCodePermissions"];
         post?: never;
         delete?: never;
@@ -4642,7 +4810,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /uploads/{id}/cancel */
+        /** Cancel an upload (the id of GET /uploads, not the one of tus) */
         post: operations["postUploadsByIdCancel"];
         delete?: never;
         options?: never;
@@ -4659,7 +4827,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /uploads/{id}/pause */
+        /** Pause an upload (the id of GET /uploads, not the one of tus) */
         post: operations["postUploadsByIdPause"];
         delete?: never;
         options?: never;
@@ -4676,7 +4844,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /uploads/{id}/resume */
+        /** Resume an upload (the id of GET /uploads, not the one of tus) */
         post: operations["postUploadsByIdResume"];
         delete?: never;
         options?: never;
@@ -4831,7 +4999,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /usernotification/add */
+        /** Send a notification to a user */
         post: operations["postUsernotificationAdd"];
         delete?: never;
         options?: never;
@@ -4898,7 +5066,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /usernotification/is_read */
+        /** Edit a notification (?id=); the same fields as when it is sent */
         put: operations["putUsernotificationIsRead"];
         post?: never;
         delete?: never;
@@ -4915,7 +5083,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /usernotification/mark_read */
+        /** Mark one of my notifications as read (?id=) */
         put: operations["putUsernotificationMarkRead"];
         post?: never;
         delete?: never;
@@ -4949,7 +5117,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /usernotification/read_all */
+        /** Mark all my notifications as read */
         put: operations["putUsernotificationReadAll"];
         post?: never;
         delete?: never;
@@ -4983,7 +5151,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /users/{id}/role */
+        /** Give a user a role (never one of the level of the caller or higher) */
         put: operations["putUsersByIdRole"];
         post?: never;
         delete?: never;
@@ -5056,7 +5224,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /webhooks/deliveries/{id}/redeliver */
+        /** Send a delivery again with the same event id (the receiver can skip repeats) */
         post: operations["postWebhooksDeliveriesByIdRedeliver"];
         delete?: never;
         options?: never;
@@ -5074,7 +5242,7 @@ export interface paths {
         /** The webhook endpoints */
         get: operations["getWebhooksEndpoints"];
         put?: never;
-        /** POST /webhooks/endpoints */
+        /** Create an endpoint; the answer holds its signing secret once */
         post: operations["postWebhooksEndpoints"];
         delete?: never;
         options?: never;
@@ -5091,7 +5259,7 @@ export interface paths {
         };
         /** GET /webhooks/endpoints/{id} */
         get: operations["getWebhooksEndpointsById"];
-        /** PUT /webhooks/endpoints/{id} */
+        /** Edit an endpoint (every field is optional) */
         put: operations["putWebhooksEndpointsById"];
         post?: never;
         /** DELETE /webhooks/endpoints/{id} */
@@ -5127,7 +5295,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /webhooks/endpoints/{id}/ping */
+        /** Send a test event to the endpoint through the queue */
         post: operations["postWebhooksEndpointsByIdPing"];
         delete?: never;
         options?: never;
@@ -5144,7 +5312,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /webhooks/endpoints/{id}/rotate_secret */
+        /** A new signing secret: the old one stops working at once, and the answer holds the new one once */
         post: operations["postWebhooksEndpointsByIdRotateSecret"];
         delete?: never;
         options?: never;
@@ -5192,8 +5360,17 @@ export interface components {
             };
         };
         ApiErrorData: {
-            /** @description The stable code of a business rule that refused the request (invitation_used, last_owner...) */
+            /** @description The stable code of a business rule that refused the request (invitation_used, last_owner...). Every 402 and every 429 of a quota or a rate limit has one: insufficient_credits (buy credits), quota_exceeded (402: change plan; 429: wait), rate_limited and provider_rate_limited (wait), seats_limit, feature_not_in_plan, client_workspaces_limit (change plan) */
             reason?: string;
+            /** @description The quota that was spent (reason quota_exceeded, seats_limit, client_workspaces_limit) */
+            metric?: string;
+            /** @description The limit of that quota in the plan */
+            limit?: number | null;
+            /**
+             * Format: date-time
+             * @description When the quota starts again (reason quota_exceeded); null when it never resets
+             */
+            resets_at?: string | null;
             /** @description One entry per field that is wrong, for a validation */
             errors?: components["schemas"]["FieldError"][];
         } & {
@@ -5654,6 +5831,19 @@ export interface components {
              */
             updated_date: string | null;
         };
+        EnterableClientWorkspace: {
+            /** @description Enter it with POST /me/organization { organization_id } */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "suspended";
+            agency_id: string;
+            agency_name: string;
+            /** @description The role of the person in the agency */
+            agency_role: string;
+            /** @description The role the rule of the agency gives them inside the workspace */
+            client_role: string;
+        };
         SessionContext: {
             /** @description Whether this account may create a company now (platform role, TENANCY.USERS_CAN_CREATE_ORGANIZATIONS and the limit TENANCY.MAX_OWNED_ORGANIZATIONS); always false in single mode. Hide the button when false. */
             can_create_organization: boolean;
@@ -5683,10 +5873,22 @@ export interface components {
                 /** @description The role in this organization */
                 role: string;
                 /**
+                 * @description agency: the company has client workspaces (TENANCY.SUB_ACCOUNTS); client: the person entered a client workspace through its agency (see agency_access); standard: everything else. The people of a client workspace always see standard.
+                 * @enum {string}
+                 */
+                kind: "standard" | "agency" | "client";
+                /**
                  * Format: date-time
                  * @description When its closing is scheduled (DELETE /organization/delete with a paid period left): the moment it closes. Every member may be told; null when nothing is scheduled.
                  */
                 closes_at: string | null;
+            } | null;
+            /** @description Only for a person of an agency who entered one of its client workspaces (organization.kind client): the agency and the role the person has in it. null for everybody else: the people of a client never learn there is an agency. */
+            agency_access: {
+                agency_id: string;
+                agency_name: string;
+                /** @description The role of the person in the agency */
+                agency_role: string;
             } | null;
             /** @description The branding of the active company that applies now (TENANCY.ORG_BRANDING basic or white_label and a plan that includes it): the web paints the shell with it. null in single mode, with no company, with the switch off, or when the plan does not include the feature (what the company saved is kept, not applied). */
             branding: {
@@ -6015,6 +6217,8 @@ export interface components {
             subscription: components["schemas"]["CurrentSubscription"] | null;
             /** @description true: the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription, so a plan with a trial starts it */
             trial_available: boolean;
+            /** @description Only present (true) in a client workspace whose subscription is paid by its agency (TENANCY.SUB_ACCOUNT_BILLING = parent): plan is the plan of the agency, subscription is null and nothing can be bought here. It never shows anything of the payment of the agency */
+            covered_by_agency?: boolean;
         };
         SubscribeResult: {
             payment?: components["schemas"]["BillingPayment"] | null;
@@ -6317,7 +6521,7 @@ export interface components {
             metrics: {
                 metric: string;
                 /** @enum {string} */
-                period: "day" | "week" | "month" | "year" | "total";
+                period: "day" | "week" | "month" | "year" | "total" | "lifetime";
                 /** @description null: unlimited */
                 limit: number | null;
                 used: number;
@@ -6467,6 +6671,36 @@ export interface components {
             /** Format: date-time */
             updated_date: string;
         };
+        AgencyAccess: {
+            agency_name: string;
+            /**
+             * @description pending: the agency has no access until the owner decides; collaborator: it stays with collaborator_role at most
+             * @enum {string}
+             */
+            state: "pending" | "collaborator";
+            collaborator_role: string | null;
+            /** Format: date-time */
+            transferred_at: string;
+        };
+        AgencyLeft: {
+            /** @enum {boolean} */
+            left: true;
+        };
+        AgencyRule: {
+            /** @description The role inside the agency this rule is for */
+            agency_role: string;
+            /** @description The role the person gets inside the client workspaces (never the owner) */
+            client_role: string;
+            /**
+             * @description all: every client workspace; assigned: only the ones the person is assigned to
+             * @enum {string}
+             */
+            scope: "all" | "assigned";
+            /** @description Who made or last changed the rule */
+            updated_by: string | null;
+            /** Format: date-time */
+            updated_date: string;
+        };
         OrganizationBranding: {
             /**
              * @description TENANCY.ORG_BRANDING (the routes answer 404 branding_off when it is off)
@@ -6544,6 +6778,48 @@ export interface components {
             accent_color: string | null;
             /** @description true: hide the brand of the SaaS (white label only) */
             hide_powered_by: boolean;
+        };
+        ClientWorkspace: {
+            /** @description The id of the workspace: it is a company of its own */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "suspended" | "closed";
+            /** @description The address of its sign-in page when white label is on */
+            slug: string | null;
+            /** @description true: the agency handed the workspace over to its client; the agency has no access until the client decides */
+            transferred: boolean;
+            /** @description The role the client left to the agency after the transfer; null: none */
+            collaborator_role: string | null;
+            /** Format: date-time */
+            created_date: string;
+        };
+        ClientAssignment: {
+            user_id: string;
+            first_name: string | null;
+            last_name: string | null;
+            email: string | null;
+            /** @description Who assigned the person */
+            assigned_by: string | null;
+            /** Format: date-time */
+            created_date: string;
+        };
+        ClientOverview: {
+            /** @description Over every workspace of the agency, not only the page */
+            totals: {
+                clients: number;
+                /** @description Workspaces per state (active, suspended, closed) */
+                by_status: {
+                    [key: string]: number;
+                };
+                /** @description Active members of all the workspaces together */
+                members: number;
+                by_plan: {
+                    plan_code: string | null;
+                    count: number;
+                }[];
+            };
+            items: components["schemas"]["ClientOverviewItem"][];
         };
         OrganizationClosePreview: {
             organization_id: string;
@@ -6810,7 +7086,7 @@ export interface components {
                 metric: string;
                 limit: number;
                 /** @enum {string} */
-                period: "day" | "week" | "month" | "year" | "total";
+                period: "day" | "week" | "month" | "year" | "total" | "lifetime";
             }[];
             /** @description Credits the plan gives at the start of each period */
             credits: {
@@ -7030,7 +7306,7 @@ export interface components {
                 metric: string;
                 limit: number;
                 /** @enum {string} */
-                period: "day" | "week" | "month" | "year" | "total";
+                period: "day" | "week" | "month" | "year" | "total" | "lifetime";
             }[];
             /** @description Credits the plan gives at the start of each period */
             credits: {
@@ -7064,6 +7340,31 @@ export interface components {
             trial_days: number;
             /** @enum {string} */
             status: "active" | "archived";
+        };
+        ClientOverviewItem: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "suspended" | "closed";
+            transferred: boolean;
+            /** @description true: the subscription of the agency pays for the workspace (TENANCY.SUB_ACCOUNT_BILLING = parent and not handed over) */
+            covered_by_agency: boolean;
+            /** @description Its active members and the limit of members of its plan (null: no limit). It is the main usage: the limits are per workspace */
+            members: {
+                used: number;
+                limit: number | null;
+            };
+            plan: {
+                code: string | null;
+                name: string | null;
+            };
+            /**
+             * @description The own subscription of the workspace; null when the agency covers it or it has none
+             * @enum {string|null}
+             */
+            subscription_status: "trialing" | "active" | "past_due" | null;
+            /** Format: date-time */
+            created_date: string;
         };
         SubscriptionChange: {
             id: number;
@@ -7470,11 +7771,28 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "provider": "openai",
+                 *       "model": "gpt-4o-mini",
+                 *       "input_per_million": 150,
+                 *       "output_per_million": 600,
+                 *       "cached_input_per_million": 75
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The AI provider ("*" = any provider) */
+                    provider: string;
+                    /** @description The model ("*" = any model) */
+                    model: string;
+                    /** @description Credits per million input tokens */
+                    input_per_million: number;
+                    /** @description Credits per million output tokens */
+                    output_per_million: number;
+                    /** @description Credits per million cached input tokens; null = cached input costs as input */
+                    cached_input_per_million?: number | null;
                 };
             };
         };
@@ -7502,7 +7820,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "POST /ai_credit_rate/add"
+                     *       "info": "Set what a model costs in credits (per million tokens)"
                      *     }
                      */
                     "application/json": {
@@ -7576,11 +7894,21 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "input_per_million": 200,
+                 *       "output_per_million": 800
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description Credits per million input tokens */
+                    input_per_million?: number;
+                    /** @description Credits per million output tokens */
+                    output_per_million?: number;
+                    /** @description Credits per million cached input tokens; null = cached input costs as input */
+                    cached_input_per_million?: number | null;
                 };
             };
         };
@@ -7608,7 +7936,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "PUT /ai_credit_rate/edit"
+                     *       "info": "Change the rates of a model (its provider and model never change)"
                      *     }
                      */
                     "application/json": {
@@ -7832,11 +8160,15 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "texts": null
+                 *       "texts": [
+                 *         "refund policy",
+                 *         "shipping times"
+                 *       ]
                  *     }
                  */
                 "application/json": {
-                    texts: unknown;
+                    /** @description At most AI.LIMITS.MAX_EMBED_TEXTS texts, each of at most AI.LIMITS.MAX_INPUT_CHARS characters */
+                    texts: string[];
                 };
             };
         };
@@ -7855,7 +8187,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /ai/embed"
+                     *       "info": "The embeddings of a list of texts"
                      *     }
                      */
                     "application/json": {
@@ -8031,14 +8363,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -8081,14 +8406,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -8233,11 +8551,12 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "text": null
+                 *       "text": "Call Ana tomorrow at 10 about the invoice"
                  *     }
                  */
                 "application/json": {
-                    text: unknown;
+                    /** @description The text to read (AI.LIMITS.MAX_INPUT_CHARS characters at most) */
+                    text: string;
                 };
             };
         };
@@ -8256,7 +8575,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /ai/structured"
+                     *       "info": "A task as validated JSON"
                      *     }
                      */
                     "application/json": {
@@ -8355,7 +8674,8 @@ export interface operations {
                      *           "support_access": "off",
                      *           "support_session_minutes": 60,
                      *           "org_branding": "off",
-                     *           "sub_accounts": false
+                     *           "sub_accounts": false,
+                     *           "sub_account_billing": "parent"
                      *         },
                      *         "billing": {
                      *           "trial_payment_method": "end",
@@ -8367,6 +8687,13 @@ export interface operations {
                      *             "not_using",
                      *             "switching",
                      *             "other"
+                     *           ],
+                     *           "proof_max_bytes": 5242880,
+                     *           "proof_types": [
+                     *             "image/png",
+                     *             "image/jpeg",
+                     *             "image/webp",
+                     *             "application/pdf"
                      *           ]
                      *         },
                      *         "required_consents": [
@@ -8445,8 +8772,13 @@ export interface operations {
                                  * @enum {string}
                                  */
                                 org_branding: "off" | "basic" | "white_label";
-                                /** @description Reserved (2.1l) */
+                                /** @description Agency shape (2.1l.2): an agency company creates client workspaces, gives its team access to them with rules, and may hand a workspace over to its client. false = nothing of it exists (its routes answer 404 sub_accounts_off). Always false in single mode */
                                 sub_accounts: boolean;
+                                /**
+                                 * @description Who pays for the client workspaces (TENANCY.SUB_ACCOUNT_BILLING): parent = the subscription of the agency covers them (plan limit client_workspaces); each = every workspace has its own subscription. Only matters when sub_accounts is true
+                                 * @enum {string}
+                                 */
+                                sub_account_billing: "parent" | "each";
                             };
                             /** @description null when the module billing is off. trial_payment_method is the live PLANS.TRIAL_PAYMENT_METHOD: "end" = the free trial starts with no card and the owner adds one before it ends; "start" = the checkout saves a payment method first (nothing is charged) and the trial starts when it is saved. renewal_notice_days is the live PLANS.RENEWAL_NOTICE_DAYS (days before the end of a period when an owner that pays by hand is told to pay; 0 = no notice). paypal_renewal is the live PAYMENTS.PROVIDERS.PAYPAL.RENEWAL while PayPal is on: "manual" = PayPal charges one payment at a time and the customer pays each period; "automatic" = a PayPal subscription charges each period; null = PayPal is off */
                             billing?: {
@@ -8458,6 +8790,10 @@ export interface operations {
                                  * @enum {string|null}
                                  */
                                 paypal_renewal?: "manual" | "automatic" | null;
+                                /** @description The largest receipt POST /me/payments/{id}/proof accepts, in bytes: PAYMENTS.PROOF_MAX_MB times 1 MiB (live). The web checks the file against it before it uploads it */
+                                proof_max_bytes?: number;
+                                /** @description The content types a receipt may have */
+                                proof_types?: ("image/png" | "image/jpeg" | "image/webp" | "application/pdf")[];
                                 /** @description The reasons POST /me/subscription/cancel accepts in reason (the cancel form offers them in this order): too_expensive, missing_features, not_using, switching, other. The only list: the web does not keep its own */
                                 cancel_reasons?: string[];
                             } | null;
@@ -8565,11 +8901,16 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "code": "123456"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The 6 digits of the authenticator app */
+                    code: string;
                 };
             };
         };
@@ -8588,7 +8929,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/2fa/confirm"
+                     *       "info": "Turn the second factor on with the first code of the app; the answer holds the recovery codes once"
                      *     }
                      */
                     "application/json": {
@@ -8611,11 +8952,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "password": "Valid#Pass1",
+                 *       "code": "123456"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The password of the account (required when the account has one) */
+                    password?: string;
+                    /** @description A code of the app or a recovery code */
+                    code: string;
                 };
             };
         };
@@ -8634,7 +8983,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/2fa/disable"
+                     *       "info": "Turn the second factor off (not allowed for a role that requires it)"
                      *     }
                      */
                     "application/json": {
@@ -8657,11 +9006,16 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "challenge": "{{two_factor_challenge}}"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The one-time challenge that the login answered (it expires and works once) */
+                    challenge: string;
                 };
             };
         };
@@ -8680,7 +9034,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/2fa/enroll"
+                     *       "info": "Start the second factor for a role that requires it, with the challenge of the login"
                      *     }
                      */
                     "application/json": {
@@ -8703,11 +9057,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "challenge": "{{two_factor_challenge}}",
+                 *       "code": "123456"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The one-time challenge that the login answered (it expires and works once) */
+                    challenge: string;
+                    /** @description The 6 digits of the authenticator app */
+                    code: string;
                 };
             };
         };
@@ -8726,7 +9088,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/2fa/enroll/confirm"
+                     *       "info": "Turn the second factor on with the challenge of the login and the first code; the answer holds the tokens"
                      *     }
                      */
                     "application/json": {
@@ -8749,14 +9111,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -8772,7 +9127,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/2fa/setup"
+                     *       "info": "Start the second factor: the secret and the otpauth address for the QR"
                      *     }
                      */
                     "application/json": {
@@ -8782,7 +9137,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -8833,11 +9187,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "challenge": "{{two_factor_challenge}}",
+                 *       "code": "123456"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The one-time challenge that the login answered (it expires and works once) */
+                    challenge: string;
+                    /** @description A code of the app or a recovery code */
+                    code: string;
                 };
             };
         };
@@ -8856,7 +9218,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/2fa/verify"
+                     *       "info": "Finish a login that asked for the second factor"
                      *     }
                      */
                     "application/json": {
@@ -8992,11 +9354,16 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "refresh_token": "{{refresh_token}}"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The refresh token of this session, so it is blocked too */
+                    refresh_token?: string;
                 };
             };
         };
@@ -9015,7 +9382,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /auth/logout_all"
+                     *       "info": "Close every session of the account in every process"
                      *     }
                      */
                     "application/json": {
@@ -9123,14 +9490,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -9989,14 +10349,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -10031,7 +10384,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "POST /coupon/archive"
+                     *       "info": "Stop redeeming a coupon (the redemptions it has stay)"
                      *     }
                      */
                     "application/json": {
@@ -10041,7 +10394,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -10332,11 +10684,34 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "name": "500 credits",
+                 *       "credits": 500,
+                 *       "price": 1500,
+                 *       "currency": "USD",
+                 *       "is_active": true,
+                 *       "sort_order": 1
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The name people see */
+                    name: string;
+                    /** @description How many credits the pack gives */
+                    credits: number;
+                    /** @description Minor units of the currency (700 = 7.00), never a decimal number */
+                    price: number;
+                    /** @description ISO 4217 such as USD (any case; kept upper case) */
+                    currency: string;
+                    /**
+                     * @description false takes it off sale without deleting it
+                     * @default true
+                     */
+                    is_active?: boolean;
+                    /** @description Smaller numbers show first */
+                    sort_order?: number;
                 };
             };
         };
@@ -10365,7 +10740,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "POST /credit_pack/add"
+                     *       "info": "Create a pack of credits for sale"
                      *     }
                      */
                     "application/json": {
@@ -10440,11 +10815,23 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "is_active": false
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The name people see */
+                    name?: string;
+                    /**
+                     * @description false takes it off sale without deleting it
+                     * @default true
+                     */
+                    is_active?: boolean;
+                    /** @description Smaller numbers show first */
+                    sort_order?: number;
                 };
             };
         };
@@ -10473,7 +10860,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "PUT /credit_pack/edit"
+                     *       "info": "Edit a pack (its credits, price and currency never change: deactivate it and create another)"
                      *     }
                      */
                     "application/json": {
@@ -11402,14 +11789,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -11461,15 +11841,18 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": null,
-                 *       "subject": null,
-                 *       "body_message": null
+                 *       "email": "ana@example.com",
+                 *       "subject": "Welcome",
+                 *       "body_message": "Thanks for joining."
                  *     }
                  */
                 "application/json": {
-                    email: unknown;
-                    subject: unknown;
-                    body_message: unknown;
+                    /** Format: email */
+                    email: string;
+                    /** @description The subject line */
+                    subject: string;
+                    /** @description The text of the message */
+                    body_message: string;
                 };
             };
         };
@@ -11488,7 +11871,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /email/send_email"
+                     *       "info": "Send an email to the user with that address"
                      *     }
                      */
                     "application/json": {
@@ -11522,13 +11905,15 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "subject": null,
-                 *       "body_message": null
+                 *       "subject": "News",
+                 *       "body_message": "We have a new plan."
                  *     }
                  */
                 "application/json": {
-                    subject: unknown;
-                    body_message: unknown;
+                    /** @description The subject line */
+                    subject: string;
+                    /** @description The text of the message */
+                    body_message: string;
                 };
             };
         };
@@ -11547,7 +11932,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /email/send_email_all_users"
+                     *       "info": "Send an email to every active user that matches the filters of the query (gender, country_code, role, first_name, last_name)"
                      *     }
                      */
                     "application/json": {
@@ -11623,14 +12008,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -11761,14 +12139,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -11794,7 +12165,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -11847,14 +12217,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -11870,7 +12233,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /examples/quota/match"
+                     *       "info": "A sample route that spends 1 of the quota matches_per_week (402 when the plan has no more)"
                      *     }
                      */
                     "application/json": {
@@ -11880,7 +12243,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -11932,11 +12294,16 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "upload_id": 12
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The id of a finished upload of the user (GET /uploads) */
+                    upload_id: number;
                 };
             };
         };
@@ -11955,7 +12322,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /extractions"
+                     *       "info": "Extract the text of a finished upload (PDF, DOCX, plain text)"
                      *     }
                      */
                     "application/json": {
@@ -12226,11 +12593,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "importer": "products",
+                 *       "upload_id": 12
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The name of a registered importer (GET /imports/importers) */
+                    importer: string;
+                    /** @description The id of a finished upload of the user (GET /uploads) */
+                    upload_id: number;
                 };
             };
         };
@@ -12249,7 +12624,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /imports"
+                     *       "info": "Import the rows of a finished CSV upload with a registered importer"
                      *     }
                      */
                     "application/json": {
@@ -12455,14 +12830,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -12478,7 +12846,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /jobs/{id}/cancel"
+                     *       "info": "Cancel a job that has not started"
                      *     }
                      */
                     "application/json": {
@@ -12505,14 +12873,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -12528,7 +12889,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /jobs/{id}/retry"
+                     *       "info": "Put a failed or dead job back in the queue"
                      *     }
                      */
                     "application/json": {
@@ -13105,14 +13466,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -13452,6 +13806,58 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getMeClientWorkspaces: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
+                     *           "name": "Acme Bakery",
+                     *           "status": "active",
+                     *           "agency_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "agency_name": "Example Agency",
+                     *           "agency_role": "member",
+                     *           "client_role": "member"
+                     *         }
+                     *       ],
+                     *       "info": "The client workspaces the person may enter through the agencies they belong to"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["EnterableClientWorkspace"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMeContext: {
         parameters: {
             query?: never;
@@ -13490,8 +13896,10 @@ export interface operations {
                      *           "id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *           "name": "Example Inc.",
                      *           "role": "admin",
-                     *           "closes_at": null
+                     *           "closes_at": null,
+                     *           "kind": "standard"
                      *         },
+                     *         "agency_access": null,
                      *         "branding": null,
                      *         "support": null,
                      *         "can_create_organization": true,
@@ -14222,22 +14630,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "email": null,
-                 *       "role_code": null,
-                 *       "send_email": null
-                 *     }
-                 */
-                "application/json": {
-                    email?: unknown;
-                    role_code?: unknown;
-                    send_email?: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -14636,14 +15029,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -15985,14 +16371,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -16065,7 +16444,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -16249,14 +16627,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -16303,7 +16674,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -16986,15 +17356,12 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": null,
-                 *       "role_code": null,
-                 *       "send_email": null
+                 *       "token": "inv_7f3c9a1e5b"
                  *     }
                  */
                 "application/json": {
-                    email?: unknown;
-                    role_code?: unknown;
-                    send_email?: unknown;
+                    /** @description The token of the invitation (the link of the email carries it) */
+                    token: string;
                 };
             };
         };
@@ -17448,15 +17815,20 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "user_id": null,
-                 *       "email": null,
-                 *       "role_code": null
+                 *       "email": "ana@example.com",
+                 *       "role_code": "member"
                  *     }
                  */
                 "application/json": {
-                    user_id?: unknown;
-                    email?: unknown;
-                    role_code?: unknown;
+                    /** @description The id of an existing account */
+                    user_id?: string;
+                    /**
+                     * Format: email
+                     * @description The email of an existing account
+                     */
+                    email?: string;
+                    /** @description A role the caller may give (below its own level; GET /organization_role/get_all) */
+                    role_code: string;
                 };
             };
         };
@@ -17599,13 +17971,17 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "role_code": null,
-                 *       "status": null
+                 *       "status": "suspended"
                  *     }
                  */
                 "application/json": {
-                    role_code?: unknown;
-                    status?: unknown;
+                    /** @description A role the caller may give (below its own level) */
+                    role_code?: string;
+                    /**
+                     * @description suspended keeps the row but ends the access; removing is DELETE /organization_member/delete
+                     * @enum {string}
+                     */
+                    status?: "active" | "suspended";
                 };
             };
         };
@@ -18312,6 +18688,300 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getOrganizationAgencyAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "agency_name": "Example Agency",
+                     *         "state": "collaborator",
+                     *         "collaborator_role": "member",
+                     *         "transferred_at": "2026-02-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "Client side: what the agency that handed this workspace over may do in it"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AgencyAccess"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putOrganizationAgencyAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "role_code": "member"
+                 *     }
+                 */
+                "application/json": {
+                    role_code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "agency_name": "Example Agency",
+                     *         "state": "collaborator",
+                     *         "collaborator_role": "member",
+                     *         "transferred_at": "2026-02-01T09:00:00.000Z"
+                     *       },
+                     *       "info": "Client side: the agency stays as a collaborator with this role at most"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AgencyAccess"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteOrganizationAgencyAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "left": true
+                     *       },
+                     *       "info": "Client side: the agency leaves this workspace for good"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AgencyLeft"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationAgencyRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "agency_role": "member",
+                     *           "client_role": "member",
+                     *           "scope": "assigned",
+                     *           "updated_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "updated_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The rules of the team access: which role of the agency enters the client workspaces with which role"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AgencyRule"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putOrganizationAgencyRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "agency_role": "member",
+                 *       "client_role": "member",
+                 *       "scope": "assigned"
+                 *     }
+                 */
+                "application/json": {
+                    agency_role: string;
+                    client_role: string;
+                    /** @enum {string} */
+                    scope?: "all" | "assigned";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "agency_role": "member",
+                     *           "client_role": "member",
+                     *           "scope": "assigned",
+                     *           "updated_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "updated_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Set the rule of a role of the agency (creates it or changes it); the sessions of the people it covers inside the workspaces end"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AgencyRule"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteOrganizationAgencyRules: {
+        parameters: {
+            query: {
+                agency_role: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [],
+                     *       "info": "Remove the rule of a role of the agency: the people it covered lose the access to the workspaces at once"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["AgencyRule"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getOrganizationBranding: {
         parameters: {
             query?: never;
@@ -18761,6 +19431,437 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationClients: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
+                     *           "name": "Acme Bakery",
+                     *           "status": "active",
+                     *           "slug": "acme-bakery-5a7c",
+                     *           "transferred": false,
+                     *           "collaborator_role": null,
+                     *           "created_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The client workspaces of the active company (an agency), by name, paged"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientWorkspace"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Acme Bakery"
+                 *     }
+                 */
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
+                     *         "name": "Acme Bakery",
+                     *         "status": "active",
+                     *         "slug": "acme-bakery-5a7c",
+                     *         "transferred": false,
+                     *         "collaborator_role": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Create a client workspace: a company of its own that belongs to the agency"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientWorkspace"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationClientsByIdAssignments: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "first_name": "Ana",
+                     *           "last_name": "Rojas",
+                     *           "email": "ana.rojas@example.com",
+                     *           "assigned_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "created_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The people of the agency assigned to a client workspace"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientAssignment"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationClientsByIdAssignments: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: uuid */
+                    user_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "first_name": "Ana",
+                     *           "last_name": "Rojas",
+                     *           "email": "ana.rojas@example.com",
+                     *           "assigned_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "created_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Assign a person of the agency to a client workspace"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientAssignment"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteOrganizationClientsByIdAssignments: {
+        parameters: {
+            query: {
+                id: string;
+                user_id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [],
+                     *       "info": "Remove the assignment of a person: their sessions in that workspace end at once"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientAssignment"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationClientsByIdTransfer: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": "carla.mora@example.com",
+                 *       "confirm": "Acme Bakery"
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @description The email of the new owner, an active member of the workspace (send this or user_id)
+                     */
+                    email?: string;
+                    /**
+                     * Format: uuid
+                     * @description The id of the new owner, an active member of the workspace (send this or email)
+                     */
+                    user_id?: string;
+                    /** @description The exact name of the workspace */
+                    confirm: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
+                     *         "name": "Acme Bakery",
+                     *         "status": "active",
+                     *         "slug": "acme-bakery-5a7c",
+                     *         "transferred": true,
+                     *         "collaborator_role": null,
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Hand a client workspace over to its client: a person of the client becomes its owner"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientWorkspace"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getOrganizationClientsOverview: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "totals": {
+                     *           "clients": 1,
+                     *           "by_status": {
+                     *             "active": 1
+                     *           },
+                     *           "members": 3,
+                     *           "by_plan": [
+                     *             {
+                     *               "plan_code": "agency",
+                     *               "count": 1
+                     *             }
+                     *           ]
+                     *         },
+                     *         "items": [
+                     *           {
+                     *             "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
+                     *             "name": "Acme Bakery",
+                     *             "status": "active",
+                     *             "transferred": false,
+                     *             "covered_by_agency": true,
+                     *             "members": {
+                     *               "used": 3,
+                     *               "limit": 10
+                     *             },
+                     *             "plan": {
+                     *               "code": "agency",
+                     *               "name": "Agency"
+                     *             },
+                     *             "subscription_status": null,
+                     *             "created_date": "2026-01-15T10:30:00.000Z"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Read-only overview of the client workspaces: members, state, plan and subscription, with totals"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ClientOverview"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -20398,14 +21499,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -20447,7 +21541,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -20736,14 +21829,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -20818,7 +21904,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -22012,14 +23097,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -22188,14 +23266,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -22903,11 +23974,32 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "code": "support",
+                 *       "name": "Support",
+                 *       "level": 30,
+                 *       "description": "Reads the accounts"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description Letters, digits or _ . : - (at most 100); it never changes */
+                    code: string;
+                    /** @description The name people see */
+                    name: string;
+                    description?: string | null;
+                    /** @description Nobody manages a role or a user of their level or higher; 100 is the super admin and cannot be given */
+                    level: number;
+                    /** @description Whether the role may be chosen when an account is made */
+                    is_public?: boolean;
+                    /** @description The role a new account gets */
+                    is_default?: boolean;
+                    /** @description Whether the admin of a company may give it (multi-tenant) */
+                    is_org_assignable?: boolean;
+                    /** @description Whether the admin of a company may edit it (multi-tenant) */
+                    org_editable?: boolean;
                 };
             };
         };
@@ -22926,7 +24018,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /roles"
+                     *       "info": "Create a role"
                      *     }
                      */
                     "application/json": {
@@ -22995,11 +24087,27 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "name": "Support team"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The name people see */
+                    name?: string;
+                    description?: string | null;
+                    /** @description Nobody manages a role or a user of their level or higher; 100 is the super admin and cannot be given */
+                    level?: number;
+                    /** @description Whether the role may be chosen when an account is made */
+                    is_public?: boolean;
+                    /** @description The role a new account gets */
+                    is_default?: boolean;
+                    /** @description Whether the admin of a company may give it (multi-tenant) */
+                    is_org_assignable?: boolean;
+                    /** @description Whether the admin of a company may edit it (multi-tenant) */
+                    org_editable?: boolean;
                 };
             };
         };
@@ -23018,7 +24126,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /roles/{code}"
+                     *       "info": "Edit a role (send at least one field; the code never changes)"
                      *     }
                      */
                     "application/json": {
@@ -23088,11 +24196,29 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "permissions": [
+                 *         "document.get_all",
+                 *         {
+                 *           "key": "document.update",
+                 *           "scope": "own"
+                 *         }
+                 *       ]
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description A key is the scope "all"; { key, scope } may say "own" (only the rows of the user) */
+                    permissions: (string | {
+                        key: string;
+                        /**
+                         * @default all
+                         * @enum {string}
+                         */
+                        scope?: "own" | "all";
+                    })[];
                 };
             };
         };
@@ -23111,7 +24237,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /roles/{code}/permissions"
+                     *       "info": "Replace the permissions of a role with this list"
                      *     }
                      */
                     "application/json": {
@@ -24458,14 +25584,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -24481,7 +25600,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /uploads/{id}/cancel"
+                     *       "info": "Cancel an upload (the id of GET /uploads, not the one of tus)"
                      *     }
                      */
                     "application/json": {
@@ -24508,14 +25627,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -24531,7 +25643,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /uploads/{id}/pause"
+                     *       "info": "Pause an upload (the id of GET /uploads, not the one of tus)"
                      *     }
                      */
                     "application/json": {
@@ -24558,14 +25670,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -24581,7 +25686,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /uploads/{id}/resume"
+                     *       "info": "Resume an upload (the id of GET /uploads, not the one of tus)"
                      *     }
                      */
                     "application/json": {
@@ -24622,14 +25727,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -25259,27 +26357,30 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "user_receive_id": null,
-                 *       "notification_code": null,
-                 *       "user_send_id": null,
-                 *       "is_read": null,
-                 *       "subject": null,
-                 *       "payload": null,
-                 *       "another_message": null,
-                 *       "email_message": null,
-                 *       "notification_message": null
+                 *       "user_receive_id": "{{user_id}}",
+                 *       "notification_code": "WELCOME"
                  *     }
                  */
                 "application/json": {
-                    user_receive_id: unknown;
-                    notification_code: unknown;
-                    user_send_id?: unknown;
-                    is_read?: unknown;
-                    subject?: unknown;
-                    payload?: unknown;
-                    another_message?: unknown;
-                    email_message?: unknown;
-                    notification_message?: unknown;
+                    /** @description The id of the user that sends it (null: the system) */
+                    user_send_id?: string | null;
+                    /** @description The id of the user that receives it */
+                    user_receive_id: string;
+                    /** @description The code of the notification (a template of GET /Notification/get_by_code) */
+                    notification_code: string;
+                    /** @default false */
+                    is_read?: boolean;
+                    /** @description Replaces the subject of the notification */
+                    subject?: string;
+                    /** @description Data for the screen that opens the notification */
+                    payload?: {
+                        [key: string]: unknown;
+                    } | null;
+                    another_message?: string;
+                    /** @description Replaces the text of the email */
+                    email_message?: string;
+                    /** @description Replaces the text of the notification */
+                    notification_message?: string;
                 };
             };
         };
@@ -25298,7 +26399,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /usernotification/add"
+                     *       "info": "Send a notification to a user"
                      *     }
                      */
                     "application/json": {
@@ -25470,27 +26571,29 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "user_send_id": null,
-                 *       "user_receive_id": null,
-                 *       "notification_code": null,
-                 *       "is_read": null,
-                 *       "subject": null,
-                 *       "payload": null,
-                 *       "another_message": null,
-                 *       "email_message": null,
-                 *       "notification_message": null
+                 *       "is_read": true
                  *     }
                  */
                 "application/json": {
-                    user_send_id?: unknown;
-                    user_receive_id?: unknown;
-                    notification_code?: unknown;
-                    is_read?: unknown;
-                    subject?: unknown;
-                    payload?: unknown;
-                    another_message?: unknown;
-                    email_message?: unknown;
-                    notification_message?: unknown;
+                    /** @description The id of the user that sends it (null: the system) */
+                    user_send_id?: string | null;
+                    /** @description The id of the user that receives it */
+                    user_receive_id?: string;
+                    /** @description The code of the notification (a template of GET /Notification/get_by_code) */
+                    notification_code?: string;
+                    /** @default false */
+                    is_read?: boolean;
+                    /** @description Replaces the subject of the notification */
+                    subject?: string;
+                    /** @description Data for the screen that opens the notification */
+                    payload?: {
+                        [key: string]: unknown;
+                    } | null;
+                    another_message?: string;
+                    /** @description Replaces the text of the email */
+                    email_message?: string;
+                    /** @description Replaces the text of the notification */
+                    notification_message?: string;
                 };
             };
         };
@@ -25509,7 +26612,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /usernotification/is_read"
+                     *       "info": "Edit a notification (?id=); the same fields as when it is sent"
                      *     }
                      */
                     "application/json": {
@@ -25534,34 +26637,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "user_send_id": null,
-                 *       "user_receive_id": null,
-                 *       "notification_code": null,
-                 *       "is_read": null,
-                 *       "subject": null,
-                 *       "payload": null,
-                 *       "another_message": null,
-                 *       "email_message": null,
-                 *       "notification_message": null
-                 *     }
-                 */
-                "application/json": {
-                    user_send_id?: unknown;
-                    user_receive_id?: unknown;
-                    notification_code?: unknown;
-                    is_read?: unknown;
-                    subject?: unknown;
-                    payload?: unknown;
-                    another_message?: unknown;
-                    email_message?: unknown;
-                    notification_message?: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -25577,7 +26653,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /usernotification/mark_read"
+                     *       "info": "Mark one of my notifications as read (?id=)"
                      *     }
                      */
                     "application/json": {
@@ -25587,7 +26663,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -25640,34 +26715,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "user_send_id": null,
-                 *       "user_receive_id": null,
-                 *       "notification_code": null,
-                 *       "is_read": null,
-                 *       "subject": null,
-                 *       "payload": null,
-                 *       "another_message": null,
-                 *       "email_message": null,
-                 *       "notification_message": null
-                 *     }
-                 */
-                "application/json": {
-                    user_send_id?: unknown;
-                    user_receive_id?: unknown;
-                    notification_code?: unknown;
-                    is_read?: unknown;
-                    subject?: unknown;
-                    payload?: unknown;
-                    another_message?: unknown;
-                    email_message?: unknown;
-                    notification_message?: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -25683,7 +26731,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /usernotification/read_all"
+                     *       "info": "Mark all my notifications as read"
                      *     }
                      */
                     "application/json": {
@@ -25693,7 +26741,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -25748,11 +26795,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "role_code": "support"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /** @description The code of a role of GET /roles */
+                    role_code: string;
                 };
             };
         };
@@ -25771,7 +26823,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /users/{id}/role"
+                     *       "info": "Give a user a role (never one of the level of the caller or higher)"
                      *     }
                      */
                     "application/json": {
@@ -25990,14 +27042,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -26013,7 +27058,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /webhooks/deliveries/{id}/redeliver"
+                     *       "info": "Send a delivery again with the same event id (the receiver can skip repeats)"
                      *     }
                      */
                     "application/json": {
@@ -26090,11 +27135,32 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "url": "https://example.com/hooks/tenshi",
+                 *       "events": [
+                 *         "payment.paid"
+                 *       ],
+                 *       "description": "Billing system"
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /**
+                     * Format: uri
+                     * @description Where the events are sent: https in production, never a private address (the SSRF guard refuses it)
+                     */
+                    url: string;
+                    /** @description Event names from GET /webhooks/events, or ["*"] for all of them */
+                    events: string[];
+                    /** @description A note for people */
+                    description?: string | null;
+                    /**
+                     * @description false pauses the endpoint without deleting it
+                     * @default true
+                     */
+                    is_active?: boolean;
                 };
             };
         };
@@ -26113,7 +27179,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /webhooks/endpoints"
+                     *       "info": "Create an endpoint; the answer holds its signing secret once"
                      *     }
                      */
                     "application/json": {
@@ -26184,11 +27250,28 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "is_active": false
+                 *     }
+                 */
                 "application/json": {
-                    [key: string]: unknown;
+                    /**
+                     * Format: uri
+                     * @description Where the events are sent: https in production, never a private address (the SSRF guard refuses it)
+                     */
+                    url?: string;
+                    /** @description Event names from GET /webhooks/events, or ["*"] for all of them */
+                    events?: string[];
+                    /** @description A note for people */
+                    description?: string | null;
+                    /**
+                     * @description false pauses the endpoint without deleting it
+                     * @default true
+                     */
+                    is_active?: boolean;
                 };
             };
         };
@@ -26207,7 +27290,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "PUT /webhooks/endpoints/{id}"
+                     *       "info": "Edit an endpoint (every field is optional)"
                      *     }
                      */
                     "application/json": {
@@ -26320,14 +27403,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -26343,7 +27419,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /webhooks/endpoints/{id}/ping"
+                     *       "info": "Send a test event to the endpoint through the queue"
                      *     }
                      */
                     "application/json": {
@@ -26370,14 +27446,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /** @example {} */
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -26393,7 +27462,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "POST /webhooks/endpoints/{id}/rotate_secret"
+                     *       "info": "A new signing secret: the old one stops working at once, and the answer holds the new one once"
                      *     }
                      */
                     "application/json": {

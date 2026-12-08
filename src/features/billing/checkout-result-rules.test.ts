@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { formStays, resultKindOf } from "./checkout-result-rules";
 import type { PaymentView } from "./payment-rules";
 

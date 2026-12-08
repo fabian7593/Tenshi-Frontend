@@ -1,0 +1,122 @@
+{
+  "metrics": {
+    "nav": "Métricas del negocio",
+    "metaTitle": "Métricas del negocio",
+    "title": "Métricas del negocio",
+    "description": "Cómo va el negocio: ingreso recurrente hoy, quién paga, quién se va y por qué. Los montos se muestran por moneda y nunca se suman entre sí.",
+    "loadError": "No se pudieron cargar las métricas.",
+    "controls": {
+      "rangeLabel": "Rango",
+      "preset": {
+        "30d": "30 días",
+        "90d": "90 días",
+        "12m": "12 meses",
+        "custom": "Personalizado"
+      },
+      "from": "Desde",
+      "to": "Hasta",
+      "apply": "Aplicar",
+      "invalidCustom": "Ese rango no se puede usar (el final no puede ser antes del inicio y puede durar como máximo 366 días). Se muestran los últimos 30 días.",
+      "mrrToggle": "Contar en el MRR a quienes están en sus días de gracia",
+      "mrrOn": "Incluidos",
+      "mrrOff": "Excluidos",
+      "export": "Descargar CSV",
+      "rangeText": "Rango: del {from} al {to}",
+      "countedBy": {
+        "organization": "Se cuenta por empresa.",
+        "user": "Se cuenta por cuenta."
+      },
+      "generated": "Calculado {date}."
+    },
+    "cards": {
+      "title": "Resumen",
+      "noData": "Sin datos",
+      "noMoney": "Sin montos",
+      "helpLabel": "¿Qué es {name}?",
+      "mrr": {
+        "label": "MRR",
+        "help": "Ingreso mensual recurrente de hoy, por moneda. Es lo que cobra la próxima renovación de cada suscripción activa, por mes (un año se divide entre 12), con el descuento recurrente del cupón restado y nunca el crédito. Una suscripción con pago atrasado en sus días de gracia cuenta, salvo que la excluyas. No cuentan las pruebas, las empresas pausadas ni los precios prepagados o de por vida."
+      },
+      "arr": {
+        "label": "ARR",
+        "help": "Ingreso anual recurrente: el MRR por 12, por moneda."
+      },
+      "active": {
+        "label": "Activas",
+        "help": "Suscripciones que pagan hoy. Una pausada (su empresa está suspendida) no se cuenta aquí."
+      },
+      "trialing": {
+        "label": "En prueba",
+        "help": "Suscripciones en prueba gratis hoy."
+      },
+      "pastDue": {
+        "label": "Pago atrasado",
+        "help": "Suscripciones cuya renovación falló y siguen dentro de sus días de gracia."
+      },
+      "cancelScheduled": {
+        "label": "Cancelación programada",
+        "help": "Suscripciones que terminan al final del periodo. También se cuentan en activas, en prueba o con pago atrasado, porque pagan hasta entonces."
+      },
+      "newPaying": {
+        "label": "Clientes nuevos que pagan",
+        "help": "Clientes nuevos que pagan en el rango: suscripciones pagas nuevas más pruebas gratis que se convirtieron. Una compra que reemplaza otro plan del mismo dueño no es nueva."
+      },
+      "revenue": {
+        "label": "Ingresos del rango",
+        "help": "Lo cobrado con éxito en el rango menos lo reembolsado en él, por moneda. Planes y paquetes de créditos. Vacío si el módulo de pagos está apagado."
+      },
+      "churn": {
+        "label": "Bajas (churn)",
+        "help": "Suscripciones que terminaron (canceladas o vencidas) en el rango, y la tasa de bajas: las que terminaron dividido entre las suscripciones que pagaban al inicio del rango. Una prueba gratis que nunca pagó y un plan reemplazado por otro del mismo dueño no son bajas.",
+        "rate": "{count} terminaron, de {base} que pagaban al inicio",
+        "count": "{count} terminaron"
+      },
+      "conversion": {
+        "label": "Conversión de pruebas",
+        "help": "Pruebas gratis cuyo primer periodo pagado empezó en el rango, dividido entre las pruebas que empezaron en él. Es una razón del rango, no de una cohorte: con un rango corto puede pasar de 100 %.",
+        "detail": "{converted} de {started} pruebas"
+      }
+    },
+    "charts": {
+      "title": "Gráficos",
+      "showTable": "Ver como tabla",
+      "months": {
+        "title": "Últimos 12 meses",
+        "alt": "Gráfico de barras con las suscripciones nuevas y terminadas en cada uno de los últimos 12 meses. La tabla de abajo tiene los mismos números.",
+        "new": "Nuevas",
+        "churned": "Terminadas",
+        "month": "Mes",
+        "revenue": "Ingresos"
+      },
+      "reasons": {
+        "title": "Por qué terminaron las suscripciones",
+        "alt": "Barras horizontales con las suscripciones que terminaron en el rango, por motivo. La tabla de abajo tiene los mismos números.",
+        "reason": "Motivo",
+        "count": "Suscripciones",
+        "empty": "Ninguna suscripción terminó en este rango."
+      },
+      "plans": {
+        "title": "Suscriptores y MRR por plan",
+        "alt": "Barras horizontales con los suscriptores de cada plan. La tabla de abajo tiene los suscriptores y el MRR de cada plan.",
+        "plan": "Plan",
+        "subscribers": "Suscriptores",
+        "mrr": "MRR",
+        "empty": "Todavía no hay suscriptores.",
+        "removed": "Plan eliminado"
+      }
+    },
+    "reasons": {
+      "too_expensive": "Muy caro",
+      "missing_features": "Faltan funciones",
+      "not_using": "No lo usa",
+      "switching": "Se pasa a otro producto",
+      "other": "Otro motivo",
+      "organization_closed": "Empresa cerrada",
+      "admin": "Terminada por un admin",
+      "provider_canceled": "Cancelada por el proveedor de pagos",
+      "unknown": "Sin motivo",
+      "expired_unpaid": "Venció tras una renovación fallida",
+      "expired": "Terminó el periodo prepagado"
+    }
+  }
+}

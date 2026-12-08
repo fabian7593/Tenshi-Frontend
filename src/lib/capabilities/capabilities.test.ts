@@ -26,11 +26,17 @@ describe("resolveBilling", () => {
       available: true,
       trialPaymentMethod: "start",
       renewalNoticeDays: 7,
+      cancelReasons: [],
     });
   });
 
   it("takes billing as present, with the card at the end, when the backend did not say", () => {
-    const unknown = { available: true, trialPaymentMethod: "end", renewalNoticeDays: 7 };
+    const unknown = {
+      available: true,
+      trialPaymentMethod: "end",
+      renewalNoticeDays: 7,
+      cancelReasons: [],
+    };
     expect(resolveBilling(null)).toEqual(unknown);
     expect(resolveBilling(parse(undefined))).toEqual(unknown);
     expect(resolveBilling(parse({}))).toEqual(unknown);
@@ -39,6 +45,13 @@ describe("resolveBilling", () => {
   it("reads the days before the end of a period when whoever pays by hand is told", () => {
     expect(resolveBilling(parse({ renewal_notice_days: 3 })).renewalNoticeDays).toBe(3);
     expect(resolveBilling(parse({ renewal_notice_days: 0 })).renewalNoticeDays).toBe(0);
+  });
+
+  it("reads the reasons the cancel form offers (`billing.cancel_reasons`), none when the backend says none", () => {
+    const reasons = ["too_expensive", "other"];
+    expect(resolveBilling(parse({ cancel_reasons: reasons })).cancelReasons).toEqual(reasons);
+    expect(resolveBilling(parse({ cancel_reasons: null })).cancelReasons).toEqual([]);
+    expect(resolveBilling(parse({})).cancelReasons).toEqual([]);
   });
 });
 
