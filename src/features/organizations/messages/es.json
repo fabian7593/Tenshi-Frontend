@@ -130,6 +130,9 @@
       "members": "Miembros",
       "invitations": "Invitaciones",
       "roles": "Roles",
+      "clients": "Clientes",
+      "teamAccess": "Acceso del equipo",
+      "brand": "Marca",
       "settings": "Ajustes"
     },
     "members": {

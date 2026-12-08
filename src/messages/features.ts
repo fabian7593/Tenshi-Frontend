@@ -20,6 +20,8 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/metrics/messages/en.json")).default,
     async () => (await import("../features/notices/messages/en.json")).default,
     async () => (await import("../features/legal/messages/en.json")).default,
+    async () => (await import("../features/branding/messages/en.json")).default,
+    async () => (await import("../features/agency/messages/en.json")).default,
   ],
   es: [
     async () => (await import("../features/auth/messages/es.json")).default,
@@ -34,5 +36,7 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/metrics/messages/es.json")).default,
     async () => (await import("../features/notices/messages/es.json")).default,
     async () => (await import("../features/legal/messages/es.json")).default,
+    async () => (await import("../features/branding/messages/es.json")).default,
+    async () => (await import("../features/agency/messages/es.json")).default,
   ],
 };

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { INTERVALS, LIMIT_PERIODS, type Interval } from "../plan-rules";
+import { INTERVALS, type Interval } from "../plan-rules";
+import { limitPeriodWire } from "./wire";
 import type { ChangeQuote } from "../change-rules";
 import {
   SUBSCRIPTION_STATUSES,
@@ -150,6 +151,8 @@ export const mySubscriptionWire = z.object({
     .nullable(),
   subscription: subscriptionWire.nullable(),
   trial_available: z.boolean(),
+  /** The subscription of the agency pays for this space (billing `parent`): there is nothing to buy or pay here. */
+  covered_by_agency: z.boolean().optional(),
 });
 
 export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySubscription {
@@ -168,6 +171,7 @@ export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySu
     plan,
     subscription: wire.subscription === null ? null : toSubscriptionView(wire.subscription),
     trialAvailable: wire.trial_available,
+    covered: wire.covered_by_agency === true,
   };
 }
 
@@ -177,7 +181,7 @@ export const usageWire = z.object({
   metrics: z.array(
     z.object({
       metric: z.string(),
-      period: z.enum(LIMIT_PERIODS),
+      period: limitPeriodWire,
       limit: z.number().nullable(),
       used: z.number(),
       remaining: z.number().nullable(),

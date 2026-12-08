@@ -37,7 +37,12 @@ export function PhoneBar({
           <Menu aria-hidden="true" />
         </IconButton>
       )}
-      <Logo brand={props.brand} size={30} withWordmark={false} />
+      <Logo
+        brand={props.companyBrand?.name ?? props.brand}
+        image={props.companyBrand?.logo ?? null}
+        size={30}
+        withWordmark={false}
+      />
       <div className="me-auto min-w-0">
         {props.tenancy === "multi" ? (
           <OrgSwitcher
@@ -49,6 +54,8 @@ export function PhoneBar({
             companyLimitReached={props.companyLimitReached === true}
             pendingInvitations={props.pendingInvitations ?? 0}
             allCompaniesHref={props.allCompaniesHref ?? null}
+            clientGroups={props.clientGroups ?? []}
+            enterClient={props.actions.enterClient}
             mode="sheet"
             filled
           />

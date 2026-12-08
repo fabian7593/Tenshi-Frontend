@@ -165,6 +165,28 @@ describe("resolveSaas", () => {
     });
   });
 
+  it("reads company branding and client spaces, off and per parent when the backend says nothing", async () => {
+    const { resolveSaas } = await import("./index");
+    expect(resolveSaas("team", null)).toMatchObject({
+      branding: "off",
+      subAccounts: false,
+      subAccountBilling: "parent",
+    });
+    expect(
+      resolveSaas("team", {
+        saas: {
+          shape: "agency",
+          org_branding: "white_label",
+          sub_accounts: true,
+          sub_account_billing: "each",
+        },
+      }),
+    ).toMatchObject({ branding: "white_label", subAccounts: true, subAccountBilling: "each" });
+    expect(resolveSaas("team", { saas: { shape: "team", org_branding: "basic" } }).branding).toBe(
+      "basic",
+    );
+  });
+
   it("reads what the platform may do as support, and is off when the backend says nothing", async () => {
     const { resolveSaas } = await import("./index");
     expect(resolveSaas("team", null).supportAccess).toBe("off");

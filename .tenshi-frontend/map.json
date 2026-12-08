@@ -34,6 +34,28 @@
     ]
   },
   {
+    "name": "agency",
+    "routes": [
+      "/org/clients",
+      "/org/clients/[id]",
+      "/org/settings",
+      "/org/team-access"
+    ],
+    "permissions": [
+      "organization.client_manage",
+      "organization.client_read",
+      "organization.client_transfer",
+      "organization.transfer"
+    ],
+    "operations": [
+      "GET /organization_member/get_all",
+      "GET /organization_role/get_all"
+    ],
+    "tests": [
+      "agency/rules.test.ts"
+    ]
+  },
+  {
     "name": "audit",
     "routes": [
       "/platform/audit"
@@ -159,6 +181,8 @@
       "billing/components/provider-panels.test.tsx",
       "billing/coupon-admin-rules.test.ts",
       "billing/coupon-rules.test.ts",
+      "billing/dal/subscription-covered.test.ts",
+      "billing/dal/wire.test.ts",
       "billing/frame-rules.test.ts",
       "billing/money-errors.test.ts",
       "billing/money.test.ts",
@@ -176,6 +200,23 @@
       "billing/route-handlers.test.ts",
       "billing/subscription-rules.test.ts",
       "billing/usage-rules.test.ts"
+    ]
+  },
+  {
+    "name": "branding",
+    "routes": [
+      "/org/brand"
+    ],
+    "permissions": [
+      "organization.update"
+    ],
+    "operations": [
+      "GET /organization/branding/public",
+      "POST /uploads/files"
+    ],
+    "tests": [
+      "branding/components/brand-preview.test.tsx",
+      "branding/rules.test.ts"
     ]
   },
   {

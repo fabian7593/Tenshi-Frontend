@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Call, Reply } from "./platform";
-import { effectiveOf, resetRoles } from "./roles";
+import { effectiveOf, resetRoles, roleOf } from "./roles";
+import { tenancyState } from "./tenancy-state";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -40,6 +41,30 @@ interface Company {
   paidUntil: string | null;
   /** The plan limit `members` (active members plus pending invitations); `null`: no cap. */
   seatLimit: number | null;
+  /** A client workspace belongs to an agency (`parent_id`); `null` for every other company. */
+  parentId?: string | null;
+  /** Who pays a client workspace; fixed when it is made (`billing_mode`). */
+  billingMode?: "parent" | "each";
+  /** The agency handed the workspace over to its client. */
+  transferred?: boolean;
+  transferredAt?: string | null;
+  /** After a transfer: the role the agency keeps as a collaborator; `null` while the client has not decided. */
+  collaboratorRole?: string | null;
+}
+/** A rule of the team access of an agency: its role `agencyRole` enters the workspaces with the role `clientRole`. */
+export interface AgencyRule {
+  agencyId: string;
+  agencyRole: string;
+  clientRole: string;
+  scope: "all" | "assigned";
+  updatedBy: string | null;
+  updatedDate: string;
+}
+export interface Assignment {
+  email: string;
+  workspaceId: string;
+  assignedBy: string | null;
+  createdDate: string;
 }
 export interface Invitation {
   id: number;
@@ -145,6 +170,8 @@ export function createCompaniesMock() {
   let companies = new Map<string, Company>();
   let members: Member[] = [];
   let invitations: Invitation[] = [];
+  let rules: AgencyRule[] = [];
+  let assignments: Assignment[] = [];
   let nextMemberId = 1;
   const addMember = (email: string, organizationId: string, role: string): Member => {
     const member: Member = {
@@ -164,6 +191,8 @@ export function createCompaniesMock() {
     resetRoles();
     companies = new Map();
     members = [];
+    rules = [];
+    assignments = [];
     nextMemberId = 1;
     invitations = [
       {
@@ -340,6 +369,47 @@ export function createCompaniesMock() {
     updated_date: "2026-01-15T10:30:00.000Z",
   });
 
+  /**
+   * The role an agency person gets inside a client workspace: worked out from the rules, never stored (as the backend
+   * does). A person who is a direct member does not come here. `null`: no access.
+   */
+  const accessRole = (email: string, id: string | null): string | null => {
+    const workspace = id === null ? undefined : companies.get(id);
+    if (
+      id === null ||
+      workspace === undefined ||
+      !tenancyState.subAccounts ||
+      (workspace.parentId ?? null) === null ||
+      workspace.status === "closed"
+    )
+      return null;
+    // A workspace handed over has no agency access until the client decides
+    if (workspace.transferred === true && (workspace.collaboratorRole ?? null) === null)
+      return null;
+    const inAgency = members.find(
+      (item) =>
+        item.email === email &&
+        item.organizationId === workspace.parentId &&
+        item.status === "active",
+    );
+    if (inAgency === undefined) return null;
+    const rule = rules.find(
+      (item) => item.agencyId === workspace.parentId && item.agencyRole === inAgency.role,
+    );
+    if (rule === undefined) return null;
+    if (
+      rule.scope === "assigned" &&
+      !assignments.some((item) => item.email === email && item.workspaceId === id)
+    )
+      return null;
+    if (workspace.transferred !== true) return rule.clientRole;
+    // A collaborator gets the lower of the rule and what the client left
+    const collaborator = workspace.collaboratorRole ?? rule.clientRole;
+    const ruleLevel = roleOf(id, rule.clientRole)?.level ?? 0;
+    const leftLevel = roleOf(id, collaborator)?.level ?? 0;
+    return ruleLevel <= leftLevel ? rule.clientRole : collaborator;
+  };
+
   /** The role and permissions a person has in a company (`/me/context`, and the permission of each route). */
   const effective = (user: MockUser, organizationId: string | null, support = false) =>
     effectiveOf(
@@ -348,8 +418,10 @@ export function createCompaniesMock() {
       support
         ? "owner"
         : (membershipsOf(user.email).find((item) => item.organizationId === organizationId)?.role ??
-            null),
+            accessRole(user.email, organizationId)),
     );
+  const isDirect = (email: string, id: string | null): boolean =>
+    membershipsOf(email).some((item) => item.organizationId === id);
 
   return {
     reset,
@@ -363,6 +435,69 @@ export function createCompaniesMock() {
       statusOf,
       countMembers,
       active: (id: string) => active(id),
+      rules: () => rules,
+      setRules: (next: AgencyRule[]) => {
+        rules = next;
+      },
+      assignments: () => assignments,
+      setAssignments: (next: Assignment[]) => {
+        assignments = next;
+      },
+      all: () => [...companies.values()],
+      /** Makes a client workspace of an agency: a company of its own, with no members and no owner. */
+      addWorkspace(parentId: string, name: string, billingMode: "parent" | "each"): Company {
+        const id = `ws-${randomUUID().slice(0, 8)}`;
+        const company: Company = {
+          id,
+          name,
+          status: "active",
+          closesAt: null,
+          suspendedAt: null,
+          suspendedReason: null,
+          planName: "Free",
+          subscriptionStatus: null,
+          paidUntil: null,
+          seatLimit: 5,
+          parentId,
+          billingMode,
+          transferred: false,
+          transferredAt: null,
+          collaboratorRole: null,
+        };
+        companies.set(id, company);
+        return company;
+      },
+    },
+    accessRole,
+    /** The agency and the role of the person, for an agency person inside a workspace they entered through it. */
+    agencyAccessOf(email: string, id: string | null) {
+      const workspace = id === null ? undefined : companies.get(id);
+      if (workspace === undefined || (workspace.parentId ?? null) === null) return null;
+      if (isDirect(email, id) || accessRole(email, id) === null) return null;
+      const parentId = workspace.parentId as string;
+      const inAgency = members.find(
+        (item) =>
+          item.email === email && item.organizationId === parentId && item.status === "active",
+      );
+      return {
+        agency_id: parentId,
+        agency_name: companies.get(parentId)?.name ?? "",
+        agency_role: inAgency?.role ?? "",
+      };
+    },
+    /** Why a person may not enter a workspace of an agency they belong to (`not_member`), or `null`. */
+    notAssigned(email: string, id: unknown): boolean {
+      const workspace = typeof id === "string" ? companies.get(id) : undefined;
+      if (workspace === undefined || (workspace.parentId ?? null) === null) return false;
+      if (!tenancyState.subAccounts || isDirect(email, workspace.id)) return false;
+      return (
+        members.some(
+          (item) =>
+            item.email === email &&
+            item.organizationId === workspace.parentId &&
+            item.status === "active",
+        ) && accessRole(email, workspace.id) === null
+      );
     },
     /** Test control: adds `count` generated members (Person 01, Person 02...) and, when asked, one deleted account. */
     addPeople(id: string, count: number, deleted: boolean): boolean {
@@ -431,12 +566,26 @@ export function createCompaniesMock() {
     /** The company the context shows, or null when the account is in none. */
     contextOrganization: (email: string, id: string | null) => {
       const member = membershipsOf(email).find((item) => item.organizationId === id);
-      if (member === undefined) return null;
+      const company = id === null ? undefined : companies.get(id);
+      if (member === undefined) {
+        // An agency person inside a client workspace (no row: the role comes from the rules)
+        const role = accessRole(email, id);
+        if (role === null || company === undefined) return null;
+        return {
+          id: company.id,
+          name: company.name,
+          role,
+          closes_at: company.closesAt,
+          kind: "client",
+        };
+      }
+      const isWorkspace = (company?.parentId ?? null) !== null;
       return {
         id: member.organizationId,
-        name: companies.get(member.organizationId)?.name ?? null,
+        name: company?.name ?? null,
         role: member.role,
-        closes_at: companies.get(member.organizationId)?.closesAt ?? null,
+        closes_at: company?.closesAt ?? null,
+        kind: !isWorkspace && tenancyState.subAccounts ? "agency" : "standard",
       };
     },
     firstOrganizationOf: (email: string): string | null =>
@@ -445,7 +594,9 @@ export function createCompaniesMock() {
     isMemberOf: (email: string, id: unknown): boolean =>
       typeof id === "string" && membershipsOf(email).some((item) => item.organizationId === id),
     canEnter: (email: string, id: unknown): boolean =>
-      typeof id === "string" && enterableOf(email).some((item) => item.organizationId === id),
+      typeof id === "string" &&
+      (enterableOf(email).some((item) => item.organizationId === id) ||
+        (accessRole(email, id) !== null && companies.get(id)?.status === "active")),
 
     /** The routes of the companies; `null` when the call is not one of them. */
     route(call: Call, who: CompanyCall): Reply | null {

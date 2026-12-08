@@ -56,6 +56,61 @@ describe("the hook of refused calls", () => {
   });
 });
 
+describe("a resumable upload", () => {
+  it("sends the extra headers and the raw bytes, and answers the headers when there is no body", async () => {
+    const { client, calls } = setup(
+      () =>
+        new Response(null, { status: 201, headers: { location: "/uploads/files/abc123abc123" } }),
+    );
+    const created = await client.request({
+      method: "POST",
+      path: "/uploads/files",
+      headersOnly: true,
+      headers: { "tus-resumable": "1.0.0", "upload-length": "4" },
+    });
+    expect(created).toEqual({
+      ok: true,
+      value: { status: 201, location: "/uploads/files/abc123abc123", offset: null },
+    });
+    expect(calls[0]?.init.method).toBe("POST");
+    expect(new Headers(calls[0]?.init.headers).get("tus-resumable")).toBe("1.0.0");
+    const sent = await client.request({
+      method: "PATCH",
+      path: "/uploads/files/abc123abc123",
+      headersOnly: true,
+      rawBody: new Uint8Array([1, 2, 3, 4]),
+      headers: { "content-type": "application/offset+octet-stream", "upload-offset": "0" },
+    });
+    expect(sent.ok).toBe(true);
+    const init = calls[1]?.init;
+    expect(init?.body).toEqual(new Uint8Array([1, 2, 3, 4]));
+    expect(new Headers(init?.headers).get("content-type")).toBe("application/offset+octet-stream");
+  });
+
+  it("never lets a caller replace the key, the token or the request id", async () => {
+    const { client, calls } = setup(() => json({ data: null }));
+    await client.request({
+      path: "/a",
+      accessToken: "token-1",
+      headers: { "x-api-key": "evil", Authorization: "Bearer evil", "x-request-id": "evil" },
+    });
+    const headers = new Headers(calls[0]?.init.headers);
+    expect(headers.get("x-api-key")).toBe("key-123");
+    expect(headers.get("authorization")).toBe("Bearer token-1");
+    expect(headers.get("x-request-id")).toBe("generated-request-id");
+  });
+
+  it("still reads the answer of a refusal as always", async () => {
+    const { client } = setup(() => json({ data: { reason: "uploads_off" } }, { status: 404 }));
+    const result = await client.request({
+      method: "POST",
+      path: "/uploads/files",
+      headersOnly: true,
+    });
+    expect(!result.ok && result.error.kind === "http" && result.error.status).toBe(404);
+  });
+});
+
 describe("manual redirects", () => {
   it("hands the Location over instead of failing, only for http(s) addresses", async () => {
     const redirect = (location: string | null) => () =>

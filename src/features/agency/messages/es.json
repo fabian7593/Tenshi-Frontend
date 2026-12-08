@@ -1,0 +1,146 @@
+{
+  "agency": {
+    "nav": { "clients": "Clientes", "teamAccess": "Acceso del equipo" },
+    "clients": {
+      "title": "Clientes",
+      "description": "Los espacios que llevas para tus clientes.",
+      "new": "Nuevo cliente",
+      "search": "Buscar clientes",
+      "table": "Espacios de clientes",
+      "columns": {
+        "name": "Cliente",
+        "status": "Estado",
+        "plan": "Plan",
+        "members": "Personas",
+        "billing": "Cobro"
+      },
+      "status": { "active": "Activo", "suspended": "Suspendido", "closed": "Cerrado" },
+      "filters": {
+        "status": "Estado",
+        "transferred": "Entregado",
+        "yes": "Entregado",
+        "no": "No entregado"
+      },
+      "covered": "Cubierto por {agency}",
+      "own": "Paga por sí mismo",
+      "transferred": "Entregado",
+      "membersOf": "{used} de {limit}",
+      "membersNoLimit": "{used}",
+      "enter": "Entrar",
+      "open": "Abrir {name}",
+      "pageNote": "La búsqueda y los filtros se aplican a los clientes de esta página.",
+      "empty": {
+        "title": "Todavía no hay clientes",
+        "body": "Crea un espacio para tu primer cliente. Tiene su propia gente, plan y datos."
+      }
+    },
+    "overview": {
+      "title": "Resumen",
+      "clients": "Clientes",
+      "active": "Activos",
+      "suspended": "Suspendidos",
+      "members": "Personas en todos los espacios",
+      "byPlan": "Por plan",
+      "noPlan": "Sin plan"
+    },
+    "create": {
+      "title": "Nuevo cliente",
+      "body": "Solo hace falta un nombre. Después puedes invitar gente y asignar a tu equipo.",
+      "name": "Nombre del cliente",
+      "submit": "Crear cliente",
+      "cancel": "Cancelar",
+      "done": "Cliente creado."
+    },
+    "detail": {
+      "title": "Cliente",
+      "back": "Volver a clientes",
+      "notFound": "Ese cliente no existe.",
+      "enter": "Entrar a este cliente",
+      "handedOver": "Este cliente fue entregado. Ya no tienes acceso a su espacio.",
+      "assignments": {
+        "title": "Personas asignadas",
+        "body": "Las personas de tu agencia cuya regla dice «asignados» solo entran a los clientes a los que están asignadas.",
+        "empty": "Todavía no hay nadie asignado a este cliente.",
+        "add": "Asignar",
+        "pick": "Persona a asignar",
+        "pickPlaceholder": "Elige una persona",
+        "none": "Todo tu equipo ya está asignado.",
+        "remove": "Quitar a {name}",
+        "removeBody": "Su acceso a este cliente termina al instante y se cierran sus sesiones abiertas en él.",
+        "added": "Persona asignada.",
+        "removed": "Asignación quitada.",
+        "assignedBy": "Asignado por {name}"
+      }
+    },
+    "transfer": {
+      "title": "Entregar al cliente",
+      "body": "El cliente pasa a ser el dueño de este espacio y tu agencia deja de tener acceso. Solo lo puede hacer el dueño de la agencia.",
+      "steps": "Primero entra a este espacio e invita a la persona desde Invitaciones, y espera a que acepte. Solo entonces escribe aquí su correo.",
+      "email": "Correo del nuevo dueño",
+      "emailHint": "Ya debe ser miembro del espacio y no trabajar en tu agencia.",
+      "open": "Entregar…",
+      "dialogTitle": "Entregar {name}",
+      "explain": "Perderás el acceso a {name} y a su gente, datos y cobros. Esto no se puede deshacer desde la agencia; el cliente puede dejarte como colaboradora.",
+      "typeName": "Escribe el nombre del espacio para confirmar: {name}",
+      "confirm": "Entregar",
+      "cancel": "Cancelar",
+      "done": "{name} fue entregado."
+    },
+    "rules": {
+      "title": "Acceso del equipo",
+      "description": "Qué puede hacer cada rol de tu agencia dentro de los espacios de los clientes.",
+      "table": "Reglas por rol de la agencia",
+      "explain": "Un rol sin regla no entra a ningún cliente. Una regla le da al rol un rol dentro de los espacios y dice dónde: en todos, o solo en los que la persona tiene asignados.",
+      "warning": "Guardar o quitar una regla cierra al instante las sesiones abiertas de esas personas en los espacios de clientes.",
+      "agencyRole": "Rol en la agencia",
+      "clientRole": "Rol en los espacios",
+      "scope": "Dónde",
+      "scopeAll": "Todos los clientes",
+      "scopeAssigned": "Solo los asignados",
+      "none": "Sin acceso",
+      "save": "Guardar",
+      "remove": "Quitar regla",
+      "saved": "Regla guardada.",
+      "removed": "Regla quitada.",
+      "empty": "No hay roles para definir una regla.",
+      "readOnly": "Puedes ver estas reglas, pero no cambiarlas."
+    },
+    "switcher": {
+      "title": "Clientes de {agency}",
+      "empty": "Sin clientes",
+      "suspended": "Suspendido"
+    },
+    "strip": {
+      "text": "Estás en {client}, de {agency}",
+      "back": "Volver a la agencia"
+    },
+    "enter": {
+      "notAssigned": "No estás asignado a este cliente.",
+      "failed": "No se pudo entrar a este cliente."
+    },
+    "decision": {
+      "title": "Tu agencia",
+      "pending": "{agency} te entregó este espacio. No tiene acceso hasta que decidas.",
+      "collaborator": "{agency} sigue como colaboradora con el rol {role}.",
+      "keepTitle": "Dejarla como colaboradora",
+      "keepBody": "La agencia sigue trabajando aquí con un rol que tú eliges. Nunca es la dueña.",
+      "role": "Rol",
+      "keep": "Dejar la agencia",
+      "kept": "La agencia sigue como colaboradora.",
+      "removeTitle": "Quitar la agencia",
+      "removeBody": "La agencia y su gente pierden el acceso para siempre. Esto no se puede deshacer.",
+      "remove": "Quitar agencia…",
+      "removeDialog": "Quitar a {agency}",
+      "typeName": "Escribe el nombre de la agencia para confirmar: {agency}",
+      "confirm": "Quitar agencia",
+      "cancel": "Cancelar",
+      "removed": "La agencia fue quitada."
+    },
+    "covered": {
+      "title": "Cubierto por {agency}",
+      "body": "La suscripción de {agency} paga este espacio, así que aquí no hay nada que pagar.",
+      "generic": "Cubierto por la cuenta que lo administra",
+      "genericBody": "La suscripción de la cuenta que administra este espacio lo paga, así que aquí no hay nada que pagar."
+    }
+  }
+}

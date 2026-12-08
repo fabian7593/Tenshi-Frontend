@@ -6,7 +6,9 @@ import {
   Receipt,
   Home,
   LayoutDashboard,
+  Briefcase,
   Menu,
+  Palette,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -31,6 +33,8 @@ const icons: Record<string, LucideIcon> = {
   receipt: Receipt,
   coins: Coins,
   chart: BarChart3,
+  palette: Palette,
+  briefcase: Briefcase,
 };
 
 export function iconFor(name: string): LucideIcon {

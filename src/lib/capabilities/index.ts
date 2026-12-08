@@ -29,6 +29,7 @@ export const capabilitiesWireSchema = z.object({
       org_custom_roles: z.boolean().optional(),
       org_branding: z.enum(["off", "basic", "white_label"]).optional(),
       sub_accounts: z.boolean().optional(),
+      sub_account_billing: z.enum(["parent", "each"]).optional(),
       support_access: z.enum(["off", "read", "write"]).optional(),
       support_session_minutes: z.number().int().positive().optional(),
     })
@@ -129,6 +130,10 @@ export interface SaasFlags {
   seats: boolean;
   customRoles: boolean;
   branding: "off" | "basic" | "white_label";
+  /** Agency shape: a company may have client workspaces (`TENANCY.SUB_ACCOUNTS`); off, nothing of it exists. */
+  subAccounts: boolean;
+  /** Who pays the client workspaces (`TENANCY.SUB_ACCOUNT_BILLING`): the agency (`parent`) or each one (`each`). */
+  subAccountBilling: "parent" | "each";
   /** What the platform may do on a support visit (`TENANCY.SUPPORT_ACCESS`); `off`: no button, banner or visits list. */
   supportAccess: "off" | "read" | "write";
   /** How long a support visit lasts at most (`TENANCY.SUPPORT_SESSION_MINUTES`; 60, the backend default, when it does not say). */
@@ -157,6 +162,8 @@ export function resolveSaas(
     seats: saas?.seats ?? false,
     customRoles: saas?.org_custom_roles ?? false,
     branding: saas?.org_branding ?? "off",
+    subAccounts: saas?.sub_accounts ?? false,
+    subAccountBilling: saas?.sub_account_billing ?? "parent",
     supportAccess: saas?.support_access ?? "off",
     supportMinutes: saas?.support_session_minutes ?? 60,
   };

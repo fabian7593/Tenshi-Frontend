@@ -63,6 +63,7 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   },
   subscription,
   trialAvailable: true,
+  covered: false,
 });
 const summary = (data: MySubscription, canManage = true) =>
   show(

@@ -4,6 +4,7 @@ import { Card, CardContent, InlineAlert } from "@/components/ui";
 import { can } from "@/lib/session";
 import { loadSaas } from "@/features/auth/server";
 import { NoAccess, openPage } from "@/features/home";
+import type { ReactNode } from "react";
 import { OrgFrame } from "./org-pages";
 import {
   closeCompanyAction,
@@ -27,7 +28,7 @@ const VISITS_SHOWN = 25;
  * They are not tabs: the company page already has its tabs on top. No branding in this phase. In a support visit the
  * changes are turned off with the reason ("view only", or "not allowed" to close).
  */
-export async function CompanySettingsPage() {
+export async function CompanySettingsPage({ agency }: { agency?: ReactNode } = {}) {
   const access = await openPage("/org/settings");
   if (access === null) return <NoAccess />;
   const { session, context } = access;
@@ -75,6 +76,7 @@ export async function CompanySettingsPage() {
           </CardContent>
         </Card>
       </section>
+      {agency}
       {visits === null ? null : (
         <section
           aria-labelledby="settings-visits"

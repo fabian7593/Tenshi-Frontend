@@ -17,9 +17,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Sheet,
+  toast,
 } from "@/components/ui";
+import { useErrorText } from "@/lib/api-error/use-error-text";
+import { ClientGroupsMenu, ClientGroupsSheet } from "./client-groups";
 import { NewCompanyDialog, SuspendedReason } from "./company-parts";
-import type { ShellActions, ShellOrganization } from "./types";
+import type { ShellActions, ShellClientGroup, ShellOrganization } from "./types";
 
 export interface OrgSwitcherProps {
   name: string | null;
@@ -31,6 +34,9 @@ export interface OrgSwitcherProps {
   /** Invitations waiting for the account: with more than 0 the switcher shows a dot and a link to them. */
   pendingInvitations?: number;
   allCompaniesHref?: string | null;
+  /** The client spaces of the agencies the person works for: listed apart, under "Clients of {agency}". */
+  clientGroups?: readonly ShellClientGroup[];
+  enterClient?: ShellActions["enterClient"];
   filled?: boolean;
   /** `sheet`: a bottom sheet (phones). Otherwise a menu under the button. */
   mode?: "menu" | "sheet";
@@ -50,10 +56,13 @@ export function OrgSwitcher({
   companyLimitReached = false,
   pendingInvitations = 0,
   allCompaniesHref = null,
+  clientGroups = [],
+  enterClient,
   filled = false,
   mode = "menu",
 }: OrgSwitcherProps) {
   const t = useTranslations("shell");
+  const errors = useErrorText();
   const [pending, startTransition] = useTransition();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -64,6 +73,12 @@ export function OrgSwitcher({
   };
   const choose = (id: string) => {
     if (id !== current?.id) startTransition(() => switchOrganization(id));
+  };
+  const enter = (id: string) => {
+    startTransition(async () => {
+      const result = await enterClient?.(id);
+      if (result?.view !== undefined) toast({ title: errors.text(result.view), tone: "danger" });
+    });
   };
   const canStart = canCreateCompany && createCompany !== undefined;
   const pendingText =
@@ -143,6 +158,13 @@ export function OrgSwitcher({
                 </li>
               ))}
             </ul>
+            <ClientGroupsSheet
+              groups={clientGroups}
+              onEnter={(id) => {
+                setSheetOpen(false);
+                enter(id);
+              }}
+            />
             {pendingInvitations > 0 ? (
               <Link
                 href="/account/companies#invitations"
@@ -210,6 +232,7 @@ export function OrgSwitcher({
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
+            <ClientGroupsMenu groups={clientGroups} onEnter={enter} />
             {pendingInvitations > 0 ? (
               <>
                 <DropdownMenuSeparator />

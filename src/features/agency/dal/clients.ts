@@ -1,0 +1,149 @@
+import "server-only";
+import { z } from "zod";
+import {
+  envelope,
+  listEnvelope,
+  tenshi,
+  type ApiError,
+  type HttpMethod,
+  type Output,
+  type Result,
+} from "@/lib/tenshi";
+import type { SessionData } from "@/lib/session/payload";
+import {
+  assignmentWire,
+  overviewWire,
+  workspaceWire,
+  type Assignment,
+  type ClientRow,
+  type ClientTotals,
+} from "../schemas";
+
+/** The calls of the agency about its client spaces (`/organization/clients...`). */
+
+function call<S extends z.ZodType>(
+  session: SessionData,
+  method: HttpMethod,
+  path: string,
+  schema: S,
+  options: { body?: unknown; query?: Record<string, string | number> } = {},
+): Promise<Result<Output<S>, ApiError>> {
+  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+}
+
+const overviewEnvelope = envelope(overviewWire).extend({
+  pagination: z.object({ total: z.number() }).nullish(),
+});
+
+/**
+ * `GET /organization/clients/overview`: the numbers over every space (cards by status and plan) and one page of the
+ * spaces with their members, plan and whether the agency covers them. The backend has no search yet, so the page the
+ * screen shows is filtered by name, status and "handed over" in the web (note in the docs).
+ */
+export async function loadClients(
+  session: SessionData,
+  query: { page: number; size: number },
+): Promise<Result<{ totals: ClientTotals; rows: ClientRow[]; total: number }, ApiError>> {
+  const result = await call(session, "GET", "/organization/clients/overview", overviewEnvelope, {
+    query,
+  });
+  if (!result.ok) return result;
+  const { totals, items } = result.value.data;
+  return {
+    ok: true,
+    value: {
+      totals: {
+        clients: totals.clients,
+        members: totals.members,
+        byStatus: totals.by_status,
+        byPlan: totals.by_plan.map((item) => ({ code: item.plan_code, count: item.count })),
+      },
+      rows: items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        status: item.status,
+        transferred: item.transferred,
+        covered: item.covered_by_agency,
+        members: item.members,
+        planName: item.plan.name,
+        planCode: item.plan.code,
+        createdAt: item.created_date,
+      })),
+      total: result.value.pagination?.total ?? items.length,
+    },
+  };
+}
+
+/** `POST /organization/clients`: a new space, with its name only. Answers `402 client_workspaces_limit` at the limit. */
+export async function createClient(
+  session: SessionData,
+  name: string,
+): Promise<Result<{ id: string }, ApiError>> {
+  const result = await call(session, "POST", "/organization/clients", envelope(workspaceWire), {
+    body: { name },
+  });
+  return result.ok ? { ok: true, value: { id: result.value.data.id } } : result;
+}
+
+const assignmentsEnvelope = listEnvelope(assignmentWire);
+
+const toAssignment = (wire: z.infer<typeof assignmentWire>): Assignment => ({
+  userId: wire.user_id,
+  name: [wire.first_name, wire.last_name].filter((part) => (part ?? "") !== "").join(" "),
+  email: wire.email,
+  assignedBy: wire.assigned_by,
+});
+
+const base = (id: string) => `/organization/clients/${encodeURIComponent(id)}`;
+
+/** `GET /organization/clients/{id}/assignments`: the people of the agency assigned to one space. */
+export async function listAssignments(
+  session: SessionData,
+  id: string,
+): Promise<Result<Assignment[], ApiError>> {
+  const result = await call(session, "GET", `${base(id)}/assignments`, assignmentsEnvelope, {
+    query: { page: 1, size: 200 },
+  });
+  return result.ok ? { ok: true, value: result.value.data.map(toAssignment) } : result;
+}
+
+/** `POST /organization/clients/{id}/assignments`: assigns a member of the agency to the space. */
+export async function addAssignment(
+  session: SessionData,
+  id: string,
+  userId: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "POST", `${base(id)}/assignments`, assignmentsEnvelope, {
+    body: { user_id: userId },
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}
+
+/** `DELETE /organization/clients/{id}/assignments?user_id=`: the person's access to that space ends at once. */
+export async function removeAssignment(
+  session: SessionData,
+  id: string,
+  userId: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "DELETE", `${base(id)}/assignments`, assignmentsEnvelope, {
+    query: { user_id: userId },
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}
+
+/**
+ * `POST /organization/clients/{id}/transfer`: the person becomes the owner of the space and the agency loses its
+ * access. The person is an existing member of the space (invited before), given by email; `confirm` is the exact name
+ * of the space.
+ */
+export async function transferClient(
+  session: SessionData,
+  id: string,
+  email: string,
+  confirm: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "POST", `${base(id)}/transfer`, envelope(workspaceWire), {
+    body: { email, confirm },
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}

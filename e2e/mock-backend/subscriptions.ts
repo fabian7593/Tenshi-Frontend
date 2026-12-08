@@ -486,6 +486,26 @@ export function createSubscriptionsMock(
     if (!path.startsWith("/me/subscription") && path !== "/me/usage") return null;
     if (!plans.isOn()) return refuse(404, null);
     const owner = ownerOf(who);
+    // A client workspace the agency pays for has no subscription of its own: it shows the plan of the agency
+    const company =
+      who.organizationId === null ? undefined : companies.store.company(who.organizationId);
+    const agency = company?.parentId ?? null;
+    if (
+      company !== undefined &&
+      agency !== null &&
+      company.billingMode === "parent" &&
+      company.transferred !== true
+    ) {
+      if (method === "GET" && path === "/me/subscription") {
+        const covered = mine({ ...who, organizationId: agency });
+        const body = covered.body as { data: Record<string, unknown> };
+        body.data = { ...body.data, subscription: null, covered_by_agency: true };
+        return covered;
+      }
+      if (method === "GET" && path === "/me/usage")
+        return usage({ ...who, organizationId: agency });
+      return refuse(409, "covered_by_agency");
+    }
     if (method === "GET" && path === "/me/subscription") return mine(who);
     if (method === "GET" && path === "/me/usage") return usage(who);
     const denied = needsBilling(who);

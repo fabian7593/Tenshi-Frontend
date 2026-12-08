@@ -35,6 +35,7 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   },
   subscription,
   trialAvailable: false,
+  covered: false,
 });
 
 const NEXT = {

@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getLocale } from "next-intl/server";
@@ -26,6 +26,10 @@ import {
   SupportModeProvider,
 } from "@/features/organizations";
 import { AppNotices, NeedSheet } from "@/features/notices";
+import { AgencyStrip, agencyStrip, enterClientAction } from "@/features/agency";
+import { clientsTabsShow, listEnterable } from "@/features/agency/server";
+import { brandCss } from "@/lib/design/brand";
+import { NONCE_HEADER } from "@/lib/security/nonce";
 import { LOCALES } from "@/lib/i18n/locale";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
@@ -37,6 +41,7 @@ const actions: ShellActions = {
   signOutEverywhere: signOutEverywhereAction,
   switchOrganization: switchOrganizationAction,
   createCompany: createCompanyAction,
+  enterClient: enterClientAction,
 };
 
 /** Every signed-in page: the session and its context are required here, once per request. */
@@ -44,9 +49,38 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const { session, context } = await requireContext();
   // An account that works in no company yet creates one or joins one before anything else
   if (needsCompany(context)) return redirect("/welcome");
-  const [locale, cookieStore, saas] = await Promise.all([getLocale(), cookies(), loadSaas()]);
-  // The Roles tab of the company exists only where each company edits its roles
-  const nav = navFor(allNav, saas.customRoles);
+  const [locale, cookieStore, saas, requestHeaders] = await Promise.all([
+    getLocale(),
+    cookies(),
+    loadSaas(),
+    headers(),
+  ]);
+  // The Roles tab of the company exists only where each company edits its roles; the Brand and Clients tabs only where
+  // the app turns company branding and client spaces on
+  const nav = navFor(allNav, saas.customRoles, {
+    branding: saas.branding !== "off",
+    subAccounts: await clientsTabsShow(session, context, saas),
+  });
+  // The brand the company wears (the backend sends it only when the switch and the plan allow it)
+  const branding = context.branding;
+  const companyBrand =
+    branding === null
+      ? null
+      : {
+          name: branding.displayName,
+          logo: branding.logoSrc,
+          poweredBy: branding.hidePoweredBy ? null : publicConfig.brandName,
+        };
+  // The client spaces an agency person may enter: asked only for people who work inside an agency or one of its clients
+  const inAgency =
+    context.organization?.kind === "agency" || context.organization?.kind === "client";
+  const enterable = saas.subAccounts && inAgency ? await listEnterable(session) : null;
+  const clientGroups = new Map<string, { id: string; name: string; suspended: boolean }[]>();
+  for (const item of enterable?.ok === true ? enterable.value : []) {
+    const group = clientGroups.get(item.agencyName) ?? [];
+    group.push({ id: item.id, name: item.name, suspended: item.status === "suspended" });
+    clientGroups.set(item.agencyName, group);
+  }
 
   // Plain data only: the `visible` rule of an entry is a function and stays on the server
   const toShell = ({ id, area, labelKey, icon, href, order, mobile }: NavEntry): ShellEntry => ({
@@ -107,6 +141,8 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         companyLimitReached,
         pendingInvitations: context.tenancy === "multi" ? context.pendingInvitations : 0,
         allCompaniesHref,
+        companyBrand,
+        clientGroups: [...clientGroups].map(([agencyName, items]) => ({ agencyName, items })),
         groups,
         tabs: tabs.map(toShell),
         theme,
@@ -120,6 +156,11 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
             : cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
       }}
     >
+      {branding?.accent == null ? null : (
+        <style nonce={requestHeaders.get(NONCE_HEADER) ?? undefined}>
+          {brandCss(branding.accent)}
+        </style>
+      )}
       <SupportModeProvider mode={context.support?.mode ?? null}>
         {context.support === null || context.organization === null ? null : (
           <SupportBanner
@@ -130,6 +171,10 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
             leave={endSupportAction}
           />
         )}
+        {(() => {
+          const strip = agencyStrip(context);
+          return strip === null ? null : <AgencyStrip {...strip} />;
+        })()}
         <ClosingNotice />
         <AppNotices />
         <NeedSheet />

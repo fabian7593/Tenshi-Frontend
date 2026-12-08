@@ -11,7 +11,10 @@ import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
 import { createPlatformMock, type Reply } from "./platform";
 import { createSubscriptionsMock } from "./subscriptions";
+import { createAgencyMock } from "./agency";
+import { createBrandingMock } from "./branding";
 import { setCustomRoles } from "./roles";
+import { resetTenancyState, tenancyState } from "./tenancy-state";
 import { createSupportMock, supportAccess, type Visit } from "./support";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
 
@@ -102,6 +105,8 @@ export function createMockBackend(options: MockOptions) {
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability);
   const companies = createCompaniesMock();
+  const branding = createBrandingMock(companies);
+  const agency = createAgencyMock(companies);
   const subscriptions = createSubscriptionsMock(plans, companies, payments, extras);
   const people = createMembersMock(companies);
   const oauth = createOAuthMock();
@@ -268,6 +273,9 @@ export function createMockBackend(options: MockOptions) {
       user: { id: session.user.email, email: session.user.email, name: session.user.name },
       role: effective.role,
       organization,
+      agency_access:
+        visit === undefined ? companies.agencyAccessOf(session.user.email, session.org) : null,
+      branding: branding.appliedOf(session.org),
       can_create_organization: companies.canCreate(session.user),
       create_organization_denied: companies.createDenied(session.user),
       pending_invitations: companies.pendingInvitations(session.user),
@@ -329,6 +337,8 @@ export function createMockBackend(options: MockOptions) {
       subscriptions.reset();
       companies.reset();
       support.reset();
+      resetTenancyState();
+      branding.reset();
       oauth.reset();
       Object.assign(config, { accessTtl: 900, rotate: true, down: false, maxSessions: 0 });
       return send(response, 200, { ok: true });
@@ -426,6 +436,30 @@ export function createMockBackend(options: MockOptions) {
         companies.addPerson(user.email, String(body.id), String(body.role ?? "member"));
       return send(response, done ? 200 : 404, { ok: done });
     }
+    // The switches of the tenancy: `sub_accounts`, `billing` (parent or each), `branding` (off, basic or white_label),
+    // the `client_limit` of the plan, the plan level of a company (`plan`: {id: none|basic|white_label}) or of all of them
+    // (`default_plan`) and whether uploads work. The first time the agency is turned on, Acme gets two client workspaces.
+    if (path === "/__tenancy") {
+      const body = await readBody(request);
+      if (body.billing === "parent" || body.billing === "each") tenancyState.billing = body.billing;
+      if (body.branding === "off" || body.branding === "basic" || body.branding === "white_label")
+        tenancyState.branding = body.branding;
+      if (typeof body.client_limit === "number" || body.client_limit === null)
+        tenancyState.clientLimit = body.client_limit;
+      if (typeof body.uploads === "boolean") tenancyState.uploads = body.uploads;
+      const levels = ["none", "basic", "white_label"];
+      if (typeof body.default_plan === "string" && levels.includes(body.default_plan))
+        tenancyState.defaultPlan = body.default_plan as typeof tenancyState.defaultPlan;
+      if (typeof body.plan === "object" && body.plan !== null)
+        for (const [id, level] of Object.entries(body.plan))
+          if (typeof level === "string" && levels.includes(level))
+            tenancyState.plan[id] = level as typeof tenancyState.defaultPlan;
+      if (typeof body.sub_accounts === "boolean") {
+        tenancyState.subAccounts = body.sub_accounts;
+        if (body.sub_accounts) agency.seed();
+      }
+      return send(response, 200, tenancyState);
+    }
     // Turns `ORG_CUSTOM_ROLES` on or off (the roles of a company can be edited, or they are fixed)
     if (path === "/__custom_roles") {
       const body = await readBody(request);
@@ -452,6 +486,17 @@ export function createMockBackend(options: MockOptions) {
       return;
     }
 
+    // The logo of a company: public, with no key and no token, so an image tag can load it
+    if (method === "GET" && path.startsWith("/organization/branding/logo_file/")) {
+      const logo = branding.logoFile(path);
+      response.writeHead(logo?.status ?? 404, {
+        "content-type": logo?.raw?.type ?? "application/json",
+        "x-content-type-options": "nosniff",
+      });
+      response.end(logo?.raw?.bytes ?? JSON.stringify(logo?.body ?? null));
+      return;
+    }
+
     const record: CallRecord = {
       method,
       path,
@@ -473,7 +518,11 @@ export function createMockBackend(options: MockOptions) {
     // A file (multipart) is kept as it came; everything else is JSON
     const contentType = request.headers["content-type"] ?? "";
     let raw: Buffer | undefined;
-    if (method !== "GET" && contentType.startsWith("multipart/form-data")) {
+    if (
+      method !== "GET" &&
+      (contentType.startsWith("multipart/form-data") ||
+        contentType.startsWith("application/offset+octet-stream"))
+    ) {
       const chunks: Buffer[] = [];
       for await (const chunk of request) chunks.push(chunk as Buffer);
       raw = Buffer.concat(chunks);
@@ -487,6 +536,11 @@ export function createMockBackend(options: MockOptions) {
       body,
       ...(raw === undefined ? {} : { raw, contentType }),
       ...(typeof idempotencyKey === "string" ? { idempotencyKey } : {}),
+      headers: Object.fromEntries(
+        Object.entries(request.headers).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      ),
     };
     const endSessionsOf = (email: string) => {
       for (const other of sessions.values()) if (other.user.email === email) other.revoked = true;
@@ -532,6 +586,12 @@ export function createMockBackend(options: MockOptions) {
       response.writeHead(value.status, {
         "content-type": "application/json",
         ...(value.headers?.location === undefined ? {} : { location: value.headers.location }),
+        ...(value.headers?.["upload-offset"] === undefined
+          ? {}
+          : { "upload-offset": value.headers["upload-offset"] }),
+        ...(value.headers?.["tus-resumable"] === undefined
+          ? {}
+          : { "tus-resumable": value.headers["tus-resumable"] }),
         ...(value.headers?.["retry-after"] === undefined
           ? {}
           : { "retry-after": value.headers["retry-after"] }),
@@ -543,7 +603,8 @@ export function createMockBackend(options: MockOptions) {
       return reply(oauth.start(oauthStart[1] ?? "", url.searchParams.get("client_state"), origin));
     const refused = intents.guardRegister(call);
     if (refused !== null) return reply(refused);
-    const publicReply = platform.publicRoute(call) ?? plans.publicRoute(call);
+    const publicReply =
+      platform.publicRoute(call) ?? plans.publicRoute(call) ?? branding.publicRoute(call);
     if (publicReply !== null) {
       intents.afterRegister(call, publicReply);
       const caps = publicReply.body as { data?: Record<string, unknown> } | null;
@@ -765,6 +826,13 @@ export function createMockBackend(options: MockOptions) {
       support: session.visit !== undefined,
     });
     if (companyReply !== null) return reply(companyReply);
+    const who = {
+      user: session.user,
+      organizationId: session.org,
+      support: session.visit !== undefined,
+    };
+    const agencyReply = agency.route(call, who) ?? branding.route(call, who);
+    if (agencyReply !== null) return reply(agencyReply);
     const peopleReply = people.route(call, {
       user: session.user,
       organizationId: session.org,
@@ -785,8 +853,13 @@ export function createMockBackend(options: MockOptions) {
     if (call.path === "/me/usage" && peopleReply !== null && subscriptionReply?.status === 200) {
       const seats = (peopleReply.body as { data?: { metrics?: unknown[] } } | null)?.data?.metrics;
       const plan = subscriptionReply.body as { data?: { metrics?: unknown[] } } | null;
+      const clients = agency.usageMetric(session.org);
       if (plan?.data?.metrics !== undefined && seats !== undefined)
-        plan.data.metrics = [...seats, ...plan.data.metrics];
+        plan.data.metrics = [
+          ...seats,
+          ...(clients === null ? [] : [clients]),
+          ...plan.data.metrics,
+        ];
       return reply(subscriptionReply);
     }
     if (peopleReply !== null) return reply(peopleReply);
@@ -851,6 +924,9 @@ export function createMockBackend(options: MockOptions) {
         // A company that is suspended is there, but nobody enters it
         if (companies.isMemberOf(session.user.email, body.organization_id))
           return reply(refuse(403, "organization_suspended"));
+        // A person of an agency who is not assigned to the workspace
+        if (companies.notAssigned(session.user.email, body.organization_id))
+          return reply(refuse(403, "not_member"));
         return send(response, 404, envelope(404, "Not Found", null), record);
       }
       if (session.visit !== undefined) support.end(session.visit);

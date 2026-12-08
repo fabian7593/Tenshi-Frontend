@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { logoSrc, normalizeAccent } from "../design/brand";
 
 /** Session context (specs/030-roles-and-navigation.md, section 3). Roles are never compared by id. */
 export type SystemKey = "super_admin" | "admin" | "client" | "owner";
@@ -17,8 +18,32 @@ export interface SupportVisit {
 export interface SessionContext {
   user: { id: string; email: string; name: string };
   role: { code: string; name: string; level: number; systemKey: SystemKey | null };
-  /** Multi-tenant only; `null` when the account is not working inside a company yet. */
-  organization: { id: string; name: string; role: string; closesAt: string | null } | null;
+  /**
+   * Multi-tenant only; `null` when the account is not working inside a company yet. `kind`: `agency` (the company has
+   * client workspaces), `client` (the person came in through the agency) or `standard`.
+   */
+  organization: {
+    id: string;
+    name: string;
+    role: string;
+    closesAt: string | null;
+    kind: "standard" | "agency" | "client";
+  } | null;
+  /**
+   * Only for a person of an agency inside one of its client workspaces: the agency and the role there. `null` for
+   * everybody else (the people of a client never learn there is an agency).
+   */
+  agencyAccess: { agencyId: string; agencyName: string; agencyRole: string } | null;
+  /**
+   * The brand of the company that applies now (its plan has the feature): what the shell wears. `null`: the shell of
+   * the SaaS. `logoSrc` is the address of the logo in this web.
+   */
+  branding: {
+    displayName: string;
+    logoSrc: string | null;
+    accent: string | null;
+    hidePoweredBy: boolean;
+  } | null;
   /**
    * The session is a support visit (the platform entered the company, it is not a member): the mode, the end time and
    * the reason. `null` in a normal session. The banner on every page comes from it.
@@ -67,8 +92,27 @@ export const meContextSchema = z.object({
       role: z.string(),
       /** Backend 2.1j: the day a scheduled closing happens, for every member; `null` when none. */
       closes_at: z.string().nullish(),
+      /** Backend 2.1l.2: `agency`, `client` (an agency person inside a workspace) or `standard`. */
+      kind: z.enum(["standard", "agency", "client"]).nullish(),
     })
     .nullable(),
+  /** Backend 2.1l.2: only for an agency person inside a client workspace. */
+  agency_access: z
+    .object({
+      agency_id: z.union([z.string(), z.number()]),
+      agency_name: z.string(),
+      agency_role: z.string(),
+    })
+    .nullish(),
+  /** Backend 2.1l.1: the brand that applies now; `null` when none does. */
+  branding: z
+    .object({
+      display_name: z.string(),
+      logo_url: z.string().nullish(),
+      accent_color: z.string().nullish(),
+      hide_powered_by: z.boolean().optional(),
+    })
+    .nullish(),
   /** Backend 2.1 (platform console): set when this session is a support visit; `null` in a normal session. */
   support: z
     .object({
@@ -122,6 +166,27 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
             name: wire.organization.name ?? "",
             role: wire.organization.role,
             closesAt: wire.organization.closes_at ?? null,
+            kind: wire.organization.kind ?? "standard",
+          },
+    agencyAccess:
+      wire.agency_access == null
+        ? null
+        : {
+            agencyId: String(wire.agency_access.agency_id),
+            agencyName: wire.agency_access.agency_name,
+            agencyRole: wire.agency_access.agency_role,
+          },
+    branding:
+      wire.branding == null
+        ? null
+        : {
+            displayName: wire.branding.display_name,
+            logoSrc: logoSrc(wire.branding.logo_url),
+            accent:
+              wire.branding.accent_color == null
+                ? null
+                : normalizeAccent(wire.branding.accent_color),
+            hidePoweredBy: wire.branding.hide_powered_by === true,
           },
     support:
       wire.support === null || wire.support === undefined

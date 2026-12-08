@@ -43,6 +43,20 @@ export interface ShellCreateState {
 
 export type ShellTheme = "light" | "dark" | "system";
 
+/** The brand a company wears in the bar: its name, its logo (served by this web) and whether the app brand shows. */
+export interface ShellCompanyBrand {
+  name: string;
+  logo: string | null;
+  /** The app brand shown as "powered by"; `null` when the company hides it. */
+  poweredBy: string | null;
+}
+
+/** The client spaces an agency person may enter, grouped by agency. */
+export interface ShellClientGroup {
+  agencyName: string;
+  items: readonly { id: string; name: string; suspended?: boolean }[];
+}
+
 export interface ShellActions {
   setPreference: (input: { language?: string; theme?: ShellTheme }) => Promise<{ ok: boolean }>;
   signOut: () => Promise<void>;
@@ -50,6 +64,8 @@ export interface ShellActions {
   switchOrganization: (organizationId: string) => Promise<void>;
   /** Creates a company and enters it (the page changes on success). Without it the switcher has no "New company". */
   createCompany?: (previous: ShellCreateState, formData: FormData) => Promise<ShellCreateState>;
+  /** Enters a client space of an agency; it answers only when the entry failed (the page changes on success). */
+  enterClient?: (clientId: string) => Promise<ShellCreateState>;
 }
 
 export interface ShellProps {
@@ -75,4 +91,8 @@ export interface ShellProps {
   actions: ShellActions;
   /** The sidebar starts collapsed to icons (the choice is kept in a cookie). */
   sidebarCollapsed?: boolean;
+  /** The brand of the company when it has one that applies: its logo and name replace the app mark. */
+  companyBrand?: ShellCompanyBrand | null;
+  /** The client spaces the person may enter through their agency (the switcher lists them apart). */
+  clientGroups?: readonly ShellClientGroup[];
 }

@@ -153,7 +153,14 @@ export const OWNER: MockRole = {
   systemKey: "owner",
   // `organization.billing` is the permission of the subscription of the company: the owner has it; it is not in the
   // editable catalog of the mock, so the roles screens stay as they were
-  permissions: { ...everywhere(OWNER_PERMISSIONS), "organization.billing": "all" },
+  permissions: {
+    ...everywhere(OWNER_PERMISSIONS),
+    "organization.billing": "all",
+    // The agency permissions are not in the editable catalog either (the backend gives them to the owner and the admin)
+    "organization.client_read": "all",
+    "organization.client_manage": "all",
+    "organization.client_transfer": "all",
+  },
   kind: "template",
   basedOn: null,
   orgEditable: false,
@@ -238,8 +245,12 @@ export const setCustomRoles = (on: boolean): void => {
   customRoles = on;
 };
 
-const baseRoles = (organizationId: string): readonly MockRole[] =>
-  organizationId === "org-1" ? [OWNER, MANAGER, SUPPORT, BILLING, MEMBER] : [OWNER, MEMBER];
+const baseRoles = (organizationId: string): readonly MockRole[] => {
+  if (organizationId === "org-1") return [OWNER, MANAGER, SUPPORT, BILLING, MEMBER];
+  // The client workspaces of an agency have the owner, a manager and the member
+  if (organizationId.startsWith("ws-")) return [OWNER, MANAGER, MEMBER];
+  return [OWNER, MEMBER];
+};
 
 /** The role the platform offers under this code, before any change of the company. */
 export const templateOf = (organizationId: string, code: string): MockRole | undefined =>

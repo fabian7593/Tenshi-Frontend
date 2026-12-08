@@ -25,6 +25,11 @@ const priceWire = z.object({
   status: z.enum(["active", "archived"]),
 });
 
+/** The backend names a limit that never resets `lifetime` (a count such as client_workspaces) next to `total`: one value for the web. */
+export const limitPeriodWire = z
+  .enum([...LIMIT_PERIODS, "lifetime"])
+  .transform((period) => (period === "lifetime" ? ("total" as const) : period));
+
 export const planWire = z.object({
   id: z.number().int(),
   code: z.string(),
@@ -33,9 +38,7 @@ export const planWire = z.object({
   currency: z.string(),
   prices: z.array(priceWire),
   features: z.array(z.string()),
-  limits: z.array(
-    z.object({ metric: z.string(), limit: z.number(), period: z.enum(LIMIT_PERIODS) }),
-  ),
+  limits: z.array(z.object({ metric: z.string(), limit: z.number(), period: limitPeriodWire })),
   credits: z.array(z.object({ type: z.string(), credits: z.number() })),
   is_default: z.boolean(),
   is_public: z.boolean().optional(),

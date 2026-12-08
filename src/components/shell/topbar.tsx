@@ -59,6 +59,8 @@ export function Topbar({
             companyLimitReached={props.companyLimitReached === true}
             pendingInvitations={props.pendingInvitations ?? 0}
             allCompaniesHref={props.allCompaniesHref ?? null}
+            clientGroups={props.clientGroups ?? []}
+            enterClient={actions.enterClient}
           />
         ) : null}
         <CreditsChip />

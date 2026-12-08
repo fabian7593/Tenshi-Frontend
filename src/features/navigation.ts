@@ -8,6 +8,8 @@ import { organizationsNav } from "./organizations/nav";
 import { billingNav } from "./billing/nav";
 import { creditsNav } from "./credits/nav";
 import { metricsNav } from "./metrics/nav";
+import { brandingNav } from "./branding/nav";
+import { agencyNav } from "./agency/nav";
 
 /** Menu entries of every feature. The generator appends the entries of the modules here (phase 1c). */
 export const allNav = [
@@ -21,4 +23,6 @@ export const allNav = [
   ...billingNav,
   ...creditsNav,
   ...metricsNav,
+  ...brandingNav,
+  ...agencyNav,
 ];

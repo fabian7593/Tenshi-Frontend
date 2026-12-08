@@ -28,7 +28,7 @@ const as = (level: number, permissions: string[]): SessionContext =>
   makeContext({
     role: { code: "x", name: "X", level, systemKey: null },
     tenancy: "multi",
-    organization: { id: "org-1", name: "Acme", role: "x", closesAt: null },
+    organization: { id: "org-1", name: "Acme", role: "x", closesAt: null, kind: "standard" },
     permissions: new Map(permissions.map((key) => [key, "all"] as const)),
   });
 

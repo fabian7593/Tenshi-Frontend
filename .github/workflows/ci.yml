@@ -193,6 +193,8 @@ jobs:
             echo "TENSHI__TENANCY__SEATS=true"
             echo "TENSHI__TENANCY__ORG_CUSTOM_ROLES=true"
             echo "TENSHI__TENANCY__SIGNUP_CREATES_ORGANIZATION=false"
+            echo "TENSHI__TENANCY__SUB_ACCOUNTS=true"
+            echo "TENSHI__TENANCY__ORG_BRANDING=white_label"
             echo "TENSHI__COMPANY__FRONT_END_HOST=http://localhost:3102"
             echo "TENSHI__COMPANY__BACKEND_HOST=http://localhost:4020"
             echo "TENSHI__PAYMENTS__RETURN_URL=http://localhost:3102/billing/return"

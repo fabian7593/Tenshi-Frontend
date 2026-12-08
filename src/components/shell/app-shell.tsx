@@ -92,7 +92,10 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
         hideTitle
       >
         <div className="shrink-0">
-          <Logo brand={props.brand} />
+          <Logo
+            brand={props.companyBrand?.name ?? props.brand}
+            image={props.companyBrand?.logo ?? null}
+          />
         </div>
         <VScroll className="-mx-1 px-1 py-1">
           <nav aria-label={t("mainMenu")}>

@@ -188,7 +188,9 @@ white label.
 - **Menus by shape:**
   - personal: Account > Subscription, Credits; no company screens;
   - team: the Organization area of spec 100;
-  - agency: later.
+  - agency (2e, only with `SUB_ACCOUNTS` on and `organization.kind === "agency"`): the Organization area gets
+    **Clients** and **Team access**, and the switcher a section "Clients of {agency}"; the people of a client workspace
+    see the same menu as any team company and never the agency (see section 17).
 - **Roles of the company** (2a when `ORG_CUSTOM_ROLES` is on; sketches approved 2026-12-04):
   - the menu item and the screen exist only for whoever holds `organization.role_manage` (by default the owner);
   - a **table** (role, level, type, people, permissions), highest level first: the roles below the actor, plus the
@@ -216,7 +218,7 @@ white label.
   - "create a company" from the switcher;
   - the closing preview;
   - the seats meter.
-- **Branding** (sub-phase 2e, after 2d):
+- **Branding** (sub-phase 2e, after 2d; built, see section 17):
   - logo upload, color with live preview of the shell in light and dark, and a contrast warning;
   - the white-label sign-in page.
 
@@ -408,3 +410,59 @@ Built 2026-12-06 in `src/features/organizations` (`console-rules.ts`, `console-p
   `support_access` and advances minutes; `/__member` adds a membership). The mock suspends, reactivates (409s), reads and
   renames by id, closes another company, ends the sessions of a suspended company and applies the door of the real
   backend: `403 support_read_only`, `403 support_not_allowed`, `401 support_visit_ended` and `403 organization_suspended`.
+
+## 17. Implementation notes, phase 2e (company brand, white-label sign-in and the agency)
+
+Built 2026-12-08 in `src/features/branding` and `src/features/agency`, with pieces in the shell (`components/shell`), the
+billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This closes phase 2 SaaS (2a to 2e). User docs:
+`docs/{en,es}/branding-and-agency.md`.
+
+- **Brand and agency are tabs of the company page**, not sub-pages of Settings: `/org/brand`, `/org/clients`,
+  `/org/clients/[id]` and `/org/team-access`. Each tab is closed by its own switch (`ORG_BRANDING`, `SUB_ACCOUNTS`) in
+  `navFor`, so an app without them has no tab, no palette entry and a 404.
+- **The brand never trusts the web's own math.** `lib/design/brand.ts` works out the contrast of the accent on both themes
+  (3:1) and of the text on it (4.5:1, black or white) to warn while the person types; `400 low_contrast` is the last word
+  and shows on the field. The text on the accent is the one of the **base** accent (what the backend calls `on_accent`),
+  and the hover and pressed shades move away from it, so a color that passes never ends with unreadable text on a button.
+- **Tokens live on `:root`**, so the preview paints each theme with inline styles from `brandTokens`, and the shell injects
+  the brand CSS in a `<style nonce>` (the CSP nonce of the request). Nothing inline is allowed besides that.
+- **The logo goes through the web in both directions.** Upload: the browser posts one multipart file to
+  `/org/brand/logo` (a route handler; `Content-Length` is required, `411`, and the size is checked before the body is read,
+  `413`); the server runs the tus calls (`POST /uploads/files`, `PATCH` with `application/offset+octet-stream`) and then
+  `POST /organization/branding/logo`. The tus answers have no JSON body, so the client gained `headersOnly` (returns
+  `{ status, location, offset }`), `rawBody` and `headers` (never the protected ones). Download: `/brand/logo/{file}`
+  (filename checked with `LOGO_FILE`), so the page keeps `img-src 'self'`.
+- **White-label sign-in** is `/o/{slug}/sign-in`: the same page as `/sign-in` inside a layout that asks
+  `GET /organization/branding/public?slug=`. An unknown, closed or not white-label slug is the same `404`, and the web shows
+  the normal sign-in instead of an error. The public pages share `PublicFrame` (brand or app).
+- **A company with no client yet is `standard`.** The backend says `kind: agency` only when the company has clients, and
+  a client space is `standard` to its own people. So the tabs show for `standard` companies that hold
+  `organization.client_read`, and the layout asks the smallest page of the overview once (`clientsTabsShow`): a client
+  space answers `404` and gets no tab and a 404 on the pages. Decision for the owner: the alternative is a flag in
+  `/me/context` that says "may run clients" (backend change).
+- **The client list comes from `/organization/clients/overview`** (totals plus a page with members, plan and covered). The
+  backend has no `q` search on this list, so the search, the status filter and "handed over" filter the page in the web.
+- **Rules and assignments.** The roles offered for a rule are those of the agency itself (`organization_role/get_all`), the
+  selects hold only what the person may give and the backend answers `403 forbidden_level`. Saving or removing a rule, or
+  an assignment, ends sessions: the page warns first.
+- **Enter and return** use the same session swap as the company switcher. `403 not_member` says "You are not assigned to
+  this client". The strip "You are in {client}, of {agency}" needs `kind: client` **and** `agency_access`; the people of the
+  client never receive `agency_access`, so the strip and the section "Clients of {agency}" cannot show for them.
+- **Transfer** is deliberately in this order: invite first (Invitations of the client space), then the email, then the name
+  of the space typed. The client decides about the agency in Settings (`agency_access`): keep as collaborator with a role or
+  remove it (typed name). The card shows only to `kind: standard` with `organization.transfer` and the switch on.
+- **Billing.** `covered_by_agency` of `GET /me/subscription` replaces the summary with "Covered by {agency}" and hides every
+  pay button; the plan list says the same. The agency is named only for agency people (`agency_access` not null); the
+  client's people read "Covered by the account that manages this space". `409 covered_by_agency` has its own text. With
+  `SUB_ACCOUNT_BILLING=each` nothing is covered and `client_workspaces` does not exist, so there is no limit sheet.
+- **Mock.** `e2e/mock-backend/{tenancy-state,branding,agency}.ts` and the `/__tenancy` control (`billing`, `branding`,
+  `client_limit`, `uploads`, `default_plan`, `plan`, `sub_accounts`). The mock keeps the backend rules (contrast on both
+  themes, unique and retired slugs with 90 days of wait, the plan limit, `x-end-sessions-in`, the hand-over needing a member
+  who is not of the agency).
+- **Tests.** vitest: `lib/design/brand.test.ts` (contrast edge cases, tokens), `features/branding` (rules, the preview),
+  `features/agency/rules.test.ts` (the written confirmation, the strip, the menus by type of company, assignable people),
+  the tus client, the error mapping and the session context. Playwright against the mock: `e2e/branding.spec.ts` and
+  `e2e/agency.spec.ts`. Against the real backend: `e2e/real/brand.spec.ts` and `e2e/real/agency.spec.ts`
+  (CI sets `TENANCY.SUB_ACCOUNTS=true` and `TENANCY.ORG_BRANDING=white_label`).
+- **Backend gaps noted (not fixed here).** `GET /organization/clients` has no search; the openapi lists a spurious `?id=`
+  on some `PUT` and `POST` routes; a company cannot tell, from `/me/context`, whether it may run clients before it has one.

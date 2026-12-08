@@ -1,23 +1,43 @@
 import { cn } from "@/components/ui";
 import { DiamondMark } from "./diamond-mark";
 
-/** The logo of Tenshi (neon cyan with a pink glow). The wordmark comes from the public configuration. */
+/**
+ * The logo of Tenshi (neon cyan with a pink glow). The wordmark comes from the public configuration. A company with
+ * its own brand passes `image` (the address of its logo in this web) and its name as `brand`: the mark is then its
+ * logo and the word its name.
+ */
 export function Logo({
   brand,
   size = 30,
   withWordmark = true,
+  image = null,
   className,
 }: {
   brand: string;
   size?: number;
   withWordmark?: boolean;
+  /** The logo of the company, served by this web; without it the diamond of the app. */
+  image?: string | null;
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <DiamondMark size={size} />
+    <span className={cn("inline-flex min-w-0 items-center gap-2.5", className)}>
+      {image === null ? (
+        <DiamondMark size={size} />
+      ) : (
+        // The logo comes from this web (`/brand/logo/...`), so a plain image keeps the CSP `img-src 'self'`
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={image}
+          alt={withWordmark ? "" : brand}
+          width={size}
+          height={size}
+          className="shrink-0 object-contain"
+          style={{ width: size, height: size }}
+        />
+      )}
       {withWordmark ? (
-        <span className="font-display text-[17px] font-extrabold tracking-[0.08em] text-text">
+        <span className="truncate font-display text-[17px] font-extrabold tracking-[0.08em] text-text">
           {brand}
         </span>
       ) : null}

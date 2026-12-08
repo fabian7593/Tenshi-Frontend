@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { can, type SessionContext } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
+import { clientsTabsShow } from "@/features/agency/server";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { InvitationsTable, type InvitationView } from "./components/invitations-table";
@@ -53,11 +54,21 @@ export async function OrgFrame({
 }) {
   const t = await getTranslations("organizations.area");
   const name = context.organization?.name ?? "";
-  const tabs = orgTabs(context, (await loadSaas()).customRoles);
+  const saas = await loadSaas();
+  const tabs = orgTabs(context, saas.customRoles);
+  const inCompany = context.tenancy === "multi" && context.organization !== null;
+  // The tabs of the brand and of the agency exist only where the app turns them on
+  const brand = inCompany && saas.branding !== "off" && can(context, "organization.update");
+  // A company with no client yet is not an agency to the backend, and still creates its first one from here
+  const clients =
+    inCompany && (await clientsTabsShow((await requireContext()).session, context, saas));
   const items = [
     ...(tabs.members ? [{ href: "/org/members", label: t("members") }] : []),
     ...(tabs.invitations ? [{ href: "/org/invitations", label: t("invitations") }] : []),
     ...(tabs.roles ? [{ href: "/org/roles", label: t("roles") }] : []),
+    ...(clients ? [{ href: "/org/clients", label: t("clients") }] : []),
+    ...(clients ? [{ href: "/org/team-access", label: t("teamAccess") }] : []),
+    ...(brand ? [{ href: "/org/brand", label: t("brand") }] : []),
     ...(tabs.settings ? [{ href: "/org/settings", label: t("settings") }] : []),
   ];
   return (

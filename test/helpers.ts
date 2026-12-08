@@ -29,6 +29,8 @@ export function makeContext(overrides: Partial<SessionContext> = {}): SessionCon
     user: { id: "1", email: "user@example.com", name: "Example User" },
     role: { code: "client", name: "Client", level: 10, systemKey: "client" },
     organization: null,
+    agencyAccess: null,
+    branding: null,
     support: null,
     canCreateOrganization: false,
     createOrganizationDenied: null,

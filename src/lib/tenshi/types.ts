@@ -30,6 +30,15 @@ export interface RequestOptions<S extends z.ZodType | undefined = undefined> {
   body?: unknown;
   /** A file to send as `multipart/form-data` (the body is then this, not JSON). */
   formData?: FormData;
+  /** Raw bytes to send as they are (a resumable upload chunk); `headers` carries the content type. */
+  rawBody?: Uint8Array;
+  /**
+   * A good answer has no JSON body (a resumable upload answers 201 or 204 with headers): the Result carries
+   * `{ status, location, offset }` and the body is not read. An error answer is read as always.
+   */
+  headersOnly?: boolean;
+  /** Extra request headers (the resumable upload protocol); never the key or the token. */
+  headers?: Readonly<Record<string, string>>;
   /**
    * The answer is a file (a PDF): a good answer is returned as `{ bytes, contentType, disposition }` and is not read as
    * JSON. An error answer is read as always.

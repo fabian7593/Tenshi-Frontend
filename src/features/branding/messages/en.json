@@ -1,0 +1,83 @@
+{
+  "branding": {
+    "nav": { "title": "Brand" },
+    "page": {
+      "title": "Brand",
+      "description": "How {name} looks to its people and on its own sign-in page."
+    },
+    "readOnly": "You can see the brand but not change it.",
+    "plan": {
+      "title": "Your plan does not include your own brand",
+      "body": "The plan {plan} has no logo or color of your own. What you saved is kept and comes back when your plan has it.",
+      "bodyNoName": "Your plan has no logo or color of your own. What you saved is kept and comes back when your plan has it.",
+      "change": "Change plan",
+      "whiteLabel": "The address, and hiding the app brand, need a plan with white label.",
+      "whiteLabelOff": "Your own sign-in address and hiding the app brand are not part of this app."
+    },
+    "name": {
+      "label": "Display name",
+      "hint": "Shown in the bar instead of the company name. Leave it empty to use the company name ({name})."
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "PNG, JPEG or WebP, up to {size}, between {min} and {max} pixels on each side.",
+      "none": "No logo yet",
+      "alt": "Logo of {name}",
+      "choose": "Choose a logo",
+      "change": "Change logo",
+      "remove": "Remove logo",
+      "uploading": "Uploading the logo",
+      "saved": "Logo saved.",
+      "removed": "Logo removed.",
+      "tooBig": "That file is bigger than {size}.",
+      "wrongType": "That file is not a PNG, JPEG or WebP image.",
+      "failed": "The logo could not be uploaded. Try again.",
+      "uploadsOff": "Uploading a logo is not available right now."
+    },
+    "color": {
+      "title": "Color",
+      "label": "Accent color",
+      "hint": "Buttons, links and the active item of the menu. Leave it empty to use the color of the app.",
+      "picker": "Pick a color",
+      "reset": "Use the color of the app",
+      "checksTitle": "Is it readable?",
+      "light": "On the light theme",
+      "dark": "On the dark theme",
+      "text": "Text on the color",
+      "ratio": "{ratio} of {min}",
+      "ok": "Passes",
+      "fails": "Too low",
+      "tooLight": "too light for this theme",
+      "tooDark": "too dark for this theme",
+      "rule": "The color needs a contrast of 3 to 1 on each theme, and its text 4.5 to 1 (WCAG AA).",
+      "invalid": "Write a color like #1a73e8."
+    },
+    "preview": {
+      "title": "Preview",
+      "light": "Light",
+      "dark": "Dark",
+      "label": "Preview of the app in the {theme} theme",
+      "menuItem": "Home",
+      "menuOther": "Reports",
+      "heading": "Welcome back",
+      "button": "Save",
+      "link": "See details",
+      "powered": "Powered by"
+    },
+    "address": {
+      "title": "Sign-in address",
+      "label": "Address",
+      "hint": "Your people sign in at {example}. Use {min} to {max} letters, numbers and hyphens.",
+      "warning": "If you change the address, the old link stops working. Tell your people the new one.",
+      "wait": "An address you give up stays on hold for {days} days before another company can take it.",
+      "current": "Now at {path}"
+    },
+    "powered": {
+      "label": "Hide “powered by”",
+      "hint": "Your people will not see the name of this app anywhere."
+    },
+    "save": "Save brand",
+    "saved": "Brand saved.",
+    "signIn": { "welcome": "Sign in to {name}" }
+  }
+}

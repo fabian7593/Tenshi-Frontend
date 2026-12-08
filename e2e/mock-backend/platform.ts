@@ -2,6 +2,7 @@ import { EMAIL_REGEX } from "../../src/lib/validation";
 import { OAUTH_PROVIDERS } from "./oauth";
 import { customRolesOn } from "./roles";
 import { supportAccess, VISIT_MINUTES } from "./support";
+import { tenancyState } from "./tenancy-state";
 import { TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, USERS, type MockUser } from "./users";
 
 /** Data and routes of phase 1b for the mock backend: users, roles, permissions, audit, 2FA, privacy, recovery. */
@@ -23,6 +24,8 @@ export interface Call {
   /** The bytes of a multipart request (a receipt uploaded), which `body` cannot hold. */
   raw?: Buffer;
   contentType?: string;
+  /** The request headers a route may read (lower case): the tus upload sends its length and offset in them. */
+  headers?: Record<string, string>;
 }
 export interface Actor {
   user: MockUser;
@@ -442,6 +445,9 @@ export function createPlatformMock(
           saas: {
             ...CAPABILITIES.saas,
             org_custom_roles: customRolesOn(),
+            org_branding: tenancyState.branding,
+            sub_accounts: tenancyState.subAccounts,
+            sub_account_billing: tenancyState.billing,
             support_access: supportAccess(),
             support_session_minutes: VISIT_MINUTES,
           },

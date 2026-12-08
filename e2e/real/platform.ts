@@ -33,7 +33,13 @@ export async function adminToken(real: Real): Promise<string> {
 /** Makes a public plan with its prices. The code carries the run, so two runs never meet. */
 export async function createPlan(
   real: Real,
-  spec: { label: string; prices: PriceSpec[] },
+  spec: {
+    label: string;
+    prices: PriceSpec[];
+    /** The limits by metric (`{ client_workspaces: 3 }`) and the features (`["branding", "white_label"]`). */
+    limits?: Record<string, number>;
+    features?: string[];
+  },
 ): Promise<PlanFixture> {
   const { api } = real;
   const token = await adminToken(real);
@@ -50,8 +56,8 @@ export async function createPlan(
       description: "A plan made by the end-to-end tests.",
       is_public: true,
       is_default: false,
-      limits: {},
-      features: [],
+      limits: spec.limits ?? {},
+      features: spec.features ?? [],
       credits: {},
     },
   });

@@ -107,6 +107,8 @@ export interface MySubscription {
   subscription: SubscriptionView | null;
   /** The owner never had a free trial and has no current subscription. */
   trialAvailable: boolean;
+  /** The agency's subscription covers this space: no plan to buy, no payment, and the pay buttons are not drawn. */
+  covered: boolean;
 }
 
 /** The state shown as a badge. A subscription set to end says so before anything else. */

@@ -42,6 +42,15 @@ export interface ErrorView {
   issues?: readonly ApiIssue[];
   /** The numbers a text may use (`limit`, `used`...), taken from `data`. */
   facts?: IssueParams;
+  /** `low_contrast` of a brand color: one entry per theme, saying which one failed and why. */
+  details?: readonly ThemeDetail[];
+}
+
+/** What the backend says about one theme when the accent color of a company does not reach the contrast. */
+export interface ThemeDetail {
+  theme: string;
+  ok: boolean;
+  reason: string | null;
 }
 
 const scalar = z.union([z.string().max(200), z.number(), z.boolean()]);
@@ -54,10 +63,20 @@ const dataSchema = z.object({
   reason: z.string().max(80).optional(),
   field: z.string().max(100).optional(),
   errors: z.array(issueSchema).max(50).optional(),
+  details: z
+    .array(
+      z.object({
+        theme: z.string().max(20),
+        ok: z.boolean(),
+        reason: z.string().max(40).nullish(),
+      }),
+    )
+    .max(10)
+    .optional(),
 });
 const bodySchema = z.object({ data: z.looseObject(dataSchema.shape) });
 
-const LEFT_OUT = new Set(["reason", "field", "errors", "rules"]);
+const LEFT_OUT = new Set(["reason", "field", "errors", "rules", "details"]);
 
 /** The numbers and flags of `data`, minus the codes that have their own place (`seats_limit` brings `limit`, `used`). */
 function factsOf(data: Record<string, unknown>): IssueParams | undefined {
@@ -93,6 +112,13 @@ export function errorViewOf(error: ApiError): ErrorView {
   }
   const facts = factsOf(data);
   if (facts !== undefined) view.facts = facts;
+  if (data.details !== undefined) {
+    view.details = data.details.map((item) => ({
+      theme: item.theme,
+      ok: item.ok,
+      reason: item.reason ?? null,
+    }));
+  }
   return view;
 }
 

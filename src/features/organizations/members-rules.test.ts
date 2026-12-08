@@ -48,7 +48,7 @@ const as = (
     user: { id: "me", email: "me@example.com", name: "Me Myself" },
     role: { code: "x", name: "X", level, systemKey },
     tenancy: "multi",
-    organization: { id: "org-1", name: "Acme", role: "x", closesAt: null },
+    organization: { id: "org-1", name: "Acme", role: "x", closesAt: null, kind: "standard" },
     permissions: new Map(permissions.map((key) => [key, "all"] as const)),
   });
 

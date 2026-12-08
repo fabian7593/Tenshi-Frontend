@@ -75,5 +75,18 @@ export const organizationsNav: NavEntry[] = [
  * The entries of the app for an app that does or does not let each company edit its roles: without it the Roles tab is
  * not there (no tab, no palette entry, no page).
  */
-export const navFor = (entries: readonly NavEntry[], customRoles: boolean): NavEntry[] =>
-  customRoles ? [...entries] : entries.filter((entry) => entry.id !== ROLES_TAB_ID);
+export const navFor = (
+  entries: readonly NavEntry[],
+  customRoles: boolean,
+  switches: { branding?: boolean; subAccounts?: boolean } = {},
+): NavEntry[] =>
+  entries.filter(
+    (entry) =>
+      (customRoles || entry.id !== ROLES_TAB_ID) &&
+      (switches.branding !== false || entry.id !== BRAND_TAB_ID) &&
+      (switches.subAccounts !== false || !AGENCY_TAB_IDS.has(entry.id)),
+  );
+
+/** The tab "Brand" (it exists only where the app turns company branding on) and the tabs of the agency. */
+const BRAND_TAB_ID = "org.brand";
+const AGENCY_TAB_IDS = new Set(["org.clients", "org.team_access"]);

@@ -10,6 +10,7 @@ import { loadBilling, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { canManageBilling } from "./access";
 import { methodsOf } from "./provider-adapters";
+import { CoveredCard } from "./components/covered-card";
 import { PlanChooser } from "./components/plan-chooser";
 import { SubscriptionSummary } from "./components/subscription-summary";
 import { UsageBars } from "./components/usage-bars";
@@ -62,9 +63,12 @@ export async function SubscriptionPage() {
   if (access === null) return <NoAccess />;
   const [mine, catalog] = await Promise.all([getMySubscription(access.session), loadPublicPlans()]);
   const payable = catalog.ok && methodsOf(catalog.value.providers, { savesCard: false }).length > 0;
+  const covered = mine.ok && mine.value.covered;
   return (
-    <Frame money={payable && canManageBilling(access.context)}>
-      {mine.ok ? (
+    <Frame money={!covered && payable && canManageBilling(access.context)}>
+      {covered ? (
+        <CoveredCard agencyName={access.context.agencyAccess?.agencyName ?? null} />
+      ) : mine.ok ? (
         <SubscriptionSummary
           payable={payable}
           data={mine.value}
@@ -84,9 +88,15 @@ export async function SubscriptionPage() {
 export async function UsagePage() {
   const { access } = await openBillingPage();
   if (access === null) return <NoAccess />;
-  const [usage, catalog] = await Promise.all([getMyUsage(access.session), loadPublicPlans()]);
+  const [usage, catalog, mine] = await Promise.all([
+    getMyUsage(access.session),
+    loadPublicPlans(),
+    getMySubscription(access.session),
+  ]);
+  const covered = mine.ok && mine.value.covered;
   const t = await getTranslations("billing.usage");
   const money =
+    !covered &&
     catalog.ok &&
     methodsOf(catalog.value.providers, { savesCard: false }).length > 0 &&
     canManageBilling(access.context);
@@ -94,7 +104,7 @@ export async function UsagePage() {
     <Frame money={money}>
       <p className="m-0 text-sm text-muted">{t("description")}</p>
       {usage.ok ? (
-        <UsageBars metrics={usage.value} canChange={canManageBilling(access.context)} />
+        <UsageBars metrics={usage.value} canChange={!covered && canManageBilling(access.context)} />
       ) : (
         <LoadError />
       )}
@@ -139,6 +149,8 @@ export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<P
       />
       {!catalog.ok || !mine.ok ? (
         <LoadError />
+      ) : mine.value.covered ? (
+        <CoveredCard agencyName={access.context.agencyAccess?.agencyName ?? null} />
       ) : catalog.value.plans.length === 0 ? (
         <InlineAlert tone="info">{t("description")}</InlineAlert>
       ) : (

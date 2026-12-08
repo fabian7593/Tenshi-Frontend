@@ -39,7 +39,7 @@ export function useErrorText() {
 
   const reasonText = (view: ErrorView): string | null => {
     if (view.reason === undefined || !t.has(`reason.${view.reason}`)) return null;
-    return t(`reason.${view.reason}`, { limit: 0, used: 0, ...view.facts });
+    return t(`reason.${view.reason}`, { limit: 0, used: 0, available_at: "", ...view.facts });
   };
 
   /** The text of a whole failed call: the reason, else the wrong fields, else what the kind of failure says. */

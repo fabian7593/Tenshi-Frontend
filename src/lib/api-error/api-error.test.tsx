@@ -30,6 +30,37 @@ describe("errorViewOf", () => {
     expect(view.issues).toEqual([{ field: "name", code: "too_long", params: { max: 150 } }]);
   });
 
+  it("keeps what a low contrast says about each theme and never the numbers of the info", () => {
+    const view = errorViewOf(
+      http(400, {
+        data: {
+          reason: "low_contrast",
+          field: "accent_color",
+          errors: [{ field: "accent_color", code: "invalid", params: { reason: "low_contrast" } }],
+          details: [
+            { theme: "light", ok: false, reason: "too_light", ratio: 1.4, required: 3 },
+            { theme: "dark", ok: true, reason: null, ratio: 9 },
+          ],
+        },
+        info: SECRET,
+      }),
+    );
+    expect(view.reason).toBe("low_contrast");
+    expect(view.details).toEqual([
+      { theme: "light", ok: false, reason: "too_light" },
+      { theme: "dark", ok: true, reason: null },
+    ]);
+    expect(view.facts).toBeUndefined();
+    expect(JSON.stringify(view)).not.toContain("INTERNAL");
+  });
+
+  it("keeps the date a retired address is on hold until, as a fact for the text", () => {
+    const view = errorViewOf(
+      http(409, { data: { reason: "slug_retired", available_at: "2027-03-01" } }),
+    );
+    expect(view.facts).toEqual({ available_at: "2027-03-01" });
+  });
+
   it("tells the kinds of failure apart", () => {
     expect(errorViewOf(http(403, null)).kind).toBe("forbidden");
     expect(errorViewOf(http(429, null)).kind).toBe("tooMany");

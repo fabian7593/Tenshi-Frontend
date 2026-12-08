@@ -34,7 +34,10 @@ describe("context", () => {
       name: "Org",
       role: "org_owner",
       closesAt: null,
+      kind: "standard",
     });
+    expect(context.agencyAccess).toBeNull();
+    expect(context.branding).toBeNull();
     expect(context.createOrganizationDenied).toBeNull();
     expect(context.permissions.get("document.get_one")).toBe("own");
     expect(context.role.systemKey).toBe("admin");
@@ -42,6 +45,54 @@ describe("context", () => {
       meContextSchema.parse({ ...wire, organization: null, tenancy: "single" }),
     );
     expect(single.organization).toBeNull();
+  });
+
+  it("reads the kind of the company, the agency of an agency person and the brand that applies", () => {
+    const context = contextFromWire(
+      meContextSchema.parse({
+        ...wire,
+        organization: { ...wire.organization, kind: "client" },
+        agency_access: { agency_id: "org-1", agency_name: "Acme Studio", agency_role: "manager" },
+        branding: {
+          display_name: "Bella Bakery",
+          logo_url: "/organization/branding/logo_file/0123456789abcdef01234567.png",
+          accent_color: "#1A73E8",
+          hide_powered_by: true,
+        },
+      }),
+    );
+    expect(context.organization?.kind).toBe("client");
+    expect(context.agencyAccess).toEqual({
+      agencyId: "org-1",
+      agencyName: "Acme Studio",
+      agencyRole: "manager",
+    });
+    expect(context.branding).toEqual({
+      displayName: "Bella Bakery",
+      logoSrc: "/brand/logo/0123456789abcdef01234567.png",
+      accent: "#1a73e8",
+      hidePoweredBy: true,
+    });
+  });
+
+  it("drops a logo address that is not a logo file and an accent that is not a color", () => {
+    const context = contextFromWire(
+      meContextSchema.parse({
+        ...wire,
+        branding: {
+          display_name: "X",
+          logo_url: "https://elsewhere.example/logo.png",
+          accent_color: "red",
+          hide_powered_by: false,
+        },
+      }),
+    );
+    expect(context.branding).toEqual({
+      displayName: "X",
+      logoSrc: null,
+      accent: null,
+      hidePoweredBy: false,
+    });
   });
 
   it("reads the scheduled closing and why a company cannot be created", () => {
@@ -136,7 +187,7 @@ describe("needsCompany", () => {
       needsCompany(
         makeContext({
           ...base,
-          organization: { id: "1", name: "A", role: "owner", closesAt: null },
+          organization: { id: "1", name: "A", role: "owner", closesAt: null, kind: "standard" },
         }),
       ),
     ).toBe(false);

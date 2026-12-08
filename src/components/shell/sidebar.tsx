@@ -37,13 +37,22 @@ export function Sidebar({
         aria-label={collapsed ? t("home") : undefined}
         className="shrink-0 rounded-md px-3 py-1 no-underline"
       >
-        <Logo brand={props.brand} withWordmark={!collapsed} />
+        <Logo
+          brand={props.companyBrand?.name ?? props.brand}
+          image={props.companyBrand?.logo ?? null}
+          withWordmark={!collapsed}
+        />
       </Link>
       <VScroll className="-mx-1 px-1 py-2">
         <nav aria-label={t("mainMenu")} className="w-full">
           <NavList groups={props.groups} collapsed={collapsed} />
         </nav>
       </VScroll>
+      {props.companyBrand?.poweredBy == null || collapsed ? null : (
+        <p data-testid="powered-by" className="m-0 shrink-0 px-3 text-xs text-muted">
+          {t("poweredBy", { brand: props.companyBrand.poweredBy })}
+        </p>
+      )}
       {frontendConfig.LAYOUT.SIDEBAR.COLLAPSIBLE ? (
         <div className={cn("flex w-full shrink-0 flex-col gap-1", collapsed && "items-center")}>
           <IconButton

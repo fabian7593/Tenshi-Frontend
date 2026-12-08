@@ -35,6 +35,13 @@ export interface TenshiClient {
 }
 
 const IP_CHARS = /^[0-9a-fA-F:.]{2,45}$/;
+/** Headers the client owns: a caller can never replace the key, the token or the request id. */
+const PROTECTED_HEADERS = new Set([
+  "x-api-key",
+  "authorization",
+  "x-request-id",
+  "x-forwarded-for",
+]);
 const REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
 /** What a key of idempotency may be: the one the web makes (a UUID) and anything alike. */
 export const IDEMPOTENCY_KEY = /^[A-Za-z0-9._-]{8,64}$/;
@@ -157,6 +164,9 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
       headers.set("idempotency-key", call.idempotencyKey);
     if (call.body !== undefined && call.formData === undefined)
       headers.set("content-type", "application/json");
+    for (const [name, value] of Object.entries(call.headers ?? {})) {
+      if (!PROTECTED_HEADERS.has(name.toLowerCase())) headers.set(name, value);
+    }
     if (call.binary === true) headers.set("accept", "*/*");
 
     const deadline = AbortSignal.timeout(timeoutMs);
@@ -171,9 +181,11 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
         body:
           call.formData !== undefined
             ? call.formData
-            : call.body === undefined
-              ? undefined
-              : JSON.stringify(call.body),
+            : call.rawBody !== undefined
+              ? (call.rawBody as BodyInit)
+              : call.body === undefined
+                ? undefined
+                : JSON.stringify(call.body),
         redirect: call.redirect ?? "error",
         cache: "no-store",
         signal,
@@ -196,6 +208,15 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
         });
       }
       return ok({ redirect: location } as Output<S>);
+    }
+
+    if (call.headersOnly === true && response.ok) {
+      await response.body?.cancel();
+      return ok({
+        status: response.status,
+        location: response.headers.get("location"),
+        offset: response.headers.get("upload-offset"),
+      } as Output<S>);
     }
 
     // A file (a PDF): the bytes of a good answer are handed over as they are; an error answer is read as text below

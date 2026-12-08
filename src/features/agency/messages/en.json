@@ -1,0 +1,146 @@
+{
+  "agency": {
+    "nav": { "clients": "Clients", "teamAccess": "Team access" },
+    "clients": {
+      "title": "Clients",
+      "description": "The spaces you run for your clients.",
+      "new": "New client",
+      "search": "Search clients",
+      "table": "Client spaces",
+      "columns": {
+        "name": "Client",
+        "status": "Status",
+        "plan": "Plan",
+        "members": "People",
+        "billing": "Billing"
+      },
+      "status": { "active": "Active", "suspended": "Suspended", "closed": "Closed" },
+      "filters": {
+        "status": "Status",
+        "transferred": "Handed over",
+        "yes": "Handed over",
+        "no": "Not handed over"
+      },
+      "covered": "Covered by {agency}",
+      "own": "Pays for itself",
+      "transferred": "Handed over",
+      "membersOf": "{used} of {limit}",
+      "membersNoLimit": "{used}",
+      "enter": "Enter",
+      "open": "Open {name}",
+      "pageNote": "The search and filters apply to the clients on this page.",
+      "empty": {
+        "title": "No clients yet",
+        "body": "Create a space for your first client. It has its own people, plan and data."
+      }
+    },
+    "overview": {
+      "title": "Overview",
+      "clients": "Clients",
+      "active": "Active",
+      "suspended": "Suspended",
+      "members": "People in all spaces",
+      "byPlan": "By plan",
+      "noPlan": "No plan"
+    },
+    "create": {
+      "title": "New client",
+      "body": "Only a name is needed. You can invite people and assign your team afterwards.",
+      "name": "Client name",
+      "submit": "Create client",
+      "cancel": "Cancel",
+      "done": "Client created."
+    },
+    "detail": {
+      "title": "Client",
+      "back": "Back to clients",
+      "notFound": "That client does not exist.",
+      "enter": "Enter this client",
+      "handedOver": "This client was handed over. You no longer have access to its space.",
+      "assignments": {
+        "title": "Assigned people",
+        "body": "People of your agency whose rule says “assigned” enter only the clients they are assigned to.",
+        "empty": "Nobody is assigned to this client yet.",
+        "add": "Assign",
+        "pick": "Person to assign",
+        "pickPlaceholder": "Choose a person",
+        "none": "Everyone in your team is already assigned.",
+        "remove": "Remove {name}",
+        "removeBody": "Their access to this client ends at once and their open sessions in it close.",
+        "added": "Person assigned.",
+        "removed": "Assignment removed.",
+        "assignedBy": "Assigned by {name}"
+      }
+    },
+    "transfer": {
+      "title": "Hand over to the client",
+      "body": "The client becomes the owner of this space and your agency stops having access to it. Only the owner of the agency can do it.",
+      "steps": "First enter this space and invite the person from Invitations, then wait until they accept. Only then type their email here.",
+      "email": "Email of the new owner",
+      "emailHint": "They must already be a member of the space and not work in your agency.",
+      "open": "Hand over…",
+      "dialogTitle": "Hand over {name}",
+      "explain": "You will lose access to {name} and its people, data and billing. This cannot be undone from the agency; the client may keep you as a collaborator.",
+      "typeName": "Type the name of the space to confirm: {name}",
+      "confirm": "Hand over",
+      "cancel": "Cancel",
+      "done": "{name} was handed over."
+    },
+    "rules": {
+      "title": "Team access",
+      "description": "What each role of your agency can do inside the client spaces.",
+      "table": "Rules by agency role",
+      "explain": "A role with no rule does not enter any client. A rule gives the role a role inside the spaces and says where: in all of them, or only in the ones the person is assigned to.",
+      "warning": "Saving or removing a rule closes the open sessions of those people in the client spaces at once.",
+      "agencyRole": "Agency role",
+      "clientRole": "Role in the spaces",
+      "scope": "Where",
+      "scopeAll": "All clients",
+      "scopeAssigned": "Assigned clients only",
+      "none": "No access",
+      "save": "Save",
+      "remove": "Remove rule",
+      "saved": "Rule saved.",
+      "removed": "Rule removed.",
+      "empty": "There are no roles to set a rule for.",
+      "readOnly": "You can see these rules but not change them."
+    },
+    "switcher": {
+      "title": "Clients of {agency}",
+      "empty": "No clients",
+      "suspended": "Suspended"
+    },
+    "strip": {
+      "text": "You are in {client}, of {agency}",
+      "back": "Back to the agency"
+    },
+    "enter": {
+      "notAssigned": "You are not assigned to this client.",
+      "failed": "You could not enter this client."
+    },
+    "decision": {
+      "title": "Your agency",
+      "pending": "{agency} handed this space over to you. It has no access until you decide.",
+      "collaborator": "{agency} stays as a collaborator with the role {role}.",
+      "keepTitle": "Keep as a collaborator",
+      "keepBody": "The agency keeps working here with a role you choose. It is never the owner.",
+      "role": "Role",
+      "keep": "Keep agency",
+      "kept": "The agency stays as a collaborator.",
+      "removeTitle": "Remove the agency",
+      "removeBody": "The agency and its people lose access for good. This cannot be undone.",
+      "remove": "Remove agency…",
+      "removeDialog": "Remove {agency}",
+      "typeName": "Type the name of the agency to confirm: {agency}",
+      "confirm": "Remove agency",
+      "cancel": "Cancel",
+      "removed": "The agency was removed."
+    },
+    "covered": {
+      "title": "Covered by {agency}",
+      "body": "The subscription of {agency} pays for this space, so there is nothing to pay here.",
+      "generic": "Covered by the managing account",
+      "genericBody": "The subscription of the account that manages this space pays for it, so there is nothing to pay here."
+    }
+  }
+}

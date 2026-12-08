@@ -130,6 +130,9 @@
       "members": "Members",
       "invitations": "Invitations",
       "roles": "Roles",
+      "clients": "Clients",
+      "teamAccess": "Team access",
+      "brand": "Brand",
       "settings": "Settings"
     },
     "members": {
