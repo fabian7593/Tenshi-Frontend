@@ -63,6 +63,9 @@ test.describe("the clients of an agency", () => {
     await expect(page.getByRole("link", { name: "Casa Cafe" }).first()).toBeVisible();
     // The agency pays: each row says so
     await expect(page.getByText("Covered by Acme Inc.").first()).toBeVisible();
+    // The totals per plan show the name of the plan, never its code
+    await expect(page.getByTestId("clients-overview")).toContainText("Pro: 2");
+    await expect(page.getByTestId("clients-overview")).not.toContainText("pro: 2");
 
     // The search works on the page of clients
     await page.getByRole("searchbox", { name: "Search clients" }).fill("Bella");
@@ -88,11 +91,11 @@ test.describe("the clients of an agency", () => {
     await expect(page.getByRole("link", { name: "Eve Eatery" })).toHaveCount(0);
   });
 
-  test("when each client pays for itself there is no limit sheet and nothing is covered", async ({
+  test("when each client pays for itself nothing is covered, and the limit of the plan still applies", async ({
     page,
     request,
   }) => {
-    await agencyOn(request, { billing: "each", client_limit: 2 });
+    await agencyOn(request, { billing: "each", client_limit: 3 });
     await signIn(page, USERS.owner);
     await open(page, "/org/clients");
     await expect(page.getByText("Covered by Acme Inc.")).toHaveCount(0);
@@ -101,6 +104,17 @@ test.describe("the clients of an agency", () => {
     await page.getByLabel("Client name").fill("Free Fruit");
     await page.getByRole("button", { name: "Create client" }).click();
     await expect(page.getByRole("link", { name: "Free Fruit" }).first()).toBeVisible();
+    // A space that pays for itself is still one more space of the agency: the fourth is refused like with "parent"
+    await page.getByTestId("new-client").click();
+    await page.getByLabel("Client name").fill("Gold Grill");
+    await page.getByRole("button", { name: "Create client" }).click();
+    await expect(
+      page
+        .getByRole("dialog")
+        .getByText(/Change plan|plan/i)
+        .first(),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Gold Grill" })).toHaveCount(0);
   });
 
   test("a rule gives a role its access and removing it takes it away", async ({

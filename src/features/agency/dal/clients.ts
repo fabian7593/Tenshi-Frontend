@@ -56,7 +56,11 @@ export async function loadClients(
         clients: totals.clients,
         members: totals.members,
         byStatus: totals.by_status,
-        byPlan: totals.by_plan.map((item) => ({ code: item.plan_code, count: item.count })),
+        byPlan: totals.by_plan.map((item) => ({
+          code: item.plan_code,
+          name: item.plan_name ?? null,
+          count: item.count,
+        })),
       },
       rows: items.map((item) => ({
         id: item.id,

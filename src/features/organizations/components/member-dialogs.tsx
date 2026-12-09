@@ -44,7 +44,7 @@ export function ChangeRoleDialog({
         onOpenChange(next);
       }}
       title={t("title", { name: memberName })}
-      description={t("body")}
+      description={t("body", { name: memberName })}
       footer={
         <>
           <Button

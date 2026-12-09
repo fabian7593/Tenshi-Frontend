@@ -1,4 +1,4 @@
-import { loadBilling, requireContext } from "@/features/auth/server";
+import { loadBilling, requireFrameContext } from "@/features/auth/server";
 import { canManageBilling } from "@/features/billing/server";
 import { hasWallet } from "@/features/credits/server";
 import { NeedSheetHost } from "./components/need-sheet-host";
@@ -9,7 +9,8 @@ import { NeedSheetHost } from "./components/need-sheet-host";
  * itself opens in the browser when the client of the API leaves its note.
  */
 export async function NeedSheet() {
-  const { context } = await requireContext();
+  // Part of the frame: the gate of the terms is decided by the page
+  const { context } = await requireFrameContext();
   const billing = await loadBilling();
   const manage = canManageBilling(context);
   return (

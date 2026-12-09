@@ -276,7 +276,7 @@
     "organizations": "Your companies",
     "noOrganization": "No company",
     "poweredBy": "Powered by {brand}",
-    "clients": { "title": "Clients of {agency}" },
+    "clients": { "title": "Clients of {agency}", "current": "You are here" },
     "roles": {
       "owner": "Owner",
       "admin": "Admin",

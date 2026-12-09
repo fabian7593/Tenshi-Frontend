@@ -5,7 +5,7 @@
 | `npm test` / `npm run test:coverage`       | Vitest: units, components, Server Actions, the CLI, the templates and their contrast                                                                         |
 | `npm run typecheck`                        | TypeScript, strict                                                                                                                                           |
 | `npm run lint` / `npm run format:check`    | ESLint (with the layer rules and jsx-a11y) and Prettier                                                                                                      |
-| `npm run messages`                         | Fails when a message is missing in a language                                                                                                                |
+| `npm run messages`                         | Fails when a message is missing in a language, or when a call `t("key")` leaves out the values its text asks for (`{name}`)                                  |
 | `npm run licenses`                         | Checks the license of every dependency                                                                                                                       |
 | `npm run tf -- contract sync --check`      | Fails when `contract/` is older than the backend                                                                                                             |
 | `npm run tf -- config schema --check`      | Fails when the JSON Schema is older than the zod schema                                                                                                      |

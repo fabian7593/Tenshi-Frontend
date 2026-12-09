@@ -297,7 +297,12 @@ the app pages: «Accept the terms to continue», with the missing boxes and one 
 **Where it is decided.** On the server, for **every** request that reaches a page (a first visit and a step made inside the
 app alike): while `consents_missing` is not empty, a page of the app does not run, so its data is neither read nor sent in
 the HTML, and the person is sent to `/accept-terms?returnTo=…` (the address is checked: only pages of the app). Deciding
-it in the browser would hide the page but still send its data. The gate stays open for: `/accept-terms` itself, the
+it in the browser would hide the page but still send its data. **The pages decide it, never a layout**: each page of the
+shell calls `requireContext` (directly or through `openPage`), while the frame (the shell layout, its notices and sheets)
+uses `requireFrameContext`, the same session without the gate. A layout is not drawn again when the person moves from page
+to page, so a redirect thrown there would stay in the browser's copy of the frame and fire on every step (a loop on
+`/accept-terms`). That is the practice Next.js recommends (checks close to the data, not in layouts), and a test reads the
+source to keep it so. The gate stays open for: `/accept-terms` itself, the
 account area (including privacy and sign out: the law wants the person to be able to see or erase their data without
 accepting), `/billing/return` (a payment left half way must be able to be confirmed) and the public pages `/terms` and
 `/privacy`.

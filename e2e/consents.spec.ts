@@ -165,6 +165,34 @@ test.describe("a new version of the terms", () => {
     await expect(page).toHaveURL(/\/billing\/plans/);
   });
 
+  test("signing in lands on the gate and stays there (the frame of the app never redirects)", async ({
+    page,
+    request,
+  }) => {
+    await intents(request, { consents: "on", acceptFor: USERS.client });
+    await intents(request, { consents: "newTerms" });
+    // The sign-in answers with the first page of the app already drawn. A redirect thrown by the layout stayed in the
+    // browser's copy of the frame (a layout is not drawn again on the next step), so the page went to the gate again
+    // and again
+    let steps = 0;
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) steps += 1;
+    });
+    await signIn(page, USERS.client);
+    await expect(page).toHaveURL(/\/accept-terms\?returnTo=/);
+    await expect(page.getByRole("heading", { name: "Accept the terms to continue" })).toBeVisible();
+    const landed = steps;
+    await page.waitForTimeout(1500);
+    expect(steps - landed).toBe(0);
+    // Accepting goes on to the page the sign-in was taking the person to, inside the frame of the app
+    await page.getByLabel(/I accept the terms of service/).check();
+    await page.getByRole("button", { name: "Accept and continue" }).click();
+    await expect(page.getByRole("heading", { name: "Accept the terms to continue" })).toHaveCount(
+      0,
+    );
+    await expect(page).not.toHaveURL(/accept-terms/);
+  });
+
   for (const theme of THEMES) {
     test(`the gate, the sign-up and the legal page have no accessibility violations (${theme})`, async ({
       page,

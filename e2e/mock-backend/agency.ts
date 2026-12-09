@@ -185,7 +185,8 @@ export function createAgencyMock(companies: CompaniesMock) {
         if (name.length > 150) return invalid("name", "too_long", { max: 150 });
         const used = workspacesOf(id).filter((item) => item.transferred !== true).length;
         const limit = tenancyState.clientLimit;
-        if (tenancyState.billing === "parent" && limit !== null && used >= limit)
+        // Like the backend: the plan limit counts the spaces the agency still owns with both billings (parent and each)
+        if (limit !== null && used >= limit)
           return refuse(402, "client_workspaces_limit", {
             metric: "client_workspaces",
             limit,
@@ -214,9 +215,11 @@ export function createAgencyMock(companies: CompaniesMock) {
         }));
         const statuses = new Map<string, number>();
         const byPlan = new Map<string, number>();
+        const planNames = new Map<string, string>();
         for (const item of items) {
           statuses.set(item.status, (statuses.get(item.status) ?? 0) + 1);
           byPlan.set(item.plan.code, (byPlan.get(item.plan.code) ?? 0) + 1);
+          planNames.set(item.plan.code, item.plan.name);
         }
         const byStatus = Object.fromEntries(statuses);
         const reply = paged(items, query, "The overview");
@@ -226,7 +229,11 @@ export function createAgencyMock(companies: CompaniesMock) {
             clients: items.length,
             by_status: byStatus,
             members: items.reduce((sum, item) => sum + item.members.used, 0),
-            by_plan: [...byPlan.entries()].map(([plan_code, count]) => ({ plan_code, count })),
+            by_plan: [...byPlan.entries()].map(([plan_code, count]) => ({
+              plan_code,
+              plan_name: planNames.get(plan_code) ?? null,
+              count,
+            })),
           },
           items: data,
         };

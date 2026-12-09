@@ -548,6 +548,11 @@ export function createCompaniesMock() {
           organization_id: member.organizationId,
           name: company?.name ?? "",
           role_code: member.role,
+          // The name of the role as the company sees it (backend 2.1m.4); the mock names only the system roles
+          role_name:
+            ({ owner: "Owner", admin: "Admin", member: "Member" } as Record<string, string>)[
+              member.role
+            ] ?? null,
           current: member.organizationId === current,
           status: company?.status ?? "active",
           // Only the owner learns why (the rest only see that it is suspended)

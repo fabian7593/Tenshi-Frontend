@@ -29,7 +29,14 @@ export const overviewWire = z.object({
     clients: z.number(),
     by_status: z.record(z.string(), z.number()),
     members: z.number(),
-    by_plan: z.array(z.object({ plan_code: z.string().nullable(), count: z.number() })),
+    by_plan: z.array(
+      z.object({
+        plan_code: z.string().nullable(),
+        /** Backend 2.1m.4: the name of the plan (shown instead of the code). */
+        plan_name: z.string().nullish(),
+        count: z.number(),
+      }),
+    ),
   }),
   items: z.array(overviewItemWire),
 });
@@ -96,7 +103,8 @@ export interface ClientTotals {
   clients: number;
   members: number;
   byStatus: Readonly<Record<string, number>>;
-  byPlan: readonly { code: string | null; count: number }[];
+  /** `name`: the name of the plan, shown before the code (`null`: no plan, or a backend that does not say). */
+  byPlan: readonly { code: string | null; name: string | null; count: number }[];
 }
 
 export interface Assignment {

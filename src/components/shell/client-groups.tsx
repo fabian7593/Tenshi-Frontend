@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Badge,
@@ -27,8 +28,9 @@ export function ClientGroupsMenu({
         <DropdownMenuItem
           key={item.id}
           disabled={item.suspended === true}
+          aria-current={item.current === true ? "true" : undefined}
           onSelect={() => {
-            onEnter(item.id);
+            if (item.current !== true) onEnter(item.id);
           }}
         >
           <span className="min-w-0 flex-1 truncate">{item.name}</span>
@@ -36,6 +38,9 @@ export function ClientGroupsMenu({
             <Badge tone="warning" className="ms-3">
               {t("company.suspended")}
             </Badge>
+          ) : null}
+          {item.current === true ? (
+            <Check className="ms-3 size-4 text-accent" aria-label={t("clients.current")} />
           ) : null}
         </DropdownMenuItem>
       ))}
@@ -67,14 +72,18 @@ export function ClientGroupsSheet({
             <button
               type="button"
               disabled={item.suspended === true}
+              aria-current={item.current === true ? "true" : undefined}
               onClick={() => {
-                onEnter(item.id);
+                if (item.current !== true) onEnter(item.id);
               }}
               className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start text-sm hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-70"
             >
               <span className="min-w-0 flex-1 truncate">{item.name}</span>
               {item.suspended === true ? (
                 <Badge tone="warning">{t("company.suspended")}</Badge>
+              ) : null}
+              {item.current === true ? (
+                <Check className="size-4 text-accent" aria-label={t("clients.current")} />
               ) : null}
             </button>
           </li>

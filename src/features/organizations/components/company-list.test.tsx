@@ -21,6 +21,24 @@ describe("CompanyList", () => {
     expect(enter).toHaveBeenCalledWith("o2");
   });
 
+  it("shows the name the company gave the role, never a code such as org_owner or CUSTOMER", () => {
+    renderIntl(
+      <CompanyList
+        items={[
+          { id: "o4", name: "Agencia Nube", role: "CUSTOMER", roleName: "Client", current: false },
+          { id: "o5", name: "Panaderia", role: "soporte", roleName: "Soporte", current: true },
+          { id: "o6", name: "Old", role: "org_owner", roleName: null, current: false },
+        ]}
+        enter={vi.fn(() => Promise.resolve())}
+      />,
+    );
+    expect(screen.getByText("Client")).toBeInTheDocument();
+    expect(screen.getByText("Soporte")).toBeInTheDocument();
+    expect(screen.queryByText("CUSTOMER")).toBeNull();
+    // Without a name (an older backend) the code is still shown, as before
+    expect(screen.getByText("org_owner")).toBeInTheDocument();
+  });
+
   it("marks a suspended company, hides Enter and tells the owner the reason", () => {
     const enter = vi.fn(() => Promise.resolve());
     renderIntl(

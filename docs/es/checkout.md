@@ -298,7 +298,13 @@ Cuando la persona acepta, las envía (`POST /privacy/consents/batch`, todas o ni
 **Dónde se decide.** En el servidor, para **cada** petición que llega a una página (una primera visita y un paso dado
 dentro de la app): mientras `consents_missing` no esté vacío, una página de la app no se ejecuta, así que sus datos ni se
 leen ni viajan en el HTML, y la persona va a `/accept-terms?returnTo=…` (la dirección se comprueba: solo páginas de la
-app). Decidirlo en el navegador ocultaría la página pero igual enviaría sus datos. La compuerta deja abiertas:
+app). Decidirlo en el navegador ocultaría la página pero igual enviaría sus datos. **Lo deciden las páginas, nunca un
+layout**: cada página del shell llama a `requireContext` (directo o por `openPage`), y el marco (el layout del shell, sus
+avisos y paneles) usa `requireFrameContext`, la misma sesión sin la compuerta. Un layout no se vuelve a dibujar cuando la
+persona pasa de una página a otra, así que una redirección lanzada ahí se quedaría en la copia del marco que guarda el
+navegador y se repetiría en cada paso (un bucle en `/accept-terms`). Es la práctica que recomienda Next.js (las
+comprobaciones cerca de los datos, no en los layouts), y una prueba lee el código para que siga así. La compuerta deja
+abiertas:
 `/accept-terms`, el área de la cuenta (incluidas privacidad y cerrar sesión: la ley quiere que la persona pueda ver o
 borrar sus datos sin aceptar), `/billing/return` (un pago a medias debe poder confirmarse) y las páginas públicas `/terms`
 y `/privacy`.

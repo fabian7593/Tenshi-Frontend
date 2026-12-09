@@ -1,4 +1,4 @@
-import { loadBilling, requireContext } from "@/features/auth/server";
+import { loadBilling, requireFrameContext } from "@/features/auth/server";
 import { canManageBilling, loadBillingNoticeSource } from "@/features/billing/server";
 import { hasWallet, loadCreditsNoticeSource } from "@/features/credits/server";
 import { NoticeBanner } from "./components/notice-banner";
@@ -8,10 +8,10 @@ import { appNoticesOf, DEFAULT_RENEWAL_NOTICE_DAYS } from "./rules";
  * The notices of the whole app, drawn above every page of the shell. They come from the backend (`/me/subscription`,
  * `/me/credits`, `/me/payments`) and only from the modules that are on: no billing, no subscription notices; no credits, no
  * credit notice. A source that fails is left out (a notice never blocks a page). They are read with each full load or refresh
- * of the page, so a state change shows at the next one.
+ * of the page, so a state change shows at the next one. Part of the frame: the gate of the terms is decided by the page.
  */
 export async function AppNotices() {
-  const { session, context } = await requireContext();
+  const { session, context } = await requireFrameContext();
   // With companies the subscription and the wallet are the company's: without one entered there is nothing to say
   if (context.tenancy === "multi" && context.organization === null) return null;
   const billing = await loadBilling();

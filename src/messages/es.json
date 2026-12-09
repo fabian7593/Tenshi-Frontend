@@ -276,7 +276,7 @@
     "organizations": "Tus empresas",
     "noOrganization": "Sin empresa",
     "poweredBy": "Con tecnología de {brand}",
-    "clients": { "title": "Clientes de {agency}" },
+    "clients": { "title": "Clientes de {agency}", "current": "Estás aquí" },
     "roles": {
       "owner": "Propietario",
       "admin": "Administrador",

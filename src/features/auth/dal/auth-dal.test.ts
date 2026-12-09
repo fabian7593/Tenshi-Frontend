@@ -138,7 +138,13 @@ describe("organizations", () => {
     arrange();
     fetchMock.mockResolvedValue(
       envelopeOf([
-        { organization_id: "o1", name: "Acme", role_code: "org_owner", current: true },
+        {
+          organization_id: "o1",
+          name: "Acme",
+          role_code: "org_owner",
+          role_name: "Organization owner",
+          current: true,
+        },
         { organization_id: 2, name: "Globex" },
         {
           organization_id: "o3",
@@ -156,6 +162,7 @@ describe("organizations", () => {
           id: "o1",
           name: "Acme",
           role: "org_owner",
+          roleName: "Organization owner",
           current: true,
           suspended: false,
           suspendedReason: null,
@@ -164,6 +171,7 @@ describe("organizations", () => {
           id: "2",
           name: "Globex",
           role: "",
+          roleName: null,
           current: false,
           suspended: false,
           suspendedReason: null,
@@ -172,6 +180,7 @@ describe("organizations", () => {
           id: "o3",
           name: "Initech",
           role: "owner",
+          roleName: null,
           current: false,
           suspended: true,
           suspendedReason: "Unpaid invoice",

@@ -9,6 +9,8 @@ const organizationsSchema = envelope(
       organization_id: z.union([z.string(), z.number()]),
       name: z.string(),
       role_code: z.string().nullish(),
+      /** Backend 2.1m.4: the name of the role as that company sees it (shown instead of the code). */
+      role_name: z.string().nullish(),
       current: z.boolean().nullish(),
       /** Backend 2.1 (platform console): `suspended` when the platform stopped the company (switching into it answers 403). */
       status: z.enum(["active", "suspended"]).nullish(),
@@ -26,6 +28,8 @@ export interface OrganizationChoice {
   name: string;
   /** Code of the role of the person in that company. */
   role: string;
+  /** The name of that role as the company sees it; `null` when the backend does not say (then the code is translated). */
+  roleName: string | null;
   current: boolean;
   /** The platform suspended the company: it is listed, but nobody enters it. */
   suspended: boolean;
@@ -49,6 +53,7 @@ export async function listOrganizations(
       id: String(item.organization_id),
       name: item.name,
       role: item.role_code ?? "",
+      roleName: item.role_name?.trim() ? item.role_name.trim() : null,
       current: item.current === true,
       suspended: item.status === "suspended",
       suspendedReason: item.suspended_reason ?? null,

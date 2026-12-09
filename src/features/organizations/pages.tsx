@@ -7,7 +7,12 @@ import { can, landingPath, needsCompany } from "@/lib/session";
 import { readSession } from "@/lib/session/server";
 import { readClosingHidden, readInvitationToken } from "@/lib/session/write";
 import { signOutAction, switchOrganizationAction } from "@/features/auth";
-import { listOrganizations, loadFeatures, requireContext } from "@/features/auth/server";
+import {
+  listOrganizations,
+  loadFeatures,
+  requireContext,
+  requireFrameContext,
+} from "@/features/auth/server";
 import {
   createCompanyAction,
   dismissInvitationAction,
@@ -153,6 +158,7 @@ export async function AccountCompaniesPage() {
         id: context.organization.id,
         name: context.organization.name,
         role: context.organization.role,
+        roleName: context.role.name,
         current: true,
       },
     ];
@@ -199,10 +205,11 @@ async function closingVisibility(
 /**
  * The banner of a company whose closing is scheduled, above every page of the company. Every member sees it (the date
  * comes in `/me/context`); only who holds `organization.close` gets the button that undoes it. The X hides it for that
- * company and that date (a cookie the server reads, so it does not flicker); in the last 7 days there is no X.
+ * company and that date (a cookie the server reads, so it does not flicker); in the last 7 days there is no X. Part of
+ * the frame: the gate of the terms is decided by the page.
  */
 export async function ClosingNotice() {
-  const { context } = await requireContext();
+  const { context } = await requireFrameContext();
   const organization = context.organization;
   if (organization === null || organization.closesAt === null) return null;
   const { hidden, canHide } = await closingVisibility(organization.id, organization.closesAt);

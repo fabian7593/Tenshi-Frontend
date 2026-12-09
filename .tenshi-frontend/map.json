@@ -109,6 +109,7 @@
       "auth/actions/actions.test.ts",
       "auth/components/account-forms.test.tsx",
       "auth/components/forms.test.tsx",
+      "auth/consent-gate-coverage.test.ts",
       "auth/consent-gate-rules.test.ts",
       "auth/dal/auth-dal.test.ts",
       "auth/dal/dal.test.ts",

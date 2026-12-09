@@ -22,6 +22,7 @@ import {
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { ClientGroupsMenu, ClientGroupsSheet } from "./client-groups";
 import { NewCompanyDialog, SuspendedReason } from "./company-parts";
+import { roleLabelOf } from "./role-label";
 import type { ShellActions, ShellClientGroup, ShellOrganization } from "./types";
 
 export interface OrgSwitcherProps {
@@ -67,10 +68,8 @@ export function OrgSwitcher({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const current = organizations.find((organization) => organization.current);
-  const roleLabel = (role: string | undefined): string | null => {
-    if (role === undefined || role === "") return null;
-    return t.has(`roles.${role}`) ? t(`roles.${role}`) : role;
-  };
+  const roleLabel = (organization: ShellOrganization): string | null =>
+    roleLabelOf(organization, (code) => (t.has(`roles.${code}`) ? t(`roles.${code}`) : null));
   const choose = (id: string) => {
     if (id !== current?.id) startTransition(() => switchOrganization(id));
   };
@@ -149,7 +148,7 @@ export function OrgSwitcher({
                     {organization.suspended === true ? (
                       <Badge tone="warning">{t("company.suspended")}</Badge>
                     ) : (
-                      <span className="text-xs text-muted">{roleLabel(organization.role)}</span>
+                      <span className="text-xs text-muted">{roleLabel(organization)}</span>
                     )}
                     {organization.current ? (
                       <Check className="size-4 text-accent" aria-hidden="true" />
@@ -227,7 +226,7 @@ export function OrgSwitcher({
                       {t("company.suspended")}
                     </Badge>
                   ) : (
-                    <span className="ms-3 text-xs text-muted">{roleLabel(organization.role)}</span>
+                    <span className="ms-3 text-xs text-muted">{roleLabel(organization)}</span>
                   )}
                 </DropdownMenuRadioItem>
               ))}

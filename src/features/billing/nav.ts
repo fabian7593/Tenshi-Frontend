@@ -1,5 +1,15 @@
-import type { NavEntry } from "@/lib/session";
+import type { NavEntry, SessionContext } from "@/lib/session";
 import { frontendConfig } from "../../../tenshi-web.config";
+
+/**
+ * Who works the subscriptions of everyone, as the backend decides it (`mayManagePlatform`): in multi mode the super
+ * admin, or a platform role acting outside every company. The owner of a company holds `subscription.*` too (to buy and
+ * change its own plan, inside "Subscription"), and inside a company those routes answer 403: the entry is not theirs.
+ */
+export const actsForPlatform = (context: SessionContext): boolean =>
+  context.tenancy === "single" ||
+  context.role.systemKey === "super_admin" ||
+  context.organization === null;
 
 /**
  * The billing entries of the menu. They exist only where the module billing is on (the price page is public and has no
@@ -40,6 +50,7 @@ export const billingNav: NavEntry[] = [
     href: "/platform/subscriptions",
     module: "billing",
     requires: { anyOf: ["subscription.get_all", "subscription.update"] },
+    visible: actsForPlatform,
     order: 65,
     mobile: "more",
   },

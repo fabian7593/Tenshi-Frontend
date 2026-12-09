@@ -2,7 +2,15 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkMessages, compareLocales, flatten, messageFolders, placeholders } from "./messages";
+import {
+  callsWithoutValues,
+  checkCalls,
+  checkMessages,
+  compareLocales,
+  flatten,
+  messageFolders,
+  placeholders,
+} from "./messages";
 import {
   findLeaks,
   headerProblems,
@@ -50,6 +58,54 @@ describe("messages", () => {
       ]);
       writeFileSync(join(root, "src", "features", "users", "messages", "es.json"), '{"t":"y"}');
       expect(checkMessages(root, ["en", "es"])).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("finds a call that leaves out the values of its text", () => {
+    const texts = new Map([
+      ["users.dialog.body", "Remove {name} from {company}?"],
+      ["users.dialog.title", "Remove"],
+      ["root", "Hi {name}"],
+    ]);
+    const source = [
+      'const t = useTranslations("users.dialog");',
+      't("title");',
+      't("body");',
+      't("body", { name, company });',
+      'other("body");',
+      'const g = await getTranslations({ locale, namespace: "users.dialog" });',
+      'g("body");',
+      "const r = useTranslations();",
+      'r("root");',
+      'const t = useTranslations("users");',
+      't("dialog.title");',
+    ].join("\n");
+    expect(callsWithoutValues(source, texts)).toEqual([
+      { line: 3, call: 't("body")', key: "users.dialog.body", missing: ["company", "name"] },
+      { line: 7, call: 'g("body")', key: "users.dialog.body", missing: ["company", "name"] },
+      { line: 9, call: 'r("root")', key: "root", missing: ["name"] },
+    ]);
+  });
+
+  it("reports those calls with the file and the line", () => {
+    const root = mkdtempSync(join(tmpdir(), "tw-msg-"));
+    try {
+      const feature = join(root, "src", "features", "users");
+      mkdirSync(join(feature, "messages"), { recursive: true });
+      writeFileSync(join(feature, "messages", "en.json"), '{"users":{"hi":"Hi {name}"}}');
+      writeFileSync(join(feature, "messages", "es.json"), '{"users":{"hi":"Hola {name}"}}');
+      writeFileSync(join(feature, "hi.tsx"), 'const t = useTranslations("users");\nt("hi");\n');
+      writeFileSync(
+        join(feature, "hi.test.tsx"),
+        'const t = useTranslations("users");\nt("hi");\n',
+      );
+      expect(checkMessages(root, ["en", "es"])).toEqual([
+        'src/features/users/hi.tsx:2: t("hi") leaves out {name} of "users.hi"',
+      ]);
+      expect(checkCalls(root, "fr")).toEqual([]);
+      expect(checkMessages(root, [])).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

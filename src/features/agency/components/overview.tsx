@@ -26,7 +26,7 @@ export async function ClientsOverview({ totals }: { totals: ClientTotals }) {
                 key={item.code ?? "none"}
                 className="rounded-full border border-border bg-surface px-3 py-1"
               >
-                {item.code ?? t("noPlan")}: {number(item.count)}
+                {item.name ?? item.code ?? t("noPlan")}: {number(item.count)}
               </li>
             ))}
           </ul>

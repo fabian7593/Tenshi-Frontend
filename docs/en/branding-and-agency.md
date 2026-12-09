@@ -11,7 +11,7 @@ them shows none of it, with no empty menu and no dead address.
 | `ORG_BRANDING` = `white_label`             | the above, plus own sign-in address and hiding "powered by"            | **Brand** with the address, and `/o/{address}/sign-in`                  |
 | `SUB_ACCOUNTS` = `true`                    | client spaces under an agency                                          | tabs **Clients** and **Team access**, a section in the company switcher |
 | `SUB_ACCOUNT_BILLING` = `parent` (default) | the agency pays for its client spaces (plan limit `client_workspaces`) | "Covered by {agency}" in each client billing                            |
-| `SUB_ACCOUNT_BILLING` = `each`             | every client space has its own plan and pays for itself                | no "covered", no limit sheet                                            |
+| `SUB_ACCOUNT_BILLING` = `each`             | every client space has its own plan and pays for itself                | no "covered"; the limit sheet still opens at the limit of the agency    |
 
 The web does not read these from its own settings: it asks `GET /app/capabilities` and `GET /me/context`, and the backend
 wins. A plan also has to **include** the feature (`branding`, `white_label`) for a company to get it: the switch says what
@@ -94,9 +94,10 @@ the clients of the page you are looking at: the backend has no search on this li
 
 - **New client** asks only for a name. The space starts **empty**: the rules of the team access decide who of the agency
   gets in.
-- With `SUB_ACCOUNT_BILLING=parent` the plan limit `client_workspaces` caps the spaces (a plan without that limit allows
-  none). At the limit the "Change plan" sheet opens by itself (`402 client_workspaces_limit`). With `each` there is no cap
-  and no sheet.
+- The plan limit `client_workspaces` of the agency caps the spaces it still owns, **with `parent` and with `each`** (a
+  plan without that limit allows none; a space that pays for itself is still one more space of the agency). At the limit
+  the "Change plan" sheet opens by itself (`402 client_workspaces_limit`). Without the billing module the cap is
+  `TENANCY.MAX_CLIENT_WORKSPACES` of the backend (`0` = none). A space handed over to its client no longer counts.
 
 ### Team access: `/org/team-access`
 
@@ -125,7 +126,7 @@ they do not work for. Removing an assignment ends that person's sessions in that
 ### Entering a client and coming back
 
 The company switcher has a section **Clients of {agency}** with the spaces you may enter. Entering swaps the session to the
-client space (the same mechanism as switching company). Inside, a strip says **You are in {client}, of {agency}** with
+client space (the same mechanism as switching company); it shows while you are inside the agency or one of its clients, and the space you are in is marked there (✓), never repeated under your companies. Inside, a strip says **You are in {client}, of {agency}** with
 **Back to the agency**. If you were un-assigned in the meantime, the answer is "You are not assigned to this client."
 
 The strip is the **only** place a client space names the agency, and it shows only to the agency's own people.

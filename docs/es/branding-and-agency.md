@@ -11,7 +11,7 @@ agencia maneja los espacios de sus clientes. Las dos cosas son **opcionales** y 
 | `ORG_BRANDING` = `white_label`                 | lo anterior, más dirección propia de inicio de sesión y ocultar «powered by»   | **Marca** con la dirección, y `/o/{dirección}/sign-in`                                 |
 | `SUB_ACCOUNTS` = `true`                        | espacios de clientes bajo una agencia                                          | pestañas **Clientes** y **Acceso del equipo**, y una sección en el selector de empresa |
 | `SUB_ACCOUNT_BILLING` = `parent` (por defecto) | la agencia paga sus espacios de clientes (límite del plan `client_workspaces`) | «Cubierto por {agencia}» en la facturación de cada cliente                             |
-| `SUB_ACCOUNT_BILLING` = `each`                 | cada espacio de cliente tiene su plan y paga por sí mismo                      | sin «cubierto», sin hoja de límite                                                     |
+| `SUB_ACCOUNT_BILLING` = `each`                 | cada espacio de cliente tiene su plan y paga por sí mismo                      | sin «cubierto»; la hoja de límite se abre igual en el tope de la agencia               |
 
 La web no lee esto de su propia configuración: pregunta a `GET /app/capabilities` y `GET /me/context`, y manda el backend.
 Además, el plan tiene que **incluir** la función (`branding`, `white_label`) para que una empresa la tenga: el interruptor
@@ -96,9 +96,10 @@ Números de todos los clientes (cuántos, activos, suspendidos, gente en todos l
 
 - **Nuevo cliente** pide solo un nombre. El espacio empieza **vacío**: las reglas del acceso del equipo deciden quién de la
   agencia entra.
-- Con `SUB_ACCOUNT_BILLING=parent`, el límite del plan `client_workspaces` pone tope a los espacios (un plan sin ese límite
-  no permite ninguno). En el tope se abre sola la hoja «Cambiar plan» (`402 client_workspaces_limit`). Con `each` no hay
-  tope ni hoja.
+- El límite del plan `client_workspaces` de la agencia pone tope a los espacios que todavía tiene, **con `parent` y con
+  `each`** (un plan sin ese límite no permite ninguno; un espacio que paga por sí mismo sigue siendo un espacio más de la
+  agencia). En el tope se abre sola la hoja «Cambiar plan» (`402 client_workspaces_limit`). Sin el módulo de cobros, el
+  tope es `TENANCY.MAX_CLIENT_WORKSPACES` del backend (`0` = sin tope). Un espacio entregado a su cliente ya no cuenta.
 
 ### Acceso del equipo: `/org/team-access`
 
@@ -128,7 +129,7 @@ para el que no trabaja. Quitar una asignación termina de inmediato las sesiones
 ### Entrar a un cliente y volver
 
 El selector de empresa tiene una sección **Clientes de {agencia}** con los espacios a los que puedes entrar. Entrar cambia
-la sesión al espacio del cliente (el mismo mecanismo de cambiar de empresa). Adentro, una franja dice **Estás en {cliente},
+la sesión al espacio del cliente (el mismo mecanismo de cambiar de empresa); se ve mientras estás en la agencia o en uno de sus clientes, y el espacio donde estás va marcado ahí (✓), nunca repetido entre tus empresas. Adentro, una franja dice **Estás en {cliente},
 de {agencia}** con **Volver a la agencia**. Si mientras tanto te quitaron la asignación, la respuesta es «No estás asignado a
 este cliente.»
 

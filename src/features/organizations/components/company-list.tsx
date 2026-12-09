@@ -4,12 +4,15 @@ import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Badge, Button, initialsOf } from "@/components/ui";
+import { roleLabelOf } from "@/components/shell/role-label";
 
 export interface CompanyListItem {
   id: string;
   name: string;
   /** Code of the role of the person in that company (empty when the backend does not say). */
   role?: string;
+  /** The name of that role as the company sees it: shown before the code (`null` or missing: the code, translated). */
+  roleName?: string | null;
   current: boolean;
   /** The platform suspended the company: it shows a mark and cannot be entered. */
   suspended?: boolean;
@@ -33,14 +36,12 @@ export function CompanyList({
   const [pending, startTransition] = useTransition();
   /** The company being entered: only its button spins. */
   const [entering, setEntering] = useState<string | null>(null);
-  const roleLabel = (role: string | undefined): string | null => {
-    if (role === undefined || role === "") return null;
-    return shell.has(`roles.${role}`) ? shell(`roles.${role}`) : role;
-  };
+  const roleLabel = (item: CompanyListItem): string | null =>
+    roleLabelOf(item, (code) => (shell.has(`roles.${code}`) ? shell(`roles.${code}`) : null));
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="my-companies">
       {items.map((item) => {
-        const role = roleLabel(item.role);
+        const role = roleLabel(item);
         return (
           <li
             key={item.id}

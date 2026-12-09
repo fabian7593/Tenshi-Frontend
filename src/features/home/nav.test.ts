@@ -69,6 +69,37 @@ describe("entries of the platform features (specs/030, section 4)", () => {
     expect(entries(lister)).not.toContain("platform.roles");
   });
 
+  it("shows the subscriptions of everyone only to the platform: never to the owner of a company inside it", () => {
+    const subscriptions = new Map([
+      ["subscription.get_all", "all"],
+      ["subscription.update", "all"],
+    ] as const);
+    const inCompany = {
+      id: "org-1",
+      name: "Nube Studio",
+      role: "org_owner",
+      closesAt: null,
+      kind: "agency",
+    } as const;
+    const owner = makeContext({
+      role: { code: "org_owner", name: "Owner", level: 70, systemKey: "owner" },
+      tenancy: "multi",
+      organization: inCompany,
+      permissions: subscriptions,
+      modules: new Set(["billing"]),
+    });
+    expect(entries(owner)).not.toContain("platform.subscriptions");
+    // A platform role outside every company, the super admin anywhere, and any holder in a single-company app
+    expect(entries({ ...owner, organization: null })).toContain("platform.subscriptions");
+    expect(
+      entries({
+        ...owner,
+        role: { code: "super_admin", name: "Super", level: 100, systemKey: "super_admin" },
+      }),
+    ).toContain("platform.subscriptions");
+    expect(entries({ ...owner, tenancy: "single" })).toContain("platform.subscriptions");
+  });
+
   it("hides them without the permission or when the module is off", () => {
     expect(entries(makeContext({ permissions: new Map() }))).not.toContain("platform.users");
     const off = makeContext({

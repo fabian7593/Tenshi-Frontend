@@ -71,7 +71,67 @@ export function readLocales(folder: string): Record<string, MessageTree> {
   return result;
 }
 
-/** Locales every folder must have. */
+/** A translator made with `useTranslations` or `getTranslations` (`namespace` = "" for the root). */
+const TRANSLATOR =
+  /const (\w+) = (?:await )?(?:useTranslations|getTranslations)\(\s*(?:"([^"]*)"|\{[^}]*namespace:\s*"([^"]*)"[^}]*\})?\s*\)/g;
+/** A call with one literal key and no values: `t("key")`. */
+const BARE_CALL = /\b(\w+)\(\s*"([\w.]+)"\s*\)/g;
+
+/**
+ * Calls `t("key")` with no values whose text has ICU arguments (`{name}`): next-intl logs an error and the person reads
+ * the text without the name. Read from the source: the translator of a call is the last one made with that name above it.
+ */
+export function callsWithoutValues(
+  source: string,
+  texts: ReadonlyMap<string, string>,
+): { line: number; call: string; key: string; missing: string[] }[] {
+  const translators = [...source.matchAll(TRANSLATOR)].map((match) => ({
+    at: match.index,
+    name: match[1] ?? "",
+    namespace: match[2] ?? match[3] ?? "",
+  }));
+  const found: { line: number; call: string; key: string; missing: string[] }[] = [];
+  for (const call of source.matchAll(BARE_CALL)) {
+    const translator = translators
+      .filter((item) => item.name === call[1] && item.at < call.index)
+      .at(-1);
+    if (translator === undefined) continue;
+    const key =
+      translator.namespace === "" ? (call[2] ?? "") : `${translator.namespace}.${call[2]}`;
+    const missing = placeholders(texts.get(key) ?? "");
+    if (missing.length === 0) continue;
+    const line = source.slice(0, call.index).split("\n").length;
+    found.push({ line, call: call[0], key, missing });
+  }
+  return found;
+}
+
+/** The code files of `src` (tests left out). */
+function codeFiles(folder: string): string[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) return codeFiles(path);
+    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+}
+
+/** Every call of the project that leaves out the values its text asks for (the texts of `locale`). */
+export function checkCalls(root: string, locale: string): string[] {
+  const texts = new Map<string, string>();
+  for (const folder of messageFolders(root)) {
+    const tree = readLocales(folder)[locale];
+    if (tree !== undefined) for (const [key, text] of flatten(tree)) texts.set(key, text);
+  }
+  return codeFiles(join(root, "src")).flatMap((file) =>
+    callsWithoutValues(readFileSync(file, "utf8"), texts).map(
+      ({ line, call, key, missing }) =>
+        `${file.slice(root.length + 1).replaceAll("\\", "/")}:${line}: ${call} leaves out ${missing.map((name) => `{${name}}`).join(", ")} of "${key}"`,
+    ),
+  );
+}
+
+/** Locales every folder must have, and the calls that leave out the values of their text. */
 export function checkMessages(root: string, required: readonly string[]): string[] {
   const problems: string[] = [];
   for (const folder of messageFolders(root)) {
@@ -82,5 +142,8 @@ export function checkMessages(root: string, required: readonly string[]): string
     }
     for (const problem of compareLocales(sources)) problems.push(`${label}: ${problem}`);
   }
+  // The languages carry the same arguments (checked above), so one of them is enough
+  const first = required[0];
+  if (first !== undefined) problems.push(...checkCalls(root, first));
   return problems;
 }

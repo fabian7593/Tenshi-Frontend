@@ -15,7 +15,7 @@ import {
   signOutEverywhereAction,
   switchOrganizationAction,
 } from "@/features/auth";
-import { listOrganizations, loadSaas, requireContext } from "@/features/auth/server";
+import { listOrganizations, loadSaas, requireFrameContext } from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
 import {
   ClosingNotice,
@@ -46,7 +46,8 @@ const actions: ShellActions = {
 
 /** Every signed-in page: the session and its context are required here, once per request. */
 export default async function ShellLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const { session, context } = await requireContext();
+  // Without the gate of the terms: a layout is not drawn again from page to page, so the pages decide it
+  const { session, context } = await requireFrameContext();
   // An account that works in no company yet creates one or joins one before anything else
   if (needsCompany(context)) return redirect("/welcome");
   const [locale, cookieStore, saas, requestHeaders] = await Promise.all([
@@ -75,12 +76,24 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const inAgency =
     context.organization?.kind === "agency" || context.organization?.kind === "client";
   const enterable = saas.subAccounts && inAgency ? await listEnterable(session) : null;
-  const clientGroups = new Map<string, { id: string; name: string; suspended: boolean }[]>();
+  const clientGroups = new Map<
+    string,
+    { id: string; name: string; suspended: boolean; current: boolean }[]
+  >();
   for (const item of enterable?.ok === true ? enterable.value : []) {
     const group = clientGroups.get(item.agencyName) ?? [];
-    group.push({ id: item.id, name: item.name, suspended: item.status === "suspended" });
+    group.push({
+      id: item.id,
+      name: item.name,
+      suspended: item.status === "suspended",
+      current: item.id === context.organization?.id,
+    });
     clientGroups.set(item.agencyName, group);
   }
+  // Inside a client space entered through the agency: it is marked in its group, never listed as one more company
+  const inClientGroup = [...clientGroups.values()].some((items) =>
+    items.some((item) => item.current),
+  );
 
   // Plain data only: the `visible` rule of an entry is a function and stays on the server
   const toShell = ({ id, area, labelKey, icon, href, order, mobile }: NavEntry): ShellEntry => ({
@@ -106,13 +119,18 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   if (context.tenancy === "multi") {
     const listed = await listOrganizations(session);
     organizations = listed.ok ? listed.value : [];
-    if (context.organization !== null && organizations.every((item) => !item.current)) {
+    if (
+      context.organization !== null &&
+      !inClientGroup &&
+      organizations.every((item) => !item.current)
+    ) {
       organizations = [
         ...organizations,
         {
           id: context.organization.id,
           name: context.organization.name,
           role: context.organization.role,
+          roleName: context.role.name,
           current: true,
         },
       ];
@@ -179,7 +197,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         <AppNotices />
         <NeedSheet />
         {/* A consent the backend says is missing (a social sign-up, a new version of the terms) stops the app pages:
-            `requireContext` sends the person to `/accept-terms` before a page runs, on the server */}
+            each page calls `requireContext`, which sends the person to `/accept-terms` before it runs, on the server */}
         {children}
       </SupportModeProvider>
     </AppShell>

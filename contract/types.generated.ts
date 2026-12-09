@@ -6060,6 +6060,8 @@ export interface components {
             name: string;
             /** @description Its role in that organization */
             role_code: string;
+            /** @description The name of that role, as that organization sees it (its own roles included); null when the role no longer exists. Show this, never the code */
+            role_name: string | null;
             /** Format: date-time */
             last_used_at: string | null;
             /** @description true: the organization of the token */
@@ -6819,6 +6821,8 @@ export interface components {
                 members: number;
                 by_plan: {
                     plan_code: string | null;
+                    /** @description The name of the plan (null without a plan or when it no longer exists): show this, never the code */
+                    plan_name: string | null;
                     count: number;
                 }[];
             };
@@ -14818,6 +14822,7 @@ export interface operations {
                      *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *           "name": "Example Inc.",
                      *           "role_code": "owner",
+                     *           "role_name": "Owner",
                      *           "last_used_at": "2026-12-01T09:00:00.000Z",
                      *           "current": true,
                      *           "status": "active",
@@ -19834,6 +19839,7 @@ export interface operations {
                      *           "by_plan": [
                      *             {
                      *               "plan_code": "agency",
+                     *               "plan_name": "Agency",
                      *               "count": 1
                      *             }
                      *           ]
