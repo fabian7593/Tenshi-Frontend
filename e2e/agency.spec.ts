@@ -135,6 +135,22 @@ test.describe("the clients of an agency", () => {
     await expect(page.getByText("Rule removed.").first()).toBeVisible();
   });
 
+  test("Clients and Team access explain who to invite where, in a short tip", async ({
+    page,
+    request,
+  }) => {
+    await agencyOn(request);
+    await signIn(page, USERS.owner);
+    for (const path of ["/org/clients", "/org/team-access"]) {
+      await open(page, path);
+      await expect(page.getByTestId("invite-help")).toContainText("Who do I invite where?");
+      await page.getByRole("button", { name: "More about who to invite where" }).focus();
+      await expect(page.getByRole("note")).toContainText("invite them to the agency");
+      await expect(page.getByRole("note")).toContainText("Members");
+      await page.keyboard.press("Escape");
+    }
+  });
+
   test("a person without the right to read clients has no tabs and no pages", async ({
     page,
     request,

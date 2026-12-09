@@ -141,6 +141,12 @@
       "body": "The subscription of {agency} pays for this space, so there is nothing to pay here.",
       "generic": "Covered by the managing account",
       "genericBody": "The subscription of the account that manages this space pays for it, so there is nothing to pay here."
+    },
+    "inviteHelp": {
+      "label": "Who do I invite where?",
+      "tipLabel": "More about who to invite where",
+      "team": "Your team: invite them to the agency. They reach the clients by the rules in Team access.",
+      "clients": "Your client's people: invite them inside their space (enter the client, then go to Members)."
     }
   }
 }

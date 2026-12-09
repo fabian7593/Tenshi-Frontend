@@ -141,6 +141,12 @@
       "body": "La suscripción de {agency} paga este espacio, así que aquí no hay nada que pagar.",
       "generic": "Cubierto por la cuenta que lo administra",
       "genericBody": "La suscripción de la cuenta que administra este espacio lo paga, así que aquí no hay nada que pagar."
+    },
+    "inviteHelp": {
+      "label": "¿A quién invito dónde?",
+      "tipLabel": "Más sobre a quién invitar dónde",
+      "team": "Tu equipo: invítalo a la agencia. Entra a los clientes con las reglas de Acceso del equipo.",
+      "clients": "La gente de tu cliente: invítala dentro de su espacio (entra al cliente y ve a Miembros)."
     }
   }
 }

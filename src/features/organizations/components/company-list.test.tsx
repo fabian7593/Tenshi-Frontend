@@ -61,6 +61,32 @@ describe("CompanyList", () => {
     expect(screen.queryByRole("button", { name: "Enter Globex" })).toBeNull();
   });
 
+  it("has no search for a few companies, and a search plus pages of 20 for many", async () => {
+    const { user, unmount } = renderIntl(
+      <CompanyList items={items} enter={vi.fn(() => Promise.resolve())} />,
+    );
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    unmount();
+    const many = Array.from({ length: 45 }, (_, index) => ({
+      id: `m${String(index)}`,
+      name: index === 30 ? "Café Último" : `Company ${String(index).padStart(2, "0")}`,
+      role: "member",
+      current: false,
+    }));
+    const view = renderIntl(<CompanyList items={many} enter={vi.fn(() => Promise.resolve())} />);
+    expect(screen.getAllByTestId("my-company")).toHaveLength(20);
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+    await view.user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+    await view.user.type(screen.getByRole("searchbox", { name: "Search company" }), "cafe ultimo");
+    expect(screen.getAllByTestId("my-company")).toHaveLength(1);
+    expect(screen.queryByText(/Page \d of/)).toBeNull();
+    await view.user.clear(screen.getByRole("searchbox"));
+    await view.user.type(screen.getByRole("searchbox"), "zzz");
+    expect(screen.getByText("No company matches")).toBeInTheDocument();
+    expect(user).toBeDefined();
+  });
+
   it("speaks Spanish", () => {
     renderIntl(<CompanyList items={items} enter={vi.fn(() => Promise.resolve())} />, {
       locale: "es",

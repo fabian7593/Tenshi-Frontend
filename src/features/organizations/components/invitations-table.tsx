@@ -22,7 +22,7 @@ import {
   type InvitationDelivery,
   type InvitationStatus,
 } from "../invitations-rules";
-import { DeliveryNotice } from "./invite-form";
+import { DeliveryNotice } from "./delivery-notice";
 import { useSupportBlock } from "./support-mode";
 
 /** One row of the invitation table, worked out on the server (names of roles, who invited). */
@@ -67,11 +67,12 @@ export function InvitationsTable({
   const [delivery, setDelivery] = useState<InvitationDelivery | null>(null);
   const inviteBlock = useSupportBlock("organization.invite");
 
-  const resend = (row: InvitationView) => {
+  /** Sends it again with a new link; `sendEmail` false only makes the link, for the person who invites to share. */
+  const resend = (row: InvitationView, sendEmail: boolean) => {
     setFailure(undefined);
     setDelivery(null);
     startTransition(async () => {
-      const result = await resendInvitationAction(row.id, true);
+      const result = await resendInvitationAction(row.id, sendEmail);
       if (result.delivery !== undefined) setDelivery(result.delivery);
       else if (result.view !== undefined) setFailure(errors.text(result.view));
     });
@@ -151,15 +152,26 @@ export function InvitationsTable({
           row.canResend || canRevoke(row) ? (
             <>
               {row.canResend ? (
-                <DropdownMenuItem
-                  disabled={inviteBlock !== null}
-                  title={inviteBlock ?? undefined}
-                  onSelect={() => {
-                    resend(row);
-                  }}
-                >
-                  {t("actions.resend")}
-                </DropdownMenuItem>
+                <>
+                  <DropdownMenuItem
+                    disabled={inviteBlock !== null}
+                    title={inviteBlock ?? undefined}
+                    onSelect={() => {
+                      resend(row, true);
+                    }}
+                  >
+                    {t("actions.resend")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={inviteBlock !== null}
+                    title={inviteBlock ?? undefined}
+                    onSelect={() => {
+                      resend(row, false);
+                    }}
+                  >
+                    {t("actions.newLink")}
+                  </DropdownMenuItem>
+                </>
               ) : null}
               {canRevoke(row) ? (
                 <DropdownMenuItem

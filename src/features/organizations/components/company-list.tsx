@@ -3,8 +3,13 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Badge, Button, initialsOf } from "@/components/ui";
+import { Badge, Button, initialsOf, Input, Pagination } from "@/components/ui";
 import { roleLabelOf } from "@/components/shell/role-label";
+import { SWITCHER_SEARCH_MIN } from "@/components/shell/org-switcher-lists";
+import { filterByName } from "@/lib/text-search";
+
+/** "My companies" shows this many at a time. */
+export const COMPANIES_PAGE_SIZE = 20;
 
 export interface CompanyListItem {
   id: string;
@@ -36,57 +41,100 @@ export function CompanyList({
   const [pending, startTransition] = useTransition();
   /** The company being entered: only its button spins. */
   const [entering, setEntering] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const roleLabel = (item: CompanyListItem): string | null =>
     roleLabelOf(item, (code) => (shell.has(`roles.${code}`) ? shell(`roles.${code}`) : null));
+  // The list arrives whole: search and pages happen here, from the same size as the switcher's search
+  const searchable = items.length >= SWITCHER_SEARCH_MIN;
+  const found = filterByName(items, searchable ? query : "");
+  const pageCount = Math.max(1, Math.ceil(found.length / COMPANIES_PAGE_SIZE));
+  const shownPage = Math.min(page, pageCount);
+  const shown = found.slice((shownPage - 1) * COMPANIES_PAGE_SIZE, shownPage * COMPANIES_PAGE_SIZE);
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="my-companies">
-      {items.map((item) => {
-        const role = roleLabel(item);
-        return (
-          <li
-            key={item.id}
-            data-testid="my-company"
-            className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4"
-          >
-            <span
-              aria-hidden="true"
-              className="grid size-[30px] shrink-0 place-items-center rounded-md bg-accent text-xs font-bold text-accent-contrast"
+    <div className="flex flex-col gap-3">
+      {searchable ? (
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(1);
+          }}
+          aria-label={t("search")}
+          placeholder={t("search")}
+          autoComplete="off"
+          data-testid="companies-search"
+        />
+      ) : null}
+      {found.length === 0 ? (
+        <p role="status" className="m-0 text-sm text-muted">
+          {t("noMatch")}
+        </p>
+      ) : null}
+      <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="my-companies">
+        {shown.map((item) => {
+          const role = roleLabel(item);
+          return (
+            <li
+              key={item.id}
+              data-testid="my-company"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4"
             >
-              {initialsOf(item.name)}
-            </span>
-            <div className="min-w-0 flex-1 basis-48">
-              <b className="block break-words">{item.name}</b>
-              {role === null ? null : <div className="text-xs text-muted">{role}</div>}
-              {item.suspended === true && item.suspendedReason ? (
-                <div className="mt-1 break-words text-xs text-muted" data-testid="suspended-reason">
-                  {t("suspendedReason", { reason: item.suspendedReason })}
-                </div>
-              ) : null}
-            </div>
-            {item.suspended === true ? (
-              <Badge tone="warning">{t("suspended")}</Badge>
-            ) : item.current ? (
-              <Badge tone="accent" aria-current="true">
-                <Check className="me-1 size-3.5" aria-hidden="true" />
-                {t("current")}
-              </Badge>
-            ) : (
-              <Button
-                variant="secondary"
-                loading={pending && entering === item.id}
-                disabled={pending && entering !== item.id}
-                aria-label={t("enterCompany", { name: item.name })}
-                onClick={() => {
-                  setEntering(item.id);
-                  startTransition(() => enter(item.id));
-                }}
+              <span
+                aria-hidden="true"
+                className="grid size-[30px] shrink-0 place-items-center rounded-md bg-accent text-xs font-bold text-accent-contrast"
               >
-                {t("enter")}
-              </Button>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+                {initialsOf(item.name)}
+              </span>
+              <div className="min-w-0 flex-1 basis-48">
+                <b className="block break-words">{item.name}</b>
+                {role === null ? null : <div className="text-xs text-muted">{role}</div>}
+                {item.suspended === true && item.suspendedReason ? (
+                  <div
+                    className="mt-1 break-words text-xs text-muted"
+                    data-testid="suspended-reason"
+                  >
+                    {t("suspendedReason", { reason: item.suspendedReason })}
+                  </div>
+                ) : null}
+              </div>
+              {item.suspended === true ? (
+                <Badge tone="warning">{t("suspended")}</Badge>
+              ) : item.current ? (
+                <Badge tone="accent" aria-current="true">
+                  <Check className="me-1 size-3.5" aria-hidden="true" />
+                  {t("current")}
+                </Badge>
+              ) : (
+                <Button
+                  variant="secondary"
+                  loading={pending && entering === item.id}
+                  disabled={pending && entering !== item.id}
+                  aria-label={t("enterCompany", { name: item.name })}
+                  onClick={() => {
+                    setEntering(item.id);
+                    startTransition(() => enter(item.id));
+                  }}
+                >
+                  {t("enter")}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {found.length > COMPANIES_PAGE_SIZE ? (
+        <Pagination
+          page={shownPage}
+          pageCount={pageCount}
+          total={found.length}
+          size={COMPANIES_PAGE_SIZE}
+          sizes={[COMPANIES_PAGE_SIZE]}
+          onPageChange={setPage}
+          onSizeChange={() => undefined}
+        />
+      ) : null}
+    </div>
   );
 }

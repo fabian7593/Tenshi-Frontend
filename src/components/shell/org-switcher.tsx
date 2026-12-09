@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, ChevronDown, Layers, MailOpen, Plus } from "lucide-react";
+import { Building2, ChevronDown, Layers, MailOpen, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -11,17 +11,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Sheet,
   toast,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
-import { ClientGroupsMenu, ClientGroupsSheet } from "./client-groups";
-import { NewCompanyDialog, SuspendedReason } from "./company-parts";
+import { NewCompanyDialog } from "./company-parts";
+import { OrgMenuList, OrgSheetList } from "./org-switcher-lists";
 import { roleLabelOf } from "./role-label";
 import type { ShellActions, ShellClientGroup, ShellOrganization } from "./types";
 
@@ -67,6 +64,7 @@ export function OrgSwitcher({
   const [pending, startTransition] = useTransition();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const current = organizations.find((organization) => organization.current);
   const roleLabel = (organization: ShellOrganization): string | null =>
     roleLabelOf(organization, (code) => (t.has(`roles.${code}`) ? t(`roles.${code}`) : null));
@@ -125,43 +123,20 @@ export function OrgSwitcher({
             side="bottom"
             title={t("organizations")}
           >
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {organizations.map((organization) => (
-                <li key={organization.id}>
-                  <button
-                    type="button"
-                    aria-current={organization.current ? "true" : undefined}
-                    disabled={organization.suspended === true}
-                    onClick={() => {
-                      setSheetOpen(false);
-                      choose(organization.id);
-                    }}
-                    className={cn(
-                      "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start text-sm transition-colors duration-[var(--duration)] hover:bg-surface-hover active:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent",
-                      organization.current && "bg-accent-soft font-semibold",
-                    )}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate">{organization.name}</span>
-                      <SuspendedReason organization={organization} />
-                    </span>
-                    {organization.suspended === true ? (
-                      <Badge tone="warning">{t("company.suspended")}</Badge>
-                    ) : (
-                      <span className="text-xs text-muted">{roleLabel(organization)}</span>
-                    )}
-                    {organization.current ? (
-                      <Check className="size-4 text-accent" aria-hidden="true" />
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <ClientGroupsSheet
-              groups={clientGroups}
-              onEnter={(id) => {
+            <OrgSheetList
+              organizations={organizations}
+              clientGroups={clientGroups}
+              roleLabel={roleLabel}
+              onChoose={(id) => {
+                setSheetOpen(false);
+                choose(id);
+              }}
+              onEnterClient={(id) => {
                 setSheetOpen(false);
                 enter(id);
+              }}
+              onNavigate={() => {
+                setSheetOpen(false);
               }}
             />
             {pendingInvitations > 0 ? (
@@ -206,32 +181,22 @@ export function OrgSwitcher({
           </Sheet>
         </>
       ) : (
-        <DropdownMenu>
+        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-64">
-            <DropdownMenuLabel>{t("organizations")}</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={current?.id ?? ""} onValueChange={choose}>
-              {organizations.map((organization) => (
-                <DropdownMenuRadioItem
-                  key={organization.id}
-                  value={organization.id}
-                  disabled={organization.suspended === true}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{organization.name}</span>
-                    <SuspendedReason organization={organization} />
-                  </span>
-                  {organization.suspended === true ? (
-                    <Badge tone="warning" className="ms-3">
-                      {t("company.suspended")}
-                    </Badge>
-                  ) : (
-                    <span className="ms-3 text-xs text-muted">{roleLabel(organization)}</span>
-                  )}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-            <ClientGroupsMenu groups={clientGroups} onEnter={enter} />
+            <OrgMenuList
+              organizations={organizations}
+              clientGroups={clientGroups}
+              roleLabel={roleLabel}
+              onChoose={(id) => {
+                setMenuOpen(false);
+                choose(id);
+              }}
+              onEnterClient={(id) => {
+                setMenuOpen(false);
+                enter(id);
+              }}
+            />
             {pendingInvitations > 0 ? (
               <>
                 <DropdownMenuSeparator />

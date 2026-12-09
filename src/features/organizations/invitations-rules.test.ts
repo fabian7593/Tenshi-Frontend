@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { canResend, canRevoke, readInvitation } from "./invitations-rules";
 
 describe("the invitation form", () => {
-  it("reads email, role and the email switch", () => {
-    expect(readInvitation(" ana@example.com ", "support", "on")).toEqual({
+  it("reads email, role and the way to invite", () => {
+    expect(readInvitation(" ana@example.com ", "support", "email")).toEqual({
       ok: true,
       email: "ana@example.com",
       roleCode: "support",
       sendEmail: true,
     });
-    expect(readInvitation("ana@example.com", "member", null)).toMatchObject({ sendEmail: false });
+    expect(readInvitation("ana@example.com", "member", "link")).toMatchObject({ sendEmail: false });
+    // Nothing chosen is the default: by email
+    expect(readInvitation("ana@example.com", "member", null)).toMatchObject({ sendEmail: true });
   });
 
   it("names the field and the code of what is wrong", () => {

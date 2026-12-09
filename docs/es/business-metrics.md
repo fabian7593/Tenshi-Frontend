@@ -66,10 +66,16 @@ Toda gráfica es **accesible**: tiene un texto alternativo que dice qué muestra
 como una tabla real, para quien no ve los colores o prefiere leer. Los colores salen del sistema de diseño (tokens, nunca colores
 crudos) y la gráfica se revisa en el tema claro y el oscuro. Ningún color es el único portador del significado.
 
+**El valor exacto.** Cada barra (o fila) muestra un tooltip con el mes o el nombre y los valores exactos, con el mismo formato
+de moneda y de número que las tarjetas. Se abre con el ratón, con el teclado (Tab entra a la gráfica; las flechas, Inicio y Fin
+mueven; Esc cierra) y con un toque en el teléfono; a 390 px no se sale de la pantalla y sigue el tema claro y el oscuro. Cada
+barra tiene además un `aria-label` con el mismo texto, y la tabla sigue ahí. El tooltip al pasar por una gráfica es el estándar
+de la industria (Stripe, Vercel, Linear).
+
 > **La elección de librería.** Las gráficas son SVG y CSS escritos a mano, sin librería de gráficos. Motivo: son tres gráficas
 > simples (barras), la librería sumaría entre 50 y 100 KB de JavaScript a cada build, sus colores habría que forzarlos a los
 > tokens del diseño, y su accesibilidad (texto alternativo y tabla) seguiría siendo nuestra de escribir. Si más adelante
-> necesitas zoom, tooltips o ejes de tiempo, Recharts o visx son las opciones habituales; los datos ya llegan en la forma que
+> necesitas zoom o ejes de tiempo, Recharts o visx son las opciones habituales; los datos ya llegan en la forma que
 > esperan.
 
 ### Los motivos de baja

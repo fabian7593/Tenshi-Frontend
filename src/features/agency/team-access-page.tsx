@@ -5,6 +5,7 @@ import { can } from "@/lib/session";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
+import { InviteHelp } from "./components/invite-help";
 import { RulesTable } from "./components/rules-table";
 import { listRules } from "./dal/access";
 import { listTeamRoles } from "./dal/team";
@@ -30,6 +31,7 @@ export async function TeamAccessPage() {
   const actor = { level: context.role.level, owner: context.role.systemKey === "owner" };
   return (
     <OrgFrame href="/org/team-access" context={context}>
+      <InviteHelp />
       <Card>
         <CardHeader>
           <CardTitle>{t("title")}</CardTitle>

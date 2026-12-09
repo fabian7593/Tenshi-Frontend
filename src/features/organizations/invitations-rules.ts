@@ -40,6 +40,11 @@ export const canRevoke = (row: Pick<InvitationRow, "status">): boolean => row.st
 /** The backend says it (`can_resend`): a pending or an expired invitation. */
 export const canResend = (row: Pick<InvitationRow, "canResend">): boolean => row.canResend;
 
+/** The two ways to invite: the server sends the email, or only a link is made for the person who invites to share. */
+export const INVITE_BY_EMAIL = "email";
+export const INVITE_BY_LINK = "link";
+export type InviteDeliveryMode = typeof INVITE_BY_EMAIL | typeof INVITE_BY_LINK;
+
 /**
  * What the invitation form reads from its fields (the email in one place with the rest of the web, `isEmail`). The
  * check is a comfort for the form; the backend has the last word.
@@ -47,7 +52,7 @@ export const canResend = (row: Pick<InvitationRow, "canResend">): boolean => row
 export function readInvitation(
   email: FormDataEntryValue | null,
   role: FormDataEntryValue | null,
-  sendEmail: FormDataEntryValue | null,
+  delivery: FormDataEntryValue | null,
 ):
   | { ok: true; email: string; roleCode: string; sendEmail: boolean }
   | { ok: false; field: "email" | "role_code"; code: "required" | "invalid" } {
@@ -58,5 +63,6 @@ export function readInvitation(
     return { ok: false, field: "role_code", code: "required" };
   // A role code is a short word, never free text (the same check as the member actions)
   if (readRoleCode(role) === null) return { ok: false, field: "role_code", code: "invalid" };
-  return { ok: true, email: address, roleCode: role, sendEmail: sendEmail === "on" };
+  // "By email" is the default: only an explicit "link" keeps the email from going out
+  return { ok: true, email: address, roleCode: role, sendEmail: delivery !== INVITE_BY_LINK };
 }

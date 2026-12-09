@@ -515,6 +515,26 @@ export function createCompaniesMock() {
       }
       return true;
     },
+    /** Test control: gives a person `count` more companies (Extra 01, Extra 02...), one name with an accent. */
+    addCompanies(email: string, count: number): void {
+      for (let index = 1; index <= count; index += 1) {
+        const number = String(index).padStart(2, "0");
+        const id = `org-extra-${number}`;
+        companies.set(id, {
+          id,
+          name: index === 2 ? "Café Extra 02" : `Extra ${number}`,
+          status: "active",
+          closesAt: null,
+          suspendedAt: null,
+          suspendedReason: null,
+          planName: "Free",
+          subscriptionStatus: null,
+          paidUntil: null,
+          seatLimit: 3,
+        });
+        addMember(email, id, "member");
+      }
+    },
     /** Test control: makes a person a member of a company. */
     addPerson(email: string, id: string, role: string): boolean {
       if (companies.get(id) === undefined) return false;

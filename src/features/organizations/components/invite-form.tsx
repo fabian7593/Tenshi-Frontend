@@ -1,51 +1,26 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import {
   Button,
-  Checkbox,
-  CopyField,
   Field,
   InlineAlert,
   Input,
+  RadioGroup,
   Select,
   submitKeeping,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { inviteAction } from "../actions/invitations";
-import type { InvitationDelivery } from "../invitations-rules";
+import { INVITE_BY_EMAIL, INVITE_BY_LINK, type InviteDeliveryMode } from "../invitations-rules";
 import type { RoleOption } from "../members-rules";
 import type { MemberState } from "../schemas";
+import { DeliveryNotice } from "./delivery-notice";
 import { useSupportBlock } from "./support-mode";
 
-/** What an invitation or a new send answers: a link to copy, shown once (the backend keeps only a hash of it). */
-export function DeliveryNotice({ delivery }: { delivery: InvitationDelivery }) {
-  const t = useTranslations("organizations.invitations.delivery");
-  return (
-    <InlineAlert tone="success">
-      <div className="flex flex-col gap-2" data-testid="delivery">
-        <span className="flex items-center gap-1.5 font-semibold">
-          <Check className="size-4" aria-hidden="true" />
-          {delivery.emailSent
-            ? t("sent", { email: delivery.invitation.email })
-            : t("created", { email: delivery.invitation.email })}
-        </span>
-        <span className="text-[13px] text-muted">{t("linkHint")}</span>
-        <CopyField
-          value={delivery.acceptUrl}
-          copyLabel={t("copy")}
-          copiedLabel={t("copied")}
-          aria-describedby={undefined}
-        />
-      </div>
-    </InlineAlert>
-  );
-}
-
 /**
- * Email, role and "send the email": invites a person. The role list holds only the roles the company can give and that
+ * Email, role and how to invite (by email, or copy a link): invites a person. The role list holds only the roles the company can give and that
  * are below the person. With no free seat the form is off and says why; if the last seat goes while the form is open,
  * the `402 seats_limit` of the backend shows the same text.
  */
@@ -61,6 +36,7 @@ export function InviteForm({
   const errors = useErrorText();
   const [state, formAction, pending] = useActionState<MemberState, FormData>(inviteAction, {});
   const [role, setRole] = useState(roles[roles.length - 1]?.code ?? "");
+  const [mode, setMode] = useState<InviteDeliveryMode>(INVITE_BY_EMAIL);
   const formRef = useRef<HTMLFormElement>(null);
   // A support visit that only looks turns the form off too
   const supportBlock = useSupportBlock("organization.invite");
@@ -125,16 +101,26 @@ export function InviteForm({
             />
           )}
         </Field>
-        <Checkbox
-          name="send_email"
-          defaultChecked
-          label={t("sendEmail")}
-          hint={t("sendEmailHint")}
-          disabled={off}
-        />
-        <div className="flex md:justify-end">
+        <div className="md:col-span-2">
+          <input type="hidden" name="delivery" value={mode} />
+          <RadioGroup
+            id="invite-delivery"
+            label={t("delivery")}
+            value={mode}
+            onValueChange={(next) => {
+              setMode(next === INVITE_BY_LINK ? INVITE_BY_LINK : INVITE_BY_EMAIL);
+            }}
+            options={[
+              { value: INVITE_BY_EMAIL, label: t("byEmail"), hint: t("byEmailHint") },
+              { value: INVITE_BY_LINK, label: t("byLink"), hint: t("byLinkHint") },
+            ]}
+            orientation="horizontal"
+            disabled={off}
+          />
+        </div>
+        <div className="flex md:col-span-2 md:justify-end">
           <Button type="submit" variant="primary" loading={pending} disabled={off}>
-            {t("submit")}
+            {mode === INVITE_BY_LINK ? t("submitLink") : t("submit")}
           </Button>
         </div>
       </form>

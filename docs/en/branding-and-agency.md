@@ -86,6 +86,10 @@ that serves many: a social media agency with a space per brand, an accountant wi
 The backend calls a company an agency (`kind: agency`) once it has its first client. Until then it is a normal company, and
 it still sees **Clients** so that it can create the first one. A client space itself has no such tab.
 
+> **Who do I invite where?** Clients and Team access carry a small line with an (i) that answers it. **Your team**: invite
+> them to the agency; they reach the clients by the rules of Team access. **Your client's people**: invite them inside
+> their space (enter the client, then go to Members).
+
 ### Clients: `/org/clients`
 
 Numbers over all clients (how many, active, suspended, people in all spaces, by plan), then the list with **Enter** on each

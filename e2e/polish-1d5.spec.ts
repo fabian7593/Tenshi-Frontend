@@ -118,18 +118,39 @@ test.describe("the table does not jump when paging", () => {
     const next = page.getByRole("button", { name: "Next page" });
     await next.scrollIntoViewIfNeeded();
     const y1 = await page.evaluate(() => window.scrollY);
-    const heights: number[] = [];
-    const sample = setInterval(() => {
-      void table.boundingBox().then((box) => heights.push(box?.height ?? 0));
-    }, 10);
+    // The height is sampled inside the page on every frame: a handle held from the test side can be released while
+    // React swaps the rows ("Object ... was not bound in the connection"), and a frame is what the person sees anyway
+    await page.evaluate(() => {
+      const sampler = window as unknown as { tableHeights: number[]; stopSampling: () => void };
+      sampler.tableHeights = [];
+      let running = true;
+      const tick = () => {
+        if (!running) return;
+        const usersTable = Array.from(document.querySelectorAll("table")).find(
+          (node) =>
+            node.getAttribute("aria-label") === "Users" ||
+            node.caption?.textContent.trim() === "Users",
+        );
+        if (usersTable !== undefined)
+          sampler.tableHeights.push(usersTable.getBoundingClientRect().height);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      sampler.stopSampling = () => {
+        running = false;
+      };
+    });
     await next.click();
     await expect(page).toHaveURL(/page=2/);
     await expect(page.getByText("Showing 26 to 50 of 61")).toBeVisible();
-    clearInterval(sample);
-    // Let the last sampled measurement finish before the test ends
-    await page.waitForTimeout(150);
+    // A client-side page change keeps the window: a full reload would lose the sampler and fail here, as it should
+    const sampled = await page.evaluate(() => {
+      const sampler = window as unknown as { tableHeights: number[]; stopSampling: () => void };
+      sampler.stopSampling();
+      return sampler.tableHeights.filter((value) => value > 0);
+    });
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - y1)).toBeLessThan(2);
-    const sampled = heights.filter((value) => value > 0);
+    expect(sampled.length).toBeGreaterThan(0);
     for (const value of sampled) expect(Math.abs(value - height)).toBeLessThan(2);
     expect(y).toBeGreaterThanOrEqual(0);
   });

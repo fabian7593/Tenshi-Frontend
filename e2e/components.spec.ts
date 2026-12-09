@@ -150,8 +150,12 @@ test.describe("the index of the components page", () => {
     const index = page.getByRole("navigation", { name: "Components index" });
     await expect(index).toBeVisible();
     for (const group of GROUPS) {
-      await index.getByRole("link", { name: group, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`#${group.toLowerCase()}$`));
+      // A click before the app router starts loses its hash: the router writes the first URL back when it starts
+      // (more often on a busy machine). Click again until the hash is there.
+      await expect(async () => {
+        await index.getByRole("link", { name: group, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`#${group.toLowerCase()}$`), { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
       await expect(page.getByRole("heading", { name: group, level: 2 })).toBeInViewport();
     }
   });

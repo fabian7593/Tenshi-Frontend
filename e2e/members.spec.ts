@@ -247,10 +247,13 @@ test.describe("seats and invitations", () => {
     await page.getByLabel("Email", { exact: true }).fill(ACCOUNTS.newcomer);
     await page.getByRole("combobox", { name: "Role" }).click();
     await page.getByRole("option", { name: "Support" }).click();
-    await page.getByLabel("Send the invitation by email").uncheck();
-    await page.getByRole("button", { name: "Send invitation" }).click();
+    // By email is the default; choosing "Copy a link" changes the button
+    await expect(page.getByRole("radio", { name: /By email/ })).toBeChecked();
+    await page.getByRole("radio", { name: /Copy a link/ }).click();
+    await page.getByRole("button", { name: "Create link" }).click();
     const delivery = page.getByTestId("delivery");
-    await expect(delivery).toContainText(`Invitation for ${ACCOUNTS.newcomer} is ready.`);
+    await expect(delivery).toContainText(`Link for ${ACCOUNTS.newcomer} is ready.`);
+    await expect(delivery).toContainText("shown only now");
     await expect(delivery.getByRole("button", { name: "Copy link" })).toBeVisible();
     await expect(
       page.getByRole("row", { name: new RegExp(ACCOUNTS.newcomer) }).first(),
@@ -281,8 +284,14 @@ test.describe("seats and invitations", () => {
       await pending.getByRole("button", { name: /^Actions for/ }).click();
       await page.getByRole("menuitem", { name }).click();
     };
-    await act("Send again");
-    await expect(page.getByTestId("delivery")).toBeVisible();
+    // "Resend email" sends it; "New link" only makes the link, shown right there
+    await act("Resend email");
+    await expect(page.getByTestId("delivery")).toContainText("Invitation sent to");
+    await act("New link");
+    await expect(page.getByTestId("delivery")).toContainText("is ready");
+    await expect(
+      page.getByTestId("delivery").getByRole("button", { name: "Copy link" }),
+    ).toBeVisible();
     await act("Cancel invitation");
     await page.getByRole("dialog").getByRole("button", { name: "Cancel invitation" }).click();
     await expect(pending.getByText("Canceled", { exact: true })).toBeVisible();

@@ -279,6 +279,7 @@
       "GET /subscriptions/metrics"
     ],
     "tests": [
+      "metrics/components/chart-parts.test.tsx",
       "metrics/rules.test.ts"
     ]
   },
@@ -355,6 +356,7 @@
     "tests": [
       "organizations/closing-hidden.test.ts",
       "organizations/components/company-list.test.tsx",
+      "organizations/components/invite-form.test.tsx",
       "organizations/components/support-banner.test.tsx",
       "organizations/console-rules.test.ts",
       "organizations/invitations-rules.test.ts",

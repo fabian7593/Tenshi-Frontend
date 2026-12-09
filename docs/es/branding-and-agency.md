@@ -88,6 +88,10 @@ negocio que atiende a muchos: una agencia de redes sociales con un espacio por m
 El backend llama agencia (`kind: agency`) a una empresa cuando ya tiene su primer cliente. Antes es una empresa normal, y
 aun así ve **Clientes** para poder crear el primero. Un espacio de cliente no tiene esa pestaña.
 
+> **¿A quién invito dónde?** Clientes y Acceso del equipo llevan una línea pequeña con una (i) que lo responde. **Tu equipo**:
+> invítalo a la agencia; entra a los clientes con las reglas de Acceso del equipo. **La gente de tu cliente**: invítala dentro
+> de su espacio (entra al cliente y ve a Miembros).
+
 ### Clientes: `/org/clients`
 
 Números de todos los clientes (cuántos, activos, suspendidos, gente en todos los espacios, por plan), y luego la lista con

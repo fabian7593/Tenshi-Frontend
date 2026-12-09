@@ -94,9 +94,9 @@ test.describe("the business panel", () => {
     await expect(reasons.locator('[data-testid^="reason-"]')).toHaveCount(11);
     await expect(reasons).not.toContainText(/too_expensive|not_using|missing_features/);
     await expect(
-      page.getByRole("img", { name: /Horizontal bars with the subscriptions/ }),
+      page.getByRole("group", { name: /Horizontal bars with the subscriptions/ }),
     ).toBeVisible();
-    await expect(page.getByRole("img", { name: /Bar chart of new and ended/ })).toBeVisible();
+    await expect(page.getByRole("group", { name: /Bar chart of new and ended/ })).toBeVisible();
 
     const plans = page.getByTestId("chart-plans");
     await plans.getByText("Show as a table").click();
@@ -161,6 +161,62 @@ test.describe("the business panel", () => {
     await expect(
       page.getByRole("link", { name: "Business metrics" }).and(page.locator(":visible")).first(),
     ).toBeVisible();
+  });
+});
+
+test.describe("the exact value of a chart", () => {
+  for (const [label, size] of [
+    ["1366", { width: 1366, height: 800 }],
+    ["390", { width: 390, height: 844 }],
+  ] as const) {
+    test(`a month shows its numbers with the mouse, the keyboard and a tap at ${label}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await signIn(page, PLATFORM);
+      await open(page, "/platform/metrics?range=12m");
+      const months = page.getByTestId("chart-months").getByTestId("chart-month");
+      await expect(months).toHaveCount(12);
+      const tip = page.getByTestId("chart-months").getByTestId("chart-tip");
+      await expect(tip).toHaveCount(0);
+
+      // The mouse: the month and the exact values, inside the screen
+      await months.nth(5).hover();
+      await expect(tip).toBeVisible();
+      await expect(tip).toContainText(/New: \d/);
+      await expect(tip).toContainText(/Ended: \d/);
+      const box = await tip.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(size.width);
+
+      // The keyboard: Tab enters, the arrows move, Esc closes
+      await page.mouse.move(0, 0);
+      await months.nth(0).focus();
+      await expect(tip).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+      await expect(months.nth(1)).toBeFocused();
+      await page.keyboard.press("End");
+      await expect(months.nth(11)).toBeFocused();
+      const last = await tip.boundingBox();
+      expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(size.width);
+      await page.keyboard.press("Escape");
+      await expect(tip).toHaveCount(0);
+
+      // A tap (a click) opens it too
+      await months.nth(0).click();
+      await expect(tip).toBeVisible();
+      const first = await tip.boundingBox();
+      expect(first?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("the table for screen readers is still there", async ({ page }) => {
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/metrics?range=12m");
+    await page.getByTestId("chart-months").getByText("Show as a table").click();
+    await expect(page.getByTestId("chart-months").getByRole("table")).toBeVisible();
   });
 });
 

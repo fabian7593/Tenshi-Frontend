@@ -36,7 +36,7 @@ export async function inviteAction(
   const read = readInvitation(
     formData.get("email"),
     formData.get("role_code"),
-    formData.get("send_email"),
+    formData.get("delivery"),
   );
   if (!read.ok)
     return { view: { kind: "refused", issues: [{ field: read.field, code: read.code }] } };

@@ -42,17 +42,19 @@ export function Pagination({
         {t("showing", { from, to, total })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-36">
-          <Select
-            label={t("size")}
-            value={String(size)}
-            options={options}
-            disabled={disabled}
-            onValueChange={(value) => {
-              onSizeChange(Number(value));
-            }}
-          />
-        </div>
+        {options.length > 1 ? (
+          <div className="w-36">
+            <Select
+              label={t("size")}
+              value={String(size)}
+              options={options}
+              disabled={disabled}
+              onValueChange={(value) => {
+                onSizeChange(Number(value));
+              }}
+            />
+          </div>
+        ) : null}
         <Button
           variant="secondary"
           size="md"

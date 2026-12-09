@@ -66,9 +66,15 @@ Every chart is **accessible**: it has a text alternative that says what it shows
 numbers as a real table for who cannot see the colors or prefers to read. The colors come from the design system (tokens, never
 raw colors) and the chart is checked in the light and the dark theme. No color is the only carrier of meaning.
 
+**The exact value.** Every bar (or row) shows a tooltip with the month or the name and the exact values, in the same
+currency and number format as the cards. It opens with the mouse, with the keyboard (Tab enters the chart, the arrows,
+Home and End move, Esc closes) and with a tap on a phone, it stays inside the screen at 390 px and follows the light and the
+dark theme. Each bar also has an `aria-label` with the same text, and the table keeps being there. Hover tooltips on charts
+are the standard of the industry (Stripe, Vercel, Linear).
+
 > **The choice of library.** The charts are hand-written SVG and CSS, with no charting library. Reason: there are three simple
 > charts (bars), the library would add 50 to 100 KB of JavaScript to every build, its colors would have to be forced into the
-> design tokens, and its accessibility (text alternative and table) would still be ours to write. If you need zooming, tooltips
+> design tokens, and its accessibility (text alternative and table) would still be ours to write. If you need zooming
 > or time axes later, Recharts or visx are the usual choices; the data already arrives in the shape they expect.
 
 ### The reasons of churn

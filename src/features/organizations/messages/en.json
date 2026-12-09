@@ -73,6 +73,8 @@
     },
     "companiesTab": {
       "mineTitle": "Your companies",
+      "search": "Search company",
+      "noMatch": "No company matches",
       "current": "Current",
       "enter": "Enter",
       "enterCompany": "Enter {name}",
@@ -211,7 +213,7 @@
         "expired": "Expired",
         "canceled": "Canceled"
       },
-      "actions": { "resend": "Send again", "revoke": "Cancel invitation" },
+      "actions": { "resend": "Resend email", "newLink": "New link", "revoke": "Cancel invitation" },
       "revoke": {
         "title": "Cancel the invitation to {email}?",
         "body": "Its link stops working and its seat is free again.",
@@ -224,8 +226,9 @@
       },
       "delivery": {
         "sent": "Invitation sent to {email}.",
-        "created": "Invitation for {email} is ready.",
-        "linkHint": "You can also share this link yourself. It is shown only now.",
+        "created": "Link for {email} is ready.",
+        "linkHint": "Share it yourself. For safety it is shown only now; if you lose it, create a new one from the list.",
+        "preferLink": "Prefer to copy the link?",
         "copy": "Copy link",
         "copied": "Copied"
       },
@@ -234,9 +237,13 @@
         "emailPlaceholder": "name@example.com",
         "role": "Role",
         "roleHint": "Only roles below yours.",
-        "sendEmail": "Send the invitation by email",
-        "sendEmailHint": "Turn it off to share the link yourself.",
+        "delivery": "How to invite",
+        "byEmail": "By email",
+        "byEmailHint": "We send the invitation for you.",
+        "byLink": "Copy a link",
+        "byLinkHint": "You share it yourself.",
         "submit": "Send invitation",
+        "submitLink": "Create link",
         "noRoles": "This company has no role you can give yet."
       }
     },

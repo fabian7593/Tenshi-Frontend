@@ -436,6 +436,17 @@ export function createMockBackend(options: MockOptions) {
         companies.addPerson(user.email, String(body.id), String(body.role ?? "member"));
       return send(response, done ? 200 : 404, { ok: done });
     }
+    // Gives a person `count` more companies (as `{email, count}`), to try the search of the switcher
+    if (path === "/__companies") {
+      const body = await readBody(request);
+      const user = findUser(String(body.email));
+      if (user === undefined) return send(response, 404, { ok: false });
+      companies.addCompanies(
+        user.email,
+        typeof body.count === "number" ? Math.min(60, body.count) : 0,
+      );
+      return send(response, 200, { ok: true });
+    }
     // The switches of the tenancy: `sub_accounts`, `billing` (parent or each), `branding` (off, basic or white_label),
     // the `client_limit` of the plan, the plan level of a company (`plan`: {id: none|basic|white_label}) or of all of them
     // (`default_plan`) and whether uploads work. The first time the agency is turned on, Acme gets two client workspaces.

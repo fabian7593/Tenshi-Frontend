@@ -8,6 +8,7 @@ import { LoadError } from "@/components/ui";
 import { createClientAction } from "./actions/clients";
 import { ClientsTable } from "./components/clients-table";
 import { CreateClient } from "./components/create-client";
+import { InviteHelp } from "./components/invite-help";
 import { ClientsOverview } from "./components/overview";
 import { loadClients } from "./dal/clients";
 import { CLIENT_TABLE, filterClients, isAgency, isMissing } from "./rules";
@@ -43,6 +44,7 @@ export async function ClientsPage({ searchParams }: { searchParams: Promise<Sear
     state.q !== "" || filter.status !== undefined || filter.transferred !== undefined;
   return (
     <OrgFrame href="/org/clients" context={context}>
+      <InviteHelp />
       <ClientsOverview totals={loaded.value.totals} />
       <ClientsTable
         rows={rows}

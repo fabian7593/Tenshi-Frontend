@@ -73,6 +73,8 @@
     },
     "companiesTab": {
       "mineTitle": "Tus empresas",
+      "search": "Buscar empresa",
+      "noMatch": "Ninguna empresa coincide",
       "current": "Actual",
       "enter": "Entrar",
       "enterCompany": "Entrar a {name}",
@@ -211,7 +213,11 @@
         "expired": "Vencida",
         "canceled": "Cancelada"
       },
-      "actions": { "resend": "Enviar de nuevo", "revoke": "Cancelar invitación" },
+      "actions": {
+        "resend": "Reenviar correo",
+        "newLink": "Nuevo enlace",
+        "revoke": "Cancelar invitación"
+      },
       "revoke": {
         "title": "¿Cancelar la invitación a {email}?",
         "body": "Su enlace deja de funcionar y su asiento queda libre.",
@@ -224,8 +230,9 @@
       },
       "delivery": {
         "sent": "Invitación enviada a {email}.",
-        "created": "La invitación para {email} está lista.",
-        "linkHint": "También puedes compartir este enlace tú. Solo se muestra ahora.",
+        "created": "El enlace para {email} está listo.",
+        "linkHint": "Compártelo tú. Por seguridad solo se muestra ahora; si lo pierdes, crea uno nuevo desde la lista.",
+        "preferLink": "¿Prefieres copiar el enlace?",
         "copy": "Copiar enlace",
         "copied": "Copiado"
       },
@@ -234,9 +241,13 @@
         "emailPlaceholder": "nombre@example.com",
         "role": "Rol",
         "roleHint": "Solo roles por debajo del tuyo.",
-        "sendEmail": "Enviar la invitación por correo",
-        "sendEmailHint": "Apágalo para compartir el enlace tú.",
+        "delivery": "Cómo invitar",
+        "byEmail": "Por correo",
+        "byEmailHint": "Enviamos la invitación por ti.",
+        "byLink": "Copiar un enlace",
+        "byLinkHint": "Lo compartes tú.",
         "submit": "Enviar invitación",
+        "submitLink": "Crear enlace",
         "noRoles": "Esta empresa aún no tiene ningún rol que puedas dar."
       }
     },

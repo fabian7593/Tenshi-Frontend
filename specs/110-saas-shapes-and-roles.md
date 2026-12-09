@@ -466,3 +466,18 @@ billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This clos
   (CI sets `TENANCY.SUB_ACCOUNTS=true` and `TENANCY.ORG_BRANDING=white_label`).
 - **Backend gaps noted (not fixed here).** `GET /organization/clients` has no search; the openapi lists a spurious `?id=`
   on some `PUT` and `POST` routes; a company cannot tell, from `/me/context`, whether it may run clients before it has one.
+
+## Notes of phase 2g.1 (walk-through of the owner, the part without new backend)
+
+- **Invitations.** The form asks "how to invite": **By email** (default) or **Copy a link**; the button follows ("Send
+  invitation" / "Create link"). The form field is `delivery` (`email` | `link`); `link` sends `send_email=false`. After
+  creating, a link made to share is shown big with Copy and the one-time note; an email that went out says so and keeps the
+  link in a detail. The list offers **Resend email** and **New link** (`POST /organization_invitation/{id}/resend` already
+  takes `send_email`, so no backend change). The link is shown once because the backend keeps only a hash of it.
+- **Switcher search.** From `SWITCHER_SEARCH_MIN` = 7 options (companies plus client spaces) the switcher (menu and phone
+  sheet) shows a search field (no accents, no capitals; Down, Enter, Esc) and **See all companies** to
+  `/account/companies`, which searches (same threshold) and pages by 20 in the browser. The helper is `lib/text-search.ts`.
+- **Charts.** Months, reasons and plans have a tooltip with the exact values (mouse, focus with the arrows, tap), clamped
+  inside the card; `aria-label` per bar; the table stays. The SVG is `role="group"` and each bar `role="img"`.
+- **Agency help.** A one-line "Who do I invite where?" with an InfoTip on Clients and Team access.
+- **Mock.** `/__companies` gives a person `count` extra companies (`e2e/switcher-search.spec.ts`).
