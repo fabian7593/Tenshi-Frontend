@@ -44,6 +44,9 @@ export const capabilitiesWireSchema = z.object({
       paypal_renewal: z.enum(["manual", "automatic"]).nullable().optional(),
       /** Backend 2.1o: the reasons a customer may give when canceling (the one list of the backend). */
       cancel_reasons: z.array(z.string()).nullable().optional(),
+      /** The receipt of a payment made by hand: the largest file and the types the backend accepts. */
+      proof_max_bytes: z.number().int().positive().optional(),
+      proof_types: z.array(z.string()).optional(),
     })
     .nullable()
     .optional(),
@@ -182,6 +185,9 @@ export interface BillingFlags {
   renewalNoticeDays: number;
   /** The reasons of the cancel form, in the order of the backend (`billing.cancel_reasons`); empty: no reason is offered. */
   cancelReasons: readonly string[];
+  /** The largest receipt, in bytes, and its types (`billing.proof_max_bytes`, `billing.proof_types`), with defaults. */
+  proofMaxBytes: number | null;
+  proofTypes: readonly string[] | null;
 }
 
 /**
@@ -195,6 +201,8 @@ export function resolveBilling(capabilities: Capabilities | null): BillingFlags 
     trialPaymentMethod: billing?.trial_payment_method ?? "end",
     renewalNoticeDays: billing?.renewal_notice_days ?? 7,
     cancelReasons: billing?.cancel_reasons ?? [],
+    proofMaxBytes: billing?.proof_max_bytes ?? null,
+    proofTypes: billing?.proof_types ?? null,
   };
 }
 

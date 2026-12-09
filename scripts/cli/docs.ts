@@ -28,12 +28,17 @@ export function galleryHash(io: Pick<CliIo, "files" | "cwd">): string {
   return hash.digest("hex");
 }
 
-/** `docs screenshots [--check]`: takes the gallery with Playwright, or only checks that it is not older than the looks. */
+/**
+ * `docs screenshots`: takes the gallery with Playwright.
+ * - `--check`: only checks that the gallery is not older than the looks (fast; no browser).
+ * - `--compare`: takes the screenshots into a temporary folder and compares them with the gallery with a tolerance; it
+ *   never writes in the repository.
+ */
 export function runDocs(argv: readonly string[], io: CliIo): number {
   const args = parseArgs(argv);
   const [topic] = args.positionals;
   if (topic !== "screenshots") {
-    io.err("Usage: docs screenshots [--check]");
+    io.err("Usage: docs screenshots [--check | --compare]");
     return 2;
   }
   if (args.flags.check === true) {
@@ -57,5 +62,6 @@ export function runDocs(argv: readonly string[], io: CliIo): number {
     io.err("This machine cannot start programs from the command line.");
     return 1;
   }
-  return io.run("node", ["node_modules/tsx/dist/cli.mjs", "scripts/docs-screenshots.ts"], {});
+  const script = ["node_modules/tsx/dist/cli.mjs", "scripts/docs-screenshots.ts"];
+  return io.run("node", args.flags.compare === true ? [...script, "--compare"] : script, {});
 }

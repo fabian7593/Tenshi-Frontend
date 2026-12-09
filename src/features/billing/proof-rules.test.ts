@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   PROOF_MAX_BYTES,
+  PROOF_TYPES,
   formatSize,
   hasPreview,
   proofFailureOf,
+  proofAcceptOf,
+  proofLimitsOf,
   proofProblemOf,
 } from "./proof-rules";
 
@@ -19,6 +22,29 @@ describe("the receipt of a transfer", () => {
     expect(proofProblemOf({ type: "text/html", size: 10 })).toBe("type");
     expect(proofProblemOf({ type: "image/svg+xml", size: 10 })).toBe("type");
     expect(proofProblemOf({ type: "image/png", size: PROOF_MAX_BYTES + 1 })).toBe("size");
+  });
+
+  it("takes the limits of the backend and falls back to the defaults for what it did not say", () => {
+    expect(proofLimitsOf({ proofMaxBytes: null, proofTypes: null })).toEqual({
+      maxBytes: PROOF_MAX_BYTES,
+      types: PROOF_TYPES,
+    });
+    const limits = proofLimitsOf({ proofMaxBytes: 1000, proofTypes: ["application/pdf"] });
+    expect(limits).toEqual({ maxBytes: 1000, types: ["application/pdf"] });
+    expect(proofProblemOf({ type: "image/png", size: 10 }, limits)).toBe("type");
+    expect(proofProblemOf({ type: "application/pdf", size: 1001 }, limits)).toBe("size");
+    expect(proofProblemOf({ type: "application/pdf", size: 1000 }, limits)).toBeNull();
+    // An empty list or a zero limit is not a limit: the defaults stay
+    expect(proofLimitsOf({ proofMaxBytes: 0, proofTypes: [] })).toEqual({
+      maxBytes: PROOF_MAX_BYTES,
+      types: PROOF_TYPES,
+    });
+  });
+
+  it("builds the accept of the file input from the types", () => {
+    expect(proofAcceptOf({ maxBytes: 1, types: ["application/pdf", "image/jpeg"] })).toBe(
+      ".pdf,.jpg,.jpeg,application/pdf,image/jpeg",
+    );
   });
 
   it("draws a preview of an image and not of a PDF", () => {

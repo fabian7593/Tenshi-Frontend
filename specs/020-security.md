@@ -41,16 +41,28 @@
   with zod.
 - **Visitor IP**: the web forwards one IP to the backend, taken from `X-Forwarded-For` counting
   `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` entries from the right (the ones the trusted proxies appended). The leftmost entries
-  are written by the client and are never used, so nobody can dodge the rate limits by inventing an IP.
+  are written by the client and are never used, so nobody can dodge the rate limits by inventing an IP. With
+  `TENSHI_FRONTEND_TRUSTED_PROXY_KEY` (the same secret as `TENSHI_TRUSTED_PROXY_KEY` of the backend, 2f) the web sends it as
+  `x-client-ip` plus `x-proxy-key` (the backend trusts `x-client-ip` only when the key matches); without a key it sends
+  `X-Forwarded-For`. Both headers are protected: a caller of the client cannot override them. The key is server-only, never
+  logged, never in the browser, and in production must be 32+ characters and different from the API key.
 - **Several instances of the web**: renewals are single-flight inside one process; across instances the backend's
   `JWT.REFRESH_TOKEN.REUSE_GRACE_SECONDS` (Tenshi 2.1) makes a near-simultaneous refresh of the same token idempotent
-  instead of a theft signal.
+  instead of a theft signal. No shared store is needed (it is the standard of Auth0 and Okta). Proven by
+  `e2e/real/web-copies.spec.ts`.
 
 ## 4. Headers
 
 - CSP with a per-request nonce and `strict-dynamic`; `object-src 'none'`; `base-uri 'none'`;
   `frame-ancestors 'none'`; `form-action 'self'`; `connect-src 'self'`; images from `'self' data: blob:` (files of
   the backend are served through the web).
+- **No inline styles (2f).** `style-src` has the nonce (no `unsafe-inline` in production): the CSS of the theme and the brand
+  is a `<style nonce>`, and the libraries that insert a style at run time get the nonce (`__webpack_nonce__` set in
+  `src/instrumentation-client.ts`, `nonce` of the select viewport). No `unsafe-eval` (zod `jitless`; modules that
+  client code imports never pull `node:crypto` through the `@/lib/session` barrel). **Annotated exception:**
+  `style-src-attr 'unsafe-inline'` stays, because Radix and a few widths and accents are `style="..."` attributes, which
+  cannot run code (reason written above the directive in `src/lib/security/csp.ts`). `e2e/console.spec.ts` fails on any CSP
+  violation or `console.error`, in light and dark.
 - `Strict-Transport-Security` in production, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, a strict `Permissions-Policy`,
   `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `poweredByHeader: false`.

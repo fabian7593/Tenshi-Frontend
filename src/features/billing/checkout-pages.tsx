@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 import { Button, EmptyState, InlineAlert, LoadError, PageHeader } from "@/components/ui";
+import { loadBilling } from "@/features/auth/server";
 import { NoAccess, pageCrumbs } from "@/features/home";
 import { hasModule } from "@/lib/session";
 import { legalLinks } from "@/features/legal";
@@ -26,6 +27,7 @@ import {
   type OrderView,
 } from "./checkout-rules";
 import { formatMoney } from "./money";
+import { proofLimitsOf } from "./proof-rules";
 import { methodsOf } from "./provider-adapters";
 import { startedJustNow, stateOf } from "./subscription-rules";
 import { isReference, returnParamsOf } from "./return-rules";
@@ -159,6 +161,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
               legal={legalLinks(frontendConfig.LEGAL)}
               couponPriceId={couponPriceId}
               reviewHours={frontendConfig.PAYMENTS.MANUAL_REVIEW_HOURS}
+              proofLimits={proofLimitsOf(await loadBilling())}
             />
           )}
         </div>

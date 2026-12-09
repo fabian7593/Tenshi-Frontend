@@ -1,4 +1,4 @@
-import { can, type SessionContext } from "@/lib/session";
+import { can, type SessionContext } from "@/lib/session/context";
 import type { TableSpec, TableState } from "@/lib/table";
 import { canManageRoles } from "./roles-rules";
 

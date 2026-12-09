@@ -2,6 +2,7 @@
 
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
+import { pageNonce } from "@/lib/security/page-nonce";
 import { cn } from "./cn";
 
 export interface SelectOption {
@@ -61,7 +62,8 @@ export function Select({
           sideOffset={6}
           className="z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-surface p-1 shadow-pop animate-[tw-pop-in_var(--duration)_var(--ease)]"
         >
-          <SelectPrimitive.Viewport>
+          {/* The list hides its scrollbar with a <style> of its own: it needs the nonce of the page */}
+          <SelectPrimitive.Viewport nonce={pageNonce()}>
             {options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}

@@ -1,4 +1,4 @@
-import { can, type SessionContext } from "@/lib/session";
+import { can, type SessionContext } from "@/lib/session/context";
 
 /**
  * The rules of the Roles tab (list and editor) in plain functions (no React, no network), so each one has a test. They

@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks: { upload: ReturnType<typeof vi.fn>; session: { at: string } | null } = vi.hoisted(
-  () => ({ upload: vi.fn(), session: { at: "token" } }),
-);
+const mocks: {
+  upload: ReturnType<typeof vi.fn>;
+  session: { at: string } | null;
+  billing: { proofMaxBytes: number | null; proofTypes: string[] | null };
+} = vi.hoisted(() => ({
+  upload: vi.fn(),
+  session: { at: "token" },
+  billing: { proofMaxBytes: null, proofTypes: null },
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/config/server", () => ({
@@ -11,6 +17,7 @@ vi.mock("@/lib/config/server", () => ({
 vi.mock("@/lib/session/server", () => ({ readSession: () => Promise.resolve(mocks.session) }));
 vi.mock("@/features/auth/server", () => ({
   loadSessionContext: () => Promise.resolve({ ok: true, value: {} }),
+  loadBilling: () => Promise.resolve(mocks.billing),
 }));
 vi.mock("./access", () => ({ canManageBilling: () => true }));
 vi.mock("./dal/payments", () => ({ uploadProof: mocks.upload }));
@@ -33,6 +40,7 @@ function proofRequest(length: string | null, body: BodyInit | null = null): Requ
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.session = { at: "token" };
+  mocks.billing = { proofMaxBytes: null, proofTypes: null };
 });
 
 describe("the upload of a receipt: the size is known before the body is read", () => {
@@ -46,6 +54,34 @@ describe("the upload of a receipt: the size is known before the body is read", (
   it("refuses a declared length above the limit with 413", async () => {
     const tooBig = String(PROOF_MAX_BYTES + 64 * 1024 + 1);
     expect((await handleProofUpload(proofRequest(tooBig), "7")).status).toBe(413);
+    expect(mocks.upload).not.toHaveBeenCalled();
+  });
+
+  it("follows the limit the backend announces in its capabilities", async () => {
+    mocks.billing = { proofMaxBytes: 1024 * 1024, proofTypes: null };
+    expect(
+      (await handleProofUpload(proofRequest(String(1024 * 1024 + 64 * 1024 + 1)), "7")).status,
+    ).toBe(413);
+    expect(mocks.upload).not.toHaveBeenCalled();
+  });
+
+  it("refuses a type the backend does not accept, even when the default list has it", async () => {
+    mocks.billing = { proofMaxBytes: null, proofTypes: ["application/pdf"] };
+    const form = new FormData();
+    form.set("file", new File([new Uint8Array([1, 2, 3])], "proof.png", { type: "image/png" }));
+    const encoded = new Request("http://localhost/", { method: "POST", body: form });
+    const bytes = new Uint8Array(await encoded.arrayBuffer());
+    const request = new Request("http://localhost:3001/billing/payments/7/proof", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:3001",
+        "sec-fetch-site": "same-origin",
+        "content-type": encoded.headers.get("content-type") ?? "",
+        "content-length": String(bytes.byteLength),
+      },
+      body: bytes,
+    });
+    expect((await handleProofUpload(request, "7")).status).toBe(422);
     expect(mocks.upload).not.toHaveBeenCalled();
   });
 

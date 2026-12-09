@@ -11,7 +11,7 @@ import { loadRealSetup } from "./e2e/real/config";
  * the tests skip themselves and say what is missing.
  *
  * It starts the backend (`npm run setup -- --yes` is idempotent: database, tables and super admin if they are missing;
- * then `npm run dev`) and the web (`next start`). It never kills a process and never touches a port that is taken: if one
+ * then `npm run dev`) and two copies of the web (`next start`, on the ports 3102 and 3103). It never kills a process and never touches a port that is taken: if one
  * is, it names it and stops. Nothing is ever deleted from the database: every run creates its own accounts.
  */
 const setup = loadRealSetup();
@@ -40,6 +40,7 @@ if (setup.ready) {
   if (!inWorker) {
     await assertFree(setup.backendPort);
     await assertFree(setup.webPort);
+    await assertFree(setup.secondWebPort);
   }
 } else if (!inWorker) {
   console.log(setup.message);
@@ -74,6 +75,14 @@ export default defineConfig({
           reuseExistingServer: false,
           timeout: 60_000,
           env: setup.webEnv,
+        },
+        // A second copy of the web on the same backend (the test of several copies of the web)
+        {
+          command: `node node_modules/next/dist/bin/next start -p ${setup.secondWebPort}`,
+          url: `${setup.secondWebOrigin}/api/health`,
+          reuseExistingServer: false,
+          timeout: 60_000,
+          env: setup.secondWebEnv,
         },
       ]
     : [],

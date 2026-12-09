@@ -25,7 +25,12 @@ export function buildCsp(options: CspOptions): string {
   const directives: string[] = [
     "default-src 'self'",
     `script-src 'self' ${nonce} 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}${more(extra?.script)}`,
-    // Inline style attributes (positioning by the UI library) cannot run script; style elements need the nonce
+    // Style ELEMENTS need the nonce: there is no 'unsafe-inline' for them in production (the only ones are the theme and the
+    // brand color of the company, which carry the nonce, and the two that the UI library adds while the page runs, which
+    // get it from `page-nonce.ts`). The one exception is the style ATTRIBUTE (`style-src-attr`): an attribute cannot run
+    // script or load anything, and two things need it: the elements of the UI library (the region of the toasts, the hidden
+    // native select of a form, the focus guards) and a width or a color that is only known at run time (a bar, a chart).
+    // See docs/en/security.md, "Styles and the CSP".
     `style-src 'self' ${development ? "'unsafe-inline'" : nonce}`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",

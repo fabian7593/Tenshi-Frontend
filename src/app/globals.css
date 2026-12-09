@@ -154,7 +154,7 @@
     background: transparent;
   }
 }
-/* Horizontal scrollers never show a scrollbar line (HScroll): arrows, drag, fades and the wheel move them. */
+/* Horizontal scrollers never show a scrollbar line (HScroll): arrows, drag, fades, Shift + wheel and the trackpad move them (the plain wheel scrolls the page). */
 @utility hscroll {
   /* A containing block, so the absolutely positioned hidden form controls of Radix (Select) are clipped here and
      cannot widen the page (WebKit counted the 1px native select that sits at the right edge of the row). */

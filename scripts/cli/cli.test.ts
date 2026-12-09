@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseArgs, stringFlag } from "./args";
+import { parseArgs, stringFlag, withNpmFlags } from "./args";
 import { CHECK_STEPS, runCheck } from "./check";
 import { runContract, normalizeOpenapi, sha256, generateTypes, type Generate } from "./contract";
 import { nodeIsSupported, parseDotenv, runDoctor } from "./doctor";
@@ -14,6 +14,29 @@ const doc = {
 const docText = JSON.stringify(doc);
 const fakeGenerate: Generate = (openapi) =>
   Promise.resolve(`types for ${Object.keys(openapi).join(",")}\n`);
+
+describe("withNpmFlags", () => {
+  it("puts back the flags that npm kept for itself (PowerShell drops the --)", () => {
+    expect(withNpmFlags(["docs", "screenshots"], { npm_config_check: "true" })).toEqual([
+      "docs",
+      "screenshots",
+      "--check",
+    ]);
+    expect(withNpmFlags(["generate"], { npm_config_dry_run: "true" })).toEqual([
+      "generate",
+      "--dry-run",
+    ]);
+  });
+
+  it("does not repeat a flag, and does nothing when npm kept none", () => {
+    expect(withNpmFlags(["map", "--check"], { npm_config_check: "true" })).toEqual([
+      "map",
+      "--check",
+    ]);
+    expect(withNpmFlags(["map"], {})).toEqual(["map"]);
+    expect(withNpmFlags(["map"], { npm_config_check: "false" })).toEqual(["map"]);
+  });
+});
 
 describe("parseArgs", () => {
   it("separates positionals and flags", () => {

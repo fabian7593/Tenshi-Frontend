@@ -130,7 +130,7 @@ export function createAgencyMock(companies: CompaniesMock) {
       const used = workspacesOf(organizationId).filter((item) => item.transferred !== true).length;
       return {
         metric: "client_workspaces",
-        period: "total",
+        period: "lifetime",
         limit: tenancyState.clientLimit,
         used,
         remaining: Math.max(0, tenancyState.clientLimit - used),

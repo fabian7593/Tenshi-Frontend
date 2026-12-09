@@ -9,8 +9,9 @@ import { cancelPaymentAction } from "../actions/payments";
 import type { ProofView } from "../payment-list-rules";
 import type { ManualInstructions } from "../payment-rules";
 import {
-  PROOF_ACCEPT,
-  PROOF_MAX_BYTES,
+  DEFAULT_PROOF_LIMITS,
+  proofAcceptOf,
+  type ProofLimits,
   formatSize,
   hasPreview,
   proofProblemOf,
@@ -62,6 +63,7 @@ export function ManualPayment({
   instructions,
   proofs,
   reviewHours,
+  proofLimits = DEFAULT_PROOF_LIMITS,
   onCanceled,
 }: {
   paymentId: number;
@@ -69,6 +71,8 @@ export function ManualPayment({
   proofs: readonly ProofView[];
   /** How long the project takes to review a receipt, in hours (`PAYMENTS.MANUAL_REVIEW_HOURS`); 0 promises no time. */
   reviewHours: number;
+  /** What a receipt may be (`billing.proof_max_bytes` and `billing.proof_types` of the capabilities). */
+  proofLimits?: ProofLimits;
   /** After the payment was canceled. */
   onCanceled: () => void;
 }) {
@@ -103,7 +107,7 @@ export function ManualPayment({
     setFailure(null);
     setPhase("choose");
     setProgress(0);
-    const problem = proofProblemOf(picked);
+    const problem = proofProblemOf(picked, proofLimits);
     if (problem !== null) {
       setFile(null);
       setFailure(t(`problem.${problem}`));
@@ -234,9 +238,9 @@ export function ManualPayment({
           ) : null}
           <FileUpload
             prompt={t("upload.prompt")}
-            rules={t("upload.rules", { size: formatSize(PROOF_MAX_BYTES) })}
-            accept={PROOF_ACCEPT}
-            maxBytes={PROOF_MAX_BYTES}
+            rules={t("upload.rules", { size: formatSize(proofLimits.maxBytes) })}
+            accept={proofAcceptOf(proofLimits)}
+            maxBytes={proofLimits.maxBytes}
             multiple={false}
             items={
               file === null

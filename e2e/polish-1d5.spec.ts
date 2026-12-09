@@ -57,11 +57,18 @@ test.describe("polish 1d.5 on the components page", () => {
     await page.mouse.move(box.x + 200, box.y + 8, { steps: 6 });
     await page.mouse.up();
     expect(await left()).toBeLessThan(before - 40);
-    // the vertical wheel moves it sideways while there is room
+    // The plain vertical wheel is the page's: it does not move the list sideways. A sideways wheel (trackpad) does
     const wheelBefore = await left();
     await page.mouse.move(box.x + 200, box.y + 8);
     await page.mouse.wheel(0, 60);
-    await expect.poll(left).toBeGreaterThan(wheelBefore);
+    await page.waitForTimeout(300);
+    expect(await left()).toBe(wheelBefore);
+    // the page moved under the pointer: find the list again
+    const moved = await scroller.boundingBox();
+    if (moved === null) throw new Error("no box");
+    await page.mouse.move(moved.x + 200, moved.y + 8);
+    await page.mouse.wheel(60, 0);
+    await expect.poll(left).not.toBe(wheelBefore);
   });
 
   test("the phone field gives E.164, searches countries and shows SVG flags", async ({ page }) => {

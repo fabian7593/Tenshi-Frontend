@@ -171,7 +171,7 @@ export function createMembersMock(companies: CompaniesMock) {
           metrics: [
             {
               metric: "members",
-              period: "total",
+              period: "lifetime",
               limit: company.seatLimit,
               used,
               remaining: company.seatLimit === null ? null : Math.max(0, company.seatLimit - used),

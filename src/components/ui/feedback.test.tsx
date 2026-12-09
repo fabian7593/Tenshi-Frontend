@@ -287,6 +287,23 @@ describe("HScroll", () => {
     expect(scroller).not.toHaveAttribute("tabindex");
   });
 
+  it("leaves the vertical wheel to the page, even when it has room to scroll sideways", () => {
+    const { container } = renderIntl(
+      <HScroll label="Table">
+        <span>wide</span>
+      </HScroll>,
+    );
+    const scroller = container.querySelector(".hscroll") as HTMLElement;
+    act(() => {
+      measure(scroller, 1000, 300, 100);
+    });
+    const wheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+    scroller.dispatchEvent(wheel);
+    // Not taken (the page scrolls) and the list did not move: the sideways scroll is for Shift + wheel and the trackpad
+    expect(wheel.defaultPrevented).toBe(false);
+    expect(scroller.scrollLeft).toBe(100);
+  });
+
   it("becomes keyboard reachable, named and faded at the edge that has more content", async () => {
     const { container } = renderIntl(
       <HScroll label="Filters">

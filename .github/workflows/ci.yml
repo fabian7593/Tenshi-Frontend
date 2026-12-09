@@ -171,7 +171,8 @@ jobs:
           admin_password="Kx9#$(openssl rand -hex 8)-vt"
           keys="e1:$(openssl rand -base64 32)"
           api_key="$(secret)"
-          for value in "$password" "$admin_password" "$keys" "$api_key" "$TENSHI_DB_PASSWORD"; do echo "::add-mask::$value"; done
+          proxy_key="$(openssl rand -hex 32)"
+          for value in "$password" "$admin_password" "$keys" "$api_key" "$proxy_key" "$TENSHI_DB_PASSWORD"; do echo "::add-mask::$value"; done
           mkdir -p "$RUNNER_TEMP/outbox"
           {
             echo "TENSHI_PORT=4020"
@@ -181,6 +182,8 @@ jobs:
             echo "TENSHI_DB_PASSWORD=$TENSHI_DB_PASSWORD"
             echo "TENSHI_DB_NAME=tenshi_web_e2e"
             echo "TENSHI_SECRET_API_KEY=$api_key"
+            echo "TENSHI__SERVER__TRUSTED_CLIENT_IP__ENABLED=true"
+            echo "TENSHI_TRUSTED_PROXY_KEY=$proxy_key"
             echo "TENSHI_JWT_MAIN_SECRET=$(secret)"
             echo "TENSHI_JWT_REFRESH_SECRET=$(secret)"
             echo "TENSHI_JWT_FORGOT_SECRET=$(secret)"

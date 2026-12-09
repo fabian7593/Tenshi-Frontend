@@ -1,4 +1,4 @@
-import { can, type SessionContext } from "@/lib/session";
+import { can, type SessionContext } from "@/lib/session/context";
 
 /**
  * Who may change a subscription. In a single-company app the person is the owner of what they pay, so they may. With

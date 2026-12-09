@@ -86,6 +86,10 @@ describe("docs screenshots", () => {
     );
     expect(runDocs(["screenshots"], io)).toBe(0);
     expect(calls[0]).toContain("scripts/docs-screenshots.ts");
+    expect(calls[0]).not.toContain("--compare");
+    // `--compare` takes the screenshots to a temporary folder: the script gets the flag, the repository is not touched
+    expect(runDocs(["screenshots", "--compare"], io)).toBe(0);
+    expect(calls[1]).toContain("--compare");
     expect(runDocs(["screenshots"], fakeIo().io)).toBe(1);
     expect(runDocs(["other"], io)).toBe(2);
   });

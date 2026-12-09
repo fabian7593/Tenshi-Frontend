@@ -120,6 +120,7 @@ the backend).
 | `TENSHI_FRONTEND_ORIGIN`       | Public origin of the web (`https://app.example.com`), used by the origin checks                                |
 | `TENSHI_API_TIMEOUT_MS`   | Deadline of a backend call (default 10000)                                                                     |
 | `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` | Reverse proxies in front of the web (default 1). The visitor IP is the entry of `X-Forwarded-For` that many places from the right; 0 forwards no IP. The leftmost entries are written by the client and never trusted |
+| `TENSHI_FRONTEND_TRUSTED_PROXY_KEY` | Optional secret shared with the backend (`TENSHI_TRUSTED_PROXY_KEY`): the visitor IP then goes as `x-client-ip` + `x-proxy-key`; without it, as `X-Forwarded-For`. Server-only |
 | `TENSHI_FRONTEND_LOG_LEVEL`    | `error`, `warn`, `info`, `debug`                                                                               |
 | `TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS` | Optional. Seconds the public price list is kept (1 to 3600, default 30); changes made in the plan screens refresh it at once |
 | `TENSHI_API_PAYMENT_TIMEOUT_MS` | Optional. Deadline of a call that pays (1000 to 180000, default 30000), longer than the 15 s the backend waits for a provider |

@@ -192,6 +192,11 @@ test.describe("the index of the components page", () => {
     test(`at ${width}px a clicked title is not hidden under the bar`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/dev/components");
+      // Wait until the page is hydrated (the gallery measured its bar): a click before that follows the link, and then the
+      // router of Next.js writes back the address it read when it started, without the hash
+      await page.waitForFunction(
+        () => document.documentElement.style.getPropertyValue("--gallery-top") !== "",
+      );
       const open = async () => {
         if (width < 1024) {
           await page.getByRole("button", { name: "Index" }).click();

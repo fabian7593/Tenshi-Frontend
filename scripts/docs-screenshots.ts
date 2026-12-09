@@ -1,16 +1,22 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { PNG } from "pngjs";
 import { createMockBackend } from "../e2e/mock-backend/server";
 import { TEST_PASSWORD } from "../e2e/mock-backend/users";
 import { E2E } from "../e2e/env";
 import { galleryHash, GALLERY_DIR, MANIFEST } from "./cli/docs";
+import { compareImages, describeComparison, type RawImage } from "./cli/gallery-compare";
 
 /**
  * The gallery of templates: a screenshot per template, mobile navigation, device, theme and screen, taken with Playwright
  * against the mock backend and `next dev` (one server per template and navigation: the layout is read at start).
  * `npm run tf -- docs screenshots`. Needs PLAYWRIGHT_BROWSERS_PATH; it never downloads a browser.
+ *
+ * With `--compare` it writes nothing in the repository: the screenshots go to a temporary folder and are compared with the
+ * ones of the gallery with a tolerance (`scripts/cli/gallery-compare.ts`); the folder is deleted at the end.
  */
 
 const TEMPLATES = ["neon", "halo", "ink"] as const;
@@ -32,6 +38,14 @@ const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
 const USER = "sam.super@example.com";
 const root = process.cwd();
 const shots: string[] = [];
+const compare = process.argv.includes("--compare");
+/** Where the screenshots are written: the gallery, or a temporary folder when only comparing. */
+const outDir = compare ? mkdtempSync(join(tmpdir(), "tenshi-gallery-")) : join(root, GALLERY_DIR);
+
+function readPng(path: string): RawImage {
+  const png = PNG.sync.read(readFileSync(path));
+  return { width: png.width, height: png.height, data: png.data };
+}
 
 function stop(child: ChildProcess): void {
   if (child.pid === undefined) return;
@@ -94,7 +108,7 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.addStyleTag({ content: "nextjs-portal{display:none !important}" });
   await page.waitForTimeout(500);
   const file = `${name}.png`;
-  await page.screenshot({ path: join(root, GALLERY_DIR, file) });
+  await page.screenshot({ path: join(outDir, file) });
   shots.push(file);
   console.log(`  ${file}`);
 }
@@ -139,7 +153,7 @@ async function takeCombination(
   }
 }
 
-mkdirSync(join(root, GALLERY_DIR), { recursive: true });
+mkdirSync(outDir, { recursive: true });
 // `next dev` with its own build folder writes that folder into tsconfig.json and may touch next-env.d.ts: both are put
 // back as they were when the gallery is done
 const KEPT = ["tsconfig.json", "next-env.d.ts"].map((file) => {
@@ -165,22 +179,41 @@ try {
       }
     }
   }
-  const reader = {
-    cwd: root,
-    files: {
-      read: (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : null),
-      join,
-    },
-  };
-  writeFileSync(
-    join(root, MANIFEST),
-    `${JSON.stringify({ hash: galleryHash(reader as Parameters<typeof galleryHash>[0]), files: shots.sort() }, null, 2)}\n`,
-  );
-  console.log(`Wrote ${shots.length} screenshots and ${MANIFEST}`);
+  if (compare) {
+    const different: string[] = [];
+    for (const file of shots.sort()) {
+      const kept = join(root, GALLERY_DIR, file);
+      const result = existsSync(kept)
+        ? compareImages(readPng(kept), readPng(join(outDir, file)))
+        : "missing";
+      if (result === "missing" || !result.same) different.push(describeComparison(file, result));
+    }
+    if (different.length > 0) {
+      failed = true;
+      console.error(
+        `${String(different.length)} of ${String(shots.length)} screenshots differ from the gallery:`,
+      );
+      for (const line of different) console.error(`  ${line}`);
+    } else console.log(`The ${String(shots.length)} screenshots match the gallery.`);
+  } else {
+    const reader = {
+      cwd: root,
+      files: {
+        read: (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : null),
+        join,
+      },
+    };
+    writeFileSync(
+      join(root, MANIFEST),
+      `${JSON.stringify({ hash: galleryHash(reader as Parameters<typeof galleryHash>[0]), files: shots.sort() }, null, 2)}\n`,
+    );
+    console.log(`Wrote ${shots.length} screenshots and ${MANIFEST}`);
+  }
 } catch (error) {
   failed = true;
   console.error(error instanceof Error ? error.message : String(error));
 } finally {
+  if (compare) rmSync(outDir, { recursive: true, force: true });
   await browser.close();
   await mock.close();
   for (const { path, text } of KEPT) if (text !== null) writeFileSync(path, text);

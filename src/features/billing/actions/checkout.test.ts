@@ -28,7 +28,7 @@ vi.mock("../dal/payments", () => ({
   getPayment: vi.fn(),
   findPaymentByReference: vi.fn(),
 }));
-vi.mock("@/lib/session", async (original) => {
+vi.mock("@/lib/session/context", async (original) => {
   const real = await original<Record<string, unknown>>();
   return {
     ...real,

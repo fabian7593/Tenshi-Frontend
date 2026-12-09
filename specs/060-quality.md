@@ -27,6 +27,17 @@ It skips itself without `TENSHI_BACKEND_DIR` and `TENSHI_E2E_REAL_ENV`. **Rule: 
 payment, a role, a screen that changes money or access) adds its path to `e2e/real` in the same phase.** See
 `docs/en/testing.md`.
 
+**Phase 2f (hardening) notes.** The real suite also runs a second copy of the web on port 3103 (`web-copies.spec.ts`: two
+copies renew one expired session at once; the backend grace answers the same successor) and checks the visitor IP the
+backend records (`visitor-ip.spec.ts`, with `TENSHI_TRUSTED_PROXY_KEY` in the settings file; the CI job makes a fresh key
+each run with `openssl rand -hex 32`). `e2e/console.spec.ts` (mock) fails on any CSP violation or `console.error` in light
+and dark. `tf docs screenshots --check` is the fast hash check; `--compare` takes the screenshots into a temporary folder and
+compares them with a tolerance (`scripts/cli/gallery-compare.ts`, pure and tested) without touching the repository. The
+`--check` and `--dry-run` flags that Windows PowerShell lets npm swallow are restored from `npm_config_*` (`withNpmFlags`).
+`docs/en/testing.md` has the table of which path is tested where. The receipt limits come from
+`billing.proof_max_bytes` and `billing.proof_types` of the capabilities (defaults 5 MB and four types). Limit periods are
+`day`, `week`, `month` and `lifetime`, as the backend writes them (its contract still lists `year` and `total`: reported).
+
 ## 2. CI (GitHub Actions)
 
 `npm ci` → audit → typecheck → lint → messages complete → contract check → map check → unit and component tests →

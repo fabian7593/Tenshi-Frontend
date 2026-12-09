@@ -9,6 +9,7 @@ import { Button, DescriptionList, InlineAlert } from "@/components/ui";
 import { cancelPaymentAction } from "../actions/payments";
 import { formatMoney } from "../money";
 import { actionsOf, rejectionOf, type PaymentDetailView } from "../payment-list-rules";
+import type { ProofLimits } from "../proof-rules";
 import { ManualPayment } from "./manual-payment";
 import { PaymentBadge } from "./payments-table";
 
@@ -21,10 +22,12 @@ export function PaymentDetail({
   payment,
   canManage,
   reviewHours,
+  proofLimits,
 }: {
   payment: PaymentDetailView;
   canManage: boolean;
   reviewHours: number;
+  proofLimits?: ProofLimits;
 }) {
   const t = useTranslations("billing.payments");
   const providers = useTranslations("billing.checkout.providers");
@@ -132,6 +135,7 @@ export function PaymentDetail({
           instructions={instructions}
           proofs={payment.proofs}
           reviewHours={reviewHours}
+          proofLimits={proofLimits}
           onCanceled={() => {
             router.refresh();
           }}

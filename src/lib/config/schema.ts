@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkOAuthProviders } from "./oauth";
+import { checkProxyKey, checkRepeated } from "./proxy-key";
 import {
   checkPaymentTimeout,
   checkPaymentWait,
@@ -33,6 +34,7 @@ export const ENV_NAMES = [
   "TENSHI_API_TIMEOUT_MS",
   "TENSHI_API_PAYMENT_TIMEOUT_MS",
   "TENSHI_FRONTEND_TRUSTED_PROXY_HOPS",
+  "TENSHI_FRONTEND_TRUSTED_PROXY_KEY",
   "TENSHI_FRONTEND_OAUTH_PROVIDERS",
   "TENSHI_FRONTEND_LOG_LEVEL",
   "TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS",
@@ -41,7 +43,11 @@ export const ENV_NAMES = [
 export type EnvName = (typeof ENV_NAMES)[number];
 
 /** Variables that must be set and strong in production. */
-export const SECRET_NAMES: readonly EnvName[] = ["TENSHI_API_KEY", "TENSHI_FRONTEND_SESSION_KEYS"];
+export const SECRET_NAMES: readonly EnvName[] = [
+  "TENSHI_API_KEY",
+  "TENSHI_FRONTEND_SESSION_KEYS",
+  "TENSHI_FRONTEND_TRUSTED_PROXY_KEY",
+];
 
 export interface SessionKey {
   id: string;
@@ -60,6 +66,11 @@ export interface WebConfig {
   apiPaymentTimeoutMs: number;
   /** Reverse proxies in front of the web: the visitor IP is that many entries from the right of X-Forwarded-For. */
   trustedProxyHops: number;
+  /**
+   * The key shared with the backend (`SERVER.TRUSTED_CLIENT_IP.PROXY_KEY`, `TENSHI_TRUSTED_PROXY_KEY` there). Optional:
+   * with it the visitor IP goes as `x-client-ip` + `x-proxy-key`; without it, as `x-forwarded-for`. Never in the browser.
+   */
+  trustedProxyKey: string | null;
   /**
    * Allow-list of social sign-in providers (optional). `null`: no list, the web shows every provider that
    * `GET /app/capabilities` offers. With a list, only the providers in both.
@@ -257,28 +268,6 @@ function checkLogLevel(raw: string | undefined, problems: ConfigProblem[]): LogL
   return parsed.data;
 }
 
-/** Secrets must not be reused for another purpose. */
-function checkRepeated(env: Env, problems: ConfigProblem[]): void {
-  const api = emptyToUndefined(env.TENSHI_API_KEY);
-  const keys = emptyToUndefined(env.TENSHI_FRONTEND_SESSION_KEYS);
-  if (api === undefined || keys === undefined) return;
-  const apiAsBase64 = Buffer.from(api).toString("base64");
-  if (
-    keys
-      .split(",")
-      .some(
-        (item) =>
-          item.slice(item.indexOf(":") + 1).trim() === apiAsBase64 ||
-          item.slice(item.indexOf(":") + 1).trim() === api,
-      )
-  ) {
-    problems.push({
-      name: "TENSHI_FRONTEND_SESSION_KEYS",
-      problem: "reuses the value of TENSHI_API_KEY",
-    });
-  }
-}
-
 /** Validates the environment. In production a missing, short, development or repeated value is a problem. */
 export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigResult {
   const production = options.production ?? env.NODE_ENV === "production";
@@ -291,6 +280,11 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
   const apiTimeoutMs = checkTimeout(env.TENSHI_API_TIMEOUT_MS, problems);
   const apiPaymentTimeoutMs = checkPaymentTimeout(env.TENSHI_API_PAYMENT_TIMEOUT_MS, problems);
   const trustedProxyHops = checkProxyHops(env.TENSHI_FRONTEND_TRUSTED_PROXY_HOPS, problems);
+  const trustedProxyKey = checkProxyKey(
+    env.TENSHI_FRONTEND_TRUSTED_PROXY_KEY,
+    production,
+    problems,
+  );
   const oauthProviders = checkOAuthProviders(env.TENSHI_FRONTEND_OAUTH_PROVIDERS, problems);
   const logLevel = checkLogLevel(env.TENSHI_FRONTEND_LOG_LEVEL, problems);
   const plansRevalidateSeconds = checkPlansRevalidate(
@@ -320,6 +314,7 @@ export function parseEnvironment(env: Env, options: ParseOptions = {}): ConfigRe
       apiTimeoutMs,
       apiPaymentTimeoutMs,
       trustedProxyHops,
+      trustedProxyKey,
       oauthProviders,
       logLevel,
       plansRevalidateSeconds,

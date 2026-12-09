@@ -1,6 +1,5 @@
 import "server-only";
-import type { SessionContext } from "@/lib/session";
-import { can } from "@/lib/session";
+import { can, type SessionContext } from "@/lib/session/context";
 import type { SessionData } from "@/lib/session/payload";
 import type { PlanChoice } from "./components/admin-dialogs";
 import { listPlans, loadPublicPlans } from "./dal/plans";

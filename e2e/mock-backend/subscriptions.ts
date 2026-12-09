@@ -383,9 +383,9 @@ export function createSubscriptionsMock(
     const share = state.usage === "full" ? 1 : state.usage === "warn" ? 0.85 : 0.2;
     const metrics: Record<string, unknown>[] = Object.entries(plan.limits).map(
       ([metric, limit]) => {
-        const period = /_per_(day|week|month)$/.exec(metric)?.[1] ?? "total";
+        const period = /_per_(day|week|month)$/.exec(metric)?.[1] ?? "lifetime";
         const used = Math.floor(limit * share);
-        const reset = period === "total" ? null : iso(Date.now() + 3 * DAY);
+        const reset = period === "lifetime" ? null : iso(Date.now() + 3 * DAY);
         return { metric, period, limit, used, remaining: limit - used, resets_at: reset };
       },
     );

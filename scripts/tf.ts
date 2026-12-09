@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
+import { withNpmFlags } from "./cli/args";
 import { main } from "./cli/main";
 import type { CliIo } from "./cli/io";
 
@@ -81,4 +82,4 @@ const io: CliIo = {
   },
 };
 
-process.exitCode = await main(process.argv.slice(2), io);
+process.exitCode = await main(withNpmFlags(process.argv.slice(2), process.env), io);

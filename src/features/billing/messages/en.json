@@ -482,8 +482,7 @@
         "day": "{amount} {name} per day",
         "week": "{amount} {name} per week",
         "month": "{amount} {name} per month",
-        "year": "{amount} {name} per year",
-        "total": "{amount} {name} in total"
+        "lifetime": "{amount} {name} in total"
       },
       "credits": "{amount} {type} credits each period",
       "creditTypes": {
@@ -564,7 +563,7 @@
           "day": "Day",
           "week": "Week",
           "month": "Month",
-          "total": "In total"
+          "lifetime": "In total"
         },
         "remove": "Remove limit",
         "add": "Add a limit"

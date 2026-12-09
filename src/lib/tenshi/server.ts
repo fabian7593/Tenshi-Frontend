@@ -35,6 +35,7 @@ export function tenshi(): TenshiClient {
       baseUrl: config.apiUrl,
       apiKey: config.apiKey,
       timeoutMs: config.apiTimeoutMs,
+      trustedProxyKey: config.trustedProxyKey ?? undefined,
       onHttpError: leaveNeed,
     });
   }

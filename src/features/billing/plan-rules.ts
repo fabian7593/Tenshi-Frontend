@@ -9,7 +9,7 @@ export const INTERVALS = ["day", "week", "month", "year"] as const;
 export type Interval = (typeof INTERVALS)[number];
 export const PRICE_TYPES = ["recurring", "prepaid", "lifetime"] as const;
 export type PriceType = (typeof PRICE_TYPES)[number];
-export const LIMIT_PERIODS = ["day", "week", "month", "year", "total"] as const;
+export const LIMIT_PERIODS = ["day", "week", "month", "lifetime"] as const;
 export type LimitPeriod = (typeof LIMIT_PERIODS)[number];
 
 export interface PriceView {

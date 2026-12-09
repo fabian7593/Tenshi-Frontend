@@ -159,6 +159,33 @@ describe("parseEnvironment in production", () => {
     }
   });
 
+  it("validates the optional key shared with the backend for the visitor IP", () => {
+    const key = (value?: string, extra: Record<string, string> = {}) =>
+      parseEnvironment(
+        productionEnv({
+          ...(value === undefined ? {} : { TENSHI_FRONTEND_TRUSTED_PROXY_KEY: value }),
+          ...extra,
+        }),
+      );
+    expect(key().ok && key()).toMatchObject({ config: { trustedProxyKey: null } });
+    const strong = "k3Jf9aQ2xZ7mLp0RtVb5NcYw8HdUe1GsK3Jf9aQ2xZ7mLp0RtVb5NcYw8HdUe1Gs";
+    expect(key(strong).ok && key(strong)).toMatchObject({ config: { trustedProxyKey: strong } });
+    for (const bad of ["short", "dev-only-proxy-key-0000000000000000000", "a".repeat(40)])
+      expect(problemsOf(key(bad))[0]?.name).toBe("TENSHI_FRONTEND_TRUSTED_PROXY_KEY");
+    const apiKey = "k3Jf9aQ2xZ7mLp0RtVb5NcYw8HdUe1GsAAAA9bC4dE";
+    const reused = key(apiKey, { TENSHI_API_KEY: apiKey });
+    expect(problemsOf(reused).map((entry) => entry.name)).toContain(
+      "TENSHI_FRONTEND_TRUSTED_PROXY_KEY",
+    );
+    // A short key is fine outside production (a local development setup)
+    expect(
+      parseEnvironment(
+        { ...productionEnv({ TENSHI_FRONTEND_TRUSTED_PROXY_KEY: "dev" }) },
+        { production: false },
+      ).ok,
+    ).toBe(true);
+  });
+
   it("validates how long the public price list is kept", () => {
     const seconds = (value?: string) =>
       parseEnvironment(

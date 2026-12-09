@@ -54,6 +54,22 @@ npm run tf -- preview --template=ink --mobile-navigation=drawer      # http://lo
 Arranca la app con esa combinación y no toca tu archivo de configuración. La galería de [templates.md](templates.md)
 muestra todas las combinaciones.
 
+## Dile al backend dónde está la web
+
+El backend devuelve a las personas a la web en tres lugares: después de un pago, en los enlaces de sus correos y después
+de un inicio de sesión social. Por defecto la web corre en el puerto 3001 y el backend en el 3000. Configura esto en el
+backend (en producción usa la dirección pública de la web en lugar de `http://localhost:3001`):
+
+| Ajuste del backend       | Valor                                            |
+| ------------------------ | ------------------------------------------------ |
+| `COMPANY.FRONT_END_HOST` | `http://localhost:3001/`                         |
+| `PAYMENTS.RETURN_URL`    | `http://localhost:3001/billing/return`           |
+| `PAYMENTS.CANCEL_URL`    | `http://localhost:3001/billing/plans?canceled=1` |
+
+`/billing/plans?canceled=1` es la ruta correcta para el cliente que desiste en el proveedor: muestra otra vez los planes
+con una nota de que no se cobró nada. Detalles, la IP del visitante y varias copias de la web:
+[deployment.md](deployment.md).
+
 ## Revisar tu instalación
 
 ```bash

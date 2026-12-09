@@ -27,7 +27,8 @@ function Segmented<T extends string>({
 }) {
   return (
     <div role="group" aria-label={label} className="flex items-center gap-1">
-      <span className="me-1 text-[13px] text-muted">{label}</span>
+      {/* On a phone the name of the group is only for screen readers: the buttons say enough and the bar stays short */}
+      <span className="me-1 hidden text-[13px] text-muted sm:inline">{label}</span>
       {options.map((option) => (
         <Button
           key={option}
@@ -202,7 +203,7 @@ export function Gallery({
       )}
       <header
         ref={header}
-        className="sticky top-0 z-30 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-bg px-4 py-3"
+        className="sticky top-0 z-30 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-bg px-4 py-2 sm:gap-x-6 sm:py-3"
       >
         <Button
           variant="secondary"
@@ -215,7 +216,7 @@ export function Gallery({
           <Menu aria-hidden="true" />
           Index
         </Button>
-        <h1 className="me-auto text-xl font-semibold">Components</h1>
+        <h1 className="me-auto text-base font-semibold sm:text-xl">Components</h1>
         <Segmented label="Theme" value={theme} options={THEMES} onChange={chooseTheme} />
         <Segmented label="Template" value={template} options={TEMPLATES} onChange={setTemplate} />
         {where === undefined ? null : (

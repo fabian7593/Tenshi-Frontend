@@ -6520,8 +6520,11 @@ export interface components {
             plan: string;
             metrics: {
                 metric: string;
-                /** @enum {string} */
-                period: "day" | "week" | "month" | "year" | "total" | "lifetime";
+                /**
+                 * @description From the end of the metric name: _per_day, _per_week, _per_month; any other name is lifetime (never resets)
+                 * @enum {string}
+                 */
+                period: "day" | "week" | "month" | "lifetime";
                 /** @description null: unlimited */
                 limit: number | null;
                 used: number;
@@ -7085,8 +7088,11 @@ export interface components {
             limits: {
                 metric: string;
                 limit: number;
-                /** @enum {string} */
-                period: "day" | "week" | "month" | "year" | "total" | "lifetime";
+                /**
+                 * @description From the end of the metric name: _per_day, _per_week, _per_month; any other name is lifetime (never resets)
+                 * @enum {string}
+                 */
+                period: "day" | "week" | "month" | "lifetime";
             }[];
             /** @description Credits the plan gives at the start of each period */
             credits: {
@@ -7305,8 +7311,11 @@ export interface components {
             limits: {
                 metric: string;
                 limit: number;
-                /** @enum {string} */
-                period: "day" | "week" | "month" | "year" | "total" | "lifetime";
+                /**
+                 * @description From the end of the metric name: _per_day, _per_week, _per_month; any other name is lifetime (never resets)
+                 * @enum {string}
+                 */
+                period: "day" | "week" | "month" | "lifetime";
             }[];
             /** @description Credits the plan gives at the start of each period */
             credits: {

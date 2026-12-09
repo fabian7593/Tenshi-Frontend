@@ -48,6 +48,7 @@ license. This file is written by `npm run licenses -- --notices`; do not edit it
 | @testing-library/react | 16.3.3 | MIT |
 | @testing-library/user-event | 14.6.13 | MIT |
 | @types/node | 22.20.7 | MIT |
+| @types/pngjs | 6.0.5 | MIT |
 | @types/qrcode | 1.5.6 | MIT |
 | @types/react | 19.2.18 | MIT |
 | @types/react-dom | 19.2.7 | MIT |
@@ -58,6 +59,7 @@ license. This file is written by `npm run licenses -- --notices`; do not edit it
 | eslint-plugin-jsx-a11y | 6.10.2 | MIT |
 | jsdom | 26.1.0 | MIT |
 | openapi-typescript | 7.13.0 | MIT |
+| pngjs | 5.0.0 | MIT |
 | prettier | 3.10.1 | MIT |
 | tailwindcss | 4.3.5 | MIT |
 | tsx | 4.23.15 | MIT |

@@ -1,30 +1,5 @@
 import { cn } from "@/components/ui";
-
-/**
- * The diamond of the Tenshi logo: sky-blue lines with a blue glow and its open gaps, traced from the original
- * artwork. Colors come from the theme tokens (`--logo-*`), so the mark reads on dark and on white backgrounds; the
- * brand panel of the sign-in page is always dark and uses `tone="brand"`. The stroke keeps the same width in pixels
- * at every size (non-scaling), so the mark reads at 24 px in the menu and at 160 px on the sign-in page.
- */
-const LINES = [
-  "M24.2 7.2H93",
-  "M98.5 7.2h8.3",
-  "M24.2 7.2 5.5 35.2",
-  "M106.8 7.2l16.4 28",
-  "M5.5 35.2h28.8",
-  "M43.2 35.2h58.1",
-  "M107.2 35.2h16",
-  "M24.2 7.2l19 28L64.5 7.2 84 35.2l22.8-28",
-  "M5.5 35.2l41.3 54.8",
-  "M51.3 96.6l11.9 16.9",
-  "M123.2 35.2l-60 78.3",
-  "M43.2 35.2l20 78.3",
-  "M84 35.2l-4.3 16.8",
-  "M78.3 59.2l-15.1 54.3",
-];
-
-const VIEW_WIDTH = 124.5;
-const VIEW_HEIGHT = 113;
+import { DIAMOND_LINES, DIAMOND_VIEW } from "@/lib/design/app-icon";
 
 /** One filter with several shadows: a tight glow around the lines and, on the big mark, a soft halo. */
 function glowFilter(prefix: "--logo" | "--brand-logo", strong: boolean): string {
@@ -32,6 +7,12 @@ function glowFilter(prefix: "--logo" | "--brand-logo", strong: boolean): string 
   return strong ? `${tight} drop-shadow(0 0 14px var(${prefix}-halo))` : tight;
 }
 
+/**
+ * The diamond of the Tenshi logo: sky-blue lines with a blue glow and its open gaps, traced from the original
+ * artwork. Colors come from the theme tokens (`--logo-*`), so the mark reads on dark and on white backgrounds; the
+ * brand panel of the sign-in page is always dark and uses `tone="brand"`. The stroke keeps the same width in pixels
+ * at every size (non-scaling), so the mark reads at 24 px in the menu and at 160 px on the sign-in page.
+ */
 export function DiamondMark({
   size = 30,
   strokeWidth,
@@ -53,9 +34,9 @@ export function DiamondMark({
   const prefix = tone === "brand" ? "--brand-logo" : "--logo";
   return (
     <svg
-      viewBox={`2 4 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+      viewBox={`${DIAMOND_VIEW.x} ${DIAMOND_VIEW.y} ${DIAMOND_VIEW.width} ${DIAMOND_VIEW.height}`}
       width={size}
-      height={Math.round((size * VIEW_HEIGHT) / VIEW_WIDTH)}
+      height={Math.round((size * DIAMOND_VIEW.height) / DIAMOND_VIEW.width)}
       aria-hidden="true"
       focusable="false"
       className={cn("shrink-0 fill-none", className)}
@@ -64,7 +45,7 @@ export function DiamondMark({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {LINES.map((d) => (
+      {DIAMOND_LINES.map((d) => (
         <path key={d} d={d} vectorEffect="non-scaling-stroke" />
       ))}
     </svg>

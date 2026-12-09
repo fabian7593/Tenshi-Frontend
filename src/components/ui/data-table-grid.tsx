@@ -46,7 +46,7 @@ export function TableGrid<T>({
   const t = useTranslations("ui.table");
   const selectedCount = rows.filter((row) => chosen.has(rowId(row))).length;
   return (
-    <HScroll label={label} wheel={false} className="rounded-lg border border-border bg-surface">
+    <HScroll label={label} className="rounded-lg border border-border bg-surface">
       <table aria-label={label} aria-busy={pending} className="w-full border-collapse text-sm">
         <thead>
           <tr className="text-start text-[13px] text-muted">

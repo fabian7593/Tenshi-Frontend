@@ -1,4 +1,4 @@
-import { can, type SessionContext } from "@/lib/session";
+import { can, type SessionContext } from "@/lib/session/context";
 import type { SaasFlags } from "@/lib/capabilities";
 import { WORKSPACE_ID, type ClientRow } from "./schemas";
 import type { TeamRole } from "./dal/team";

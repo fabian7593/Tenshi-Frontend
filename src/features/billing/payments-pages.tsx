@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { InlineAlert, LoadError, PageHeader, TabNav } from "@/components/ui";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
+import { loadBilling } from "@/features/auth/server";
 import { pageCrumbs } from "@/features/home";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { canManageBilling } from "./access";
@@ -18,6 +19,7 @@ import { getPaymentDetail, listMyPayments } from "./dal/payments";
 import { getReceipt, listReceipts } from "./dal/receipts";
 import { loadPublicPlans } from "./dal/plans";
 import { PAYMENTS_TABLE } from "./payment-list-rules";
+import { proofLimitsOf } from "./proof-rules";
 import { methodsOf } from "./provider-adapters";
 import { openBillingPage } from "./subscription-pages";
 import { billingTabs } from "./tabs";
@@ -116,6 +118,7 @@ export async function PaymentDetailPage({ params }: { params: Promise<{ id: stri
         payment={payment.value}
         canManage={canManageBilling(opened.access.context)}
         reviewHours={frontendConfig.PAYMENTS.MANUAL_REVIEW_HOURS}
+        proofLimits={proofLimitsOf(await loadBilling())}
       />
     </MoneyFrame>
   );

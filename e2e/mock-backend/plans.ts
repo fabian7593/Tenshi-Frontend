@@ -161,9 +161,9 @@ function seed(): Plan[] {
 }
 
 /** `period` of a limit: read from the end of the metric, `total` otherwise (as the backend does). */
-const periodOf = (metric: string): "day" | "week" | "month" | "total" => {
+const periodOf = (metric: string): "day" | "week" | "month" | "lifetime" => {
   const found = /_per_(day|week|month)$/.exec(metric);
-  return found === null ? "total" : (found[1] as "day" | "week" | "month");
+  return found === null ? "lifetime" : (found[1] as "day" | "week" | "month");
 };
 
 /** A price as the API sends it: without the flag of the mock that says someone uses it. */

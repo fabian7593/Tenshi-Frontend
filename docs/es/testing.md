@@ -1,20 +1,21 @@
 # Pruebas
 
-| Comando                                  | Qué corre                                                                            |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ |
-| `npm test` / `npm run test:coverage`     | Vitest: unidades, componentes, Server Actions, la CLI, las plantillas y su contraste |
-| `npm run typecheck`                      | TypeScript, estricto                                                                 |
-| `npm run lint` / `npm run format:check`  | ESLint (con las reglas de capas y jsx-a11y) y Prettier                               |
-| `npm run messages`                       | Falla si a un idioma le falta un mensaje                                             |
-| `npm run licenses`                       | Revisa la licencia de cada dependencia                                               |
-| `npm run tf -- contract sync --check`    | Falla si `contract/` está más viejo que el backend                                   |
-| `npm run tf -- config schema --check`    | Falla si el JSON Schema está más viejo que el esquema zod                            |
-| `npm run tf -- docs screenshots --check` | Falla si la galería está más vieja que las plantillas                                |
-| `npm run secret-scan`                    | Compila con valores canario y busca en la salida                                     |
-| `npm run e2e`                            | Compila y corre Playwright en Chromium contra el backend falso                       |
-| `npm run e2e:all`                        | Lo mismo en Chromium, Firefox y WebKit (lo hace el CI)                               |
-| `npm run e2e:real`                       | Compila y corre los caminos principales en Chromium contra el backend REAL (abajo)   |
-| `npm run tf -- check`                    | Todo lo que corre el CI, en el mismo orden                                           |
+| Comando                                    | Qué corre                                                                                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test` / `npm run test:coverage`       | Vitest: unidades, componentes, Server Actions, la CLI, las plantillas y su contraste                                                           |
+| `npm run typecheck`                        | TypeScript, estricto                                                                                                                           |
+| `npm run lint` / `npm run format:check`    | ESLint (con las reglas de capas y jsx-a11y) y Prettier                                                                                         |
+| `npm run messages`                         | Falla si a un idioma le falta un mensaje                                                                                                       |
+| `npm run licenses`                         | Revisa la licencia de cada dependencia                                                                                                         |
+| `npm run tf -- contract sync --check`      | Falla si `contract/` está más viejo que el backend                                                                                             |
+| `npm run tf -- config schema --check`      | Falla si el JSON Schema está más viejo que el esquema zod                                                                                      |
+| `npm run tf -- docs screenshots --check`   | Falla si la galería está más vieja que las plantillas (un hash, rápido, no escribe)                                                            |
+| `npm run tf -- docs screenshots --compare` | Saca las capturas en una carpeta temporal y las compara con la galería, con tolerancia al ruido del render; nunca toca las PNG del repositorio |
+| `npm run secret-scan`                      | Compila con valores canario y busca en la salida                                                                                               |
+| `npm run e2e`                              | Compila y corre Playwright en Chromium contra el backend falso                                                                                 |
+| `npm run e2e:all`                          | Lo mismo en Chromium, Firefox y WebKit (lo hace el CI)                                                                                         |
+| `npm run e2e:real`                         | Compila y corre los caminos principales en Chromium contra el backend REAL (abajo)                                                             |
+| `npm run tf -- check`                      | Todo lo que corre el CI, en el mismo orden                                                                                                     |
 
 ## La prueba de contraste
 
@@ -67,7 +68,7 @@ TENSHI_BACKEND_DIR=/ruta/al/backend TENSHI_E2E_REAL_ENV=/ruta/e2e-real.env npm r
 | `TENSHI_E2E_REAL_ENV` | El archivo de ajustes del paso 2. Sin él la suite se salta       |
 
 El comando compila la web en su propia carpeta (`.next-e2e-real`, para que los precios en caché de la suite falsa no se
-cuelen), arranca el backend en su puerto y la web con `next start` en el 3102, y corre una prueba a la vez. Las
+cuelen), arranca el backend en su puerto y la web con `next start` en el 3102 (y una segunda copia de la web en el 3103, para la prueba de varias copias), y corre una prueba a la vez. Las
 direcciones de retorno y cancelación del pago las pone el código; el límite de peticiones del backend se sube para la
 corrida porque la web le llama desde una sola dirección. Si otro programa ocupa un puerto, la corrida se detiene con el
 número del puerto: la suite nunca detiene un proceso. Una corrida completa tarda unos cuatro minutos.
@@ -75,6 +76,35 @@ número del puerto: la suite nunca detiene un proceso. Una corrida completa tard
 **Caminos del dinero (2c.1).** `e2e/real/billing-money.spec.ts` paga por la página alojada del proveedor de prueba (`Pagar una vez`, y luego el siguiente periodo por el monto `subscription.next_charge.total`), por 3-D Secure (`fake_tok_3ds`, la página del banco que sirve el backend), con un cupón que crea el super admin, por transferencia con comprobante (aprobada por el super admin), y lee el recibo y su PDF. Las páginas alojadas necesitan `COMPANY.BACKEND_HOST` en los ajustes del backend (el job del CI lo pone en `http://localhost:4020`). La suite con mock tiene `e2e/payments.spec.ts` para los mismos caminos, más el doble clic, 390 px, accesibilidad en claro y oscuro y el teclado.
 
 **Pagos de la plataforma (2c.2).** `e2e/real/platform-payments.spec.ts`: el super admin aprueba una transferencia desde `/platform/payments` y el plan empieza, devuelve una parte de un pago con tarjeta (los montos que se muestran son los del backend) y crea un cupón que un cliente usa en el checkout y que luego se archiva. La suite con mock tiene `e2e/platform-payments.spec.ts` (aprobar, rechazar con motivo, reembolsos total y parcial, un reembolso que queda abierto y su resolución, cupones, quién no puede entrar, 390 px, claro y oscuro, teclado). Para probar los proveedores reales a mano: [guía del sandbox](payments-sandbox.md).
+
+**IP del visitante y varias copias (2f).** `e2e/real/visitor-ip.spec.ts`: la web reenvía al visitante, el backend lo registra en la sesión (`ip_address` de `GET /me/sessions`) y una llamada sin la llave no puede inventar una; necesita `TENSHI_TRUSTED_PROXY_KEY` en el archivo de ajustes (y `TENSHI__SERVER__TRUSTED_CLIENT_IP__ENABLED=true`), y se salta si falta. El job del CI escribe una llave nueva en cada corrida (`openssl rand -hex 32`, oculta en el log). `e2e/real/web-copies.spec.ts`: dos copias de la web (3102 y 3103) renuevan a la vez la misma sesión vencida.
+
+### Qué camino se prueba dónde
+
+Cada camino del dinero y de las personas tiene una prueba contra el backend real (`e2e/real`) y, donde aporta algo, una más rápida contra el mock (`e2e`).
+
+| Camino                                               | Backend real (`e2e/real`)                                                            | Mock (`e2e`)                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Registro, confirmación por correo, inicio            | `plan-and-purchase.spec.ts`, `aa-smoke.spec.ts`                                      | `journeys.spec.ts`, `screens.spec.ts`                    |
+| Términos y consentimientos                           | `consents.spec.ts`                                                                   | `consents.spec.ts`                                       |
+| Empresa (crear, cambiar, clientes)                   | `agency.spec.ts`                                                                     | `companies.spec.ts`, `platform-companies.spec.ts`        |
+| Equipo (invitación, unirse, miembro de lectura)      | `team.spec.ts`                                                                       | `members.spec.ts`, `roles.spec.ts`                       |
+| Planes y precios (plataforma), página de precios     | `plan-and-purchase.spec.ts`                                                          | `platform-plans.spec.ts`, `pricing.spec.ts`              |
+| Suscripción (prueba, cambio, cancelar, retomar)      | `payments.spec.ts`, `subscription-changes.spec.ts`, `platform-subscriptions.spec.ts` | `subscription.spec.ts`, `platform-subscriptions.spec.ts` |
+| Checkout, página alojada del proveedor               | `billing-money.spec.ts`                                                              | `checkout.spec.ts`, `payments.spec.ts`                   |
+| Checkout, 3-D Secure y tarjeta rechazada             | `billing-money.spec.ts`, `payments.spec.ts`                                          | `payments.spec.ts`                                       |
+| Transferencia con comprobante, aprobación            | `billing-money.spec.ts`, `platform-payments.spec.ts`                                 | `payments.spec.ts`, `platform-payments.spec.ts`          |
+| Cupones                                              | `billing-money.spec.ts`, `platform-payments.spec.ts`                                 | `payments.spec.ts`, `platform-payments.spec.ts`          |
+| Reembolso                                            | `platform-payments.spec.ts`                                                          | `platform-payments.spec.ts`                              |
+| Créditos (paquetes, billetera, 402)                  | `credits.spec.ts`                                                                    | `credits.spec.ts`                                        |
+| Avisos (termina la prueba, termina la suscripción)   | `payments.spec.ts`, `subscription-changes.spec.ts`                                   | `notices.spec.ts`                                        |
+| Panel del negocio (métricas, motivos de cancelación) | `metrics.spec.ts`                                                                    | `platform-metrics.spec.ts`                               |
+| Marca (marca blanca, logo)                           | `brand.spec.ts`                                                                      | `branding.spec.ts`                                       |
+| IP del visitante                                     | `visitor-ip.spec.ts`                                                                 | pruebas unitarias de `src/lib/tenshi`                    |
+| Varias copias de la web                              | `web-copies.spec.ts`                                                                 | pruebas unitarias de `src/lib/session`                   |
+
+Los recordatorios que dependen del reloj (el correo que avisa a un cliente que pague a mano unos días antes de que termine
+el periodo) no se pueden producir a demanda en el backend real: la suite con mock cubre cómo los muestra la web.
 
 **Datos.** No se borra nada ni se vacía ninguna base. Cada corrida crea sus propias cuentas
 (`e2e-<corrida>-<n>@example.com`) y sus propios planes; al final se archivan (nunca se borran) los planes cuyo código

@@ -5,7 +5,7 @@ import {
   PRICE_TYPES,
   metricBase,
   type Interval,
-  type LimitPeriod,
+  LIMIT_PERIODS,
   type PlanView,
   type PriceType,
   type PriceView,
@@ -25,8 +25,8 @@ export const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
 export const KEY = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
 export const LIMIT_MAX = 4_294_967_295;
 
-/** The periods a limit can have: the backend reads the period from the end of the metric (`_per_week`); else `total`. */
-export const METRIC_PERIODS = ["day", "week", "month", "total"] as const;
+/** The periods a limit can have: the backend reads the period from the end of the metric (`_per_week`); else `lifetime`. */
+export const METRIC_PERIODS = LIMIT_PERIODS;
 
 export interface LimitRow {
   /** The metric without its period (`matches`). */
@@ -61,9 +61,6 @@ export const EMPTY_DRAFT: PlanDraft = {
   credits: [],
 };
 
-const periodOf = (period: LimitPeriod): LimitRow["period"] =>
-  period === "day" || period === "week" || period === "month" ? period : "total";
-
 /** The draft of an existing plan. */
 export function draftOf(plan: PlanView): PlanDraft {
   return {
@@ -75,16 +72,16 @@ export function draftOf(plan: PlanView): PlanDraft {
     features: [...plan.features],
     limits: plan.limits.map((limit) => ({
       name: metricBase(limit.metric, limit.period),
-      period: periodOf(limit.period),
+      period: limit.period,
       limit: String(limit.limit),
     })),
     credits: plan.credits.map((credit) => ({ type: credit.type, credits: String(credit.credits) })),
   };
 }
 
-/** The metric the backend stores: `matches` and `week` is `matches_per_week`; a `total` limit keeps the bare name. */
+/** The metric the backend stores: `matches` and `week` is `matches_per_week`; a `lifetime` limit keeps the bare name. */
 export const metricOf = (row: Pick<LimitRow, "name" | "period">): string =>
-  row.period === "total" ? row.name.trim() : `${row.name.trim()}_per_${row.period}`;
+  row.period === "lifetime" ? row.name.trim() : `${row.name.trim()}_per_${row.period}`;
 
 const issue = (field: string, code: string, params?: ApiIssue["params"]): ApiIssue => ({
   field,

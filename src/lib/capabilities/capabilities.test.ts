@@ -27,6 +27,8 @@ describe("resolveBilling", () => {
       trialPaymentMethod: "start",
       renewalNoticeDays: 7,
       cancelReasons: [],
+      proofMaxBytes: null,
+      proofTypes: null,
     });
   });
 
@@ -36,6 +38,8 @@ describe("resolveBilling", () => {
       trialPaymentMethod: "end",
       renewalNoticeDays: 7,
       cancelReasons: [],
+      proofMaxBytes: null,
+      proofTypes: null,
     };
     expect(resolveBilling(null)).toEqual(unknown);
     expect(resolveBilling(parse(undefined))).toEqual(unknown);
@@ -45,6 +49,14 @@ describe("resolveBilling", () => {
   it("reads the days before the end of a period when whoever pays by hand is told", () => {
     expect(resolveBilling(parse({ renewal_notice_days: 3 })).renewalNoticeDays).toBe(3);
     expect(resolveBilling(parse({ renewal_notice_days: 0 })).renewalNoticeDays).toBe(0);
+  });
+
+  it("reads the limits of a receipt (`billing.proof_max_bytes`, `billing.proof_types`)", () => {
+    const flags = resolveBilling(
+      parse({ proof_max_bytes: 2097152, proof_types: ["image/png", "application/pdf"] }),
+    );
+    expect(flags.proofMaxBytes).toBe(2097152);
+    expect(flags.proofTypes).toEqual(["image/png", "application/pdf"]);
   });
 
   it("reads the reasons the cancel form offers (`billing.cancel_reasons`), none when the backend says none", () => {

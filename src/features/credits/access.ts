@@ -1,4 +1,4 @@
-import { hasModule, type SessionContext } from "@/lib/session";
+import { hasModule, type SessionContext } from "@/lib/session/context";
 
 /**
  * Who sees the wallet of the customer: the module `credits` must be on, and with companies one must be entered (the

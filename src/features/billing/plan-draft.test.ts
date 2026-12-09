@@ -52,7 +52,7 @@ describe("planBody", () => {
 
   it("sends a total limit with no suffix and an empty description as null", () => {
     const body = planBody(
-      { ...valid, limits: [{ name: "seats", period: "total", limit: "3" }] },
+      { ...valid, limits: [{ name: "seats", period: "lifetime", limit: "3" }] },
       true,
     );
     expect(body.limits).toEqual({ seats: 3 });

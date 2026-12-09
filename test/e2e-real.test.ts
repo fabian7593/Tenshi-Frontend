@@ -128,6 +128,7 @@ describe("the settings of the real end-to-end run", () => {
         "TENSHI__EMAIL__OUTBOX_DIR=./outbox",
         "TENSHI__COMPANY__FRONT_END_HOST=http://localhost:3999",
         "TENSHI__PAYMENTS__RETURN_URL=http://elsewhere.example/return",
+        "TENSHI_TRUSTED_PROXY_KEY=".padEnd(60, "p"),
       ];
       writeFileSync(file, values.join("\n"));
       const setup = loadRealSetup({ TENSHI_BACKEND_DIR: dir, TENSHI_E2E_REAL_ENV: file });
@@ -144,7 +145,34 @@ describe("the settings of the real end-to-end run", () => {
         expect(setup.backendEnv.TENSHI__SERVER__RATE_LIMIT__MAX_REQUESTS).toBe("100000");
         expect(setup.outboxDir).toBe(path.join(path.resolve(dir), "outbox"));
         expect(setup.webEnv.TENSHI_API_URL).toBe("http://localhost:4999");
+        // The key of the file goes to the web under the name the web reads
+        expect(setup.trustedProxyKey).toBe("p".repeat(35));
+        expect(setup.webEnv.TENSHI_FRONTEND_TRUSTED_PROXY_KEY).toBe("p".repeat(35));
       }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs without the proxy key when the file has none", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "tenshi-real-"));
+    try {
+      writeFileSync(path.join(dir, "package.json"), "{}");
+      const file = path.join(dir, "real.env");
+      writeFileSync(
+        file,
+        [
+          "TENSHI_PORT=4998",
+          "TENSHI_SECRET_API_KEY=x",
+          "TENSHI_FRONTEND_SESSION_KEYS=e1:abc",
+          "TENSHI_SUPER_ADMIN_EMAIL=a@example.com",
+          "TENSHI_SUPER_ADMIN_PASSWORD=p",
+          "TENSHI__EMAIL__OUTBOX_DIR=./o",
+        ].join("\n"),
+      );
+      const setup = loadRealSetup({ TENSHI_BACKEND_DIR: dir, TENSHI_E2E_REAL_ENV: file });
+      expect(setup.ready && setup.trustedProxyKey).toBeNull();
+      expect(setup.ready && "TENSHI_FRONTEND_TRUSTED_PROXY_KEY" in setup.webEnv).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

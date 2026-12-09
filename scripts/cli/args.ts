@@ -24,3 +24,23 @@ export function stringFlag(args: ParsedArgs, name: string): string | undefined {
   const value = args.flags[name];
   return typeof value === "string" ? value : undefined;
 }
+
+/**
+ * Flags that `npm run tf -- ...` can lose. Windows PowerShell removes the `--` before it reaches npm, and npm then keeps
+ * `--check` and `--dry-run` for itself (as the variables `npm_config_check` and `npm_config_dry_run`) instead of passing
+ * them on: a `--check` would write files and a `--dry-run` would do the real thing. They are put back from the
+ * environment so the command does what it was told, in any shell.
+ */
+export function withNpmFlags(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+): string[] {
+  const restored = [...argv];
+  for (const [flag, variable] of [
+    ["check", "npm_config_check"],
+    ["dry-run", "npm_config_dry_run"],
+  ] as const) {
+    if (env[variable] === "true" && !restored.includes(`--${flag}`)) restored.push(`--${flag}`);
+  }
+  return restored;
+}

@@ -23,6 +23,7 @@ import { FAKE_PROVIDER, FAKE_TOKENS, type Flow, type MethodOption } from "../pay
 import { formatMoney } from "../money";
 import { resolveOutcome } from "../provider-adapters";
 import type { CheckoutState } from "../state";
+import type { ProofLimits } from "../proof-rules";
 import { CheckoutResult } from "./checkout-result";
 import { CouponField } from "./coupon-field";
 
@@ -67,6 +68,7 @@ export function CheckoutForm({
   legal,
   couponPriceId = null,
   reviewHours = 0,
+  proofLimits,
 }: {
   kind: CheckoutKind;
   planCode: string | null;
@@ -79,6 +81,7 @@ export function CheckoutForm({
   couponPriceId?: number | null;
   /** `PAYMENTS.MANUAL_REVIEW_HOURS`: the time a receipt takes to be reviewed. */
   reviewHours?: number;
+  proofLimits?: ProofLimits;
 }) {
   const t = useTranslations("billing.checkout");
   const locale = useLocale();
@@ -195,6 +198,7 @@ export function CheckoutForm({
           state={shownState}
           kind={kind}
           reviewHours={reviewHours}
+          proofLimits={proofLimits}
           onOther={() => {
             setState(null);
           }}

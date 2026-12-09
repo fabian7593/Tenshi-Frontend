@@ -1,12 +1,12 @@
 import "server-only";
-import { loadSessionContext } from "@/features/auth/server";
+import { loadBilling, loadSessionContext } from "@/features/auth/server";
 import { getConfig } from "@/lib/config/server";
 import { guardRouteHandler } from "@/lib/security/origin";
 import { readSession } from "@/lib/session/server";
 import { canManageBilling } from "./access";
 import { getReceiptPdf } from "./dal/receipts";
 import { uploadProof } from "./dal/payments";
-import { PROOF_MAX_BYTES, proofProblemOf } from "./proof-rules";
+import { proofLimitsOf, proofProblemOf } from "./proof-rules";
 
 /**
  * The two answers of the billing that are not a page and not an action: the upload of the receipt of a payment made by
@@ -38,7 +38,9 @@ export async function handleProofUpload(request: Request, rawId: string): Promis
   const rawLength = request.headers.get("content-length");
   const declared = rawLength === null ? Number.NaN : Number(rawLength);
   if (!Number.isSafeInteger(declared) || declared < 0) return status(411);
-  if (declared > PROOF_MAX_BYTES + 64 * 1024) return status(413);
+  // What a receipt may be is what the backend announces (`billing.proof_max_bytes`); the defaults when it does not say
+  const limits = proofLimitsOf(await loadBilling());
+  if (declared > limits.maxBytes + 64 * 1024) return status(413);
   const context = await loadSessionContext(session);
   if (!context.ok) return status(503);
   if (!canManageBilling(context.value)) return status(403);
@@ -49,7 +51,7 @@ export async function handleProofUpload(request: Request, rawId: string): Promis
     return status(400);
   }
   if (!(file instanceof File)) return status(400);
-  const problem = proofProblemOf(file);
+  const problem = proofProblemOf(file, limits);
   if (problem !== null) return status(problem === "size" ? 413 : 422);
   const result = await uploadProof(session, id, file);
   if (result.ok) return Response.json({ ok: true }, { status: 201 });

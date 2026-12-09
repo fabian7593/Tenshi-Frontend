@@ -8,6 +8,7 @@ const CANARY_NAMES: readonly EnvName[] = [
   "TENSHI_API_URL",
   "TENSHI_API_KEY",
   "TENSHI_FRONTEND_SESSION_KEYS",
+  "TENSHI_FRONTEND_TRUSTED_PROXY_KEY",
 ];
 
 export type Canaries = Record<string, string>;
@@ -23,6 +24,7 @@ export function makeCanaries(
     TENSHI_API_URL: `http://canary-${hex(6)}.internal:8999`,
     TENSHI_API_KEY: `ck${hex(30)}`,
     TENSHI_FRONTEND_SESSION_KEYS: `c1:${random(32).toString("base64")},c0:${random(32).toString("base64")}`,
+    TENSHI_FRONTEND_TRUSTED_PROXY_KEY: `pk${hex(30)}`,
     TENSHI_FRONTEND_ORIGIN: `http://localhost:${port}`,
     TENSHI_API_TIMEOUT_MS: "5000",
     TENSHI_FRONTEND_LOG_LEVEL: "warn",

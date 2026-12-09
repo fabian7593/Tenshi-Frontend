@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { messageOf } from "./envelope";
 import { err, ok, type Result } from "../result";
+import { VISITOR_IP_HEADERS, visitorIpHeaders } from "./visitor-ip";
 import type { ApiError, Output, RequestOptions } from "./types";
 import type { z } from "zod";
 
@@ -22,6 +23,11 @@ export interface TenshiClientOptions {
    * quota `429` of any call of any screen (`needOf`); the server wires it to leave a note for the browser.
    */
   onHttpError?: (error: HttpApiError) => void | Promise<void>;
+  /**
+   * The key shared with the backend (`SERVER.TRUSTED_CLIENT_IP.PROXY_KEY`). With it the IP of the visitor goes as
+   * `x-client-ip` plus `x-proxy-key`; without it, as `x-forwarded-for`. Server only: it never reaches the browser.
+   */
+  trustedProxyKey?: string;
   /** For tests. */
   fetch?: typeof fetch;
   /** For tests. */
@@ -34,13 +40,12 @@ export interface TenshiClient {
   ): Promise<Result<Output<S>, ApiError>>;
 }
 
-const IP_CHARS = /^[0-9a-fA-F:.]{2,45}$/;
-/** Headers the client owns: a caller can never replace the key, the token or the request id. */
-const PROTECTED_HEADERS = new Set([
+/** Headers the client owns: a caller can never replace the key, the token, the request id or the IP of the visitor. */
+const PROTECTED_HEADERS = new Set<string>([
   "x-api-key",
   "authorization",
   "x-request-id",
-  "x-forwarded-for",
+  ...VISITOR_IP_HEADERS,
 ]);
 const REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
 /** What a key of idempotency may be: the one the web makes (a UUID) and anything alike. */
@@ -158,8 +163,10 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
       "x-request-id": requestId,
     });
     if (call.accessToken !== undefined) headers.set("authorization", `Bearer ${call.accessToken}`);
-    if (call.clientIp !== undefined && IP_CHARS.test(call.clientIp))
-      headers.set("x-forwarded-for", call.clientIp);
+    for (const [name, value] of Object.entries(
+      visitorIpHeaders(call.clientIp, options.trustedProxyKey),
+    ))
+      headers.set(name, value);
     if (call.idempotencyKey !== undefined && IDEMPOTENCY_KEY.test(call.idempotencyKey))
       headers.set("idempotency-key", call.idempotencyKey);
     if (call.body !== undefined && call.formData === undefined)

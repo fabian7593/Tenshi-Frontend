@@ -35,7 +35,17 @@ export interface RealSettings {
   backendPort: number;
   webOrigin: string;
   webPort: number;
+  /** A second copy of the web (the next port) on the same backend: the test of several copies uses it. */
+  secondWebOrigin: string;
+  secondWebPort: number;
+  /** The environment of the second copy: the same as the first one, with its own origin. */
+  secondWebEnv: Record<string, string>;
   outboxDir: string;
+  /**
+   * The key the web shares with the backend for the visitor IP (`TENSHI_TRUSTED_PROXY_KEY` of the file), or null when the
+   * file has none. The tests that read the IP the backend recorded run only with it.
+   */
+  trustedProxyKey: string | null;
   superAdmin: { email: string; password: string };
   /** One value for the whole run: the accounts of this run carry it in their address. */
   runId: string;
@@ -118,7 +128,8 @@ export function loadRealSetup(source: Record<string, string | undefined> = proce
 
   const webOrigin = new URL(fromFile.TENSHI__COMPANY__FRONT_END_HOST ?? DEFAULT_WEB_ORIGIN).origin;
   const webPort = portOf(new URL(webOrigin).port) ?? 80;
-  const used = [backendPort, webPort].filter((port) =>
+  const secondWebPort = webPort + 1;
+  const used = [backendPort, webPort, secondWebPort].filter((port) =>
     (FORBIDDEN_PORTS as readonly number[]).includes(port),
   );
   if (used.length > 0) {
@@ -140,6 +151,10 @@ export function loadRealSetup(source: Record<string, string | undefined> = proce
     TENSHI__PAYMENTS__CANCEL_URL: `${webOrigin}/billing/plans?canceled=1`,
     TENSHI__SERVER__RATE_LIMIT__MAX_REQUESTS: "100000",
   };
+  const trustedProxyKey =
+    (fromFile.TENSHI_TRUSTED_PROXY_KEY ?? "") === ""
+      ? null
+      : (fromFile.TENSHI_TRUSTED_PROXY_KEY ?? "");
   const webEnv: Record<string, string> = {
     NODE_ENV: "production",
     NEXT_TELEMETRY_DISABLED: "1",
@@ -150,6 +165,7 @@ export function loadRealSetup(source: Record<string, string | undefined> = proce
     TENSHI_FRONTEND_ORIGIN: webOrigin,
     TENSHI_API_TIMEOUT_MS: "15000",
     TENSHI_FRONTEND_TRUSTED_PROXY_HOPS: "1",
+    ...(trustedProxyKey === null ? {} : { TENSHI_FRONTEND_TRUSTED_PROXY_KEY: trustedProxyKey }),
     TENSHI_FRONTEND_LOG_LEVEL: "error",
     // The price list is read again after one second, so a plan the super admin just made shows up on /pricing
     TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS: "1",
@@ -166,7 +182,11 @@ export function loadRealSetup(source: Record<string, string | undefined> = proce
     backendPort,
     webOrigin,
     webPort,
+    secondWebOrigin: `http://localhost:${secondWebPort}`,
+    secondWebPort,
+    secondWebEnv: { ...webEnv, TENSHI_FRONTEND_ORIGIN: `http://localhost:${secondWebPort}` },
     outboxDir: path.resolve(backendDir, fromFile.TENSHI__EMAIL__OUTBOX_DIR ?? ""),
+    trustedProxyKey,
     superAdmin: {
       email: fromFile.TENSHI_SUPER_ADMIN_EMAIL ?? "",
       password: fromFile.TENSHI_SUPER_ADMIN_PASSWORD ?? "",

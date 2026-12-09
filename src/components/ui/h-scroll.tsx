@@ -13,25 +13,17 @@ export interface HScrollProps {
   /** Labels of the arrow buttons (already translated). */
   previousLabel?: string;
   nextLabel?: string;
-  /** Turn the vertical wheel into a sideways scroll while there is room (default). Tables turn it off. */
-  wheel?: boolean;
 }
 
 const FADE = 28;
 
 /**
  * The one horizontal scroller (specs/040-design-system.md, section 6): it scrolls with the finger, the trackpad or
- * Shift + wheel, but never shows a scrollbar line. A soft fade on the edge that has more content tells the user
+ * Shift + wheel, but never shows a scrollbar line. The plain vertical wheel is never taken from the page: over a table
+ * or a row of filters it scrolls the page, as everywhere else. A soft fade on the edge that has more content tells the user
  * that it scrolls. Nothing else in the application sets `overflow-x`.
  */
-export function HScroll({
-  children,
-  label,
-  className,
-  previousLabel,
-  nextLabel,
-  wheel = true,
-}: HScrollProps) {
+export function HScroll({ children, label, className, previousLabel, nextLabel }: HScrollProps) {
   const t = useTranslations("ui.scroll");
   const node = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
@@ -54,17 +46,6 @@ export function HScroll({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     for (const child of Array.from(element.children)) observer.observe(child);
-    // The vertical wheel moves the list sideways only while it has room in that direction (never traps the page).
-    const onWheel = (event: WheelEvent) => {
-      if (!wheel || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const room = element.scrollWidth - element.clientWidth;
-      const left = element.scrollLeft;
-      if (room <= 1 || (event.deltaY < 0 && left <= 0) || (event.deltaY > 0 && left >= room - 1))
-        return;
-      event.preventDefault();
-      element.scrollLeft += event.deltaY;
-    };
-    element.addEventListener("wheel", onWheel, { passive: false });
     // Drag with the mouse; a click or a text selection that does not move is left alone.
     let startX = 0;
     let startLeft = 0;
@@ -108,14 +89,13 @@ export function HScroll({
     element.addEventListener("click", onClickCapture, true);
     return () => {
       observer.disconnect();
-      element.removeEventListener("wheel", onWheel);
       element.removeEventListener("pointerdown", onDown);
       element.removeEventListener("pointermove", onMove);
       element.removeEventListener("pointerup", onUp);
       element.removeEventListener("pointercancel", onUp);
       element.removeEventListener("click", onClickCapture, true);
     };
-  }, [measure, wheel]);
+  }, [measure]);
 
   const nudge = (direction: 1 | -1) => {
     const element = node.current;

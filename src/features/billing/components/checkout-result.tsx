@@ -10,6 +10,7 @@ import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { CheckoutKind } from "../checkout-rules";
 import { resultKindOf } from "../checkout-result-rules";
 import type { CheckoutState } from "../state";
+import type { ProofLimits } from "../proof-rules";
 import { ManualPayment } from "./manual-payment";
 import { StripeAuthenticatePanel, StripeElementPanel, TestFramePanel } from "./provider-panels";
 
@@ -22,6 +23,7 @@ export function CheckoutResult({
   kind,
   onOther,
   reviewHours = 0,
+  proofLimits,
 }: {
   state: CheckoutState;
   kind: CheckoutKind;
@@ -29,6 +31,7 @@ export function CheckoutResult({
   onOther: () => void;
   /** The time the project promises to review a receipt (`PAYMENTS.MANUAL_REVIEW_HOURS`). */
   reviewHours?: number;
+  proofLimits?: ProofLimits;
 }) {
   const t = useTranslations("billing.checkout.result");
   const reasons = useTranslations("billing.checkout.failure");
@@ -148,6 +151,7 @@ export function CheckoutResult({
         instructions={outcome.instructions}
         proofs={[]}
         reviewHours={reviewHours}
+        proofLimits={proofLimits}
         onCanceled={onOther}
       />
     );
