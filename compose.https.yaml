@@ -1,0 +1,45 @@
+# The padlock (https) of your address and of the domain of every company, with Caddy in front of the web.
+# Do not run it by hand: .env adds this file to compose.yaml when APP_DOMAIN has a value, and "docker compose up" is the
+# same command as always. Everything comes from those two lines (APP_DOMAIN and ACME_EMAIL).
+# Needs Docker Compose 2.24.4 or newer (for "!reset").
+
+services:
+  backend:
+    environment:
+      # The links of the emails, and the name your customers point their domain to
+      TENSHI__COMPANY__FRONT_END_HOST: https://${APP_DOMAIN:?set APP_DOMAIN in .env}/
+      TENSHI__TENANCY__CUSTOM_DOMAIN_TARGET: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+      # It believes the IP of the visitor that the web tells it, and only the web: the two share this key
+      TENSHI__SERVER__TRUSTED_CLIENT_IP__ENABLED: "true"
+      TENSHI_TRUSTED_PROXY_KEY: ${TENSHI_FRONTEND_TRUSTED_PROXY_KEY:-web-${TENSHI_API_KEY}}
+
+  web:
+    environment:
+      TENSHI_FRONTEND_ORIGIN: https://${APP_DOMAIN:?set APP_DOMAIN in .env}
+      # One proxy in front, Caddy, which writes the IP of the visitor itself
+      TENSHI_FRONTEND_TRUSTED_PROXY_HOPS: "1"
+      TENSHI_FRONTEND_TRUSTED_PROXY_KEY: ${TENSHI_FRONTEND_TRUSTED_PROXY_KEY:-web-${TENSHI_API_KEY}}
+    # Nobody reaches the web without going through Caddy
+    ports: !reset []
+
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The padlocks: without this volume every restart would ask for all of them again
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

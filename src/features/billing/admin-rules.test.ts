@@ -23,9 +23,9 @@ const paid = {
 };
 
 describe("rowActions", () => {
-  it("offers every action of an active subscription to who may update it", () => {
+  it("offers everything but another plan on a paid subscription, which only its customer changes", () => {
     expect(rowActions(paid, both)).toEqual({
-      changePlan: true,
+      changePlan: false,
       extend: true,
       cancelAtEnd: true,
       endNow: true,

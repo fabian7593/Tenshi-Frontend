@@ -68,7 +68,7 @@ export function HistoryList({
         </p>
       )}
       {page.rows.length === 0 ? (
-        <EmptyState title={t("empty")} />
+        <EmptyState title={t(type === null ? "emptyAll" : "empty")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <table

@@ -137,7 +137,7 @@ today. Transfer makes the old owner an admin.
   - `basic`, plus hiding the SaaS brand ("powered by");
   - a sign-in page per company (`/o/{slug}/sign-in`) that shows its brand before login;
   - the sender name of emails sent for that company.
-- **Custom domains** (CNAME and TLS) are operations work: phase 4.
+- **Custom domains** (CNAME and TXT): built in phase 2h, see section 18.
 - **Gated by plan feature** (`branding`, `white_label`; plan features already exist), so the SaaS creator decides which
   plan includes it. Switch `TENANCY.ORG_BRANDING` = `off` | `basic` | `white_label`.
 - **Endpoints:**
@@ -232,7 +232,7 @@ white label.
 | backend 2.1k | trial with or without card, coupon quote, receipts, rest of the contract |
 | web 2b, 2c, 2d | plans and subscription, payments and checkout, credits and notices |
 | backend **2.1l** + web **2e** | branding, white label and the agency shape (section 7) |
-| later | custom domains (phase 4) |
+| backend **2.1q**, **2.1r.2** + web **2h** | the own domain of a company (section 18) |
 
 ## 10. One account, many companies (owner answer to question 5, 2026-12-04)
 
@@ -425,7 +425,8 @@ billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This clos
   and shows on the field. The text on the accent is the one of the **base** accent (what the backend calls `on_accent`),
   and the hover and pressed shades move away from it, so a color that passes never ends with unreadable text on a button.
 - **Tokens live on `:root`**, so the preview paints each theme with inline styles from `brandTokens`, and the shell injects
-  the brand CSS in a `<style nonce>` (the CSP nonce of the request). Nothing inline is allowed besides that.
+  the brand CSS in a `<style nonce>` (`BrandStyle`, with the nonce of the document: specs/020-security.md section 4). Nothing
+  inline is allowed besides that.
 - **The logo goes through the web in both directions.** Upload: the browser posts one multipart file to
   `/org/brand/logo` (a route handler; `Content-Length` is required, `411`, and the size is checked before the body is read,
   `413`); the server runs the tus calls (`POST /uploads/files`, `PATCH` with `application/offset+octet-stream`) and then
@@ -558,3 +559,45 @@ Guides: `docs/en/subscriptions.md` ("Giving a plan"), `docs/en/credits.md` ("The
 - **Backend gaps noted (not fixed here).** `NotificationInput` does not declare `language`; `POST /Notification/add` does not list
   `409 version_exists` nor `400 invalid_language`; `GET /Notification/get_all` cannot group by code; the `402
   insufficient_credits` does not bring what the owner has.
+
+## 18. The own domain of a company (phase 2h; backend 2.1q and 2.1r.2)
+
+A company opens the whole app at its own address (`app.acme.com`) with its brand. The owner's rule: **the company creates two DNS
+records and checks them; nobody ever reads a word about certificates; whoever runs the SaaS writes two lines in `.env`.** User
+docs: `docs/{en,es}/branding-and-agency.md` ("Your own domain") and `docs/{en,es}/deployment.md` ("The padlock of your domain").
+The rules of security, which come first, are in [020-security.md, section 8](020-security.md).
+
+- **Which site.** `src/lib/site/` decides it with pure functions; `src/features/site/` asks the backend and remembers the answers;
+  `src/proxy.ts` applies it. A page reads `currentSite()` or `currentCompanySite()`, never a header.
+- **Who enters.** At the domain of a company the web reads `GET /me/organizations/by-domain?host=` **instead of**
+  `/me/organizations`: the companies of the person that open there. It feeds the switcher, **My account > Companies**, the company
+  entered after the sign-in and the check of the active one. Empty: "Your account has no access to {company}". The team of an
+  agency also enters its client spaces (`/me/client_workspaces`), only when the agency itself is in that list. A person of a client
+  space lands in it, and the web never tells them that there is an agency.
+- **One door.** A session that works in a company of another site goes to `GET /site-access`, which enters the right company or
+  closes the session. It only moves a session to a company of that site, so a link to it does no harm.
+- **What changes there.** Name, logo, color and tab icon are those of the company (its initial in its color when it has no logo; without a
+  color either, the tile takes the accent of the template, moved only as far as needed to be seen on light and on dark, and a
+  letter that reads on it); no prices, platform, public site, sign-in with a provider, creation of companies nor open
+  registration; the legal links open the main address, because the terms are those of the SaaS. The person context is adjusted in
+  one place (`contextAt`).
+- **The card "Your own domain"** in `/org/brand` has six states, from `domainScreen`: `locked` (not in the plan), `write`,
+  `connect` (the two records and what was found in each one), `on`, `failed` (its record is gone) and `kept` (saved and not used
+  now). While it connects, the page checks by itself for a few minutes. Only the TXT decides; a missing CNAME is a warning, because
+  some providers hide it behind their own network. `409 domain_taken` by a company that never proved it shows the record that
+  proves the domain.
+- **Changing it.** Before it is proved, "Write another domain". Once it works it is removed first, because changing it would close
+  the old one at once. Who removes it from the domain itself ends at the sign-in of the main address, with that session closed.
+- **Paying there.** The web adds `return_host` (the name of the site, written by the server) to every call that may open the page of
+  a provider, through one function (`pay` in `billing/dal/payments.ts`), so the customer comes back to the same domain with the
+  session open. At the main address it is not sent.
+- **HTTPS.** `compose.https.yaml` puts Caddy in front when `APP_DOMAIN` has a value. Before it gets a certificate it asks
+  `GET /api/tls/allowed?domain=`, which needs no key.
+- **Decisions.** A second Compose file and not a _profile_: a profile cannot take the port 3001 away nor change the variables of the
+  web. The IP of the visitor travels with the shared key, derived from `TENSHI_API_KEY` when nobody wrote one. The tab icon is a
+  route (`/brand/icon`) and no longer the `icon.svg` of Next.js, which would also show on the domain of a company.
+- **Mock and tests.** `e2e/mock-backend/domains.ts`, with `POST /__domain {enabled, id, domain, status, dns, without}`. The names are
+  `app.acme-agency.test` and `app.initech.test`, opened in Chromium with `--host-resolver-rules` (nobody edits the hosts file):
+  `e2e/custom-domain.spec.ts` and `e2e/custom-domain-form.spec.ts`.
+- **Backend gaps noted.** `GET /me/invitations` does not say that an invitation to a client space opens at the domain of its agency,
+  so the refusal of the sign-in tells the person to open the link of that email.

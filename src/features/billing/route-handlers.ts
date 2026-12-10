@@ -1,7 +1,6 @@
 import "server-only";
 import { loadBilling, loadSessionContext } from "@/features/auth/server";
-import { getConfig } from "@/lib/config/server";
-import { guardRouteHandler } from "@/lib/security/origin";
+import { guardSameSite } from "@/features/site/server";
 import { readSession } from "@/lib/session/server";
 import { canManageBilling } from "./access";
 import { getReceiptPdf } from "./dal/receipts";
@@ -23,11 +22,7 @@ const status = (code: number): Response => new Response(null, { status: code });
 
 /** `POST /billing/payments/{id}/proof`: one file in the field `file` (multipart). */
 export async function handleProofUpload(request: Request, rawId: string): Promise<Response> {
-  const config = getConfig();
-  const refused = guardRouteHandler(request, {
-    expectedOrigin: config.origin,
-    production: config.production,
-  });
+  const refused = await guardSameSite(request);
   if (refused !== null) return refused;
   const session = await readSession();
   if (session === null) return status(401);

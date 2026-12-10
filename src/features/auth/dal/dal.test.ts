@@ -3,7 +3,7 @@ import { productionEnv, fakeJwt } from "../../../../test/helpers";
 import { resetConfigForTests } from "@/lib/config/server";
 import { createSessionData } from "@/lib/session/payload";
 import { resetTenshiForTests } from "@/lib/tenshi/server";
-import { loadSessionContext } from "./context";
+import { fetchSessionContext } from "./context";
 import { refreshTokens } from "./refresh";
 
 const envelopeOf = (data: unknown, status = 200) =>
@@ -80,7 +80,7 @@ describe("refreshTokens", () => {
   });
 });
 
-describe("loadSessionContext", () => {
+describe("fetchSessionContext", () => {
   const session = () =>
     createSessionData(
       { accessToken: fakeJwt({ exp: Math.floor(Date.now() / 1000) + 900 }), refreshToken: "r" },
@@ -100,7 +100,7 @@ describe("loadSessionContext", () => {
   it("calls /me/context with the bearer token and maps the answer", async () => {
     arrange();
     fetchMock.mockResolvedValue(envelopeOf(wire));
-    const result = await loadSessionContext(session());
+    const result = await fetchSessionContext(session());
     expect(result.ok && result.value.permissions.get("user.get_one")).toBe("own");
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe("http://backend.internal:3000/me/context");
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("authorization")).toMatch(
@@ -111,7 +111,7 @@ describe("loadSessionContext", () => {
   it("returns the error of the client when the call fails", async () => {
     arrange();
     fetchMock.mockResolvedValue(envelopeOf(null, 401));
-    const result = await loadSessionContext(session());
+    const result = await fetchSessionContext(session());
     expect(!result.ok && result.error.kind).toBe("http");
   });
 });

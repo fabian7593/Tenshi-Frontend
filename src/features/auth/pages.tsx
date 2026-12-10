@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { legalLinks } from "@/features/legal";
+import { legalLinksHere } from "@/features/legal/server";
+import { currentCompanySite } from "@/features/site/server";
 import { resolveRequiredConsents } from "@/lib/capabilities";
 import { oauthErrorCode } from "@/lib/config/oauth";
-import { frontendConfig } from "../../../tenshi-web.config";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
 import { safeReturnTo } from "@/lib/security/return-to";
@@ -42,7 +42,7 @@ export async function AcceptTermsPage({
   return (
     <ConsentGate
       missing={context.consentsMissing}
-      links={legalLinks(frontendConfig.LEGAL)}
+      links={await legalLinksHere()}
       returnTo={returnTo}
     />
   );
@@ -85,7 +85,9 @@ export async function RegisterPage({
 }: { oauth?: string; plan?: string; price?: string } = {}) {
   const features = await loadFeatures();
   if (!features.REGISTRATION) notFound();
-  const choice = await chosenPlan(planIntentFrom(plan, price));
+  // Nobody buys a plan at the own domain of a company: its prices page is not there
+  const site = await currentCompanySite();
+  const choice = site === null ? await chosenPlan(planIntentFrom(plan, price)) : null;
   const consents = resolveRequiredConsents(await loadCapabilities());
   return (
     <RegisterForm
@@ -94,7 +96,7 @@ export async function RegisterPage({
       oauthError={oauth === undefined ? undefined : oauthErrorCode(oauth)}
       choice={choice}
       consents={consents}
-      legalLinks={consents.length > 0 ? legalLinks(frontendConfig.LEGAL) : null}
+      legalLinks={consents.length > 0 ? await legalLinksHere() : null}
     />
   );
 }

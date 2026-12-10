@@ -29,6 +29,8 @@ export const capabilitiesWireSchema = z.object({
       seats: z.boolean().optional(),
       org_custom_roles: z.boolean().optional(),
       org_branding: z.enum(["off", "basic", "white_label"]).optional(),
+      /** Backend 2.1q: a company may open the app on a domain of its own (part of the white label). */
+      custom_domains: z.boolean().optional(),
       sub_accounts: z.boolean().optional(),
       sub_account_billing: z.enum(["parent", "each"]).optional(),
       support_access: z.enum(["off", "read", "write"]).optional(),
@@ -117,6 +119,17 @@ export function resolveFeatures(
     oauthProviders: social ? providers : [],
   };
 }
+
+/**
+ * The same at the own domain of a company: a sign-in provider sends people back only to the main address, so none is
+ * offered, and nobody creates an account there without an invitation.
+ */
+export const featuresAtCompany = (features: FeatureFlags, invited: boolean): FeatureFlags => ({
+  ...features,
+  SOCIAL_SIGN_IN: false,
+  oauthProviders: [],
+  REGISTRATION: features.REGISTRATION && invited,
+});
 
 export type SaasShape = "personal" | "team" | "agency";
 

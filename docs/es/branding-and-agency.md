@@ -9,12 +9,13 @@ agencia maneja los espacios de sus clientes. Las dos cosas son **opcionales** y 
 | `ORG_BRANDING` = `off`                         | nada: la app tiene una sola cara                                               | sin pestaña **Marca**, `/org/brand` es un 404                                          |
 | `ORG_BRANDING` = `basic`                       | logo, nombre visible y color de acento de cada empresa                         | pestaña **Marca** (área Empresa)                                                       |
 | `ORG_BRANDING` = `white_label`                 | lo anterior, más dirección propia de inicio de sesión y ocultar «powered by»   | **Marca** con la dirección, y `/o/{dirección}/sign-in`                                 |
+| `CUSTOM_DOMAINS` = `true`                      | con `white_label`, la app entera en un dominio de la empresa                   | tarjeta **Tu propio dominio** en **Marca**                                             |
 | `SUB_ACCOUNTS` = `true`                        | espacios de clientes bajo una agencia                                          | pestañas **Clientes** y **Acceso del equipo**, y una sección en el selector de empresa |
 | `SUB_ACCOUNT_BILLING` = `parent` (por defecto) | la agencia paga sus espacios de clientes (límite del plan `client_workspaces`) | «Cubierto por {agencia}» en la facturación de cada cliente                             |
 | `SUB_ACCOUNT_BILLING` = `each`                 | cada espacio de cliente tiene su plan y paga por sí mismo                      | sin «cubierto»; la hoja de límite se abre igual en el tope de la agencia               |
 
 La web no lee esto de su propia configuración: pregunta a `GET /app/capabilities` y `GET /me/context`, y manda el backend.
-Además, el plan tiene que **incluir** la función (`branding`, `white_label`) para que una empresa la tenga: el interruptor
+Además, el plan tiene que **incluir** la función (`branding`, `white_label`, `custom_domain`) para que una empresa la tenga: el interruptor
 dice lo que ofrece la app y el plan dice lo que recibe cada empresa. Todo lo de abajo necesita `TENANCY.MODE=multi`.
 
 > **¿Es estándar?** Sí. Un logo y un color de acento por espacio de trabajo es lo que hacen Slack, Notion y Linear; una
@@ -58,6 +59,7 @@ La web avisa y el backend vuelve a decidir en cada guardado. Un color que falla 
 | Logo, nombre y color                 | sí                                            | sí                                                           |
 | «Powered by» con el nombre de la app | siempre visible                               | se puede ocultar                                             |
 | Dirección propia de inicio de sesión | no                                            | `/o/{dirección}/sign-in`                                     |
+| Dominio propio                       | no                                            | sí, si el plan tiene `custom_domain`                         |
 | Sirve para                           | equipos que quieren que la app se sienta suya | agencias y revendedores cuyos clientes no deben ver tu marca |
 | Pista de precio                      | plan intermedio                               | plan más alto                                                |
 
@@ -75,9 +77,95 @@ importan:
   sirve para descubrir qué empresas existen.
 - **El logo pasa por la web** (`/brand/logo/{archivo}`), nunca viene del backend, así la página conserva su política de
   seguridad estricta (`img-src 'self'`).
-- El color de acento se aplica con un estilo que lleva el nonce de la política en cada petición; no se permite estilo en línea.
+- El color de acento se aplica con un estilo que lleva el nonce de la política, y sigue bien mientras la persona avanza sin
+  volver a cargar la página: al entrar, al salir y al cambiar de empresa. No se permite estilo en línea.
 - La página solo cambia el aspecto del formulario. Iniciar sesión funciona exactamente igual que en la página normal, y es la
   cuenta la que decide a qué empresa entra.
+
+## Tu propio dominio
+
+Con su propio dominio, una empresa abre **la app entera** en una dirección suya, por ejemplo `app.acme.com`: la entrada, la app
+y los enlaces de sus invitaciones, con su logo, su color y su nombre en la pestaña del navegador. Está en **Empresa > Marca**,
+debajo de la dirección de inicio de sesión, para quien pueda cambiar la marca.
+
+> **¿Es estándar?** Sí. Un subdominio con dos registros DNS es como lo hacen Vercel, Shopify y HighLevel. Si alguna vez
+> conectaste un dominio a una tienda o a una página, es lo mismo.
+
+### Conéctalo en tres pasos
+
+1. **Escribe tu dominio**, como `app.acme.com`, y pulsa **Continuar**.
+2. **Crea dos registros.** La página los muestra con un botón para copiar. Van en el DNS de tu dominio, que está donde lo
+   compraste (GoDaddy, Namecheap, Cloudflare…):
+
+   | Tipo  | Nombre (ejemplo)              | Valor                      | Para qué sirve                   |
+   | ----- | ----------------------------- | -------------------------- | -------------------------------- |
+   | CNAME | `app.acme.com`                | la dirección de la app     | Trae las visitas a la app        |
+   | TXT   | `_tenshi-verify.app.acme.com` | un código largo, solo tuyo | Demuestra que el dominio es tuyo |
+
+   Algunos proveedores piden solo la primera parte del nombre (`app` y `_tenshi-verify.app`). En Cloudflare deja la nube en
+   gris («Solo DNS»).
+
+3. **Comprueba.** La página dice con palabras qué encontró en cada registro: listo, todavía no aparece, o tiene otro valor y
+   cuál. Con la página abierta vuelve a mirar sola durante unos minutos. Cuando el registro TXT está, la tarjeta dice **Tu app
+   abre en app.acme.com** y no hay nada más que hacer: el candado del navegador sale solo en la primera visita, que puede
+   tardar unos segundos.
+
+**¿Cuánto tarda?** Casi siempre unos minutos; con algunos proveedores, hasta 48 horas. No depende de la app: es lo que tarda el
+DNS del mundo en enterarse de un registro nuevo.
+
+**No borres después los dos registros.** Se revisan cada día. Si el registro TXT falta tres días seguidos, la app deja de abrir
+ahí (para entonces el dominio podría ser de otra persona) y la tarjeta lo dice. Vuelve a crearlo, pulsa **Comprobar** y funciona
+otra vez.
+
+### Qué se puede y qué no
+
+| Pregunta                                                     | Respuesta                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ¿Puedo usar `acme.com`, sin nada delante?                    | No: las reglas del DNS no permiten un CNAME ahí. Usa `app.acme.com` y, si quieres, haz que `acme.com` redirija a él en tu proveedor.                                                                                                                             |
+| ¿Los correos salen de mi dominio?                            | No, salen de la dirección del SaaS, con el nombre de tu empresa. Los enlaces de tus invitaciones abren tu dominio. Los correos de la cuenta (confirmarla, cambiar la contraseña) abren la dirección principal, porque una cuenta puede estar en varias empresas. |
+| ¿Mi gente puede entrar con Google, GitHub o LinkedIn?        | Ahí no: esos servicios solo devuelven a la persona a la dirección principal. En tu dominio se entra con correo y contraseña, con la misma cuenta.                                                                                                                |
+| Si ya entré en la dirección principal, ¿ya entré en la otra? | No. El navegador guarda aparte la sesión de cada dirección, así que entras una vez en cada una. Salir de una no cierra la otra.                                                                                                                                  |
+| Si pago desde mi dominio, ¿a dónde vuelvo?                   | A tu dominio, con tu sesión abierta.                                                                                                                                                                                                                             |
+| ¿Alguien puede crear una cuenta ahí?                         | Solo con una invitación. Abrir una cuenta por tu cuenta es en la dirección principal.                                                                                                                                                                            |
+| ¿Lo puedo cambiar?                                           | Sí. Antes de comprobarlo, **Escribir otro dominio**. Cuando ya funciona, quítalo y conecta el nuevo.                                                                                                                                                             |
+| ¿Qué pasa si lo quito?                                       | Deja de abrir al instante. Tu gente entra en `/o/{dirección}/sign-in` o en la dirección principal. No se pierde ningún dato.                                                                                                                                     |
+| ¿Y si mi plan deja de incluirlo?                             | El dominio se guarda y deja de abrir. Cuando el plan lo vuelve a incluir, abre otra vez.                                                                                                                                                                         |
+
+### Qué se ve en el dominio de una empresa
+
+- **Solo esa empresa.** El selector muestra la empresa (y, si es una agencia, sus espacios de cliente), nunca las otras empresas
+  de la persona, y ahí nadie crea una empresa. **Mi cuenta > Empresas**, igual.
+- **Solo su gente.** Quien es de otra empresa y entra ahí lee «Tu cuenta no tiene acceso a {empresa}. Pídele una invitación. Si
+  ya te la envió, abre el enlace de ese correo.», y no queda ninguna sesión abierta.
+- **Los clientes de una agencia** entran en el dominio de su agencia y caen en su propio espacio. Ven la marca de la agencia, y
+  nada más les dice que hay una.
+- **Nada del SaaS.** Los precios, el sitio público y la plataforma no están ahí (contestan «página no encontrada»), y tampoco el
+  nombre del SaaS, salvo el «Powered by» si la empresa no lo ocultó. Una empresa que no subió su logo muestra la primera letra
+  de su nombre sobre su color (sobre el color de la app si no eligió uno), nunca la marca del SaaS. Los **términos y la página de privacidad** son los del SaaS, así que los
+  enlaces de los consentimientos abren los de la dirección principal.
+- **Una dirección que apunta a la app y no es de nadie** dice «Esta dirección todavía no está lista» y nada más, también mientras un
+  dominio espera sus registros.
+
+### ¿Cuál elijo? `/o/{dirección}` o tu propio dominio
+
+|                    | `/o/{dirección}/sign-in`                 | Tu propio dominio                                               |
+| ------------------ | ---------------------------------------- | --------------------------------------------------------------- |
+| Qué lleva la marca | la página de entrar, y la app por dentro | todo, también la dirección, la pestaña y su ícono               |
+| Dirección          | la del SaaS                              | la tuya                                                         |
+| Para empezar       | nada: ya está con `white_label`          | dos registros DNS                                               |
+| Google y otros     | sí                                       | no                                                              |
+| Sirve para         | tu propio equipo                         | agencias y revendedores cuyos clientes no deben ver otro nombre |
+
+Empieza con `/o/{dirección}`: funciona al instante. Conecta un dominio cuando quienes abren la app son **tus clientes**. Las
+dos pueden estar a la vez: la dirección `/o/{dirección}` sigue funcionando.
+
+### Para quien maneja el SaaS
+
+Tres cosas lo encienden en el backend: `TENANCY.ORG_BRANDING: "white_label"`, `TENANCY.CUSTOM_DOMAINS: true` con
+`TENANCY.CUSTOM_DOMAIN_TARGET` (el nombre al que apuntan tus clientes), y la función `custom_domain` en los planes que lo
+incluyen. Después, el candado de los dominios, que son dos líneas del `.env`:
+[El candado de tu dominio](deployment.md#el-candado-de-tu-dominio). Con el interruptor apagado, la tarjeta no está y no se le
+pregunta nada a nadie.
 
 ## La agencia
 

@@ -3,6 +3,7 @@
     "signIn": {
       "emailChanged": "Seu e-mail mudou. Entre com o novo endereço.",
       "left": "Você não está mais nessa empresa. Entre para continuar.",
+      "noAccess": "Sua conta não tem acesso a {company}. Peça um convite. Se você já recebeu um, abra o link desse e-mail.",
       "support": {
         "ended": "Sua visita de suporte terminou. Entre de novo para voltar às empresas.",
         "suspended": "A empresa em que você estava foi suspensa. Sua sessão foi encerrada.",

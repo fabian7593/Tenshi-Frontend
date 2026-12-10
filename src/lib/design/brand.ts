@@ -84,14 +84,19 @@ const alpha = (hex: string, value: number): string => {
  * app also writes links and labels in the accent, and text needs 4.5:1. So a color that passes the backend is moved, only
  * as far as needed, toward the text color of the theme (lighter on the dark theme, darker on the light one) until the text
  * reads. A color that already reads is not touched. Text on the moved color reads too (the same pair, turned around).
+ * `required`: less is enough for something that is not text (`ACCENT_MIN_CONTRAST`).
  */
-export function readableAccent(accent: string, theme: ThemeName): string {
+export function readableAccent(
+  accent: string,
+  theme: ThemeName,
+  required: number = ON_ACCENT_MIN_CONTRAST,
+): string {
   const background = parseColor(BRAND_BACKGROUNDS[theme]);
   const toward = theme === "dark" ? "#ffffff" : "#000000";
   let color = accent;
   for (
     let step = 1;
-    step <= 20 && contrastRatio(parseColor(color), background) < ON_ACCENT_MIN_CONTRAST;
+    step <= 20 && contrastRatio(parseColor(color), background) < required;
     step += 1
   )
     color = mix(accent, toward, step * 0.05);

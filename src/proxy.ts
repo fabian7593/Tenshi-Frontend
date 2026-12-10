@@ -5,6 +5,7 @@ import { handleProxy } from "@/lib/proxy";
 import { generateNonce } from "@/lib/security/nonce";
 import { createRenewer } from "@/lib/session/renew";
 import { offeredProviders } from "@/features/billing/server";
+import { siteOfRequest } from "@/features/site/server";
 
 const renewer = createRenewer({ refresh: refreshTokens });
 
@@ -16,6 +17,7 @@ export async function proxy(request: NextRequest) {
     now: Date.now,
     nonce: generateNonce,
     providers: offeredProviders,
+    site: siteOfRequest,
   });
 }
 

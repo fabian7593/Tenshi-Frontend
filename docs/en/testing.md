@@ -32,6 +32,11 @@ invented users and test-only values; it answers `GET /app/capabilities` and `GET
 If a `next dev` is running in the same folder, build somewhere else so you do not break it:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (any `.next-<name>` folder works).
 
+The tests of [the domain of a company](security.md#the-domain-of-a-company) (`e2e/custom-domain*.spec.ts`) open the app at
+invented names such as `app.acme-agency.test`. Nothing is written in the hosts file: the browser itself is told that those
+names are this machine (`e2e/domains.ts`), which only Chromium can do. They need the whole Chromium, not only its headless
+shell; `npx playwright install chromium` brings both.
+
 ### The two end-to-end suites
 
 | Suite                     | Where                | Against                      | Browsers                            | Runs                                           |

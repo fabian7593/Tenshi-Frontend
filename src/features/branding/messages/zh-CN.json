@@ -76,6 +76,87 @@
       "label": "隐藏“由……提供支持”标识",
       "hint": "你的成员不会在任何地方看到此应用的名称。"
     },
+    "domain": {
+      "title": "自定义域名",
+      "intro": "用你自己的地址和品牌打开整个应用。",
+      "locked": "你的套餐不包含自定义域名。",
+      "change": "填写其他域名",
+      "readOnly": {
+        "on": "应用的访问地址是 {domain}。",
+        "none": "尚未连接域名。"
+      },
+      "steps": {
+        "label": "连接域名的步骤",
+        "write": "你的域名",
+        "records": "两条记录",
+        "check": "检查"
+      },
+      "write": {
+        "label": "填写你的域名",
+        "example": "app.yourcompany.com",
+        "hint": "请使用你的子域名，例如 {example}。",
+        "submit": "继续",
+        "again": "再次保存",
+        "cancel": "取消"
+      },
+      "problem": {
+        "required": "请填写你的域名。",
+        "root": "请使用子域名，例如 {example}：主域名本身不支持这条记录。",
+        "own": "该地址属于本应用。请使用你公司的域名。",
+        "reserved": "该名称是保留名称，无法在互联网上打开。请使用你公司的域名。",
+        "ip": "这是一个 IP 地址。请填写域名，例如 {example}。",
+        "format": "这不是有效的域名。请按 {example} 的格式填写。",
+        "tooLong": "该域名过长：最多 {max} 个字符。",
+        "taken": "已有其他公司在使用该域名。",
+        "takenProof": "另一家公司填写了该域名，但尚未证明归其所有。如果它是你的，请创建这条记录并再次保存。"
+      },
+      "records": {
+        "body": "前往你购买域名的网站（GoDaddy、Namecheap、Cloudflare 等），为 {domain} 创建以下两条记录。",
+        "type": "类型",
+        "name": "名称",
+        "value": "值",
+        "copyName": "复制 {type} 记录的名称",
+        "copyValue": "复制 {type} 记录的值",
+        "copied": "已复制",
+        "shortName": "有些服务商只需要填写名称的第一部分：“{cname}”和“{txt}”。",
+        "cloudflare": "使用 Cloudflare 时，请让云朵保持灰色（“仅 DNS”）。",
+        "done": "我已创建",
+        "show": "查看记录"
+      },
+      "check": {
+        "body": "我们正在查找 {domain} 的两条记录。",
+        "now": "检查",
+        "wait": "可能需要几分钟到 48 小时。保持此页面打开，几分钟内会自动重复检查。",
+        "ok": "已就绪",
+        "missing": "尚未出现",
+        "different": "当前是其他值：{found}",
+        "unavailable": "DNS 没有响应，请稍后再试"
+      },
+      "on": {
+        "title": "你的应用可通过 <link>{domain}</link> 访问",
+        "since": "自 {date} 起生效。",
+        "first": "首次访问可能需要几秒钟才能打开。",
+        "noCname": "域名已通过验证，但我们还没有看到它的 CNAME 记录。没有这条记录，该地址无法打开（除非你的服务商通过自己的网络将其隐藏）。",
+        "keep": "请不要删除这些记录：它们证明该域名归你所有。"
+      },
+      "failed": {
+        "title": "你的应用已无法通过 {domain} 访问",
+        "body": "它的 TXT 记录已缺失数天。请重新创建该记录，然后点击“检查”。"
+      },
+      "kept": {
+        "plan": "我们保留了 {domain}，但目前未使用：你的套餐不包含自定义域名。",
+        "now": "我们保留了 {domain}，但目前未使用。"
+      },
+      "remove": {
+        "open": "移除域名",
+        "title": "移除 {domain}？",
+        "body": "应用将不再通过该地址打开，你的成员需重新从 {path} 登录。",
+        "bodyMain": "应用将不再通过该地址打开，你的成员需重新从应用的地址登录。",
+        "confirm": "移除",
+        "cancel": "取消",
+        "done": "域名已移除。"
+      }
+    },
     "save": "保存品牌",
     "saved": "品牌已保存。",
     "signIn": { "welcome": "登录 {name}" }

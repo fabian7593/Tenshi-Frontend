@@ -76,6 +76,87 @@
       "label": "Ocultar «con tecnología de»",
       "hint": "Tu gente no verá el nombre de esta app en ningún sitio."
     },
+    "domain": {
+      "title": "Tu propio dominio",
+      "intro": "La app entera en una dirección tuya, con tu marca.",
+      "locked": "Tu plan no incluye un dominio propio.",
+      "change": "Escribir otro dominio",
+      "readOnly": {
+        "on": "La app abre en {domain}.",
+        "none": "No hay un dominio conectado."
+      },
+      "steps": {
+        "label": "Pasos para conectar tu dominio",
+        "write": "Tu dominio",
+        "records": "Dos registros",
+        "check": "Comprobar"
+      },
+      "write": {
+        "label": "Escribe tu dominio",
+        "example": "app.tuempresa.com",
+        "hint": "Un subdominio tuyo, como {example}.",
+        "submit": "Continuar",
+        "again": "Volver a guardar",
+        "cancel": "Cancelar"
+      },
+      "problem": {
+        "required": "Escribe tu dominio.",
+        "root": "Usa un subdominio, como {example}: el dominio solo no permite este registro.",
+        "own": "Esa dirección es de esta app. Usa un dominio de tu empresa.",
+        "reserved": "Ese nombre está reservado y no abre en internet. Usa un dominio de tu empresa.",
+        "ip": "Eso es una dirección IP. Escribe un nombre, como {example}.",
+        "format": "Eso no es un dominio. Escríbelo como {example}.",
+        "tooLong": "Ese dominio es demasiado largo: {max} caracteres como máximo.",
+        "taken": "Otra empresa ya usa ese dominio.",
+        "takenProof": "Otra empresa escribió ese dominio, pero no lo ha demostrado. Si es tuyo, crea este registro y vuelve a guardarlo."
+      },
+      "records": {
+        "body": "Entra donde compraste tu dominio (GoDaddy, Namecheap, Cloudflare…) y crea estos dos registros para {domain}.",
+        "type": "Tipo",
+        "name": "Nombre",
+        "value": "Valor",
+        "copyName": "Copiar el nombre del registro {type}",
+        "copyValue": "Copiar el valor del registro {type}",
+        "copied": "Copiado",
+        "shortName": "Algunos proveedores piden solo la primera parte del nombre: «{cname}» y «{txt}».",
+        "cloudflare": "En Cloudflare, deja la nube en gris («Solo DNS»).",
+        "done": "Ya los creé",
+        "show": "Ver los registros"
+      },
+      "check": {
+        "body": "Buscamos los dos registros de {domain}.",
+        "now": "Comprobar",
+        "wait": "Puede tardar de unos minutos a 48 horas. Con esta página abierta se comprueba sola durante unos minutos.",
+        "ok": "Listo",
+        "missing": "Todavía no aparece",
+        "different": "Tiene otro valor: {found}",
+        "unavailable": "El DNS no contestó, prueba en un momento"
+      },
+      "on": {
+        "title": "Tu app abre en <link>{domain}</link>",
+        "since": "desde el {date}.",
+        "first": "La primera visita puede tardar unos segundos en abrir.",
+        "noCname": "El dominio está demostrado, pero todavía no vemos su registro CNAME. Sin él la dirección no abre (a menos que tu proveedor lo esconda detrás de su propia red).",
+        "keep": "No borres estos registros: demuestran que el dominio es tuyo."
+      },
+      "failed": {
+        "title": "Tu app dejó de abrir en {domain}",
+        "body": "Su registro TXT falta desde hace unos días. Vuelve a crearlo y pulsa «Comprobar»."
+      },
+      "kept": {
+        "plan": "Guardamos {domain}, pero ahora no se usa: tu plan no incluye un dominio propio.",
+        "now": "Guardamos {domain}, pero ahora no se usa."
+      },
+      "remove": {
+        "open": "Quitar el dominio",
+        "title": "¿Quitar {domain}?",
+        "body": "La app deja de abrir ahí y tu gente vuelve a entrar en {path}.",
+        "bodyMain": "La app deja de abrir ahí y tu gente vuelve a entrar en la dirección de la app.",
+        "confirm": "Quitar",
+        "cancel": "Cancelar",
+        "done": "Dominio quitado."
+      }
+    },
     "save": "Guardar marca",
     "saved": "Marca guardada.",
     "signIn": { "welcome": "Entra a {name}" }

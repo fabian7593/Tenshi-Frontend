@@ -5,6 +5,11 @@ export interface HeaderOptions {
   production: boolean;
   /** The public origin is https: HSTS and upgrade-insecure-requests apply. */
   secureOrigin: boolean;
+  /**
+   * Whether HSTS also covers the names under this one (default: yes). Not at the own domain of a company: what lives
+   * under `app.acme.com` is theirs, and it may not have a padlock.
+   */
+  hstsSubDomains?: boolean;
   /** Extra sources of a payment provider (the routes of the checkout only). */
   extra?: CspOptions["extra"];
 }
@@ -23,7 +28,8 @@ export const PERMISSIONS_POLICY = [
   "usb=()",
 ].join(", ");
 
-export const HSTS_VALUE = "max-age=63072000; includeSubDomains";
+const HSTS_AGE = "max-age=63072000";
+export const HSTS_VALUE = `${HSTS_AGE}; includeSubDomains`;
 
 /** All the security headers of specs/020-security.md section 4 (the `poweredByHeader` is off in next.config). */
 export function buildSecurityHeaders(options: HeaderOptions): Record<string, string> {
@@ -41,6 +47,7 @@ export function buildSecurityHeaders(options: HeaderOptions): Record<string, str
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
   };
-  if (options.production && options.secureOrigin) headers["Strict-Transport-Security"] = HSTS_VALUE;
+  if (options.production && options.secureOrigin)
+    headers["Strict-Transport-Security"] = options.hstsSubDomains === false ? HSTS_AGE : HSTS_VALUE;
   return headers;
 }

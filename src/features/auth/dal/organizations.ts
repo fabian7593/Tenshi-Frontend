@@ -1,5 +1,7 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
+import { currentCompanySite } from "@/features/site/server";
 import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData, Tokens } from "@/lib/session/payload";
 
@@ -49,12 +51,40 @@ export interface OrganizationChoice {
   paused: boolean;
 }
 
-/** `GET /me/organizations`: where the user belongs (multi-tenant mode). */
+/**
+ * Where the user belongs (multi-tenant mode): `GET /me/organizations`. At the own domain of a company, only the ones that
+ * open there (`GET /me/organizations/by-domain`): the filter is of the backend, and the browser never gets the others.
+ */
 export async function listOrganizations(
   session: SessionData,
 ): Promise<Result<OrganizationChoice[], ApiError>> {
+  const site = await currentCompanySite();
+  return site === null
+    ? readOrganizations(session, "/me/organizations")
+    : siteOrganizationsOnce(session, site.host);
+}
+
+/**
+ * `GET /me/organizations/by-domain?host=`: the companies of the person that open at a domain. The name is the one the
+ * resolver of the site accepted, never a header. `404`: no company opens there now (or the backend is too old to say).
+ */
+export const listSiteOrganizations = (
+  session: SessionData,
+  host: string,
+): Promise<Result<OrganizationChoice[], ApiError>> =>
+  readOrganizations(session, "/me/organizations/by-domain", { host });
+
+/** The same list, read once while a page is drawn (the check of the session and the switcher use it). */
+export const siteOrganizationsOnce = cache(listSiteOrganizations);
+
+async function readOrganizations(
+  session: SessionData,
+  path: string,
+  query?: Record<string, string>,
+): Promise<Result<OrganizationChoice[], ApiError>> {
   const result = await tenshi().request({
-    path: "/me/organizations",
+    path,
+    query,
     accessToken: session.at,
     schema: organizationsSchema,
   });

@@ -1,9 +1,10 @@
 import "server-only";
 import { z } from "zod";
+import { translationsWire } from "@/lib/i18n/translations";
 import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, HttpMethod, Output, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
-import type { ActionPriceAdminView, PackView, RateView, WalletView } from "../rules";
+import type { ActionPriceAdminView, PackAdminView, RateView, WalletView } from "../rules";
 import { packWire, priceWire, toPack, toPrice, toWallet } from "./wallet";
 
 /**
@@ -44,12 +45,19 @@ export const toRate = (wire: z.infer<typeof rateWire>): RateView => ({
   cachedInputPerMillion: wire.cached_input_per_million ?? null,
 });
 
+const adminPackWire = packWire.extend({ translations: translationsWire });
+
+export const toAdminPack = (wire: z.infer<typeof adminPackWire>): PackAdminView => ({
+  ...toPack(wire),
+  translations: wire.translations,
+});
+
 /** `GET /credit_pack/get_all`: every pack, the inactive ones too. */
-export async function listPacks(session: SessionData): Promise<Result<PackView[], ApiError>> {
-  const result = await call(session, "GET", "/credit_pack/get_all", listEnvelope(packWire), {
+export async function listPacks(session: SessionData): Promise<Result<PackAdminView[], ApiError>> {
+  const result = await call(session, "GET", "/credit_pack/get_all", listEnvelope(adminPackWire), {
     query: { size: 100, sort: "sort_order", order: "asc" },
   });
-  return result.ok ? ok(result.value.data.map(toPack)) : result;
+  return result.ok ? ok(result.value.data.map(toAdminPack)) : result;
 }
 
 /** `POST /credit_pack/add` (no id: name, credits, price, currency) or `PUT /credit_pack/edit?id=` (name, active, order). */
@@ -57,15 +65,15 @@ export async function savePack(
   session: SessionData,
   id: number | null,
   body: Record<string, unknown>,
-): Promise<Result<PackView, ApiError>> {
+): Promise<Result<PackAdminView, ApiError>> {
   const result =
     id === null
-      ? await call(session, "POST", "/credit_pack/add", envelope(packWire), { body })
-      : await call(session, "PUT", "/credit_pack/edit", envelope(packWire), {
+      ? await call(session, "POST", "/credit_pack/add", envelope(adminPackWire), { body })
+      : await call(session, "PUT", "/credit_pack/edit", envelope(adminPackWire), {
           query: { id },
           body,
         });
-  return result.ok ? ok(toPack(result.value.data)) : result;
+  return result.ok ? ok(toAdminPack(result.value.data)) : result;
 }
 
 /** `DELETE /credit_pack/delete?id=`. */
@@ -118,6 +126,7 @@ const adminPriceWire = priceWire.extend({
   id: z.number().int(),
   is_active: z.boolean(),
   declared: z.boolean(),
+  translations: translationsWire,
 });
 
 export const toAdminPrice = (wire: z.infer<typeof adminPriceWire>): ActionPriceAdminView => ({
@@ -125,6 +134,7 @@ export const toAdminPrice = (wire: z.infer<typeof adminPriceWire>): ActionPriceA
   id: wire.id,
   isActive: wire.is_active,
   declared: wire.declared,
+  translations: wire.translations,
 });
 
 /** `GET /credit_action_price/get_all`: every action that can charge credits, the free ones too. */

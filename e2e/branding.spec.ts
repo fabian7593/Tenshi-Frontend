@@ -1,41 +1,14 @@
-import { crc32, deflateSync } from "node:zlib";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
 import { THEMES, USERS, open, resetMock, signIn, useTheme } from "./helpers";
+import { logo } from "./picture";
 
 const OTHER_OWNER = "omar.owner@example.com";
 
 /** What the mock does next with the tenancy: the branding switch, the plan level of the companies, the uploads. */
 const tenancy = (request: APIRequestContext, data: Record<string, unknown>) =>
   request.post(`${E2E.mockUrl}/__tenancy`, { data });
-
-/** A real PNG of one color and a square size (the mock reads the size from its header, the browser draws it). */
-const png = (side: number): Buffer => {
-  const chunk = (type: string, data: Buffer): Buffer => {
-    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(side, 0);
-  header.writeUInt32BE(side, 4);
-  header[8] = 8; // bit depth
-  header[9] = 2; // RGB
-  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(side * 3, 0x55)]);
-  const pixels = Buffer.concat(Array.from({ length: side }, () => row));
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(pixels)),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-};
-
-const logo = (side = 128) => ({ name: "logo.png", mimeType: "image/png", buffer: png(side) });
 
 test.beforeEach(async ({ request }) => {
   await resetMock(request);

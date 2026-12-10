@@ -107,7 +107,8 @@ describe("the tabs", () => {
     expect(subject).toHaveAttribute("lang", "es");
     expect(screen.queryByRole("button", { name: "Enviarme una de prueba" })).toBeNull();
     await user.clear(subject);
-    await user.type(subject, " Bienvenida ");
+    // Pasted, not typed: letter by letter, this test ran out of time when the whole suite runs at once
+    await user.paste(" Bienvenida ");
     await user.click(screen.getByRole("button", { name: "Guardar esta versión" }));
     await waitFor(() => {
       expect(mocks.save).toHaveBeenCalledWith(

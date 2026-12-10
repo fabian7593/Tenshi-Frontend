@@ -11,7 +11,10 @@ import {
   readPlanIntent,
   writeClosingHidden,
 } from "@/lib/session/write";
-import { enterCompany, requireContext } from "@/features/auth/server";
+import { enterCompany, requireContext, requireGuestContext } from "@/features/auth/server";
+import { currentCompanySite } from "@/features/site/server";
+import type { SessionData } from "@/lib/session/payload";
+import { OTHER_SITE, SITE_ACCESS_PATH } from "@/lib/site";
 import {
   acceptInvitation,
   acceptMyInvitation,
@@ -41,6 +44,9 @@ export async function createCompanyAction(
   formData: FormData,
 ): Promise<CompanyState> {
   const { session, context } = await requireContext();
+  // Nobody creates companies at the own domain of one: a new company would open only at the main address
+  if ((await currentCompanySite()) !== null)
+    return { view: { kind: "refused", reason: "creation_not_allowed" } };
   const name = readCompanyName(formData.get("name"));
   if (!name.ok) return { view: name.view };
   const created = await addCompany(session, name.name);
@@ -131,9 +137,20 @@ export async function leaveCompanyAction(): Promise<CompanyState> {
   return redirect("/sign-in?left=1");
 }
 
+/**
+ * Enters the company the person just joined. At the own domain of a company the invitation may be of another one: they
+ * joined it, and it does not open at this address, so the page that says so is the next one.
+ */
+async function enterJoined(session: SessionData, organizationId: string): Promise<CompanyState> {
+  const entered = await enterCompany(session, organizationId);
+  if (entered.ok) return redirect("/app");
+  const view = errorViewOf(entered.error);
+  return view.reason === OTHER_SITE ? redirect(SITE_ACCESS_PATH) : { view };
+}
+
 /** Joins the company of the invitation the person opened (the token waits in a cookie), then enters it. */
 export async function joinInvitationAction(): Promise<CompanyState> {
-  const { session } = await requireContext();
+  const { session } = await requireGuestContext();
   const token = await readInvitationToken();
   if (token === null) return { view: { kind: "refused", reason: "not_found" } };
   const accepted = await acceptInvitation(session, token);
@@ -144,9 +161,7 @@ export async function joinInvitationAction(): Promise<CompanyState> {
     return { view };
   }
   await clearInvitationToken();
-  const entered = await enterCompany(session, accepted.value.organizationId);
-  if (!entered.ok) return failed(entered.error);
-  return redirect("/app");
+  return enterJoined(session, accepted.value.organizationId);
 }
 
 /**
@@ -154,20 +169,18 @@ export async function joinInvitationAction(): Promise<CompanyState> {
  * refusal (used, expired, canceled, no seats) is answered with its code and the row says why.
  */
 export async function joinMyInvitationAction(invitationId: unknown): Promise<CompanyState> {
-  const { session } = await requireContext();
+  const { session } = await requireGuestContext();
   // A server action takes anything from the browser: only a plain id goes into the path of the backend
   if (typeof invitationId !== "string" || !/^\d{1,18}$/.test(invitationId))
     return { view: { kind: "refused", reason: "not_found" } };
   const accepted = await acceptMyInvitation(session, invitationId);
   if (!accepted.ok) return failed(accepted.error);
-  const entered = await enterCompany(session, accepted.value.organizationId);
-  if (!entered.ok) return failed(entered.error);
-  return redirect("/app");
+  return enterJoined(session, accepted.value.organizationId);
 }
 
 /** Forgets the invitation the person does not want. */
 export async function dismissInvitationAction(): Promise<void> {
-  await requireContext();
+  await requireGuestContext();
   await clearInvitationToken();
   revalidatePath("/welcome");
 }

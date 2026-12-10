@@ -266,5 +266,6 @@ export function previewOf(
     }),
     activeSubscribers: 0,
     trialSubscribers: 0,
+    translations: {},
   };
 }

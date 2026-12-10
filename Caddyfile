@@ -1,0 +1,23 @@
+# The padlock of your address and the one of the domain of every company: this server gets them and renews them by
+# itself, and sends every visit to the web. It runs when APP_DOMAIN and ACME_EMAIL are written in .env
+# (docs/en/deployment.md, "The padlock of your domain"). There is nothing to edit here.
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		# Before it gets the padlock of a name, it asks the web whether that name is the domain of a company
+		ask http://web:3001/api/tls/allowed
+	}
+}
+
+# The address of your app
+{$APP_DOMAIN} {
+	reverse_proxy web:3001
+}
+
+# Any other name: the domain of a company, when the web says yes. The name arrives in Host, as the visitor wrote it
+https:// {
+	tls {
+		on_demand
+	}
+	reverse_proxy web:3001
+}

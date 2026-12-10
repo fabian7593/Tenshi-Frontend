@@ -3,6 +3,8 @@
 #   docker compose up --build
 # The backend image is built from ../tenshi (next to this repository) or taken from TENSHI_BACKEND_IMAGE.
 # Names of the backend variables: see its docs; the values below are read from your .env.
+# In a server of your own, with your own address and its padlock: write APP_DOMAIN and ACME_EMAIL in .env and run the
+# same command (docs/en/deployment.md). That adds compose.https.yaml; without them this file works alone.
 
 services:
   db:
@@ -39,6 +41,14 @@ services:
       TENSHI_JWT_REGISTER_SECRET: ${TENSHI_JWT_REGISTER_SECRET:?set it in .env}
       TENSHI_SECRET_API_KEY: ${TENSHI_API_KEY:?set TENSHI_API_KEY in .env}
       TENSHI_SUPER_ADMIN_PASSWORD: ${TENSHI_SUPER_ADMIN_PASSWORD:?set it in .env}
+    volumes:
+      # The settings of the backend: its image does not start without them (its docs, "Path A: Docker")
+      - type: bind
+        source: ${TENSHI_BACKEND_CONFIG:-../tenshi/tenshi-config.prod.json}
+        target: /app/tenshi-config.prod.json
+        read_only: true
+        bind:
+          create_host_path: false
     expose:
       - "3000"
 

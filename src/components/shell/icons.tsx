@@ -1,7 +1,9 @@
 import {
   BarChart3,
+  Bell,
   Building2,
   Coins,
+  Cpu,
   CreditCard,
   Receipt,
   Home,
@@ -32,6 +34,9 @@ const icons: Record<string, LucideIcon> = {
   card: CreditCard,
   receipt: Receipt,
   coins: Coins,
+  // What each AI model spends
+  cpu: Cpu,
+  bell: Bell,
   chart: BarChart3,
   palette: Palette,
   briefcase: Briefcase,

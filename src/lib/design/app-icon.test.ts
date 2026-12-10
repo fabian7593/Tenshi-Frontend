@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { defaultConfig } from "../frontend-config/schema";
-import { APP_ICON_DEFAULTS, DIAMOND_LINES, appIconSpec } from "./app-icon";
+import {
+  APP_ICON_DEFAULTS,
+  DIAMOND_LINES,
+  appIconSpec,
+  diamondTabIcon,
+  initialTabIcon,
+} from "./app-icon";
+import { contrastRatio, parseColor } from "./contrast";
 
 const brand = (patch: Record<string, unknown> = {}, dark: Record<string, string> = {}) => {
   const base = defaultConfig().BRAND;
@@ -42,4 +49,50 @@ describe("appIconSpec", () => {
   it("has the lines of the diamond", () => {
     expect(DIAMOND_LINES.length).toBe(14);
   });
+});
+
+describe("the icons of the browser tab", () => {
+  it("draws the diamond of the app", () => {
+    const svg = diamondTabIcon();
+    expect(svg).toContain(APP_ICON_DEFAULTS.background);
+    expect(svg.match(/<path /g)).toHaveLength(2);
+  });
+
+  const initial = (name: string, accent: string | null) => initialTabIcon(name, accent, brand());
+
+  it("draws the first letter of a company on its color, with a letter that reads", () => {
+    expect(initial(" nube taller", "#FFD400")).toMatch(/fill="#ffd400".*fill="#000000">N</);
+    expect(initial("天使", "#1d4ed8")).toMatch(/fill="#1d4ed8".*fill="#ffffff">天</);
+    expect(initial("😀 fun", null)).toContain(">😀<");
+  });
+
+  it("never lets the name or the color of a company write into the picture", () => {
+    expect(initial("<script>", '"/><script>alert(1)</script>')).not.toContain("script");
+    expect(initial("<b", null)).toContain(">&lt;<");
+    expect(initial("&b", null)).toContain(">&amp;<");
+    expect(initial("   ", "red")).toBe(initial("   ", null));
+  });
+
+  it.each([
+    ["neon", {}],
+    ["halo", {}],
+    ["ink", {}],
+    ["custom", { ACCENT: "#000000" }],
+  ])(
+    "without a color, the tile of %s is seen on light and on dark, and its letter reads",
+    (TEMPLATE, LIGHT) => {
+      const base = brand({ TEMPLATE });
+      const svg = initialTabIcon("Initech", null, {
+        ...base,
+        COLORS: { ...base.COLORS, LIGHT: { ...base.COLORS.LIGHT, ...LIGHT } },
+      });
+      const [tile, letter] = [...svg.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((match) =>
+        parseColor(match[1] ?? ""),
+      );
+      if (tile === undefined || letter === undefined) throw new Error("no colors in the picture");
+      for (const place of ["#ffffff", "#17131f", APP_ICON_DEFAULTS.background])
+        expect(contrastRatio(tile, parseColor(place)), place).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(letter, tile)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

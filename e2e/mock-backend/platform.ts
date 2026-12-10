@@ -473,6 +473,7 @@ export function createPlatformMock(
             ...CAPABILITIES.saas,
             org_custom_roles: customRolesOn(),
             org_branding: tenancyState.branding,
+            custom_domains: tenancyState.customDomains,
             sub_accounts: tenancyState.subAccounts,
             sub_account_billing: tenancyState.billing,
             support_access: supportAccess(),

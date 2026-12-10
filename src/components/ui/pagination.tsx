@@ -55,31 +55,34 @@ export function Pagination({
             />
           </div>
         ) : null}
-        <Button
-          variant="secondary"
-          size="md"
-          disabled={disabled || page <= 1}
-          aria-label={t("previous")}
-          onClick={() => {
-            onPageChange(page - 1);
-          }}
-        >
-          <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
-        </Button>
-        <span className="min-w-24 text-center text-text">
-          {t("page", { page, count: pageCount })}
-        </span>
-        <Button
-          variant="secondary"
-          size="md"
-          disabled={disabled || page >= pageCount}
-          aria-label={t("next")}
-          onClick={() => {
-            onPageChange(page + 1);
-          }}
-        >
-          <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
-        </Button>
+        {/* Together on one line: with a long text on a phone, the three go down at once */}
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="md"
+            disabled={disabled || page <= 1}
+            aria-label={t("previous")}
+            onClick={() => {
+              onPageChange(page - 1);
+            }}
+          >
+            <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
+          </Button>
+          <span className="min-w-24 text-center text-text">
+            {t("page", { page, count: pageCount })}
+          </span>
+          <Button
+            variant="secondary"
+            size="md"
+            disabled={disabled || page >= pageCount}
+            aria-label={t("next")}
+            onClick={() => {
+              onPageChange(page + 1);
+            }}
+          >
+            <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
+          </Button>
+        </div>
       </div>
     </nav>
   );

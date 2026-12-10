@@ -10,7 +10,9 @@ import Link from "next/link";
 import { publicConfig } from "../../../tenshi-web.config";
 import { removeLogoAction, saveBrandAction } from "./actions";
 import { BrandForm } from "./components/brand-form";
+import { DomainCard } from "./components/domain-card";
 import { getBranding } from "./dal/branding";
+import { removeDomainAction, saveDomainAction, verifyDomainAction } from "./domain-actions";
 
 /**
  * `/org/brand`: the logo, name and color of the company with a live preview in both themes, and (white label) its own
@@ -82,6 +84,20 @@ export async function BrandPage() {
         action={saveBrandAction}
         removeLogo={removeLogoAction}
       />
+      {/* A plan with no branding at all already says it above: one lock, not two */}
+      {view.domain === null || (view.level === "none" && view.domain.domain === null) ? null : (
+        <DomainCard
+          view={view.domain}
+          path={view.slug === null ? null : `/o/${view.slug}/sign-in`}
+          canEdit={can(context, "organization.update")}
+          plansHref={billing ? "/billing/plans" : null}
+          actions={{
+            save: saveDomainAction,
+            verify: verifyDomainAction,
+            remove: removeDomainAction,
+          }}
+        />
+      )}
     </OrgFrame>
   );
 }

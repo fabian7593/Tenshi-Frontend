@@ -21,6 +21,7 @@ const price = (patch: Partial<ActionPriceAdminView> = {}): ActionPriceAdminView 
   credits: 5,
   isActive: true,
   declared: true,
+  translations: {},
   ...patch,
 });
 const ALL = [P.priceRead, P.priceUpdate];
@@ -132,7 +133,12 @@ describe("what the person sees of the prices", () => {
       createdAt: "2026-12-09T10:00:00Z",
       ...patch,
     });
-    renderIntl(
+    const none = { rows: [], total: 0, page: 1, size: 10 };
+    const { rerender } = renderIntl(<HistoryList type={null} page={none} />);
+    expect(screen.getByText("There are no movements yet.")).toBeTruthy();
+    rerender(<HistoryList type="purchase" page={none} />);
+    expect(screen.getByText("There are no movements of this type yet.")).toBeTruthy();
+    rerender(
       <HistoryList
         type={null}
         prices={[price()]}

@@ -49,6 +49,7 @@
         "filterLabel": "按类型筛选历史记录",
         "all": "全部",
         "empty": "还没有此类型的记录。",
+        "emptyAll": "还没有记录。",
         "date": "日期",
         "type": "类型",
         "amount": "数量",

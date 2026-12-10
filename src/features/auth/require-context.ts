@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { RETURN_TO_HEADER } from "@/lib/security/nonce";
 import { requireContext as requireContextWith } from "@/lib/session/server";
 import { gateAddress, gateCovers, pathOfRequest } from "./consent-gate-rules";
-import { loadSessionContext } from "./dal/context";
+import { currentCompanySite } from "@/features/site/server";
+import { loadGuestContext, loadSessionContext } from "./dal/site-access";
 
 /**
  * Session and context of the request for pages and actions (redirects to sign-in when there is no session).
@@ -31,4 +32,13 @@ export async function requireContext() {
  */
 export async function requireFrameContext() {
   return requireContextWith(loadSessionContext);
+}
+
+/**
+ * The session and context of an account that may still have no company at this address: the page where it joins with an
+ * invitation and its actions, nothing else. At the main address it is `requireContext`.
+ */
+export async function requireGuestContext() {
+  if ((await currentCompanySite()) === null) return requireContext();
+  return requireContextWith(loadGuestContext);
 }

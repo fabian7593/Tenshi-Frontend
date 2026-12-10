@@ -3,6 +3,7 @@ import { z } from "zod";
 import { logoSrc } from "@/lib/design/brand";
 import { envelope, tenshi, type ApiError, type HttpMethod, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
+import { domainViewOf } from "../domain-rules";
 import { brandingWire, type BrandingView } from "../schemas";
 
 /** The calls of the brand of one company (`/organization/branding`). */
@@ -40,6 +41,7 @@ function viewOf(wire: z.output<typeof brandingWire>): BrandingView {
         ? null
         : { src: logoSrc(wire.logo.url) ?? "", width: wire.logo.width, height: wire.logo.height },
     uploadsAvailable: wire.logo_uploads_available === true,
+    domain: domainViewOf(wire.custom_domain),
     limits: {
       logoMaxBytes: wire.limits.logo.max_bytes,
       logoMinPixels: wire.limits.logo.min_pixels,

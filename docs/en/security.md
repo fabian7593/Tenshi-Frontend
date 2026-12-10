@@ -11,7 +11,7 @@ secret-scan` builds with canary values and searches the output for them.
   several instances set `JWT.REFRESH_TOKEN.REUSE_GRACE_SECONDS` in the backend.
 - **Strict CSP.** A new nonce per request; no `unsafe-inline` for scripts or for style elements. See [Styles and the
   CSP](#styles-and-the-csp).
-- **Origin checks** on every mutation, safe redirects (`returnTo`), and rate limits of the backend that see the real IP
+- **Origin checks** on every mutation (the address of the app, or [the domain of the company](#the-domain-of-a-company)), safe redirects (`returnTo`), and rate limits of the backend that see the real IP
   of the visitor (`TENSHI_FRONTEND_TRUSTED_PROXY_HOPS`).
 - **The configuration file has no secrets.** Part of it reaches the browser, so a key or a value that looks like a
   secret is refused, and the messages never print values.
@@ -24,6 +24,29 @@ secret-scan` builds with canary values and searches the output for them.
 - **Features are server decisions.** A hidden feature is also refused by its page (404), and the backend still judges
   every request.
 
+## The domain of a company
+
+When a company opens the app at [its own domain](branding-and-agency.md#your-own-domain), the same web answers at several addresses.
+This is what keeps each one apart:
+
+- **One function says whose address it is**, for every page, form and file. A name that is not yours nor a checked domain opens
+  nothing, and if the backend does not answer, nobody guesses.
+- **Each address has its own session.** The cookie belongs to that name alone, so signing in at one does not sign you in at
+  another, and a cookie copied by hand opens nothing in another company.
+- **A form only counts if it was sent from the same address.** A page at the domain of one company cannot send anything to the main
+  address nor to another company.
+- **Only the people of that company enter**, and for an agency those of its client spaces. The others are signed out at once and read
+  why.
+- **No redirect leaves the address**, and nothing that a visitor writes in a header decides where one goes.
+- **Made-up names cost nothing.** The answers of the backend are remembered for seconds and the questions have a limit.
+- **The certificate of a name is only asked for a checked domain** in use ([Deployment](deployment.md#the-padlock-of-your-domain)).
+
+Two things depend on you: the proxy in front has to write `X-Forwarded-Host` itself (or leave only `Host`), and
+`TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` has to be the real number of proxies. With the two lines of `.env` both are already right.
+
+> **Is this standard?** Yes. One app at many addresses, a session for each one and a check of where every form comes from is what
+> OWASP recommends and what Shopify or Vercel do with the domains of their customers.
+
 ## Styles and the CSP
 
 The policy has a nonce on `script-src` (with `strict-dynamic`) and on `style-src`: a `<style>` or a
@@ -34,6 +57,11 @@ The policy has a nonce on `script-src` (with `strict-dynamic`) and on `style-src
 - The nonce reaches the client libraries that insert a style on their own (the scroll lock of the dialogs and the viewport
   of the select) through `__webpack_nonce__` and the `nonce` prop of that viewport; both are set from the nonce of the
   page (`src/instrumentation-client.ts` and `src/lib/security/page-nonce.ts`).
+- **The nonce that counts is the one of the document, not the one of the last request.** When a person moves inside the app
+  (signs in, changes company), the page is not loaded again and the browser keeps the first nonce, while the server already
+  works with a new one. A `<style>` of a layout or a page that can arrive that way is written with `BrandStyle`
+  (`src/components/shell/brand-style.tsx`), which keeps the nonce of the document; a bare `<style nonce>` would be refused in
+  silence. `e2e/brand-color.spec.ts` covers it.
 - No code is built from text (`eval`, `new Function`), so `script-src` has no `unsafe-eval`. zod runs in `jitless` mode
   for that reason.
 - A test of the mock suite (`e2e/console.spec.ts`) opens the main screens in light and dark, uses the menus and fails on

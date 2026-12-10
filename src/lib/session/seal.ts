@@ -15,7 +15,7 @@ export interface SealKey {
   key: Buffer;
 }
 
-export type SealPurpose = "session" | "two-factor" | "return-path" | "flow";
+export type SealPurpose = "session" | "two-factor" | "return-path" | "flow" | "site";
 
 export type UnsealError = "malformed" | "unknown_key" | "tampered" | "expired";
 

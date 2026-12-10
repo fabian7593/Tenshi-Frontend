@@ -9,13 +9,14 @@ them shows none of it, with no empty menu and no dead address.
 | `ORG_BRANDING` = `off`                     | nothing: the app has one face                                          | no **Brand** tab, `/org/brand` is a 404                                 |
 | `ORG_BRANDING` = `basic`                   | logo, display name and accent color of each company                    | tab **Brand** (Company area)                                            |
 | `ORG_BRANDING` = `white_label`             | the above, plus own sign-in address and hiding "powered by"            | **Brand** with the address, and `/o/{address}/sign-in`                  |
+| `CUSTOM_DOMAINS` = `true`                  | with `white_label`, the whole app at a domain of the company           | card **Your own domain** in **Brand**                                   |
 | `SUB_ACCOUNTS` = `true`                    | client spaces under an agency                                          | tabs **Clients** and **Team access**, a section in the company switcher |
 | `SUB_ACCOUNT_BILLING` = `parent` (default) | the agency pays for its client spaces (plan limit `client_workspaces`) | "Covered by {agency}" in each client billing                            |
 | `SUB_ACCOUNT_BILLING` = `each`             | every client space has its own plan and pays for itself                | no "covered"; the limit sheet still opens at the limit of the agency    |
 
 The web does not read these from its own settings: it asks `GET /app/capabilities` and `GET /me/context`, and the backend
-wins. A plan also has to **include** the feature (`branding`, `white_label`) for a company to get it: the switch says what
-the app offers, the plan says what each company gets. Everything below needs `TENANCY.MODE=multi`.
+wins. A plan also has to **include** the feature (`branding`, `white_label`, `custom_domain`) for a company to get it: the
+switch says what the app offers, the plan says what each company gets. Everything below needs `TENANCY.MODE=multi`.
 
 > **Is this standard?** Yes. A logo and accent color per workspace is what Slack, Notion and Linear do; a branded sign-in
 > address per customer ("white label") is the standard of B2B tools sold to agencies (HubSpot, Zendesk, Intercom, Mailchimp).
@@ -57,6 +58,7 @@ The web warns, and the backend decides again on every save. A color that fails c
 | Logo, name and color  | yes                                         | yes                                                              |
 | App name "powered by" | always shown                                | can be hidden                                                    |
 | Own sign-in address   | no                                          | `/o/{address}/sign-in`                                           |
+| Own domain            | no                                          | yes, if the plan has `custom_domain`                             |
 | Fits                  | teams that want the app to feel like theirs | agencies and resellers whose customers must never see your brand |
 | Price tip             | middle plan                                 | top plan                                                         |
 
@@ -73,9 +75,95 @@ color of the company on the left panel and, unless hidden, "Powered by {app}". D
   used to find out which companies exist.
 - **The logo goes through the web** (`/brand/logo/{file}`), never from the backend, so the page keeps its strict
   Content-Security-Policy (`img-src 'self'`).
-- The accent color is applied with a style that carries the per-request nonce of the policy; no inline style is allowed.
+- The accent color is applied with a style that carries the nonce of the policy, and it stays right while the person goes on
+  without loading the page again: signing in, signing out and switching company. No inline style is allowed.
 - The page only changes how the form looks. Signing in works exactly like the normal page, and the account still decides
   which company it enters.
+
+## Your own domain
+
+With its own domain, a company opens **the whole app** at an address of its own, for example `app.acme.com`: the sign-in, the
+app and the links of its invitations, with its logo, its color and its name in the tab of the browser. It is in **Company >
+Brand**, under the sign-in address, for whoever can change the brand.
+
+> **Is this standard?** Yes. A subdomain with two DNS records is how Vercel, Shopify and HighLevel do it. If you connected a
+> domain to a shop or a landing page once, this is the same.
+
+### Connect it in three steps
+
+1. **Write your domain**, like `app.acme.com`, and press **Continue**.
+2. **Create two records.** The page shows them with a copy button. They go in the DNS of your domain, which is where you
+   bought it (GoDaddy, Namecheap, Cloudflare...):
+
+   | Type  | Name (example)                | Value                   | What it is for                     |
+   | ----- | ----------------------------- | ----------------------- | ---------------------------------- |
+   | CNAME | `app.acme.com`                | the address of the app  | It brings the visits to the app    |
+   | TXT   | `_tenshi-verify.app.acme.com` | a long code, only yours | It proves that the domain is yours |
+
+   Some providers ask only for the first part of the name (`app` and `_tenshi-verify.app`). On Cloudflare leave the cloud
+   grey ("DNS only").
+
+3. **Check.** The page says what it found in each record, in words: ready, not there yet, or it has another value and which
+   one. While the page is open it looks again by itself for a few minutes. When the TXT record is there, the card says
+   **Your app opens at app.acme.com** and there is nothing else to do: the padlock of the browser comes by itself on the
+   first visit, which can take a few seconds.
+
+**How long does it take?** A few minutes most of the time, up to 48 hours with some providers. It does not depend on the
+app: the DNS of the world takes that long to learn a new record.
+
+**Do not delete the two records later.** They are checked every day. If the TXT record is missing for three days in a row,
+the app stops opening there (somebody else could own the domain by then) and the card says so. Create it again, press
+**Check**, and it works again.
+
+### What is possible and what is not
+
+| Question                                                  | Answer                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Can I use `acme.com`, without anything before it?         | No: the rules of the DNS do not allow a CNAME there. Use `app.acme.com`, and if you want, make `acme.com` redirect to it at your provider.                                                                                                                     |
+| Do the emails leave from my domain?                       | No, they leave from the address of the SaaS, with the name of your company. The links of your invitations open your domain. The emails of the account (confirm it, change the password) open the main address, because an account can be in several companies. |
+| Can my people sign in with Google, GitHub or LinkedIn?    | Not there: those services send people back only to the main address. At your domain they sign in with email and password, with the same account.                                                                                                               |
+| If I signed in at the main address, am I signed in there? | No. A browser keeps the session of each address apart, so you sign in once in each one. Signing out of one does not close the other.                                                                                                                           |
+| If I pay from my domain, where do I come back?            | To your domain, with your session open.                                                                                                                                                                                                                        |
+| Can somebody create an account there?                     | Only with an invitation. Opening an account by yourself is for the main address.                                                                                                                                                                               |
+| Can I change it?                                          | Yes. Before it is checked, **Write another domain**. Once it works, remove it and connect the new one.                                                                                                                                                         |
+| What happens when I remove it?                            | It stops opening at once. Your people sign in at `/o/{address}/sign-in` or at the main address. No data is lost.                                                                                                                                               |
+| And if my plan stops including it?                        | The domain is kept and stops opening. When the plan includes it again, it opens again.                                                                                                                                                                         |
+
+### What people see at the domain of a company
+
+- **Only that company.** The switcher shows the company (and, for an agency, its client spaces), never the other companies of
+  the person, and nobody creates a company there. **My account > Companies** is the same.
+- **Only its people.** Somebody of another company who signs in there reads "Your account has no access to {company}. Ask them
+  for an invitation. If they already sent you one, open the link in that email.", and no session stays open.
+- **The clients of an agency** sign in at the domain of their agency and land in their own space. They see the brand of the
+  agency, and nothing else tells them that there is one.
+- **Nothing of the SaaS.** The prices, the public site and the platform are not there (they answer "page not found"), and
+  neither is the name of the SaaS, except "Powered by" if the company did not hide it. A company that has not uploaded a logo
+  shows the first letter of its name on its color (on the color of the app if it has not chosen one), never the mark of the
+  SaaS. The **terms and the privacy page** are those of
+  the SaaS, so the links of the consents open the ones of the main address.
+- **An address that points to the app and belongs to nobody** says "This address is not ready yet" and nothing more, also
+  while a domain is waiting for its records.
+
+### Which one do I choose? `/o/{address}` or your own domain
+
+|                    | `/o/{address}/sign-in`                  | Your own domain                                                    |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------------ |
+| What has the brand | the sign-in page, and the app inside    | everything, also the address, the tab and its icon                 |
+| Address            | the one of the SaaS                     | yours                                                              |
+| To start           | nothing: it is there with `white_label` | two DNS records                                                    |
+| Google and others  | yes                                     | no                                                                 |
+| Good for           | your own team                           | agencies and resellers whose customers must never see another name |
+
+Start with `/o/{address}`: it works at once. Connect a domain when **your customers** are the ones who open the app. Both can
+be on at the same time: the address `/o/{address}` keeps working.
+
+### For whoever runs the SaaS
+
+Three things turn it on in the backend: `TENANCY.ORG_BRANDING: "white_label"`, `TENANCY.CUSTOM_DOMAINS: true` with
+`TENANCY.CUSTOM_DOMAIN_TARGET` (the name your customers point to), and the feature `custom_domain` in the plans that include
+it. Then the padlock of the domains, which is two lines of `.env`: [The padlock of your domain](deployment.md#the-padlock-of-your-domain).
+With the switch off, the card is not there and nothing is asked to anybody.
 
 ## The agency
 

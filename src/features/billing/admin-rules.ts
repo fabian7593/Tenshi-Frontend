@@ -53,7 +53,11 @@ export interface RowActions {
 const isOver = (row: Pick<SubscriptionView, "status">): boolean =>
   row.status === "canceled" || row.status === "expired";
 
-/** A gift with no end has no day to move, and one that already ends has nothing to cancel at its end. */
+/**
+ * A gift with no end has no day to move, and one that already ends has nothing to cancel at its end. The platform changes
+ * only the plan of a gift: the one of a paid subscription moves money, so the customer changes it (backend 2.1r answers
+ * `409 paid_subscription`).
+ */
 export function rowActions(
   row: Pick<
     SubscriptionView,
@@ -64,7 +68,7 @@ export function rowActions(
   const update = has("subscription.update") && !isOver(row);
   const endsByItself = row.cancelAtPeriodEnd || (row.complimentary && row.endsAt !== null);
   return {
-    changePlan: update,
+    changePlan: update && row.complimentary,
     extend: update && lastDayOf(row) !== null,
     cancelAtEnd: update && !endsByItself,
     endNow: update,

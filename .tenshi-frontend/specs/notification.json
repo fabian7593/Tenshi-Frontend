@@ -2,6 +2,7 @@
   "module": "notification",
   "kind": "crud",
   "area": "platform",
+  "icon": "bell",
   "list": {
     "columns": [
       "code",

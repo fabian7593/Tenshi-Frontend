@@ -46,6 +46,8 @@ export interface PaymentRecord {
   apply: (() => unknown) | null;
   subscription: unknown;
   key: string;
+  /** The address the pages of the provider send the person back to: the main one, or the own domain of the company. */
+  back: string;
 }
 
 export interface Proof {
@@ -117,6 +119,8 @@ export function createPaymentsMock(extras: Extras) {
     credit: 0,
     /** Where a browser reaches this mock (the test pages are on it). */
     origin: "http://localhost:4010",
+    /** Where the payment of this request comes back to (`return_host`, already checked by the server of the mock). */
+    back: WEB,
     /** How many times `POST /me/payments/:id/confirm` was called (the return page asks once on arrival). */
     confirms: 0,
   };
@@ -160,7 +164,7 @@ export function createPaymentsMock(extras: Extras) {
     if (record.status === "pending" && record.flow === "redirect")
       return {
         type: "redirect",
-        url: `${WEB}/billing/return?payment=${encodeURIComponent(record.reference)}`,
+        url: `${record.back}/billing/return?payment=${encodeURIComponent(record.reference)}`,
       };
     // As the real test provider: 3-D Secure has a secret that means nothing to an SDK AND the page of the bank
     if (record.status === "requires_action" && record.flow === "direct")
@@ -383,14 +387,14 @@ export function createPaymentsMock(extras: Extras) {
           html: html(
             "Payment sent",
             "<h1>Payment sent.</h1>",
-            `<script>window.parent.postMessage(${message}, ${JSON.stringify(WEB)});</script>`,
+            `<script>window.parent.postMessage(${message}, ${JSON.stringify(record.back)});</script>`,
           ),
         };
       }
       return {
         status: 303,
         html: "",
-        location: `${WEB}/billing/return?payment=${encodeURIComponent(record.reference)}`,
+        location: `${record.back}/billing/return?payment=${encodeURIComponent(record.reference)}`,
       };
     }
     return { status: 404, html: html("Not found", "<h1>Not found</h1>") };
@@ -480,6 +484,7 @@ export function createPaymentsMock(extras: Extras) {
             apply: null,
             subscription: null,
             key: `seed-${String(id)}`,
+            back: WEB,
           };
           const proofs = typeof item.proofs === "number" ? item.proofs : 0;
           for (let index = 0; index < proofs; index += 1)
@@ -538,6 +543,7 @@ export function createPaymentsMock(extras: Extras) {
           flow: record.flow,
           purpose: record.purpose,
           key: record.key,
+          back: record.back,
           proofs: record.proofs.length,
           refunded: admin.refundedOf(record),
           failure: record.failure,
@@ -586,6 +592,7 @@ export function createPaymentsMock(extras: Extras) {
         apply: input.apply,
         subscription: null,
         key: input.key,
+        back: state.back,
       };
       records.push(record);
       if (flow === "direct") {
@@ -663,6 +670,10 @@ export function createPaymentsMock(extras: Extras) {
     /** The mock is reached at this origin: the test pages are on it. */
     setOrigin: (origin: string) => {
       state.origin = origin;
+    },
+    /** The own domain the payment of this request comes back to, or `null` for the main address. */
+    setReturnHost: (host: string | null) => {
+      state.back = host === null ? WEB : `http://${host}:${new URL(WEB).port}`;
     },
     /** The pages of the test provider and what their buttons do. */
     page: (method: string, path: string, query: URLSearchParams, form: string) =>

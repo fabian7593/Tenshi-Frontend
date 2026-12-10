@@ -11,7 +11,7 @@ Las reglas están en [`specs/020-security.md`](../../specs/020-security.md); est
   proceso. Con varias instancias configura `JWT.REFRESH_TOKEN.REUSE_GRACE_SECONDS` en el backend.
 - **CSP estricta.** Un nonce nuevo por petición; sin `unsafe-inline` para scripts ni para elementos de estilo. Ver
   [Estilos y la CSP](#estilos-y-la-csp).
-- **Revisión del origen** en cada mutación, redirecciones seguras (`returnTo`) y límites de tasa del backend que ven la
+- **Revisión del origen** en cada mutación (la dirección de la app o [el dominio de la empresa](#el-dominio-de-una-empresa)), redirecciones seguras (`returnTo`) y límites de tasa del backend que ven la
   IP real del visitante (`TENSHI_FRONTEND_TRUSTED_PROXY_HOPS`).
 - **El archivo de configuración no lleva secretos.** Parte llega al navegador, así que una clave o un valor que parece un
   secreto se rechaza y los mensajes nunca imprimen valores.
@@ -24,6 +24,30 @@ Las reglas están en [`specs/020-security.md`](../../specs/020-security.md); est
 - **Las funciones son decisiones del servidor.** Una función oculta también la rechaza su página (404), y el backend
   sigue juzgando cada petición.
 
+## El dominio de una empresa
+
+Cuando una empresa abre la app en [su propio dominio](branding-and-agency.md#tu-propio-dominio), la misma web contesta en varias
+direcciones. Esto es lo que mantiene separada a cada una:
+
+- **Una sola función dice de quién es la dirección**, para cada página, formulario y archivo. Un nombre que no es el tuyo ni un
+  dominio comprobado no abre nada, y si el backend no contesta, nadie adivina.
+- **Cada dirección tiene su sesión.** La cookie es solo de ese nombre: entrar en una no te deja dentro en otra, y una cookie copiada
+  a mano no abre nada en otra empresa.
+- **Un formulario solo vale si salió de la misma dirección.** Una página en el dominio de una empresa no puede mandar nada a la
+  dirección principal ni a otra empresa.
+- **Solo entra la gente de esa empresa** y, si es una agencia, la de sus espacios de cliente. A los demás se les cierra la sesión al
+  instante y leen por qué.
+- **Ninguna redirección sale de la dirección**, y nada de lo que un visitante escriba en una cabecera decide a dónde va.
+- **Los nombres inventados no cuestan nada.** Las respuestas del backend se recuerdan unos segundos y las preguntas tienen un tope.
+- **El certificado de un nombre solo se pide para un dominio comprobado** y en uso
+  ([Despliegue](deployment.md#el-candado-de-tu-dominio)).
+
+Dos cosas dependen de ti: el proxy de delante tiene que escribir él mismo `X-Forwarded-Host` (o dejar solo `Host`), y
+`TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` tiene que ser el número real de proxies. Con las dos líneas del `.env` ya quedan bien.
+
+> **¿Es estándar?** Sí. Una app en muchas direcciones, una sesión para cada una y una revisión de dónde sale cada formulario es lo
+> que recomienda OWASP y lo que hacen Shopify o Vercel con los dominios de sus clientes.
+
 ## Estilos y la CSP
 
 La política lleva un nonce en `script-src` (con `strict-dynamic`) y en `style-src`: un `<style>` o un
@@ -34,6 +58,11 @@ La política lleva un nonce en `script-src` (con `strict-dynamic`) y en `style-s
 - El nonce llega a las librerías del cliente que insertan un estilo por su cuenta (el bloqueo de scroll de los diálogos y
   el viewport del select) mediante `__webpack_nonce__` y la propiedad `nonce` de ese viewport; ambos salen del nonce de la
   página (`src/instrumentation-client.ts` y `src/lib/security/page-nonce.ts`).
+- **El nonce que cuenta es el del documento, no el de la última petición.** Cuando una persona se mueve dentro de la app (entra,
+  cambia de empresa), la página no se vuelve a cargar y el navegador conserva el primer nonce, mientras el servidor ya trabaja
+  con uno nuevo. Un `<style>` de un layout o de una página que pueda llegar así se escribe con `BrandStyle`
+  (`src/components/shell/brand-style.tsx`), que conserva el nonce del documento; un `<style nonce>` suelto sería rechazado en
+  silencio. Lo cubre `e2e/brand-color.spec.ts`.
 - Ningún código se construye desde texto (`eval`, `new Function`), así que `script-src` no lleva `unsafe-eval`. zod corre
   en modo `jitless` por eso.
 - Una prueba de la suite mock (`e2e/console.spec.ts`) abre las pantallas principales en claro y oscuro, usa los menús y

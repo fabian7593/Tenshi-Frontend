@@ -203,6 +203,7 @@ const planWire = (plan: Plan, admin: boolean) => ({
         status: plan.status,
         active_subscribers: plan.active_subscribers,
         trial_subscribers: plan.trial_subscribers,
+        translations: {},
       }
     : {}),
 });

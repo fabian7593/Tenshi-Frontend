@@ -6,7 +6,7 @@ export const notificationNav: NavEntry[] = [
     id: "platform.notification",
     area: "platform",
     labelKey: "notification.nav.title",
-    icon: "scroll",
+    icon: "bell",
     href: "/platform/notification",
     module: "notification",
     requires: { anyOf: ["notification.get_all"] },

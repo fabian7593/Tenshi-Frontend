@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { limitPeriodWire } from "./wire";
+import { limitPeriodWire, planWire, toPlanView } from "./wire";
+
+describe("the texts of a plan in other languages", () => {
+  const plan = {
+    id: 1,
+    code: "team",
+    name: "Team",
+    currency: "USD",
+    prices: [],
+    features: [],
+    limits: [],
+    credits: [],
+    is_default: false,
+  };
+
+  it("come with the plans of the platform", () => {
+    const translations = {
+      es: { name: "Equipo" },
+      ja: { name: "チーム", description: "会社向け" },
+    };
+    expect(toPlanView(planWire.parse({ ...plan, translations })).translations).toEqual(
+      translations,
+    );
+  });
+
+  it("are none in the public list, where each person already gets their language", () => {
+    expect(toPlanView(planWire.parse(plan)).translations).toEqual({});
+  });
+});
 
 describe("limitPeriodWire", () => {
   it("reads the periods the backend uses for a limit, lifetime included", () => {

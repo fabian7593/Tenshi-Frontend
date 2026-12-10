@@ -135,3 +135,18 @@ Cómo recibe cada persona el suyo, cómo dejar solo uno y cómo agregar otro: [I
 
 En producción el arranque se detiene, con los nombres de las variables (nunca sus valores), si alguna falta, es corta,
 es de desarrollo o está repetida.
+
+### Solo con Docker Compose
+
+Estas las lee `docker compose`, no la web. Las dos primeras son todo lo que escribes para abrir tu app en tu dirección con su
+candado, y los dominios de tus empresas con el suyo: mira [El candado de tu dominio](deployment.md#el-candado-de-tu-dominio).
+
+| Variable                                 | Significado                                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `APP_DOMAIN`                             | El nombre de tu app sin `https://` (`app.ejemplo.com`). Vacío: Compose corre la web sola, en el puerto 3001      |
+| `ACME_EMAIL`                             | Tu correo, para la autoridad que da los certificados. Nadie lo ve                                                |
+| `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR` | Ya están escritas en `.env.example`: agregan `compose.https.yaml` cuando `APP_DOMAIN` tiene valor. No las toques |
+| `TENSHI_BACKEND_CONFIG`                  | Opcional. El archivo de configuración del backend (por defecto `../tenshi/tenshi-config.prod.json`)              |
+
+Los dominios propios de las empresas no tienen variable en la web: el interruptor es `TENANCY.CUSTOM_DOMAINS` en el backend, y la web
+lo sigue.

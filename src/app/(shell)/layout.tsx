@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { getLocale } from "next-intl/server";
 import {
   AppShell,
+  BrandStyle,
   type ShellActions,
   type ShellEntry,
   type ShellOrganization,
@@ -33,8 +34,10 @@ import {
 import { AppNotices, NeedSheet } from "@/features/notices";
 import { AgencyStrip, agencyStrip, enterClientAction } from "@/features/agency";
 import { clientsTabsShow, listEnterable } from "@/features/agency/server";
+import { currentCompanySite } from "@/features/site/server";
 import { brandCss } from "@/lib/design/brand";
 import { NONCE_HEADER } from "@/lib/security/nonce";
+import { clientsAt, existsAtCompany } from "@/lib/site";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
@@ -63,10 +66,14 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   ]);
   // The Roles tab of the company exists only where each company edits its roles; the Brand and Clients tabs only where
   // the app turns company branding and client spaces on
-  const nav = navFor(allNav, saas.customRoles, {
+  const everywhere = navFor(allNav, saas.customRoles, {
     branding: saas.branding !== "off",
     subAccounts: await clientsTabsShow(session, context, saas),
   });
+  // At the own domain of a company the menu has no platform: those pages are only at the main address
+  const site = await currentCompanySite();
+  const nav =
+    site === null ? everywhere : everywhere.filter((entry) => existsAtCompany(entry.href));
   // The brand the company wears (the backend sends it only when the switch and the plan allow it)
   const branding = context.branding;
   const companyBrand =
@@ -86,12 +93,13 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     context.organization?.kind === "agency" ||
     context.organization?.kind === "client" ||
     mine.some((item) => item.kind === "agency");
-  const enterable = saas.subAccounts && inAgency ? await listEnterable(session) : null;
+  const listing = saas.subAccounts && inAgency ? await listEnterable(session) : null;
+  const enterable = listing?.ok === true ? listing.value : [];
   const clientGroups = new Map<
     string,
     { id: string; name: string; suspended: boolean; paused: boolean; current: boolean }[]
   >();
-  for (const item of enterable?.ok === true ? enterable.value : []) {
+  for (const item of site === null ? enterable : clientsAt(site, enterable, mine)) {
     const group = clientGroups.get(item.agencyName) ?? [];
     group.push({
       id: item.id,
@@ -152,7 +160,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     context.tenancy === "multi" && context.createOrganizationDenied === "organization_limit";
   // The people who run the platform see every company of it
   const allCompaniesHref =
-    context.tenancy === "multi" && can(context, "organization.get_all")
+    site === null && context.tenancy === "multi" && can(context, "organization.get_all")
       ? "/platform/organizations"
       : null;
 
@@ -161,7 +169,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   return (
     <AppShell
       props={{
-        brand: publicConfig.brandName,
+        brand: site?.brand.displayName ?? publicConfig.brandName,
         user: { name: context.user.name, email: context.user.email },
         tenancy: context.tenancy,
         organizationName: context.organization?.name ?? null,
@@ -185,11 +193,10 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
             : cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
       }}
     >
-      {branding?.accent == null ? null : (
-        <style nonce={requestHeaders.get(NONCE_HEADER) ?? undefined}>
-          {brandCss(branding.accent)}
-        </style>
-      )}
+      <BrandStyle
+        css={brandCss(branding?.accent ?? null)}
+        nonce={requestHeaders.get(NONCE_HEADER) ?? undefined}
+      />
       <SupportModeProvider mode={context.support?.mode ?? null}>
         {context.support === null || context.organization === null ? null : (
           <SupportBanner

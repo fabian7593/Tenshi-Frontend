@@ -33,4 +33,16 @@ describe("the links to the legal pages", () => {
     expect(links.terms).toEqual({ href: "/terms", external: false });
     expect(links.privacy).toEqual({ href: "https://example.com/privacy", external: true });
   });
+
+  it("goes to the main address from the own domain of a company", () => {
+    const links = legalLinks(
+      {
+        TERMS: { SOURCE: "file" },
+        PRIVACY: { SOURCE: "link", URL: "https://example.com/privacy" },
+      } as never,
+      "https://app.example.com",
+    );
+    expect(links.terms).toEqual({ href: "https://app.example.com/terms", external: true });
+    expect(links.privacy).toEqual({ href: "https://example.com/privacy", external: true });
+  });
 });

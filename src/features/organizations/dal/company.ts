@@ -186,11 +186,18 @@ export interface MyInvitation {
 /**
  * `GET /me/invitations`: the pending invitations to the email of the account. The backend answers an empty list when
  * the email is not proven, so an empty list is also the answer to a failure: the token of the email still works.
+ * `onlyOf`: the ones of that company alone (what a person sees at its own domain).
  */
-export async function listMyInvitations(session: SessionData): Promise<MyInvitation[]> {
+export async function listMyInvitations(
+  session: SessionData,
+  onlyOf: string | null = null,
+): Promise<MyInvitation[]> {
   const result = await call(session, "GET", "/me/invitations", myInvitationsSchema);
   if (!result.ok) return [];
-  return result.value.data.map((item) => ({
+  const rows = result.value.data.filter(
+    (item) => onlyOf === null || String(item.organization_id) === onlyOf,
+  );
+  return rows.map((item) => ({
     id: String(item.id),
     organizationName: item.organization_name,
     roleLabel: item.role_name ?? item.role_code ?? "",

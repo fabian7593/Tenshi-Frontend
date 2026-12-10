@@ -3,6 +3,7 @@
     "signIn": {
       "emailChanged": "Your email changed. Sign in with the new address.",
       "left": "You are no longer in that company. Sign in to continue.",
+      "noAccess": "Your account has no access to {company}. Ask them for an invitation. If they already sent you one, open the link in that email.",
       "support": {
         "ended": "Your support visit ended. Sign in again to go back to the companies.",
         "suspended": "The company you were in was suspended. You were signed out.",

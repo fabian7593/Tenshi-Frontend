@@ -1,3 +1,5 @@
+import type { Translations } from "@/lib/i18n/translations";
+
 /**
  * The rules of the credits screens (specs/100-phase-2-saas.md, section 4.7). Pure. Every number is the backend's: the
  * ring only splits what `GET /me/credits` says, and the ledger rows are shown as they come.
@@ -52,6 +54,12 @@ export interface PackView {
   currency: string;
   isActive: boolean;
   sortOrder: number;
+}
+
+/** A pack as the platform sees it (`/credit_pack/*`): the inactive ones too. */
+export interface PackAdminView extends PackView {
+  /** The name in other languages (`{}`: none). Not drawn yet. */
+  translations: Translations;
 }
 
 /** The kinds of movement of the ledger (the backend's list), each with a text in the messages. */
@@ -157,6 +165,8 @@ export interface ActionPriceAdminView extends ActionPriceView {
   isActive: boolean;
   /** `false`: the code of the app no longer declares the action, so nothing charges it. */
   declared: boolean;
+  /** The name and the description in other languages (`{}`: none). Not drawn yet. */
+  translations: Translations;
 }
 
 /** An action that is off, or costs 0, is free: nothing is held and nothing is charged. */

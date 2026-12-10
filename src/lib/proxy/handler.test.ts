@@ -4,7 +4,8 @@ import { fakeJwt, productionEnv } from "../../../test/helpers";
 import { parseEnvironment, type WebConfig } from "../config/schema";
 import { createSessionData, openSession, sealSession, SESSION_LIMITS } from "../session/payload";
 import { createRenewer, type RefreshFunction } from "../session/renew";
-import { handleProxy } from "./handler";
+import { acceptedHost, sealSiteHost, SITE_HEADER, type Site } from "../site";
+import { handleProxy, MISSING_PATH, NOT_READY_PATH, UNAVAILABLE_PATH } from "./handler";
 
 const clock = 1_700_000_000_000;
 const parsed = parseEnvironment(productionEnv());
@@ -32,13 +33,19 @@ function run(
     refresh?: RefreshFunction;
     config?: WebConfig;
     providers?: () => Promise<{ name: string; flows: string[] }[]>;
+    site?: Site;
+    method?: string;
   } = {},
 ) {
   const refresh =
     init.refresh ?? vi.fn<RefreshFunction>().mockResolvedValue({ kind: "ok", ...tokens(1) });
   const headers = new Headers(init.headers);
   if (init.cookie !== undefined) headers.set("cookie", init.cookie);
-  const request = new NextRequest(`https://app.example.com${init.path ?? "/app"}`, { headers });
+  const request = new NextRequest(`https://app.example.com${init.path ?? "/app"}`, {
+    headers,
+    method: init.method ?? "GET",
+  });
+  const { site } = init;
   const used = init.config ?? config;
   return {
     refresh,
@@ -48,6 +55,7 @@ function run(
       now: () => clock,
       nonce: () => "NONCE",
       ...(init.providers === undefined ? {} : { providers: init.providers }),
+      ...(site === undefined ? {} : { site: () => Promise.resolve(site) }),
     }),
   };
 }
@@ -285,6 +293,156 @@ describe("locale cookie", () => {
     expect(setCookies(result).find((line) => line.startsWith("tenshi_locale="))).toMatch(
       /^tenshi_locale=en/,
     );
+  });
+});
+
+describe("the site of the request", () => {
+  const company: Site = {
+    kind: "company",
+    origin: "https://app.acme.com",
+    host: "app.acme.com",
+    organizationId: "7",
+    slug: "acme",
+    brand: { displayName: "Acme", logoSrc: null, accent: null, hidePoweredBy: true },
+  };
+  const rewrittenTo = (response: Response) => {
+    const value = response.headers.get("x-middleware-rewrite");
+    return value === null ? null : new URL(value).pathname;
+  };
+
+  it("passes the accepted host to the page, sealed, and to the origin check of the Server Actions", async () => {
+    const result = await run({
+      site: company,
+      headers: { [SITE_HEADER]: "forged", "x-forwarded-host": "evil.example.com" },
+    }).response;
+    expect(rewrittenTo(result)).toBeNull();
+    expect(result.headers.get("x-middleware-request-x-forwarded-host")).toBe("app.acme.com");
+    const sealedHost = result.headers.get(`x-middleware-request-${SITE_HEADER}`);
+    expect(
+      acceptedHost(new Headers({ host: "localhost:3001", [SITE_HEADER]: sealedHost ?? "" }), {
+        hops: 1,
+        keys: config.sessionKeys,
+        now: clock,
+      }),
+    ).toBe("app.acme.com");
+    // The host of the company never goes back to the browser in a header of the answer
+    expect(result.headers.get(SITE_HEADER)).toBeNull();
+  });
+
+  it("leaves the main address as it was, and drops a forged copy of the header", async () => {
+    const result = await run({
+      site: { kind: "main", origin: config.origin },
+      headers: { [SITE_HEADER]: "forged" },
+    }).response;
+    expect(result.headers.get(`x-middleware-request-${SITE_HEADER}`)).toBeNull();
+    expect(result.headers.get("x-middleware-request-x-forwarded-host")).toBeNull();
+    expect(result.headers.get("strict-transport-security")).toContain("includeSubDomains");
+  });
+
+  it("decides nothing about the names under the domain of a company", async () => {
+    const result = await run({ site: company }).response;
+    expect(result.headers.get("strict-transport-security")).toBe("max-age=63072000");
+  });
+
+  it("never opens the policy of the content at the domain of a company", async () => {
+    const result = await run({ site: company }).response;
+    const main = await run().response;
+    expect(result.headers.get("content-security-policy")).toBe(
+      main.headers.get("content-security-policy"),
+    );
+    expect(result.headers.get("content-security-policy")).not.toContain("acme");
+  });
+
+  it.each(["/pricing", "/platform", "/platform/users", "/o/other/sign-in", "/oauth/google/start"])(
+    "answers the usual 404 to %s at the domain of a company",
+    async (path) => {
+      const { response, refresh } = run({
+        site: company,
+        path,
+        cookie: `__Host-tenshi_session=${sealed(createSessionData(tokens(0, 30), clock))}`,
+      });
+      const result = await response;
+      expect(rewrittenTo(result)).toBe(MISSING_PATH);
+      expect(result.headers.get("x-frame-options")).toBe("DENY");
+      expect(result.headers.get("cache-control")).toBe("no-store");
+      expect(refresh).not.toHaveBeenCalled();
+      expect(setCookies(result)).toEqual([]);
+    },
+  );
+
+  it("shows the neutral page at an address that is nobody's, and writes no cookie there", async () => {
+    for (const path of ["/", "/sign-in", "/pricing", "/platform"]) {
+      const result = await run({ site: { kind: "unknown" }, path }).response;
+      expect(rewrittenTo(result)).toBe(NOT_READY_PATH);
+      expect(setCookies(result)).toEqual([]);
+    }
+  });
+
+  it("shows the error page when nobody can say whose address it is", async () => {
+    const result = await run({ site: { kind: "unavailable" } }).response;
+    expect(rewrittenTo(result)).toBe(UNAVAILABLE_PATH);
+  });
+
+  it.each([
+    [{ kind: "unknown" }, 404],
+    [{ kind: "unavailable" }, 503],
+  ] as const)("runs no action nor route at an address that is %j", async (site, status) => {
+    const action = await run({ site, method: "POST" }).response;
+    expect(action.status).toBe(status);
+    expect(await action.text()).toBe("");
+    expect(rewrittenTo(action)).toBeNull();
+    const route = await run({ site, path: "/api/anything" }).response;
+    expect(route.status).toBe(status);
+  });
+
+  it("runs no action through a page that does not exist at the domain of a company", async () => {
+    const result = await run({ site: company, path: "/pricing", method: "POST" }).response;
+    expect(result.status).toBe(404);
+  });
+
+  it("answers the health check and the padlock question at any address, without asking whose it is", async () => {
+    const site = vi.fn();
+    for (const path of ["/api/health", "/api/tls/allowed?domain=app.acme.com"]) {
+      const result = await handleProxy(new NextRequest(`https://web:3001${path}`), {
+        config,
+        renewer: createRenewer({ refresh: vi.fn() }),
+        now: () => clock,
+        nonce: () => "N",
+        site,
+      });
+      expect(result.status).toBe(200);
+    }
+    expect(site).not.toHaveBeenCalled();
+  });
+
+  it("runs the route that moves a session only for the browser, never for a redirect asked from inside", async () => {
+    const path = "/site-access";
+    const cookie = `__Host-tenshi_session=${sealed(createSessionData(tokens(0, 30), clock))}`;
+    const inside = sealSiteHost("app.acme.com", { keys: config.sessionKeys, now: clock });
+    const first = run({ site: company, path, cookie, headers: { [SITE_HEADER]: inside } });
+    const answer = await first.response;
+    expect(answer.status).toBe(204);
+    expect(setCookies(answer)).toEqual([]);
+    expect(first.refresh).not.toHaveBeenCalled();
+    // A copy a visitor made up is not from inside: the route runs as always
+    const visitor = await run({ site: company, path, headers: { [SITE_HEADER]: "forged" } })
+      .response;
+    expect(visitor.status).toBe(200);
+    // And any other page is drawn for the redirect, as Next.js wants
+    const page = await run({ site: company, path: "/app", headers: { [SITE_HEADER]: inside } })
+      .response;
+    expect(page.status).toBe(200);
+  });
+
+  it("keeps the person at the same address when their session ends with a reason", async () => {
+    const data = createSessionData(tokens(0, 30), clock);
+    const cookie = `__Host-tenshi_session=${sealed(data)}`;
+    const refresh: RefreshFunction = () =>
+      Promise.resolve({ kind: "rejected", reason: "organization_suspended" });
+    const there = await run({ site: company, cookie, refresh }).response;
+    expect(there.headers.get("location")).toBe("https://app.acme.com/sign-in?support=suspended");
+    const here = await run({ cookie, refresh }).response;
+    expect(here.headers.get("location")).toBe("https://app.example.com/sign-in?support=suspended");
   });
 });
 

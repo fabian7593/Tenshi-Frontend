@@ -1,4 +1,5 @@
 import type { TrialPaymentMethod } from "@/lib/capabilities";
+import type { Translations } from "@/lib/i18n/translations";
 
 /**
  * The rules of the price page and of the plan screens (specs/100-phase-2-saas.md, section 4.3). Pure: the page and the
@@ -48,6 +49,8 @@ export interface PlanView {
   /** Only in the lists of the platform. */
   activeSubscribers: number;
   trialSubscribers: number;
+  /** Only in the lists of the platform: the name and the description in other languages (`{}`: none). Not drawn yet. */
+  translations: Translations;
 }
 
 /** The interval of the selector of the price page. */

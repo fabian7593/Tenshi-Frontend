@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { currentCompanySite } from "@/features/site/server";
 import { isOAuthProviderName } from "@/lib/config/oauth";
 import { clearSessionCookie, writeOAuthPending } from "@/lib/session/write";
 import { deleteAccount, linkIdentity, setConsent, unlinkIdentity } from "../dal/privacy";
@@ -59,6 +60,8 @@ export async function linkIdentityAction(provider: string): Promise<AccountState
   const access = await actionContext();
   const parsed = providerSchema.safeParse(provider);
   if (access === null || !parsed.success) return { error: "invalid" };
+  // A provider sends people back only to the main address, so nobody links one from the own domain of a company
+  if ((await currentCompanySite()) !== null) return { error: "forbidden" };
   const result = await linkIdentity(access.session, parsed.data);
   if (!result.ok) return stateOf(result.error);
   await writeOAuthPending({ kind: "link" });

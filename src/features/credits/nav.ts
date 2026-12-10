@@ -33,7 +33,7 @@ export const creditsNav: NavEntry[] = [
     id: "platform.credit-rates",
     area: "platform",
     labelKey: "credits.nav.rates",
-    icon: "tag",
+    icon: "cpu",
     href: "/platform/credit-rates",
     module: "credits",
     requires: { anyOf: ["ai_credit_rate.get_all", "ai_credit_rate.update"] },

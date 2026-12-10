@@ -12,6 +12,7 @@ import {
   writeOAuthPending,
   writePlanIntent,
 } from "@/lib/session/write";
+import { currentSite } from "@/features/site/server";
 import { loadOAuthProviders } from "./dal/features";
 import { oauthConfirmLink, oauthExchange, oauthStart } from "./dal/oauth";
 import { redirect } from "next/navigation";
@@ -39,6 +40,7 @@ export async function handleOAuthStart(
   plan: PlanIntent | null = null,
 ): Promise<Response> {
   const config = getConfig();
+  // At the domain of a company the list is empty: a provider sends people back only to the main address
   if (!isOAuthProviderName(provider) || !(await loadOAuthProviders()).includes(provider))
     return new Response(null, { status: 404 });
   const returnTo = oauthReturnPath(returnRaw);
@@ -64,6 +66,8 @@ export async function handleOAuthStart(
  * - `?code=`: a login, only in the browser that started it (the cookie has the `client_state` to send again).
  */
 export async function handleOAuthCallback(request: Request): Promise<Response> {
+  // Only the main address is registered with the providers, so nothing comes back to any other one
+  if ((await currentSite()).kind !== "main") return new Response(null, { status: 404 });
   const config = getConfig();
   const url = new URL(request.url);
   const pending = await consumeOAuthPending();

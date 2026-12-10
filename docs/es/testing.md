@@ -32,6 +32,11 @@ inventados y valores solo de prueba; responde `GET /app/capabilities` y `GET /me
 Si un `next dev` está corriendo en la misma carpeta, compila en otro lugar para no romperlo:
 `TENSHI_FRONTEND_DIST_DIR=.next-e2e npm run e2e` (sirve cualquier carpeta `.next-<nombre>`).
 
+Las pruebas de [el dominio de una empresa](security.md#el-dominio-de-una-empresa) (`e2e/custom-domain*.spec.ts`) abren la
+app en nombres inventados como `app.acme-agency.test`. No se escribe nada en el archivo hosts: al navegador se le dice que
+esos nombres son esta misma máquina (`e2e/domains.ts`), y eso solo lo sabe hacer Chromium. Necesitan el Chromium completo,
+no solo su versión recortada sin ventana; `npx playwright install chromium` trae los dos.
+
 ### Las dos suites de extremo a extremo
 
 | Suite                     | Dónde                | Contra                    | Navegadores                            | Cuándo corre                                        |

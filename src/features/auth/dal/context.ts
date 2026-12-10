@@ -3,8 +3,11 @@ import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import { contextFromWire, meContextSchema, type SessionContext } from "@/lib/session/context";
 import type { SessionData } from "@/lib/session/payload";
 
-/** `GET /me/context` (Tenshi 2.1): who the user is, what the user can do, which modules are on. */
-export async function loadSessionContext(
+/**
+ * `GET /me/context` (Tenshi 2.1): who the user is, what the user can do, which modules are on. Use `loadSessionContext` of
+ * `site-access.ts`, which also judges the address of the request; this is only the answer of the backend.
+ */
+export async function fetchSessionContext(
   session: SessionData,
 ): Promise<Result<SessionContext, ApiError>> {
   const result = await tenshi().request({

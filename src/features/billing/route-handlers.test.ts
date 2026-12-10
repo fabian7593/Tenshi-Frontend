@@ -12,7 +12,12 @@ const mocks: {
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/config/server", () => ({
-  getConfig: () => ({ origin: "http://localhost:3001", production: false }),
+  getConfig: () => ({
+    origin: "http://localhost:3001",
+    production: false,
+    trustedProxyHops: 0,
+    sessionKeys: [],
+  }),
 }));
 vi.mock("@/lib/session/server", () => ({ readSession: () => Promise.resolve(mocks.session) }));
 vi.mock("@/features/auth/server", () => ({
@@ -28,7 +33,11 @@ import { PROOF_MAX_BYTES } from "./proof-rules";
 
 /** A same-origin POST like the one the browser sends; `length` is the Content-Length header (null: none). */
 function proofRequest(length: string | null, body: BodyInit | null = null): Request {
-  const headers = new Headers({ origin: "http://localhost:3001", "sec-fetch-site": "same-origin" });
+  const headers = new Headers({
+    host: "localhost:3001",
+    origin: "http://localhost:3001",
+    "sec-fetch-site": "same-origin",
+  });
   if (length !== null) headers.set("content-length", length);
   return new Request("http://localhost:3001/billing/payments/7/proof", {
     method: "POST",
@@ -74,6 +83,7 @@ describe("the upload of a receipt: the size is known before the body is read", (
     const request = new Request("http://localhost:3001/billing/payments/7/proof", {
       method: "POST",
       headers: {
+        host: "localhost:3001",
         origin: "http://localhost:3001",
         "sec-fetch-site": "same-origin",
         "content-type": encoded.headers.get("content-type") ?? "",
@@ -97,6 +107,7 @@ describe("the upload of a receipt: the size is known before the body is read", (
     const request = new Request("http://localhost:3001/billing/payments/7/proof", {
       method: "POST",
       headers: {
+        host: "localhost:3001",
         origin: "http://localhost:3001",
         "sec-fetch-site": "same-origin",
         "content-type": encoded.headers.get("content-type") ?? "",

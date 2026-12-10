@@ -14,8 +14,10 @@ afterEach(() => {
 describe("proxy", () => {
   it("adds the nonce and the headers with the real configuration", async () => {
     for (const [name, value] of Object.entries(productionEnv())) vi.stubEnv(name, value);
-    const first = await proxy(new NextRequest("https://app.example.com/"));
-    const second = await proxy(new NextRequest("https://app.example.com/"));
+    const visit = () =>
+      new NextRequest("https://app.example.com/", { headers: { host: "app.example.com" } });
+    const first = await proxy(visit());
+    const second = await proxy(visit());
     const nonce = (response: Response) =>
       /'nonce-([^']+)'/.exec(response.headers.get("content-security-policy") ?? "")?.[1];
     expect(nonce(first)).toBeTruthy();
@@ -57,7 +59,7 @@ describe("proxy", () => {
       const cookie = sealSession(data, parsed.config.sessionKeys, Date.now());
       const response = await proxy(
         new NextRequest("https://app.example.com/app", {
-          headers: { cookie: `__Host-tenshi_session=${cookie}` },
+          headers: { host: "app.example.com", cookie: `__Host-tenshi_session=${cookie}` },
         }),
       );
       expect(seen[0]?.url).toBe("http://backend.internal:3000/auth/refresh_token");

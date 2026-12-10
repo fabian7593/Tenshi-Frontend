@@ -68,6 +68,7 @@ export type { AccordionItem } from "./accordion";
 export { Progress } from "./progress";
 export { FileUpload } from "./file-upload";
 export type { UploadItem, FileUploadProps } from "./file-upload";
+export { CopyButton } from "./copy-button";
 export { CopyField } from "./copy-field";
 export { Banner } from "./banner";
 export { StatCard } from "./stat-card";

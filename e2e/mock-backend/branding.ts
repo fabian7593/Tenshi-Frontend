@@ -125,7 +125,11 @@ const slugify = (name: string): string =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
 
-export function createBrandingMock(companies: CompaniesMock) {
+export function createBrandingMock(
+  companies: CompaniesMock,
+  /** `custom_domain` of the page of the brand (the mock of the domains). */
+  customDomain: (id: string) => unknown = () => null,
+) {
   let brands = new Map<string, Brand>();
   let uploads = new Map<string, Upload>();
   /** Slugs given up: the slug, who had it and when. */
@@ -227,6 +231,18 @@ export function createBrandingMock(companies: CompaniesMock) {
         },
       },
       logo_uploads_available: tenancyState.uploads,
+      custom_domain: customDomain(id),
+    };
+  };
+
+  /** What a visitor sees of a white label company, before signing in. */
+  const visitorView = (id: string) => {
+    const brand = brandOf(id);
+    return {
+      display_name: brand.displayName ?? store.company(id)?.name ?? "",
+      logo_url: logoUrl(brand.logo),
+      accent_color: brand.accent,
+      hide_powered_by: brand.hidePoweredBy,
     };
   };
 
@@ -453,17 +469,10 @@ export function createBrandingMock(companies: CompaniesMock) {
         levelOf(id) !== "white_label"
       )
         return refuse(404, "not_found");
-      const brand = found[1];
-      return ok(
-        {
-          display_name: brand.displayName ?? company.name,
-          logo_url: logoUrl(brand.logo),
-          accent_color: brand.accent,
-          hide_powered_by: brand.hidePoweredBy,
-        },
-        "The public branding",
-      );
+      return ok(visitorView(id), "The public branding");
     },
+    view,
+    visitorView,
 
     /** `GET /organization/branding/logo_file/:file`: the image, with no key and no token. */
     logoFile(path: string): Reply | null {

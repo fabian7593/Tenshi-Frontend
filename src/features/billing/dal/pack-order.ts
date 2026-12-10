@@ -2,14 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { listEnvelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
-import {
-  answerWire,
-  call,
-  methodBody,
-  toAnswer,
-  type Method,
-  type PaymentAnswer,
-} from "./payments";
+import { methodBody, pay, type Method, type PaymentAnswer } from "./payments";
 
 /**
  * `POST /me/credits/packs/{id}/purchase`: buys a pack of credits through the same payment methods. The answer is the
@@ -21,14 +14,8 @@ export async function buyPack(
   input: { packId: number; method: Method },
   idempotencyKey: string,
 ): Promise<Result<PaymentAnswer, ApiError>> {
-  const result = await call(
-    session,
-    "POST",
-    `/me/credits/packs/${String(input.packId)}/purchase`,
-    answerWire,
-    { body: methodBody(input.method), idempotencyKey, pays: true },
-  );
-  return result.ok ? ok(toAnswer(result.value.data)) : result;
+  const path = `/me/credits/packs/${String(input.packId)}/purchase`;
+  return pay(session, path, methodBody(input.method), idempotencyKey);
 }
 
 /**

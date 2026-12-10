@@ -8,6 +8,11 @@ import { savePreferences } from "./preferences";
 import { signIn, verifyTwoFactor } from "./sign-in";
 import { logout, logoutAll } from "./sign-out";
 
+// A request to the main address: no other read goes out to know whose it is
+vi.mock("next/headers", () => ({
+  headers: () => Promise.resolve(new Headers({ host: "app.example.com" })),
+}));
+
 const envelopeOf = (data: unknown, status = 200, info: string | null = null) =>
   Response.json({ status: { id: 1, message: "m", http_code: status }, data, info }, { status });
 const fetchMock = vi.fn<(input: URL | string, init?: RequestInit) => Promise<Response>>();

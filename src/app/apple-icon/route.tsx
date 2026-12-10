@@ -8,15 +8,17 @@ import {
   appIconSpec,
   type AppIconSpec,
 } from "@/lib/design/app-icon";
-import { frontendConfig } from "../../tenshi-web.config";
+import { frontendConfig } from "../../../tenshi-web.config";
 
 /**
  * The icon for the home screen of an iPhone or an iPad (`<link rel="apple-touch-icon">`), a PNG of 180 x 180 made at build
  * time from the brand of the app: the diamond with its colors, or its own logo (`BRAND.LOGO`, a file of `/public`).
- * The browser tab keeps using `icon.svg`.
+ * A route and not the icon file of Next.js: Next.js would put that file on every page, and the own domain of a company
+ * shows its logo instead (`identityOf`).
  */
-export const size = { width: APP_ICON_SIZE, height: APP_ICON_SIZE };
-export const contentType = "image/png";
+export const dynamic = "force-static";
+
+const size = { width: APP_ICON_SIZE, height: APP_ICON_SIZE };
 
 /** The logo of the brand as a data address, or null when the file is not there (the diamond is drawn then). */
 async function logoData(spec: Extract<AppIconSpec, { kind: "image" }>): Promise<string | null> {
@@ -55,7 +57,7 @@ function Diamond({ line, glow }: { line: string; glow: string }) {
   );
 }
 
-export default async function AppleIcon() {
+export async function GET(): Promise<Response> {
   const spec = appIconSpec(frontendConfig.BRAND);
   const logo = spec.kind === "image" ? await logoData(spec) : null;
   const diamond =

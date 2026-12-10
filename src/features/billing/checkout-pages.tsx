@@ -6,7 +6,7 @@ import { Button, EmptyState, InlineAlert, LoadError, PageHeader } from "@/compon
 import { loadBilling } from "@/features/auth/server";
 import { NoAccess, pageCrumbs } from "@/features/home";
 import { hasModule } from "@/lib/session";
-import { legalLinks } from "@/features/legal";
+import { legalLinksHere } from "@/features/legal/server";
 import { getConfig } from "@/lib/config/server";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { canManageBilling } from "./access";
@@ -160,7 +160,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
               priceId={request.priceId}
               methods={methods}
               payLabel={payLabel}
-              legal={legalLinks(frontendConfig.LEGAL)}
+              legal={await legalLinksHere()}
               couponPriceId={couponPriceId}
               reviewHours={frontendConfig.PAYMENTS.MANUAL_REVIEW_HOURS}
               proofLimits={proofLimitsOf(await loadBilling())}

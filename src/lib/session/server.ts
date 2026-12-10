@@ -8,6 +8,7 @@ import { getConfig } from "../config/server";
 import type { Result } from "../result";
 import { buildSignInPath } from "../security/return-to";
 import { RETURN_TO_HEADER } from "../security/nonce";
+import { OTHER_SITE, SITE_ACCESS_PATH } from "../site/access";
 import type { SessionContext } from "./context";
 import { cookieName, SESSION_COOKIE } from "./cookies";
 import { endNoticeOf, openSession, type SessionData } from "./payload";
@@ -66,6 +67,9 @@ export async function requireContext(
     const headerStore = await headers();
     return redirect(buildSignInPath(headerStore.get(RETURN_TO_HEADER)));
   }
+  // At the own domain of a company, a session that works in a company of another site: one route of the server puts it in
+  // the right company or closes it (a page that is being drawn cannot write the cookie)
+  if (ended === OTHER_SITE) return redirect(SITE_ACCESS_PATH);
   // A token that slipped into a company the platform just suspended (403), or into a client space its agency just
   // paused (409 workspace_paused): the person is told why they are out, never shown a raw error
   if (

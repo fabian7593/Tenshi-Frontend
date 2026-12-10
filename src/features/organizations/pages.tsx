@@ -13,6 +13,7 @@ import {
   requireContext,
   requireFrameContext,
 } from "@/features/auth/server";
+import { currentCompanySite } from "@/features/site/server";
 import {
   createCompanyAction,
   dismissInvitationAction,
@@ -29,6 +30,7 @@ import { SignedOutInvitation } from "./components/signed-out-invitation";
 import { blockedBySupport } from "./console-rules";
 import { listMyInvitations } from "./dal/company";
 import { canHideClosing, isClosingHidden } from "./closing-hidden";
+import { WelcomeAtCompany } from "./welcome-at-company";
 
 /**
  * `/welcome`: the screen of a person who is in no company yet. One step: name the company. The invitations that wait
@@ -37,6 +39,8 @@ import { canHideClosing, isClosingHidden } from "./closing-hidden";
  * suspended lands here too (the login enters no suspended company): the page says so, with the reason for the owner.
  */
 export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
+  const site = await currentCompanySite();
+  if (site !== null) return <WelcomeAtCompany site={site} />;
   const token = await readInvitationToken();
   // Not signed in, with the link of an invitation in hand: sign in (or create the account) to join
   if (token !== null && (await readSession()) === null) {
@@ -146,9 +150,11 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
 export async function AccountCompaniesPage({ pausedNotice = false }: { pausedNotice?: boolean }) {
   const { session, context } = await requireContext();
   if (context.tenancy !== "multi") notFound();
+  // At the own domain of a company the two lists are only of that site
+  const site = await currentCompanySite();
   const [t, listed, mine] = await Promise.all([
     getTranslations("organizations.companiesTab"),
-    listMyInvitations(session),
+    listMyInvitations(session, site?.organizationId ?? null),
     listOrganizations(session),
   ]);
   let companies: CompanyListItem[] = mine.ok ? mine.value : [];

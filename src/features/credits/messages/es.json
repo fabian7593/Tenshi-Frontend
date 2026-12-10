@@ -49,6 +49,7 @@
         "filterLabel": "Filtrar el historial por tipo",
         "all": "Todos",
         "empty": "Todavía no hay movimientos de este tipo.",
+        "emptyAll": "Todavía no hay movimientos.",
         "date": "Fecha",
         "type": "Tipo",
         "amount": "Monto",

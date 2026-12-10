@@ -11,6 +11,8 @@ export interface TenancyState {
   subAccounts: boolean;
   billing: "parent" | "each";
   branding: BrandingMode;
+  /** A company may open the app at its own domain (`TENANCY.CUSTOM_DOMAINS`). */
+  customDomains: boolean;
   /** The plan limit `client_workspaces` (`null`: no cap). */
   clientLimit: number | null;
   /** The plan level of the companies by id; a company not in the list has `defaultPlan`. */
@@ -24,6 +26,7 @@ const start = (): TenancyState => ({
   subAccounts: false,
   billing: "parent",
   branding: "off",
+  customDomains: false,
   clientLimit: 3,
   plan: {},
   defaultPlan: "white_label",

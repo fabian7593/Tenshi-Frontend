@@ -42,8 +42,17 @@ vi.mock("../dal/sign-in", () => ({
 }));
 vi.mock("../dal/sign-out", () => ({ logout: mocks.logout, logoutAll: mocks.logoutAll }));
 vi.mock("../dal/preferences", () => ({ savePreferences: mocks.savePreferences }));
-vi.mock("../dal/organizations", () => ({ enterOrganization: mocks.enterOrganization }));
-vi.mock("../dal/context", () => ({ loadSessionContext: mocks.loadSessionContext }));
+vi.mock("../dal/organizations", () => ({
+  enterOrganization: mocks.enterOrganization,
+  listSiteOrganizations: vi.fn(),
+  siteOrganizationsOnce: vi.fn(),
+}));
+vi.mock("../dal/context", () => ({ fetchSessionContext: mocks.loadSessionContext }));
+// The main address: what changes at the own domain of a company is in `site-landing.test.ts`
+vi.mock("@/features/site/server", () => ({
+  currentSite: () => Promise.resolve({ kind: "main", origin: "https://app.example.com" }),
+  currentCompanySite: () => Promise.resolve(null),
+}));
 
 const { signInAction } = await import("./sign-in");
 const { verifyCodeAction, cancelTwoFactorAction } = await import("./two-factor");

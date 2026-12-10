@@ -1,7 +1,10 @@
 import "server-only";
 import { cache } from "react";
+import { currentCompanySite, currentSite } from "@/features/site/server";
+import { readInvitationToken } from "@/lib/session/write";
 import {
   capabilitiesWireSchema,
+  featuresAtCompany,
   resolveFeatures,
   resolveBilling,
   resolveLocales,
@@ -45,20 +48,27 @@ export async function loadLocales(): Promise<readonly Locale[]> {
   return resolveLocales(LOCALES, await loadCapabilities());
 }
 
-/** What to show: the backend offers it and `FEATURES` of tenshi-frontend-config.json allows it. */
+/**
+ * What to show: the backend offers it and `FEATURES` of tenshi-frontend-config.json allows it. At the own domain of a
+ * company there are no providers, and an account is created only with an invitation in hand.
+ */
 export async function loadFeatures(): Promise<FeatureFlags> {
-  return resolveFeatures(
+  const features = resolveFeatures(
     frontendConfig.FEATURES,
     await loadCapabilities(),
     getConfig().oauthProviders,
   );
+  if ((await currentCompanySite()) === null) return features;
+  return featuresAtCompany(features, (await readInvitationToken()) !== null);
 }
 
 /**
  * The login providers of the backend (`oauth_providers` of the capabilities), narrowed by the optional list of the
- * environment. The one list for the buttons, the start of a login and the page of connected accounts.
+ * environment. The one list for the buttons, the start of a login and the page of connected accounts. Empty at the own
+ * domain of a company: a provider sends people back only to the main address, the one registered with it.
  */
 export async function loadOAuthProviders(): Promise<string[]> {
+  if ((await currentSite()).kind !== "main") return [];
   return resolveOAuthProviders(
     (await loadCapabilities())?.oauth_providers,
     getConfig().oauthProviders,

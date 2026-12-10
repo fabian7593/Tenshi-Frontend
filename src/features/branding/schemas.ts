@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ErrorView } from "@/lib/api-error";
+import { customDomainWire, type DomainView } from "./domain-rules";
 
 /** The wire shape of `GET /organization/branding` and what the web keeps of it. */
 
@@ -42,6 +43,7 @@ export const brandingWire = z.object({
       .partial(),
   }),
   logo_uploads_available: z.boolean().nullish(),
+  custom_domain: customDomainWire.nullish(),
 });
 
 export type BrandingLevel = "none" | "basic" | "white_label";
@@ -61,6 +63,8 @@ export interface BrandingView {
   slug: string | null;
   logo: { src: string; width: number; height: number } | null;
   uploadsAvailable: boolean;
+  /** The own domain of the company; `null` when the app does not offer one. */
+  domain: DomainView | null;
   limits: {
     logoMaxBytes: number;
     logoMinPixels: number;

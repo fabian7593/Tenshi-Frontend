@@ -31,6 +31,11 @@ export interface SignInNotice {
    * in it.
    */
   support?: "ended" | "suspended" | "closed" | "paused";
+  /**
+   * At the own domain of a company: the account has nothing in that company (`none`, with the name it shows), or the
+   * backend could not say (`retry`).
+   */
+  access?: { kind: "none"; company: string } | { kind: "retry" };
 }
 
 /** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
@@ -57,6 +62,9 @@ export function SignInForm({
   let alert: { tone: "danger" | "warning" | "success"; text: string } | null = null;
   if (state.error === "accountLocked") alert = null;
   else if (state.error !== undefined) alert = { tone: "danger", text: t(`errors.${state.error}`) };
+  else if (notice.access?.kind === "none")
+    alert = { tone: "warning", text: t("signIn.noAccess", { company: notice.access.company }) };
+  else if (notice.access !== undefined) alert = { tone: "danger", text: t("errors.unavailable") };
   else if (notice.reset === true) alert = { tone: "success", text: t("signIn.resetDone") };
   else if (notice.emailChanged === true)
     alert = { tone: "success", text: t("signIn.emailChanged") };

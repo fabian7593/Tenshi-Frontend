@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { DiamondMark, Logo, PublicControls } from "@/components/shell";
+import { BrandStyle, DiamondMark, Logo, PublicControls } from "@/components/shell";
 import { setPreferenceAction } from "@/features/auth";
 import { loadLocales } from "@/features/auth/server";
 import { brandCss } from "@/lib/design/brand";
@@ -35,11 +35,10 @@ export async function PublicFrame({
   const name = brand?.displayName ?? publicConfig.brandName;
   return (
     <div className="flex min-h-dvh flex-wrap bg-bg text-text">
-      {brand?.accent == null ? null : (
-        <style nonce={requestHeaders.get(NONCE_HEADER) ?? undefined}>
-          {brandCss(brand.accent)}
-        </style>
-      )}
+      <BrandStyle
+        css={brandCss(brand?.accent ?? null)}
+        nonce={requestHeaders.get(NONCE_HEADER) ?? undefined}
+      />
       <aside
         aria-label={name}
         data-testid={brand === null ? undefined : "branded-panel"}

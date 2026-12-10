@@ -1,9 +1,9 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import type { FieldControlProps } from "./field";
 import { cn } from "./cn";
+import { useCopy } from "./use-copy";
 
 export interface CopyFieldProps extends Partial<FieldControlProps> {
   value: string;
@@ -23,26 +23,7 @@ export function CopyField({
   id,
   ...aria
 }: CopyFieldProps) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-    },
-    [],
-  );
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      return;
-    }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      setCopied(false);
-    }, 2000);
-  }
+  const { copied, copy } = useCopy(value);
   const Icon = copied ? Check : Copy;
   return (
     <div className={cn("flex items-stretch gap-2", className)}>
@@ -56,7 +37,7 @@ export function CopyField({
       />
       <button
         type="button"
-        onClick={() => void copy()}
+        onClick={copy}
         className="inline-flex h-[46px] shrink-0 cursor-pointer items-center gap-2 rounded-md border border-border bg-surface-2 px-3.5 text-sm font-medium transition-colors duration-[var(--duration)] hover:border-accent hover:bg-surface-hover active:bg-accent-soft"
       >
         <Icon className={cn("size-4", copied ? "text-success" : "")} aria-hidden="true" />

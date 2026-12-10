@@ -49,6 +49,7 @@
         "filterLabel": "Filter the history by type",
         "all": "All",
         "empty": "There are no movements of this type yet.",
+        "emptyAll": "There are no movements yet.",
         "date": "Date",
         "type": "Type",
         "amount": "Amount",

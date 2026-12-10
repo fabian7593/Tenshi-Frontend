@@ -135,3 +135,18 @@ How each person gets theirs, how to leave only one and how to add another: [Lang
 
 In production the start stops, naming the variables (never their values), when one is missing, short, a development
 value or repeated.
+
+### Only with Docker Compose
+
+These are read by `docker compose`, not by the web. The first two are all you write to open your app at your address with its
+padlock, and the domains of your companies with theirs: see [The padlock of your domain](deployment.md#the-padlock-of-your-domain).
+
+| Variable                                 | Meaning                                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `APP_DOMAIN`                             | The name of your app without `https://` (`app.example.com`). Empty: Compose runs the web alone, on the port 3001  |
+| `ACME_EMAIL`                             | Your email, for the authority that gives the certificates. Nobody sees it                                         |
+| `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR` | Already written in `.env.example`: they add `compose.https.yaml` when `APP_DOMAIN` has a value. Do not touch them |
+| `TENSHI_BACKEND_CONFIG`                  | Optional. The settings file of the backend (default `../tenshi/tenshi-config.prod.json`)                          |
+
+The own domains of the companies have no variable in the web: the switch is `TENANCY.CUSTOM_DOMAINS` in the backend, and the web
+follows it.

@@ -1,4 +1,5 @@
 export { AppShell } from "./app-shell";
+export { BrandStyle } from "./brand-style";
 export { DiamondMark } from "./diamond-mark";
 export { Logo } from "./logo";
 export { PublicControls } from "./public-controls";

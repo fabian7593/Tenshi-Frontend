@@ -14,6 +14,7 @@ import { createPlatformMock, type Reply } from "./platform";
 import { createSubscriptionsMock } from "./subscriptions";
 import { createAgencyMock } from "./agency";
 import { createBrandingMock } from "./branding";
+import { createDomainsMock } from "./domains";
 import { setCustomRoles } from "./roles";
 import { resetTenancyState, tenancyState } from "./tenancy-state";
 import { createSupportMock, supportAccess, type Visit } from "./support";
@@ -84,6 +85,7 @@ interface Session {
 const SWITCH_OUT = [
   { method: "GET", path: "/me/context" },
   { method: "GET", path: "/me/organizations" },
+  { method: "GET", path: "/me/organizations/by-domain" },
   { method: "POST", path: "/me/organization" },
 ];
 /** What a support visit in `write` mode may never do (`organization.transfer` and `organization.close`). */
@@ -117,7 +119,8 @@ export function createMockBackend(options: MockOptions) {
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability, () => config.languages);
   const companies = createCompaniesMock();
-  const branding = createBrandingMock(companies);
+  const domains = createDomainsMock(companies, () => branding);
+  const branding = createBrandingMock(companies, domains.view);
   const agency = createAgencyMock(companies);
   const subscriptions = createSubscriptionsMock(plans, companies, payments, extras);
   const people = createMembersMock(companies);
@@ -351,6 +354,7 @@ export function createMockBackend(options: MockOptions) {
       support.reset();
       resetTenancyState();
       branding.reset();
+      domains.reset();
       oauth.reset();
       Object.assign(config, DEFAULT_CONFIG);
       return send(response, 200, { ok: true });
@@ -483,6 +487,8 @@ export function createMockBackend(options: MockOptions) {
       }
       return send(response, 200, tenancyState);
     }
+    // The own domains: the switch, the domain of a company with its state, what the DNS says and a plan without them
+    if (path === "/__domain") return send(response, 200, domains.control(await readBody(request)));
     // 2.1p, what a smaller plan pauses: `{id, plan}` pauses what does not fit the plan of that code (as the backend does
     // when a cancel ends); `{pause: name, reason}` pauses one client workspace; `{suspend: email, id}` suspends one
     // member because of the plan. The sessions inside end, and a refresh says why.
@@ -688,7 +694,10 @@ export function createMockBackend(options: MockOptions) {
     const refused = intents.guardRegister(call);
     if (refused !== null) return reply(refused);
     const publicReply =
-      platform.publicRoute(call) ?? plans.publicRoute(call) ?? branding.publicRoute(call);
+      platform.publicRoute(call) ??
+      plans.publicRoute(call) ??
+      branding.publicRoute(call) ??
+      domains.publicRoute(call);
     if (publicReply !== null) {
       intents.afterRegister(call, publicReply);
       const caps = publicReply.body as { data?: Record<string, unknown> } | null;
@@ -837,6 +846,8 @@ export function createMockBackend(options: MockOptions) {
     // The door of the platform (support visits and suspended companies), before any route
     const door = doorOf(session, method, path);
     if (door !== null) return reply(door);
+    // A payment started at the own domain of the company comes back to it; any other name is the main address
+    payments.setReturnHost(domains.returnHost(body.return_host, session.org));
     if (method === "POST" && path === "/organization/support_session") {
       const outcome = beginVisit(session, url.searchParams.get("id") ?? "", body);
       return reply(outcome);
@@ -915,7 +926,8 @@ export function createMockBackend(options: MockOptions) {
       organizationId: session.org,
       support: session.visit !== undefined,
     };
-    const agencyReply = agency.route(call, who) ?? branding.route(call, who);
+    const agencyReply =
+      agency.route(call, who) ?? domains.route(call, who) ?? branding.route(call, who);
     if (agencyReply !== null) return reply(agencyReply);
     const peopleReply = people.route(call, {
       user: session.user,

@@ -91,8 +91,9 @@
       "DELETE /me/plan_intent",
       "GET /app/capabilities",
       "GET /auth/password-policy",
+      "GET /me/client_workspaces",
       "GET /me/context",
-      "GET /me/organizations",
+      "GET /me/invitations",
       "POST /auth/2fa/verify",
       "POST /auth/login",
       "POST /auth/logout",
@@ -110,6 +111,7 @@
     ],
     "tests": [
       "auth/actions/actions.test.ts",
+      "auth/company-domain.test.ts",
       "auth/components/account-forms.test.tsx",
       "auth/components/forms.test.tsx",
       "auth/consent-gate-coverage.test.ts",
@@ -117,7 +119,8 @@
       "auth/dal/auth-dal.test.ts",
       "auth/dal/dal.test.ts",
       "auth/oauth-messages.test.ts",
-      "auth/plan-landing.test.ts"
+      "auth/plan-landing.test.ts",
+      "auth/site-landing.test.ts"
     ]
   },
   {
@@ -188,6 +191,7 @@
       "billing/components/provider-panels.test.tsx",
       "billing/coupon-admin-rules.test.ts",
       "billing/coupon-rules.test.ts",
+      "billing/dal/return-host.test.ts",
       "billing/dal/subscription-covered.test.ts",
       "billing/dal/wire.test.ts",
       "billing/frame-rules.test.ts",
@@ -224,6 +228,9 @@
     ],
     "tests": [
       "branding/components/brand-preview.test.tsx",
+      "branding/components/domain-card.test.tsx",
+      "branding/domain-actions.test.ts",
+      "branding/domain-rules.test.ts",
       "branding/rules.test.ts"
     ]
   },
@@ -401,6 +408,23 @@
     "operations": [],
     "tests": [
       "roles/components/roles.test.tsx"
+    ]
+  },
+  {
+    "name": "site",
+    "routes": [
+      "/page.tsx",
+      "/sign-in",
+      "/site-status/unavailable"
+    ],
+    "permissions": [],
+    "operations": [
+      "GET /app/capabilities",
+      "GET /public/branding/by-domain",
+      "GET /public/tls/allowed"
+    ],
+    "tests": [
+      "site/site.test.ts"
     ]
   },
   {

@@ -79,6 +79,7 @@ interface ActionPrice {
   credits: number;
   is_active: boolean;
   declared: boolean;
+  translations: Record<string, { name?: string; description?: string }>;
   created_date: string;
   updated_date: string;
 }
@@ -115,6 +116,7 @@ const SEED_PRICES = (): ActionPrice[] =>
     },
   ].map((price) => ({
     ...price,
+    translations: {},
     created_date: "2026-11-01T00:00:00.000Z",
     updated_date: "2026-11-01T00:00:00.000Z",
   }));
@@ -278,6 +280,8 @@ export function createCreditsMock(pay: Payments) {
     created_date: "2026-11-01T00:00:00.000Z",
     updated_date: "2026-11-01T00:00:00.000Z",
   });
+  /** Only the platform gets the texts in other languages (backend 2.1r.2); nothing is translated here. */
+  const packAdminWire = (pack: Pack) => ({ ...packWire(pack), translations: {} });
 
   /** `/credit_action_price/*`: the code declares the actions, so there is only reading and editing. */
   const priceRoute = (call: Call, holds: (permission: string) => boolean): Reply | null => {
@@ -320,10 +324,10 @@ export function createCreditsMock(pay: Payments) {
         delete: "credit_pack.delete",
       };
       if (!holds(need[action ?? ""] ?? "")) return refuse(403, "forbidden");
-      if (action === "get_all" && method === "GET") return ok(packs.map(packWire));
+      if (action === "get_all" && method === "GET") return ok(packs.map(packAdminWire));
       const found = packs.find((item) => item.id === id);
       if (action === "get")
-        return found === undefined ? refuse(404, "not_found") : ok(packWire(found));
+        return found === undefined ? refuse(404, "not_found") : ok(packAdminWire(found));
       if (action === "add" && method === "POST") {
         if (typeof body.name !== "string" || body.name.trim() === "")
           return refuse(400, null, "name");
@@ -343,7 +347,7 @@ export function createCreditsMock(pay: Payments) {
           sort_order: Number.isInteger(body.sort_order) ? Number(body.sort_order) : 0,
         };
         packs.push(created);
-        return ok(packWire(created));
+        return ok(packAdminWire(created));
       }
       if (found === undefined) return refuse(404, "not_found");
       if (action === "edit" && method === "PUT") {
@@ -352,7 +356,7 @@ export function createCreditsMock(pay: Payments) {
         if (typeof body.name === "string" && body.name.trim() !== "") found.name = body.name.trim();
         if (typeof body.is_active === "boolean") found.is_active = body.is_active;
         if (Number.isInteger(body.sort_order)) found.sort_order = Number(body.sort_order);
-        return ok(packWire(found));
+        return ok(packAdminWire(found));
       }
       if (action === "delete" && method === "DELETE") {
         packs = packs.filter((item) => item.id !== id);

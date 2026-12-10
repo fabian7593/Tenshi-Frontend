@@ -267,6 +267,7 @@ describe("buying while on a gift", () => {
     credits: [],
     activeSubscribers: 0,
     trialSubscribers: 0,
+    translations: {},
   });
 
   it("says before buying that the plan bought replaces the free one, and offers no trial", () => {

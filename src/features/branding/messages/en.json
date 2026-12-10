@@ -76,6 +76,87 @@
       "label": "Hide “powered by”",
       "hint": "Your people will not see the name of this app anywhere."
     },
+    "domain": {
+      "title": "Your own domain",
+      "intro": "The whole app at an address of yours, with your brand.",
+      "locked": "Your plan does not include your own domain.",
+      "change": "Write another domain",
+      "readOnly": {
+        "on": "The app opens at {domain}.",
+        "none": "There is no domain connected."
+      },
+      "steps": {
+        "label": "Steps to connect your domain",
+        "write": "Your domain",
+        "records": "Two records",
+        "check": "Check"
+      },
+      "write": {
+        "label": "Write your domain",
+        "example": "app.yourcompany.com",
+        "hint": "A subdomain of yours, like {example}.",
+        "submit": "Continue",
+        "again": "Save again",
+        "cancel": "Cancel"
+      },
+      "problem": {
+        "required": "Write your domain.",
+        "root": "Use a subdomain, like {example}: the domain alone does not allow this record.",
+        "own": "That address belongs to this app. Use a domain of your company.",
+        "reserved": "That name is reserved and does not open on the internet. Use a domain of your company.",
+        "ip": "That is an IP address. Write a name, like {example}.",
+        "format": "That is not a domain. Write it like {example}.",
+        "tooLong": "That domain is too long: {max} characters at most.",
+        "taken": "Another company already uses that domain.",
+        "takenProof": "Another company wrote that domain, but has not proved it. If it is yours, create this record and save it again."
+      },
+      "records": {
+        "body": "Go to where you bought your domain (GoDaddy, Namecheap, Cloudflare...) and create these two records for {domain}.",
+        "type": "Type",
+        "name": "Name",
+        "value": "Value",
+        "copyName": "Copy the name of the {type} record",
+        "copyValue": "Copy the value of the {type} record",
+        "copied": "Copied",
+        "shortName": "Some providers ask only for the first part of the name: \"{cname}\" and \"{txt}\".",
+        "cloudflare": "On Cloudflare, leave the cloud grey (\"DNS only\").",
+        "done": "I created them",
+        "show": "See the records"
+      },
+      "check": {
+        "body": "We look for the two records of {domain}.",
+        "now": "Check",
+        "wait": "It can take from a few minutes to 48 hours. While this page is open it checks by itself for a few minutes.",
+        "ok": "Ready",
+        "missing": "Not there yet",
+        "different": "It has another value: {found}",
+        "unavailable": "The DNS did not answer, try again in a moment"
+      },
+      "on": {
+        "title": "Your app opens at <link>{domain}</link>",
+        "since": "since {date}.",
+        "first": "The first visit can take a few seconds to open.",
+        "noCname": "The domain is proved, but we do not see its CNAME record yet. Without it the address does not open (unless your provider hides it behind its own network).",
+        "keep": "Do not delete these records: they prove that the domain is yours."
+      },
+      "failed": {
+        "title": "Your app stopped opening at {domain}",
+        "body": "Its TXT record has been missing for a few days. Create it again and press \"Check\"."
+      },
+      "kept": {
+        "plan": "We keep {domain}, but it is not in use now: your plan does not include your own domain.",
+        "now": "We keep {domain}, but it is not in use now."
+      },
+      "remove": {
+        "open": "Remove the domain",
+        "title": "Remove {domain}?",
+        "body": "The app stops opening there, and your people sign in at {path} again.",
+        "bodyMain": "The app stops opening there, and your people sign in at the address of the app again.",
+        "confirm": "Remove",
+        "cancel": "Cancel",
+        "done": "Domain removed."
+      }
+    },
     "save": "Save brand",
     "saved": "Brand saved.",
     "signIn": { "welcome": "Sign in to {name}" }

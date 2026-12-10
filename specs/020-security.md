@@ -35,8 +35,9 @@
 ## 3. Requests from the browser to the web
 
 - **Server Actions**: Next.js compares `Origin` with the host. The proxy in front must send `X-Forwarded-Host`.
-- **Route handlers that change data**: only `POST`; `Origin` must equal `TENSHI_FRONTEND_ORIGIN`; `Sec-Fetch-Site` must be
-  `same-origin` (a missing header is refused in production).
+- **Route handlers that change data**: only `POST`; `Origin` must equal the origin of the site the request came to
+  (`TENSHI_FRONTEND_ORIGIN`, or the domain of a company: section 8); `Sec-Fetch-Site` must be `same-origin` (a missing header is
+  refused in production).
 - **Every Server Action** reads the identity from the session, never from the request body, and validates its input
   with zod.
 - **Visitor IP**: the web forwards one IP to the backend, taken from `X-Forwarded-For` counting
@@ -63,6 +64,11 @@
   `style-src-attr 'unsafe-inline'` stays, because Radix and a few widths and accents are `style="..."` attributes, which
   cannot run code (reason written above the directive in `src/lib/security/csp.ts`). `e2e/console.spec.ts` fails on any CSP
   violation or `console.error`, in light and dark.
+- **The nonce of the document (2h).** The document keeps the policy it was loaded with, so a `<style>` that arrives in a client
+  navigation must carry that nonce and not the one of the new request. The brand CSS goes through one client component
+  (`BrandStyle`): the nonce of the request on the server, `pageNonce()` in the browser. The policy is not opened for it and the
+  page is not reloaded. `e2e/brand-color.spec.ts` and `e2e/custom-domain.spec.ts` sign in, sign out and switch company without
+  a reload, and check the color and that the policy refused nothing.
 - `Strict-Transport-Security` in production, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, a strict `Permissions-Policy`,
   `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `poweredByHeader: false`.
@@ -101,3 +107,60 @@ an app shares the same origin, so one entry covers all of them, whatever their I
 - The CI builds with canary values and fails if any server-only name or value appears in `.next/static`, the HTML or
   the RSC payload; source maps are not published.
 - `npm run tf -- doctor` prints names, never values.
+
+## 8. The own domain of a company (phase 2h)
+
+With `TENANCY.CUSTOM_DOMAINS` a company opens the whole app at its own name (`app.acme.com`). One web then answers at many
+addresses, and every rule of this spec that says "the origin" depends on one question: **whose address is this?** One function
+answers it (`resolveSite`, `src/lib/site/resolve.ts`), for the proxy, the pages, the Server Actions and the route handlers. No
+other code reads `Host`.
+
+### 8.1 The site of a request
+
+| Site          | When                                                                                                            | What opens                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `main`        | the host of `TENSHI_FRONTEND_ORIGIN`, `localhost`, an IP or a name without a dot; any name with the switch off   | the app, as always                                                     |
+| `company`     | `GET /public/branding/by-domain?host=` says which company, with its `organization_id`                            | that company and the client spaces of the agency, nothing of the SaaS  |
+| `unknown`     | the backend answers 404, or the name is not a name                                                              | a neutral 404 page that names nobody                                   |
+| `unavailable` | the backend did not answer and nothing was remembered                                                           | the usual error page. Nobody guesses                                   |
+
+- **The name** comes from `Host`. `X-Forwarded-Host` counts only with the rule of the visitor IP: the entry
+  `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` places from the right, and `Host` when there are fewer entries. Lower case, no port, no
+  final dot, only the characters of a DNS name; anything else is never sent to the backend.
+- **Fail closed.** A brand without `organization_id`, an answer of another shape or an error is never a company.
+- The main address never waits for the backend. A company does not depend on the main address either.
+- The proxy seals the accepted name in `x-tenshi-site` (AES-GCM, keys of the session, 60 seconds), because Next.js calls itself at
+  `localhost` when a Server Action redirects and `Host` is lost on the way. A copy that comes from outside is deleted.
+
+### 8.2 What cannot cross from one address to another
+
+| Attack                                                                    | Why it fails                                                                                                                                                                        |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A page at the domain of Acme sends a form to the main address or to Initech | Server Actions and route handlers accept only the origin of the site the request came to. `unknown` and `unavailable` accept none                                                    |
+| The session of one address is used at another one                         | The cookie has no `Domain` (`__Host-` with https), so the browser never sends it elsewhere                                                                                          |
+| Somebody copies the cookie by hand to another address                     | Every page and action compares the company of the session with the ones that open at the site (`GET /me/organizations/by-domain`). Another company: `/site-access`, never the page   |
+| Somebody of another company signs in there                                | The list is empty: the session is closed in the backend and the sign-in says why. An error of that read is also a no                                                                |
+| A member of two companies switches to the other one there                 | `enterCompany` refuses on the server every company that does not open at the site                                                                                                    |
+| A redirect takes the person to another host                               | Every redirect is a path, or is built with the origin of the site. No header of the request is ever part of one                                                                     |
+| A thousand made-up names turn into a thousand questions to the backend    | Answers are remembered (30 s a company, 5 s a "nobody"), one question at a time per name, 1000 entries where the "nobody" ones leave first, and 20 questions each 5 s for names never seen |
+| Somebody makes the server ask for certificates of any name                | `GET /api/tls/allowed?domain=` is 200 only for a checked domain in use; 404 for the rest, and 503 (also a no) when the backend does not answer                                       |
+| A payment sends the customer to a made-up address                         | `return_host` is the name of the site, written by the server, and the backend accepts it only when it is the checked domain of the company that pays                                |
+| Somebody finds out which companies are customers                          | An address that is not connected, one that waits for its records and one that never existed answer the same page and the same 404                                                    |
+
+### 8.3 What does not exist there
+
+`/platform`, `/pricing`, `/terms`, `/privacy`, `/o/*` and `/oauth/*` answer 404 (the proxy, and their layouts again as a second
+layer). Nobody creates a company nor an account without an invitation, and the sign-in with a provider is not offered: providers
+only know the main address. `Strict-Transport-Security` goes **without `includeSubDomains`**: the names under the domain of a
+company are not ours.
+
+### 8.4 What the browser may know
+
+The brand is public; the `organization_id` is not: it stays on the server until the person signs in. The people of a client space
+see the brand of the agency and nothing else says that there is one, neither the page nor the network.
+
+### 8.5 Tests
+
+`src/lib/site/*.test.ts` (names, hops, cache and its budget), `src/features/site/site.test.ts`, `src/lib/proxy/handler.test.ts`,
+`src/features/auth/{company-domain,site-landing}.test.ts`, and `e2e/custom-domain.spec.ts`, which opens the real names in the
+browser (`--host-resolver-rules`) and replays actions and files with the origin of another address.

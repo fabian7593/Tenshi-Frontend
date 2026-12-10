@@ -7,7 +7,8 @@ import { resolveRequiredConsents } from "@/lib/capabilities";
 import { planIntentFrom } from "@/lib/session/plan-intent";
 import { writePlanIntent } from "@/lib/session/write";
 import { register } from "../dal/account";
-import { loadCapabilities } from "../dal/features";
+import { currentCompanySite } from "@/features/site/server";
+import { loadCapabilities, loadFeatures } from "../dal/features";
 import { fieldErrorsOf, registerSchema, type AuthFormState } from "../schemas";
 import { visitorIp } from "./session";
 
@@ -30,6 +31,10 @@ export async function registerAction(
   const values = { firstName: raw.firstName, lastName: raw.lastName, email: raw.email };
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error), values };
+  // At the own domain of a company an account is created only with an invitation: the page is not there without one, and
+  // a call that skips the page is refused here
+  if ((await currentCompanySite()) !== null && !(await loadFeatures()).REGISTRATION)
+    return { error: "invalidForm", values };
 
   // The consents are the ones the BACKEND asks now, each at its current version: what the browser sends is only "ticked"
   const required = resolveRequiredConsents(await loadCapabilities());

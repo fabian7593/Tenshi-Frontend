@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { translationsWire } from "@/lib/i18n/translations";
 import {
   INTERVALS,
   LIMIT_PERIODS,
@@ -43,6 +44,7 @@ export const planWire = z.object({
   status: z.enum(["active", "archived"]).optional(),
   active_subscribers: z.number().int().optional(),
   trial_subscribers: z.number().int().optional(),
+  translations: translationsWire.optional(),
 });
 
 export type PlanWire = z.infer<typeof planWire>;
@@ -77,6 +79,7 @@ export function toPlanView(wire: PlanWire): PlanView {
     credits: wire.credits,
     activeSubscribers: wire.active_subscribers ?? 0,
     trialSubscribers: wire.trial_subscribers ?? 0,
+    translations: wire.translations ?? {},
   };
 }
 

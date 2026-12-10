@@ -5,8 +5,11 @@ export interface OriginCheckInput {
 }
 
 export interface OriginCheckOptions {
-  /** `TENSHI_FRONTEND_ORIGIN`. */
-  expectedOrigin: string;
+  /**
+   * The origin of the site the request came to (`originOf` of `lib/site`): `TENSHI_FRONTEND_ORIGIN`, or the one of the
+   * own domain of a company. `null` (nobody's address): nothing is accepted.
+   */
+  expectedOrigin: string | null;
   production: boolean;
 }
 
@@ -16,12 +19,12 @@ export type OriginDecision =
 
 /**
  * Rules for route handlers that change data (specs/020-security.md section 3): only POST, `Origin` equal to the
- * origin of the web, and `Sec-Fetch-Site: same-origin` (a missing header is refused in production).
+ * origin of the site of the request, and `Sec-Fetch-Site: same-origin` (a missing header is refused in production).
  */
 export function checkOrigin(input: OriginCheckInput, options: OriginCheckOptions): OriginDecision {
   if (input.method.toUpperCase() !== "POST")
     return { allowed: false, status: 405, reason: "method" };
-  if (input.origin !== options.expectedOrigin)
+  if (options.expectedOrigin === null || input.origin !== options.expectedOrigin)
     return { allowed: false, status: 403, reason: "origin" };
   if (input.secFetchSite === null) {
     return options.production

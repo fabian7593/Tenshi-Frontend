@@ -62,6 +62,7 @@ const plan = (code: string, prices: PriceView[], patch: Partial<PlanView> = {}):
   credits: [],
   activeSubscribers: 0,
   trialSubscribers: 0,
+  translations: {},
   ...patch,
 });
 const current: CurrentPlanView = {

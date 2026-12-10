@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SignInForm } from "@/features/auth";
 import { loadFeatures } from "@/features/auth/server";
+import { currentCompanySite } from "@/features/site/server";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { safeReturnTo } from "@/lib/security/return-to";
 import { planIntentFrom } from "@/lib/session/plan-intent";
@@ -22,14 +23,15 @@ export default async function SignInPage({
     left?: string;
     transferred?: string;
     support?: string;
+    access?: string;
     plan?: string;
     price?: string;
   }>;
 }) {
-  const { returnTo, expired, reset, oauth, emailChanged, left, transferred, support, plan, price } =
-    await searchParams;
+  const query = await searchParams;
+  const { returnTo, expired, reset, oauth, emailChanged, left, transferred, support } = query;
   const safe = safeReturnTo(returnTo, "");
-  const features = await loadFeatures();
+  const [features, site] = await Promise.all([loadFeatures(), currentCompanySite()]);
   return (
     <SignInForm
       returnTo={safe === "" ? undefined : safe}
@@ -47,8 +49,17 @@ export default async function SignInPage({
           support === "paused"
             ? support
             : undefined,
+        // Only at the own domain of a company: a link with the word in it says nothing at the main address
+        access:
+          site === null
+            ? undefined
+            : query.access === "none"
+              ? { kind: "none", company: site.brand.displayName }
+              : query.access === "retry"
+                ? { kind: "retry" }
+                : undefined,
       }}
-      plan={planIntentFrom(plan, price)}
+      plan={planIntentFrom(query.plan, query.price)}
       providers={features.oauthProviders}
       registration={features.REGISTRATION}
       passwordRecovery={features.PASSWORD_RECOVERY}

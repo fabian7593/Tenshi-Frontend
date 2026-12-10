@@ -46,7 +46,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /ai_credit_rate/delete */
+        /** Delete one AI credit rate */
         delete: operations["deleteAiCreditRateDelete"];
         options?: never;
         head?: never;
@@ -77,7 +77,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /ai_credit_rate/get */
+        /** Get one AI credit rate by its id */
         get: operations["getAiCreditRateGet"];
         put?: never;
         post?: never;
@@ -94,7 +94,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /ai_credit_rate/get_all */
+        /** List the AI credit rates */
         get: operations["getAiCreditRateGetAll"];
         put?: never;
         post?: never;
@@ -294,7 +294,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /ai/usage */
+        /** My use of the AI, the newest first (the super admin sees every user, or one with user_id) */
         get: operations["getAiUsage"];
         put?: never;
         post?: never;
@@ -722,7 +722,7 @@ export interface paths {
         put?: never;
         /**
          * Create an account (the answer is the same whether the email already has one)
-         * @description The body is the user (first_name, last_name, email, password and the optional fields of the user) plus two optional lists. consents: [{ type, version }] saved with the account in the same transaction; with PRIVACY.REQUIRED_CONSENTS set (GET /app/capabilities required_consents) the body must carry every required type at its current version, otherwise 400 with data { reason: "consents_required", missing: [{ type, version }] } and nothing is created. plan_intent: { plan_code, price_id? } is the plan the visitor chose on the price page; it is kept for the account (GET /me/context plan_intent) when the module billing is on. An invalid plan_intent (an unknown, archived or private plan, a price of another plan or an archived price) never breaks the registration: it is ignored, written to the log, and the visitor is told nothing.
+         * @description The body is the user (first_name, last_name, email, password and the optional fields of the user) plus two optional lists. consents: [{ type, version }] saved with the account in the same transaction; with PRIVACY.REQUIRED_CONSENTS set (GET /app/capabilities required_consents) the body must carry every required type at its current version, otherwise 400 with data { reason: "consents_required", missing: [{ type, version }] } and nothing is created. plan_intent: { plan_code, price_id?, quantity? } is the plan (and the seats, for a price per seat) the visitor chose on the price page; it is kept for the account (GET /me/context plan_intent) when the module billing is on. An invalid plan_intent (an unknown, archived or private plan, a price of another plan or an archived price, seats of a price that has none) never breaks the registration: it is ignored, written to the log, and the visitor is told nothing.
          */
         post: operations["postAuthRegister"];
         delete?: never;
@@ -866,7 +866,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /coupon/delete */
+        /** Delete one coupon */
         delete: operations["deleteCouponDelete"];
         options?: never;
         head?: never;
@@ -897,7 +897,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /coupon/get */
+        /** Get one coupon by its id */
         get: operations["getCouponGet"];
         put?: never;
         post?: never;
@@ -933,7 +933,7 @@ export interface paths {
         };
         get?: never;
         /**
-         * Change the price, the name or whether an action is active (its code never changes)
+         * Change the price, the texts or whether an action is active (its code never changes)
          * @description The next charge of the action uses the new price, in every process. is_active false makes the action free (nothing is reserved nor charged). A charge that is already reserved keeps the price it reserved.
          */
         put: operations["putCreditActionPriceEdit"];
@@ -1005,7 +1005,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /credit_pack/delete */
+        /** Delete one credit pack */
         delete: operations["deleteCreditPackDelete"];
         options?: never;
         head?: never;
@@ -1036,7 +1036,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /credit_pack/get */
+        /** One pack of credits (admin) */
         get: operations["getCreditPackGet"];
         put?: never;
         post?: never;
@@ -1053,7 +1053,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /credit_pack/get_all */
+        /** Every pack of credits, also the ones off sale (admin) */
         get: operations["getCreditPackGetAll"];
         put?: never;
         post?: never;
@@ -1158,7 +1158,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /Document/delete */
+        /** Delete one document */
         delete: operations["deleteDocumentDelete"];
         options?: never;
         head?: never;
@@ -1206,7 +1206,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Document/get_all */
+        /** List the documents */
         get: operations["getDocumentGetAll"];
         put?: never;
         post?: never;
@@ -1223,7 +1223,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Document/get_by_code */
+        /** Get one document by its code */
         get: operations["getDocumentGetByCode"];
         put?: never;
         post?: never;
@@ -1240,7 +1240,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Document/get_by_filters */
+        /** Find documents by filters */
         get: operations["getDocumentGetByFilters"];
         put?: never;
         post?: never;
@@ -1433,7 +1433,7 @@ export interface paths {
         put?: never;
         /**
          * A sample route that charges the action export_pdf (402 without enough credits)
-         * @description The price is reserved before the work and charged when the answer is < 400; a failure gives it back. Answers 402 with data { reason: "insufficient_credits", action, credits } when the owner has not enough.
+         * @description The price is reserved before the work and charged when the answer is < 400; a failure gives it back. Answers 402 with data { reason: "insufficient_credits", action, credits, available } when the owner has not enough: credits is what the action costs, available what the owner has.
          */
         post: operations["postExamplesCreditsExport"];
         delete?: never;
@@ -1466,7 +1466,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /extractions */
+        /** My text extractions, the newest first */
         get: operations["getExtractions"];
         put?: never;
         /** Extract the text of a finished upload (PDF, DOCX, plain text) */
@@ -1552,7 +1552,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /imports */
+        /** My CSV imports with their progress, the newest first */
         get: operations["getImports"];
         put?: never;
         /** Import the rows of a finished CSV upload with a registered importer */
@@ -1674,7 +1674,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /Log/add */
+        /** Create a new log */
         post: operations["postLogAdd"];
         delete?: never;
         options?: never;
@@ -1689,7 +1689,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Log/get_by_filters */
+        /** Find logs by filters */
         get: operations["getLogGetByFilters"];
         put?: never;
         post?: never;
@@ -1945,7 +1945,7 @@ export interface paths {
         put?: never;
         /**
          * Redeem a coupon: the next charges are discounted
-         * @description Refusals carry data { reason }: not_found (404); not_redeemable (archived or expired), limit_reached (no places left, or the owner already used it as many times as allowed) (409). Rate limited per user together with GET /me/coupons/quote (30 per minute).
+         * @description Refusals carry data { reason }: not_found (404); not_redeemable (archived or expired), limit_reached (no places left, or the owner already used it as many times as allowed) (409). When the current subscription is renewed by its provider (Stripe, PayPal "automatic", which always charge the full price) and the coupon lowers its next charge, the provider stops renewing it (2.1r): nothing is charged now, renews_automatically becomes false and the owner pays the discounted amount of next_charge when the notice comes. Rate limited per user together with GET /me/coupons/quote (30 per minute).
          */
         post: operations["postMeCouponsRedeem"];
         delete?: never;
@@ -2186,6 +2186,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/organizations/by-domain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organizations of the user that open at a host (a custom domain)
+         * @description The rows of GET /me/organizations, with the same values, of the company whose custom domain is host and of the client workspaces that company's brand covers now. An empty list: the domain works and the person has no company there (a workspace handed over has left it). The answer never says whose domain it is nor that there is an agency. The same 404 (reason not_found) as GET /public/branding/by-domain when the host opens no company, whatever the reason. The client workspaces an agency team enters are in GET /me/client_workspaces. A port in host is ignored. Never cached (Cache-Control: private, no-store).
+         */
+        get: operations["getMeOrganizationsByDomain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/password": {
         parameters: {
             query?: never;
@@ -2338,7 +2358,7 @@ export interface paths {
         get?: never;
         /**
          * Keep the plan the person chose before paying (it replaces the one there was)
-         * @description For the web: the visitor picked a plan on the price page and has to sign in, confirm the email or create a company before paying, maybe on another device. The choice belongs to the PERSON (not to a company), it is only a wish (nothing is charged) and it is shown by GET /me/context as plan_intent. It is removed when a subscription of the person is born (a trial, a payment) or the person picks another plan, and it expires PLANS.INTENT_TTL_DAYS days after it was chosen. The plan must exist, be active and public, and price_id (optional) must be an active price of it; otherwise 400 with data.errors (plan_code or price_id). POST /auth/register accepts the same object as plan_intent, but there an invalid one is ignored.
+         * @description For the web: the visitor picked a plan on the price page and has to sign in, confirm the email or create a company before paying, maybe on another device. The choice belongs to the PERSON (not to a company), it is only a wish (nothing is charged) and it is shown by GET /me/context as plan_intent. It is removed when a subscription of the person is born (a trial, a payment) or the person picks another plan, and it expires PLANS.INTENT_TTL_DAYS days after it was chosen. The plan must exist, be active and public, price_id (optional) must be an active price of it, and quantity (optional, 2.1r) the seats, only for a price per seat: the checkout finds them in plan_intent.quantity and sends them in POST /me/subscription. Otherwise 400 with data.errors (plan_code, price_id or quantity). POST /auth/register accepts the same object as plan_intent, but there an invalid one is ignored.
          */
         put: operations["putMePlanIntent"];
         post?: never;
@@ -2464,7 +2484,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /me/sessions */
+        /** My sessions, the newest first (current marks the one of this request) */
         get: operations["getMeSessions"];
         put?: never;
         post?: never;
@@ -2500,13 +2520,13 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency. complimentary (2.1p.2) is true when the platform gave the plan (POST /subscriptions; in a covered workspace, when the plan of the agency is complimentary): nothing is charged, subscription.next_charge and renewal_notice_at are null and subscription.ends_at is the day it ends (null: no end). Renewing or changing it answers 409 complimentary; buying a plan (POST /me/subscription) replaces it with the paid one.
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency. complimentary (2.1p.2) is true when the platform gave the plan (POST /subscriptions; in a covered workspace, when the plan of the agency is complimentary): nothing is charged, subscription.next_charge and renewal_notice_at are null and subscription.ends_at is the day it ends (null: no end). Renewing or changing it answers 409 complimentary; buying a plan (POST /me/subscription) replaces it with the paid one. seats (2.1r) says how many people fit: per_seat (the plan is paid per seat), quantity (the seats bought, or given with a complimentary plan), limit, used (active members plus pending invitations) and available; null when the app has no seats. On a per-seat price subscription.price.amount is of one seat and subscription.price.total of all of them; next_charge and scheduled_change are always totals.
          */
         get: operations["getMeSubscription"];
         put?: never;
         /**
          * Start the payment of a plan (or its free trial)
-         * @description A plan with a free trial starts it for the owner (once per user, or once per owner account when PLANS.TRIAL_PER_OWNER_ACCOUNT is on). With PLANS.TRIAL_PAYMENT_METHOD "end" (GET /app/capabilities billing.trial_payment_method) the trial starts with no payment method and the answer has payment null. With "start" the answer has a payment of purpose trial_setup (amount 0): the client follows payment.next_action to save a payment method, nothing is charged, and the subscription becomes trialing only when the method is saved (until then subscription is null). At the end of the trial the saved method is charged; a refusal gives past_due. Canceling during the trial charges nothing. Send trial: true when the person only asked for the free trial: if the owner cannot have it (it was used, even a second ago in another tab, or the price has none) the answer is 409 with data { reason: "trial_not_available" } and NO payment is made and no coupon is redeemed; without trial (or false) a plan whose trial is not available is paid. A plan the company does not fit (its members and invitations, its client workspaces: GET /me/subscription/fit) answers 409 with data { reason: "plan_over_limit", over } and nothing is charged. The same Idempotency-Key repeated after the trial started answers the trial again (200). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
+         * @description A plan with a free trial starts it for the owner (once per user, or once per owner account when PLANS.TRIAL_PER_OWNER_ACCOUNT is on). With PLANS.TRIAL_PAYMENT_METHOD "end" (GET /app/capabilities billing.trial_payment_method) the trial starts with no payment method and the answer has payment null. With "start" the answer has a payment of purpose trial_setup (amount 0): the client follows payment.next_action to save a payment method, nothing is charged, and the subscription becomes trialing only when the method is saved (until then subscription is null). At the end of the trial the saved method is charged; a refusal gives past_due. Canceling during the trial charges nothing. With "start", a coupon that applies and a provider that renews by itself (Stripe, PayPal "automatic": it would charge its full price when the trial ends), the trial starts with no payment method, as with "end" (payment null, 2.1r): the owner is asked to pay the discounted amount before it ends. Send trial: true when the person only asked for the free trial: if the owner cannot have it (it was used, even a second ago in another tab, or the price has none) the answer is 409 with data { reason: "trial_not_available" } and NO payment is made and no coupon is redeemed; without trial (or false) a plan whose trial is not available is paid. A plan the company does not fit (its members and invitations, its client workspaces: GET /me/subscription/fit) answers 409 with data { reason: "plan_over_limit", over } and nothing is charged. On a price per seat (per_seat in GET /plans) quantity says how many seats to buy and the charge is amount x quantity (2.1r); without it, the seats in use now; fewer than those answer the same 409 plan_over_limit. quantity on a price that is not per seat, or another number than the seats it has when it pays one more period of its own plan, answers 400 with data.errors (quantity). The same Idempotency-Key repeated after the trial started answers the trial again (200). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
          */
         post: operations["postMeSubscription"];
         delete?: never;
@@ -2655,6 +2675,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/subscription/seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the number of seats of a plan paid per seat: more now (prorated charge), fewer at the end of the period
+         * @description 2.1r. quantity is the seats the company will have in total, not how many to add. More seats apply now and the billing date does not move: only the added seats are charged, for the time left of the period (payment and next_action, like POST /me/subscription/change; the seats are there when the payment succeeds), and the next renewal charges all of them. A charge under PLANS.MIN_PRORATED_CHARGE (the last hours of a period) is not made: payment is null and the seats are there at once. Fewer seats wait for the end of the period (change.status "scheduled", subscription.scheduled_change.quantity; POST /me/subscription/change/cancel undoes it) and must be enough for the active members plus the pending invitations: otherwise 409 with data { reason: "plan_over_limit", over }. In a free trial both apply now and nothing is charged. 400 when the plan is not per seat or it already has that number; 409 covered_by_agency in a workspace its agency pays for, 409 complimentary when the platform gave the plan. While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it). Multi-tenant: needs organization.billing.
+         */
+        post: operations["postMeSubscriptionSeats"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/subscription/seats/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What buying or giving back seats would do (what is charged now, the credit, the dates), changing nothing
+         * @description 2.1r, for a plan paid per seat. Query quantity is the seats the company would have in total. The answer is the one of GET /me/subscription/change/quote (the same code as POST /me/subscription/seats, so charge_now is what it charges): applies is now for more seats and period_end for fewer. For more seats charge_now is only the added ones for the time left (until added_seats_until), credit is 0 and the dates stay: new_amount is charged on new_period_end, the date it already had. over is not empty when they are fewer than the ones in use: the change would answer 409 plan_over_limit. 400 when the plan is not per seat or it already has that number. Multi-tenant: needs organization.billing.
+         */
+        get: operations["getMeSubscriptionSeatsQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/usage": {
         parameters: {
             query?: never;
@@ -2662,7 +2722,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The quotas of the plan: the limit, what is used, what is left and when it resets */
+        /**
+         * The quotas of the plan: the limit, what is used, what is left and when it resets
+         * @description seats (2.1r) are the seats of the company, as GET /me/subscription says them. On a plan paid per seat the metric members has the number of seats as its limit.
+         */
         get: operations["getMeUsage"];
         put?: never;
         post?: never;
@@ -2683,7 +2746,7 @@ export interface paths {
         put?: never;
         /**
          * Write a notification, or add its version in another language
-         * @description A new code makes a notification, in language (the default one when it is missing). A code that exists makes its version in another language: each person gets the version of its language, else the one of the default language, else the oldest. A new version takes type, required_send_email and email_template from the notification (they are the same in every version), and action_url when it is not sent. 409 version_exists when the code already has that language; 400 invalid_language when the language is not an active one.
+         * @description A new code makes a notification, in language (the default one when it is missing). A code that exists makes its version in another language: each person gets the version of its language, else the one of the default language, else the oldest. A new version takes type, required_send_email and email_template from the notification (they are the same in every version), and action_url when it is not sent. The code of the refusal is in data.reason: 409 version_exists (the code already has that language: edit that version), 400 invalid_language (not an active language), 400 invalid_type (not one of NOTIFICATIONS.TYPES) and 400 system_notification (a notice of the system has its versions since the start).
          */
         post: operations["postNotificationAdd"];
         delete?: never;
@@ -2704,7 +2767,7 @@ export interface paths {
         post?: never;
         /**
          * Delete one version of a notification (?id=)
-         * @description Deleting the last version deletes the notification. A notification of the system keeps at least one version (400 system_notification).
+         * @description Deleting the last version deletes the notification. A notification of the system keeps at least one version, and a notice of the system is never deleted (400 system_notification): its original text comes back with POST /Notification/restore.
          */
         delete: operations["deleteNotificationDelete"];
         options?: never;
@@ -2722,7 +2785,7 @@ export interface paths {
         get?: never;
         /**
          * Edit one version of a notification (?id=)
-         * @description Only the fields sent change. type, required_send_email and email_template change in every version of the notification. The code never changes.
+         * @description Only the fields sent change. type, required_send_email and email_template change in every version of the notification. The code never changes (400 code_immutable). language moves the version to another language: 400 invalid_language when it is not an active one, 409 version_exists when another version has it; those codes come in data.reason. A notice of the system (customized is not null) only changes its subject, email_message and notification_message, with the variables of its field variables: from then on that text goes out to whoever reads that language. Any other change is a 400 with one entry per field in data.errors: params.reason not_editable (the code decides that field) or unknown_variable (params.variable is the wrong one, params.allowed the valid ones). With editable: false every change is a 400 not_editable.
          */
         put: operations["putNotificationEdit"];
         post?: never;
@@ -2739,7 +2802,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Notification/get */
+        /** Get one notification by its id */
         get: operations["getNotificationGet"];
         put?: never;
         post?: never;
@@ -2756,7 +2819,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Notification/get_all */
+        /** List the notifications */
         get: operations["getNotificationGetAll"];
         put?: never;
         post?: never;
@@ -2786,6 +2849,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/Notification/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put back the original text of a notice of the system (?id=)
+         * @description The version goes out with the text of Tenshi again, as if nobody had changed it. 400 no_original_text for a notification somebody wrote, 400 not_editable for a notice whose text comes from the code of the project (editable: false).
+         */
+        post: operations["postNotificationRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/Notification/send_test": {
         parameters: {
             query?: never;
@@ -2797,7 +2880,7 @@ export interface paths {
         put?: never;
         /**
          * Send me a test of a notification
-         * @description It goes to the user who calls, on the channels it has, in the version of its language; with language, in that version (404 when it does not exist).
+         * @description It goes to the user who calls, on the channels it has, in the version of its language; with language, in that version (404 when it does not exist). A notice of the system goes out with sample data and the text of today: yours if you changed it.
          */
         post: operations["postNotificationSendTest"];
         delete?: never;
@@ -2891,7 +2974,7 @@ export interface paths {
         put?: never;
         /**
          * Invite an email to the active organization (the answer has the token and the link, only now)
-         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself. accept_url and the button of the email use the custom domain of the company while it applies (GET /organization/branding, custom_domain). 402 reason seats_limit when the plan has no free seat.
+         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself. accept_url and the button of the email use the custom domain of the company while it applies (GET /organization/branding, custom_domain). 402 reason seats_limit when there is no free seat: per_seat true says the plan is paid per seat (buy more with POST /me/subscription/seats); false, that another plan is needed.
          */
         post: operations["postOrganizationInvitationAdd"];
         delete?: never;
@@ -3021,7 +3104,7 @@ export interface paths {
         get?: never;
         /**
          * Change the role or the state of a member (its sessions in the organization end)
-         * @description Needs organization.member_manage. A suspended member gives its seat back, so bringing it back (status active) needs a free one in the plan: 402 with reason seats_limit, metric members, limit, used (members and invitations), plan and upgrade_available when there is none (TENANCY.SEATS with the module billing).
+         * @description Needs organization.member_manage. A suspended member gives its seat back, so bringing it back (status active) needs a free one in the plan: 402 with reason seats_limit, metric members, limit, used (members and invitations), plan, upgrade_available and per_seat (true: more seats can be bought, POST /me/subscription/seats) when there is none (TENANCY.SEATS with the module billing).
          */
         put: operations["putOrganizationMemberEdit"];
         post?: never;
@@ -3960,7 +4043,7 @@ export interface paths {
         put?: never;
         /**
          * A button of the fake checkout: sends the signed webhook and goes back to the application
-         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). result: pay_save (pays and saves the card), pay_once (pays, no saved method), decline, cancel (sends nothing) on the checkout pages; approve, fail on the 3-D Secure screen. The event goes through POST /payments/webhooks/fake's own path (signature, stored once, queue). 303 to PAYMENTS.RETURN_URL (CANCEL_URL for cancel); the embedded page answers HTML. 403 without the token of the page, 409 when the payment is no longer waiting.
+         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). result: pay_save (pays and saves the card), pay_once (pays, no saved method), decline, cancel (sends nothing) on the checkout pages; approve, fail on the 3-D Secure screen. The event goes through POST /payments/webhooks/fake's own path (signature, stored once, queue). 303 to PAYMENTS.RETURN_URL (CANCEL_URL for cancel), at the custom domain of the company when the payment started with a valid return_host (checked again here); the embedded page answers HTML. 403 without the token of the page, 409 when the payment is no longer waiting.
          */
         post: operations["postPaymentsFakeCheckoutByPaymentByResult"];
         delete?: never;
@@ -3998,7 +4081,7 @@ export interface paths {
         };
         /**
          * Checkout page of the fake provider for an iframe (embedded flow, test mode)
-         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). The only page that may be framed, and only by SERVER.CORS.ALLOWED_ORIGINS (frame-ancestors). After a button it tells the parent with postMessage { type: "tenshi:fake-payment", payment, status } to COMPANY.FRONT_END_HOST.
+         * @description A page for a browser (HTML), not part of the JSON API. Public: the id of a pending payment of the fake provider is the key, and the buttons carry a token of the page. 404 while PAYMENTS.PROVIDERS.FAKE.ENABLED is false (the production guard refuses the fake provider). The only page that may be framed, and only by SERVER.CORS.ALLOWED_ORIGINS (frame-ancestors). After a button it tells the parent with postMessage { type: "tenshi:fake-payment", payment, status } to COMPANY.FRONT_END_HOST. A payment started with a valid return_host: that domain may frame it and gets the message.
          */
         get: operations["getPaymentsFakeCheckoutEmbedded"];
         put?: never;
@@ -4055,7 +4138,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a price of a plan (amounts in minor units) */
+        /**
+         * Create a price of a plan (amounts in minor units)
+         * @description per_seat: true makes the amount the price of ONE person each period: the company buys a number of seats and pays amount x seats (2.1r). It needs multi-tenant mode with TENANCY.SEATS on, is never a lifetime price, and answers 400 with data.errors (per_seat) otherwise. With it, the limit members of the plan is the number of seats bought.
+         */
         post: operations["postPlanPriceAdd"];
         delete?: never;
         options?: never;
@@ -4223,7 +4309,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The public plans with their prices, and the payment providers that are on (no login needed) */
+        /**
+         * The public plans with their prices, and the payment providers that are on (no login needed)
+         * @description name and description come in the language of Accept-Language when the plan has a version in it (PUT /plan/edit, translations), else the original one (2.1r.2). GET /me/subscription and every other route that names a plan to a person do the same.
+         */
         get: operations["getPlans"];
         put?: never;
         post?: never;
@@ -4516,7 +4605,7 @@ export interface paths {
         };
         /**
          * PUBLIC: what a stranger sees of a company, by its custom domain
-         * @description Needs the API key, no JWT: the front end asks it when a request arrives at a host that is not its own. The same answer as GET /organization/branding/public, plus the slug. The same 404 (reason not_found) answers a domain nobody has, one that is pending or failed, a company that is not active, a plan without white_label and custom_domain, and TENANCY.CUSTOM_DOMAINS off. A port in host is ignored. Kept 30 seconds (Cache-Control: public, max-age=30).
+         * @description Needs the API key, no JWT: the front end asks it when a request arrives at a host that is not its own. The same answer as GET /organization/branding/public, plus the slug and organization_id. organization_id is for the server of the front end; do not print it in a public page. The companies of a signed person that open at the host: GET /me/organizations/by-domain. The same 404 (reason not_found) answers a domain nobody has, one that is pending or failed, a company that is not active, a plan without white_label and custom_domain, and TENANCY.CUSTOM_DOMAINS off. A port in host is ignored. Kept 30 seconds (Cache-Control: public, max-age=30).
          */
         get: operations["getPublicBrandingByDomain"];
         put?: never;
@@ -4671,7 +4760,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /reports/logins */
+        /** The logins by user and day: first, last, how many and the time connected (session.report) */
         get: operations["getReportsLogins"];
         put?: never;
         post?: never;
@@ -4708,7 +4797,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /role/get_all */
+        /** List the roles below yours (their id, name and code; GET /roles says more) */
         get: operations["getRoleGetAll"];
         put?: never;
         post?: never;
@@ -4727,7 +4816,7 @@ export interface paths {
         };
         /**
          * The global roles of a level lower than the caller's
-         * @description Nobody sees the roles of their own level or higher (the super admin sees all). GET /roles/:code of one of those answers 404, as if it did not exist.
+         * @description Nobody sees the roles of their own level or higher (the super admin sees all). GET /roles/:code of one of those answers 404, as if it did not exist. name and description: In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role.
          */
         get: operations["getRoles"];
         put?: never;
@@ -4784,7 +4873,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /semantic_note/add */
+        /** Create a new semantic note */
         post: operations["postSemanticNoteAdd"];
         delete?: never;
         options?: never;
@@ -4799,7 +4888,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /semantic_note/get_all */
+        /** List the semantic notes */
         get: operations["getSemanticNoteGetAll"];
         put?: never;
         post?: never;
@@ -4841,7 +4930,7 @@ export interface paths {
         put?: never;
         /**
          * Give a complimentary plan to a company (multi-tenant) or a user (single): no payment, ever (admin)
-         * @description Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? | forever? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? | forever? }. 2.1p.2: the plan is COMPLIMENTARY (the comped plans of Chargebee and Recurly): complimentary true, never charged, never past_due, no notice to pay, out of the revenue metrics. forever: true renews it by itself, free, each period until the platform ends it; current_period_end (a future date) ends it that day; with neither it ends at the end of one period of the plan. Both together, a date in the past or a forever that is not a boolean answer 400 with data.errors. When it ends the owner is on the default plan (the plan fit pauses what no longer fits). Each free period gives the credits of the plan. The current subscription of the owner ends now (a paid one counts as churn with reason admin). An agency in parent billing covers its workspaces with it.
+         * @description Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? | forever? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? | forever? }. 2.1p.2: the plan is COMPLIMENTARY (the comped plans of Chargebee and Recurly): complimentary true, never charged, never past_due, no notice to pay, out of the revenue metrics. forever: true renews it by itself, free, each period until the platform ends it; current_period_end (a future date) ends it that day; with neither it ends at the end of one period of the plan. Both together, a date in the past or a forever that is not a boolean answer 400 with data.errors. When it ends the owner is on the default plan (the plan fit pauses what no longer fits). quantity (2.1r) gives that many seats with the plan, whatever its limit members says; without it the limit of the plan applies. Each free period gives the credits of the plan. The current subscription of the owner ends now (a paid one counts as churn with reason admin). An agency in parent billing covers its workspaces with it.
          */
         post: operations["postSubscriptions"];
         delete?: never;
@@ -4860,7 +4949,7 @@ export interface paths {
         get?: never;
         /**
          * Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin)
-         * @description Multi-tenant mode: a route of the platform. The super admin, or a platform role outside every company, changes the subscription of any company (the audit says via platform when it is not its active one); anyone acting inside a company gets a 403. status canceled or expired ends it now.
+         * @description Multi-tenant mode: a route of the platform. The super admin, or a platform role outside every company, changes the subscription of any company (the audit says via platform when it is not its active one); anyone acting inside a company gets a 403. status canceled or expired ends it now. plan_code and quantity (2.1r) change the plan (its price goes with it) and the seats of a COMPLIMENTARY subscription. On a paid one they answer 409 with data { reason: "paid_subscription", errors } and nothing changes: its owner changes them (POST /me/subscription/change or /seats) and they are charged, or the platform gives a complimentary plan (POST /subscriptions), which ends the paid one.
          */
         put: operations["putSubscriptionsById"];
         post?: never;
@@ -4879,7 +4968,7 @@ export interface paths {
         };
         /**
          * The business metrics of the platform: MRR, ARR, subscriptions by state and plan, trials, churn by reason, revenue and 12 months
-         * @description A route of the platform (permission subscription.metrics_read; multi-tenant mode: the super admin, or a platform role outside every company; anyone acting inside a company gets a 403). Amounts are minor units BY CURRENCY ({ "USD": 12000, "CRC": 450000 }): amounts of different currencies are never added. mrr is what the next renewal of every active subscription charges, per month (a year is divided by 12), with the price the subscription is on now minus the recurring discount of its coupon and never minus its credit; a past_due subscription still in its grace days counts unless mrr_past_due is exclude; trials, paused companies and prepaid or lifetime prices do not. arr is mrr x 12. counts, plans and mrr are about NOW; the rest (new_subscriptions, trials_started, trials_converted, conversion_rate, churned, churned_by_reason, churn_rate, revenue) is about the range from..to (a date alone means the whole day in UTC; the default is the last 30 days; at most 366 days). series is the last 12 calendar months. The definitions (MRR, ARR, churn, conversion, revenue) are in "Business metrics" of the billing guide. A 400 names the field when from, to or mrr_past_due is wrong. Kept 60 seconds when the module cache is on.
+         * @description A route of the platform (permission subscription.metrics_read; multi-tenant mode: the super admin, or a platform role outside every company; anyone acting inside a company gets a 403). Amounts are minor units BY CURRENCY ({ "USD": 12000, "CRC": 450000 }): amounts of different currencies are never added. mrr is what the next renewal of every active subscription charges, per month (a year is divided by 12), with the price the subscription is on now (times its seats when it is per seat; paid_seats is their total) minus the recurring discount of its coupon and never minus its credit; a past_due subscription still in its grace days counts unless mrr_past_due is exclude; trials, paused companies and prepaid or lifetime prices do not. arr is mrr x 12. counts, plans and mrr are about NOW; the rest (new_subscriptions, trials_started, trials_converted, conversion_rate, churned, churned_by_reason, churn_rate, revenue) is about the range from..to (a date alone means the whole day in UTC; the default is the last 30 days; at most 366 days). series is the last 12 calendar months. The definitions (MRR, ARR, churn, conversion, revenue) are in "Business metrics" of the billing guide. A 400 names the field when from, to or mrr_past_due is wrong. Kept 60 seconds when the module cache is on.
          */
         get: operations["getSubscriptionsMetrics"];
         put?: never;
@@ -4899,7 +4988,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /udc/add */
+        /** Create a new value of a list */
         post: operations["postUdcAdd"];
         delete?: never;
         options?: never;
@@ -4916,7 +5005,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /udc/add_multiple */
+        /** Create several values of the lists */
         post: operations["postUdcAddMultiple"];
         delete?: never;
         options?: never;
@@ -4934,7 +5023,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /udc/delete */
+        /** Delete one value of a list */
         delete: operations["deleteUdcDelete"];
         options?: never;
         head?: never;
@@ -4950,7 +5039,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /udc/delete_multiple */
+        /** Delete several values of the lists */
         post: operations["postUdcDeleteMultiple"];
         delete?: never;
         options?: never;
@@ -4966,7 +5055,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /udc/edit */
+        /** Edit one value of a list */
         put: operations["putUdcEdit"];
         post?: never;
         delete?: never;
@@ -4988,7 +5077,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** PATCH /udc/edit_multiple */
+        /** Edit several values of the lists, each with its changes */
         patch: operations["patchUdcEditMultiple"];
         trace?: never;
     };
@@ -5005,7 +5094,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** PATCH /udc/edit_multiple_by_ids */
+        /** Edit several values of the lists with the same changes */
         patch: operations["patchUdcEditMultipleByIds"];
         trace?: never;
     };
@@ -5016,7 +5105,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /udc/get */
+        /** Get one value of a list by its id */
         get: operations["getUdcGet"];
         put?: never;
         post?: never;
@@ -5033,7 +5122,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /udc/get_all */
+        /** List the values of the lists */
         get: operations["getUdcGetAll"];
         put?: never;
         post?: never;
@@ -5067,7 +5156,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /uploads */
+        /** My uploads with their progress, the newest first */
         get: operations["getUploads"];
         put?: never;
         post?: never;
@@ -5207,7 +5296,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /User/add */
+        /** Create a new user */
         post: operations["postUserAdd"];
         delete?: never;
         options?: never;
@@ -5225,7 +5314,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /User/delete */
+        /** Delete one user */
         delete: operations["deleteUserDelete"];
         options?: never;
         head?: never;
@@ -5240,7 +5329,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /User/edit */
+        /** Edit one user */
         put: operations["putUserEdit"];
         post?: never;
         delete?: never;
@@ -5256,7 +5345,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /User/get */
+        /** Get one user by its id */
         get: operations["getUserGet"];
         put?: never;
         post?: never;
@@ -5273,7 +5362,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /User/get_all */
+        /** List the users */
         get: operations["getUserGetAll"];
         put?: never;
         post?: never;
@@ -5310,7 +5399,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /usernotification/delete */
+        /** Delete one of the notifications sent to users */
         delete: operations["deleteUsernotificationDelete"];
         options?: never;
         head?: never;
@@ -5324,7 +5413,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /usernotification/get */
+        /** Get one of the notifications sent to users, by its id */
         get: operations["getUsernotificationGet"];
         put?: never;
         post?: never;
@@ -5341,7 +5430,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /usernotification/get_all */
+        /** List the notifications sent to users */
         get: operations["getUsernotificationGetAll"];
         put?: never;
         post?: never;
@@ -5392,7 +5481,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /usernotification/mine */
+        /** My notifications (the bell of the front end), the newest first */
         get: operations["getUsernotificationMine"];
         put?: never;
         post?: never;
@@ -5426,7 +5515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /usernotification/unread_count */
+        /** How many notifications I have not read */
         get: operations["getUsernotificationUnreadCount"];
         put?: never;
         post?: never;
@@ -5460,7 +5549,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /users/{id}/sessions */
+        /** The sessions of a user, the newest first (session.read) */
         get: operations["getUsersByIdSessions"];
         put?: never;
         post?: never;
@@ -5569,7 +5658,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /webhooks/endpoints/{id}/deliveries */
+        /** The deliveries of an endpoint, the newest first */
         get: operations["getWebhooksEndpointsByIdDeliveries"];
         put?: never;
         post?: never;
@@ -5653,7 +5742,7 @@ export interface components {
             };
         };
         ApiErrorData: {
-            /** @description The stable code of a business rule that refused the request (invitation_used, last_owner...). Every 402 and every 429 of a quota or a rate limit has one: insufficient_credits (buy credits), quota_exceeded (402: change plan; 429: wait), rate_limited and provider_rate_limited (wait), seats_limit, feature_not_in_plan, client_workspaces_limit (change plan) */
+            /** @description The stable code of a business rule that refused the request (invitation_used, last_owner...). Every 402 and every 429 of a quota or a rate limit has one: insufficient_credits (buy credits), quota_exceeded (402: change plan; 429: wait), rate_limited and provider_rate_limited (wait), seats_limit (change plan, or buy seats when per_seat is true), feature_not_in_plan, client_workspaces_limit (change plan) */
             reason?: string;
             /** @description The quota that was spent (reason quota_exceeded, seats_limit, client_workspaces_limit) */
             metric?: string;
@@ -5664,6 +5753,14 @@ export interface components {
              * @description When the quota starts again (reason quota_exceeded); null when it never resets
              */
             resets_at?: string | null;
+            /** @description Reason insufficient_credits on a route that charges an action: its code (GET /me/credits/prices) */
+            action?: string;
+            /** @description Reason insufficient_credits on such a route: what the action costs */
+            credits?: number | null;
+            /** @description Reason insufficient_credits on such a route: what the owner has available */
+            available?: number | null;
+            /** @description Reason seats_limit: the plan is paid per seat, so more seats can be bought without changing it (POST /me/subscription/seats) */
+            per_seat?: boolean;
             /** @description One entry per field that is wrong, for a validation */
             errors?: components["schemas"]["FieldError"][];
         } & {
@@ -5675,6 +5772,7 @@ export interface components {
             size: number;
             total_pages: number;
         };
+        /** AI credit rate */
         AiCreditRate: {
             id?: number;
             provider?: string;
@@ -5687,6 +5785,7 @@ export interface components {
             /** Format: date-time */
             updated_date?: string;
         };
+        /** Coupon */
         Coupon: {
             id?: number;
             code?: string;
@@ -5710,6 +5809,7 @@ export interface components {
             /** Format: date-time */
             updated_date?: string;
         };
+        /** Credit pack */
         CreditPack: {
             id?: number;
             name?: string;
@@ -5722,7 +5822,9 @@ export interface components {
             created_date?: string;
             /** Format: date-time */
             updated_date?: string;
+            translations?: unknown;
         };
+        /** Document */
         Document: {
             id?: number;
             name?: unknown;
@@ -5739,6 +5841,7 @@ export interface components {
             /** Format: date-time */
             created_date?: string;
         };
+        /** Log */
         Log: {
             id?: number;
             method?: string;
@@ -5766,6 +5869,7 @@ export interface components {
             user_id?: string | null;
             ip_address?: string | null;
         };
+        /** Notification */
         Notification: {
             /**
              * @description Identifier of the notification.
@@ -5824,10 +5928,11 @@ export interface components {
              */
             action_url?: string | null;
             /**
-             * @description Language of the texts of this version, one of the active languages (en, es, pt-BR, zh-CN, ja). Each person gets the version of its language, else the one of the default language.
+             * @description Language of the texts of this version, one of the active languages (PREFERENCES.LANGUAGES). Without it, the default language. Each person gets the version of its language, else the one of the default language.
              * @example en
+             * @enum {string}
              */
-            language?: string;
+            language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
             /**
              * @description true = subject and messages are names of the email messages file, not plain texts.
              * @example false
@@ -5838,6 +5943,26 @@ export interface components {
              * @example false
              */
             readonly is_system?: boolean;
+            /**
+             * @description Which text of a system notice goes out in this language: false = the one of Tenshi, true = the one somebody wrote (POST /notification/restore goes back). null = a template: what goes out is always what it says here.
+             * @example false
+             */
+            readonly customized?: boolean | null;
+            /** @description false = a system notice of the code of the project that did not declare its variables (declareSystemNotice): its text comes from the code and an edit is refused (400 not_editable). */
+            editable?: boolean;
+            /** @description The variables the texts of a system notice may have, written {name}; any other one is refused when it is saved. [] in a template. */
+            variables?: {
+                /**
+                 * @description Its name: {name} in the text
+                 * @example plan
+                 */
+                name: string;
+                /**
+                 * @description What a person would read, with sample data, in the language of the version
+                 * @example Pro
+                 */
+                example: string;
+            }[];
             /**
              * Format: date-time
              * @description When it was created.
@@ -5893,10 +6018,11 @@ export interface components {
              */
             action_url?: string | null;
             /**
-             * @description Language of the texts of this version, one of the active languages (en, es, pt-BR, zh-CN, ja). Each person gets the version of its language, else the one of the default language.
+             * @description Language of the texts of this version, one of the active languages (PREFERENCES.LANGUAGES). Without it, the default language. Each person gets the version of its language, else the one of the default language.
              * @example en
+             * @enum {string}
              */
-            language?: string;
+            language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
             /**
              * @description true = subject and messages are names of the email messages file, not plain texts.
              * @example false
@@ -5920,6 +6046,12 @@ export interface components {
              * @example We changed the password of your account.
              */
             email_message?: string;
+            /**
+             * @description Language of the texts of this version, one of the active languages (PREFERENCES.LANGUAGES). Without it, the default language. Each person gets the version of its language, else the one of the default language.
+             * @example en
+             * @enum {string}
+             */
+            language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
             /**
              * @description Category of the notification. One of NOTIFICATIONS.TYPES of the configuration.
              * @example SECURITY
@@ -5963,6 +6095,7 @@ export interface components {
             text_from_email_message_json?: boolean;
             is_deleted?: boolean;
         };
+        /** Organization */
         Organization: {
             id?: string;
             name?: string;
@@ -5983,6 +6116,7 @@ export interface components {
         OrganizationInput: {
             name?: string;
         };
+        /** Semantic note */
         SemanticNote: {
             id?: number;
             title?: string;
@@ -5996,6 +6130,7 @@ export interface components {
             content?: string;
             embedding?: number[];
         };
+        /** Value of a list */
         UnitDynamicCentral: {
             id?: number;
             code?: string;
@@ -6025,6 +6160,7 @@ export interface components {
             country_iso_code?: string | null;
             metadata?: unknown;
         };
+        /** User */
         User: {
             id?: string;
             card_id?: number | null;
@@ -6077,8 +6213,11 @@ export interface components {
             id: number;
             /** @description Declared in the code (declareCreditAction); it never changes */
             code: string;
+            /** @description The original name */
             name: string;
+            /** @description The original description */
             description: string | null;
+            translations: components["schemas"]["Translations"];
             /** @description What one run costs (0 = free) */
             credits: number;
             /** @description false = the action is free: nothing is reserved nor charged */
@@ -6091,6 +6230,22 @@ export interface components {
             updated_date: string;
         };
         CreditActionPriceList: components["schemas"]["CreditActionPrice"][];
+        CreditPackAdmin: {
+            id: number;
+            /** @description The original name */
+            name: string;
+            credits: number;
+            /** @description Minor units of the currency (700 = 7.00) */
+            price: number;
+            currency: string;
+            is_active: boolean;
+            sort_order: number;
+            /** Format: date-time */
+            created_date?: string;
+            /** Format: date-time */
+            updated_date?: string;
+            translations: components["schemas"]["Translations"];
+        };
         CreditWallet: {
             owner: {
                 /** @enum {string} */
@@ -6177,6 +6332,7 @@ export interface components {
             };
             role: {
                 code: string;
+                /** @description In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
                 name: string | null;
                 level: number;
                 /** @enum {string|null} */
@@ -6257,6 +6413,9 @@ export interface components {
             plan_intent: {
                 plan_code: string;
                 price_id: number | null;
+                /** @description The seats chosen, for a price per seat (2.1r); the checkout sends it as quantity */
+                quantity: number | null;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
                 plan_name: string;
                 /** Format: date-time */
                 created_date: string;
@@ -6272,9 +6431,11 @@ export interface components {
             /** @description The coupon, upper case */
             code: string;
             currency: string;
-            /** @description The price before the coupon */
+            /** @description The seats it was calculated with, on a per-seat price (null for the others). Added in 2.1r */
+            quantity: number | null;
+            /** @description The price before the coupon (on a per-seat price: the total of the seats) */
             price: number;
-            /** @description What the coupon takes off the first charge */
+            /** @description What the coupon takes off the first charge: once over the total, never per seat */
             discount_amount: number;
             /** @description What the first charge is: price minus discount_amount */
             total: number;
@@ -6344,8 +6505,9 @@ export interface components {
         CreditActionPricesList: {
             /** @description The action (export_pdf) */
             code: string;
-            /** @description What the screens show */
+            /** @description What the screens show. In the language of Accept-Language; the original text when it has no version in that language */
             name: string;
+            /** @description In the language of Accept-Language; the original text when it has no version in that language */
             description: string | null;
             /** @description What one run costs */
             credits: number;
@@ -6357,6 +6519,7 @@ export interface components {
             organization_name: string;
             /** @description The role it gives in that organization */
             role_code: string;
+            /** @description In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
             role_name: string | null;
             /** @description The name of who invited (its email when the account has no name) */
             invited_by_name: string | null;
@@ -6384,7 +6547,7 @@ export interface components {
             name: string;
             /** @description Its role in that organization */
             role_code: string;
-            /** @description The name of that role, as that organization sees it (its own roles included); null when the role no longer exists. Show this, never the code */
+            /** @description The name of that role, as that organization sees it (its own roles included); null when the role no longer exists. Show this, never the code. In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
             role_name: string | null;
             /** Format: date-time */
             last_used_at: string | null;
@@ -6417,6 +6580,8 @@ export interface components {
             provider: string;
             purpose: string;
             plan_code?: string | null;
+            /** @description 2.1r: the seats it pays (amount is already the total); in a change (purpose change), the seats after it, so more seats on the same price say 5 when 2 were added to 3. null when what it pays is not per seat */
+            quantity?: number | null;
             subscription_id?: number | null;
             /** @description Minor units of the currency (700 = 7.00) */
             amount_refunded?: number;
@@ -6448,6 +6613,8 @@ export interface components {
             /** @description subscription, renewal, change, credits... */
             purpose: string;
             plan_code?: string | null;
+            /** @description The seats it pays (amount is already the total); null when what it pays is not per seat. Added in 2.1r */
+            quantity?: number | null;
             subscription_id?: number | null;
             /** @description Minor units of the currency (700 = 7.00) */
             amount_refunded?: number;
@@ -6480,7 +6647,9 @@ export interface components {
         PlanIntent: {
             plan_code: string;
             price_id: number | null;
-            /** @description The name of the plan */
+            /** @description The seats the person chose (null: none, or the price is not per seat). Added in 2.1r */
+            quantity: number | null;
+            /** @description The name of the plan. In the language of Accept-Language; the original text when it has no version in that language */
             plan_name: string;
             /**
              * Format: date-time
@@ -6515,6 +6684,7 @@ export interface components {
             };
             lines: {
                 description: string;
+                /** @description The seats, in a plan paid per seat (amount is already their total); 1 in the other lines */
                 quantity: number;
                 /** @description Minor units of the currency (700 = 7.00) */
                 amount: number;
@@ -6553,6 +6723,8 @@ export interface components {
         MySubscription: {
             plan: components["schemas"]["Plan"] | null;
             subscription: components["schemas"]["CurrentSubscription"] | null;
+            /** @description The seats of the company; null when the app has no seats (single mode, or TENANCY.SEATS is off). Added in 2.1r */
+            seats: components["schemas"]["SeatUse"] | null;
             /** @description true: the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription, so a plan with a trial starts it */
             trial_available: boolean;
             /** @description true: the plan was given by the platform (subscription.complimentary; in a client workspace covered by its agency, the plan of the agency is). The web shows "Complimentary plan" and subscription.ends_at. Added in 2.1p.2 */
@@ -6576,6 +6748,8 @@ export interface components {
             /** @description The user that owns it (the payer) */
             user_id: string;
             plan_code: string;
+            /** @description The seats of the company: the ones it bought on a per-seat price, or the ones the platform gave with a complimentary plan. That many people fit (the limit members of the plan does not count). null: the plan is not by seat and its limit members applies. Added in 2.1r */
+            quantity: number | null;
             /** @enum {string} */
             status: "trialing" | "active" | "past_due" | "canceled" | "expired";
             /** Format: date-time */
@@ -6650,6 +6824,8 @@ export interface components {
             /** @description The user that owns it (the payer) */
             user_id: string;
             plan_code: string;
+            /** @description The seats of the company: the ones it bought on a per-seat price, or the ones the platform gave with a complimentary plan. That many people fit (the limit members of the plan does not count). null: the plan is not by seat and its limit members applies. Added in 2.1r */
+            quantity: number | null;
             /** @enum {string} */
             status: "trialing" | "active" | "past_due" | "canceled" | "expired";
             /** Format: date-time */
@@ -6710,10 +6886,16 @@ export interface components {
             price: {
                 /** @description The price the subscription is on */
                 price_id: number;
-                /** @description What one more period costs at this price, before a coupon. What the next period charges is subscription.next_charge (it can be the price of a downgrade that waits, minus the coupon and the credit) */
+                /** @description The amount of the price: with per_seat true, of one person each period */
                 amount: number;
                 /** @description The amount as a decimal text ("190.00") */
                 amount_display: string;
+                /** @description true: the price is per person. Added in 2.1r */
+                per_seat: boolean;
+                /** @description What one more period costs at this price (amount x the seats on a per-seat price, else the amount), before a coupon. What the next period charges is subscription.next_charge (it can be the price of a downgrade that waits, minus the coupon and the credit). Added in 2.1r */
+                total: number;
+                /** @description The total as a decimal text */
+                total_display: string;
                 currency: string;
                 /** @enum {string} */
                 type: "recurring" | "prepaid" | "lifetime";
@@ -6731,7 +6913,9 @@ export interface components {
                 price_id: number;
                 /** @description The plan of that price */
                 plan_code: string;
-                /** @description The list price of the next period */
+                /** @description The seats of the next period (null: the price is not per seat). Added in 2.1r */
+                quantity: number | null;
+                /** @description The list price of the next period (on a per-seat price: the total of its seats) */
                 amount: number;
                 /** @description What the coupon of the owner takes off */
                 discount: number;
@@ -6749,11 +6933,14 @@ export interface components {
             } | null;
             /** @description The downgrade that waits for the end of the period (POST /me/subscription/change/cancel undoes it); null when none waits or the subscription is set to end at the period end */
             scheduled_change: {
-                /** @description The price the subscription moves to */
+                /** @description The price the subscription moves to (the one it has when only the seats change) */
                 price_id: number;
                 plan_code: string;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
                 plan_name: string;
-                /** @description What the new price charges each period */
+                /** @description The seats it will have (null: the price is not per seat). Added in 2.1r */
+                quantity: number | null;
+                /** @description What it will charge each period (on a per-seat price: the total of those seats) */
                 amount: number;
                 /** @description The amount as a decimal text ("7.00") */
                 amount_display: string;
@@ -6795,13 +6982,17 @@ export interface components {
             to_price_id: number;
             to_plan_code: string;
             currency: string;
-            /** @description The price it is on */
+            /** @description The seats it has now (null: its price is not per seat). Added in 2.1r */
+            from_quantity: number | null;
+            /** @description The seats it would have (null: the new price is not per seat). Added in 2.1r */
+            to_quantity: number | null;
+            /** @description What each period costs now (with its seats, on a per-seat price) */
             current_amount: number;
-            /** @description The new price */
+            /** @description What each period would cost (with the new seats, on a per-seat price) */
             new_amount: number;
-            /** @description The unused part of the current period */
+            /** @description The unused part of the current period (0 when only seats are added: that period goes on) */
             credit: number;
-            /** @description What the change charges at once (the same code as the change) */
+            /** @description What the change charges at once (the same code as the change). 0 also when it would be under PLANS.MIN_PRORATED_CHARGE, which no provider accepts */
             charge_now: number;
             /** @description Credit that stays with the owner when it is more than the new price */
             leftover_credit: number;
@@ -6809,10 +7000,21 @@ export interface components {
             credit_display: string;
             /** Format: date-time */
             effective_at: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description The period the subscription has after the change (the same one when only seats are added)
+             */
             new_period_start: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When new_amount is charged next
+             */
             new_period_end: string;
+            /**
+             * Format: date-time
+             * @description Only for more seats on the same price: charge_now pays the added seats until this date, and the billing date does not move. null for any other change. Added in 2.1r
+             */
+            added_seats_until: string | null;
         };
         PlanFit: {
             plan_code: string;
@@ -6820,12 +7022,16 @@ export interface components {
             fits: boolean;
             /** @description Empty when it fits. The quotas of a period (*_per_month) never count */
             over: components["schemas"]["PlanFitOver"][];
+            /** @description 2.1r: the seats it was measured with, when the request sent them: they take the place of the limit members of the plan */
+            quantity?: number;
         };
         ResumeResult: {
             id: number;
             /** @description The user that owns it (the payer) */
             user_id: string;
             plan_code: string;
+            /** @description The seats of the company: the ones it bought on a per-seat price, or the ones the platform gave with a complimentary plan. That many people fit (the limit members of the plan does not count). null: the plan is not by seat and its limit members applies. Added in 2.1r */
+            quantity: number | null;
             /** @enum {string} */
             status: "trialing" | "active" | "past_due" | "canceled" | "expired";
             /** Format: date-time */
@@ -6888,6 +7094,8 @@ export interface components {
         Usage: {
             /** @description The code of the plan */
             plan: string;
+            /** @description The seats of the company; null when the app has no seats (single mode, or TENANCY.SEATS is off). Added in 2.1r */
+            seats: components["schemas"]["SeatUse"] | null;
             metrics: {
                 metric: string;
                 /**
@@ -6991,7 +7199,9 @@ export interface components {
         };
         OrganizationRole: {
             code: string;
+            /** @description In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
             name: string;
+            /** @description In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
             description: string | null;
             level: number;
             /**
@@ -7247,7 +7457,7 @@ export interface components {
                 members: number;
                 by_plan: {
                     plan_code: string | null;
-                    /** @description The name of the plan (null without a plan or when it no longer exists): show this, never the code */
+                    /** @description The name of the plan (null without a plan or when it no longer exists): show this, never the code. In the language of Accept-Language; the original text when it has no version in that language */
                     plan_name: string | null;
                     count: number;
                 }[];
@@ -7289,7 +7499,7 @@ export interface components {
             /** @description From the account; null when it no longer exists */
             email: string | null;
             role_code: string;
-            /** @description The name of the role as that company sees it; null when the role no longer exists */
+            /** @description The name of the role as that company sees it; null when the role no longer exists. In the language of Accept-Language for the roles Tenshi ships; as it was written when a person named the role */
             role_name: string | null;
             /** @enum {string} */
             status: "active" | "suspended" | "removed";
@@ -7355,6 +7565,8 @@ export interface components {
              * @enum {string|null}
              */
             subscription_status: "trialing" | "active" | "past_due" | null;
+            /** @description 2.1r: the seats of its subscription (bought on a plan per seat, or given with a complimentary one): how many people fit. null: the limit members of the plan applies */
+            seats: number | null;
             /** @description Credits left; only present when the credits module is on (null: it never had a wallet) */
             credit_balance?: number | null;
             /** @description 2.1p: the oldest active owner (null: none, like a client workspace its agency still owns) */
@@ -7460,6 +7672,8 @@ export interface components {
             provider: string;
             purpose: string;
             plan_code?: string | null;
+            /** @description 2.1r: the seats it pays (amount is already the total); in a change (purpose change), the seats after it, so more seats on the same price say 5 when 2 were added to 3. null when what it pays is not per seat */
+            quantity?: number | null;
             subscription_id?: number | null;
             /** @description Minor units of the currency (700 = 7.00) */
             amount_refunded?: number;
@@ -7517,10 +7731,12 @@ export interface components {
             id: number;
             /** @enum {string} */
             type: "recurring" | "prepaid" | "lifetime";
-            /** @description Minor units of the currency (700 = 7.00) */
+            /** @description Minor units of the currency (700 = 7.00). With per_seat true it is what ONE person costs each period: the charge is amount x seats */
             amount: number;
             /** @description The amount as a decimal text ("7.00") */
             amount_display: string;
+            /** @description true: the price is per person; the company buys a number of seats (quantity) and that many people fit. Added in 2.1r */
+            per_seat: boolean;
             /** @description ISO 4217, upper case */
             currency: string;
             /**
@@ -7551,11 +7767,15 @@ export interface components {
             id: number;
             /** @description Never changes */
             code: string;
+            /** @description The original name */
             name: string;
+            /** @description The original description */
             description?: string | null;
             /** @description The first price to sell (0 for a free plan) */
             price: number;
             price_display: string;
+            /** @description Whether that first price is per person (see per_seat of each price) */
+            per_seat: boolean;
             currency: string;
             /** @enum {string|null} */
             interval?: "day" | "week" | "month" | "year" | null;
@@ -7578,6 +7798,7 @@ export interface components {
             }[];
             /** @description The plan of whoever has no subscription */
             is_default: boolean;
+            translations: components["schemas"]["Translations"];
             prices: components["schemas"]["PlanPriceAdmin"][];
             is_public: boolean;
             /** @enum {string} */
@@ -7617,6 +7838,8 @@ export interface components {
             hide_powered_by: boolean;
             /** @description The slug of the company (its sign-in page on the main domain is /o/{slug}/sign-in) */
             slug: string | null;
+            /** @description The id of the company, for the server of the front end (it filters the companies of the person); do not print it in a public page */
+            organization_id: string;
         };
         TlsAllowed: {
             /** @description Always true: a domain that may not is a 404 */
@@ -7627,6 +7850,8 @@ export interface components {
             /** @description The user that owns it (the payer) */
             user_id: string;
             plan_code: string;
+            /** @description The seats of the company: the ones it bought on a per-seat price, or the ones the platform gave with a complimentary plan. That many people fit (the limit members of the plan does not count). null: the plan is not by seat and its limit members applies. Added in 2.1r */
+            quantity: number | null;
             /** @enum {string} */
             status: "trialing" | "active" | "past_due" | "canceled" | "expired";
             /** Format: date-time */
@@ -7694,7 +7919,7 @@ export interface components {
                 last_name: string | null;
                 email: string | null;
             };
-            /** @description The name of the plan (null when the plan no longer exists) */
+            /** @description The original name of the plan (null when the plan no longer exists) */
             plan_name: string | null;
         };
         SubscriptionMetrics: {
@@ -7722,7 +7947,7 @@ export interface components {
              * @enum {string}
              */
             mrr_past_due: "include" | "exclude";
-            /** @description Monthly recurring revenue now: the price the next renewal charges (the current price minus the recurring discount of the coupon, never minus the credit), normalized to a month, of every active subscription and, with mrr_past_due include, every past_due one in its grace days. No trials, no paused ones, no prepaid or lifetime prices. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
+            /** @description Monthly recurring revenue now: the price the next renewal charges (the current price, times its seats when it is per seat, minus the recurring discount of the coupon, never minus the credit), normalized to a month, of every active subscription and, with mrr_past_due include, every past_due one in its grace days. No trials, no paused ones, no prepaid or lifetime prices. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
             mrr: {
                 [key: string]: number;
             };
@@ -7740,12 +7965,16 @@ export interface components {
             };
             /** @description The current complimentary subscriptions now (plans the platform gave with POST /subscriptions), not paused. They are not in counts, plans, mrr, new_subscriptions nor churn. Added in 2.1p.2 */
             complimentary_active: number;
-            /** @description By plan: the subscribers (active and past_due, not paused) and their mrr */
+            /** @description The seats paid now: the sum of the seats of the subscriptions on a per-seat price (active and past_due, not paused, not complimentary). 0 when no plan is sold per seat. Added in 2.1r */
+            paid_seats: number;
+            /** @description By plan: the subscribers (active and past_due, not paused), their paid seats and their mrr */
             plans: {
                 plan_code: string;
                 /** @description null when the plan no longer exists */
                 plan_name: string | null;
                 subscribers: number;
+                /** @description The paid_seats of the plan. Added in 2.1r */
+                paid_seats: number;
                 /** @description The mrr of the plan. By currency, in minor units: { "USD": 12000, "CRC": 450000 }. Amounts of different currencies are never added; {} when there is none */
                 mrr: {
                     [key: string]: number;
@@ -7799,11 +8028,15 @@ export interface components {
             id: number;
             /** @description Never changes */
             code: string;
+            /** @description In the language of Accept-Language; the original text when it has no version in that language */
             name: string;
+            /** @description In the language of Accept-Language; the original text when it has no version in that language */
             description?: string | null;
             /** @description The first price to sell (0 for a free plan) */
             price: number;
             price_display: string;
+            /** @description Whether that first price is per person (see per_seat of each price) */
+            per_seat: boolean;
             currency: string;
             /** @enum {string|null} */
             interval?: "day" | "week" | "month" | "year" | null;
@@ -7832,10 +8065,12 @@ export interface components {
             id: number;
             /** @enum {string} */
             type: "recurring" | "prepaid" | "lifetime";
-            /** @description Minor units of the currency (700 = 7.00) */
+            /** @description Minor units of the currency (700 = 7.00). With per_seat true it is what ONE person costs each period: the charge is amount x seats */
             amount: number;
             /** @description The amount as a decimal text ("7.00") */
             amount_display: string;
+            /** @description true: the price is per person; the company buys a number of seats (quantity) and that many people fit. Added in 2.1r */
+            per_seat: boolean;
             /** @description ISO 4217, upper case */
             currency: string;
             /**
@@ -7852,6 +8087,13 @@ export interface components {
             /** @enum {string} */
             status: "active" | "archived";
         };
+        /** @description The versions of the texts in other languages (en, es, pt-BR, zh-CN, ja; only the ones that are on). A text that is missing uses the original. {} when nothing is translated */
+        Translations: {
+            [key: string]: {
+                name?: string;
+                description?: string;
+            };
+        };
         ClientOverviewItem: {
             id: string;
             name: string;
@@ -7867,6 +8109,7 @@ export interface components {
             };
             plan: {
                 code: string | null;
+                /** @description In the language of Accept-Language; the original text when it has no version in that language */
                 name: string | null;
             };
             /**
@@ -7923,10 +8166,22 @@ export interface components {
             /** @description How many daily checks in a row did not find the TXT record (3: failed) */
             failed_checks: number;
         };
+        SeatUse: {
+            /** @description true: the plan is paid per seat, so more can be bought (POST /me/subscription/seats) */
+            per_seat: boolean;
+            /** @description The seats bought (or given with a complimentary plan); null: the plan is not by seat */
+            quantity: number | null;
+            /** @description How many people fit: quantity, or the limit members of the plan (null: no limit) */
+            limit: number | null;
+            /** @description The seats in use now: active members plus pending invitations */
+            used: number;
+            /** @description The free ones (null: no limit) */
+            available: number | null;
+        };
         PlanFitOver: {
             /** @description members (with TENANCY.SEATS: active members plus pending invitations) or client_workspaces (with TENANCY.SUB_ACCOUNTS: the workspaces the agency owns, not paused, handed over nor closed) */
             metric: string;
-            /** @description The limit of the plan */
+            /** @description The limit of the plan (the seats to buy, on a per-seat price) */
             limit: number;
             /** @description What is active now */
             used: number;
@@ -7939,17 +8194,27 @@ export interface components {
             id: number;
             subscription_id: number;
             from_price_id: number | null;
+            /** @description The same as from_price_id when only the seats change */
             to_price_id: number;
+            /** @description The seats before (null: that price is not per seat). Added in 2.1r */
+            from_quantity: number | null;
+            /** @description The seats after (null: that price is not per seat). Added in 2.1r */
+            to_quantity: number | null;
             /** @enum {string} */
             kind: "upgrade" | "downgrade";
             /** @enum {string} */
             status: "pending_payment" | "applied" | "scheduled" | "canceled" | "failed";
             /** Format: date-time */
             effective_at: string;
-            /** @description The unused part of the current period */
+            /** @description The unused part of the current period (0 when only seats are added) */
             credit: number;
             /** @description What is charged now */
             charge: number;
+            /**
+             * Format: date-time
+             * @description Only when seats are added on the same price: charge pays the added seats until this date, and the dates of the period do not move. null for any other change. Added in 2.1r
+             */
+            added_seats_until: string | null;
             payment_id?: number | null;
             /** Format: date-time */
             created_date?: string;
@@ -7972,6 +8237,7 @@ export interface components {
         };
         CreditPackOnSale: {
             id: number;
+            /** @description In the language of Accept-Language; the original text when it has no version in that language */
             name: string;
             credits: number;
             /** @description Minor units of the currency (700 = 7.00) */
@@ -7992,6 +8258,7 @@ export interface components {
             balance_after: number;
             reserved_after: number;
             available_after: number;
+            /** @description Why. The charge of an action says its name: in /me/credits/history in the language of Accept-Language, when the action has a version in it */
             reason: string | null;
             reference: string | null;
             /** @description The action of spendCredits that held (reserve) or spent (consume) the credits, such as export_pdf; null for the rest (AI calls, plans, packs) */
@@ -8440,7 +8707,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "DELETE /ai_credit_rate/delete"
+                     *       "info": "Delete one AI credit rate"
                      *     }
                      */
                     "application/json": {
@@ -8557,7 +8824,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "GET /ai_credit_rate/get"
+                     *       "info": "Get one AI credit rate by its id"
                      *     }
                      */
                     "application/json": {
@@ -8605,7 +8872,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "GET /ai_credit_rate/get_all"
+                     *       "info": "List the AI credit rates"
                      *     }
                      */
                     "application/json": {
@@ -9172,7 +9439,11 @@ export interface operations {
     };
     getAiUsage: {
         parameters: {
-            query?: never;
+            query?: {
+                user_id?: string;
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9193,16 +9464,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /ai/usage"
+                     *       "info": "My use of the AI, the newest first (the super admin sees every user, or one with user_id)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -10543,6 +10822,7 @@ export interface operations {
                     plan_intent?: {
                         plan_code: string;
                         price_id?: number | null;
+                        quantity?: number | null;
                     };
                 };
             };
@@ -11029,7 +11309,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "DELETE /coupon/delete"
+                     *       "info": "Delete one coupon"
                      *     }
                      */
                     "application/json": {
@@ -11175,7 +11455,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "GET /coupon/get"
+                     *       "info": "Get one coupon by its id"
                      *     }
                      */
                     "application/json": {
@@ -11194,6 +11474,8 @@ export interface operations {
     getCouponGetAll: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "code" | "name" | "status" | "redeemed_count" | "expires_at" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
@@ -11254,6 +11536,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["Coupon"];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -11284,9 +11567,16 @@ export interface operations {
                 "application/json": {
                     /** @description What one run costs from now on (0 = free) */
                     credits?: number;
-                    /** @description What the screens show */
+                    /** @description What the screens show (the original: the one of who has no translation) */
                     name?: string;
                     description?: string | null;
+                    /** @description language -> its texts, for example { "es": { "name": "Equipo" } }. Only what is sent changes: an empty text (or null) removes that translation, null in a language removes the language and null for everything removes them all. Only the languages that are on (GET /app/capabilities); anything else answers 400 with data.errors (translations.es.name) */
+                    translations?: {
+                        [key: string]: {
+                            name?: string | null;
+                            description?: string | null;
+                        } | null;
+                    } | null;
                     /** @description false = the action is free (nothing is reserved nor charged) */
                     is_active?: boolean;
                 };
@@ -11311,13 +11601,19 @@ export interface operations {
                      *         "code": "export_pdf",
                      *         "name": "Export to PDF",
                      *         "description": "A report as a PDF file",
+                     *         "translations": {
+                     *           "es": {
+                     *             "name": "Exportar a PDF",
+                     *             "description": "Un informe en un archivo PDF"
+                     *           }
+                     *         },
                      *         "credits": 8,
                      *         "is_active": true,
                      *         "declared": true,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "Change the price, the name or whether an action is active (its code never changes)"
+                     *       "info": "Change the price, the texts or whether an action is active (its code never changes)"
                      *     }
                      */
                     "application/json": {
@@ -11362,6 +11658,12 @@ export interface operations {
                      *         "code": "export_pdf",
                      *         "name": "Export to PDF",
                      *         "description": "A report as a PDF file",
+                     *         "translations": {
+                     *           "es": {
+                     *             "name": "Exportar a PDF",
+                     *             "description": "Un informe en un archivo PDF"
+                     *           }
+                     *         },
                      *         "credits": 5,
                      *         "is_active": true,
                      *         "declared": true,
@@ -11412,6 +11714,12 @@ export interface operations {
                      *           "code": "export_pdf",
                      *           "name": "Export to PDF",
                      *           "description": "A report as a PDF file",
+                     *           "translations": {
+                     *             "es": {
+                     *               "name": "Exportar a PDF",
+                     *               "description": "Un informe en un archivo PDF"
+                     *             }
+                     *           },
                      *           "credits": 5,
                      *           "is_active": true,
                      *           "declared": true,
@@ -11447,6 +11755,14 @@ export interface operations {
                 /**
                  * @example {
                  *       "name": "500 credits",
+                 *       "translations": {
+                 *         "es": {
+                 *           "name": "500 créditos"
+                 *         },
+                 *         "ja": {
+                 *           "name": "500 クレジット"
+                 *         }
+                 *       },
                  *       "credits": 500,
                  *       "price": 1500,
                  *       "currency": "USD",
@@ -11455,8 +11771,14 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description The name people see */
+                    /** @description The name people see (the original: the one of who has no translation) */
                     name: string;
+                    /** @description language -> its texts, for example { "es": { "name": "Equipo" } }. Only what is sent changes: an empty text (or null) removes that translation, null in a language removes the language and null for everything removes them all. Only the languages that are on (GET /app/capabilities); anything else answers 400 with data.errors (translations.es.name) */
+                    translations?: {
+                        [key: string]: {
+                            name?: string | null;
+                        } | null;
+                    } | null;
                     /** @description How many credits the pack gives */
                     credits: number;
                     /** @description Minor units of the currency (700 = 7.00), never a decimal number */
@@ -11488,13 +11810,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "name": "<name>",
-                     *         "credits": 0,
-                     *         "price": 0,
-                     *         "currency": "<currency>",
-                     *         "is_active": false,
-                     *         "sort_order": 0,
+                     *         "id": 1,
+                     *         "name": "500 credits",
+                     *         "translations": {
+                     *           "es": {
+                     *             "name": "500 créditos"
+                     *           },
+                     *           "ja": {
+                     *             "name": "500 クレジット"
+                     *           }
+                     *         },
+                     *         "credits": 500,
+                     *         "price": 1500,
+                     *         "currency": "USD",
+                     *         "is_active": true,
+                     *         "sort_order": 1,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
@@ -11503,7 +11833,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["CreditPack"];
+                        data: components["schemas"]["CreditPackAdmin"];
                         info?: string | null;
                     };
                 };
@@ -11546,9 +11876,10 @@ export interface operations {
                      *         "is_active": false,
                      *         "sort_order": 0,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
-                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *         "updated_date": "2026-01-01T00:00:00.000Z",
+                     *         "translations": null
                      *       },
-                     *       "info": "DELETE /credit_pack/delete"
+                     *       "info": "Delete one credit pack"
                      *     }
                      */
                     "application/json": {
@@ -11577,12 +11908,22 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "is_active": false
+                 *       "translations": {
+                 *         "es": {
+                 *           "name": "500 créditos"
+                 *         }
+                 *       }
                  *     }
                  */
                 "application/json": {
-                    /** @description The name people see */
+                    /** @description The name people see (the original: the one of who has no translation) */
                     name?: string;
+                    /** @description language -> its texts, for example { "es": { "name": "Equipo" } }. Only what is sent changes: an empty text (or null) removes that translation, null in a language removes the language and null for everything removes them all. Only the languages that are on (GET /app/capabilities); anything else answers 400 with data.errors (translations.es.name) */
+                    translations?: {
+                        [key: string]: {
+                            name?: string | null;
+                        } | null;
+                    } | null;
                     /**
                      * @description false takes it off sale without deleting it
                      * @default true
@@ -11608,13 +11949,21 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "name": "<name>",
-                     *         "credits": 0,
-                     *         "price": 0,
-                     *         "currency": "<currency>",
-                     *         "is_active": false,
-                     *         "sort_order": 0,
+                     *         "id": 1,
+                     *         "name": "500 credits",
+                     *         "translations": {
+                     *           "es": {
+                     *             "name": "500 créditos"
+                     *           },
+                     *           "ja": {
+                     *             "name": "500 クレジット"
+                     *           }
+                     *         },
+                     *         "credits": 500,
+                     *         "price": 1500,
+                     *         "currency": "USD",
+                     *         "is_active": true,
+                     *         "sort_order": 1,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
@@ -11623,7 +11972,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["CreditPack"];
+                        data: components["schemas"]["CreditPackAdmin"];
                         info?: string | null;
                     };
                 };
@@ -11659,22 +12008,30 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 0,
-                     *         "name": "<name>",
-                     *         "credits": 0,
-                     *         "price": 0,
-                     *         "currency": "<currency>",
-                     *         "is_active": false,
-                     *         "sort_order": 0,
+                     *         "id": 1,
+                     *         "name": "500 credits",
+                     *         "translations": {
+                     *           "es": {
+                     *             "name": "500 créditos"
+                     *           },
+                     *           "ja": {
+                     *             "name": "500 クレジット"
+                     *           }
+                     *         },
+                     *         "credits": 500,
+                     *         "price": 1500,
+                     *         "currency": "USD",
+                     *         "is_active": true,
+                     *         "sort_order": 1,
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "GET /credit_pack/get"
+                     *       "info": "One pack of credits (admin)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["CreditPack"];
+                        data: components["schemas"]["CreditPackAdmin"];
                         info?: string | null;
                     };
                 };
@@ -11707,23 +12064,33 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": {
-                     *         "id": 0,
-                     *         "name": "<name>",
-                     *         "credits": 0,
-                     *         "price": 0,
-                     *         "currency": "<currency>",
-                     *         "is_active": false,
-                     *         "sort_order": 0,
-                     *         "created_date": "2026-01-01T00:00:00.000Z",
-                     *         "updated_date": "2026-01-01T00:00:00.000Z"
-                     *       },
-                     *       "info": "GET /credit_pack/get_all"
+                     *       "data": [
+                     *         {
+                     *           "id": 1,
+                     *           "name": "500 credits",
+                     *           "translations": {
+                     *             "es": {
+                     *               "name": "500 créditos"
+                     *             },
+                     *             "ja": {
+                     *               "name": "500 クレジット"
+                     *             }
+                     *           },
+                     *           "credits": 500,
+                     *           "price": 1500,
+                     *           "currency": "USD",
+                     *           "is_active": true,
+                     *           "sort_order": 1,
+                     *           "created_date": "2026-01-01T00:00:00.000Z",
+                     *           "updated_date": "2026-01-01T00:00:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Every pack of credits, also the ones off sale (admin)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["CreditPack"];
+                        data: components["schemas"]["CreditPackAdmin"][];
                         info?: string | null;
                     };
                 };
@@ -11803,13 +12170,7 @@ export interface operations {
                      *           }
                      *         }
                      *       },
-                     *       "info": "The wallet of an owner and a page of its ledger (admin, credits.read)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "The wallet of an owner and a page of its ledger (admin, credits.read)"
                      *     }
                      */
                     "application/json": {
@@ -12103,7 +12464,7 @@ export interface operations {
                      *         "is_public": false,
                      *         "created_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "DELETE /Document/delete"
+                     *       "info": "Delete one document"
                      *     }
                      */
                     "application/json": {
@@ -12296,7 +12657,7 @@ export interface operations {
                      *           "created_date": "2026-01-01T00:00:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "GET /Document/get_all",
+                     *       "info": "List the documents",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -12357,7 +12718,7 @@ export interface operations {
                      *         "is_public": false,
                      *         "created_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "GET /Document/get_by_code"
+                     *       "info": "Get one document by its code"
                      *     }
                      */
                     "application/json": {
@@ -12422,7 +12783,7 @@ export interface operations {
                      *           "created_date": "2026-01-01T00:00:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "GET /Document/get_by_filters",
+                     *       "info": "Find documents by filters",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -13053,7 +13414,10 @@ export interface operations {
     };
     getExtractions: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -13074,16 +13438,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /extractions"
+                     *       "info": "My text extractions, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -13352,7 +13724,10 @@ export interface operations {
     };
     getImports: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -13373,16 +13748,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /imports"
+                     *       "info": "My CSV imports with their progress, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -13529,6 +13912,8 @@ export interface operations {
     getJobs: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "id" | "type" | "queue" | "status" | "attempts" | "run_at" | "created_date" | "finished_at";
                 order?: "asc" | "desc";
                 q?: string;
@@ -13571,6 +13956,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -13764,7 +14150,7 @@ export interface operations {
                      *         "ip_address": "<ip_address>",
                      *         "user_id": "<user_id>"
                      *       },
-                     *       "info": "POST /Log/add"
+                     *       "info": "Create a new log"
                      *     }
                      */
                     "application/json": {
@@ -13817,7 +14203,7 @@ export interface operations {
                      *         "ip_address": "<ip_address>",
                      *         "user_id": "<user_id>"
                      *       },
-                     *       "info": "GET /Log/get_by_filters"
+                     *       "info": "Find logs by filters"
                      *     }
                      */
                     "application/json": {
@@ -14755,6 +15141,7 @@ export interface operations {
                      *         "plan_intent": {
                      *           "plan_code": "pro",
                      *           "price_id": 12,
+                     *           "quantity": null,
                      *           "plan_name": "Pro",
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         },
@@ -14838,6 +15225,7 @@ export interface operations {
             query?: {
                 code?: string;
                 price_id?: number;
+                quantity?: number;
                 pack_id?: number;
             };
             header?: never;
@@ -14862,6 +15250,7 @@ export interface operations {
                      *       "data": {
                      *         "code": "WELCOME10",
                      *         "currency": "USD",
+                     *         "quantity": null,
                      *         "price": 700,
                      *         "discount_amount": 70,
                      *         "total": 630,
@@ -15056,13 +15445,7 @@ export interface operations {
                      *           "total_pages": 0
                      *         }
                      *       },
-                     *       "info": "My AI credit ledger, the newest first",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "My AI credit ledger, the newest first"
                      *     }
                      */
                     "application/json": {
@@ -15157,6 +15540,8 @@ export interface operations {
                     flow?: string;
                     payment_method_token?: string;
                     manual_method?: string;
+                    /** @description Where the customer comes back after the provider's page: the address the app is open at (location.host), when it is the custom domain of the company. It only counts while that domain opens the active company (the rule of GET /me/organizations/by-domain); any other text is ignored, never an error, and the customer comes back to the main domain. Added in 2.1r.2 */
+                    return_host?: string;
                 };
             };
         };
@@ -15187,6 +15572,7 @@ export interface operations {
                      *           "provider": "<provider>",
                      *           "purpose": "<purpose>",
                      *           "plan_code": "<plan_code>",
+                     *           "quantity": 0,
                      *           "subscription_id": 0,
                      *           "amount_refunded": 0,
                      *           "failure_reason": "<failure_reason>",
@@ -15455,13 +15841,7 @@ export interface operations {
                      *           "expires_at": "2026-01-22T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "The invitations waiting for you in any company (pending, not expired, of a company you are not in)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "The invitations waiting for you in any company (pending, not expired, of a company you are not in)"
                      *     }
                      */
                     "application/json": {
@@ -15513,13 +15893,7 @@ export interface operations {
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "role_code": "member"
                      *       },
-                     *       "info": "Join a company with one invitation of GET /me/invitations (then enter it with POST /me/organization)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Join a company with one invitation of GET /me/invitations (then enter it with POST /me/organization)"
                      *     }
                      */
                     "application/json": {
@@ -15699,6 +16073,61 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getMeOrganizationsByDomain: {
+        parameters: {
+            query: {
+                host: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
+                     *           "name": "Example Inc.",
+                     *           "role_code": "member",
+                     *           "role_name": "Member",
+                     *           "last_used_at": "2026-12-01T09:00:00.000Z",
+                     *           "current": true,
+                     *           "status": "active",
+                     *           "suspended_reason": null,
+                     *           "kind": "standard",
+                     *           "agency": null,
+                     *           "paused": false
+                     *         }
+                     *       ],
+                     *       "info": "The organizations of the user that open at a host (a custom domain)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["MyOrganization"][];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postMePassword: {
         parameters: {
             query?: never;
@@ -15754,6 +16183,8 @@ export interface operations {
     getMePayments: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "id" | "amount" | "status" | "provider" | "created_date" | "succeeded_at";
                 order?: "asc" | "desc";
                 q?: string;
@@ -15797,6 +16228,7 @@ export interface operations {
                      *           "provider": "stripe",
                      *           "purpose": "subscription",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "subscription_id": 12,
                      *           "amount_refunded": 0,
                      *           "failure_reason": null,
@@ -15817,6 +16249,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["PaymentsList"];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -15862,6 +16295,7 @@ export interface operations {
                      *         "provider": "stripe",
                      *         "purpose": "subscription",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "subscription_id": 12,
                      *         "amount_refunded": 0,
                      *         "failure_reason": null,
@@ -15925,6 +16359,7 @@ export interface operations {
                      *         "provider": "stripe",
                      *         "purpose": "subscription",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "subscription_id": 12,
                      *         "amount_refunded": 0,
                      *         "failure_reason": null,
@@ -16003,6 +16438,7 @@ export interface operations {
                      *         "provider": "stripe",
                      *         "purpose": "subscription",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "subscription_id": 12,
                      *         "amount_refunded": 0,
                      *         "failure_reason": null,
@@ -16183,8 +16619,9 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "plan_code": "pro",
-                 *       "price_id": 12
+                 *       "plan_code": "team",
+                 *       "price_id": 21,
+                 *       "quantity": 5
                  *     }
                  */
                 "application/json": {
@@ -16192,6 +16629,8 @@ export interface operations {
                     plan_code: string;
                     /** @description One of the active prices of that plan; null or missing = the plan only */
                     price_id?: number | null;
+                    /** @description The seats chosen, only for a price per seat (per_seat in GET /plans); null or missing = none chosen. The checkout sends it in POST /me/subscription. Added in 2.1r */
+                    quantity?: number | null;
                 };
             };
         };
@@ -16210,9 +16649,10 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "plan_code": "pro",
-                     *         "price_id": 12,
-                     *         "plan_name": "Pro",
+                     *         "plan_code": "team",
+                     *         "price_id": 21,
+                     *         "quantity": 5,
+                     *         "plan_name": "Team",
                      *         "created_date": "2026-12-01T09:00:00.000Z"
                      *       },
                      *       "info": "Keep the plan the person chose before paying (it replaces the one there was)"
@@ -16527,7 +16967,10 @@ export interface operations {
     };
     getMeReceipts: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -16560,16 +17003,24 @@ export interface operations {
                      *           "refunded_total": 0
                      *         }
                      *       ],
-                     *       "info": "My receipts (the organization's in multi-tenant mode), newest first"
+                     *       "info": "My receipts (the organization's in multi-tenant mode), newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ReceiptsList"];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -16690,7 +17141,10 @@ export interface operations {
     };
     getMeSessions: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -16711,16 +17165,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /me/sessions"
+                     *       "info": "My sessions, the newest first (current marks the one of this request)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -16798,6 +17260,7 @@ export interface operations {
                      *           "description": "For small teams",
                      *           "price": 700,
                      *           "price_display": "7.00",
+                     *           "per_seat": false,
                      *           "currency": "USD",
                      *           "interval": "month",
                      *           "trial_days": 7,
@@ -16807,6 +17270,7 @@ export interface operations {
                      *               "type": "recurring",
                      *               "amount": 700,
                      *               "amount_display": "7.00",
+                     *               "per_seat": false,
                      *               "currency": "USD",
                      *               "interval": "month",
                      *               "interval_count": 1,
@@ -16842,6 +17306,7 @@ export interface operations {
                      *           "id": 41,
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "status": "active",
                      *           "current_period_start": "2026-12-01T09:00:00.000Z",
                      *           "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -16864,6 +17329,9 @@ export interface operations {
                      *             "price_id": 12,
                      *             "amount": 700,
                      *             "amount_display": "7.00",
+                     *             "per_seat": false,
+                     *             "total": 700,
+                     *             "total_display": "7.00",
                      *             "currency": "USD",
                      *             "type": "recurring",
                      *             "interval": "month",
@@ -16873,6 +17341,7 @@ export interface operations {
                      *             "price_id": 11,
                      *             "plan_code": "starter",
                      *             "plan_name": "Starter",
+                     *             "quantity": null,
                      *             "amount": 300,
                      *             "amount_display": "3.00",
                      *             "currency": "USD",
@@ -16882,6 +17351,7 @@ export interface operations {
                      *           "next_charge": {
                      *             "price_id": 11,
                      *             "plan_code": "starter",
+                     *             "quantity": null,
                      *             "amount": 300,
                      *             "discount": 50,
                      *             "credit": 100,
@@ -16896,6 +17366,13 @@ export interface operations {
                      *             "brand": "visa",
                      *             "last4": "4242"
                      *           }
+                     *         },
+                     *         "seats": {
+                     *           "per_seat": false,
+                     *           "quantity": null,
+                     *           "limit": 10,
+                     *           "used": 4,
+                     *           "available": 6
                      *         },
                      *         "trial_available": false,
                      *         "complimentary": false
@@ -16945,6 +17422,8 @@ export interface operations {
                     plan_code: string;
                     /** @description One of the active prices of the plan (for example the yearly one); without it, the first price to sell */
                     price_id?: number;
+                    /** @description On a per-seat price: how many seats to buy. Without it, the seats in use now (active members plus pending invitations), 1 at least. Fewer than the ones in use answers 409 plan_over_limit. Paying one more period of the plan it has keeps its seats (POST /me/subscription/seats changes them). Added in 2.1r */
+                    quantity?: number;
                     /** @description A coupon to redeem with this request (GET /me/coupons/quote shows what it does); the same Idempotency-Key never redeems twice */
                     coupon_code?: string;
                     /** @description true = the request only asks for the free trial: when the owner cannot have it (it was used, or the price has none) the answer is 409 trial_not_available and no payment is made. Without it (or false) a plan whose trial is not available is paid */
@@ -16957,6 +17436,8 @@ export interface operations {
                     payment_method_token?: string;
                     /** @description For a provider that is paid by hand (a bank transfer) */
                     manual_method?: string;
+                    /** @description Where the customer comes back after the provider's page: the address the app is open at (location.host), when it is the custom domain of the company. It only counts while that domain opens the active company (the rule of GET /me/organizations/by-domain); any other text is ignored, never an error, and the customer comes back to the main domain. Added in 2.1r.2 */
+                    return_host?: string;
                 };
             };
         };
@@ -16987,6 +17468,7 @@ export interface operations {
                      *           "provider": "stripe",
                      *           "purpose": "subscription",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "subscription_id": 41,
                      *           "amount_refunded": 0,
                      *           "failure_reason": null,
@@ -17003,6 +17485,7 @@ export interface operations {
                      *           "id": 41,
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "status": "active",
                      *           "current_period_start": "2026-12-01T09:00:00.000Z",
                      *           "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -17083,6 +17566,7 @@ export interface operations {
                      *         "id": 41,
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "status": "active",
                      *         "current_period_start": "2026-12-01T09:00:00.000Z",
                      *         "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -17144,6 +17628,8 @@ export interface operations {
                 "application/json": {
                     /** @description The id of the new price: an active recurring price (GET /plans). A number, not a text */
                     price_id: number;
+                    /** @description 2.1r: the seats to have, when the new price is per seat; without it, the seats it has or uses now. To change only the seats: POST /me/subscription/seats */
+                    quantity?: number;
                     /** @description The payment provider that charges the prorated amount of an upgrade (GET /plans payment_providers); a subscription that Tenshi charges with a saved card uses that card */
                     provider?: string;
                     /** @description direct, redirect... (GET /plans payment_providers flows) */
@@ -17152,6 +17638,8 @@ export interface operations {
                     payment_method_token?: string;
                     /** @description For a provider that is paid by hand (a bank transfer) */
                     manual_method?: string;
+                    /** @description Where the customer comes back after the provider's page: the address the app is open at (location.host), when it is the custom domain of the company. It only counts while that domain opens the active company (the rule of GET /me/organizations/by-domain); any other text is ignored, never an error, and the customer comes back to the main domain. Added in 2.1r.2 */
+                    return_host?: string;
                 };
             };
         };
@@ -17175,11 +17663,14 @@ export interface operations {
                      *           "subscription_id": 41,
                      *           "from_price_id": 12,
                      *           "to_price_id": 13,
+                     *           "from_quantity": null,
+                     *           "to_quantity": null,
                      *           "kind": "upgrade",
                      *           "status": "applied",
                      *           "effective_at": "2026-12-01T09:00:00.000Z",
                      *           "credit": 233,
                      *           "charge": 1767,
+                     *           "added_seats_until": null,
                      *           "payment_id": 91,
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         },
@@ -17187,6 +17678,7 @@ export interface operations {
                      *           "id": 41,
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "plan_code": "business",
+                     *           "quantity": null,
                      *           "status": "active",
                      *           "current_period_start": "2026-12-01T09:00:00.000Z",
                      *           "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -17218,6 +17710,7 @@ export interface operations {
                      *           "provider": "stripe",
                      *           "purpose": "change",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "subscription_id": 41,
                      *           "amount_refunded": 0,
                      *           "failure_reason": null,
@@ -17273,6 +17766,7 @@ export interface operations {
                      *         "id": 41,
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "status": "active",
                      *         "current_period_start": "2026-12-01T09:00:00.000Z",
                      *         "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -17295,6 +17789,9 @@ export interface operations {
                      *           "price_id": 12,
                      *           "amount": 700,
                      *           "amount_display": "7.00",
+                     *           "per_seat": false,
+                     *           "total": 700,
+                     *           "total_display": "7.00",
                      *           "currency": "USD",
                      *           "type": "recurring",
                      *           "interval": "month",
@@ -17304,6 +17801,7 @@ export interface operations {
                      *         "next_charge": {
                      *           "price_id": 11,
                      *           "plan_code": "starter",
+                     *           "quantity": null,
                      *           "amount": 300,
                      *           "discount": 50,
                      *           "credit": 100,
@@ -17338,6 +17836,7 @@ export interface operations {
         parameters: {
             query?: {
                 price_id?: number;
+                quantity?: number;
             };
             header?: never;
             path?: never;
@@ -17365,6 +17864,8 @@ export interface operations {
                      *         "from_price_id": 12,
                      *         "to_price_id": 13,
                      *         "to_plan_code": "business",
+                     *         "from_quantity": null,
+                     *         "to_quantity": null,
                      *         "currency": "USD",
                      *         "current_amount": 700,
                      *         "new_amount": 2000,
@@ -17376,6 +17877,7 @@ export interface operations {
                      *         "effective_at": "2026-12-01T09:00:00.000Z",
                      *         "new_period_start": "2026-12-01T09:00:00.000Z",
                      *         "new_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "added_seats_until": null,
                      *         "over": []
                      *       },
                      *       "info": "What a change of plan would do (up or down, what is charged now, the credit, the dates), changing nothing"
@@ -17398,6 +17900,7 @@ export interface operations {
         parameters: {
             query?: {
                 plan_code?: string;
+                quantity?: number;
             };
             header?: never;
             path?: never;
@@ -17482,6 +17985,8 @@ export interface operations {
                     payment_method_token?: string;
                     /** @description For a provider that is paid by hand (a bank transfer) */
                     manual_method?: string;
+                    /** @description Where the customer comes back after the provider's page: the address the app is open at (location.host), when it is the custom domain of the company. It only counts while that domain opens the active company (the rule of GET /me/organizations/by-domain); any other text is ignored, never an error, and the customer comes back to the main domain. Added in 2.1r.2 */
+                    return_host?: string;
                     /** @description A coupon to redeem with this request; the same Idempotency-Key never redeems twice */
                     coupon_code?: string;
                 };
@@ -17514,6 +18019,7 @@ export interface operations {
                      *           "provider": "stripe",
                      *           "purpose": "renewal",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "subscription_id": 41,
                      *           "amount_refunded": 0,
                      *           "failure_reason": null,
@@ -17530,6 +18036,7 @@ export interface operations {
                      *           "id": 41,
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "status": "active",
                      *           "current_period_start": "2026-12-01T09:00:00.000Z",
                      *           "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -17592,6 +18099,7 @@ export interface operations {
                      *         "id": 41,
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "status": "active",
                      *         "current_period_start": "2026-12-01T09:00:00.000Z",
                      *         "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -17627,6 +18135,205 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    postMeSubscriptionSeats: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required: a new value per operation (a UUID). The same key again answers the first result; the same key with another body answers 422.
+                 * @example {{idempotency_key}}
+                 */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "quantity": 5,
+                 *       "provider": "{{payment_provider}}",
+                 *       "flow": "direct",
+                 *       "payment_method_token": "{{payment_method_token}}"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The seats the company will have in total (not how many to add) */
+                    quantity: number;
+                    /** @description The payment provider of the prorated charge (GET /plans payment_providers) */
+                    provider?: string;
+                    /** @description direct, redirect... */
+                    flow?: string;
+                    /** @description The token of the payment method from the provider's client library (never card data) */
+                    payment_method_token?: string;
+                    /** @description For a provider that is paid by hand (a bank transfer) */
+                    manual_method?: string;
+                    /** @description Where the customer comes back after the provider's page: the address the app is open at (location.host), when it is the custom domain of the company. It only counts while that domain opens the active company (the rule of GET /me/organizations/by-domain); any other text is ignored, never an error, and the customer comes back to the main domain. Added in 2.1r.2 */
+                    return_host?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "change": {
+                     *           "id": 5,
+                     *           "subscription_id": 41,
+                     *           "from_price_id": 21,
+                     *           "to_price_id": 21,
+                     *           "from_quantity": 3,
+                     *           "to_quantity": 5,
+                     *           "kind": "upgrade",
+                     *           "status": "applied",
+                     *           "effective_at": "2026-12-16T21:00:00.000Z",
+                     *           "credit": 0,
+                     *           "charge": 700,
+                     *           "added_seats_until": "2027-01-01T09:00:00.000Z",
+                     *           "payment_id": 91,
+                     *           "created_date": "2026-12-16T21:00:00.000Z"
+                     *         },
+                     *         "subscription": {
+                     *           "id": 41,
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "plan_code": "team",
+                     *           "quantity": 5,
+                     *           "status": "active",
+                     *           "current_period_start": "2026-12-01T09:00:00.000Z",
+                     *           "current_period_end": "2027-01-01T09:00:00.000Z",
+                     *           "cancel_at_period_end": false,
+                     *           "canceled_at": null,
+                     *           "trial_ends_at": null,
+                     *           "past_due_since": null,
+                     *           "next_retry_at": null,
+                     *           "grace_ends_at": null,
+                     *           "renewal_attempts": 0,
+                     *           "ended_at": null,
+                     *           "provider": "stripe",
+                     *           "has_saved_payment_method": true,
+                     *           "renews_automatically": true,
+                     *           "renewal_notice_at": null,
+                     *           "complimentary": false,
+                     *           "ends_at": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *         },
+                     *         "payment": {
+                     *           "id": 90,
+                     *           "reference": "pay_8f3a1c",
+                     *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
+                     *           "amount": 700,
+                     *           "amount_display": "7.00",
+                     *           "currency": "USD",
+                     *           "status": "succeeded",
+                     *           "flow": "direct",
+                     *           "provider": "stripe",
+                     *           "purpose": "change",
+                     *           "plan_code": "team",
+                     *           "quantity": 5,
+                     *           "subscription_id": 41,
+                     *           "amount_refunded": 0,
+                     *           "failure_reason": null,
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "succeeded_at": "2026-12-01T09:00:00.000Z",
+                     *           "next_action": {
+                     *             "type": "none"
+                     *           }
+                     *         },
+                     *         "next_action": {
+                     *           "type": "none"
+                     *         }
+                     *       },
+                     *       "info": "Change the number of seats of a plan paid per seat: more now (prorated charge), fewer at the end of the period"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ChangeResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeSubscriptionSeatsQuote: {
+        parameters: {
+            query: {
+                quantity: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "kind": "upgrade",
+                     *         "applies": "now",
+                     *         "in_trial": false,
+                     *         "from_price_id": 21,
+                     *         "to_price_id": 21,
+                     *         "to_plan_code": "team",
+                     *         "from_quantity": 3,
+                     *         "to_quantity": 5,
+                     *         "currency": "USD",
+                     *         "current_amount": 2100,
+                     *         "new_amount": 3500,
+                     *         "credit": 0,
+                     *         "charge_now": 700,
+                     *         "leftover_credit": 0,
+                     *         "charge_now_display": "7.00",
+                     *         "credit_display": "0.00",
+                     *         "effective_at": "2026-12-16T21:00:00.000Z",
+                     *         "new_period_start": "2026-12-01T09:00:00.000Z",
+                     *         "new_period_end": "2027-01-01T09:00:00.000Z",
+                     *         "added_seats_until": "2027-01-01T09:00:00.000Z",
+                     *         "over": []
+                     *       },
+                     *       "info": "What buying or giving back seats would do (what is charged now, the credit, the dates), changing nothing"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["ChangeQuote"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMeUsage: {
         parameters: {
             query?: never;
@@ -17651,6 +18358,13 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "plan": "pro",
+                     *         "seats": {
+                     *           "per_seat": false,
+                     *           "quantity": null,
+                     *           "limit": 10,
+                     *           "used": 4,
+                     *           "available": 6
+                     *         },
                      *         "metrics": [
                      *           {
                      *             "metric": "exports_per_month",
@@ -17691,6 +18405,7 @@ export interface operations {
                  *       "code": "PASSWORD_CHANGED",
                  *       "subject": "Your password was changed",
                  *       "email_message": "We changed the password of your account.",
+                 *       "language": "en",
                  *       "type": "SECURITY",
                  *       "notification_message": "Your password was changed",
                  *       "another_message": "If it was not you, contact support.",
@@ -17734,6 +18449,14 @@ export interface operations {
                      *         "language": "en",
                      *         "text_from_email_message_json": false,
                      *         "is_system": false,
+                     *         "customized": false,
+                     *         "editable": false,
+                     *         "variables": [
+                     *           {
+                     *             "name": "plan",
+                     *             "example": "Pro"
+                     *           }
+                     *         ],
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "Write a notification, or add its version in another language"
@@ -17749,6 +18472,7 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -17792,6 +18516,14 @@ export interface operations {
                      *         "language": "en",
                      *         "text_from_email_message_json": false,
                      *         "is_system": false,
+                     *         "customized": false,
+                     *         "editable": false,
+                     *         "variables": [
+                     *           {
+                     *             "name": "plan",
+                     *             "example": "Pro"
+                     *           }
+                     *         ],
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "Delete one version of a notification (?id=)"
@@ -17871,6 +18603,14 @@ export interface operations {
                      *         "language": "en",
                      *         "text_from_email_message_json": false,
                      *         "is_system": false,
+                     *         "customized": false,
+                     *         "editable": false,
+                     *         "variables": [
+                     *           {
+                     *             "name": "plan",
+                     *             "example": "Pro"
+                     *           }
+                     *         ],
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "Edit one version of a notification (?id=)"
@@ -17887,6 +18627,7 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -17930,9 +18671,17 @@ export interface operations {
                      *         "language": "en",
                      *         "text_from_email_message_json": false,
                      *         "is_system": false,
+                     *         "customized": false,
+                     *         "editable": false,
+                     *         "variables": [
+                     *           {
+                     *             "name": "plan",
+                     *             "example": "Pro"
+                     *           }
+                     *         ],
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "GET /Notification/get"
+                     *       "info": "Get one notification by its id"
                      *     }
                      */
                     "application/json": {
@@ -17999,10 +18748,18 @@ export interface operations {
                      *           "language": "en",
                      *           "text_from_email_message_json": false,
                      *           "is_system": false,
+                     *           "customized": false,
+                     *           "editable": false,
+                     *           "variables": [
+                     *             {
+                     *               "name": "plan",
+                     *               "example": "Pro"
+                     *             }
+                     *           ],
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "GET /Notification/get_all",
+                     *       "info": "List the notifications",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -18066,6 +18823,14 @@ export interface operations {
                      *         "language": "en",
                      *         "text_from_email_message_json": false,
                      *         "is_system": false,
+                     *         "customized": false,
+                     *         "editable": false,
+                     *         "variables": [
+                     *           {
+                     *             "name": "plan",
+                     *             "example": "Pro"
+                     *           }
+                     *         ],
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
                      *       "info": "A notification by its code, in one language"
@@ -18081,6 +18846,73 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postNotificationRestore: {
+        parameters: {
+            query: {
+                id: string | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 3,
+                     *         "code": "PASSWORD_CHANGED",
+                     *         "type": "SECURITY",
+                     *         "subject": "Your password was changed",
+                     *         "email_message": "We changed the password of your account.",
+                     *         "notification_message": "Your password was changed",
+                     *         "another_message": "If it was not you, contact support.",
+                     *         "required_send_email": true,
+                     *         "email_template": "notification",
+                     *         "action_text": "Review my account",
+                     *         "action_url": "https://example.com/account/security",
+                     *         "language": "en",
+                     *         "text_from_email_message_json": false,
+                     *         "is_system": false,
+                     *         "customized": false,
+                     *         "editable": false,
+                     *         "variables": [
+                     *           {
+                     *             "name": "plan",
+                     *             "example": "Pro"
+                     *           }
+                     *         ],
+                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *       },
+                     *       "info": "Put back the original text of a notice of the system (?id=)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["Notification"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -18197,6 +19029,14 @@ export interface operations {
                      *           "language": "en",
                      *           "text_from_email_message_json": false,
                      *           "is_system": false,
+                     *           "customized": false,
+                     *           "editable": false,
+                     *           "variables": [
+                     *             {
+                     *               "name": "plan",
+                     *               "example": "Pro"
+                     *             }
+                     *           ],
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
@@ -18321,13 +19161,7 @@ export interface operations {
                      *         "accept_url": "https://app.example.com/accept-invitation/inv_7f3c9a1e5b",
                      *         "email_sent": true
                      *       },
-                     *       "info": "Send a pending or expired invitation again (a new link; the old one stops working)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Send a pending or expired invitation again (a new link; the old one stops working)"
                      *     }
                      */
                     "application/json": {
@@ -18392,13 +19226,7 @@ export interface operations {
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "role_code": "member"
                      *       },
-                     *       "info": "The invited user joins the organization (then enter it with POST /me/organization)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "The invited user joins the organization (then enter it with POST /me/organization)"
                      *     }
                      */
                     "application/json": {
@@ -18482,13 +19310,7 @@ export interface operations {
                      *         "accept_url": "https://app.example.com/accept-invitation/inv_7f3c9a1e5b",
                      *         "email_sent": true
                      *       },
-                     *       "info": "Invite an email to the active organization (the answer has the token and the link, only now)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Invite an email to the active organization (the answer has the token and the link, only now)"
                      *     }
                      */
                     "application/json": {
@@ -18553,13 +19375,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "invited_by_name": "Ana Rojas"
                      *       },
-                     *       "info": "Cancel a pending invitation",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Cancel a pending invitation"
                      *     }
                      */
                     "application/json": {
@@ -18624,13 +19440,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "invited_by_name": "Ana Rojas"
                      *       },
-                     *       "info": "One invitation of the active organization",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "One invitation of the active organization"
                      *     }
                      */
                     "application/json": {
@@ -18782,13 +19592,7 @@ export interface operations {
                      *         "created_date": "2026-01-01T00:00:00.000Z",
                      *         "updated_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "Hand the ownership of the active organization to another active member (the owner keeps a role below)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Hand the ownership of the active organization to another active member (the owner keeps a role below)"
                      *     }
                      */
                     "application/json": {
@@ -18872,13 +19676,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "Add an existing account (by user_id or email) as a member with a role, without an invitation (off by default)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Add an existing account (by user_id or email) as a member with a role, without an invitation (off by default)"
                      *     }
                      */
                     "application/json": {
@@ -18942,13 +19740,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "Remove a member (the row stays as removed)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Remove a member (the row stays as removed)"
                      *     }
                      */
                     "application/json": {
@@ -19028,13 +19820,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "Change the role or the state of a member (its sessions in the organization end)",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "Change the role or the state of a member (its sessions in the organization end)"
                      *     }
                      */
                     "application/json": {
@@ -19099,13 +19885,7 @@ export interface operations {
                      *         "created_date": "2026-01-15T10:30:00.000Z",
                      *         "updated_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "One member of the active organization",
-                     *       "pagination": {
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "size": 50,
-                     *         "total_pages": 1
-                     *       }
+                     *       "info": "One member of the active organization"
                      *     }
                      */
                     "application/json": {
@@ -21063,7 +21843,10 @@ export interface operations {
     };
     postOrganizationClientsByIdAssignments: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 id: string;
@@ -21107,13 +21890,20 @@ export interface operations {
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "Assign a person of the agency to a client workspace"
+                     *       "info": "Assign a person of the agency to a client workspace",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ClientAssignment"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -21129,6 +21919,8 @@ export interface operations {
         parameters: {
             query: {
                 user_id: string;
+                page?: number;
+                size?: number;
             };
             header?: never;
             path: {
@@ -21152,13 +21944,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": [],
-                     *       "info": "Remove the assignment of a person: their sessions in that workspace end at once"
+                     *       "info": "Remove the assignment of a person: their sessions in that workspace end at once",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ClientAssignment"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -21761,6 +22560,7 @@ export interface operations {
                      *         "plan_code": "pro",
                      *         "plan_name": "Pro",
                      *         "subscription_status": "active",
+                     *         "seats": null,
                      *         "credit_balance": 120,
                      *         "owner": {
                      *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
@@ -21836,6 +22636,7 @@ export interface operations {
                      *           "plan_code": "pro",
                      *           "plan_name": "Pro",
                      *           "subscription_status": "active",
+                     *           "seats": null,
                      *           "credit_balance": 120,
                      *           "owner": {
                      *             "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
@@ -22181,6 +22982,8 @@ export interface operations {
     getPayments: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "id" | "amount" | "status" | "provider" | "created_date" | "succeeded_at";
                 order?: "asc" | "desc";
                 q?: string;
@@ -22224,6 +23027,7 @@ export interface operations {
                      *           "provider": "stripe",
                      *           "purpose": "subscription",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "subscription_id": 12,
                      *           "amount_refunded": 0,
                      *           "failure_reason": null,
@@ -22244,6 +23048,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["PaymentsList"];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -22290,6 +23095,7 @@ export interface operations {
                      *         "provider": "stripe",
                      *         "purpose": "subscription",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "subscription_id": 12,
                      *         "amount_refunded": 0,
                      *         "failure_reason": null,
@@ -22590,6 +23396,7 @@ export interface operations {
                      *           "provider": "stripe",
                      *           "purpose": "subscription",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "subscription_id": 12,
                      *           "amount_refunded": 700,
                      *           "failure_reason": null,
@@ -23098,8 +23905,13 @@ export interface operations {
                      * @enum {string}
                      */
                     type?: "recurring" | "prepaid" | "lifetime";
-                    /** @description Minor units of the currency (700 = 7.00), never a decimal number */
+                    /** @description Minor units of the currency (700 = 7.00), never a decimal number. With per_seat true: of one person, at most 90071992547 */
                     amount: number;
+                    /**
+                     * @description true: the amount is per person and period (amount x seats is charged). Only in multi-tenant mode with TENANCY.SEATS on, and never for a lifetime price. Added in 2.1r
+                     * @default false
+                     */
+                    per_seat?: boolean;
                     /** @description ISO 4217 such as USD or CRC (any case; kept upper case) */
                     currency: string;
                     /**
@@ -23148,6 +23960,7 @@ export interface operations {
                      *         "type": "recurring",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "interval_count": 1,
@@ -23204,6 +24017,7 @@ export interface operations {
                      *         "type": "recurring",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "interval_count": 1,
@@ -23297,8 +24111,13 @@ export interface operations {
                      * @enum {string}
                      */
                     type?: "recurring" | "prepaid" | "lifetime";
-                    /** @description Minor units of the currency (700 = 7.00), never a decimal number */
+                    /** @description Minor units of the currency (700 = 7.00), never a decimal number. With per_seat true: of one person, at most 90071992547 */
                     amount: number;
+                    /**
+                     * @description true: the amount is per person and period (amount x seats is charged). Only in multi-tenant mode with TENANCY.SEATS on, and never for a lifetime price. Added in 2.1r
+                     * @default false
+                     */
+                    per_seat?: boolean;
                     /** @description ISO 4217 such as USD or CRC (any case; kept upper case) */
                     currency: string;
                     /**
@@ -23347,6 +24166,7 @@ export interface operations {
                      *         "type": "recurring",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "interval_count": 1,
@@ -23405,9 +24225,16 @@ export interface operations {
                 "application/json": {
                     /** @description Lower case letters, digits, "_" or "-" (at most 50); it never changes */
                     code: string;
-                    /** @description The name people see */
+                    /** @description The name people see (the original: the one of who has no translation) */
                     name: string;
                     description?: string | null;
+                    /** @description language -> its texts, for example { "es": { "name": "Equipo" } }. Only what is sent changes: an empty text (or null) removes that translation, null in a language removes the language and null for everything removes them all. Only the languages that are on (GET /app/capabilities); anything else answers 400 with data.errors (translations.es.name) */
+                    translations?: {
+                        [key: string]: {
+                            name?: string | null;
+                            description?: string | null;
+                        } | null;
+                    } | null;
                     /** @description true: it is listed in GET /plans */
                     is_public?: boolean;
                     /** @description true: the plan of whoever has no subscription (only one plan is) */
@@ -23445,8 +24272,18 @@ export interface operations {
                      *         "code": "pro",
                      *         "name": "Pro",
                      *         "description": "For small teams",
+                     *         "translations": {
+                     *           "es": {
+                     *             "description": "Para equipos pequeños"
+                     *           },
+                     *           "ja": {
+                     *             "name": "プロ",
+                     *             "description": "小さなチーム向け"
+                     *           }
+                     *         },
                      *         "price": 700,
                      *         "price_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "trial_days": 7,
@@ -23457,6 +24294,7 @@ export interface operations {
                      *             "type": "recurring",
                      *             "amount": 700,
                      *             "amount_display": "7.00",
+                     *             "per_seat": false,
                      *             "currency": "USD",
                      *             "interval": "month",
                      *             "interval_count": 1,
@@ -23539,8 +24377,18 @@ export interface operations {
                      *         "code": "pro",
                      *         "name": "Pro",
                      *         "description": "For small teams",
+                     *         "translations": {
+                     *           "es": {
+                     *             "description": "Para equipos pequeños"
+                     *           },
+                     *           "ja": {
+                     *             "name": "プロ",
+                     *             "description": "小さなチーム向け"
+                     *           }
+                     *         },
                      *         "price": 700,
                      *         "price_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "trial_days": 7,
@@ -23551,6 +24399,7 @@ export interface operations {
                      *             "type": "recurring",
                      *             "amount": 700,
                      *             "amount_display": "7.00",
+                     *             "per_seat": false,
                      *             "currency": "USD",
                      *             "interval": "month",
                      *             "interval_count": 1,
@@ -23661,13 +24510,25 @@ export interface operations {
                 /**
                  * @example {
                  *       "name": "Pro",
+                 *       "translations": {
+                 *         "es": {
+                 *           "description": "Para equipos pequeños"
+                 *         }
+                 *       },
                  *       "is_public": true
                  *     }
                  */
                 "application/json": {
-                    /** @description The name people see */
+                    /** @description The name people see (the original: the one of who has no translation) */
                     name?: string;
                     description?: string | null;
+                    /** @description language -> its texts, for example { "es": { "name": "Equipo" } }. Only what is sent changes: an empty text (or null) removes that translation, null in a language removes the language and null for everything removes them all. Only the languages that are on (GET /app/capabilities); anything else answers 400 with data.errors (translations.es.name) */
+                    translations?: {
+                        [key: string]: {
+                            name?: string | null;
+                            description?: string | null;
+                        } | null;
+                    } | null;
                     /** @description true: it is listed in GET /plans */
                     is_public?: boolean;
                     /** @description true: the plan of whoever has no subscription (only one plan is) */
@@ -23705,8 +24566,18 @@ export interface operations {
                      *         "code": "pro",
                      *         "name": "Pro",
                      *         "description": "For small teams",
+                     *         "translations": {
+                     *           "es": {
+                     *             "description": "Para equipos pequeños"
+                     *           },
+                     *           "ja": {
+                     *             "name": "プロ",
+                     *             "description": "小さなチーム向け"
+                     *           }
+                     *         },
                      *         "price": 700,
                      *         "price_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "trial_days": 7,
@@ -23717,6 +24588,7 @@ export interface operations {
                      *             "type": "recurring",
                      *             "amount": 700,
                      *             "amount_display": "7.00",
+                     *             "per_seat": false,
                      *             "currency": "USD",
                      *             "interval": "month",
                      *             "interval_count": 1,
@@ -23800,8 +24672,18 @@ export interface operations {
                      *         "code": "pro",
                      *         "name": "Pro",
                      *         "description": "For small teams",
+                     *         "translations": {
+                     *           "es": {
+                     *             "description": "Para equipos pequeños"
+                     *           },
+                     *           "ja": {
+                     *             "name": "プロ",
+                     *             "description": "小さなチーム向け"
+                     *           }
+                     *         },
                      *         "price": 700,
                      *         "price_display": "7.00",
+                     *         "per_seat": false,
                      *         "currency": "USD",
                      *         "interval": "month",
                      *         "trial_days": 7,
@@ -23812,6 +24694,7 @@ export interface operations {
                      *             "type": "recurring",
                      *             "amount": 700,
                      *             "amount_display": "7.00",
+                     *             "per_seat": false,
                      *             "currency": "USD",
                      *             "interval": "month",
                      *             "interval_count": 1,
@@ -23871,6 +24754,8 @@ export interface operations {
     getPlanGetAll: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "code" | "name" | "sort_order" | "status" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
@@ -23902,8 +24787,18 @@ export interface operations {
                      *           "code": "pro",
                      *           "name": "Pro",
                      *           "description": "For small teams",
+                     *           "translations": {
+                     *             "es": {
+                     *               "description": "Para equipos pequeños"
+                     *             },
+                     *             "ja": {
+                     *               "name": "プロ",
+                     *               "description": "小さなチーム向け"
+                     *             }
+                     *           },
                      *           "price": 700,
                      *           "price_display": "7.00",
+                     *           "per_seat": false,
                      *           "currency": "USD",
                      *           "interval": "month",
                      *           "trial_days": 7,
@@ -23914,6 +24809,7 @@ export interface operations {
                      *               "type": "recurring",
                      *               "amount": 700,
                      *               "amount_display": "7.00",
+                     *               "per_seat": false,
                      *               "currency": "USD",
                      *               "interval": "month",
                      *               "interval_count": 1,
@@ -23968,6 +24864,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["PlanAdmin"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -24009,6 +24906,7 @@ export interface operations {
                      *             "description": "For small teams",
                      *             "price": 700,
                      *             "price_display": "7.00",
+                     *             "per_seat": false,
                      *             "currency": "USD",
                      *             "interval": "month",
                      *             "trial_days": 7,
@@ -24018,6 +24916,7 @@ export interface operations {
                      *                 "type": "recurring",
                      *                 "amount": 700,
                      *                 "amount_display": "7.00",
+                     *                 "per_seat": false,
                      *                 "currency": "USD",
                      *                 "interval": "month",
                      *                 "interval_count": 1,
@@ -25107,7 +26006,8 @@ export interface operations {
                      *         "logo_url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
                      *         "accent_color": "#0369a1",
                      *         "hide_powered_by": true,
-                     *         "slug": "example"
+                     *         "slug": "example",
+                     *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70"
                      *       },
                      *       "info": "PUBLIC: what a stranger sees of a company, by its custom domain"
                      *     }
@@ -25564,7 +26464,14 @@ export interface operations {
     };
     getReportsLogins: {
         parameters: {
-            query?: never;
+            query?: {
+                from?: string;
+                to?: string;
+                user_id?: string;
+                organization_id?: string;
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -25585,16 +26492,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /reports/logins"
+                     *       "info": "The logins by user and day: first, last, how many and the time connected (session.report)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -25708,7 +26623,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /role/get_all",
+                     *       "info": "List the roles below yours (their id, name and code; GET /roles says more)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -25735,6 +26650,8 @@ export interface operations {
     getRoles: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "code" | "name" | "level" | "is_public" | "is_default";
                 order?: "asc" | "desc";
                 q?: string;
@@ -25776,6 +26693,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -25806,7 +26724,7 @@ export interface operations {
                 "application/json": {
                     /** @description Letters, digits or _ . : - (at most 100); it never changes */
                     code: string;
-                    /** @description The name people see */
+                    /** @description The name people see, the same in every language. Sending back a text of Tenshi, in any language, is not a change */
                     name: string;
                     description?: string | null;
                     /** @description Nobody manages a role or a user of their level or higher; 100 is the super admin and cannot be given */
@@ -25914,7 +26832,7 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description The name people see */
+                    /** @description The name people see, the same in every language. Sending back a text of Tenshi, in any language, is not a change */
                     name?: string;
                     description?: string | null;
                     /** @description Nobody manages a role or a user of their level or higher; 100 is the super admin and cannot be given */
@@ -26116,7 +27034,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "created_date": "2026-01-01T00:00:00.000Z"
                      *       },
-                     *       "info": "POST /semantic_note/add"
+                     *       "info": "Create a new semantic note"
                      *     }
                      */
                     "application/json": {
@@ -26167,7 +27085,7 @@ export interface operations {
                      *           "created_date": "2026-01-01T00:00:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "GET /semantic_note/get_all",
+                     *       "info": "List the semantic notes",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -26258,6 +27176,8 @@ export interface operations {
                 plan_code?: string;
                 organization_id?: string;
                 q?: string;
+                page?: number;
+                size?: number;
             };
             header?: never;
             path?: never;
@@ -26283,6 +27203,7 @@ export interface operations {
                      *           "id": 41,
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "plan_code": "pro",
+                     *           "quantity": null,
                      *           "status": "active",
                      *           "current_period_start": "2026-12-01T09:00:00.000Z",
                      *           "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -26312,13 +27233,20 @@ export interface operations {
                      *           "plan_name": "Pro"
                      *         }
                      *       ],
-                     *       "info": "Every subscription (admin), filtered by user_id, status, plan_code, organization_id or a text"
+                     *       "info": "Every subscription (admin), filtered by user_id, status, plan_code, organization_id or a text",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["SubscriptionRow"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -26359,6 +27287,8 @@ export interface operations {
                     current_period_end?: string;
                     /** @description true: the complimentary plan has no end: a free period starts by itself after each one until the platform ends it (PUT /subscriptions/{id} status). Not with current_period_end. Added in 2.1p.2 */
                     forever?: boolean;
+                    /** @description The seats given with the plan: that many people fit, whatever its limit members says. Without it the limit of the plan applies. Added in 2.1r */
+                    quantity?: number;
                 };
             };
         };
@@ -26380,6 +27310,7 @@ export interface operations {
                      *         "id": 41,
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "status": "active",
                      *         "current_period_start": "2026-12-01T09:00:00.000Z",
                      *         "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -26442,7 +27373,7 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description Another plan, by its code */
+                    /** @description Only for a complimentary subscription: another plan, by its code. The plan of a paid one changes with POST /me/subscription/change, which charges it: here it is a 409 paid_subscription */
                     plan_code?: string;
                     /**
                      * Format: date-time
@@ -26451,6 +27382,8 @@ export interface operations {
                     current_period_end?: string;
                     /** @description true: it ends at current_period_end instead of renewing */
                     cancel_at_period_end?: boolean;
+                    /** @description Only for a complimentary subscription: the seats given with it (null: the limit members of the plan applies). The seats of a paid one change with POST /me/subscription/seats, which charges them: here it is a 409 paid_subscription. Added in 2.1r */
+                    quantity?: number | null;
                     /**
                      * @description Ends the subscription now
                      * @enum {string}
@@ -26477,6 +27410,7 @@ export interface operations {
                      *         "id": 41,
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *         "plan_code": "pro",
+                     *         "quantity": null,
                      *         "status": "active",
                      *         "current_period_start": "2026-12-01T09:00:00.000Z",
                      *         "current_period_end": "2027-01-01T09:00:00.000Z",
@@ -26574,11 +27508,13 @@ export interface operations {
                      *           "paused": 1
                      *         },
                      *         "complimentary_active": 2,
+                     *         "paid_seats": 0,
                      *         "plans": [
                      *           {
                      *             "plan_code": "pro",
                      *             "plan_name": "Pro",
                      *             "subscribers": 14,
+                     *             "paid_seats": 0,
                      *             "mrr": {
                      *               "USD": 9800
                      *             }
@@ -26587,6 +27523,7 @@ export interface operations {
                      *             "plan_code": "business",
                      *             "plan_name": "Business",
                      *             "subscribers": 6,
+                     *             "paid_seats": 0,
                      *             "mrr": {
                      *               "USD": 2200,
                      *               "CRC": 450000
@@ -26709,7 +27646,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "POST /udc/add"
+                     *       "info": "Create a new value of a list"
                      *     }
                      */
                     "application/json": {
@@ -26783,7 +27720,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "POST /udc/add_multiple"
+                     *       "info": "Create several values of the lists"
                      *     }
                      */
                     "application/json": {
@@ -26840,7 +27777,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "DELETE /udc/delete"
+                     *       "info": "Delete one value of a list"
                      *     }
                      */
                     "application/json": {
@@ -26909,7 +27846,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "POST /udc/delete_multiple"
+                     *       "info": "Delete several values of the lists"
                      *     }
                      */
                     "application/json": {
@@ -26983,7 +27920,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "PUT /udc/edit"
+                     *       "info": "Edit one value of a list"
                      *     }
                      */
                     "application/json": {
@@ -27058,7 +27995,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "PATCH /udc/edit_multiple"
+                     *       "info": "Edit several values of the lists, each with its changes"
                      *     }
                      */
                     "application/json": {
@@ -27135,7 +28072,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "PATCH /udc/edit_multiple_by_ids"
+                     *       "info": "Edit several values of the lists with the same changes"
                      *     }
                      */
                     "application/json": {
@@ -27192,7 +28129,7 @@ export interface operations {
                      *         "user_id": "<user_id>",
                      *         "user_updated_id": 0
                      *       },
-                     *       "info": "GET /udc/get"
+                     *       "info": "Get one value of a list by its id"
                      *     }
                      */
                     "application/json": {
@@ -27257,7 +28194,7 @@ export interface operations {
                      *           "user_updated_id": 0
                      *         }
                      *       ],
-                     *       "info": "GET /udc/get_all",
+                     *       "info": "List the values of the lists",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -27322,7 +28259,11 @@ export interface operations {
     };
     getUploads: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: string;
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -27343,16 +28284,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /uploads"
+                     *       "info": "My uploads with their progress, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -27853,7 +28802,7 @@ export interface operations {
                      *         "profile_picture_url": "<profile_picture_url>",
                      *         "account_status": "<account_status>"
                      *       },
-                     *       "info": "POST /User/add"
+                     *       "info": "Create a new user"
                      *     }
                      */
                     "application/json": {
@@ -27916,7 +28865,7 @@ export interface operations {
                      *         "profile_picture_url": "<profile_picture_url>",
                      *         "account_status": "<account_status>"
                      *       },
-                     *       "info": "DELETE /User/delete"
+                     *       "info": "Delete one user"
                      *     }
                      */
                     "application/json": {
@@ -28010,7 +28959,7 @@ export interface operations {
                      *         "profile_picture_url": "<profile_picture_url>",
                      *         "account_status": "<account_status>"
                      *       },
-                     *       "info": "PUT /User/edit"
+                     *       "info": "Edit one user"
                      *     }
                      */
                     "application/json": {
@@ -28074,7 +29023,7 @@ export interface operations {
                      *         "profile_picture_url": "<profile_picture_url>",
                      *         "account_status": "<account_status>"
                      *       },
-                     *       "info": "GET /User/get"
+                     *       "info": "Get one user by its id"
                      *     }
                      */
                     "application/json": {
@@ -28149,7 +29098,7 @@ export interface operations {
                      *           "account_status": "<account_status>"
                      *         }
                      *       ],
-                     *       "info": "GET /User/get_all",
+                     *       "info": "List the users",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -28268,7 +29217,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "DELETE /usernotification/delete"
+                     *       "info": "Delete one of the notifications sent to users"
                      *     }
                      */
                     "application/json": {
@@ -28311,7 +29260,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /usernotification/get"
+                     *       "info": "Get one of the notifications sent to users, by its id"
                      *     }
                      */
                     "application/json": {
@@ -28361,7 +29310,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /usernotification/get_all",
+                     *       "info": "List the notifications sent to users",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -28498,7 +29447,10 @@ export interface operations {
     };
     getUsernotificationMine: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -28519,16 +29471,24 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /usernotification/mine"
+                     *       "info": "My notifications (the bell of the front end), the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -28597,7 +29557,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /usernotification/unread_count"
+                     *       "info": "How many notifications I have not read"
                      *     }
                      */
                     "application/json": {
@@ -28670,7 +29630,10 @@ export interface operations {
     };
     getUsersByIdSessions: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 id: string;
@@ -28693,13 +29656,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /users/{id}/sessions"
+                     *       "info": "The sessions of a user, the newest first (session.read)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -28906,6 +29876,8 @@ export interface operations {
     getWebhooksEndpoints: {
         parameters: {
             query?: {
+                page?: number;
+                size?: number;
                 sort?: "id" | "url" | "is_active" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
@@ -28945,6 +29917,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -29178,7 +30151,10 @@ export interface operations {
     };
     getWebhooksEndpointsByIdDeliveries: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 id: string;
@@ -29201,13 +30177,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "GET /webhooks/endpoints/{id}/deliveries"
+                     *       "info": "The deliveries of an endpoint, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };

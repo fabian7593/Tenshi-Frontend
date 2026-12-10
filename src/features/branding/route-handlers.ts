@@ -1,12 +1,13 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { errorViewOf } from "@/lib/api-error";
+import { diamondTabIcon, initialTabIcon } from "@/lib/design/app-icon";
 import { LOGO_FILE } from "@/lib/design/brand";
 import { loadSessionContext } from "@/features/auth/server";
+import { currentCompanySite, guardSameSite } from "@/features/site/server";
 import { can } from "@/lib/session";
-import { getConfig } from "@/lib/config/server";
-import { guardRouteHandler } from "@/lib/security/origin";
 import { readSession } from "@/lib/session/server";
+import { frontendConfig } from "../../../tenshi-web.config";
 import { sendLogoFile, setLogo } from "./dal/branding";
 import { getLogoFile } from "./dal/public";
 import { LOGO_ROUTE_CEILING } from "./rules";
@@ -21,11 +22,7 @@ const status = (code: number): Response => new Response(null, { status: code });
 
 /** `POST /org/brand/logo`: one file in the field `file` (multipart). The backend judges the type, size and pixels. */
 export async function handleLogoUpload(request: Request): Promise<Response> {
-  const config = getConfig();
-  const refused = guardRouteHandler(request, {
-    expectedOrigin: config.origin,
-    production: config.production,
-  });
+  const refused = await guardSameSite(request);
   if (refused !== null) return refused;
   const session = await readSession();
   if (session === null) return status(401);
@@ -56,6 +53,23 @@ export async function handleLogoUpload(request: Request): Promise<Response> {
   }
   if (result.error.kind !== "http") return status(503);
   return Response.json({ view: errorViewOf(result.error) }, { status: result.error.status });
+}
+
+/** `GET /brand/icon`: the icon of the browser tab when there is no logo to show (an SVG, no script can run in it). */
+export async function handleTabIcon(): Promise<Response> {
+  const site = await currentCompanySite();
+  const icon =
+    site === null
+      ? diamondTabIcon()
+      : initialTabIcon(site.brand.displayName, site.brand.accent, frontendConfig.BRAND);
+  return new Response(icon, {
+    headers: {
+      "content-type": "image/svg+xml",
+      "cache-control": "public, max-age=300",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'",
+    },
+  });
 }
 
 const IMAGE_TYPES = new Map([
