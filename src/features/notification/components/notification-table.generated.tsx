@@ -42,11 +42,11 @@ export function NotificationTable({
       ),
     },
     {
-      id: "type",
-      header: t("columns.type"),
-      sortKey: "type",
+      id: "language",
+      header: t("columns.language"),
+      sortKey: "language",
       priority: 2,
-      cell: (row) => row.type ?? "",
+      cell: (row) => row.language ?? "",
     },
     {
       id: "subject",
@@ -56,16 +56,11 @@ export function NotificationTable({
       cell: (row) => row.subject ?? "",
     },
     {
-      id: "email_message",
-      header: t("columns.email_message"),
+      id: "type",
+      header: t("columns.type"),
+      sortKey: "type",
       priority: 4,
-      cell: (row) => row.email_message ?? "",
-    },
-    {
-      id: "notification_message",
-      header: t("columns.notification_message"),
-      priority: 4,
-      cell: (row) => row.notification_message ?? "",
+      cell: (row) => row.type ?? "",
     },
   ];
   return (

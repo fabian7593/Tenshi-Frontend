@@ -66,6 +66,10 @@ export const subscriptionWire = z.object({
   has_saved_payment_method: z.boolean(),
   renews_automatically: z.boolean(),
   renewal_notice_at: date,
+  /** 2.1p.2: the platform gave this plan; nothing is ever charged. */
+  complimentary: z.boolean().default(false),
+  /** 2.1p.2: when the plan ends by itself (`null`: it renews, or the gift has no end). */
+  ends_at: date,
   scheduled_change: scheduledWire.nullish(),
   // A wallet (PayPal) has no card number: `last4` is null (backend 2.1n)
   payment_method: z.object({ brand: z.string(), last4: z.string().nullish() }).nullish(),
@@ -106,6 +110,8 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
     hasSavedPaymentMethod: wire.has_saved_payment_method,
     renewsAutomatically: wire.renews_automatically,
     renewalNoticeAt: wire.renewal_notice_at ?? null,
+    complimentary: wire.complimentary,
+    endsAt: wire.ends_at ?? null,
     scheduledChange: wire.scheduled_change == null ? null : toScheduled(wire.scheduled_change),
     paymentMethod:
       wire.payment_method == null

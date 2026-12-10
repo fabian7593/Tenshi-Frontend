@@ -29,14 +29,15 @@ The menu entry **Subscription** opens `/billing`, with two tabs: **Plan** and **
 The **Plan** tab shows the plan and its price, the state, the dates and how the next period is paid, with the actions
 that fit the state. The state is a badge:
 
-| State                      | When it happens                                                  | What the screen says and offers                                                               |
-| -------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **Free plan**              | There is no subscription: the account has the default plan.      | «You are on the free plan». Button **Choose a plan**.                                         |
-| **Free trial**             | The trial is running.                                            | When it ends and what happens then (see «The free trial»). **Cancel subscription**.           |
-| **Active**                 | The plan is paid and running.                                    | How much, until when and how it renews. **Change plan**, **Cancel subscription**.             |
-| **Payment late**           | The last charge failed, or the payment of a manual plan is late. | Until when the access stays, and (only when it is charged by itself) the day of the next try. |
-| **Ends soon**              | The subscription was canceled for the end of the period.         | «Your subscription ends on… You keep your access until then». **Resume subscription**.        |
-| **Canceled** / **Expired** | It is over.                                                      | The account is back on the default plan. **Choose a plan**.                                   |
+| State                      | When it happens                                                            | What the screen says and offers                                                               |
+| -------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Free plan**              | There is no subscription: the account has the default plan.                | «You are on the free plan». Button **Choose a plan**.                                         |
+| **Free trial**             | The trial is running.                                                      | When it ends and what happens then (see «The free trial»). **Cancel subscription**.           |
+| **Active**                 | The plan is paid and running.                                              | How much, until when and how it renews. **Change plan**, **Cancel subscription**.             |
+| **Payment late**           | The last charge failed, or the payment of a manual plan is late.           | Until when the access stays, and (only when it is charged by itself) the day of the next try. |
+| **Ends soon**              | The subscription was canceled for the end of the period.                   | «Your subscription ends on… You keep your access until then». **Resume subscription**.        |
+| **Canceled** / **Expired** | It is over.                                                                | The account is back on the default plan. **Choose a plan**.                                   |
+| **A gift**                 | The platform gave the plan ([how](#giving-a-plan-the-complimentary-plan)). | «You have the Pro plan for free» and until when. **See plans**.                               |
 
 ### Automatic or manual renewal
 
@@ -209,10 +210,10 @@ the state, the end of the period and how it renews. Search and filters (state, p
 
 The menu of each row, and the card **Plan** of the page of a company, offer:
 
-- **Give a plan.** Search the company (or the user), choose a plan and, if you want, the last day. No payment is
-  involved: it is a gift. Without a last day the plan decides how long it lasts.
+- **Give a plan.** A **complimentary plan**: the company uses it and pays nothing. See the next section.
 - **Change plan.** Moves the subscription to another plan with no payment.
-- **Extend the end.** Sets the last day of the period. It has to be a day after today.
+- **Extend the end.** Sets the last day of the period. It has to be a day after today. A complimentary plan with no end
+  does not offer it: there is no day to move.
 - **Cancel at the end of the period.** Asks for confirmation; the company keeps the plan until then.
 - **End now.** Cancels right away and nothing is refunded. It asks you to type the name of the company (or the email of
   the user) first, because it cannot be undone.
@@ -223,6 +224,38 @@ one is a common guard.
 
 Everything asks again on the server, and an error always shows a text written by the web for its code, never the message
 of the backend.
+
+### Giving a plan: the complimentary plan
+
+Use it when someone should have a plan without paying: your own company, a partner, a customer you want to make it up to, a
+tester. The dialog asks for three things: **who**, **which plan** and **how long**. One line says the rest: «Nothing is
+charged. If the company buys a plan, the complimentary one ends».
+
+**Which one do I choose?** The three shapes are the ones billing products use (Chargebee calls it a complimentary
+subscription; Stripe does it with a 100 % coupon), so it is industry standard:
+
+| Choose…          | What happens                                                               | Good for                                               |
+| ---------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **No end date**  | It renews by itself, free, until you end it. It is the one chosen at first | Your own company, a partner, an ally                   |
+| **Until a date** | It ends on the day you choose                                              | A pilot of three months, a prize, a goodwill extension |
+| **One period**   | It lasts one period of the plan, for example a month                       | Trying a bigger plan once                              |
+
+When in doubt between a date and no end: choose a date. You can move it later with **Extend the end**, and nobody forgets a
+free plan that lasts for years.
+
+**What you see.** The list and the page of the company show the badge **Complimentary** beside the plan, its end (or «No end
+date») and «No charge». In the [business metrics](business-metrics.md) it counts in «Complimentary plans», never in the
+income.
+
+**What the person who received it sees.** Their billing page says «You have the Pro plan for free, a gift from the platform»
+and until when, with a button to the plans. There is no next payment, no card, and nothing to cancel or resume, because
+there is nothing to pay. No banner asks them for anything. They get everything the plan has, its credits of each period too.
+
+**When they buy a plan**, it takes the place of the gift right away: the screen and the order say it before paying. It is a
+new purchase, not a change of plan, so there is nothing to credit and the free trial is not offered.
+
+**To take it back:** **End now**, or, for a gift with no end, **Cancel at the end of the period**, which is kinder. A gift with
+a date ends by itself that day. Either way the company goes back to the free plan, with the same rules as any other ([what is paused that day](#what-is-paused-that-day-and-in-which-order)).
 
 ## When a company is suspended or closed
 
@@ -237,16 +270,17 @@ who resumes it, and it cannot be entered.
 
 ## Errors you can see
 
-| Situation                                      | What the screen says                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Resume something that is not set to end        | There is nothing to resume: the subscription is not set to end.                       |
-| Undo a change that is no longer scheduled      | There is no change of plan waiting.                                                   |
-| A plan that is not sold any more               | That plan or price cannot be chosen now. Pick another one.                            |
-| Cancel what is already over                    | That subscription is already over.                                                    |
-| A change that would charge, with no way to pay | «This change charges money and there is no way to pay here yet. Nothing was changed.» |
-| A plan limit                                   | The notice of limits, with or without **Change plan**.                                |
-| A smaller plan that does not fit               | The notice «Pro does not fit what you have now», one sentence per limit, with links.  |
-| Reactivate a member with no free seat          | «Your plan has no free seats (5 of 5 in use).» and **Change plan**.                   |
+| Situation                                      | What the screen says                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Resume something that is not set to end        | There is nothing to resume: the subscription is not set to end.                        |
+| Undo a change that is no longer scheduled      | There is no change of plan waiting.                                                    |
+| A plan that is not sold any more               | That plan or price cannot be chosen now. Pick another one.                             |
+| Cancel what is already over                    | That subscription is already over.                                                     |
+| A change that would charge, with no way to pay | «This change charges money and there is no way to pay here yet. Nothing was changed.»  |
+| A plan limit                                   | The notice of limits, with or without **Change plan**.                                 |
+| A smaller plan that does not fit               | The notice «Pro does not fit what you have now», one sentence per limit, with links.   |
+| Reactivate a member with no free seat          | «Your plan has no free seats (5 of 5 in use).» and **Change plan**.                    |
+| Change or cancel a plan that was a gift        | Your plan is free, so it is not renewed or changed. Buy another one in the plans page. |
 
 Each change that is sent carries an idempotency key, so pressing twice, or a retry after a network failure, never does it
 twice.

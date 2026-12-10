@@ -29,7 +29,7 @@ import {
 import { formatMoney } from "./money";
 import { proofLimitsOf } from "./proof-rules";
 import { methodsOf } from "./provider-adapters";
-import { startedJustNow, stateOf } from "./subscription-rules";
+import { giftOf, startedJustNow, stateOf } from "./subscription-rules";
 import { isReference, returnParamsOf } from "./return-rules";
 import { openBillingPage } from "./subscription-pages";
 
@@ -67,7 +67,9 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
   // (except for the two minutes after one started: paying refreshes this page, and the person must still see the
   // «Payment confirmed» screen of the payment that just started the subscription)
   const justStarted = current !== null && startedJustNow(current);
-  if (request.kind === "buy" && live && !justStarted) return redirect("/billing/plans");
+  // A plan the platform gave is not bought: any plan can be, and it takes the place of the gift
+  const gift = giftOf(current) !== null;
+  if (request.kind === "buy" && live && !gift && !justStarted) return redirect("/billing/plans");
 
   let order: OrderView | null = null;
   if (request.kind === "pack") {
@@ -137,7 +139,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
         }
       />
       <div className="grid w-full max-w-4xl gap-6 md:grid-cols-[1fr_minmax(0,24rem)]">
-        <CheckoutOrder order={order} />
+        <CheckoutOrder order={order} endsGift={gift && request.kind === "buy"} />
         <div className="flex flex-col gap-4">
           {!canPay ? (
             <InlineAlert tone="info">

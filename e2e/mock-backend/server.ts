@@ -531,9 +531,15 @@ export function createMockBackend(options: MockOptions) {
       }
       return send(response, 400, { ok: false });
     }
-    // Puts the two notices of a smaller plan at the top of the bell (`PLAN_FIT_PAUSED`, `PLAN_FIT_MEMBER_PAUSED`)
+    // Puts the notices of a smaller plan (`PLAN_FIT_*`) at the top of the bell, or the ones of the billing (`billing: true`)
     if (path === "/__bell") {
-      platform.addPlanFitNotices();
+      const body = await readBody(request);
+      platform.addNotices(body.billing === true ? "billing" : "plan_fit");
+      return send(response, 200, { ok: true });
+    }
+    // Writes a version of a notification template, as someone else would while a page is open
+    if (path === "/__template") {
+      platform.addTemplate(await readBody(request));
       return send(response, 200, { ok: true });
     }
     // Turns `ORG_CUSTOM_ROLES` on or off (the roles of a company can be edited, or they are fixed)

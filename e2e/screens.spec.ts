@@ -86,8 +86,10 @@ for (const theme of THEMES) {
       await page.keyboard.press("Escape");
       await open(page, "/platform/notification/2");
       await page.getByRole("button", { name: "Delete" }).click();
-      await expect(page.getByRole("dialog", { name: "Delete this record?" })).toBeVisible();
-      await expectNoViolations(page, "delete record dialog", true);
+      await expect(
+        page.getByRole("dialog", { name: "Delete the whole notification?" }),
+      ).toBeVisible();
+      await expectNoViolations(page, "delete notification dialog", true);
       await page.keyboard.press("Escape");
       await open(page, "/account/privacy");
       await page.getByRole("button", { name: "Delete my account" }).click();

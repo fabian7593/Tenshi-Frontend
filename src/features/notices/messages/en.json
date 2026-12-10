@@ -45,6 +45,12 @@
         "askOwner": "This action needs credits and your wallet is empty. Ask the owner or an admin of the company to buy a pack.",
         "action": "Buy credits"
       },
+      "action": {
+        "title": "You need more credits",
+        "body": "This action costs {cost, plural, one {# credit} other {# credits}} and you have {available, number}.",
+        "bodyNoBalance": "This action costs {cost, plural, one {# credit} other {# credits}} and you do not have enough.",
+        "askOwner": "Ask the owner or an admin of the company to buy a pack."
+      },
       "upgrade": {
         "title": "Your plan does not include this",
         "body": "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",

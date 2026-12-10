@@ -229,11 +229,18 @@ export function createAgencyMock(companies: CompaniesMock) {
           paused_reason: item.paused === true ? (item.pausedReason ?? "manual") : null,
           created_date: "2026-11-20T10:30:00.000Z",
         }));
-        const statuses = new Map<string, number>();
+        // Each space counts once: a paused one is in `paused`, never in `active` (backend 2.1q)
+        const statuses = new Map<string, number>([
+          ["active", 0],
+          ["paused", 0],
+          ["suspended", 0],
+          ["closed", 0],
+        ]);
         const byPlan = new Map<string, number>();
         const planNames = new Map<string, string>();
         for (const item of items) {
-          statuses.set(item.status, (statuses.get(item.status) ?? 0) + 1);
+          const state = item.paused && item.status === "active" ? "paused" : item.status;
+          statuses.set(state, (statuses.get(state) ?? 0) + 1);
           byPlan.set(item.plan.code, (byPlan.get(item.plan.code) ?? 0) + 1);
           planNames.set(item.plan.code, item.plan.name);
         }

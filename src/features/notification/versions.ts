@@ -1,0 +1,138 @@
+import type { NotificationRow } from "./schemas.generated";
+
+/**
+ * The versions of a notification (specs/110-saas-shapes-and-roles.md): one code, one text per language. The type, the email
+ * template and "send by email" are the same in every version. Pure module.
+ */
+
+/** The texts of one version, as the form edits them (an empty text is ""). */
+export interface VersionTexts {
+  subject: string;
+  emailMessage: string;
+  notificationMessage: string;
+  actionText: string;
+  actionUrl: string;
+  anotherMessage: string;
+  fromMessagesFile: boolean;
+}
+
+export interface TemplateVersion {
+  id: string;
+  language: string;
+  texts: VersionTexts;
+}
+
+/** What every version of the notification shares. */
+export interface TemplateSettings {
+  type: string;
+  /** `null`: the default design. */
+  emailTemplate: string | null;
+  sendEmail: boolean;
+}
+
+export interface TemplateView {
+  code: string;
+  isSystem: boolean;
+  settings: TemplateSettings;
+  /** The oldest first, as the backend sends them. Never empty. */
+  versions: readonly [TemplateVersion, ...TemplateVersion[]];
+}
+
+const textsOf = (row: NotificationRow): VersionTexts => ({
+  subject: row.subject ?? "",
+  emailMessage: row.email_message ?? "",
+  notificationMessage: row.notification_message ?? "",
+  actionText: row.action_text ?? "",
+  actionUrl: row.action_url ?? "",
+  anotherMessage: row.another_message ?? "",
+  fromMessagesFile: row.text_from_email_message_json === true,
+});
+
+/**
+ * The template of the rows of `GET /Notification/versions`, or `null` when there is none. A version written before the
+ * languages existed has none: it counts as the default language (`languages[0]`).
+ */
+export function toTemplate(
+  rows: readonly NotificationRow[],
+  languages: readonly string[],
+): TemplateView | null {
+  const versions = rows
+    .filter((row) => row.id !== null && row.id !== undefined)
+    .map((row) => ({
+      id: String(row.id),
+      language: row.language ?? languages[0] ?? "en",
+      texts: textsOf(row),
+    }));
+  const [first, ...rest] = versions;
+  const row = rows[0];
+  if (first === undefined || row === undefined) return null;
+  return {
+    code: row.code ?? "",
+    isSystem: rows.some((item) => item.is_system === true),
+    settings: {
+      type: row.type ?? "",
+      emailTemplate: row.email_template ?? null,
+      sendEmail: row.required_send_email === true,
+    },
+    versions: [first, ...rest],
+  };
+}
+
+/** The tabs: the active languages of the platform, and after them a version in one that is no longer active. */
+export function tabLanguages(
+  active: readonly string[],
+  versions: readonly Pick<TemplateVersion, "language">[],
+): string[] {
+  return [...new Set([...active, ...versions.map((version) => version.language)])];
+}
+
+/**
+ * The version a person gets when theirs is not written: the one of the default language (the first active one), else the
+ * oldest. `without`: as if that version did not exist (what is left after deleting it).
+ */
+export function fallbackVersion(
+  versions: readonly TemplateVersion[],
+  active: readonly string[],
+  without?: string,
+): TemplateVersion | null {
+  const left = versions.filter((version) => version.language !== without);
+  return left.find((version) => version.language === active[0]) ?? left[0] ?? null;
+}
+
+/** A system notification keeps at least one version; any other may lose the last one (and it is gone). */
+export const canDeleteVersion = (template: Pick<TemplateView, "isSystem" | "versions">): boolean =>
+  !template.isSystem || template.versions.length > 1;
+
+export const sameTexts = (a: VersionTexts, b: VersionTexts): boolean =>
+  (Object.keys(a) as (keyof VersionTexts)[]).every((key) => a[key] === b[key]);
+
+/** The texts without the blanks around them: what is sent and what the form shows after saving. */
+export const trimmed = (texts: VersionTexts): VersionTexts => ({
+  ...texts,
+  subject: texts.subject.trim(),
+  emailMessage: texts.emailMessage.trim(),
+  notificationMessage: texts.notificationMessage.trim(),
+  actionText: texts.actionText.trim(),
+  actionUrl: texts.actionUrl.trim(),
+  anotherMessage: texts.anotherMessage.trim(),
+});
+
+/**
+ * The body of `POST /Notification/add` and `PUT /Notification/edit` for the texts of a version. The two texts of the button
+ * may be `null`; the other optional ones may not, so an empty one is sent only to clear what was saved (`before`).
+ */
+export function bodyOfTexts(texts: VersionTexts, before: VersionTexts | null) {
+  const optional = (value: string, saved: string | undefined) =>
+    value === "" && (saved ?? "") === "" ? {} : { value };
+  const app = optional(texts.notificationMessage, before?.notificationMessage);
+  const another = optional(texts.anotherMessage, before?.anotherMessage);
+  return {
+    subject: texts.subject,
+    email_message: texts.emailMessage,
+    ...("value" in app ? { notification_message: app.value } : {}),
+    ...("value" in another ? { another_message: another.value } : {}),
+    action_text: texts.actionText === "" ? null : texts.actionText,
+    action_url: texts.actionUrl === "" ? null : texts.actionUrl,
+    text_from_email_message_json: texts.fromMessagesFile,
+  };
+}

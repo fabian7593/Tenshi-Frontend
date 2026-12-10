@@ -72,6 +72,8 @@ async function pausePreviewFor(
   if (access.context.tenancy !== "multi" || !canManageBilling(access.context)) return null;
   if (!catalog.ok || !mine.ok || mine.value.covered || mine.value.subscription === null)
     return null;
+  // A plan the platform gave is not canceled by who has it
+  if (mine.value.subscription.complimentary) return null;
   const fallback = catalog.value.plans.find((plan) => plan.isDefault);
   if (fallback === undefined || fallback.code === mine.value.plan?.code) return null;
   const fits = await loadPlanFits(access.session, [fallback.code]);

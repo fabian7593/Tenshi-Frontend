@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
-import { endOfDay, periodEndIssue } from "../admin-rules";
+import { endOfDay, isGiftLength, periodEndIssue, type GiftLength } from "../admin-rules";
 import {
   changeSubscription,
   giveSubscription,
@@ -36,28 +36,30 @@ function changed(): void {
   revalidatePath("/platform/organizations", "layout");
 }
 
-/** Gives a plan with no payment: to a company in a multi-tenant app, to a user in a single-company one. */
+/**
+ * Gives a plan with no payment: to a company in a multi-tenant app, to a user in a single-company one. `length` is one of
+ * the three shapes of a gift; `lastDay` is read only for "until a date".
+ */
 export async function giveSubscriptionAction(
   kind: "company" | "user",
   targetId: string,
   planCode: string,
-  periodDay: string,
+  length: GiftLength,
+  lastDay: string,
 ): Promise<SubscriptionState> {
   const { session, context } = await requireContext();
   if (!can(context, "subscription.create")) return { view: FORBIDDEN };
   const right = kind === (context.tenancy === "multi" ? "company" : "user");
-  if (!right || !TARGET_ID.test(targetId) || !PLAN_CODE.test(planCode)) return { view: INVALID };
-  let periodEnd: string | null = null;
-  if (periodDay !== "") {
-    if (periodEndIssue(periodDay, new Date()) !== null) return { view: INVALID };
-    periodEnd = endOfDay(periodDay);
-  }
+  if (!right || !TARGET_ID.test(targetId) || !PLAN_CODE.test(planCode) || !isGiftLength(length))
+    return { view: INVALID };
+  if (length === "until" && periodEndIssue(lastDay, new Date()) !== null) return { view: INVALID };
   const result = await giveSubscription(
     session,
     { kind, id: targetId, label: "" },
     {
       planCode,
-      periodEnd,
+      forever: length === "forever",
+      periodEnd: length === "until" ? endOfDay(lastDay) : null,
     },
   );
   if (!result.ok) return { view: errorViewOf(result.error) };

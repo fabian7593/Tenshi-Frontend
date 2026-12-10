@@ -379,6 +379,31 @@
       "doneNow": "Plano alterado.",
       "doneLater": "A mudança está marcada para {date}."
     },
+    "gift": {
+      "badge": "Cortesia",
+      "noEnd": "Sem data de término",
+      "title": "Você tem o plano {plan} grátis, um presente da plataforma.",
+      "until": "Vale até {date}.",
+      "forever": "Não tem data de término.",
+      "replaces": "Se você comprar um plano, ele substitui este.",
+      "seePlans": "Ver planos",
+      "renews": "Sem cobrança",
+      "length": "Quanto dura",
+      "lengths": {
+        "forever": "Sem data de término",
+        "until": "Até uma data",
+        "period": "Um período"
+      },
+      "lengthHints": {
+        "forever": "Renova sozinho, grátis, até você encerrar.",
+        "until": "Termina no dia que você escolher.",
+        "period": "Dura um período do plano, por exemplo um mês."
+      },
+      "note": "Nada é cobrado. Se a empresa comprar um plano, a cortesia termina.",
+      "noteUser": "Nada é cobrado. Se o usuário comprar um plano, a cortesia termina.",
+      "choose": "Você tem {name} grátis. Se comprar um plano, ele substitui o grátis na hora.",
+      "order": "Ao pagar, este plano substitui o grátis que você tem agora."
+    },
     "admin": {
       "title": "Assinaturas",
       "description": "A assinatura de cada empresa, com seu plano e seu status. Você pode dar um plano, mudá-lo ou encerrá-lo.",
@@ -413,7 +438,6 @@
       },
       "giveDialog": {
         "title": "Dar um plano",
-        "body": "O plano é dado sem pagamento. A empresa ou o usuário o tem até o fim que você escolher.",
         "target": "Empresa",
         "targetUser": "Usuário",
         "targetSearch": "Buscar por nome",
@@ -421,8 +445,6 @@
         "targetHint": "Digite pelo menos duas letras.",
         "plan": "Plano",
         "planPlaceholder": "Escolha um plano",
-        "end": "Último dia (opcional)",
-        "endHint": "Vazio: o plano decide quanto dura.",
         "confirm": "Dar plano",
         "done": "Plano dado."
       },

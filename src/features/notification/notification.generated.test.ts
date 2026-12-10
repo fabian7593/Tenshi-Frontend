@@ -51,7 +51,6 @@ describe("notification (generated)", () => {
       action_text: "sample",
       action_url: "sample",
       text_from_email_message_json: true,
-      language: "sample",
     };
     expect(notificationAddInput.safeParse(input).success).toBe(true);
     expect(notificationAddInput.safeParse({ ...input, code: "" }).success).toBe(false);

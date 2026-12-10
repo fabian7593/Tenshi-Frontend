@@ -13,6 +13,8 @@ export interface NoticeSubscription {
   graceEndsAt: string | null;
   renewsAutomatically: boolean;
   renewalNoticeAt: string | null;
+  /** The platform gave the plan: there is nothing to pay, so no banner asks for it. */
+  complimentary: boolean;
 }
 
 /** A payment of the person, as far as the notices need it. */
@@ -85,6 +87,7 @@ export function appNoticesOf(input: NoticeInput): AppNotice[] {
   const notices: AppNotice[] = [];
   if (
     subscription !== null &&
+    !subscription.complimentary &&
     subscription.status !== "canceled" &&
     subscription.status !== "expired"
   ) {

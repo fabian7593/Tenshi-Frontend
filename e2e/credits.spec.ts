@@ -1,7 +1,17 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
-import { THEMES, USERS, open, resetMock, signIn, useTheme, visible } from "./helpers";
+import {
+  THEMES,
+  USERS,
+  inLanguage,
+  open,
+  overflow,
+  resetMock,
+  signIn,
+  useTheme,
+  visible,
+} from "./helpers";
 
 const SINGLE = "user:ana.client@example.com";
 const COMPANY = "organization:org-1";
@@ -19,9 +29,6 @@ const billing = (request: APIRequestContext, data: Record<string, unknown>) =>
 test.beforeEach(async ({ request }) => {
   await resetMock(request);
 });
-
-const overflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.describe("the wallet of the customer", () => {
   test("an empty wallet explains itself, and a bought pack arrives only when the payment succeeded", async ({
@@ -167,6 +174,52 @@ test.describe("the credits of the platform", () => {
     await expect(page.getByTestId("rate-row").first()).toBeVisible();
   });
 
+  test("the price of an action is changed here, and the customer sees it in the wallet and the history", async ({
+    page,
+    request,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/credit-prices");
+    await expect(page.getByTestId("prices-where")).toBeVisible();
+    const row = page.getByTestId("price-row-export_pdf");
+    await expect(row).toContainText("5");
+    await expect(page.getByTestId("price-row-share_link")).toContainText("Free");
+    await row.getByRole("button").click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Credits it costs").fill("8.5");
+    await expect(dialog.getByTestId("price-save")).toBeDisabled();
+    await dialog.getByLabel("Credits it costs").fill("8");
+    await dialog.getByLabel("Name", { exact: true }).fill("Export a report");
+    await dialog.getByTestId("price-save").click();
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toContainText("8");
+
+    await credits(request, { owner: SINGLE, balance: 40 });
+    await credits(request, { owner: SINGLE, spend: "export_pdf" });
+    await page.context().clearCookies();
+    await signIn(page, USERS.client);
+    await open(page, "/credits");
+    await expect(page.getByTestId("action-price-export_pdf")).toContainText("Export a report");
+    await expect(page.getByTestId("action-price-export_pdf")).toContainText("8 credits");
+    // What is free today is not in the list
+    await expect(page.getByTestId("action-prices").getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByTestId("history-row").first()).toContainText("Export a report");
+  });
+
+  test("the prices fit in Japanese at 1366 and on a phone", async ({ page }) => {
+    await signIn(page, USERS.superAdmin);
+    await inLanguage(page, "日本語", "ja");
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, "/platform/credit-prices");
+      await expect(page.getByTestId("price-row-export_pdf")).toBeVisible();
+      expect(await overflow(page), `${String(width)} px`).toBeLessThanOrEqual(0);
+      await page.getByTestId("price-row-export_pdf").getByRole("button").click();
+      await expect(page.getByTestId("price-save")).toBeVisible();
+      expect(await overflow(page), `dialog ${String(width)} px`).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("a wallet adjust needs a reason, shows the balance of the backend and the same attempt is applied once", async ({
     page,
     request,
@@ -214,6 +267,8 @@ test.describe("the credits of the platform", () => {
     await signIn(page, USERS.owner);
     await page.goto("/platform/credit-packs");
     await expect(page.getByTestId("admin-pack-list")).toHaveCount(0);
+    await page.goto("/platform/credit-prices");
+    await expect(page.getByTestId("prices-table")).toHaveCount(0);
     await page.goto("/platform/credit-rates");
     await expect(page.getByTestId("rates-table")).toHaveCount(0);
     await expect(page.getByTestId("adjust-open")).toHaveCount(0);
@@ -240,11 +295,18 @@ test.describe("looks and keyboard", () => {
     test(`the platform screens pass axe in ${theme}`, async ({ page }) => {
       await useTheme(page, theme);
       await signIn(page, USERS.superAdmin);
-      for (const path of ["/platform/credit-packs", "/platform/credit-rates"]) {
+      for (const path of [
+        "/platform/credit-packs",
+        "/platform/credit-rates",
+        "/platform/credit-prices",
+      ]) {
         await open(page, path);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await expectNoViolations(page, `${path} ${theme}`);
       }
+      await page.getByTestId("price-row-export_pdf").getByRole("button").click();
+      await expect(page.getByTestId("price-save")).toBeVisible();
+      await expectNoViolations(page, `the price dialog ${theme}`, true);
     });
   }
 

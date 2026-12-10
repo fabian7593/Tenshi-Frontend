@@ -84,10 +84,12 @@ export async function getCompanySubscription(
   return ok(first === undefined ? null : toRow(first));
 }
 
-/** What a gift or a change of the platform sends: the plan, and the last day when the person chose one. */
+/** What a gift sends: the plan and how long it lasts (with neither of the two, one period of the plan). */
 export interface GiftInput {
   planCode: string;
-  /** ISO date-time; `null` leaves the length of the period to the plan. */
+  /** With no end: it renews by itself, free, until the platform ends it. */
+  forever: boolean;
+  /** ISO date-time of its last day, or `null`. Never together with `forever`. */
   periodEnd: string | null;
 }
 
@@ -97,10 +99,11 @@ export async function giveSubscription(
   target: Target,
   input: GiftInput,
 ): Promise<Result<SubscriptionRow, ApiError>> {
-  const body: Record<string, string> = { plan_code: input.planCode };
+  const body: Record<string, string | boolean> = { plan_code: input.planCode };
   if (target.kind === "company") body.organization_id = target.id;
   else body.user_id = target.id;
-  if (input.periodEnd !== null) body.current_period_end = input.periodEnd;
+  if (input.forever) body.forever = true;
+  else if (input.periodEnd !== null) body.current_period_end = input.periodEnd;
   const result = await call(session, "POST", "/subscriptions", envelope(rowWire), { body });
   return result.ok ? ok(toRow(result.value.data)) : result;
 }

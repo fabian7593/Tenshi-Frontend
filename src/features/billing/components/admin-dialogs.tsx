@@ -9,7 +9,13 @@ import {
   endSubscriptionNowAction,
   extendSubscriptionAction,
 } from "../actions/subscriptions-admin";
-import { confirmTextOf, dayOf, periodEndIssue, type SubscriptionRow } from "../admin-rules";
+import {
+  confirmTextOf,
+  dayOf,
+  lastDayOf,
+  periodEndIssue,
+  type SubscriptionRow,
+} from "../admin-rules";
 import {
   Failure,
   PlanSelect,
@@ -68,7 +74,7 @@ function ChangePlanDialog({
 
 function ExtendDialog({ row, onClose }: { row: SubscriptionRow; onClose: () => void }) {
   const t = useTranslations("billing.admin");
-  const [day, setDay] = useState(dayOf(row.currentPeriodEnd));
+  const [day, setDay] = useState(dayOf(lastDayOf(row) ?? row.currentPeriodEnd));
   const { run, pending, failure } = useAdminAction(t("extendDialog.done"), onClose);
   const issue = periodEndIssue(day, new Date());
   return (

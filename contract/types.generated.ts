@@ -924,6 +924,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/credit_action_price/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the price, the name or whether an action is active (its code never changes)
+         * @description The next charge of the action uses the new price, in every process. is_active false makes the action free (nothing is reserved nor charged). A charge that is already reserved keeps the price it reserved.
+         */
+        put: operations["putCreditActionPriceEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/credit_action_price/get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The price of one action (admin) */
+        get: operations["getCreditActionPriceGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/credit_action_price/get_all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every action that costs credits, with its price (admin) */
+        get: operations["getCreditActionPriceGetAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/credit_pack/add": {
         parameters: {
             query?: never;
@@ -1362,6 +1416,26 @@ export interface paths {
         get: operations["getEmbeddingsStatus"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examples/credits/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A sample route that charges the action export_pdf (402 without enough credits)
+         * @description The price is reserved before the work and charged when the answer is < 400; a failure gives it back. Answers 402 with data { reason: "insufficient_credits", action, credits } when the owner has not enough.
+         */
+        post: operations["postExamplesCreditsExport"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1951,6 +2025,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/credits/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What each action costs in credits (only the active ones)
+         * @description The actions the application charges with spendCredits ("Export to PDF: 5 credits"). An action the platform turned off is free and is not listed.
+         */
+        get: operations["getMeCreditsPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/email": {
         parameters: {
             query?: never;
@@ -2352,7 +2446,7 @@ export interface paths {
         };
         /**
          * The PDF of a receipt (application/pdf, attachment R-2026-000123.pdf)
-         * @description In the language the receipt was issued in (the user's language: en or es). A refund made later shows as a note on it.
+         * @description In the language the receipt was issued in (the language of the person who paid). Chinese and Japanese need a font in PAYMENTS.RECEIPTS.FONTS: without it the PDF comes in the default language. A refund made later shows as a note on it.
          */
         get: operations["getMeReceiptsPdf"];
         put?: never;
@@ -2406,7 +2500,7 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency.
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency. complimentary (2.1p.2) is true when the platform gave the plan (POST /subscriptions; in a covered workspace, when the plan of the agency is complimentary): nothing is charged, subscription.next_charge and renewal_notice_at are null and subscription.ends_at is the day it ends (null: no end). Renewing or changing it answers 409 complimentary; buying a plan (POST /me/subscription) replaces it with the paid one.
          */
         get: operations["getMeSubscription"];
         put?: never;
@@ -2587,7 +2681,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /Notification/add */
+        /**
+         * Write a notification, or add its version in another language
+         * @description A new code makes a notification, in language (the default one when it is missing). A code that exists makes its version in another language: each person gets the version of its language, else the one of the default language, else the oldest. A new version takes type, required_send_email and email_template from the notification (they are the same in every version), and action_url when it is not sent. 409 version_exists when the code already has that language; 400 invalid_language when the language is not an active one.
+         */
         post: operations["postNotificationAdd"];
         delete?: never;
         options?: never;
@@ -2605,7 +2702,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** DELETE /Notification/delete */
+        /**
+         * Delete one version of a notification (?id=)
+         * @description Deleting the last version deletes the notification. A notification of the system keeps at least one version (400 system_notification).
+         */
         delete: operations["deleteNotificationDelete"];
         options?: never;
         head?: never;
@@ -2620,7 +2720,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** PUT /Notification/edit */
+        /**
+         * Edit one version of a notification (?id=)
+         * @description Only the fields sent change. type, required_send_email and email_template change in every version of the notification. The code never changes.
+         */
         put: operations["putNotificationEdit"];
         post?: never;
         delete?: never;
@@ -2670,7 +2773,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /Notification/get_by_code */
+        /**
+         * A notification by its code, in one language
+         * @description With language, exactly that version (404 when it does not exist); without it, the version of the default language, else the oldest.
+         */
         get: operations["getNotificationGetByCode"];
         put?: never;
         post?: never;
@@ -2689,8 +2795,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** POST /Notification/send_test */
+        /**
+         * Send me a test of a notification
+         * @description It goes to the user who calls, on the channels it has, in the version of its language; with language, in that version (404 when it does not exist).
+         */
         post: operations["postNotificationSendTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/Notification/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every version of a notification, the oldest first */
+        get: operations["getNotificationVersions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2728,7 +2854,7 @@ export interface paths {
         put?: never;
         /**
          * Send a pending or expired invitation again (a new link; the old one stops working)
-         * @description Extends the invitation by TENANCY.INVITATION_TTL_HOURS from now and answers like the creation (token, accept_url, email_sent). An accepted or canceled invitation answers 409 (reason invitation_used / invitation_revoked); more times than TENANCY.INVITATION_MAX_RESENDS answers 409 (reason resend_limit). Needs organization.invite.
+         * @description Extends the invitation by TENANCY.INVITATION_TTL_HOURS from now and answers like the creation (token, accept_url, email_sent). An accepted or canceled invitation answers 409 (reason invitation_used / invitation_revoked); more times than TENANCY.INVITATION_MAX_RESENDS answers 409 (reason resend_limit). An expired one needs a free seat again (402 seats_limit). Needs organization.invite.
          */
         post: operations["postOrganizationInvitationByIdResend"];
         delete?: never;
@@ -2765,7 +2891,7 @@ export interface paths {
         put?: never;
         /**
          * Invite an email to the active organization (the answer has the token and the link, only now)
-         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself.
+         * @description The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself. accept_url and the button of the email use the custom domain of the company while it applies (GET /organization/branding, custom_domain). 402 reason seats_limit when the plan has no free seat.
          */
         post: operations["postOrganizationInvitationAdd"];
         delete?: never;
@@ -2893,7 +3019,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Change the role or the state of a member (its sessions in the organization end) */
+        /**
+         * Change the role or the state of a member (its sessions in the organization end)
+         * @description Needs organization.member_manage. A suspended member gives its seat back, so bringing it back (status active) needs a free one in the plan: 402 with reason seats_limit, metric members, limit, used (members and invitations), plan and upgrade_available when there is none (TENANCY.SEATS with the module billing).
+         */
         put: operations["putOrganizationMemberEdit"];
         post?: never;
         delete?: never;
@@ -3143,7 +3272,7 @@ export interface paths {
         };
         /**
          * The branding of the active company: what it saved, what applies now and the limits
-         * @description Needs organization.update. mode is TENANCY.ORG_BRANDING (404 reason branding_off when it is off). level is what applies to this company now: the switch and its plan together (the plan features branding and white_label). With level none (the plan was lowered) the saved values are still here but nothing applies them; they are never erased. limits tells the form the size of the logo, the slug rules and the contrast it needs.
+         * @description Needs organization.update. mode is TENANCY.ORG_BRANDING (404 reason branding_off when it is off). level is what applies to this company now: the switch and its plan together (the plan features branding and white_label). With level none (the plan was lowered) the saved values are still here but nothing applies them; they are never erased. limits tells the form the size of the logo, the slug rules and the contrast it needs. custom_domain is the custom domain of the company, its state and the two DNS records to create.
          */
         get: operations["getOrganizationBranding"];
         /**
@@ -3152,6 +3281,50 @@ export interface paths {
          */
         put: operations["putOrganizationBranding"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/branding/domain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the custom domain of the active company (it waits for its TXT record)
+         * @description Needs organization.update, TENANCY.CUSTOM_DOMAINS (404 reason custom_domains_off) and the plan features white_label and custom_domain (402 reason feature_not_in_plan). domain is a subdomain (app.acme.com): never the root (a root cannot have a CNAME), an IP, a local name or a name of this application; letters outside English are stored in Punycode. A mistake is a 400 with data.errors domain: required, too_long, format, or invalid with params.reason root_domain, ip_address, reserved_name or own_domain. The answer has the two DNS records to create (custom_domain.records); then POST /organization/branding/domain/verify. The domain it had stops working at once; the same one again changes nothing. Another company has it: 409 reason domain_taken. When that company never proved it, data.records has the TXT record that proves it is yours: create it and send the domain again, and it is yours, verified.
+         */
+        put: operations["putOrganizationBrandingDomain"];
+        post?: never;
+        /**
+         * Remove the custom domain of the active company
+         * @description Needs organization.update and TENANCY.CUSTOM_DOMAINS. The domain stops working at once and the sign-in page is /o/{slug}/sign-in again. It needs no plan feature, so a company that lowered its plan can still remove it. The TXT value of the company stays the same if it comes back.
+         */
+        delete: operations["deleteOrganizationBrandingDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organization/branding/domain/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the DNS records of the custom domain now
+         * @description Needs organization.update and the same switches and plan as saving it. It always answers 200: verified says whether the TXT record has the value, and check says what the DNS has now (ok, missing, different with the values found, or unavailable when the DNS did not answer). The CNAME only informs: a proxy hides it. A change of DNS takes from minutes to 48 hours. A domain that already works does not stop because of this check: only 3 daily checks in a row without the record do that. Without a domain: 409 reason domain_not_set.
+         */
+        post: operations["postOrganizationBrandingDomainVerify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3343,7 +3516,7 @@ export interface paths {
         };
         /**
          * Read-only overview of the client workspaces: members, state, plan and subscription, with totals
-         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. It only counts the children of THIS agency. totals is over all of them; items is the page. members.used / limit is the main usage (the limits of the plan are per workspace). With billing parent the plan shown is the one of the agency and covered_by_agency is true.
+         * @description With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. It only counts the children of THIS agency. totals is over all of them; items is the page. members.used / limit is the main usage (the limits of the plan are per workspace). With billing parent the plan shown is the one of the agency and covered_by_agency is true. Each workspace is in exactly one number of totals.by_status: active counts only the ones that work (a paused one counts in paused, never in active), so the numbers add up to clients.
          */
         get: operations["getOrganizationClientsOverview"];
         put?: never;
@@ -3861,8 +4034,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The catalog of permissions, with a name and description for people in English and Spanish
-         * @description name and description come in the language of Accept-Language (es or en); texts has both. A permission without texts has name null: show its key.
+         * The catalog of permissions, with a name and description for people in every active language
+         * @description name and description come in the language of Accept-Language (en, es, pt-BR, zh-CN or ja; the default one for any other); texts has every active language. A permission without texts has name null: show its key.
          */
         get: operations["getPermissions"];
         put?: never;
@@ -4334,6 +4507,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/branding/by-domain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PUBLIC: what a stranger sees of a company, by its custom domain
+         * @description Needs the API key, no JWT: the front end asks it when a request arrives at a host that is not its own. The same answer as GET /organization/branding/public, plus the slug. The same 404 (reason not_found) answers a domain nobody has, one that is pending or failed, a company that is not active, a plan without white_label and custom_domain, and TENANCY.CUSTOM_DOMAINS off. A port in host is ignored. Kept 30 seconds (Cache-Control: public, max-age=30).
+         */
+        get: operations["getPublicBrandingByDomain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/tls/allowed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PUBLIC: whether a custom domain may get an HTTPS certificate
+         * @description Needs the API key, no JWT. 200 when the domain is verified and applies now, 404 otherwise. A proxy that issues certificates on demand asks it before each new one, so nobody makes it ask for certificates of names that are not of a customer. The ask of Caddy sends no API key: DEPLOYMENT.md has the Caddyfile that adds it. Kept 30 seconds (Cache-Control: public, max-age=30).
+         */
+        get: operations["getPublicTlsAllowed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rag/ask": {
         parameters: {
             query?: never;
@@ -4627,8 +4840,8 @@ export interface paths {
         get: operations["getSubscriptions"];
         put?: never;
         /**
-         * Assign a plan to a company (multi-tenant) or a user (single) without a payment (admin)
-         * @description Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? }.
+         * Give a complimentary plan to a company (multi-tenant) or a user (single): no payment, ever (admin)
+         * @description Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? | forever? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? | forever? }. 2.1p.2: the plan is COMPLIMENTARY (the comped plans of Chargebee and Recurly): complimentary true, never charged, never past_due, no notice to pay, out of the revenue metrics. forever: true renews it by itself, free, each period until the platform ends it; current_period_end (a future date) ends it that day; with neither it ends at the end of one period of the plan. Both together, a date in the past or a forever that is not a boolean answer 400 with data.errors. When it ends the owner is on the default plan (the plan fit pauses what no longer fits). Each free period gives the credits of the plan. The current subscription of the owner ends now (a paid one counts as churn with reason admin). An agency in parent billing covers its workspaces with it.
          */
         post: operations["postSubscriptions"];
         delete?: never;
@@ -5560,7 +5773,7 @@ export interface components {
              */
             readonly id?: number;
             /**
-             * @description Unique code that identifies the notification. Other code refers to it, so it cannot change after it was created.
+             * @description Code that identifies the notification, the same in all its versions (one per language). Other code refers to it, so it cannot change after it was created.
              * @example PASSWORD_CHANGED
              */
             code?: string;
@@ -5611,10 +5824,10 @@ export interface components {
              */
             action_url?: string | null;
             /**
-             * @description Language of the texts (a two-letter code).
+             * @description Language of the texts of this version, one of the active languages (en, es, pt-BR, zh-CN, ja). Each person gets the version of its language, else the one of the default language.
              * @example en
              */
-            language?: string | null;
+            language?: string;
             /**
              * @description true = subject and messages are names of the email messages file, not plain texts.
              * @example false
@@ -5680,10 +5893,10 @@ export interface components {
              */
             action_url?: string | null;
             /**
-             * @description Language of the texts (a two-letter code).
+             * @description Language of the texts of this version, one of the active languages (en, es, pt-BR, zh-CN, ja). Each person gets the version of its language, else the one of the default language.
              * @example en
              */
-            language?: string | null;
+            language?: string;
             /**
              * @description true = subject and messages are names of the email messages file, not plain texts.
              * @example false
@@ -5693,7 +5906,7 @@ export interface components {
         };
         NotificationInput: {
             /**
-             * @description Unique code that identifies the notification. Other code refers to it, so it cannot change after it was created.
+             * @description Code that identifies the notification, the same in all its versions (one per language). Other code refers to it, so it cannot change after it was created.
              * @example PASSWORD_CHANGED
              */
             code?: string;
@@ -5749,11 +5962,6 @@ export interface components {
              */
             text_from_email_message_json?: boolean;
             is_deleted?: boolean;
-            /**
-             * @description Language of the texts (a two-letter code).
-             * @example en
-             */
-            language?: string | null;
         };
         Organization: {
             id?: string;
@@ -5865,6 +6073,24 @@ export interface components {
             is_deleted?: boolean;
             fail_login_number?: number;
         };
+        CreditActionPrice: {
+            id: number;
+            /** @description Declared in the code (declareCreditAction); it never changes */
+            code: string;
+            name: string;
+            description: string | null;
+            /** @description What one run costs (0 = free) */
+            credits: number;
+            /** @description false = the action is free: nothing is reserved nor charged */
+            is_active: boolean;
+            /** @description false = the code no longer declares the action: nothing charges it */
+            declared: boolean;
+            /** Format: date-time */
+            created_date: string;
+            /** Format: date-time */
+            updated_date: string;
+        };
+        CreditActionPriceList: components["schemas"]["CreditActionPrice"][];
         CreditWallet: {
             owner: {
                 /** @enum {string} */
@@ -5890,6 +6116,13 @@ export interface components {
         CreditAdjustmentResult: {
             entry: components["schemas"]["CreditLedgerEntry"];
             credits: components["schemas"]["CreditBalance"];
+        };
+        CreditActionExampleResult: {
+            done: boolean;
+            /** @description The action charged */
+            action: string;
+            /** @description What it costs (charged when the answer ends well; 0 when the action is free or the module credits is off) */
+            credits: number;
         };
         BillingDetails: {
             /** @description Name on the receipts */
@@ -6108,6 +6341,15 @@ export interface components {
             } | null;
             credits: components["schemas"]["CreditBalance"];
         };
+        CreditActionPricesList: {
+            /** @description The action (export_pdf) */
+            code: string;
+            /** @description What the screens show */
+            name: string;
+            description: string | null;
+            /** @description What one run costs */
+            credits: number;
+        }[];
         MyInvitation: {
             /** @description Accept it with POST /me/invitations/{id}/accept */
             id: number;
@@ -6256,7 +6498,7 @@ export interface components {
             total: number;
             total_display: string;
             /** @enum {string} */
-            language: "en" | "es";
+            language: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
             /** Format: date-time */
             issued_at: string;
             seller: {
@@ -6313,6 +6555,8 @@ export interface components {
             subscription: components["schemas"]["CurrentSubscription"] | null;
             /** @description true: the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription, so a plan with a trial starts it */
             trial_available: boolean;
+            /** @description true: the plan was given by the platform (subscription.complimentary; in a client workspace covered by its agency, the plan of the agency is). The web shows "Complimentary plan" and subscription.ends_at. Added in 2.1p.2 */
+            complimentary: boolean;
             /** @description Only present (true) in a client workspace whose subscription is paid by its agency (TENANCY.SUB_ACCOUNT_BILLING = parent): plan is the plan of the agency, subscription is null and nothing can be bought here. It never shows anything of the payment of the agency */
             covered_by_agency?: boolean;
         };
@@ -6376,9 +6620,16 @@ export interface components {
             renews_automatically: boolean;
             /**
              * Format: date-time
-             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice
              */
             renewal_notice_at: string | null;
+            /** @description true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2 */
+            complimentary: boolean;
+            /**
+             * Format: date-time
+             * @description When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2
+             */
+            ends_at: string | null;
             /** Format: date-time */
             created_date: string;
         };
@@ -6443,9 +6694,16 @@ export interface components {
             renews_automatically: boolean;
             /**
              * Format: date-time
-             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice
              */
             renewal_notice_at: string | null;
+            /** @description true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2 */
+            complimentary: boolean;
+            /**
+             * Format: date-time
+             * @description When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2
+             */
+            ends_at: string | null;
             /** Format: date-time */
             created_date: string;
             /** @description The price the subscription is on now (it can be the yearly price while GET /me/subscription "plan" shows the first price the plan sells); null for a plan an admin assigned with no price, or a price that no longer exists. It is NOT what the next period charges: that is next_charge */
@@ -6612,9 +6870,16 @@ export interface components {
             renews_automatically: boolean;
             /**
              * Format: date-time
-             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice
              */
             renewal_notice_at: string | null;
+            /** @description true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2 */
+            complimentary: boolean;
+            /**
+             * Format: date-time
+             * @description When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2
+             */
+            ends_at: string | null;
             /** Format: date-time */
             created_date: string;
             /** @description false: it was not set to end (nothing to undo) */
@@ -6834,6 +7099,8 @@ export interface components {
                 branding: boolean;
                 /** @description The plan of the company includes the feature white_label (without the module billing: true) */
                 white_label: boolean;
+                /** @description The plan of the company includes the feature custom_domain (without the module billing: true) */
+                custom_domain: boolean;
             };
             /** @description The name of the company */
             name: string;
@@ -6857,6 +7124,7 @@ export interface components {
                 color: string;
                 ratio: number;
             } | null;
+            custom_domain: components["schemas"]["OrganizationCustomDomain"];
             limits: {
                 logo: {
                     max_bytes: number;
@@ -6881,6 +7149,41 @@ export interface components {
             };
             /** @description The module uploads is on, so the logo can be set */
             logo_uploads_available: boolean;
+        };
+        OrganizationDomainVerification: {
+            /** @description The TXT record has the value: the domain is proved */
+            verified: boolean;
+            custom_domain: components["schemas"]["OrganizationCustomDomain"];
+            check: {
+                /** @description The proof: it decides */
+                txt: {
+                    /**
+                     * @description missing: there is no such record; different: it has another value (see found); unavailable: the DNS did not answer, try again
+                     * @enum {string}
+                     */
+                    result: "ok" | "missing" | "different" | "unavailable";
+                    /** @description The full name of the record */
+                    name: string;
+                    /** @description The value it must have */
+                    expected: string;
+                    /** @description The values it has now (5 at most) */
+                    found: string[];
+                };
+                /** @description Where the visits go: it only informs (a proxy hides it, and the domain still works) */
+                cname: {
+                    /**
+                     * @description missing: there is no such record; different: it has another value (see found); unavailable: the DNS did not answer, try again
+                     * @enum {string}
+                     */
+                    result: "ok" | "missing" | "different" | "unavailable";
+                    /** @description The full name of the record */
+                    name: string;
+                    /** @description The value it must have */
+                    expected: string;
+                    /** @description The values it has now (5 at most) */
+                    found: string[];
+                };
+            };
         };
         OrganizationBrandingApplied: {
             /** @description The name the company shows: its display name, or its name */
@@ -6928,11 +7231,17 @@ export interface components {
             /** @description Over every workspace of the agency, not only the page */
             totals: {
                 clients: number;
-                /** @description Workspaces per state (active, suspended, closed) */
+                /** @description Workspaces per state. Each one counts once, so the four numbers add up to clients */
                 by_status: {
-                    [key: string]: number;
+                    /** @description The ones that work: a paused workspace is never counted here */
+                    active: number;
+                    /** @description On pause (by the plan or by a person) */
+                    paused: number;
+                    /** @description Stopped by the platform */
+                    suspended: number;
+                    closed: number;
                 };
-                /** @description 2.1p: how many workspaces are paused */
+                /** @description 2.1p: how many workspaces are paused (the same number as by_status.paused) */
                 paused: number;
                 /** @description Active members of all the workspaces together */
                 members: number;
@@ -7297,6 +7606,22 @@ export interface components {
                 } | null;
             }[];
         };
+        OrganizationBrandingByDomain: {
+            /** @description The name the company shows: its display name, or its name */
+            display_name: string;
+            /** @description The address of the logo (relative to the API: GET it with no token); null: no logo */
+            logo_url: string | null;
+            /** @description #rrggbb; null: the color of the SaaS */
+            accent_color: string | null;
+            /** @description true: hide the brand of the SaaS (white label only) */
+            hide_powered_by: boolean;
+            /** @description The slug of the company (its sign-in page on the main domain is /o/{slug}/sign-in) */
+            slug: string | null;
+        };
+        TlsAllowed: {
+            /** @description Always true: a domain that may not is a 404 */
+            allowed: boolean;
+        };
         SubscriptionRow: {
             id: number;
             /** @description The user that owns it (the payer) */
@@ -7346,9 +7671,16 @@ export interface components {
             renews_automatically: boolean;
             /**
              * Format: date-time
-             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice
+             * @description When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice
              */
             renewal_notice_at: string | null;
+            /** @description true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2 */
+            complimentary: boolean;
+            /**
+             * Format: date-time
+             * @description When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2
+             */
+            ends_at: string | null;
             /** Format: date-time */
             created_date: string;
             /** @description The company that owns the subscription (multi-tenant mode); null in single mode */
@@ -7398,7 +7730,7 @@ export interface components {
             arr: {
                 [key: string]: number;
             };
-            /** @description The current subscriptions now. A paused one (the company is suspended) is only in paused; cancel_scheduled are the ones that end at the end of the period (they are also in active, trialing or past_due) */
+            /** @description The current paid subscriptions now (never a complimentary one: those are complimentary_active). A paused one (the company is suspended) is only in paused; cancel_scheduled are the ones that end at the end of the period (they are also in active, trialing or past_due) */
             counts: {
                 active: number;
                 trialing: number;
@@ -7406,6 +7738,8 @@ export interface components {
                 cancel_scheduled: number;
                 paused: number;
             };
+            /** @description The current complimentary subscriptions now (plans the platform gave with POST /subscriptions), not paused. They are not in counts, plans, mrr, new_subscriptions nor churn. Added in 2.1p.2 */
+            complimentary_active: number;
             /** @description By plan: the subscribers (active and past_due, not paused) and their mrr */
             plans: {
                 plan_code: string;
@@ -7417,7 +7751,7 @@ export interface components {
                     [key: string]: number;
                 };
             }[];
-            /** @description New paid subscriptions in the range: not one that started as a free trial (those are trials_started and, when they pay, trials_converted) and not one that replaces another because the owner bought another plan. New customers that pay in the range = new_subscriptions + trials_converted */
+            /** @description New paid subscriptions in the range: not a complimentary one, not one that started as a free trial (those are trials_started and, when they pay, trials_converted) and not one that replaces another because the owner bought another plan (unless the one replaced was complimentary: then it is a new paying customer). New customers that pay in the range = new_subscriptions + trials_converted */
             new_subscriptions: number;
             /** @description Free trials that started in the range */
             trials_started: number;
@@ -7425,7 +7759,7 @@ export interface components {
             trials_converted: number;
             /** @description trials_converted / trials_started of the range (0 to 1, 4 decimals); null when no trial started */
             conversion_rate: number | null;
-            /** @description Subscriptions that ended (canceled or expired) in the range. Not churn: a free trial that ended without ever paying, and a subscription that another plan bought by the same owner replaced (plan_replaced) */
+            /** @description Subscriptions that ended (canceled or expired) in the range. Not churn: a free trial that ended without ever paying, a subscription that another plan bought by the same owner replaced (plan_replaced), and a complimentary one */
             churned: number;
             /** @description churned by why: what the owner chose (too_expensive, missing_features, not_using, switching, other), what the platform did (organization_closed, admin, provider_canceled), unknown (canceled with no reason), expired_unpaid (the renewal never got paid) and expired (a prepaid or lifetime subscription whose periods ended). The values add up to churned */
             churned_by_reason: {
@@ -7441,7 +7775,7 @@ export interface components {
                 expired_unpaid: number;
                 expired: number;
             };
-            /** @description The paying subscriptions on the first day of the range (started before, not ended, past their trial): the base of churn_rate */
+            /** @description The paying subscriptions on the first day of the range (started before, not ended, past their trial, not complimentary): the base of churn_rate */
             active_at_start: number;
             /** @description churned / active_at_start (0 to 1, 4 decimals); null when there were none at the start */
             churn_rate: number | null;
@@ -7550,6 +7884,45 @@ export interface components {
             /** Format: date-time */
             created_date: string;
         };
+        OrganizationCustomDomain: {
+            /** @description The app offers custom domains (TENANCY.CUSTOM_DOMAINS): show the form only then */
+            enabled: boolean;
+            /** @description The plan of the company includes it (white_label and custom_domain); false: offer a change of plan */
+            included: boolean;
+            /** @description app.acme.com (lower case, Punycode); null: none. It is kept when the plan or the switch stop applying it */
+            domain: string | null;
+            /**
+             * @description pending: waiting for its TXT record; verified: proved; failed: it was proved and the TXT record has been missing for 3 days in a row, so it stopped working
+             * @enum {string|null}
+             */
+            status: "pending" | "verified" | "failed" | null;
+            /** @description The domain opens the app now: verified, and the switch, the plan and the company allow it */
+            applied: boolean;
+            /** @description https://{domain} while it applies; null otherwise */
+            url: string | null;
+            /** @description The name the CNAME points to (TENANCY.CUSTOM_DOMAIN_TARGET); null with the switch off */
+            target: string | null;
+            /** @description The two DNS records to create where the domain is managed (empty without a domain) */
+            records: {
+                /** @enum {string} */
+                type: "CNAME" | "TXT";
+                /** @description The full name of the record */
+                name: string;
+                value: string;
+            }[];
+            /**
+             * Format: date-time
+             * @description When it was proved
+             */
+            verified_at: string | null;
+            /**
+             * Format: date-time
+             * @description The last check
+             */
+            checked_at: string | null;
+            /** @description How many daily checks in a row did not find the TXT record (3: failed) */
+            failed_checks: number;
+        };
         PlanFitOver: {
             /** @description members (with TENANCY.SEATS: active members plus pending invitations) or client_workspaces (with TENANCY.SUB_ACCOUNTS: the workspaces the agency owns, not paused, handed over nor closed) */
             metric: string;
@@ -7591,7 +7964,7 @@ export interface components {
             total: number;
             total_display: string;
             /** @enum {string} */
-            language: "en" | "es";
+            language: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
             /** Format: date-time */
             issued_at: string;
             /** @description Refunded since it was issued */
@@ -7621,6 +7994,8 @@ export interface components {
             available_after: number;
             reason: string | null;
             reference: string | null;
+            /** @description The action of spendCredits that held (reserve) or spent (consume) the credits, such as export_pdf; null for the rest (AI calls, plans, packs) */
+            action: string | null;
             /** Format: date-time */
             created_date: string;
         };
@@ -8403,9 +8778,9 @@ export interface operations {
     getAiRuns: {
         parameters: {
             query?: {
+                status?: "queued" | "running" | "paused" | "completed" | "failed";
                 page?: number;
                 size?: number;
-                status?: "queued" | "running" | "paused" | "completed" | "failed";
             };
             header?: never;
             path?: never;
@@ -8427,13 +8802,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "My runs of agents, the newest first"
+                     *       "info": "My runs of agents, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -8870,6 +9252,7 @@ export interface operations {
                      *           "support_access": "off",
                      *           "support_session_minutes": 60,
                      *           "org_branding": "off",
+                     *           "custom_domains": false,
                      *           "sub_accounts": false,
                      *           "sub_account_billing": "parent"
                      *         },
@@ -8909,7 +9292,10 @@ export interface operations {
                      *         "news_emails": true,
                      *         "languages": [
                      *           "en",
-                     *           "es"
+                     *           "es",
+                     *           "pt-BR",
+                     *           "zh-CN",
+                     *           "ja"
                      *         ],
                      *         "notifications": {
                      *           "types": [
@@ -8924,7 +9310,10 @@ export interface operations {
                      *           ],
                      *           "languages": [
                      *             "en",
-                     *             "es"
+                     *             "es",
+                     *             "pt-BR",
+                     *             "zh-CN",
+                     *             "ja"
                      *           ]
                      *         }
                      *       },
@@ -8968,6 +9357,8 @@ export interface operations {
                                  * @enum {string}
                                  */
                                 org_branding: "off" | "basic" | "white_label";
+                                /** @description A company may open the app on a domain of its own (2.1q, TENANCY.CUSTOM_DOMAINS): part of the white label, so false unless org_branding is white_label. Whether the plan of the active company includes it (plan feature custom_domain) is in GET /organization/branding (custom_domain) */
+                                custom_domains: boolean;
                                 /** @description Agency shape (2.1l.2): an agency company creates client workspaces, gives its team access to them with rules, and may hand a workspace over to its client. false = nothing of it exists (its routes answer 404 sub_accounts_off). Always false in single mode */
                                 sub_accounts: boolean;
                                 /**
@@ -10873,6 +11264,177 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    putCreditActionPriceEdit: {
+        parameters: {
+            query: {
+                id: string | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "credits": 8,
+                 *       "name": "Export to PDF"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description What one run costs from now on (0 = free) */
+                    credits?: number;
+                    /** @description What the screens show */
+                    name?: string;
+                    description?: string | null;
+                    /** @description false = the action is free (nothing is reserved nor charged) */
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 1,
+                     *         "code": "export_pdf",
+                     *         "name": "Export to PDF",
+                     *         "description": "A report as a PDF file",
+                     *         "credits": 8,
+                     *         "is_active": true,
+                     *         "declared": true,
+                     *         "created_date": "2026-01-01T00:00:00.000Z",
+                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *       },
+                     *       "info": "Change the price, the name or whether an action is active (its code never changes)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditActionPrice"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getCreditActionPriceGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 1,
+                     *         "code": "export_pdf",
+                     *         "name": "Export to PDF",
+                     *         "description": "A report as a PDF file",
+                     *         "credits": 5,
+                     *         "is_active": true,
+                     *         "declared": true,
+                     *         "created_date": "2026-01-01T00:00:00.000Z",
+                     *         "updated_date": "2026-01-01T00:00:00.000Z"
+                     *       },
+                     *       "info": "The price of one action (admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditActionPrice"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getCreditActionPriceGetAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 1,
+                     *           "code": "export_pdf",
+                     *           "name": "Export to PDF",
+                     *           "description": "A report as a PDF file",
+                     *           "credits": 5,
+                     *           "is_active": true,
+                     *           "declared": true,
+                     *           "created_date": "2026-01-01T00:00:00.000Z",
+                     *           "updated_date": "2026-01-01T00:00:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Every action that costs credits, with its price (admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditActionPriceList"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postCreditPackAdd: {
         parameters: {
             query?: never;
@@ -11229,6 +11791,7 @@ export interface operations {
                      *               "available_after": 0,
                      *               "reason": "<reason>",
                      *               "reference": "<reference>",
+                     *               "action": "<action>",
                      *               "created_date": "2026-01-01T00:00:00.000Z"
                      *             }
                      *           ],
@@ -11318,6 +11881,7 @@ export interface operations {
                      *           "available_after": 0,
                      *           "reason": "<reason>",
                      *           "reference": "<reference>",
+                     *           "action": "<action>",
                      *           "created_date": "2026-01-01T00:00:00.000Z"
                      *         },
                      *         "credits": {
@@ -12406,6 +12970,49 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    postExamplesCreditsExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "done": true,
+                     *         "action": "export_pdf",
+                     *         "credits": 5
+                     *       },
+                     *       "info": "A sample route that charges the action export_pdf (402 without enough credits)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditActionExampleResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postExamplesQuotaExport: {
         parameters: {
             query?: never;
@@ -13393,13 +14000,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "The external MCP servers of the allowlist"
+                     *       "info": "The external MCP servers of the allowlist",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -14039,13 +14653,20 @@ export interface operations {
                      *           "paused": false
                      *         }
                      *       ],
-                     *       "info": "The client workspaces the person may enter through the agencies they belong to"
+                     *       "info": "The client workspaces the person may enter through the agencies they belong to",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["EnterableClientWorkspace"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -14424,6 +15045,7 @@ export interface operations {
                      *             "available_after": 0,
                      *             "reason": "<reason>",
                      *             "reference": "<reference>",
+                     *             "action": "<action>",
                      *             "created_date": "2026-01-01T00:00:00.000Z"
                      *           }
                      *         ],
@@ -14602,6 +15224,51 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeCreditsPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "code": "export_pdf",
+                     *           "name": "Export to PDF",
+                     *           "description": "A report as a PDF file",
+                     *           "credits": 5
+                     *         }
+                     *       ],
+                     *       "info": "What each action costs in credits (only the active ones)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditActionPricesList"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -14864,6 +15531,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             404: components["responses"]["Error404"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -16189,6 +16857,8 @@ export interface operations {
                      *           "has_saved_payment_method": true,
                      *           "renews_automatically": true,
                      *           "renewal_notice_at": null,
+                     *           "complimentary": false,
+                     *           "ends_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z",
                      *           "price": {
                      *             "price_id": 12,
@@ -16227,7 +16897,8 @@ export interface operations {
                      *             "last4": "4242"
                      *           }
                      *         },
-                     *         "trial_available": false
+                     *         "trial_available": false,
+                     *         "complimentary": false
                      *       },
                      *       "info": "The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter"
                      *     }
@@ -16347,6 +17018,8 @@ export interface operations {
                      *           "has_saved_payment_method": true,
                      *           "renews_automatically": true,
                      *           "renewal_notice_at": null,
+                     *           "complimentary": false,
+                     *           "ends_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         }
                      *       },
@@ -16425,6 +17098,8 @@ export interface operations {
                      *         "has_saved_payment_method": true,
                      *         "renews_automatically": true,
                      *         "renewal_notice_at": null,
+                     *         "complimentary": false,
+                     *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z"
                      *       },
                      *       "info": "Cancel at the end of the current period (the plan works until then; nothing is refunded)"
@@ -16527,6 +17202,8 @@ export interface operations {
                      *           "has_saved_payment_method": true,
                      *           "renews_automatically": true,
                      *           "renewal_notice_at": null,
+                     *           "complimentary": false,
+                     *           "ends_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         },
                      *         "payment": {
@@ -16611,6 +17288,8 @@ export interface operations {
                      *         "has_saved_payment_method": true,
                      *         "renews_automatically": true,
                      *         "renewal_notice_at": null,
+                     *         "complimentary": false,
+                     *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "price": {
                      *           "price_id": 12,
@@ -16866,6 +17545,8 @@ export interface operations {
                      *           "has_saved_payment_method": true,
                      *           "renews_automatically": true,
                      *           "renewal_notice_at": null,
+                     *           "complimentary": false,
+                     *           "ends_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z"
                      *         }
                      *       },
@@ -16926,6 +17607,8 @@ export interface operations {
                      *         "has_saved_payment_method": true,
                      *         "renews_automatically": true,
                      *         "renewal_notice_at": null,
+                     *         "complimentary": false,
+                     *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "resumed": true
                      *       },
@@ -17016,8 +17699,7 @@ export interface operations {
                  *       "action_text": "Review my account",
                  *       "action_url": "https://example.com/account/security",
                  *       "text_from_email_message_json": false,
-                 *       "is_deleted": false,
-                 *       "language": "en"
+                 *       "is_deleted": false
                  *     }
                  */
                 "application/json": components["schemas"]["NotificationInput"] & Record<string, never>;
@@ -17054,7 +17736,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "POST /Notification/add"
+                     *       "info": "Write a notification, or add its version in another language"
                      *     }
                      */
                     "application/json": {
@@ -17112,7 +17794,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "DELETE /Notification/delete"
+                     *       "info": "Delete one version of a notification (?id=)"
                      *     }
                      */
                     "application/json": {
@@ -17191,7 +17873,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "PUT /Notification/edit"
+                     *       "info": "Edit one version of a notification (?id=)"
                      *     }
                      */
                     "application/json": {
@@ -17273,10 +17955,12 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
-                sort?: "id" | "code" | "type" | "subject" | "created_date";
+                sort?: "id" | "code" | "type" | "subject" | "language" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
+                code?: string;
                 type?: string;
+                language?: string;
                 created_date_from?: string;
                 created_date_to?: string;
             };
@@ -17344,7 +18028,10 @@ export interface operations {
     };
     getNotificationGetByCode: {
         parameters: {
-            query?: never;
+            query: {
+                code: string;
+                language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -17381,7 +18068,7 @@ export interface operations {
                      *         "is_system": false,
                      *         "created_date": "2026-01-15T10:30:00.000Z"
                      *       },
-                     *       "info": "GET /Notification/get_by_code"
+                     *       "info": "A notification by its code, in one language"
                      *     }
                      */
                     "application/json": {
@@ -17391,6 +18078,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -17409,21 +18097,18 @@ export interface operations {
                 /**
                  * @example {
                  *       "code": "PASSWORD_CHANGED",
-                 *       "subject": "Your password was changed",
-                 *       "email_message": "We changed the password of your account.",
-                 *       "type": "SECURITY",
-                 *       "notification_message": "Your password was changed",
-                 *       "another_message": "If it was not you, contact support.",
-                 *       "required_send_email": true,
-                 *       "email_template": "notification",
-                 *       "action_text": "Review my account",
-                 *       "action_url": "https://example.com/account/security",
-                 *       "text_from_email_message_json": false,
-                 *       "is_deleted": false,
-                 *       "language": "en"
+                 *       "language": "ja"
                  *     }
                  */
-                "application/json": components["schemas"]["NotificationInput"] & Record<string, never>;
+                "application/json": {
+                    /** @description The code of the notification, the same in every version */
+                    code: string;
+                    /**
+                     * @description One of the active languages (PREFERENCES.LANGUAGES)
+                     * @enum {string}
+                     */
+                    language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
+                };
             };
         };
         responses: {
@@ -17441,28 +18126,86 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "id": 3,
                      *         "code": "PASSWORD_CHANGED",
-                     *         "type": "SECURITY",
-                     *         "subject": "Your password was changed",
-                     *         "email_message": "We changed the password of your account.",
-                     *         "notification_message": "Your password was changed",
-                     *         "another_message": "If it was not you, contact support.",
-                     *         "required_send_email": true,
-                     *         "email_template": "notification",
-                     *         "action_text": "Review my account",
-                     *         "action_url": "https://example.com/account/security",
-                     *         "language": "en",
-                     *         "text_from_email_message_json": false,
-                     *         "is_system": false,
-                     *         "created_date": "2026-01-15T10:30:00.000Z"
+                     *         "language": "ja",
+                     *         "channels": [
+                     *           "email",
+                     *           "in_app"
+                     *         ]
                      *       },
-                     *       "info": "POST /Notification/send_test"
+                     *       "info": "Send me a test of a notification"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["Notification"];
+                        data: {
+                            /** @description The code of the notification, the same in every version */
+                            code: string;
+                            /** @description The language of the version that was sent */
+                            language: string;
+                            /** @description The channels it went out on */
+                            channels: ("email" | "in_app")[];
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getNotificationVersions: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 3,
+                     *           "code": "PASSWORD_CHANGED",
+                     *           "type": "SECURITY",
+                     *           "subject": "Your password was changed",
+                     *           "email_message": "We changed the password of your account.",
+                     *           "notification_message": "Your password was changed",
+                     *           "another_message": "If it was not you, contact support.",
+                     *           "required_send_email": true,
+                     *           "email_template": "notification",
+                     *           "action_text": "Review my account",
+                     *           "action_url": "https://example.com/account/security",
+                     *           "language": "en",
+                     *           "text_from_email_message_json": false,
+                     *           "is_system": false,
+                     *           "created_date": "2026-01-15T10:30:00.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "Every version of a notification, the oldest first"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["Notification"][];
                         info?: string | null;
                     };
                 };
@@ -17596,6 +18339,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
             429: components["responses"]["Error429"];
@@ -17756,6 +18500,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -18145,6 +18890,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -18300,6 +19046,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -18748,15 +19495,15 @@ export interface operations {
                      *           "key": "organization.billing",
                      *           "module": "billing",
                      *           "name": "Manage billing",
-                     *           "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization.",
+                     *           "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company.",
                      *           "texts": {
                      *             "en": {
                      *               "name": "Manage billing",
-                     *               "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization."
+                     *               "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company."
                      *             },
                      *             "es": {
                      *               "name": "Gestionar los cobros",
-                     *               "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones de la organización."
+                     *               "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones para la empresa."
                      *             }
                      *           },
                      *           "scoped": false,
@@ -18796,12 +19543,25 @@ export interface operations {
                             /** @description For people, in the language of Accept-Language; null when the permission declares no text */
                             name: string | null;
                             description: string | null;
+                            /** @description The name and description in every active language (PREFERENCES.LANGUAGES); null when the permission has none */
                             texts: {
-                                en: {
+                                en?: {
                                     name: string;
                                     description: string | null;
                                 } | null;
-                                es: {
+                                es?: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                "pt-BR"?: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                "zh-CN"?: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                ja?: {
                                     name: string;
                                     description: string | null;
                                 } | null;
@@ -19282,7 +20042,8 @@ export interface operations {
                      *         "plan": "pro",
                      *         "features": {
                      *           "branding": true,
-                     *           "white_label": true
+                     *           "white_label": true,
+                     *           "custom_domain": true
                      *         },
                      *         "name": "Example Inc.",
                      *         "display_name": "Example",
@@ -19298,6 +20059,30 @@ export interface operations {
                      *         "on_accent": {
                      *           "color": "#ffffff",
                      *           "ratio": 5.93
+                     *         },
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": "app.example-agency.com",
+                     *           "status": "pending",
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [
+                     *             {
+                     *               "type": "CNAME",
+                     *               "name": "app.example-agency.com",
+                     *               "value": "domains.mysaas.com"
+                     *             },
+                     *             {
+                     *               "type": "TXT",
+                     *               "name": "_tenshi-verify.app.example-agency.com",
+                     *               "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                     *             }
+                     *           ],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
                      *         },
                      *         "limits": {
                      *           "logo": {
@@ -19392,7 +20177,8 @@ export interface operations {
                      *         "plan": "pro",
                      *         "features": {
                      *           "branding": true,
-                     *           "white_label": true
+                     *           "white_label": true,
+                     *           "custom_domain": true
                      *         },
                      *         "name": "Example Inc.",
                      *         "display_name": "Example",
@@ -19408,6 +20194,30 @@ export interface operations {
                      *         "on_accent": {
                      *           "color": "#ffffff",
                      *           "ratio": 5.93
+                     *         },
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": "app.example-agency.com",
+                     *           "status": "pending",
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [
+                     *             {
+                     *               "type": "CNAME",
+                     *               "name": "app.example-agency.com",
+                     *               "value": "domains.mysaas.com"
+                     *             },
+                     *             {
+                     *               "type": "TXT",
+                     *               "name": "_tenshi-verify.app.example-agency.com",
+                     *               "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                     *             }
+                     *           ],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
                      *         },
                      *         "limits": {
                      *           "logo": {
@@ -19448,6 +20258,315 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putOrganizationBrandingDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "domain": "app.example-agency.com"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description A subdomain of the customer: app.acme.com */
+                    domain: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "white_label",
+                     *         "level": "white_label",
+                     *         "applied": true,
+                     *         "plan": "pro",
+                     *         "features": {
+                     *           "branding": true,
+                     *           "white_label": true,
+                     *           "custom_domain": true
+                     *         },
+                     *         "name": "Example Inc.",
+                     *         "display_name": "Example",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example",
+                     *         "logo": {
+                     *           "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *           "content_type": "image/png",
+                     *           "width": 256,
+                     *           "height": 256
+                     *         },
+                     *         "on_accent": {
+                     *           "color": "#ffffff",
+                     *           "ratio": 5.93
+                     *         },
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": "app.example-agency.com",
+                     *           "status": "pending",
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [
+                     *             {
+                     *               "type": "CNAME",
+                     *               "name": "app.example-agency.com",
+                     *               "value": "domains.mysaas.com"
+                     *             },
+                     *             {
+                     *               "type": "TXT",
+                     *               "name": "_tenshi-verify.app.example-agency.com",
+                     *               "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                     *             }
+                     *           ],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
+                     *         },
+                     *         "limits": {
+                     *           "logo": {
+                     *             "max_bytes": 524288,
+                     *             "min_pixels": 64,
+                     *             "max_pixels": 2048,
+                     *             "content_types": [
+                     *               "image/png",
+                     *               "image/jpeg",
+                     *               "image/webp"
+                     *             ]
+                     *           },
+                     *           "slug": {
+                     *             "min_length": 3,
+                     *             "max_length": 40,
+                     *             "wait_days": 90
+                     *           },
+                     *           "accent": {
+                     *             "min_contrast": 3,
+                     *             "on_accent_min_contrast": 4.5,
+                     *             "light_background": "#ffffff",
+                     *             "dark_background": "#17131f"
+                     *           }
+                     *         },
+                     *         "logo_uploads_available": true
+                     *       },
+                     *       "info": "Save the custom domain of the active company (it waits for its TXT record)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBranding"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteOrganizationBrandingDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "white_label",
+                     *         "level": "white_label",
+                     *         "applied": true,
+                     *         "plan": "pro",
+                     *         "features": {
+                     *           "branding": true,
+                     *           "white_label": true,
+                     *           "custom_domain": true
+                     *         },
+                     *         "name": "Example Inc.",
+                     *         "display_name": "Example",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example",
+                     *         "logo": {
+                     *           "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *           "content_type": "image/png",
+                     *           "width": 256,
+                     *           "height": 256
+                     *         },
+                     *         "on_accent": {
+                     *           "color": "#ffffff",
+                     *           "ratio": 5.93
+                     *         },
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": null,
+                     *           "status": null,
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
+                     *         },
+                     *         "limits": {
+                     *           "logo": {
+                     *             "max_bytes": 524288,
+                     *             "min_pixels": 64,
+                     *             "max_pixels": 2048,
+                     *             "content_types": [
+                     *               "image/png",
+                     *               "image/jpeg",
+                     *               "image/webp"
+                     *             ]
+                     *           },
+                     *           "slug": {
+                     *             "min_length": 3,
+                     *             "max_length": 40,
+                     *             "wait_days": 90
+                     *           },
+                     *           "accent": {
+                     *             "min_contrast": 3,
+                     *             "on_accent_min_contrast": 4.5,
+                     *             "light_background": "#ffffff",
+                     *             "dark_background": "#17131f"
+                     *           }
+                     *         },
+                     *         "logo_uploads_available": true
+                     *       },
+                     *       "info": "Remove the custom domain of the active company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBranding"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postOrganizationBrandingDomainVerify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "verified": false,
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": "app.example-agency.com",
+                     *           "status": "pending",
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [
+                     *             {
+                     *               "type": "CNAME",
+                     *               "name": "app.example-agency.com",
+                     *               "value": "domains.mysaas.com"
+                     *             },
+                     *             {
+                     *               "type": "TXT",
+                     *               "name": "_tenshi-verify.app.example-agency.com",
+                     *               "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                     *             }
+                     *           ],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
+                     *         },
+                     *         "check": {
+                     *           "txt": {
+                     *             "result": "missing",
+                     *             "name": "_tenshi-verify.app.example-agency.com",
+                     *             "expected": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70",
+                     *             "found": []
+                     *           },
+                     *           "cname": {
+                     *             "result": "ok",
+                     *             "name": "app.example-agency.com",
+                     *             "expected": "domains.mysaas.com",
+                     *             "found": [
+                     *               "domains.mysaas.com"
+                     *             ]
+                     *           }
+                     *         }
+                     *       },
+                     *       "info": "Check the DNS records of the custom domain now"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationDomainVerification"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -19493,7 +20612,8 @@ export interface operations {
                      *         "plan": "pro",
                      *         "features": {
                      *           "branding": true,
-                     *           "white_label": true
+                     *           "white_label": true,
+                     *           "custom_domain": true
                      *         },
                      *         "name": "Example Inc.",
                      *         "display_name": "Example",
@@ -19509,6 +20629,30 @@ export interface operations {
                      *         "on_accent": {
                      *           "color": "#ffffff",
                      *           "ratio": 5.93
+                     *         },
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": "app.example-agency.com",
+                     *           "status": "pending",
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [
+                     *             {
+                     *               "type": "CNAME",
+                     *               "name": "app.example-agency.com",
+                     *               "value": "domains.mysaas.com"
+                     *             },
+                     *             {
+                     *               "type": "TXT",
+                     *               "name": "_tenshi-verify.app.example-agency.com",
+                     *               "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                     *             }
+                     *           ],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
                      *         },
                      *         "limits": {
                      *           "logo": {
@@ -19581,7 +20725,8 @@ export interface operations {
                      *         "plan": "pro",
                      *         "features": {
                      *           "branding": true,
-                     *           "white_label": true
+                     *           "white_label": true,
+                     *           "custom_domain": true
                      *         },
                      *         "name": "Example Inc.",
                      *         "display_name": "Example",
@@ -19592,6 +20737,30 @@ export interface operations {
                      *         "on_accent": {
                      *           "color": "#ffffff",
                      *           "ratio": 5.93
+                     *         },
+                     *         "custom_domain": {
+                     *           "enabled": true,
+                     *           "included": true,
+                     *           "domain": "app.example-agency.com",
+                     *           "status": "pending",
+                     *           "applied": false,
+                     *           "url": null,
+                     *           "target": "domains.mysaas.com",
+                     *           "records": [
+                     *             {
+                     *               "type": "CNAME",
+                     *               "name": "app.example-agency.com",
+                     *               "value": "domains.mysaas.com"
+                     *             },
+                     *             {
+                     *               "type": "TXT",
+                     *               "name": "_tenshi-verify.app.example-agency.com",
+                     *               "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                     *             }
+                     *           ],
+                     *           "verified_at": null,
+                     *           "checked_at": null,
+                     *           "failed_checks": 0
                      *         },
                      *         "limits": {
                      *           "logo": {
@@ -19744,13 +20913,20 @@ export interface operations {
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "The client workspaces of the active company (an agency), by name, paged"
+                     *       "info": "The client workspaces of the active company (an agency), by name, paged",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ClientWorkspace"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -19817,6 +20993,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -19859,13 +21036,20 @@ export interface operations {
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "The people of the agency assigned to a client workspace"
+                     *       "info": "The people of the agency assigned to a client workspace",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ClientAssignment"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -19879,9 +21063,7 @@ export interface operations {
     };
     postOrganizationClientsByIdAssignments: {
         parameters: {
-            query: {
-                id: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -19946,7 +21128,6 @@ export interface operations {
     deleteOrganizationClientsByIdAssignments: {
         parameters: {
             query: {
-                id: string;
                 user_id: string;
             };
             header?: never;
@@ -19991,9 +21172,7 @@ export interface operations {
     };
     postOrganizationClientsByIdPause: {
         parameters: {
-            query: {
-                id: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -20046,9 +21225,7 @@ export interface operations {
     };
     postOrganizationClientsByIdResume: {
         parameters: {
-            query: {
-                id: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -20093,6 +21270,7 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
             429: components["responses"]["Error429"];
@@ -20101,9 +21279,7 @@ export interface operations {
     };
     postOrganizationClientsByIdTransfer: {
         parameters: {
-            query: {
-                id: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -20206,7 +21382,10 @@ export interface operations {
                      *         "totals": {
                      *           "clients": 1,
                      *           "by_status": {
-                     *             "active": 1
+                     *             "active": 1,
+                     *             "paused": 0,
+                     *             "suspended": 0,
+                     *             "closed": 0
                      *           },
                      *           "paused": 0,
                      *           "members": 3,
@@ -20240,13 +21419,20 @@ export interface operations {
                      *           }
                      *         ]
                      *       },
-                     *       "info": "Read-only overview of the client workspaces: members, state, plan and subscription, with totals"
+                     *       "info": "Read-only overview of the client workspaces: members, state, plan and subscription, with totals",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ClientOverview"];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -20363,8 +21549,7 @@ export interface operations {
     };
     getOrganizationConsoleByIdMembers: {
         parameters: {
-            query: {
-                id: string;
+            query?: {
                 q?: string;
                 status?: "active" | "suspended" | "removed";
                 page?: number;
@@ -20405,13 +21590,20 @@ export interface operations {
                      *           "joined_at": "2026-01-15T10:30:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "The members of any company, for the platform console (name, email, role, state and its motive, when they joined)"
+                     *       "info": "The members of any company, for the platform console (name, email, role, state and its motive, when they joined)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["ConsoleMember"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -20600,6 +21792,8 @@ export interface operations {
         parameters: {
             query?: {
                 kind?: "standard" | "agency" | "client";
+                page?: number;
+                size?: number;
                 sort?: "name" | "status" | "created_date";
                 order?: "asc" | "desc";
                 q?: string;
@@ -20667,6 +21861,7 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["OrganizationListRow"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -20898,13 +22093,20 @@ export interface operations {
                      *           "ended_at": "2026-12-10T08:20:00.000Z"
                      *         }
                      *       ],
-                     *       "info": "Who entered the active company as support, newest first"
+                     *       "info": "Who entered the active company as support, newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["OrganizationSupportVisit"][];
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -21797,15 +22999,15 @@ export interface operations {
                      *           "key": "organization.billing",
                      *           "module": "billing",
                      *           "name": "Manage billing",
-                     *           "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization.",
+                     *           "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company.",
                      *           "texts": {
                      *             "en": {
                      *               "name": "Manage billing",
-                     *               "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization."
+                     *               "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company."
                      *             },
                      *             "es": {
                      *               "name": "Gestionar los cobros",
-                     *               "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones de la organización."
+                     *               "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones para la empresa."
                      *             }
                      *           },
                      *           "scoped": false,
@@ -21813,7 +23015,7 @@ export interface operations {
                      *           "is_ui": false
                      *         }
                      *       ],
-                     *       "info": "The catalog of permissions, with a name and description for people in English and Spanish"
+                     *       "info": "The catalog of permissions, with a name and description for people in every active language"
                      *     }
                      */
                     "application/json": {
@@ -21824,12 +23026,25 @@ export interface operations {
                             /** @description For people, in the language of Accept-Language; null when the permission declares no text */
                             name: string | null;
                             description: string | null;
+                            /** @description The name and description in every active language (PREFERENCES.LANGUAGES); null when the permission has none */
                             texts: {
-                                en: {
+                                en?: {
                                     name: string;
                                     description: string | null;
                                 } | null;
-                                es: {
+                                es?: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                "pt-BR"?: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                "zh-CN"?: {
+                                    name: string;
+                                    description: string | null;
+                                } | null;
+                                ja?: {
                                     name: string;
                                     description: string | null;
                                 } | null;
@@ -23206,13 +24421,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "The prompts of the registry with their active, previous and A/B versions"
+                     *       "info": "The prompts of the registry with their active, previous and A/B versions",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -23856,6 +25078,96 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getPublicBrandingByDomain: {
+        parameters: {
+            query: {
+                host: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "display_name": "Example",
+                     *         "logo_url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                     *         "accent_color": "#0369a1",
+                     *         "hide_powered_by": true,
+                     *         "slug": "example"
+                     *       },
+                     *       "info": "PUBLIC: what a stranger sees of a company, by its custom domain"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["OrganizationBrandingByDomain"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getPublicTlsAllowed: {
+        parameters: {
+            query: {
+                domain: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "allowed": true
+                     *       },
+                     *       "info": "PUBLIC: whether a custom domain may get an HTTPS certificate"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["TlsAllowed"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postRagAsk: {
         parameters: {
             query?: never;
@@ -23940,13 +25252,20 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "My documents of the RAG, the newest first"
+                     *       "info": "My documents of the RAG, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };
@@ -24979,6 +26298,8 @@ export interface operations {
                      *           "has_saved_payment_method": true,
                      *           "renews_automatically": true,
                      *           "renewal_notice_at": null,
+                     *           "complimentary": false,
+                     *           "ends_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z",
                      *           "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
                      *           "organization_name": "Acme S.A.",
@@ -25020,7 +26341,8 @@ export interface operations {
                 /**
                  * @example {
                  *       "organization_id": "{{organization_id}}",
-                 *       "plan_code": "pro"
+                 *       "plan_code": "pro",
+                 *       "forever": true
                  *     }
                  */
                 "application/json": {
@@ -25032,9 +26354,11 @@ export interface operations {
                     user_id?: string;
                     /**
                      * Format: date-time
-                     * @description Until when the plan lasts (default: one period of its price)
+                     * @description The day the complimentary plan ends (a future date). Not with forever. Without both: it ends at the end of one period of the plan
                      */
                     current_period_end?: string;
+                    /** @description true: the complimentary plan has no end: a free period starts by itself after each one until the platform ends it (PUT /subscriptions/{id} status). Not with current_period_end. Added in 2.1p.2 */
+                    forever?: boolean;
                 };
             };
         };
@@ -25067,10 +26391,12 @@ export interface operations {
                      *         "grace_ends_at": null,
                      *         "renewal_attempts": 0,
                      *         "ended_at": null,
-                     *         "provider": "stripe",
-                     *         "has_saved_payment_method": true,
-                     *         "renews_automatically": true,
+                     *         "provider": null,
+                     *         "has_saved_payment_method": false,
+                     *         "renews_automatically": false,
                      *         "renewal_notice_at": null,
+                     *         "complimentary": true,
+                     *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
                      *         "organization_name": "Acme S.A.",
@@ -25082,7 +26408,7 @@ export interface operations {
                      *         },
                      *         "plan_name": "Pro"
                      *       },
-                     *       "info": "Assign a plan to a company (multi-tenant) or a user (single) without a payment (admin)"
+                     *       "info": "Give a complimentary plan to a company (multi-tenant) or a user (single): no payment, ever (admin)"
                      *     }
                      */
                     "application/json": {
@@ -25101,9 +26427,7 @@ export interface operations {
     };
     putSubscriptionsById: {
         parameters: {
-            query: {
-                id: string | number;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -25168,6 +26492,8 @@ export interface operations {
                      *         "has_saved_payment_method": true,
                      *         "renews_automatically": true,
                      *         "renewal_notice_at": null,
+                     *         "complimentary": false,
+                     *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
                      *         "organization_name": "Acme S.A.",
@@ -25247,6 +26573,7 @@ export interface operations {
                      *           "cancel_scheduled": 3,
                      *           "paused": 1
                      *         },
+                     *         "complimentary_active": 2,
                      *         "plans": [
                      *           {
                      *             "plan_code": "pro",
@@ -27741,9 +29068,7 @@ export interface operations {
     };
     putWebhooksEndpointsById: {
         parameters: {
-            query: {
-                id: string | number;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;

@@ -727,6 +727,9 @@ export function planFeature(
           "}",
           "",
         ),
+    `/** The fields of this form: a refusal about one of them shows in it. */`,
+    `const FIELDS: readonly string[] = ${JSON.stringify(submitFields.map((f) => f.name))};`,
+    "",
     `/** The ${spec.module} form: creates a record, or edits \`row\`. Backend refusals show in the field or on top. */`,
     capFields.length === 0
       ? `export function ${P}Form({ row }: { row?: ${P}Row }) {`
@@ -758,7 +761,9 @@ export function planFeature(
     "    return undefined;",
     "  };",
     '  const wrong = state.error === "invalid" || state.issues !== undefined;',
-    '  const top = state.error !== undefined && state.error !== "invalid" && state.field === undefined && state.issues === undefined;',
+    "  // A rule about a field this form does not show goes on top: it is never lost",
+    "  const shown = state.field !== undefined && FIELDS.includes(state.field);",
+    '  const top = state.error !== undefined && state.error !== "invalid" && !shown && state.issues === undefined;',
     "  const message =",
     "    state.reason === undefined ? undefined : reasons[state.reason];",
     "  return (",

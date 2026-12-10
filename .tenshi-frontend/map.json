@@ -175,6 +175,7 @@
       "billing/actions/checkout.test.ts",
       "billing/actions/money-actions.test.ts",
       "billing/actions/subscription.test.ts",
+      "billing/actions/subscriptions-admin.test.ts",
       "billing/admin-rules.test.ts",
       "billing/billing-details-rules.test.ts",
       "billing/change-rules.test.ts",
@@ -182,6 +183,7 @@
       "billing/checkout-rules.test.ts",
       "billing/components/billing-screens.test.tsx",
       "billing/components/checkout-form.test.tsx",
+      "billing/components/gift.test.tsx",
       "billing/components/plan-fit.test.tsx",
       "billing/components/provider-panels.test.tsx",
       "billing/coupon-admin-rules.test.ts",
@@ -230,20 +232,26 @@
     "routes": [
       "/credits",
       "/platform/credit-packs",
+      "/platform/credit-prices",
       "/platform/credit-rates"
     ],
     "permissions": [
       "ai_credit_rate.get_all",
       "ai_credit_rate.update",
+      "credit_action_price.get_all",
+      "credit_action_price.update",
       "credit_pack.get_all",
       "credit_pack.update"
     ],
     "operations": [
       "GET /me/credits",
       "GET /me/credits/history",
-      "GET /me/credits/packs"
+      "GET /me/credits/packs",
+      "GET /me/credits/prices"
     ],
     "tests": [
+      "credits/actions/platform.test.ts",
+      "credits/components/action-prices.test.tsx",
       "credits/rules.test.ts"
     ]
   },
@@ -294,6 +302,7 @@
     "permissions": [],
     "operations": [],
     "tests": [
+      "notices/components/need-sheet-host.test.tsx",
       "notices/rules.test.ts"
     ]
   },
@@ -317,6 +326,7 @@
       "DELETE /Notification/delete",
       "GET /Notification/get",
       "GET /Notification/get_all",
+      "GET /Notification/versions",
       "GET /usernotification/mine",
       "GET /usernotification/unread_count",
       "POST /Notification/add",
@@ -327,7 +337,11 @@
     ],
     "tests": [
       "notification/bell-url.test.ts",
-      "notification/notification.generated.test.ts"
+      "notification/components/notification-row.test.tsx",
+      "notification/components/template-editor.test.tsx",
+      "notification/notification.generated.test.ts",
+      "notification/template-actions.test.ts",
+      "notification/versions.test.ts"
     ]
   },
   {

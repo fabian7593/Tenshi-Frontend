@@ -1,19 +1,20 @@
-# Créditos: la billetera, los paquetes, las tarifas y el ajuste
+# Créditos: la billetera, los paquetes, el precio de cada acción, las tarifas y el ajuste
 
 Cómo ve y compra créditos un cliente, y qué hace la plataforma con ellos. Existe solo donde el backend tiene encendido el
 módulo **credits** (necesita **billing**; comprar un paquete necesita además **payments** con un proveedor). Sin el módulo no
-hay pantalla de billetera, ni chip de saldo, ni paquetes, ni tarifas, ni ajuste, ni avisos de créditos: la dirección
+hay pantalla de billetera, ni chip de saldo, ni paquetes, ni precios, ni tarifas, ni ajuste, ni avisos de créditos: la dirección
 `/credits` no muestra nada y ningún menú apunta a ella. Las apps de una sola empresa (`single`) y de varias (`multi`) se
 comportan igual; solo cambia el dueño de la billetera (la cuenta o la empresa).
 
 > **¿Qué es una billetera de créditos?** Un saldo prepagado: el cliente compra créditos primero y los gasta después. Es la forma
 > estándar de vender trabajo medido, como las llamadas de IA (OpenAI, Anthropic y casi todos los productos de IA cobran así): el
-> cliente nunca recibe una factura sorpresa y tú nunca ejecutas una llamada que nadie pagó. La fase 2 solo **muestra y vende**
-> créditos. Las llamadas que los gastan (y las tarifas que las valoran) llegan en la fase 3.
+> cliente nunca recibe una factura sorpresa y tú nunca ejecutas una llamada que nadie pagó. Los créditos se gastan de dos formas:
+> en una **acción** de tu app con precio fijo («Exportar a PDF: 5 créditos», lista hoy) y en las **llamadas de IA**, que se
+> cobran por tokens y llegan en la fase 3.
 
 ## La billetera del cliente: `/credits`
 
-Menú: **Créditos**. Una pantalla con tres partes, de arriba abajo.
+Menú: **Créditos**. Una pantalla, de arriba abajo: el anillo, los paquetes, qué cuesta cada acción y el historial.
 
 ### 1. El anillo
 
@@ -24,7 +25,7 @@ Un anillo y una leyenda con los números del backend (`GET /me/credits`). La web
 | **Disponible**      | `available` (`balance` menos `reserved`) | Lo que se puede gastar ya. Es el número grande del centro.                                              |
 | **Libre para usar** | `available` menos lo que vence pronto    | Créditos sin fecha de fin cercana.                                                                      |
 | **Vencen pronto**   | `expiring_soon` (la suma de `credits`)   | Parte de lo disponible que termina en los próximos días (`CREDITS.EXPIRING_SOON_DAYS`). Úsalos primero. |
-| **Reservado**       | `reserved`                               | Retenido mientras corre una llamada de IA. Lo que la llamada no use vuelve.                             |
+| **Reservado**       | `reserved`                               | Retenido mientras corre una llamada de IA o una acción. Lo que no se use vuelve.                        |
 
 La fecha de fin más próxima se escribe bajo la leyenda («300 vencen el 12 dic»). El anillo tiene un texto alternativo con los
 mismos cuatro números y, sin créditos, lo dice en vez de dibujar un círculo vacío.
@@ -42,25 +43,32 @@ espera aprobación) o uno reembolsado no suman nada, y la pantalla nunca dice «
 cliente es lo que tiene el backend. Igual que con los planes, cada intento lleva su propia `Idempotency-Key`: pulsar dos veces, o
 que falle la red y la persona reintente, compra una sola vez.
 
-### 3. El historial
+### 3. Qué cuesta cada acción
+
+Una lista corta con el nombre, una línea de explicación y los créditos de cada acción que hoy cobra
+(`GET /me/credits/prices`): «Exportar a PDF · Convierte un documento en PDF · 5 créditos». Una acción gratis no sale en la lista
+y, si ninguna acción cobra, la tarjeta no aparece. Así nadie tiene que pulsar un botón para saber su precio.
+
+### 4. El historial
 
 Cada movimiento de la billetera, el más nuevo primero (`GET /me/credits/history`), diez filas por página con **Anterior** y
 **Siguiente**; la página y el filtro viven en la dirección (`?page=2&type=consume`), así que un enlace o el botón de atrás
 funcionan. Los chips filtran por tipo y la línea bajo los chips explica el tipo elegido:
 
-| Tipo       | En pantalla | Qué es                                                                            |
-| ---------- | ----------- | --------------------------------------------------------------------------------- |
-| `grant`    | Regalo      | Créditos que venían con el plan o se dieron de regalo.                            |
-| `purchase` | Compra      | Créditos comprados en un paquete.                                                 |
-| `reserve`  | Reserva     | Créditos retenidos mientras corre una llamada de IA, para no gastarlos dos veces. |
-| `release`  | Liberación  | Créditos retenidos que no se usaron y volvieron.                                  |
-| `consume`  | Uso         | Créditos gastados por una llamada de IA.                                          |
-| `expire`   | Vencimiento | Créditos que llegaron a su fecha de fin.                                          |
-| `refund`   | Reembolso   | Créditos devueltos, por ejemplo tras un pago reembolsado.                         |
-| `adjust`   | Ajuste      | Una corrección manual de la plataforma, siempre con motivo.                       |
+| Tipo       | En pantalla | Qué es                                                            |
+| ---------- | ----------- | ----------------------------------------------------------------- |
+| `grant`    | Regalo      | Créditos que venían con el plan o se dieron de regalo.            |
+| `purchase` | Compra      | Créditos comprados en un paquete.                                 |
+| `reserve`  | Reserva     | Créditos retenidos mientras corre una llamada de IA o una acción. |
+| `release`  | Liberación  | Créditos retenidos que no se usaron y volvieron.                  |
+| `consume`  | Uso         | Créditos gastados por una llamada de IA o una acción.             |
+| `expire`   | Vencimiento | Créditos que llegaron a su fecha de fin.                          |
+| `refund`   | Reembolso   | Créditos devueltos, por ejemplo tras un pago reembolsado.         |
+| `adjust`   | Ajuste      | Una corrección manual de la plataforma, siempre con motivo.       |
 
 Un tipo que el backend agregue después se muestra con su propio código, nunca se oculta ni se vuelve error. Cada fila tiene la
-fecha, el tipo, el monto (con signo), el saldo después y el detalle.
+fecha, el tipo, el monto (con signo), el saldo después y el detalle. Una fila que gastó una acción dice **cuál**, con el mismo
+nombre de la lista de precios (una acción que ya no está en esa lista muestra su código).
 
 ### El chip de saldo
 
@@ -86,6 +94,38 @@ moneda con decimales, `7.00`, guardado en unidades menores) y moneda (tres letra
 la moneda de un paquete nunca cambian** (el backend solo deja editar el nombre, si está a la venta y el orden): si cambia el
 precio, desactiva el paquete y crea otro, así los recibos viejos siguen diciendo lo que el cliente compró de verdad. Un paquete
 que se vendió no se puede borrar; desactívalo.
+
+### El precio de cada acción: `/platform/credit-prices`
+
+Menú: **Precios por acción**, junto a **Paquetes de créditos**. Necesita `credit_action_price.get_all` para ver y
+`credit_action_price.update` para cambiar. Una sola tabla: la acción, su precio en créditos y si cobra o es gratis. Así venden Clay,
+Apollo o Midjourney: un saldo, y un precio a la vista para cada cosa que puedes hacer con él.
+
+**Quién hace qué:**
+
+- **El código declara la acción.** El programador la escribe una vez en el backend (`declareCreditAction`, con un primer precio) y
+  protege la ruta que hace el trabajo. Por eso aquí no hay botón «Nuevo»: una acción que ningún código cobra no significaría
+  nada. La (i) de arriba de la pantalla lo dice.
+- **La plataforma cambia el precio**, el nombre y la línea que lee la gente, o la apaga. El precio nuevo lo usa el próximo cobro;
+  uno que ya está corriendo conserva el precio con el que empezó.
+- **El cliente ve** el precio en la billetera, en el historial y en el aviso cuando el saldo no alcanza.
+
+Una acción **apagada** o que cuesta **0** es **gratis**, y la tabla dice «Gratis». Una fila que dice «Ya no está en la
+app» se queda solo para que las filas viejas del historial conserven su nombre.
+
+**Qué paga el cliente.** Los créditos se retienen antes del trabajo, se cobran solo si terminó bien y se devuelven si falló: nadie
+paga una exportación que nunca llegó.
+
+**¿Cuál elijo? Un precio por acción o un límite del plan.**
+
+| Quieres…                                                                    | Usa                                                    | Ejemplo                              |
+| --------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------ |
+| Que cada uso cueste algo, y que quien usa más pague más                     | Un **precio por acción**, aquí                         | «Exportar a PDF: 5 créditos»         |
+| Una cantidad incluida en cada plan, y que la gente suba cuando necesite más | Un **límite del plan** (Planes, ver la guía de planes) | «Pro: hasta 10 personas»             |
+| Dejar que la gente lo pruebe gratis y cobrar después                        | La acción, con el interruptor apagado o en 0           | Una herramienta nueva, el primer mes |
+
+Si dudas, empieza por los límites del plan: se entienden más fácil. Suma créditos cuando un uso te cueste dinero de verdad (IA,
+correos, búsquedas en otros servicios). Usar los dos a la vez está bien y es común.
 
 ### Tarifas de créditos: `/platform/credit-rates`
 
@@ -121,7 +161,8 @@ hoja, desde un solo lugar (el cliente de la API), no una por pantalla:
 
 | El backend dice                                             | La hoja dice                                                | Su botón                                 |
 | ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- |
-| `402` con `data.reason` `insufficient_credits`              | Te quedaste sin créditos                                    | **Comprar créditos** (a `/credits`)      |
+| `402` `insufficient_credits` de una **acción**              | Esta acción cuesta 5 créditos y tienes 2                    | **Comprar créditos** (a `/credits`)      |
+| `402` `insufficient_credits` de cualquier otra cosa         | Te quedaste sin créditos                                    | **Comprar créditos** (a `/credits`)      |
 | Cualquier otro `402` (una cuota, límite o función del plan) | Tu plan no incluye esto                                     | **Cambiar de plan** (a `/billing/plans`) |
 | `429` con `data.reason` `quota_exceeded`                    | Llegaste a un límite por ahora: vuelve a contar en la fecha | ninguno, solo **Cerrar**                 |
 
@@ -129,13 +170,15 @@ Detalles que importan:
 
 - La web decide solo por el estado y `data.reason`, nunca por el texto del mensaje (el texto puede cambiar o traducirse).
   Decidir por un código estable es el estándar de la industria para los errores de una API.
+- El rechazo de una acción trae su precio (`data.action` y `data.credits`), no lo que la persona tiene: la hoja lee el saldo al
+  abrirse. Si no se puede leer, dice «y no tienes suficientes» en vez de un número.
 - Un `429` **no** es una mejora de plan: ningún plan sube ese límite, así que la hoja solo dice cuándo vuelve a contar (por
   `data.resets_at`, si no por `Retry-After`; sin ninguno, «más tarde»). Un límite de frecuencia común (`429` `rate_limited` o
   `provider_rate_limited`) no abre la hoja: la pantalla muestra su propio error.
 - Quien no puede comprar ni cambiar el plan (un miembro de una empresa) ve el mismo mensaje con «Pídeselo al dueño o a un admin»
   y sin botón.
 - Cómo viaja: el cliente de la API nota el rechazo y la Server Action deja una cookie corta (`tenshi_need`, dos minutos, solo un
-  código y una fecha, sin secretos). El navegador la lee tras la llamada, la borra y abre la hoja. Una página que solo se está
+  código con una fecha o un precio, sin secretos). El navegador la lee tras la llamada, la borra y abre la hoja. Una página que solo se está
   dibujando no puede escribir cookies; sigue mostrando su propio error.
 - La hoja no se muestra en las pantallas de facturación y de créditos: ya explican el estado y tienen los botones.
 - La hoja es un diálogo normal: atrapa el foco, se cierra con Esc y devuelve el foco.
@@ -144,7 +187,7 @@ Detalles que importan:
 
 | Apagas…           | Qué desaparece                                                                                            |
 | ----------------- | --------------------------------------------------------------------------------------------------------- |
-| módulo `credits`  | La billetera, el chip, los paquetes, las tarifas, el ajuste y los avisos de créditos                      |
+| módulo `credits`  | La billetera, el chip, los paquetes, los precios por acción, las tarifas, el ajuste y los avisos          |
 | módulo `billing`  | Todo lo que necesita checkout (comprar un paquete), la hoja de cambio de plan y los avisos de suscripción |
 | módulo `payments` | Los botones **Comprar** (no hay cómo pagar); la billetera se sigue mostrando                              |
 

@@ -16,12 +16,11 @@
       "code": "Código",
       "type": "Tipo",
       "subject": "Asunto",
-      "email_message": "Mensaje del correo",
-      "notification_message": "Mensaje en la app"
+      "language": "Idioma"
     },
     "fields": {
       "action_text": "Texto del botón",
-      "action_url": "Enlace de la acción",
+      "action_url": "Enlace del botón",
       "another_message": "Mensaje adicional",
       "code": "Código",
       "created_date": "Creada",
@@ -51,8 +50,8 @@
       "email_template": "El diseño del correo a usar, escrito sin la extensión .html. Déjalo vacío para usar el diseño por defecto.",
       "action_url": "A dónde va la persona al hacer clic en la notificación o en el botón del correo.",
       "action_text": "El texto del botón del correo. Déjalo vacío si el correo no lleva botón.",
-      "language": "El idioma de la notificación, por ejemplo en o es. Déjalo vacío para usar el idioma de la configuración.",
-      "is_system": "Sí = la plataforma la necesita: puedes editar sus textos, pero no borrarla."
+      "language": "El idioma de esta versión. Cada persona recibe la versión escrita en su idioma.",
+      "is_system": "Sí = la plataforma la necesita: puedes editar sus textos, y siempre queda al menos una versión."
     },
     "examples": {
       "code": "bienvenida_usuario",
@@ -67,7 +66,7 @@
       "language": "es"
     },
     "new": "Nuevo registro",
-    "newDescription": "Completa los campos y guarda.",
+    "newDescription": "Completa los campos y guarda. Escribe los textos en el idioma principal de la plataforma.",
     "requiredNote": "Los campos con * son obligatorios.",
     "editTitle": "Editar registro",
     "detailTitle": "Registro",
@@ -98,8 +97,35 @@
       "reasons": {
         "invalid_type": "Este tipo no está en la lista que acepta el servidor. Elige uno de la lista.",
         "code_immutable": "El código de una notificación no se puede cambiar después de crearla.",
-        "system_notification": "Las notificaciones del sistema no se pueden eliminar."
+        "system_notification": "Una notificación del sistema conserva al menos una versión.",
+        "version_exists": "Ya existe una notificación con este código en ese idioma.",
+        "invalid_language": "Ese idioma no está activo en la plataforma. Recarga la página para ver los activos."
       }
+    },
+    "versions": {
+      "description": "Una versión de los textos por cada idioma.",
+      "tabs": "Idiomas de la notificación",
+      "untranslated": "sin traducir",
+      "unsaved": "sin guardar",
+      "missing": "Sin traducir: quien use este idioma recibe la versión en {language}.",
+      "write": "Escribir esta versión",
+      "save": "Guardar esta versión",
+      "saved": "Versión guardada: {language}",
+      "saveFirst": "Guarda primero: la prueba envía lo que está guardado.",
+      "delete": "Eliminar esta versión",
+      "deleteTitle": "¿Eliminar esta versión? ({language})",
+      "deleteBody": "Solo se elimina este idioma. Quien lo use recibirá la versión en {language}. No se puede deshacer.",
+      "deleteLastTitle": "¿Eliminar toda la notificación?",
+      "deleteLastBody": "Es su única versión: sin ella, la notificación deja de existir. No se puede deshacer.",
+      "deleteConfirm": "Eliminar",
+      "cancel": "Cancelar",
+      "deleted": "Versión eliminada: {language}",
+      "more": "Más opciones",
+      "sharedTitle": "Igual en todos los idiomas",
+      "sharedBody": "Un cambio aquí se aplica a todas las versiones.",
+      "sharedSave": "Guardar",
+      "sharedSaved": "Guardado en todas las versiones",
+      "defaultDesign": "El diseño por defecto"
     },
     "sendTest": {
       "action": "Enviarme una de prueba",

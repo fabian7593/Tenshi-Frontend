@@ -8,6 +8,10 @@ import { HScroll } from "./h-scroll";
 export interface TabItem {
   value: string;
   label: string;
+  /** The language of the label when it is not the one of the page (the names of the languages). */
+  lang?: string;
+  /** A short state beside the label ("not translated"), in a lighter text. */
+  note?: string;
   content: ReactNode;
   disabled?: boolean;
 }
@@ -41,9 +45,12 @@ export function Tabs({ label, items, defaultValue, value, onValueChange, classNa
               key={item.value}
               value={item.value}
               disabled={item.disabled}
-              className="-mb-px flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-t-md border-b-2 border-transparent px-3.5 text-sm font-medium text-muted transition-colors duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent data-[state=active]:border-accent data-[state=active]:bg-accent-soft data-[state=active]:text-text"
+              className="-mb-px flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-t-md border-b-2 border-transparent px-3.5 text-sm font-medium text-muted transition-colors duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent focus-visible:-outline-offset-2 data-[state=active]:border-accent data-[state=active]:bg-accent-soft data-[state=active]:text-text"
             >
-              {item.label}
+              <span lang={item.lang}>{item.label}</span>
+              {item.note === undefined ? null : (
+                <span className="ms-1.5 text-xs font-normal text-muted">{`(${item.note})`}</span>
+              )}
             </TabsPrimitive.Trigger>
           ))}
         </TabsPrimitive.List>

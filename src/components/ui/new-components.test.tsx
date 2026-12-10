@@ -127,6 +127,14 @@ describe("Accordion", () => {
     await userEvent.click(header);
     expect(header).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("heads its sections one level below the title they are under", () => {
+    const items = [{ value: "a", title: "Q1", content: "Answer" }];
+    const { rerender } = render(<Accordion items={items} />);
+    expect(screen.getByRole("heading", { name: "Q1", level: 3 })).toBeVisible();
+    rerender(<Accordion items={items} headingLevel={2} />);
+    expect(screen.getByRole("heading", { name: "Q1", level: 2 })).toBeVisible();
+  });
 });
 
 describe("Progress", () => {

@@ -3,6 +3,7 @@
     "nav": {
       "wallet": "积分",
       "packs": "积分包",
+      "prices": "操作价格",
       "rates": "积分费率"
     },
     "chip": {
@@ -39,6 +40,10 @@
         "readOnlySingle": "此账户无法购买积分。",
         "noBilling": "此应用不提供购买积分的功能。"
       },
+      "prices": {
+        "title": "每个操作的费用",
+        "cost": "{count, plural, other {# 积分}}"
+      },
       "history": {
         "title": "历史记录",
         "filterLabel": "按类型筛选历史记录",
@@ -68,9 +73,9 @@
       "typeHelp": {
         "grant": "随套餐附带或作为礼物赠送的积分。",
         "purchase": "你通过积分包购买的积分。",
-        "reserve": "AI 调用进行期间预留的积分，避免重复使用。",
+        "reserve": "AI 调用或操作进行期间预留的积分，避免重复使用。",
         "release": "预留后未使用并退回的积分。",
-        "consume": "AI 调用消耗的积分。",
+        "consume": "AI 调用或操作消耗的积分。",
         "expire": "到达有效期的积分。",
         "refund": "退回的积分，例如付款退款之后。",
         "adjust": "平台进行的手动更正，始终附有原因。"
@@ -109,6 +114,38 @@
           "cancel": "取消",
           "saved": "积分包已保存",
           "deleted": "积分包已删除"
+        }
+      },
+      "prices": {
+        "metaTitle": "操作价格",
+        "title": "操作价格",
+        "description": "应用中每个操作消耗多少积分。",
+        "where": "这些操作从哪里来？",
+        "tipLabel": "关于这些操作的更多信息",
+        "tip": "有哪些操作由应用的代码决定。在这里你只能更改每个操作的价格、名称，以及是否收费。",
+        "empty": "应用中没有消耗积分的操作。",
+        "action": "操作",
+        "credits": "积分",
+        "state": "状态",
+        "charges": "收费",
+        "free": "免费",
+        "undeclared": "应用中已不存在",
+        "actionsColumn": "更改",
+        "edit": "编辑",
+        "form": {
+          "title": "编辑价格",
+          "name": "名称",
+          "nameHint": "用户看到的就是这个名称。",
+          "invalidName": "请填写名称。",
+          "description": "说明",
+          "credits": "消耗的积分",
+          "creditsHint": "填 0 表示免费。",
+          "invalidCredits": "请输入大于或等于 0 的整数。",
+          "isActive": "对此操作收费",
+          "isActiveHint": "关闭后，使用时不消耗积分。",
+          "save": "保存",
+          "cancel": "取消",
+          "saved": "已保存。从下次使用起生效。"
         }
       },
       "rates": {

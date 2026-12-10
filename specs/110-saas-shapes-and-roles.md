@@ -505,8 +505,8 @@ billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This clos
   from the row menu and the client page; pause asks first; resume without room (`402 client_workspaces_limit`) leaves
   the plan sheet alone to offer **Change plan**, as creating a client does (no second window or toast on top of the
   sheet; on a phone both sit at the bottom). Any other refusal of resume is a toast. The overview counts `totals.paused`
-  and its "Active" card shows `by_status.active - paused` (`workingClients`): the backend keeps a paused space as
-  `active` in `by_status`. The state filter has `paused` as its own value. A paused space can be handed over (it resumes) or closed from its page (`CloseClientCard`, typed name,
+  and its "Active" card shows `by_status.active` as it comes: since backend 2.1q it no longer counts the paused ones (2g.3
+  removed the subtraction). The state filter has `paused` as its own value. A paused space can be handed over (it resumes) or closed from its page (`CloseClientCard`, typed name,
   `DELETE /organization/delete?id=`).
 - **Kinds and paused spaces in the switcher.** `GET /me/organizations` brings `kind`, `agency` and `paused`. `KindBadge`
   ("Agency", "Client of {agency}", or "Client" when the backend names no agency: never guessed) in the switcher, the
@@ -519,14 +519,42 @@ billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This clos
   Owner (name, email, +N), Kind and a "Paused" status; filter `?kind=`; the search also matches owner emails. The detail
   adds owner and kind, and a read-only, paged list of members (`GET /organization/console/{id}/members`, its DAL in
   `dal/console-members.ts`) with "Paused by the plan".
-- **Notices.** `PLAN_FIT_PAUSED` and `PLAN_FIT_MEMBER_PAUSED` arrive without `action_url`: `notificationPath` falls back to
-  `/billing/plans` and `/account/companies` per code; a link the backend sends always wins.
+- **Notices.** `PLAN_FIT_PAUSED` and `PLAN_FIT_MEMBER_PAUSED` bring their `action_url` since backend 2.1q, so the bell follows only
+  the link of the notice (`internalPath`); the table of pages by code was removed in 2g.3.
 - **Mock.** `e2e/mock-backend/plan-fit.ts` (`overOf`, `enforce`); `/me/subscription/fit`; `over` in the quote and
   `409 plan_over_limit` on the change and the purchase; pause/resume with `402`; `409` and `401 workspace_paused`;
   `/organization/console/{id}/members`; `?kind=` and owner search. Controls: `/__plan_fit` (`{id, plan}` applies a plan
   like the end of a period, `{pause}` pauses a workspace by name, `{suspend, id}` pauses a member by the plan) and `/__bell`
   (the two plan-fit notices). Tests: `e2e/plan-fit.spec.ts` at 1366 and 390, light and dark axe.
 - **Backend gaps noted (not fixed here).** `get_all` lost `page`/`size`/pagination in the contract; the console members
-  schema has no pagination; pause, resume and transfer list the id both in the path and in the query; the plan-fit notices
-  have no `action_url` (ask for it, or for the company in the payload); `PUT /organization_member/edit` does not list its
-  `402 seats_limit`.
+  schema has no pagination; pause, resume and transfer list the id both in the path and in the query; `PUT
+  /organization_member/edit` does not list its `402 seats_limit`.
+
+## Notes of phase 2g.3 (backend 2.1p.2, 2.1q and 2.1s: gifts, action prices, billing notices, versions of a notification)
+
+Guides: `docs/en/subscriptions.md` ("Giving a plan"), `docs/en/credits.md` ("The price of each action") and
+`docs/en/notifications.md` (and `docs/es`). The custom domain of 2.1q is not here: it is phase 2h.
+
+- **Complimentary plans.** `POST /subscriptions` gives a plan in three shapes: no end (`forever: true`, the one chosen at first),
+  until a date (`current_period_end`) or one period (neither of the two). `complimentary` of the subscription drives everything: `ComplimentaryBadge` in the
+  list, the detail of a company and the metrics; `GiftCard` on `/billing` (no payment, no card, nothing to cancel or resume); the
+  plans are BOUGHT from a gift, never changed (`offerFor`), with no trial, and the plan cards and the summary of the order say that
+  the gift is replaced. `409 complimentary` has its own text. The banner says nothing about a gift.
+- **Action prices.** `/platform/credit-prices` (`credit_action_price.get_all` / `.update`): no "New", because the code of the app
+  declares the actions. The wallet shows `GET /me/credits/prices` and the history names the `action` of each row. The `402` of an action
+  travels in the cookie as `credits~<cost>` and the sheet reads the balance when it opens (the `402` does not bring it).
+- **Billing notices.** `SUBSCRIPTION_*` and `PAYMENT_REFUNDED` are ordinary notifications of type `BILLING` with their
+  `action_url`: the bell needed nothing but their icon and their tests.
+- **A notification, one version per language.** With more than one active language (`languages` of the capabilities) the edit page
+  is `TemplateEditor`: a tab for each language, its texts and its own Save; what is the same in every version (type, email design,
+  also by email) is in one card below. With one language the generated form stays. Who can edit goes straight to the editor; who
+  can only read keeps the read-only page. The list has one row per version with its language: the contract has no grouping by code,
+  and grouping a page of rows in the web would lie about the total.
+- **The generator** shows on top of the form a refusal about a field that the form does not have (`FIELDS`), so it is never lost.
+- **Permissions of the platform roles** show their name in the language of the person, with the key beside it (2.1s).
+- **Mock.** `e2e/mock-backend/notification-templates.ts`; `/__billing {sub: "gift" | "giftUntil"}`, `/__credits {spend}`,
+  `/__bell {billing: true}` and `/__template`. Tests: `e2e/notification-templates.spec.ts` and the specs of each area, at 1366 and 390,
+  light and dark axe, and a pass in Japanese.
+- **Backend gaps noted (not fixed here).** `NotificationInput` does not declare `language`; `POST /Notification/add` does not list
+  `409 version_exists` nor `400 invalid_language`; `GET /Notification/get_all` cannot group by code; the `402
+  insufficient_credits` does not bring what the owner has.

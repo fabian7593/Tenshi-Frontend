@@ -3,6 +3,7 @@
     "nav": {
       "wallet": "Créditos",
       "packs": "Pacotes de créditos",
+      "prices": "Preços por ação",
       "rates": "Tarifas de créditos"
     },
     "chip": {
@@ -39,6 +40,10 @@
         "readOnlySingle": "Você não pode comprar créditos com esta conta.",
         "noBilling": "A compra de créditos não está disponível neste app."
       },
+      "prices": {
+        "title": "Quanto custa cada ação",
+        "cost": "{count, plural, one {# crédito} other {# créditos}}"
+      },
       "history": {
         "title": "Histórico",
         "filterLabel": "Filtrar o histórico por tipo",
@@ -68,9 +73,9 @@
       "typeHelp": {
         "grant": "Créditos que vieram com seu plano ou foram dados de presente.",
         "purchase": "Créditos que você comprou em um pacote.",
-        "reserve": "Créditos separados enquanto uma chamada de IA está em andamento, para não serem gastos duas vezes.",
+        "reserve": "Créditos separados enquanto uma chamada de IA ou uma ação está em andamento, para não serem gastos duas vezes.",
         "release": "Créditos reservados que não foram usados e voltaram.",
-        "consume": "Créditos gastos em uma chamada de IA.",
+        "consume": "Créditos gastos em uma chamada de IA ou em uma ação.",
         "expire": "Créditos que chegaram à data de vencimento.",
         "refund": "Créditos devolvidos, por exemplo após o reembolso de um pagamento.",
         "adjust": "Uma correção manual feita pela plataforma, sempre com um motivo."
@@ -109,6 +114,38 @@
           "cancel": "Cancelar",
           "saved": "Pacote salvo",
           "deleted": "Pacote excluído"
+        }
+      },
+      "prices": {
+        "metaTitle": "Preços por ação",
+        "title": "Preços por ação",
+        "description": "Quantos créditos custa cada ação do app.",
+        "where": "De onde vêm estas ações?",
+        "tipLabel": "Mais sobre as ações",
+        "tip": "O código do app decide quais ações existem. Aqui você só muda quanto custa cada uma, o nome ou se ela cobra.",
+        "empty": "Nenhuma ação do app custa créditos.",
+        "action": "Ação",
+        "credits": "Créditos",
+        "state": "Status",
+        "charges": "Cobra",
+        "free": "Grátis",
+        "undeclared": "Não está mais no app",
+        "actionsColumn": "Ações",
+        "edit": "Editar",
+        "form": {
+          "title": "Editar o preço",
+          "name": "Nome",
+          "nameHint": "É isto que as pessoas leem.",
+          "invalidName": "Escreva um nome.",
+          "description": "Descrição",
+          "credits": "Créditos que custa",
+          "creditsHint": "Com 0, é grátis.",
+          "invalidCredits": "Digite um número inteiro, 0 ou mais.",
+          "isActive": "Cobrar por esta ação",
+          "isActiveHint": "Desligado: é usada sem gastar créditos.",
+          "save": "Salvar",
+          "cancel": "Cancelar",
+          "saved": "Salvo. Vale a partir do próximo uso."
         }
       },
       "rates": {

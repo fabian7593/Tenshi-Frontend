@@ -63,12 +63,28 @@ test.describe("the subscriptions of the platform", () => {
     await dialog.getByRole("radio", { name: /Globex/ }).click();
     await dialog.getByRole("combobox", { name: "Plan" }).click();
     await page.getByRole("option", { name: "Agency" }).click();
+    // With no end is the first choice: one line says that nothing is charged
+    await expect(dialog.getByRole("radio", { name: "No end date" })).toBeChecked();
+    await expect(dialog.getByTestId("gift-note")).toContainText("Nothing is charged.");
     await dialog.getByRole("button", { name: "Give plan" }).click();
     await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
     await expect(row(page, "Globex")).toContainText("Agency");
+    await expect(row(page, "Globex").getByTestId("complimentary-badge")).toHaveText(
+      "Complimentary",
+    );
+    await expect(row(page, "Globex")).toContainText("No end date");
+    await expect(row(page, "Globex")).toContainText("No charge");
+    await open(page, "/platform/organizations/org-2");
+    const card = page.getByTestId("company-plan-card");
+    await expect(card.getByTestId("complimentary-badge")).toBeVisible();
+    await expect(card).toContainText("No end date");
+    // A gift with no end has no day to move
+    await expect(card.getByRole("button", { name: "Extend the end" })).toHaveCount(0);
+    await open(page, "/platform/subscriptions");
+    await expect(row(page, "Acme Inc.").getByTestId("complimentary-badge")).toHaveCount(0);
 
     // Extend: a day in the past is refused by the form, a day in the future is saved
-    await menu(page, "Globex", "Extend the end");
+    await menu(page, "Hooli", "Extend the end");
     dialog = page.getByRole("dialog");
     await dialog.getByLabel("Last day").fill(dayFromNow(-2));
     await expect(dialog.getByText("The day must be in the future.")).toBeVisible();
@@ -94,6 +110,39 @@ test.describe("the subscriptions of the platform", () => {
     await end.click();
     await expect(page.getByText("Subscription ended.", { exact: true })).toBeVisible();
     await expect(row(page, "Hooli")).toContainText("Canceled");
+  });
+
+  test("gives a plan until a date, from the page of the company, and moves its end", async ({
+    page,
+  }) => {
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/organizations/org-2");
+    const card = page.getByTestId("company-plan-card");
+    await card.getByRole("button", { name: "Give a plan" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("combobox", { name: "Plan" }).click();
+    await page.getByRole("option", { name: "Pro" }).click();
+    await dialog.getByRole("radio", { name: "Until a date" }).click();
+    await expect(dialog.getByRole("button", { name: "Give plan" })).toBeDisabled();
+    await dialog.getByLabel("Last day").fill(dayFromNow(-1));
+    await expect(dialog.getByText("The day must be in the future.")).toBeVisible();
+    await dialog.getByLabel("Last day").fill(dayFromNow(200));
+    await dialog.getByRole("button", { name: "Give plan" }).click();
+    await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
+    const day = (days: number) =>
+      new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(
+        new Date(dayFromNow(days)),
+      );
+    await expect(card).toContainText(day(200));
+    // It ends by itself: its day moves, and there is nothing to cancel at the end
+    await expect(card.getByRole("button", { name: "Cancel at the end of the period" })).toHaveCount(
+      0,
+    );
+    await card.getByRole("button", { name: "Extend the end" }).click();
+    await expect(dialog.getByLabel("Last day")).toHaveValue(dayFromNow(200));
+    await dialog.getByLabel("Last day").fill(dayFromNow(300));
+    await dialog.getByRole("button", { name: "Save the day" }).click();
+    await expect(card).toContainText(day(300));
   });
 
   test("a company admin and a client do not see the subscriptions of the platform", async ({

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlanView, PriceView } from "./plan-rules";
 import {
+  giftOf,
   isCurrentPrice,
   noticesOf,
   offerFor,
@@ -26,6 +27,8 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   hasSavedPaymentMethod: true,
   renewsAutomatically: true,
   renewalNoticeAt: null,
+  complimentary: false,
+  endsAt: null,
   scheduledChange: null,
   paymentMethod: { brand: "Visa", last4: "4242" },
   price: null,
@@ -212,11 +215,53 @@ describe("isCurrentPrice", () => {
   });
 });
 
+describe("giftOf", () => {
+  it("is the plan the platform gave, with its end, while it runs", () => {
+    expect(giftOf(null)).toBeNull();
+    expect(giftOf(sub())).toBeNull();
+    expect(giftOf(sub({ complimentary: true }))).toEqual({ until: null });
+    const until = "2027-06-30T23:59:59Z";
+    expect(giftOf(sub({ complimentary: true, endsAt: until }))).toEqual({ until });
+    expect(giftOf(sub({ complimentary: true, status: "canceled" }))).toBeNull();
+  });
+
+  it("has no renewal and asks for nothing", () => {
+    const gift = sub({
+      complimentary: true,
+      renewsAutomatically: false,
+      cancelAtPeriodEnd: true,
+      renewalNoticeAt: "2026-12-01T00:00:00Z",
+    });
+    expect(renewalOf(gift)).toBeNull();
+    expect(noticesOf(gift, NOW)).toEqual([]);
+  });
+});
+
 describe("offerFor", () => {
   const pro = plan("pro", [price(1, { trialDays: 14 })]);
   const team = plan("agency", [price(3, { amount: 4900 })]);
   const free = plan("free", [], { isDefault: true });
   const base = { trialAvailable: true, trialMode: "end" as const };
+
+  it("sells any price to who has a gift: never a trial, a change nor the way back to the free plan", () => {
+    const gift = sub({ complimentary: true });
+    const ends = sub({ complimentary: true, endsAt: "2027-06-30T23:59:59Z" });
+    const of = (item: PlanView, subscription: SubscriptionView) =>
+      offerFor({
+        ...base,
+        trialAvailable: false,
+        plan: item,
+        price: item.prices[0] ?? null,
+        current,
+        subscription,
+      });
+    expect(of(team, gift)).toEqual({ kind: "buy", trialUsed: false });
+    expect(of(free, gift)).toEqual({ kind: "none" });
+    // The same plan: nothing to buy while the gift has no end; with an end it can be bought before that day
+    expect(of(pro, gift)).toEqual({ kind: "current" });
+    expect(of(pro, ends)).toEqual({ kind: "buy", trialUsed: false });
+    expect(of(plan("pro", []), ends)).toEqual({ kind: "current" });
+  });
 
   it("marks the plan of the account as the current one", () => {
     expect(

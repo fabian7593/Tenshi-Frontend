@@ -31,6 +31,17 @@ export interface Target {
   label: string;
 }
 
+/** How long a gift lasts: with no end (it renews by itself, free), until a day, or one period of the plan. */
+export const GIFT_LENGTHS = ["forever", "until", "period"] as const;
+export type GiftLength = (typeof GIFT_LENGTHS)[number];
+export const isGiftLength = (value: unknown): value is GiftLength =>
+  (GIFT_LENGTHS as readonly unknown[]).includes(value);
+
+/** When a subscription ends or its period does: the real end of a gift (`null`: it has none), else its period. */
+export const lastDayOf = (
+  row: Pick<SubscriptionView, "complimentary" | "endsAt" | "currentPeriodEnd">,
+): string | null => (row.complimentary ? row.endsAt : row.currentPeriodEnd);
+
 /** What the platform may do with one subscription, from its state and the permissions of the person. */
 export interface RowActions {
   changePlan: boolean;
@@ -42,15 +53,20 @@ export interface RowActions {
 const isOver = (row: Pick<SubscriptionView, "status">): boolean =>
   row.status === "canceled" || row.status === "expired";
 
+/** A gift with no end has no day to move, and one that already ends has nothing to cancel at its end. */
 export function rowActions(
-  row: Pick<SubscriptionView, "status" | "cancelAtPeriodEnd">,
+  row: Pick<
+    SubscriptionView,
+    "status" | "cancelAtPeriodEnd" | "complimentary" | "endsAt" | "currentPeriodEnd"
+  >,
   has: (permission: string) => boolean,
 ): RowActions {
   const update = has("subscription.update") && !isOver(row);
+  const endsByItself = row.cancelAtPeriodEnd || (row.complimentary && row.endsAt !== null);
   return {
     changePlan: update,
-    extend: update,
-    cancelAtEnd: update && !row.cancelAtPeriodEnd,
+    extend: update && lastDayOf(row) !== null,
+    cancelAtEnd: update && !endsByItself,
     endNow: update,
   };
 }

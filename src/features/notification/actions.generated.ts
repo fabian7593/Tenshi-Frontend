@@ -101,7 +101,6 @@ function valuesOfAdd(formData: FormData): Record<string, unknown> {
     action_url:
       textOf(formData.get("action_url")) === "" ? null : textOf(formData.get("action_url")),
     text_from_email_message_json: formData.get("text_from_email_message_json") === "on",
-    language: textOf(formData.get("language")) === "" ? null : textOf(formData.get("language")),
   };
 }
 
@@ -138,7 +137,8 @@ function valuesOfEdit(formData: FormData): Record<string, unknown> {
       textOf(formData.get("action_text")) === "" ? null : textOf(formData.get("action_text")),
     action_url:
       textOf(formData.get("action_url")) === "" ? null : textOf(formData.get("action_url")),
-    language: textOf(formData.get("language")) === "" ? null : textOf(formData.get("language")),
+    language:
+      textOf(formData.get("language")) === "" ? undefined : textOf(formData.get("language")),
     text_from_email_message_json: formData.get("text_from_email_message_json") === "on",
   };
 }

@@ -19,7 +19,7 @@ import {
 } from "../plan-rules";
 import type { FitMap, PlanOver } from "../plan-fit-rules";
 import type { QuotaNotice } from "../quota";
-import { offerFor, type MySubscription } from "../subscription-rules";
+import { giftOf, offerFor, type MySubscription } from "../subscription-rules";
 import { BackToDefaultDialog } from "./back-to-default";
 import { CardAction } from "./card-action";
 import { ChangeDialog } from "./change-dialog";
@@ -33,7 +33,8 @@ import { PriceCard } from "./price-card";
  * plan the person chose before (kept on the server, with the cookie as a fallback) pointed out and then used up. With no
  * subscription a price with a free trial and no card at the start starts the trial (once); anything that pays goes to the
  * checkout; with a subscription, another recurring price opens the quote of the change and the default plan is the way
- * back ("Back to Free"). A plan that does not fit what the company has now keeps its button off and says what is over.
+ * back ("Back to Free"). With a plan the platform gave, one line says that buying a plan takes its place, and no card
+ * offers a trial. A plan that does not fit what the company has now keeps its button off and says what is over.
  */
 export function PlanChooser({
   plans,
@@ -63,6 +64,7 @@ export function PlanChooser({
 }) {
   const t = useTranslations("billing.choose");
   const pricing = useTranslations("billing.pricing");
+  const gifts = useTranslations("billing.gift");
   const format = useFormatter();
   const errors = useErrorText();
   const router = useRouter();
@@ -85,6 +87,7 @@ export function PlanChooser({
   const saving = yearlySavingPercent(plans);
   const featured = featuredCode(plans);
   const when = new Date(now);
+  const gift = giftOf(mine.subscription);
 
   // The cookie of the chosen plan was used: it is not needed any more (the page keeps the choice in this render).
   const hasIntent = intent !== null;
@@ -149,6 +152,13 @@ export function PlanChooser({
           </p>
         </InlineAlert>
       )}
+      {gift === null ? null : (
+        <InlineAlert tone="info">
+          <p className="m-0" data-testid="choose-gift">
+            {gifts("choose", { name: mine.plan?.name ?? "" })}
+          </p>
+        </InlineAlert>
+      )}
       {canManage ? (
         <p className="m-0 text-center text-sm text-muted">{t("paySafe")}</p>
       ) : (
@@ -165,7 +175,8 @@ export function PlanChooser({
       <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
         {plans.map((plan) => {
           const price = priceFor(plan, interval);
-          const trial = trialNote(price, trialMode, when);
+          // With a gift there is no trial to offer: what is bought is paid now
+          const trial = trialNote(gift === null ? price : null, trialMode, when);
           const offer = offerFor({
             plan,
             price,

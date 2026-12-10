@@ -60,7 +60,7 @@ export async function MetricsPage({ searchParams }: { searchParams: Promise<Para
     const rate = formatRate(view.churnRate, locale);
     const conversion = formatRate(view.conversionRate, locale);
     return (
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" data-testid="metric-cards">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="metric-cards">
         <MetricCard
           id="mrr"
           label={t("cards.mrr.label")}
@@ -91,6 +91,14 @@ export async function MetricsPage({ searchParams }: { searchParams: Promise<Para
           help={t("cards.trialing.help")}
           helpLabel={helpLabel(t("cards.trialing.label"))}
           lines={count(view.counts.trialing)}
+          empty=""
+        />
+        <MetricCard
+          id="complimentary"
+          label={t("cards.complimentary.label")}
+          help={t("cards.complimentary.help")}
+          helpLabel={helpLabel(t("cards.complimentary.label"))}
+          lines={count(view.complimentaryActive)}
           empty=""
         />
         <MetricCard

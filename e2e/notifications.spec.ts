@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
-import { THEMES, USERS, open, resetMock, signIn, useTheme } from "./helpers";
+import { E2E } from "./env";
+import { THEMES, USERS, configureMock, open, resetMock, signIn, useTheme } from "./helpers";
 
 test.beforeEach(async ({ request, page }) => {
   await resetMock(request);
@@ -114,9 +115,14 @@ test.describe("notification screens of the 2.1 backend", () => {
     await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
   });
 
-  test("the code is read-only when editing and the type is a select", async ({ page }) => {
+  test("with one language the code is read-only when editing, the type is a select and there are no tabs", async ({
+    page,
+    request,
+  }) => {
+    await configureMock(request, { languages: ["en"] });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/notification/2/edit");
+    await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(page.getByLabel("Code", { exact: true })).toHaveCount(0);
     await expect(page.getByText("notice_02", { exact: true })).toBeVisible();
     await page.getByRole("combobox", { name: "Type" }).click();
@@ -131,7 +137,11 @@ test.describe("notification screens of the 2.1 backend", () => {
   });
 
   for (const theme of THEMES) {
-    test(`detail and edit have no accessibility violations (${theme})`, async ({ page }) => {
+    test(`detail and edit of one language have no accessibility violations (${theme})`, async ({
+      page,
+      request,
+    }) => {
+      await configureMock(request, { languages: ["en"] });
       await signIn(page, USERS.superAdmin);
       await open(page, "/platform/notification/1");
       await useTheme(page, theme);
@@ -140,4 +150,35 @@ test.describe("notification screens of the 2.1 backend", () => {
       await expectNoViolations(page, `notification edit ${theme}`);
     });
   }
+});
+
+test.describe("what happened with the billing", () => {
+  test("arrives with the icon of the billing and its button opens the page", async ({
+    page,
+    request,
+  }) => {
+    await request.post(`${E2E.mockUrl}/__bell`, { data: { billing: true } });
+    await signIn(page, USERS.owner);
+    await open(page, "/account/notifications");
+    const list = page.getByRole("list", { name: "Your notifications" });
+    const canceled = list.getByRole("link", { name: /Your Pro plan ends on January 9/ });
+    await expect(canceled).toContainText("Resume the plan");
+    await expect(canceled.getByTestId("notification-icon")).toHaveAttribute("data-type", "BILLING");
+    for (const subject of [
+      "Your Pro plan is active",
+      "Your plan changed to Agency",
+      "Your Pro plan goes on",
+      "Your Pro plan ended",
+      "We refunded $10.00",
+    ])
+      await expect(list.getByRole("link", { name: subject })).toBeVisible();
+
+    // The same line in the bell menu
+    await bell(page).click();
+    await page
+      .getByRole("menu")
+      .getByRole("menuitem", { name: /Your Pro plan ends on January 9/ })
+      .click();
+    await expect(page).toHaveURL(/\/billing$/);
+  });
 });

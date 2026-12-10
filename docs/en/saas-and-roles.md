@@ -110,7 +110,8 @@ copy. Nothing is lost by trying: until you save, nothing was made. The level of 
 of its template); only the level of an own role is a slider, between 11 and the level just below yours.
 
 **Why a switch is off.** The permissions are the ones of the company (the `organization` scope), grouped by module,
-with the name and the description in your language (a permission without texts shows its key). Nobody gives a
+with the name and the description in your language (a permission without texts shows its key). The roles of the platform
+(`/platform/roles`) show the same names, with the key beside them, because whoever edits them also reads the code. Nobody gives a
 permission they do not hold. A permission you do not hold has its switch off, with the line "You do not have it, so you
 cannot give it". If the role already has it (someone above you gave it), the switch is on and you may turn it off, but
 not back on: the line says "You do not have it: you can take it away, but not give it back", and its reach cannot

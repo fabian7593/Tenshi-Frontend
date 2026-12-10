@@ -37,6 +37,18 @@ export const creditsNav: NavEntry[] = [
     href: "/platform/credit-rates",
     module: "credits",
     requires: { anyOf: ["ai_credit_rate.get_all", "ai_credit_rate.update"] },
+    order: 87,
+    mobile: "more",
+  },
+  {
+    id: "platform.credit-prices",
+    area: "platform",
+    labelKey: "credits.nav.prices",
+    icon: "tag",
+    href: "/platform/credit-prices",
+    module: "credits",
+    requires: { anyOf: ["credit_action_price.get_all", "credit_action_price.update"] },
+    // Beside the packs: what the customer buys, and what each action spends
     order: 86,
     mobile: "more",
   },

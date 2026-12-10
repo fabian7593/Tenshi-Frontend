@@ -4,7 +4,7 @@
       "title": "Notification"
     },
     "title": "Notification",
-    "description": "The notification of the platform.",
+    "description": "The texts of the notifications and emails that the platform sends.",
     "search": "Search",
     "yes": "Yes",
     "no": "No",
@@ -16,24 +16,23 @@
       "code": "Code",
       "type": "Type",
       "subject": "Subject",
-      "email_message": "Email message",
-      "notification_message": "Notification message"
+      "language": "Language"
     },
     "fields": {
-      "action_text": "Action text",
-      "action_url": "Action url",
-      "another_message": "Another message",
+      "action_text": "Button text",
+      "action_url": "Button link",
+      "another_message": "Extra message",
       "code": "Code",
-      "created_date": "Created date",
+      "created_date": "Created",
       "email_message": "Email message",
       "email_template": "Email template",
       "id": "Id",
-      "is_deleted": "Is deleted",
+      "is_deleted": "Deleted",
       "language": "Language",
-      "notification_message": "Notification message",
-      "required_send_email": "Required send email",
+      "notification_message": "Message in the app",
+      "required_send_email": "Also send by email",
       "subject": "Subject",
-      "text_from_email_message_json": "Text from email message json",
+      "text_from_email_message_json": "Texts from emailMessages.json",
       "type": "Type",
       "is_system": "System"
     },
@@ -51,8 +50,8 @@
       "email_template": "The email design to use, written without the .html extension. Leave empty to use the default design.",
       "action_url": "Where the person goes when they click the notification or the button of the email.",
       "action_text": "The text of the button in the email. Leave empty if the email has no button.",
-      "language": "The language of the notification, for example en or es. Leave empty to use the language set in the configuration.",
-      "is_system": "Yes = the platform needs it: you can edit its texts but not delete it."
+      "language": "The language of this version. Each person gets the version written in their language.",
+      "is_system": "Yes = the platform needs it: you can edit its texts, and at least one version always stays."
     },
     "examples": {
       "code": "welcome_user",
@@ -67,7 +66,7 @@
       "language": "en"
     },
     "new": "New record",
-    "newDescription": "Fill in the fields and save.",
+    "newDescription": "Fill in the fields and save. Write the texts in the default language of the platform.",
     "requiredNote": "Fields marked with * are required.",
     "editTitle": "Edit record",
     "detailTitle": "Record",
@@ -98,8 +97,35 @@
       "reasons": {
         "invalid_type": "This type is not in the list the server accepts. Pick one from the list.",
         "code_immutable": "The code of a notification cannot be changed after it is created.",
-        "system_notification": "System notifications cannot be deleted."
+        "system_notification": "A system notification keeps at least one version.",
+        "version_exists": "There is already a notification with this code in that language.",
+        "invalid_language": "That language is not active on the platform. Reload the page to see the active ones."
       }
+    },
+    "versions": {
+      "description": "One version of the texts for each language.",
+      "tabs": "Languages of the notification",
+      "untranslated": "not translated",
+      "unsaved": "not saved",
+      "missing": "Not translated: people who use this language get the version in {language}.",
+      "write": "Write this version",
+      "save": "Save this version",
+      "saved": "Version saved: {language}",
+      "saveFirst": "Save first: the test sends what is saved.",
+      "delete": "Delete this version",
+      "deleteTitle": "Delete this version? ({language})",
+      "deleteBody": "Only this language is deleted. People who use it will get the version in {language}. This cannot be undone.",
+      "deleteLastTitle": "Delete the whole notification?",
+      "deleteLastBody": "This is its only version: without it, the notification no longer exists. This cannot be undone.",
+      "deleteConfirm": "Delete",
+      "cancel": "Cancel",
+      "deleted": "Version deleted: {language}",
+      "more": "More options",
+      "sharedTitle": "The same in every language",
+      "sharedBody": "A change here applies to all the versions.",
+      "sharedSave": "Save",
+      "sharedSaved": "Saved in all the versions",
+      "defaultDesign": "The default design"
     },
     "sendTest": {
       "action": "Send me a test",

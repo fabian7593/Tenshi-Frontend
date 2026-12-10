@@ -3,6 +3,7 @@
     "nav": {
       "wallet": "Credits",
       "packs": "Credit packs",
+      "prices": "Action prices",
       "rates": "Credit rates"
     },
     "chip": {
@@ -39,6 +40,10 @@
         "readOnlySingle": "You cannot buy credits with this account.",
         "noBilling": "Buying credits is not available in this app."
       },
+      "prices": {
+        "title": "What each action costs",
+        "cost": "{count, plural, one {# credit} other {# credits}}"
+      },
       "history": {
         "title": "History",
         "filterLabel": "Filter the history by type",
@@ -68,9 +73,9 @@
       "typeHelp": {
         "grant": "Credits that came with your plan or were given as a gift.",
         "purchase": "Credits you bought in a pack.",
-        "reserve": "Credits held while an AI call runs, so they cannot be spent twice.",
+        "reserve": "Credits held while an AI call or an action runs, so they cannot be spent twice.",
         "release": "Held credits that were not used and came back.",
-        "consume": "Credits spent by an AI call.",
+        "consume": "Credits spent by an AI call or by an action.",
         "expire": "Credits that reached their end date.",
         "refund": "Credits returned, for example after a refunded payment.",
         "adjust": "A manual correction made by the platform, always with a reason."
@@ -109,6 +114,38 @@
           "cancel": "Cancel",
           "saved": "Pack saved",
           "deleted": "Pack deleted"
+        }
+      },
+      "prices": {
+        "metaTitle": "Action prices",
+        "title": "Action prices",
+        "description": "How many credits each action of the app costs.",
+        "where": "Where do these actions come from?",
+        "tipLabel": "More about the actions",
+        "tip": "The code of the app decides which actions exist. Here you only change what each one costs, its name, or whether it charges.",
+        "empty": "No action of the app costs credits.",
+        "action": "Action",
+        "credits": "Credits",
+        "state": "Status",
+        "charges": "Charges",
+        "free": "Free",
+        "undeclared": "No longer in the app",
+        "actionsColumn": "Actions",
+        "edit": "Edit",
+        "form": {
+          "title": "Edit the price",
+          "name": "Name",
+          "nameHint": "This is what people read.",
+          "invalidName": "Write a name.",
+          "description": "Description",
+          "credits": "Credits it costs",
+          "creditsHint": "With 0 it is free.",
+          "invalidCredits": "Enter a whole number, 0 or more.",
+          "isActive": "Charge for this action",
+          "isActiveHint": "Off: it is used without spending credits.",
+          "save": "Save",
+          "cancel": "Cancel",
+          "saved": "Saved. It applies from the next use."
         }
       },
       "rates": {

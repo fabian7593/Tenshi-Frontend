@@ -16,6 +16,8 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   hasSavedPaymentMethod: false,
   renewsAutomatically: false,
   renewalNoticeAt: null,
+  complimentary: false,
+  endsAt: null,
   scheduledChange: null,
   paymentMethod: null,
   price: null,
@@ -51,6 +53,10 @@ const NEXT = {
 } as const;
 
 describe("orderOfRenewal", () => {
+  it("has nothing to renew on a plan the platform gave", () => {
+    expect(orderOfRenewal(mine(sub({ complimentary: true })))).toBeNull();
+  });
+
   it("charges what the backend says the next period costs (`next_charge`), not the first price of the plan", () => {
     const order = orderOfRenewal(
       mine(

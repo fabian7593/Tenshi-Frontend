@@ -168,7 +168,8 @@ export function orderOfChange(
  */
 export function orderOfRenewal(mine: MySubscription): OrderView | null {
   const { plan, subscription } = mine;
-  if (plan === null || subscription === null) return null;
+  // A plan the platform gave has no next period to pay
+  if (plan === null || subscription === null || subscription.complimentary) return null;
   const next = subscription.nextCharge;
   const price = subscription.price;
   const scheduled = subscription.scheduledChange;

@@ -19,6 +19,7 @@ const sub = (patch: Partial<NoticeSubscription> = {}): NoticeSubscription => ({
   graceEndsAt: null,
   renewsAutomatically: true,
   renewalNoticeAt: null,
+  complimentary: false,
   ...patch,
 });
 
@@ -63,6 +64,17 @@ describe("the notices of the app", () => {
     expect(ending(8, 7)).toEqual([]);
     expect(ending(12, 14)).toEqual(["ending"]);
     expect(ending(-1, 7)).toEqual([]);
+  });
+
+  it("a plan the platform gave asks for nothing, not even when it ends", () => {
+    const gift = sub({
+      complimentary: true,
+      renewsAutomatically: false,
+      cancelAtPeriodEnd: true,
+      renewalNoticeAt: at(-1),
+      currentPeriodEnd: at(2),
+    });
+    expect(kinds(input({ subscription: gift }))).toEqual([]);
   });
 
   it("a renewal paid by hand warns once its notice date came", () => {

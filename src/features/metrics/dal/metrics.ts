@@ -26,6 +26,8 @@ const metricsWire = z.object({
     cancel_scheduled: z.number().int(),
     paused: z.number().int(),
   }),
+  /** 2.1p.2: plans the platform gave; in no other number. */
+  complimentary_active: z.number().int().default(0),
   plans: z.array(
     z.object({
       plan_code: z.string(),
@@ -69,6 +71,7 @@ export function toMetrics(wire: z.infer<typeof metricsWire>): MetricsView {
       cancelScheduled: wire.counts.cancel_scheduled,
       paused: wire.counts.paused,
     },
+    complimentaryActive: wire.complimentary_active,
     plans: wire.plans.map((plan) => ({
       planCode: plan.plan_code,
       planName: plan.plan_name,

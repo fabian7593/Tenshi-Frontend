@@ -36,8 +36,6 @@ export const overviewWire = z.object({
   totals: z.object({
     clients: z.number(),
     by_status: z.record(z.string(), z.number()),
-    /** 2.1p: how many spaces are paused. */
-    paused: z.number().default(0),
     members: z.number(),
     by_plan: z.array(
       z.object({
@@ -119,8 +117,7 @@ export interface ClientRow {
 export interface ClientTotals {
   clients: number;
   members: number;
-  /** How many spaces are paused. */
-  paused: number;
+  /** Each space in one number: `active` (the ones that work), `paused`, `suspended` or `closed`. They add up to `clients`. */
   byStatus: Readonly<Record<string, number>>;
   /** `name`: the name of the plan, shown before the code (`null`: no plan, or a backend that does not say). */
   byPlan: readonly { code: string | null; name: string | null; count: number }[];

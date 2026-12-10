@@ -45,6 +45,12 @@
         "askOwner": "Esta acción necesita créditos y la billetera está vacía. Pídele al propietario o a un administrador de la empresa que compre un paquete.",
         "action": "Comprar créditos"
       },
+      "action": {
+        "title": "Te faltan créditos",
+        "body": "Esta acción cuesta {cost, plural, one {# crédito} other {# créditos}} y tienes {available, number}.",
+        "bodyNoBalance": "Esta acción cuesta {cost, plural, one {# crédito} other {# créditos}} y no tienes suficientes.",
+        "askOwner": "Pídele al propietario o a un administrador de la empresa que compre un paquete."
+      },
       "upgrade": {
         "title": "Tu plan no incluye esto",
         "body": "Llegaste a un límite de tu plan, o esta función no está en él. Cambia de plan para continuar.",

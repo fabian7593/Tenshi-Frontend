@@ -25,6 +25,9 @@ lead there. The page never works money out. It shows the amounts the backend giv
 change, the price now paid) and the backend takes the amount from the plan, never from the request, so a changed address
 cannot change what is charged.
 
+Who has a [complimentary plan](subscriptions.md#giving-a-plan-the-complimentary-plan) buys like a new customer, with one line more
+in the summary: «When you pay, this plan replaces the free one you have now».
+
 The screen has the summary, the way to pay and **one** button. The ways to pay come from `GET /plans`
 (`payment_providers`): cards (Stripe, Tilopay) first, then PayPal, and the test provider (`fake`) only when the backend
 has it on. Each way says whether it renews by itself or whether the customer pays each period.

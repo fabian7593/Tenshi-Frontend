@@ -17,7 +17,8 @@ export interface DatePickerProps extends Omit<
 
 /**
  * A date field. It uses the browser's own picker (calendar, keyboard and screen readers come with it, in the
- * language of the browser) with the look of the system.
+ * language of the browser) with the look of the system. The calendar icon follows the theme of the app (the
+ * `color-scheme` of the page), not the one of the computer: with the other one it is black on a dark field.
  */
 export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function DatePicker(
   { value, onValueChange, kind = "date", invalid = false, className, ...props },
@@ -33,7 +34,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
         onValueChange(event.target.value);
       }}
       className={cn(
-        "h-[46px] w-full min-w-0 cursor-pointer rounded-md border bg-surface-2 px-3.5 text-[15px] text-text [color-scheme:light_dark]",
+        "h-[46px] w-full min-w-0 cursor-pointer rounded-md border bg-surface-2 px-3.5 text-[15px] text-text",
         "transition-colors duration-[var(--duration)] disabled:cursor-not-allowed disabled:opacity-60",
         invalid ? "border-danger" : "border-border hover:border-accent",
         className,

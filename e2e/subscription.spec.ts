@@ -5,7 +5,9 @@ import {
   THEMES,
   USERS,
   configureMock,
+  inLanguage,
   open,
+  overflow,
   refreshPrices,
   resetMock,
   signIn,
@@ -24,8 +26,6 @@ test.beforeEach(async ({ request, page }) => {
   await refreshPrices(page);
 });
 
-const overflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const card = (page: Page, plan: string) =>
   page.locator(`[data-testid="choose-card"][data-plan="${plan}"]`);
 const state = (page: Page) => page.getByTestId("subscription-state");
@@ -184,6 +184,84 @@ test.describe("canceling and resuming", () => {
     await expect(renewal).toContainText("You pay each period yourself");
     await expect(renewal).not.toContainText("Visa");
   });
+});
+
+test.describe("a plan the platform gave", () => {
+  test("the billing page says it is free and until when, with nothing to cancel, pay or resume", async ({
+    page,
+    request,
+  }) => {
+    await billing(request, { sub: "gift" });
+    await signIn(page, USERS.client);
+    await open(page, "/billing");
+    const gift = page.getByTestId("subscription-gift");
+    await expect(gift).toContainText("You have the Pro plan for free, a gift from the platform.");
+    await expect(page.getByTestId("subscription-gift-end")).toHaveText("It has no end date.");
+    await expect(gift).toContainText("If you buy a plan, it takes the place of this one.");
+    await expect(page.getByTestId("subscription-renewal")).toHaveCount(0);
+    await expect(page.getByTestId("subscription-notice")).toHaveCount(0);
+    for (const name of ["Cancel subscription", "Resume subscription"])
+      await expect(page.getByRole("button", { name })).toHaveCount(0);
+
+    await billing(request, { sub: "giftUntil" });
+    await open(page, "/billing");
+    await expect(page.getByTestId("subscription-gift-end")).toContainText("It lasts until");
+  });
+
+  test("buying a plan takes its place: no trial, and the order says it before paying", async ({
+    page,
+    request,
+  }) => {
+    await billing(request, { sub: "giftUntil" });
+    await signIn(page, USERS.client);
+    await open(page, "/billing");
+    await page.getByRole("link", { name: "See plans" }).click();
+    await expect(page.getByTestId("choose-gift")).toContainText(
+      "You have Pro for free. If you buy a plan, it replaces the free one right away.",
+    );
+    await expect(page.getByRole("button", { name: /Start free trial|Change to/ })).toHaveCount(0);
+    await expect(card(page, "agency")).toHaveAttribute("data-offer", "buy");
+    await card(page, "agency").getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/billing\/checkout/);
+    await expect(page.getByTestId("checkout-gift-note")).toContainText(
+      "When you pay, this plan replaces the free one you have now.",
+    );
+  });
+
+  test("fits in Japanese at 1366 and on a phone, and a member only reads", async ({
+    page,
+    request,
+  }) => {
+    await billing(request, { sub: "gift" });
+    await signIn(page, USERS.client);
+    await inLanguage(page, "日本語", "ja");
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of ["/billing", "/billing/plans"]) {
+        await open(page, path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        expect(await overflow(page), `${path} ${String(width)}`).toBeLessThanOrEqual(0);
+      }
+    }
+    await page.context().clearCookies();
+    await signIn(page, "mia.member@example.com");
+    await open(page, "/billing");
+    await expect(page.getByTestId("subscription-gift")).toBeVisible();
+    await expect(page.getByTestId("subscription-read-only")).toContainText("Ask the owner");
+    await expect(page.getByRole("link", { name: "See plans" })).toHaveCount(0);
+  });
+
+  for (const theme of THEMES) {
+    test(`has no accessibility violations in ${theme}`, async ({ page, request }) => {
+      await useTheme(page, theme);
+      await billing(request, { sub: "giftUntil" });
+      await signIn(page, USERS.client);
+      for (const path of ["/billing", "/billing/plans"]) {
+        await open(page, path);
+        await expectNoViolations(page, `gift ${path} (${theme})`);
+      }
+    });
+  }
 });
 
 test.describe("usage", () => {

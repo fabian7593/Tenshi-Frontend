@@ -31,16 +31,10 @@ export const notificationWire = z.object({
 
 export type NotificationRow = z.infer<typeof notificationWire>;
 
-export const NOTIFICATION_COLUMNS = [
-  "code",
-  "type",
-  "subject",
-  "email_message",
-  "notification_message",
-] as const;
+export const NOTIFICATION_COLUMNS = ["code", "language", "subject", "type"] as const;
 
 export const NOTIFICATION_TABLE: TableSpec = {
-  sorts: ["code", "type", "subject"],
+  sorts: ["code", "language", "subject", "type"],
   filters: [],
   defaultSort: { sort: "code", order: "asc" },
 };
@@ -53,7 +47,6 @@ export const notificationAddInput = z.object({
   email_message: z.string().trim().min(1, "required").max(800, "tooLong"),
   email_template: z.string().max(100, "tooLong").nullish(),
   is_deleted: z.boolean().nullish(),
-  language: z.string().max(10, "tooLong").nullish(),
   notification_message: z.string().max(800, "tooLong").nullish(),
   required_send_email: z.boolean().nullish(),
   subject: z.string().trim().min(1, "required").max(100, "tooLong"),

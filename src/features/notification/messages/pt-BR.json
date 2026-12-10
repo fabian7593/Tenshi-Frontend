@@ -4,7 +4,7 @@
       "title": "Notificações"
     },
     "title": "Notificações",
-    "description": "As notificações da plataforma.",
+    "description": "Os textos das notificações e dos e-mails que a plataforma envia.",
     "search": "Buscar",
     "yes": "Sim",
     "no": "Não",
@@ -16,12 +16,11 @@
       "code": "Código",
       "type": "Tipo",
       "subject": "Assunto",
-      "email_message": "Mensagem do e-mail",
-      "notification_message": "Mensagem da notificação"
+      "language": "Idioma"
     },
     "fields": {
       "action_text": "Texto do botão",
-      "action_url": "Link da ação",
+      "action_url": "Link do botão",
       "another_message": "Outra mensagem",
       "code": "Código",
       "created_date": "Criada em",
@@ -30,7 +29,7 @@
       "id": "Id",
       "is_deleted": "Excluída",
       "language": "Idioma",
-      "notification_message": "Mensagem da notificação",
+      "notification_message": "Mensagem no app",
       "required_send_email": "Enviar também por e-mail",
       "subject": "Assunto",
       "text_from_email_message_json": "Usar os textos de emailMessages.json",
@@ -51,8 +50,8 @@
       "email_template": "O design do e-mail a ser usado, escrito sem a extensão .html. Deixe vazio para usar o design padrão.",
       "action_url": "Para onde a pessoa vai ao clicar na notificação ou no botão do e-mail.",
       "action_text": "O texto do botão do e-mail. Deixe vazio se o e-mail não tiver botão.",
-      "language": "O idioma da notificação, por exemplo en ou pt-BR. Deixe vazio para usar o idioma definido na configuração.",
-      "is_system": "Sim = a plataforma precisa dela: você pode editar os textos, mas não excluí-la."
+      "language": "O idioma desta versão. Cada pessoa recebe a versão escrita no idioma dela.",
+      "is_system": "Sim = a plataforma precisa dela: você pode editar os textos, e sempre fica pelo menos uma versão."
     },
     "examples": {
       "code": "boas_vindas_usuario",
@@ -67,7 +66,7 @@
       "language": "pt-BR"
     },
     "new": "Novo registro",
-    "newDescription": "Preencha os campos e salve.",
+    "newDescription": "Preencha os campos e salve. Escreva os textos no idioma padrão da plataforma.",
     "requiredNote": "Os campos marcados com * são obrigatórios.",
     "editTitle": "Editar registro",
     "detailTitle": "Registro",
@@ -98,8 +97,35 @@
       "reasons": {
         "invalid_type": "Este tipo não está na lista que o servidor aceita. Escolha um da lista.",
         "code_immutable": "O código de uma notificação não pode ser alterado depois de criado.",
-        "system_notification": "As notificações do sistema não podem ser excluídas."
+        "system_notification": "Uma notificação do sistema mantém pelo menos uma versão.",
+        "version_exists": "Já existe uma notificação com este código nesse idioma.",
+        "invalid_language": "Esse idioma não está ativo na plataforma. Recarregue a página para ver os ativos."
       }
+    },
+    "versions": {
+      "description": "Uma versão dos textos para cada idioma.",
+      "tabs": "Idiomas da notificação",
+      "untranslated": "sem tradução",
+      "unsaved": "não salva",
+      "missing": "Sem tradução: quem usa este idioma recebe a versão em {language}.",
+      "write": "Escrever esta versão",
+      "save": "Salvar esta versão",
+      "saved": "Versão salva: {language}",
+      "saveFirst": "Salve primeiro: o teste envia o que está salvo.",
+      "delete": "Excluir esta versão",
+      "deleteTitle": "Excluir esta versão? ({language})",
+      "deleteBody": "Só este idioma é excluído. Quem o usa vai receber a versão em {language}. Isto não pode ser desfeito.",
+      "deleteLastTitle": "Excluir toda a notificação?",
+      "deleteLastBody": "Esta é a única versão: sem ela, a notificação deixa de existir. Isto não pode ser desfeito.",
+      "deleteConfirm": "Excluir",
+      "cancel": "Cancelar",
+      "deleted": "Versão excluída: {language}",
+      "more": "Mais opções",
+      "sharedTitle": "Igual em todos os idiomas",
+      "sharedBody": "Uma mudança aqui vale para todas as versões.",
+      "sharedSave": "Salvar",
+      "sharedSaved": "Salvo em todas as versões",
+      "defaultDesign": "O design padrão"
     },
     "sendTest": {
       "action": "Enviar um teste para mim",

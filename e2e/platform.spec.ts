@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, open, alerts, resetMock, signIn } from "./helpers";
+import { USERS, open, alerts, configureMock, resetMock, signIn } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
 
 test.beforeEach(async ({ request }) => {
@@ -164,7 +164,9 @@ test.describe("roles and permissions", () => {
     await expect(page.getByRole("region", { name: "audit" })).toBeVisible();
     await expect(page.getByRole("region", { name: "users" })).toBeVisible();
     await expect(page.getByRole("region", { name: "queue" })).toHaveCount(0);
-    await page.getByRole("checkbox", { name: /audit.get_all/ }).check();
+    // The name the backend wrote for people, with the key beside it; without one, the key
+    await expect(page.getByRole("checkbox", { name: /^List users.*user\.get_all/ })).toBeVisible();
+    await page.getByRole("checkbox", { name: /^audit.get_all/ }).check();
     await page.getByRole("button", { name: "Save permissions" }).click();
     await expect(page.getByText("Permissions saved.", { exact: true })).toBeVisible();
     await page.reload();
@@ -237,9 +239,12 @@ test.describe("generated feature: notification", () => {
     await expect(page.getByText("notice_01", { exact: true })).toHaveCount(0);
   });
 
-  test("creates, shows, edits and deletes a record, with the backend refusals in the field", async ({
+  test("with one active language, creates, shows, edits and deletes a record in the generated screens", async ({
     page,
+    request,
   }) => {
+    // With more than one, editing has a tab per language (notification-templates.spec.ts)
+    await configureMock(request, { languages: ["en"] });
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/notification");
@@ -253,12 +258,14 @@ test.describe("generated feature: notification", () => {
     ).toBeVisible();
     await expect(page.getByText("Fields marked with * are required.")).toBeVisible();
 
-    // The backend refuses a repeated code with data.field: the message appears under that field
+    // A repeated code is refused about its language (409 version_exists), which this form does not show: it goes on top
     await page.getByLabel("Code", { exact: true }).fill("notice_01");
     await page.getByLabel("Subject", { exact: true }).fill("Welcome");
     await page.getByLabel("Email message", { exact: true }).fill("Hello there");
     await page.getByRole("button", { name: "Create" }).click();
-    await expect(page.getByText("Code is already taken.")).toBeVisible();
+    await expect(
+      page.getByText("There is already a notification with this code in that language."),
+    ).toBeVisible();
 
     await page.getByLabel("Code", { exact: true }).fill("notice_new");
     await page.getByRole("button", { name: "Create" }).click();

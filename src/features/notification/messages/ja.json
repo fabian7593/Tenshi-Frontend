@@ -4,7 +4,7 @@
       "title": "通知"
     },
     "title": "通知",
-    "description": "プラットフォームの通知です。",
+    "description": "プラットフォームが送る通知とメールの文章です。",
     "search": "検索",
     "yes": "はい",
     "no": "いいえ",
@@ -16,12 +16,11 @@
       "code": "コード",
       "type": "種類",
       "subject": "件名",
-      "email_message": "メール本文",
-      "notification_message": "通知の本文"
+      "language": "言語"
     },
     "fields": {
       "action_text": "ボタンの文字",
-      "action_url": "リンク先",
+      "action_url": "ボタンのリンク先",
       "another_message": "その他の本文",
       "code": "コード",
       "created_date": "作成日",
@@ -30,7 +29,7 @@
       "id": "ID",
       "is_deleted": "削除済み",
       "language": "言語",
-      "notification_message": "通知の本文",
+      "notification_message": "アプリ内の本文",
       "required_send_email": "メールでも送信",
       "subject": "件名",
       "text_from_email_message_json": "emailMessages.jsonの文章を使用",
@@ -51,8 +50,8 @@
       "email_template": "使用するメールのデザインです。拡張子.htmlを付けずに入力します。空欄にすると標準のデザインが使われます。",
       "action_url": "通知またはメールのボタンをクリックしたときの移動先です。",
       "action_text": "メールのボタンの文字です。ボタンがない場合は空欄にしてください。",
-      "language": "通知の言語です（例：en、ja）。空欄にすると設定の言語が使われます。",
-      "is_system": "はい＝プラットフォームに必要な通知です。文章は編集できますが、削除はできません。"
+      "language": "このバージョンの言語です。受け取る人の言語で書かれたバージョンが送られます。",
+      "is_system": "はい＝プラットフォームに必要な通知です。文章は編集できますが、少なくとも1つのバージョンが必ず残ります。"
     },
     "examples": {
       "code": "welcome_user",
@@ -67,7 +66,7 @@
       "language": "ja"
     },
     "new": "新しいレコード",
-    "newDescription": "項目を入力して保存してください。",
+    "newDescription": "項目を入力して保存してください。文章はプラットフォームの標準の言語で書きます。",
     "requiredNote": "*の付いた項目は必須です。",
     "editTitle": "レコードを編集",
     "detailTitle": "レコード",
@@ -98,8 +97,35 @@
       "reasons": {
         "invalid_type": "この種類はサーバーが受け付ける一覧にありません。一覧から選んでください。",
         "code_immutable": "通知のコードは作成後に変更できません。",
-        "system_notification": "システム通知は削除できません。"
+        "system_notification": "システム通知には少なくとも1つのバージョンが必要です。",
+        "version_exists": "このコードの通知は、その言語ですでに存在します。",
+        "invalid_language": "その言語はプラットフォームで有効になっていません。ページを再読み込みして有効な言語を確認してください。"
       }
+    },
+    "versions": {
+      "description": "言語ごとに1つずつ文章のバージョンがあります。",
+      "tabs": "通知の言語",
+      "untranslated": "未翻訳",
+      "unsaved": "未保存",
+      "missing": "未翻訳：この言語を使う人には{language}のバージョンが届きます。",
+      "write": "このバージョンを書く",
+      "save": "このバージョンを保存",
+      "saved": "バージョンを保存しました：{language}",
+      "saveFirst": "先に保存してください。テストでは保存済みの内容が送られます。",
+      "delete": "このバージョンを削除",
+      "deleteTitle": "このバージョンを削除しますか？（{language}）",
+      "deleteBody": "この言語だけが削除されます。この言語を使う人には{language}のバージョンが届きます。この操作は元に戻せません。",
+      "deleteLastTitle": "通知をすべて削除しますか？",
+      "deleteLastBody": "これは唯一のバージョンです。削除すると、この通知はなくなります。この操作は元に戻せません。",
+      "deleteConfirm": "削除",
+      "cancel": "キャンセル",
+      "deleted": "バージョンを削除しました：{language}",
+      "more": "その他のオプション",
+      "sharedTitle": "すべての言語で共通",
+      "sharedBody": "ここでの変更はすべてのバージョンに適用されます。",
+      "sharedSave": "保存",
+      "sharedSaved": "すべてのバージョンに保存しました",
+      "defaultDesign": "標準のデザイン"
     },
     "sendTest": {
       "action": "自分にテスト送信",

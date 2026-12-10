@@ -1,19 +1,20 @@
-# Credits: the wallet, the packs, the rates and the adjust
+# Credits: the wallet, the packs, the price of each action, the rates and the adjust
 
 How a customer sees and buys credits, and what the platform does with them. It exists only where the backend has the
 module **credits** on (it needs **billing**; buying a pack also needs **payments** with a provider). Without the module
-there is no wallet screen, no balance chip, no packs, no rates, no adjust and no credit notice: the address `/credits`
+there is no wallet screen, no balance chip, no packs, no prices, no rates, no adjust and no credit notice: the address `/credits`
 shows nothing and no menu entry points to it. Single-company (`single`) and multi-company (`multi`) apps work the same;
 only the owner of the wallet changes (the account, or the company).
 
 > **What is a credit wallet?** A prepaid balance: the customer buys credits first and spends them later. It is the standard
 > way to sell metered work such as AI calls (OpenAI, Anthropic and most AI products charge this way): the customer never
-> gets a surprise bill, and you never run a call nobody paid for. Phase 2 only **shows and sells** credits. The calls that
-> spend them (and the rates that price them) arrive in phase 3.
+> gets a surprise bill, and you never run a call nobody paid for. Credits are spent in two ways: an **action** of your app
+> with a fixed price («Export to PDF: 5 credits», ready today) and the **AI calls**, priced by tokens, that arrive in
+> phase 3.
 
 ## The customer's wallet: `/credits`
 
-Menu: **Credits**. One screen with three parts, from top to bottom.
+Menu: **Credits**. One screen, from top to bottom: the ring, the packs, what each action costs and the history.
 
 ### 1. The ring
 
@@ -24,7 +25,7 @@ A ring and a legend with the numbers of the backend (`GET /me/credits`). The web
 | **Available**     | `available` (`balance` minus `reserved`) | What can be spent now. It is the big number in the middle.                                            |
 | **Free to use**   | `available` minus what expires soon      | Credits with no near end date.                                                                        |
 | **Expiring soon** | `expiring_soon` (the sum of `credits`)   | Part of the available ones that ends in the next days (`CREDITS.EXPIRING_SOON_DAYS`). Use them first. |
-| **Reserved**      | `reserved`                               | Held while an AI call runs. What the call does not use goes back.                                     |
+| **Reserved**      | `reserved`                               | Held while an AI call or an action runs. What is not used goes back.                                  |
 
 The earliest end date is written under the legend («300 expire on 12 Dec»). The ring has a text alternative with the same
 four numbers, and with no credits it says so instead of drawing an empty circle.
@@ -42,25 +43,32 @@ screen of a pack has a link **Go to my credits**. The page asks the backend for 
 is what the backend holds. As with plans, each attempt carries its own `Idempotency-Key`: pressing the button twice, or the
 network failing and the person trying again, buys once.
 
-### 3. The history
+### 3. What each action costs
+
+A short list with the name, one line of explanation and the credits of each action that charges today
+(`GET /me/credits/prices`): «Export to PDF · Turns a document into a PDF · 5 credits». An action that is free is not in the
+list, and when no action charges the card does not appear. So nobody has to press a button to find out its price.
+
+### 4. The history
 
 Every movement of the wallet, newest first (`GET /me/credits/history`), ten rows a page with **Previous** and **Next**; the page
 and the filter live in the address (`?page=2&type=consume`), so a link or the back button works. The chips filter by type, and
 the line under the chips explains the type that is chosen:
 
-| Type       | In the screen | What it is                                                         |
-| ---------- | ------------- | ------------------------------------------------------------------ |
-| `grant`    | Grant         | Credits that came with the plan or were given as a gift.           |
-| `purchase` | Purchase      | Credits bought in a pack.                                          |
-| `reserve`  | Reserve       | Credits held while an AI call runs, so they cannot be spent twice. |
-| `release`  | Release       | Held credits that were not used and came back.                     |
-| `consume`  | Use           | Credits spent by an AI call.                                       |
-| `expire`   | Expiry        | Credits that reached their end date.                               |
-| `refund`   | Refund        | Credits returned, for example after a refunded payment.            |
-| `adjust`   | Adjustment    | A manual correction made by the platform, always with a reason.    |
+| Type       | In the screen | What it is                                                      |
+| ---------- | ------------- | --------------------------------------------------------------- |
+| `grant`    | Grant         | Credits that came with the plan or were given as a gift.        |
+| `purchase` | Purchase      | Credits bought in a pack.                                       |
+| `reserve`  | Reserve       | Credits held while an AI call or an action runs.                |
+| `release`  | Release       | Held credits that were not used and came back.                  |
+| `consume`  | Use           | Credits spent by an AI call or an action.                       |
+| `expire`   | Expiry        | Credits that reached their end date.                            |
+| `refund`   | Refund        | Credits returned, for example after a refunded payment.         |
+| `adjust`   | Adjustment    | A manual correction made by the platform, always with a reason. |
 
 A type the backend adds later is shown with its own code, never hidden and never as an error. Each row has the date, the type,
-the amount (with sign), the balance after it and the detail.
+the amount (with sign), the balance after it and the detail. A row that an action spent says **which one**, with the same name the
+list of prices has (an action that is no longer in that list shows its code).
 
 ### The balance chip
 
@@ -86,6 +94,38 @@ its credits, price, order and state. **New pack** asks for a name, the credits, 
 change** (the backend only lets you edit the name, whether it is on sale and the order): if a price changes, deactivate the pack
 and create another one, so old receipts keep saying what the customer really bought. A pack that was sold cannot be deleted;
 deactivate it.
+
+### The price of each action: `/platform/credit-prices`
+
+Menu: **Action prices**, next to **Credit packs**. Needs `credit_action_price.get_all` to see and `credit_action_price.update` to
+change. One table: the action, its price in credits and whether it charges or is free. This is how Clay, Apollo or Midjourney sell: one
+balance, and a visible price for each thing you can do with it.
+
+**Who does what:**
+
+- **The code declares the action.** The programmer writes it once in the backend (`declareCreditAction`, with a first price) and
+  protects the route that does the work. That is why there is no «New» button here: an action that no code charges would mean
+  nothing. The (i) at the top of the screen says it.
+- **The platform changes the price**, the name and the line people read, or turns it off. The new price is used by the next
+  charge; one that is already running keeps the price it started with.
+- **The customer sees** the price in the wallet, in the history and in the notice when the balance is short.
+
+An action that is **off** or costs **0** is **free**, and the table says «Free». A row that says «No longer in the app»
+stays only so the old rows of the history keep their name.
+
+**What the customer pays.** The credits are held before the work, charged only if it finished well and given back if it failed:
+nobody pays for an export that never arrived.
+
+**Which one do I choose? A price per action or a limit of the plan.**
+
+| You want…                                                             | Use                                                  | Example                           |
+| --------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------- |
+| Each use to cost something, and that who uses more pays more          | A **price per action**, here                         | «Export to PDF: 5 credits»        |
+| A number included in each plan, so people move up when they need more | A **limit of the plan** (Plans, see the plans guide) | «Pro: up to 10 people»            |
+| To let people try it freely and charge later                          | The action, with the switch off or at 0              | A new tool during its first month |
+
+When in doubt, start with limits of the plan: they are easier to understand. Add credits when a use costs you real money (AI,
+emails, searches in other services). Both at once is fine and common.
 
 ### Credit rates: `/platform/credit-rates`
 
@@ -121,7 +161,8 @@ one place (the client of the API), not one per screen:
 
 | The backend says                                        | The sheet says                                           | Its button                            |
 | ------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- |
-| `402` with `data.reason` `insufficient_credits`         | You have no credits left                                 | **Buy credits** (to `/credits`)       |
+| `402` `insufficient_credits` of an **action**           | This action costs 5 credits and you have 2               | **Buy credits** (to `/credits`)       |
+| `402` `insufficient_credits` of anything else           | You have no credits left                                 | **Buy credits** (to `/credits`)       |
 | Any other `402` (a quota, limit or feature of the plan) | Your plan does not include this                          | **Change plan** (to `/billing/plans`) |
 | `429` with `data.reason` `quota_exceeded`               | You reached a limit for now: it starts again on the date | none, only **Close**                  |
 
@@ -129,13 +170,15 @@ Details that matter:
 
 - The web decides by the status and `data.reason` only, never by the text of the message (the text can change or be
   translated). Branching on a stable code is the industry standard for API errors.
+- The refusal of an action brings its price (`data.action` and `data.credits`), not what the person has: the sheet reads the
+  balance when it opens. If it cannot be read, it says «and you do not have enough» instead of a number.
 - A `429` is **not** an upgrade: no plan raises that limit, so the sheet only says when the count starts again (from
   `data.resets_at`, else `Retry-After`; without both, «later»). A plain rate limit (`429` `rate_limited` or
   `provider_rate_limited`) opens no sheet: the screen shows its own error.
 - A person who cannot buy or change a plan (a member of a company) sees the same message with «Ask the owner or an admin»
   and no button.
 - How it travels: the client of the API notices the refusal, and the Server Action leaves a short cookie (`tenshi_need`,
-  two minutes, only a code and a date, no secret). The browser reads it after the call, clears it and opens the sheet. A page that is
+  two minutes, only a code with a date or a price, no secret). The browser reads it after the call, clears it and opens the sheet. A page that is
   only being drawn cannot write cookies; it keeps showing its own error.
 - The sheet is not shown on the billing and credits screens themselves: they already explain the state and have the buttons.
 - The sheet is a normal dialog: it traps the focus, closes with Esc and gives the focus back.
@@ -144,7 +187,7 @@ Details that matter:
 
 | You turn off…     | What disappears                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| module `credits`  | The wallet, the chip, the packs, the rates, the adjust and the credit notices                               |
+| module `credits`  | The wallet, the chip, the packs, the action prices, the rates, the adjust and the credit notices            |
 | module `billing`  | Everything above that needs a checkout (buying a pack), the plan-change sheet, and the subscription notices |
 | module `payments` | The **Buy** buttons (there is no way to pay); the wallet is still shown                                     |
 

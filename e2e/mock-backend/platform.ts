@@ -1,4 +1,5 @@
 import { EMAIL_REGEX } from "../../src/lib/validation";
+import { createTemplatesMock, TEMPLATE_OPTIONS } from "./notification-templates";
 import { OAUTH_PROVIDERS } from "./oauth";
 import { customRolesOn } from "./roles";
 import { supportAccess, VISIT_MINUTES } from "./support";
@@ -90,14 +91,44 @@ const CAPABILITIES = {
   },
   sessions: { max_per_user: 0, on_limit: "close_oldest" },
   news_emails: true,
-  notifications: {
-    types: ["GENERAL", "SYSTEM", "SECURITY", "BILLING"],
-    email_templates: ["activeAccountPage", "confirmAccount"],
-  },
+  notifications: TEMPLATE_OPTIONS,
 };
-/** Types a notification accepts (`NOTIFICATIONS.TYPES`) and how many test sends a minute the backend allows. */
-const NOTICE_TYPES = CAPABILITIES.notifications.types;
-const SEND_TEST_LIMIT = 5;
+/** What the backend puts in the bell: when a plan shrank, and what happened with the billing (backend 2.1p and 2.1p2). */
+const notice = (code: string, type: string, subject: string, url: string, text: string) => ({
+  notification_code: code,
+  type,
+  subject,
+  action_url: url,
+  action_text: text,
+});
+const NOTICES = {
+  plan_fit: [
+    notice(
+      "PLAN_FIT_PAUSED",
+      "BILLING",
+      "What did not fit the Free plan of Acme Inc. is on pause",
+      "/billing/plans",
+      "See the plans",
+    ),
+    notice(
+      "PLAN_FIT_MEMBER_PAUSED",
+      "SYSTEM",
+      "Your access to Acme Inc. is on pause because of the plan of the company",
+      "/account/companies",
+      "See my companies",
+    ),
+  ],
+  billing: [
+    ["SUBSCRIPTION_ACTIVATED", "Your Pro plan is active", "Open billing"],
+    ["SUBSCRIPTION_CHANGED", "Your plan changed to Agency", "Open billing"],
+    ["SUBSCRIPTION_CANCELED", "Your Pro plan ends on January 9", "Resume the plan"],
+    ["SUBSCRIPTION_RESUMED", "Your Pro plan goes on", "Open billing"],
+    ["SUBSCRIPTION_ENDED", "Your Pro plan ended", "See the plans"],
+    ["PAYMENT_REFUNDED", "We refunded $10.00", "Open billing"],
+  ].map(([code = "", subject = "", text = ""]) =>
+    notice(code, "BILLING", subject, "/billing", text),
+  ),
+};
 /** Policy of the mock (`GET /auth/password-policy`): the standard rule plus the two rules only the server can judge. */
 const POLICY = {
   min_length: 8,
@@ -223,6 +254,12 @@ const CATALOG = [
   },
 ];
 
+/** The names that are not the English one: `GET /permissions` answers in the language of `Accept-Language`. */
+const PERMISSION_NAMES: Record<string, Record<string, string>> = {
+  es: { "user.get_all": "Ver los usuarios" },
+  ja: { "user.get_all": "ユーザーの一覧を見る" },
+};
+
 const names = ["Ana", "Beto", "Carla", "Diego", "Elena", "Fabio", "Gina", "Hugo"];
 
 export function createPlatformMock(
@@ -230,11 +267,10 @@ export function createPlatformMock(
   languages: () => string[],
 ) {
   let rows: Row[] = [];
-  /** Rows of the generated `notification` feature (phase 1d); `reset` fills them again. */
-  let notifications: Record<string, unknown>[] = [];
+  /** The templates of the notifications, one version per language (`/Notification/*`). */
+  const templates = createTemplatesMock(languages);
   /** The bell of the person who is signed in (`/usernotification/*`), the newest first; `reset` fills it again. */
   let bell: Record<string, unknown>[] = [];
-  let sendTests = 0;
   let roles: Role[] = [];
   let audit: {
     id: number;
@@ -285,7 +321,6 @@ export function createPlatformMock(
     selfExtras = new Map();
     passwords = new Map();
     failedCurrent = new Map();
-    sendTests = 0;
     bell = Array.from({ length: 14 }, (_, index) => ({
       id: 100 + index,
       notification_code: `notice_${String((index % 12) + 1).padStart(2, "0")}`,
@@ -298,19 +333,7 @@ export function createPlatformMock(
       is_read: index >= 11,
       created_date: new Date(Date.UTC(2026, 10, 30, 12) - index * 3_600_000).toISOString(),
     }));
-    notifications = Array.from({ length: 12 }, (_, index) => ({
-      id: index + 1,
-      code: `notice_${String(index + 1).padStart(2, "0")}`,
-      type: index % 2 === 0 ? "GENERAL" : "SYSTEM",
-      is_system: index === 0,
-      subject: `Subject ${String(index + 1)}`,
-      email_message: `Message ${String(index + 1)}`,
-      language: "en",
-      // Like the real backend: TINYINT columns answer 0 / 1, not true / false (is_system is a real boolean).
-      required_send_email: index % 2 === 0 ? 1 : 0,
-      text_from_email_message_json: 0,
-      created_date: "2026-01-15T10:00:00Z",
-    }));
+    templates.reset();
     rows = Array.from({ length: 45 }, (_, index) => ({
       id: `u-${index + 1}`,
       first_name: names[index % names.length] ?? "Pat",
@@ -830,7 +853,17 @@ export function createPlatformMock(
     if (sessionsOf && method === "DELETE") return ok(null, "Sessions closed");
 
     // Roles and permissions
-    if (method === "GET" && path === "/permissions") return ok(CATALOG, "Get Entries Successful");
+    if (method === "GET" && path === "/permissions") {
+      const texts = PERMISSION_NAMES[call.headers?.["accept-language"] ?? "en"];
+      // `audit.get_all` declares no text: its name is null and the web shows the key
+      return ok(
+        CATALOG.map((row) => ({
+          ...row,
+          name: row.key === "audit.get_all" ? null : (texts?.[row.key] ?? row.description),
+        })),
+        "Get Entries Successful",
+      );
+    }
     if (method === "GET" && path === "/roles") {
       const q = (query.get("q") ?? "").toLowerCase();
       let list = roles.filter(
@@ -926,78 +959,8 @@ export function createPlatformMock(
       const number = Number(query.get("page") ?? 1);
       return page(list.slice((number - 1) * size, number * size), list.length, number, size);
     }
-    // Generated feature `notification` (phase 1d): a list that the generated page reads.
-    const noticeId = Number(query.get("id"));
-    const noticeAt = notifications.findIndex((row) => row.id === noticeId);
-    const noticeCodeTaken = (code: unknown, except: number) =>
-      notifications.some((row) => row.code === code && row.id !== except);
-    const codeTaken = (): Reply => ({
-      status: 400,
-      body: envelope(
-        400,
-        "Bad Request",
-        { errors: [{ field: "code", code: "duplicate" }] },
-        "That code is already in use",
-      ),
-    });
-    if (method === "GET" && path === "/Notification/get") {
-      const found = notifications[noticeAt];
-      return found === undefined ? refuse(400, "Notification not found") : ok(found);
-    }
-    const reasonOf = (reason: string, field: string, info: string): Reply => ({
-      status: 400,
-      body: envelope(400, "Bad Request", { reason, field }, info),
-    });
-    /** What the real backend reads back from MariaDB: the TINYINT flags as 0 / 1. */
-    const tinyints = <T extends Record<string, unknown>>(row: T): T => {
-      for (const flag of ["required_send_email", "text_from_email_message_json"])
-        (row as Record<string, unknown>)[flag] =
-          row[flag] === true || row[flag] === 1 || row[flag] === "1" ? 1 : 0;
-      return row;
-    };
-    const badType = (type: unknown) =>
-      type !== undefined && type !== null && !NOTICE_TYPES.includes(String(type));
-    if (method === "POST" && path === "/Notification/add") {
-      if (badType(body.type)) return reasonOf("invalid_type", "type", "Invalid notification type");
-      if (noticeCodeTaken(body.code, 0)) return codeTaken();
-      const created = {
-        id: Math.max(0, ...notifications.map((row) => Number(row.id))) + 1,
-        type: "GENERAL",
-        is_system: false,
-        language: "en",
-        created_date: "2026-02-01T10:00:00Z",
-        ...body,
-      };
-      notifications.push(tinyints(created));
-      return ok(created);
-    }
-    if (method === "PUT" && path === "/Notification/edit") {
-      const found = notifications[noticeAt];
-      if (found === undefined) return refuse(400, "Notification not found");
-      if (badType(body.type)) return reasonOf("invalid_type", "type", "Invalid notification type");
-      if (body.code !== undefined && body.code !== found.code)
-        return reasonOf("code_immutable", "code", "The code cannot be changed");
-      tinyints(Object.assign(found, body));
-      return ok(found);
-    }
-    if (method === "DELETE" && path === "/Notification/delete") {
-      const target = notifications[noticeAt];
-      if (target === undefined) return refuse(400, "Notification not found");
-      if (target.is_system === true)
-        return reasonOf("system_notification", "code", "A system notification cannot be deleted");
-      const [removed] = notifications.splice(noticeAt, 1);
-      return ok(removed);
-    }
-    if (method === "POST" && path === "/Notification/send_test") {
-      const target = notifications.find((row) => row.code === body.code);
-      if (target === undefined) return refuse(400, "Notification not found");
-      sendTests += 1;
-      if (sendTests > SEND_TEST_LIMIT) return refuse(429, "Too many tests, try again in a minute");
-      return ok({
-        code: target.code,
-        channels: Number(target.required_send_email) === 1 ? ["email", "in_app"] : ["in_app"],
-      });
-    }
+    const templateReply = templates.route(call);
+    if (templateReply !== null) return templateReply;
     if (method === "GET" && path === "/usernotification/mine") {
       const size = Number(query.get("size") ?? 10);
       const number = Number(query.get("page") ?? 1);
@@ -1016,16 +979,6 @@ export function createPlatformMock(
       for (const row of bell) row.is_read = true;
       return ok({ marked });
     }
-    if (method === "GET" && path === "/Notification/get_all") {
-      const all = notifications;
-      const q = (query.get("q") ?? "").toLowerCase();
-      const list = all.filter(
-        (row) => q === "" || `${String(row.code)} ${String(row.subject)}`.includes(q),
-      );
-      const size = Number(query.get("size") ?? 50);
-      const number = Number(query.get("page") ?? 1);
-      return page(list.slice((number - 1) * size, number * size), list.length, number, size);
-    }
     return null;
   }
 
@@ -1033,35 +986,29 @@ export function createPlatformMock(
     reset,
     publicRoute,
     actorRoute,
+    /** Test control: someone else writes a version of a template (`POST /Notification/add`). */
+    addTemplate: (body: Record<string, unknown>) => {
+      templates.route({
+        method: "POST",
+        path: "/Notification/add",
+        query: new URLSearchParams(),
+        body,
+      });
+    },
     /**
-     * Test control: the two notices of backend 2.1p when a plan shrank, at the top of the bell. Like the backend, they
-     * come without `action_url` (the web knows where each code goes).
+     * Test control: the notices of a smaller plan (`plan_fit`) or the ones of what happened with the billing (`billing`), at
+     * the top of the bell. Like the backend, each one says where its button goes and what it says.
      */
-    addPlanFitNotices: () => {
+    addNotices: (kind: "plan_fit" | "billing") => {
       const now = Date.now();
       bell.unshift(
-        {
-          id: 900,
-          notification_code: "PLAN_FIT_PAUSED",
-          type: "BILLING",
-          subject: "What did not fit the Free plan of Acme Inc. is on pause",
-          notification_message: "What did not fit the Free plan of Acme Inc. is on pause",
-          action_url: null,
-          action_text: null,
+        ...NOTICES[kind].map((notice, index) => ({
+          id: (kind === "billing" ? 800 : 900) + index,
+          ...notice,
+          notification_message: notice.subject,
           is_read: false,
-          created_date: new Date(now - 60_000).toISOString(),
-        },
-        {
-          id: 901,
-          notification_code: "PLAN_FIT_MEMBER_PAUSED",
-          type: "SYSTEM",
-          subject: "Your access to Acme Inc. is on pause because of the plan of the company",
-          notification_message: "Your access to Acme Inc. is on pause",
-          action_url: null,
-          action_text: null,
-          is_read: false,
-          created_date: new Date(now - 120_000).toISOString(),
-        },
+          created_date: new Date(now - (index + 1) * 60_000).toISOString(),
+        })),
       );
     },
     tokens: () => ({

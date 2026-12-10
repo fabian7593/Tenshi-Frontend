@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+import { screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderIntl } from "../../../../test/render";
+import { CREDIT_PERMISSIONS as P } from "../state";
+import type { ActionPriceAdminView, LedgerRow } from "../rules";
+
+const { save, refresh } = vi.hoisted(() => ({ save: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("../actions/platform", () => ({ saveActionPriceAction: save }));
+
+import { ActionPrices } from "./action-prices";
+import { HistoryList } from "./history-list";
+import { PricesAdmin } from "./prices-admin";
+
+const price = (patch: Partial<ActionPriceAdminView> = {}): ActionPriceAdminView => ({
+  id: 1,
+  code: "export_pdf",
+  name: "Export to PDF",
+  description: "A report as a PDF file",
+  credits: 5,
+  isActive: true,
+  declared: true,
+  ...patch,
+});
+const ALL = [P.priceRead, P.priceUpdate];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  save.mockResolvedValue({ ok: true });
+});
+
+describe("the prices of the actions in the platform", () => {
+  it("shows the name, the code, the credits and whether it charges; off or at 0 is free", () => {
+    renderIntl(
+      <PricesAdmin
+        permissions={ALL}
+        prices={[
+          price(),
+          price({ id: 2, code: "share_link", name: "Share a link", credits: 0 }),
+          price({
+            id: 3,
+            code: "old_report",
+            name: "Old report",
+            isActive: false,
+            declared: false,
+          }),
+        ]}
+      />,
+    );
+    const paid = screen.getByTestId("price-row-export_pdf");
+    expect(paid).toHaveTextContent("Export to PDF");
+    expect(paid).toHaveTextContent("export_pdf");
+    expect(within(paid).getByText("5")).toBeInTheDocument();
+    expect(within(paid).getByText("Charges")).toBeInTheDocument();
+    expect(within(screen.getByTestId("price-row-share_link")).getByText("Free")).toBeVisible();
+    const gone = screen.getByTestId("price-row-old_report");
+    expect(within(gone).getByText("Free")).toBeInTheDocument();
+    expect(gone).toHaveTextContent("No longer in the app");
+    // The code of the app declares the actions: there is nothing to create or delete, and the (i) says it
+    expect(screen.getByRole("button", { name: "More about the actions" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /new|delete/i })).toBeNull();
+  });
+
+  it("changes what an action costs, its name and whether it charges", async () => {
+    const { user } = renderIntl(<PricesAdmin permissions={ALL} prices={[price()]} />);
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const credits = screen.getByLabelText(/Credits it costs/);
+    await user.clear(credits);
+    expect(screen.getByText("Enter a whole number, 0 or more.")).toBeInTheDocument();
+    expect(screen.getByTestId("price-save")).toBeDisabled();
+    await user.type(credits, "8");
+    const name = screen.getByLabelText(/^Name/);
+    await user.clear(name);
+    expect(screen.getByText("Write a name.")).toBeInTheDocument();
+    expect(screen.getByTestId("price-save")).toBeDisabled();
+    await user.type(name, "Download a PDF");
+    await user.click(screen.getByRole("switch", { name: "Charge for this action" }));
+    await user.click(screen.getByTestId("price-save"));
+    expect(save).toHaveBeenCalledWith(1, {
+      name: "Download a PDF",
+      description: "A report as a PDF file",
+      credits: 8,
+      isActive: false,
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("keeps the dialog open and says why when the price was not saved", async () => {
+    save.mockResolvedValueOnce({ view: { kind: "unavailable" } });
+    const { user } = renderIntl(<PricesAdmin permissions={ALL} prices={[price()]} />);
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.click(screen.getByTestId("price-save"));
+    expect(await screen.findByRole("alert")).not.toBeEmptyDOMElement();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("who can only read gets no button, and an app without actions says so", () => {
+    const { unmount } = renderIntl(<PricesAdmin permissions={[P.priceRead]} prices={[price()]} />);
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    unmount();
+    renderIntl(<PricesAdmin permissions={ALL} prices={[]} />);
+    expect(screen.getByText("No action of the app costs credits.")).toBeInTheDocument();
+  });
+});
+
+describe("what the person sees of the prices", () => {
+  it("lists each action with its text and what it costs, in the words of the language", () => {
+    const prices = [price(), price({ code: "one", name: "One", description: null, credits: 1 })];
+    const { unmount } = renderIntl(<ActionPrices prices={prices} />);
+    expect(screen.getByTestId("action-price-export_pdf")).toHaveTextContent(
+      "Export to PDFA report as a PDF file5 credits",
+    );
+    expect(screen.getByTestId("action-price-one")).toHaveTextContent("One1 credit");
+    unmount();
+    renderIntl(<ActionPrices prices={prices} />, { locale: "ja" });
+    expect(screen.getByTestId("action-price-export_pdf")).toHaveTextContent("5クレジット");
+  });
+
+  it("the history names the action, or says its code when it has no price today", () => {
+    const row = (patch: Partial<LedgerRow>): LedgerRow => ({
+      id: 1,
+      type: "consume",
+      amount: -5,
+      balanceAfter: 10,
+      reservedAfter: 0,
+      availableAfter: 10,
+      reason: null,
+      reference: null,
+      action: null,
+      createdAt: "2026-12-09T10:00:00Z",
+      ...patch,
+    });
+    renderIntl(
+      <HistoryList
+        type={null}
+        prices={[price()]}
+        page={{
+          rows: [
+            row({ id: 1, action: "export_pdf", reason: "export_pdf" }),
+            row({ id: 2, action: "old_report" }),
+            row({ id: 3, reason: "Starter pack" }),
+            row({ id: 4 }),
+          ],
+          total: 4,
+          page: 1,
+          size: 10,
+        }}
+      />,
+    );
+    const [named, coded, plain] = screen.getAllByTestId("history-row");
+    expect(named).toHaveTextContent("Export to PDF");
+    expect(named).not.toHaveTextContent("export_pdf");
+    expect(coded).toHaveTextContent("old_report");
+    expect(plain).toHaveTextContent("Starter pack");
+  });
+});

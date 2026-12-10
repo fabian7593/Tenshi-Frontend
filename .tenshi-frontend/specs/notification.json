@@ -2,6 +2,14 @@
   "module": "notification",
   "kind": "crud",
   "area": "platform",
+  "list": {
+    "columns": [
+      "code",
+      "language",
+      "subject",
+      "type"
+    ]
+  },
   "helpFields": [
     "code",
     "type",
@@ -28,15 +36,23 @@
   "reasons": {
     "invalid_type": {
       "en": "This type is not in the list the server accepts. Pick one from the list.",
-      "es": "Este tipo no estÃ¡ en la lista que acepta el servidor. Elige uno de la lista."
+      "es": "Este tipo no está en la lista que acepta el servidor. Elige uno de la lista."
     },
     "code_immutable": {
       "en": "The code of a notification cannot be changed after it is created.",
-      "es": "El cÃ³digo de una notificaciÃ³n no se puede cambiar despuÃ©s de crearla."
+      "es": "El código de una notificación no se puede cambiar después de crearla."
     },
     "system_notification": {
-      "en": "System notifications cannot be deleted.",
-      "es": "Las notificaciones del sistema no se pueden eliminar."
+      "en": "A system notification keeps at least one version.",
+      "es": "Una notificación del sistema conserva al menos una versión."
+    },
+    "version_exists": {
+      "en": "There is already a notification with this code in that language.",
+      "es": "Ya existe una notificación con este código en ese idioma."
+    },
+    "invalid_language": {
+      "en": "That language is not active on the platform. Reload the page to see the active ones.",
+      "es": "Ese idioma no está activo en la plataforma. Recarga la página para ver los activos."
     }
   },
   "detailActions": [

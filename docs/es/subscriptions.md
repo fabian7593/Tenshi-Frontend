@@ -28,14 +28,15 @@ La entrada **Suscripción** del menú abre `/billing`, con dos pestañas: **Plan
 La pestaña **Plan** muestra el plan y su precio, el estado, las fechas y cómo se paga el próximo período, con las
 acciones que corresponden al estado. El estado es una etiqueta:
 
-| Estado                      | Cuándo ocurre                                                 | Qué dice y ofrece la pantalla                                                              |
-| --------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Plan gratis**             | No hay suscripción: la cuenta tiene el plan por defecto.      | «Estás en el plan gratis». Botón **Elegir un plan**.                                       |
-| **Prueba gratis**           | La prueba está corriendo.                                     | Cuándo termina y qué pasa entonces (ver «La prueba gratis»). **Cancelar suscripción**.     |
-| **Activa**                  | El plan está pagado y corriendo.                              | Cuánto, hasta cuándo y cómo se renueva. **Cambiar de plan**, **Cancelar suscripción**.     |
-| **Pago atrasado**           | El último cobro falló, o el pago de un plan manual se atrasó. | Hasta cuándo conserva el acceso y (solo si se cobra sola) el día del próximo intento.      |
-| **Termina pronto**          | Se canceló para el final del período.                         | «Tu suscripción termina el… Conservas el acceso hasta entonces». **Reanudar suscripción**. |
-| **Cancelada** / **Vencida** | Ya terminó.                                                   | La cuenta vuelve al plan por defecto. **Elegir un plan**.                                  |
+| Estado                      | Cuándo ocurre                                                             | Qué dice y ofrece la pantalla                                                              |
+| --------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Plan gratis**             | No hay suscripción: la cuenta tiene el plan por defecto.                  | «Estás en el plan gratis». Botón **Elegir un plan**.                                       |
+| **Prueba gratis**           | La prueba está corriendo.                                                 | Cuándo termina y qué pasa entonces (ver «La prueba gratis»). **Cancelar suscripción**.     |
+| **Activa**                  | El plan está pagado y corriendo.                                          | Cuánto, hasta cuándo y cómo se renueva. **Cambiar de plan**, **Cancelar suscripción**.     |
+| **Pago atrasado**           | El último cobro falló, o el pago de un plan manual se atrasó.             | Hasta cuándo conserva el acceso y (solo si se cobra sola) el día del próximo intento.      |
+| **Termina pronto**          | Se canceló para el final del período.                                     | «Tu suscripción termina el… Conservas el acceso hasta entonces». **Reanudar suscripción**. |
+| **Cancelada** / **Vencida** | Ya terminó.                                                               | La cuenta vuelve al plan por defecto. **Elegir un plan**.                                  |
+| **Un regalo**               | La plataforma dio el plan ([cómo](#regalar-un-plan-el-plan-de-cortesía)). | «Tienes el plan Pro gratis» y hasta cuándo. **Ver planes**.                                |
 
 ### Renovación sola o a mano
 
@@ -210,10 +211,10 @@ plan, el estado, el fin del período y cómo se renueva. La búsqueda y los filt
 
 El menú de cada fila, y la tarjeta **Plan** de la página de una empresa, ofrecen:
 
-- **Regalar un plan.** Busca la empresa (o el usuario), elige un plan y, si quieres, el último día. No hay pago: es un
-  regalo. Sin último día, el plan decide cuánto dura.
+- **Regalar un plan.** Un **plan de cortesía**: la empresa lo usa y no paga nada. Está en la sección siguiente.
 - **Cambiar de plan.** Mueve la suscripción a otro plan, sin pago.
-- **Extender el fin.** Fija el último día del período. Debe ser un día posterior a hoy.
+- **Alargar el final.** Fija el último día del período. Debe ser un día posterior a hoy. Una cortesía sin fecha de fin no lo
+  ofrece: no hay día que mover.
 - **Cancelar al final del período.** Pide confirmación; la empresa conserva el plan hasta entonces.
 - **Terminar ya.** Cancela de inmediato y no se devuelve nada. Pide escribir antes el nombre de la empresa (o el correo
   del usuario), porque no se puede deshacer.
@@ -224,6 +225,37 @@ una protección común.
 
 Todo vuelve a preguntar en el servidor, y un error siempre muestra un texto escrito por la web para su código, nunca el
 mensaje del backend.
+
+### Regalar un plan: el plan de cortesía
+
+Úsalo cuando alguien deba tener un plan sin pagar: tu propia empresa, un aliado, un cliente al que quieres compensar, alguien
+que prueba. El diálogo pide tres cosas: **a quién**, **qué plan** y **cuánto dura**. Una línea dice el resto: «No se cobra nada.
+Si la empresa compra un plan, la cortesía termina».
+
+**¿Cuál elijo?** Las tres formas son las que usan los productos de cobro (Chargebee la llama suscripción de cortesía; Stripe la
+hace con un cupón del 100 %), así que es estándar de la industria:
+
+| Elige…               | Qué pasa                                                                | Sirve para                                                 |
+| -------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Sin fecha de fin** | Se renueva solo, gratis, hasta que lo termines. Es la que viene elegida | Tu propia empresa, un socio, un aliado                     |
+| **Hasta una fecha**  | Termina el día que elijas                                               | Un piloto de tres meses, un premio, un gesto tras un fallo |
+| **Un periodo**       | Dura un periodo del plan, por ejemplo un mes                            | Probar una vez un plan más grande                          |
+
+Si dudas entre una fecha y sin fin: elige una fecha. Después la puedes mover con **Alargar el final**, y nadie olvida un plan
+gratis que dura años.
+
+**Lo que ves tú.** La lista y la página de la empresa muestran la etiqueta **Cortesía** junto al plan, su final (o «Sin fecha de
+fin») y «Sin cobro». En las [métricas del negocio](business-metrics.md) cuenta en «Cortesías activas», nunca en los ingresos.
+
+**Lo que ve quien lo recibió.** Su página de facturación dice «Tienes el plan Pro gratis, regalo de la plataforma» y hasta
+cuándo, con un botón a los planes. No hay próximo pago, ni tarjeta, ni nada que cancelar o reanudar, porque no hay nada que
+pagar. Ningún banner le pide nada. Recibe todo lo que tiene el plan, también sus créditos de cada período.
+
+**Cuando compra un plan**, ocupa el lugar del regalo de inmediato: la pantalla y el pedido lo dicen antes de pagar. Es una
+compra nueva, no un cambio de plan, así que no hay nada que acreditar y no se ofrece la prueba gratis.
+
+**Para quitarlo:** **Terminar ya** o, si no tiene fecha de fin, **Cancelar al final del período**, que es más amable. Una cortesía
+con fecha termina sola ese día. En cualquier caso la empresa vuelve al plan gratis, con las mismas reglas de cualquier otra ([qué se pausa ese día](#qué-se-pausa-ese-día-y-en-qué-orden)).
 
 ## Cuando una empresa se suspende o se cierra
 
@@ -238,16 +270,17 @@ dice quién lo reanuda, y no se puede entrar.
 
 ## Errores que puedes ver
 
-| Situación                                    | Qué dice la pantalla                                                            |
-| -------------------------------------------- | ------------------------------------------------------------------------------- |
-| Reanudar algo que no está por terminar       | No hay nada que reanudar: la suscripción no está marcada para terminar.         |
-| Deshacer un cambio que ya no está programado | No hay ningún cambio de plan en espera.                                         |
-| Un plan que ya no se vende                   | Ese plan o precio no se puede elegir ahora. Elige otro.                         |
-| Cancelar lo que ya terminó                   | Esa suscripción ya terminó.                                                     |
-| Un cambio que cobraría, sin forma de pagar   | «Este cambio cobra dinero y todavía no hay cómo pagar aquí. No se cambió nada.» |
-| Un límite del plan                           | El aviso de límites, con o sin **Cambiar de plan**.                             |
-| Un plan más chico que no alcanza             | El aviso «Pro no alcanza para lo que tienes ahora», una frase por límite.       |
-| Reactivar a un miembro sin asiento libre     | «Tu plan no tiene asientos libres (5 de 5 en uso).» y **Cambiar de plan**.      |
+| Situación                                    | Qué dice la pantalla                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Reanudar algo que no está por terminar       | No hay nada que reanudar: la suscripción no está marcada para terminar.                       |
+| Deshacer un cambio que ya no está programado | No hay ningún cambio de plan en espera.                                                       |
+| Un plan que ya no se vende                   | Ese plan o precio no se puede elegir ahora. Elige otro.                                       |
+| Cancelar lo que ya terminó                   | Esa suscripción ya terminó.                                                                   |
+| Un cambio que cobraría, sin forma de pagar   | «Este cambio cobra dinero y todavía no hay cómo pagar aquí. No se cambió nada.»               |
+| Un límite del plan                           | El aviso de límites, con o sin **Cambiar de plan**.                                           |
+| Un plan más chico que no alcanza             | El aviso «Pro no alcanza para lo que tienes ahora», una frase por límite.                     |
+| Reactivar a un miembro sin asiento libre     | «Tu plan no tiene asientos libres (5 de 5 en uso).» y **Cambiar de plan**.                    |
+| Cambiar o cancelar un plan de regalo         | Tu plan es gratis, así que no se renueva ni se cambia. Otro se compra en la página de planes. |
 
 Cada cambio que se envía lleva una clave de idempotencia, así que pulsar dos veces, o reintentar tras una falla de red,
 nunca lo hace dos veces.

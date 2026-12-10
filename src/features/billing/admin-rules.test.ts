@@ -1,13 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { confirmTextOf, dayOf, endOfDay, periodEndIssue, rowActions } from "./admin-rules";
+import {
+  GIFT_LENGTHS,
+  confirmTextOf,
+  dayOf,
+  endOfDay,
+  isGiftLength,
+  lastDayOf,
+  periodEndIssue,
+  rowActions,
+} from "./admin-rules";
 import { cancelReasonKey, isCancelReason } from "./cancel-rules";
 
 const both = (permission: string) =>
   permission === "subscription.update" || permission === "subscription.create";
 
+const paid = {
+  status: "active" as const,
+  cancelAtPeriodEnd: false,
+  currentPeriodEnd: "2026-12-31T00:00:00Z",
+  complimentary: false,
+  endsAt: null,
+};
+
 describe("rowActions", () => {
   it("offers every action of an active subscription to who may update it", () => {
-    expect(rowActions({ status: "active", cancelAtPeriodEnd: false }, both)).toEqual({
+    expect(rowActions(paid, both)).toEqual({
       changePlan: true,
       extend: true,
       cancelAtEnd: true,
@@ -15,18 +32,44 @@ describe("rowActions", () => {
     });
   });
   it("does not offer to cancel at the end what already ends", () => {
-    expect(rowActions({ status: "active", cancelAtPeriodEnd: true }, both).cancelAtEnd).toBe(false);
+    expect(rowActions({ ...paid, cancelAtPeriodEnd: true }, both).cancelAtEnd).toBe(false);
   });
   it("offers nothing on a subscription that is over, or without the permission", () => {
-    expect(rowActions({ status: "canceled", cancelAtPeriodEnd: false }, both)).toEqual({
+    expect(rowActions({ ...paid, status: "canceled" }, both)).toEqual({
       changePlan: false,
       extend: false,
       cancelAtEnd: false,
       endNow: false,
     });
-    expect(rowActions({ status: "active", cancelAtPeriodEnd: false }, () => false).endNow).toBe(
-      false,
+    expect(rowActions(paid, () => false).endNow).toBe(false);
+  });
+  it("moves the end of a gift that has one, and cancels at the end only a gift with no end", () => {
+    const gift = { ...paid, complimentary: true };
+    expect(rowActions({ ...gift, endsAt: "2027-06-30T23:59:59Z" }, both)).toEqual({
+      changePlan: true,
+      extend: true,
+      cancelAtEnd: false,
+      endNow: true,
+    });
+    expect(rowActions(gift, both)).toEqual({
+      changePlan: true,
+      extend: false,
+      cancelAtEnd: true,
+      endNow: true,
+    });
+  });
+});
+
+describe("a gift", () => {
+  it("lasts one of three ways and ends on its own day, not at its free period", () => {
+    expect(GIFT_LENGTHS).toEqual(["forever", "until", "period"]);
+    expect(isGiftLength("until")).toBe(true);
+    expect(isGiftLength("always")).toBe(false);
+    expect(lastDayOf(paid)).toBe("2026-12-31T00:00:00Z");
+    expect(lastDayOf({ ...paid, complimentary: true, endsAt: "2027-06-30T23:59:59Z" })).toBe(
+      "2027-06-30T23:59:59Z",
     );
+    expect(lastDayOf({ ...paid, complimentary: true })).toBeNull();
   });
 });
 

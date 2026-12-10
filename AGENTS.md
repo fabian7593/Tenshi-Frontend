@@ -6,7 +6,9 @@ approved spec; every visual change waits for the owner's approval.
 - Layers (enforced by ESLint): `app` -> `features` -> `components/ui` and `lib`. Only `dal/` imports `lib/tenshi`.
   Only `components/ui` imports the UI library.
 - Never put a secret in the browser; never store a password or a 2FA code; never hard-code a role id.
-- No user-facing text in code: message keys in `src/messages` and `src/features/*/messages` (English and Spanish).
+- No user-facing text in code: message keys in `src/messages` and `src/features/*/messages`. Every change writes its
+  texts in the five languages (en, es, pt-BR, zh-CN, ja) with the words of `docs/en/i18n-glossary.md`: one whole
+  sentence per key, never pieces joined in code. Dates, numbers and amounts go through `next-intl` or `Intl`.
 - Files under 300 lines, strict TypeScript, no `any`. Exact dependency versions; permissive licenses only.
 - Nothing personal in the repository: no machine paths, accounts or emails; examples use `example.com`.
 - Before finishing: `npm run tf -- check` must pass, and the docs in English and Spanish, the spec and the map say

@@ -1,0 +1,101 @@
+# Notifications: the bell and the texts you write
+
+What the app sends to a person: a line in the **bell** and, when the notification asks for it, an **email**. This guide has
+two parts: the notices about money that arrive by themselves, and the notifications your platform writes, with **one version
+for each language**. The screens exist only where the backend has the module **notification** on.
+
+## The bell
+
+The bell of the top bar shows the newest notices, and **Account > Notifications** (`/account/notifications`) the whole list. Each notice has an
+icon of its kind and opens the page where you can act on it: the backend sends the address with the notice, so the web never
+guesses. A notice without an address is only read.
+
+### The notices about the plan
+
+They arrive in the bell and by email, in the language of each person, to whoever can act on them:
+
+| Notice                         | When it arrives                                                             | It opens                     |
+| ------------------------------ | --------------------------------------------------------------------------- | ---------------------------- |
+| **Your plan is active**        | A plan was bought, or a free trial became a paid plan                       | Billing                      |
+| **Your plan changed**          | It went up today, or a smaller plan was chosen for a later day              | Billing                      |
+| **Your plan ends on…**         | Someone canceled it: it says until when you keep it                         | Billing, where it is undone  |
+| **Your plan goes on**          | The cancellation was undone                                                 | Billing                      |
+| **Your plan ended**            | The day arrived: the account is back on the default plan                    | Billing                      |
+| **We refunded…**               | The platform gave money back                                                | Billing                      |
+| **Paused because of the plan** | Something did not fit a smaller plan, or the access of a person is on pause | The plans, or your companies |
+
+One notice for each fact: canceling right now sends only «ended», and a plan replaced by another one sends nothing about the
+old one.
+
+**Which one do I choose? The notices of Tenshi or the ones of my payment provider.** They are on
+(`NOTIFICATIONS.BILLING_UPDATES_ENABLED` in the backend). Leave them on: telling the customer about every change is industry
+standard and they come in the language of each person. Turn them off only when your provider already sends its own (Stripe
+can), so nobody gets two emails about the same thing.
+
+**Is this the same as the banner?** No. The [banner](notices.md) is what is true **now** and asks for something (a payment
+that failed). The bell is the **history** of what happened. A failed payment shows in both, and that is fine.
+
+## The notifications of your platform
+
+Menu: **Notification**, in the platform. It needs `notification.get_all` to see the list, `notification.create` to add,
+`notification.update` to change and `notification.delete` to delete. Who can only see opens a page to read, without fields. A notification is a message with a **code** (for example
+`WELCOME`): your app sends it by that code, and each person receives the version of their language.
+
+### One version for each language
+
+Open a notification and you see one **tab for each active language** of the platform. Each tab has the texts a person reads:
+the subject, the message of the email, the message in the app and the button. A tab says «not translated» when that language
+has no version yet.
+
+1. Open the tab of a language. If it is not translated, press **Write this version**: it starts with the texts of the default
+   language, so you translate over them instead of starting from nothing.
+2. Change the texts and press **Save this version**. Only that language changes.
+3. Press **Send me a test** to receive that version yourself, on your email and your bell. The test sends what is saved, so
+   the button waits until you save.
+
+**What does a person receive when their language has no version?** The version of the default language; if there is none, the
+first one that was written. Nobody is left without the message, so you can start with one language and translate later.
+
+**What is the same in every language** has its own card below: the type, the design of the email, and whether it is also sent
+by email. A change there applies to all the versions at once.
+
+**Deleting.** It deletes only the version of the open tab, and the dialog says which language those people will get then.
+When it is the last version, the dialog says that the whole notification goes away. The notifications of the system (the ones
+the backend needs, such as the welcome) cannot lose their last version.
+
+**Example.** A booking app for beauty salons works in Spanish and English. It writes `BOOKING_REMINDER` in Spanish, its default
+language, and sees the tab «English (not translated)». Customers in English receive the Spanish text for now. A week later
+someone opens that tab, presses **Write this version**, translates three lines and saves. From that moment each customer
+reads it in their language, and the programmer changed nothing.
+
+**Which one do I choose? One version for each language, or only one.**
+
+| Your customers…                         | Do this                                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| All read the same language              | Leave one active language: the tabs do not appear and the form is simpler               |
+| Read two or more languages              | One version for each. Start with the default language and translate the most used ones  |
+| Read many, and you cannot translate all | Translate the messages that ask for something (a payment, a date) first, the rest later |
+
+Versions by language with a fallback to the default one is industry standard (Intercom, Customer.io and Courier work like
+this). The active languages are chosen in [Languages](languages.md).
+
+### With only one active language
+
+There are no tabs: the notification is a normal form, and a new one is written in the default language of the platform. If you
+activate another language later, the tabs appear by themselves and what you had is the version of the default language.
+
+### What you may see
+
+| Situation                                       | What the screen says                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| A code that already exists in that language     | There is already a notification with this code in that language.                     |
+| A language that was turned off meanwhile        | That language is not active on the platform. Reload the page to see the active ones. |
+| You leave a tab with changes                    | The tab says «not saved», and your text is still there when you come back            |
+| Someone else wrote that version a moment before | The same «There is already» text: reload and edit theirs instead of writing over it  |
+
+## Where to look in the code
+
+`src/features/notification` has the screens: the list and the form are generated (see the [generator](generator.md)) and the
+editor of versions is written by hand (`components/template-editor.tsx`, rules in `versions.ts`, its Server Actions in
+`template-actions.ts`). The mock is `e2e/mock-backend/notification-templates.ts` and the browser tests are
+`e2e/notification-templates.spec.ts` and `e2e/notifications.spec.ts`.

@@ -235,6 +235,28 @@ test.describe("the sheet of a refused call", () => {
     await expect(page.getByTestId("need-sheet-credits")).toHaveCount(0);
   });
 
+  test("a 402 of an action says what it costs, what the person has, and where to buy", async ({
+    page,
+    request,
+  }) => {
+    await credits(request, { owner: SINGLE, balance: 3 });
+    await saveRefused(
+      page,
+      request,
+      profile({
+        status: 402,
+        data: { reason: "insufficient_credits", action: "export_pdf", credits: 5 },
+      }),
+    );
+    await expect(page.getByTestId("need-sheet-credits")).toBeVisible();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toContainText("You need more credits");
+    await expect(sheet).toContainText("This action costs 5 credits and you have 3.");
+    await page.getByTestId("need-action").click();
+    await expect(page).toHaveURL(/\/credits$/);
+    await expect(page.getByTestId("wallet-available")).toHaveText("3");
+  });
+
   test("a 429 quota only says when the count starts again", async ({ page, request }) => {
     await saveRefused(
       page,

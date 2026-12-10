@@ -37,6 +37,8 @@ export interface MetricsView {
     cancelScheduled: number;
     paused: number;
   };
+  /** Plans the platform gave and that run now: they pay nothing, so they are in no other number. */
+  complimentaryActive: number;
   plans: readonly PlanMetrics[];
   newSubscriptions: number;
   trialsStarted: number;
@@ -221,6 +223,7 @@ export function toCsv(view: MetricsView): string {
   plain("now", "past_due", view.counts.pastDue);
   plain("now", "cancel_scheduled", view.counts.cancelScheduled);
   plain("now", "paused", view.counts.paused);
+  plain("now", "complimentary_active", view.complimentaryActive);
   plain("range", "new_subscriptions", view.newSubscriptions);
   plain("range", "trials_started", view.trialsStarted);
   plain("range", "trials_converted", view.trialsConverted);

@@ -109,6 +109,18 @@ export async function refreshPrices(page: Page): Promise<void> {
   await page.waitForTimeout(400);
 }
 
+/** Pixels the page is wider than the screen (0: nothing scrolls sideways). */
+export const overflow = (page: Page): Promise<number> =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Changes the language of the page from the picker of the shell, with the page in English. */
+export async function inLanguage(page: Page, name: string, code: string): Promise<void> {
+  await visible(page, "button", "Language").click();
+  await page.getByRole("menuitemradio", { name }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", code);
+  await page.waitForLoadState("networkidle");
+}
+
 /** Opens a page and waits until the browser finished loading it, so the first click already finds React awake. */
 export async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);

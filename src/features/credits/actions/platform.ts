@@ -7,8 +7,15 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { decimalSeparator, minorDigits, toMinorUnits } from "@/features/billing/server";
-import { adjustWallet, deletePack, deleteRate, savePack, saveRate } from "../dal/platform";
-import { parseAdjust } from "../rules";
+import {
+  adjustWallet,
+  deletePack,
+  deleteRate,
+  saveActionPrice,
+  savePack,
+  saveRate,
+} from "../dal/platform";
+import { ACTION_CREDITS_MAX, ACTION_DESCRIPTION_MAX, ACTION_NAME_MAX, parseAdjust } from "../rules";
 import { CREDIT_PERMISSIONS as P, type CreditsState } from "../state";
 
 /**
@@ -58,9 +65,17 @@ const rateDraft = z.object({
     .nullable(),
 });
 
+const actionPriceDraft = z.object({
+  name: z.string().trim().min(1).max(ACTION_NAME_MAX),
+  description: z.string().trim().max(ACTION_DESCRIPTION_MAX),
+  credits: z.number().int().min(0).max(ACTION_CREDITS_MAX),
+  isActive: z.boolean(),
+});
+
 function changed(): void {
   revalidatePath("/platform/credit-packs");
   revalidatePath("/platform/credit-rates");
+  revalidatePath("/platform/credit-prices");
 }
 
 /** Makes a pack (`id` is `null`; `credit_pack.create`) or edits one (`credit_pack.update`: name, active and order only). */
@@ -118,6 +133,27 @@ export async function saveRateAction(id: number | null, draft: unknown): Promise
   };
   const body = creating ? { provider: data.provider, model: data.model, ...rates } : rates;
   const result = await saveRate(session, id, body);
+  if (!result.ok) return { view: errorViewOf(result.error) };
+  changed();
+  return { ok: true };
+}
+
+/**
+ * Changes what an action costs, its name, its text or whether it charges (`credit_action_price.update`). The actions are
+ * declared by the code of the app: there is nothing to create and nothing to delete. The next charge uses the new price.
+ */
+export async function saveActionPriceAction(id: number, draft: unknown): Promise<CreditsState> {
+  const { session, context } = await requireContext();
+  if (!can(context, P.priceUpdate)) return { view: FORBIDDEN };
+  const parsed = actionPriceDraft.safeParse(draft);
+  if (!parsed.success || !isId(id)) return { view: INVALID };
+  const { name, description, credits, isActive } = parsed.data;
+  const result = await saveActionPrice(session, id, {
+    name,
+    description: description === "" ? null : description,
+    credits,
+    is_active: isActive,
+  });
   if (!result.ok) return { view: errorViewOf(result.error) };
   changed();
   return { ok: true };

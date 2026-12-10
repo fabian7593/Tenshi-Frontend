@@ -49,6 +49,10 @@
         "label": "Em teste grátis",
         "help": "Assinaturas em teste grátis agora."
       },
+      "complimentary": {
+        "label": "Cortesias ativas",
+        "help": "Planos grátis que a plataforma deu e que estão em vigor. Não pagam nada, então não contam no MRR, em ativas nem em novos clientes pagantes."
+      },
       "pastDue": {
         "label": "Pagamento vencido",
         "help": "Assinaturas cuja renovação falhou e que ainda estão nos dias de tolerância."

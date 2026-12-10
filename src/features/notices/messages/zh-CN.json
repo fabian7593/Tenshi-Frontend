@@ -45,6 +45,12 @@
         "askOwner": "此操作需要积分，而你的余额为零。请联系公司的所有者或管理员购买积分包。",
         "action": "购买积分"
       },
+      "action": {
+        "title": "你的积分不足",
+        "body": "此操作需要 {cost, number} 积分，而你有 {available, number} 积分。",
+        "bodyNoBalance": "此操作需要 {cost, number} 积分，而你的积分不够。",
+        "askOwner": "请联系公司的所有者或管理员购买积分包。"
+      },
       "upgrade": {
         "title": "你的套餐不包含此功能",
         "body": "你已达到套餐的限额，或套餐不包含此功能。更换套餐即可继续。",

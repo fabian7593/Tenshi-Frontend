@@ -5,8 +5,11 @@ import { useTransition } from "react";
 import { Button, toast } from "@/components/ui";
 import { sendTestNotificationAction } from "../send-test";
 
-/** "Send me a test": sends this notification to the person who is signed in and says by which channels it went. */
-export function SendTestButton({ id }: { id: string }) {
+/**
+ * "Send me a test": sends this version of the notification (its language) to the person who is signed in and says by which
+ * channels it went.
+ */
+export function SendTestButton({ id, disabled = false }: { id: string; disabled?: boolean }) {
   const t = useTranslations("notification.sendTest");
   const format = useFormatter();
   const [pending, start] = useTransition();
@@ -18,6 +21,7 @@ export function SendTestButton({ id }: { id: string }) {
     <Button
       variant="secondary"
       loading={pending}
+      disabled={disabled}
       onClick={() => {
         start(async () => {
           const result = await sendTestNotificationAction(id);

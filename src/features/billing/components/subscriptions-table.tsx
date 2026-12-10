@@ -12,9 +12,10 @@ import {
   type DataFilter,
 } from "@/components/ui";
 import type { TableState } from "@/lib/table";
-import { SUBSCRIPTIONS_TABLE, rowActions, type SubscriptionRow } from "../admin-rules";
+import { SUBSCRIPTIONS_TABLE, lastDayOf, rowActions, type SubscriptionRow } from "../admin-rules";
 import { SUBSCRIPTION_STATUSES, stateOf } from "../subscription-rules";
 import { AdminDialogs, type AdminDialog, type PlanChoice } from "./admin-dialogs";
+import { ComplimentaryBadge } from "./complimentary-badge";
 import { StateBadge } from "./state-badge";
 
 /**
@@ -42,6 +43,7 @@ export function SubscriptionsTable({
 }) {
   const t = useTranslations("billing.admin");
   const status = useTranslations("billing.subscription.state");
+  const gift = useTranslations("billing.gift");
   const format = useFormatter();
   const [dialog, setDialog] = useState<AdminDialog | null>(null);
   const has = (permission: string) => permissions.includes(permission);
@@ -76,7 +78,17 @@ export function SubscriptionsTable({
         </span>
       ),
     },
-    { id: "plan", header: t("columns.plan"), priority: 1, cell: (row) => row.planName },
+    {
+      id: "plan",
+      header: t("columns.plan"),
+      priority: 1,
+      cell: (row) => (
+        <span className="flex flex-wrap items-center gap-2">
+          {row.planName}
+          {row.complimentary ? <ComplimentaryBadge /> : null}
+        </span>
+      ),
+    },
     {
       id: "status",
       header: t("columns.status"),
@@ -87,13 +99,21 @@ export function SubscriptionsTable({
       id: "periodEnd",
       header: t("columns.periodEnd"),
       priority: 2,
-      cell: (row) => day(row.currentPeriodEnd),
+      cell: (row) => {
+        const last = lastDayOf(row);
+        return last === null ? gift("noEnd") : day(last);
+      },
     },
     {
       id: "renews",
       header: t("columns.renews"),
       priority: 3,
-      cell: (row) => (row.renewsAutomatically ? t("renews.yes") : t("renews.no")),
+      cell: (row) =>
+        row.complimentary
+          ? gift("renews")
+          : row.renewsAutomatically
+            ? t("renews.yes")
+            : t("renews.no"),
     },
   ];
   const filters: DataFilter[] = [

@@ -5,9 +5,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Card, CardContent, CardHeader, CardTitle, DescriptionList } from "@/components/ui";
-import { rowActions, type SubscriptionRow } from "../admin-rules";
+import { lastDayOf, rowActions, type SubscriptionRow } from "../admin-rules";
 import { stateOf } from "../subscription-rules";
 import { AdminDialogs, type AdminDialog, type PlanChoice } from "./admin-dialogs";
+import { ComplimentaryBadge } from "./complimentary-badge";
 import { StateBadge } from "./state-badge";
 
 /**
@@ -28,10 +29,12 @@ export function CompanyPlanCard({
   permissions: readonly string[];
 }) {
   const t = useTranslations("billing.admin");
+  const gift = useTranslations("billing.gift");
   const format = useFormatter();
   const [dialog, setDialog] = useState<AdminDialog | null>(null);
   const has = (permission: string) => permissions.includes(permission);
   const actions = row === null ? null : rowActions(row, has);
+  const last = row === null ? null : lastDayOf(row);
   const open = (next: AdminDialog) => () => {
     setDialog(next);
   };
@@ -47,11 +50,22 @@ export function CompanyPlanCard({
         ) : (
           <DescriptionList
             items={[
-              { label: t("companyCard.plan"), value: row.planName },
+              {
+                label: t("companyCard.plan"),
+                value: (
+                  <span className="flex flex-wrap items-center gap-2">
+                    {row.planName}
+                    {row.complimentary ? <ComplimentaryBadge /> : null}
+                  </span>
+                ),
+              },
               { label: t("companyCard.status"), value: <StateBadge state={stateOf(row)} /> },
               {
-                label: t("companyCard.periodEnd"),
-                value: format.dateTime(new Date(row.currentPeriodEnd), { dateStyle: "long" }),
+                label: row.complimentary ? gift("length") : t("companyCard.periodEnd"),
+                value:
+                  last === null
+                    ? gift("noEnd")
+                    : format.dateTime(new Date(last), { dateStyle: "long" }),
               },
             ]}
           />

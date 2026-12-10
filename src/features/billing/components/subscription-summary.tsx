@@ -15,6 +15,7 @@ import { checkoutHref } from "../checkout-rules";
 import { formatMoney } from "../money";
 import type { PlanOver } from "../plan-fit-rules";
 import {
+  giftOf,
   noticesOf,
   renewalOf,
   stateOf,
@@ -22,13 +23,14 @@ import {
   type Notice,
   type RenewalLine,
 } from "../subscription-rules";
+import { GiftCard } from "./gift-card";
 import { StateBadge } from "./state-badge";
 import { CancelButton, ResumeButton, UndoChangeButton } from "./subscription-actions";
 
 /**
  * The plan tab of "My subscription": the notices that apply now, the plan with its price, state and dates, how the next
  * period is paid, a change of plan that waits for its day, and the actions. A person who may not change the billing
- * sees all of it and is told whom to ask. `now` comes from the server, so the page and the tests agree on the day.
+ * sees all of it and is told whom to ask. A plan the platform gave has its own, shorter card (`GiftCard`). `now` comes from the server, so the page and the tests agree on the day.
  */
 export function SubscriptionSummary({
   data,
@@ -57,6 +59,17 @@ export function SubscriptionSummary({
   const format = useFormatter();
   const locale = useLocale();
   const { plan, subscription } = data;
+  const gift = giftOf(subscription);
+  if (gift !== null)
+    return (
+      <GiftCard
+        planName={plan?.name ?? subscription?.planCode ?? ""}
+        until={gift.until}
+        canManage={canManage}
+        payable={payable}
+        single={single}
+      />
+    );
   const state = stateOf(subscription);
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
   const live = subscription !== null && state !== "canceled" && state !== "expired";

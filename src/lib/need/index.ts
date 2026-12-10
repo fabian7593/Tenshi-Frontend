@@ -5,14 +5,15 @@ import type { ApiError } from "../tenshi/types";
  * sections 4 and 4.8). It is decided in ONE place, the client of the API, and never per screen: any call of any screen
  * that is refused this way leaves the same small note for the browser, which opens the sheet.
  *
- * - `credits`: the owner has no AI credits left (`402 insufficient_credits`): the sheet offers "Buy credits".
+ * - `credits`: the owner has not enough credits (`402 insufficient_credits`): the sheet offers "Buy credits". When the
+ *   refusal names an action with a price, the note carries what it costs, so the sheet can say "This action costs 5 credits".
  * - `upgrade`: a quota, a limit or a feature of the plan (any other `402`): the sheet offers "Change plan".
  * - `wait`: a quota that no plan raises (`429 quota_exceeded`): the sheet only says when the count starts again.
  *
  * Pure module (the server writes the note, the browser reads it).
  */
 export type Need =
-  | { kind: "credits" }
+  | { kind: "credits"; cost: number | null }
   | { kind: "upgrade"; metric: string | null }
   | { kind: "wait"; metric: string | null; resetsAt: string | null };
 
@@ -38,6 +39,14 @@ const dataOf = (body: unknown): Record<string, unknown> => {
 const metricOf = (data: Record<string, unknown>): string | null =>
   typeof data.metric === "string" && METRIC.test(data.metric) ? data.metric : null;
 
+const isCost = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
+
+/** What the refused action costs: only when the refusal names one (`data.action`), because the text says "This action costs". */
+const costOf = (data: Record<string, unknown>): number | null =>
+  typeof data.action === "string" && typeof data.credits === "number" && isCost(data.credits)
+    ? data.credits
+    : null;
+
 /** When the count starts again: `data.resets_at` of the backend, else the `Retry-After` header, else unknown. */
 const resetsAtOf = (
   data: Record<string, unknown>,
@@ -59,7 +68,7 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
   const data = dataOf(error.body);
   const reason = typeof data.reason === "string" ? data.reason : null;
   if (error.status === 402) {
-    if (reason === REASON_NO_CREDITS) return { kind: "credits" };
+    if (reason === REASON_NO_CREDITS) return { kind: "credits", cost: costOf(data) };
     return { kind: "upgrade", metric: metricOf(data) };
   }
   if (error.status === 429 && reason === REASON_QUOTA) {
@@ -72,9 +81,13 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
   return null;
 }
 
-/** The note as text for the cookie: `credits`, `upgrade~<metric>` or `wait~<metric>~<date>` (empty parts are kept). */
+/**
+ * The note as text for the cookie: `credits` or `credits~<cost>`, `upgrade~<metric>` or `wait~<metric>~<date>` (empty parts
+ * are kept).
+ */
 export function encodeNeed(need: Need): string {
-  if (need.kind === "credits") return "credits";
+  if (need.kind === "credits")
+    return need.cost === null ? "credits" : `credits~${String(need.cost)}`;
   if (need.kind === "upgrade") return `upgrade~${need.metric ?? ""}`;
   return `wait~${need.metric ?? ""}~${need.resetsAt ?? ""}`;
 }
@@ -84,7 +97,10 @@ export function decodeNeed(value: string | null | undefined): Need | null {
   if (value === undefined || value === null || value === "") return null;
   const [kind, metric = "", resetsAt = ""] = value.split("~");
   const safeMetric = METRIC.test(metric) ? metric : null;
-  if (kind === "credits") return { kind: "credits" };
+  if (kind === "credits") {
+    const cost = /^\d{1,16}$/.test(metric) ? Number(metric) : 0;
+    return { kind: "credits", cost: isCost(cost) ? cost : null };
+  }
   if (kind === "upgrade") return { kind: "upgrade", metric: safeMetric };
   if (kind === "wait") {
     const time = Date.parse(resetsAt);

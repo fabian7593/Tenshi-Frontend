@@ -41,6 +41,7 @@ interface Row {
   available_after: number;
   reason: string | null;
   reference: string | null;
+  action: string | null;
   created_date: string;
 }
 
@@ -69,6 +70,54 @@ interface Rate {
   output_per_million: number;
   cached_input_per_million: number | null;
 }
+
+interface ActionPrice {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  credits: number;
+  is_active: boolean;
+  declared: boolean;
+  created_date: string;
+  updated_date: string;
+}
+
+/** One action that charges, one that is free (0 credits) and one the code no longer declares. */
+const SEED_PRICES = (): ActionPrice[] =>
+  [
+    {
+      id: 1,
+      code: "export_pdf",
+      name: "Export to PDF",
+      description: "A report as a PDF file",
+      credits: 5,
+      is_active: true,
+      declared: true,
+    },
+    {
+      id: 2,
+      code: "share_link",
+      name: "Share a link",
+      description: null,
+      credits: 0,
+      is_active: true,
+      declared: true,
+    },
+    {
+      id: 3,
+      code: "old_report",
+      name: "Old report",
+      description: null,
+      credits: 3,
+      is_active: false,
+      declared: false,
+    },
+  ].map((price) => ({
+    ...price,
+    created_date: "2026-11-01T00:00:00.000Z",
+    updated_date: "2026-11-01T00:00:00.000Z",
+  }));
 
 const SEED_PACKS = (): Pack[] => [
   {
@@ -148,6 +197,7 @@ export function createCreditsMock(pay: Payments) {
   let wallets = new Map<string, Wallet>();
   let packs = SEED_PACKS();
   let rates = SEED_RATES();
+  let prices = SEED_PRICES();
   let nextPack = 10;
   let nextRate = 10;
   let nextRow = 1;
@@ -188,6 +238,7 @@ export function createCreditsMock(pay: Payments) {
     reason: string | null,
     reference: string | null = null,
     at: number = Date.now(),
+    action: string | null = null,
   ): Row => {
     wallet.balance += amount;
     const row: Row = {
@@ -199,6 +250,7 @@ export function createCreditsMock(pay: Payments) {
       available_after: wallet.balance - wallet.reserved,
       reason,
       reference,
+      action,
       created_date: new Date(at).toISOString(),
     };
     wallet.rows.push(row);
@@ -226,6 +278,31 @@ export function createCreditsMock(pay: Payments) {
     created_date: "2026-11-01T00:00:00.000Z",
     updated_date: "2026-11-01T00:00:00.000Z",
   });
+
+  /** `/credit_action_price/*`: the code declares the actions, so there is only reading and editing. */
+  const priceRoute = (call: Call, holds: (permission: string) => boolean): Reply | null => {
+    const { method, path, query, body } = call;
+    if (method === "GET" && path === "/credit_action_price/get_all")
+      return holds("credit_action_price.get_all") ? ok(prices) : refuse(403, "forbidden");
+    if (method !== "PUT" || path !== "/credit_action_price/edit") return null;
+    if (!holds("credit_action_price.update")) return refuse(403, "forbidden");
+    const found = prices.find((item) => item.id === Number(query.get("id")));
+    if (found === undefined) return refuse(404, "not_found");
+    if (
+      body.credits !== undefined &&
+      !(Number.isInteger(body.credits) && Number(body.credits) >= 0)
+    )
+      return refuse(400, null, "credits");
+    if (body.name !== undefined && (typeof body.name !== "string" || body.name.trim() === ""))
+      return refuse(400, null, "name");
+    if (typeof body.credits === "number") found.credits = body.credits;
+    if (typeof body.name === "string") found.name = body.name.trim();
+    if (typeof body.description === "string" || body.description === null)
+      found.description = body.description;
+    if (typeof body.is_active === "boolean") found.is_active = body.is_active;
+    found.updated_date = new Date().toISOString();
+    return ok(found);
+  };
 
   /** `/credit_pack/*` and `/ai_credit_rate/*` of the platform. */
   const adminRoute = (call: Call, holds: (permission: string) => boolean): Reply | null => {
@@ -385,6 +462,13 @@ export function createCreditsMock(pay: Payments) {
           .sort((a, b) => a.sort_order - b.sort_order)
           .map(packWire),
       );
+    // Only the actions that are on: one that was turned off is free and is not listed
+    if (method === "GET" && path === "/me/credits/prices")
+      return ok(
+        prices
+          .filter((item) => item.is_active && item.credits > 0)
+          .map(({ code, name, description, credits }) => ({ code, name, description, credits })),
+      );
     const buy = /^\/me\/credits\/packs\/(\d+)\/purchase$/.exec(path);
     if (method === "POST" && buy !== null) {
       const pack = packs.find((item) => item.id === Number(buy[1]) && item.is_active);
@@ -442,6 +526,7 @@ export function createCreditsMock(pay: Payments) {
       wallets = new Map();
       packs = SEED_PACKS();
       rates = SEED_RATES();
+      prices = SEED_PRICES();
       nextPack = 10;
       nextRate = 10;
       nextRow = 1;
@@ -453,7 +538,8 @@ export function createCreditsMock(pay: Payments) {
     /**
      * `/__credits`: `on` turns the module off; `owner` (`user:<email>` or `organization:<id>`) with `balance`, `reserved`,
      * `expiring` and `history` (a number of movements of every kind) puts a wallet in a state; `refuse` makes the calls of a
-     * path answer a 402 or a quota 429 (`null` stops it); `packs` and `rates` come back as they are.
+     * path answer a 402 or a quota 429 (`null` stops it); `spend` (the code of an action) holds and charges its price, as
+     * `spendCredits` does; `packs` and `rates` come back as they are.
      */
     control: (body: Record<string, unknown>) => {
       if (typeof body.on === "boolean") on = body.on;
@@ -494,6 +580,11 @@ export function createCreditsMock(pay: Payments) {
         if (typeof body.lastPack === "number")
           addRow(wallet, "purchase", body.lastPack, "Pack", "PACK-1");
         if (typeof body.balance === "number") wallet.balance = body.balance;
+        if (typeof body.spend === "string") {
+          const price = prices.find((item) => item.code === body.spend);
+          const credits = price?.credits ?? 1;
+          addRow(wallet, "consume", -credits, null, null, Date.now(), body.spend);
+        }
       }
       if ("refuse" in body) {
         const spec = body.refuse as Partial<Refusal> | null;
@@ -523,10 +614,10 @@ export function createCreditsMock(pay: Payments) {
     refusal: refusalReply,
     route: (call: Call, who: CreditsWho, holds: (permission: string) => boolean): Reply | null => {
       const mine = call.path.startsWith("/me/credits");
-      const admin = /^\/(credit_pack|ai_credit_rate|credits)\//.test(call.path);
+      const admin = /^\/(credit_pack|ai_credit_rate|credit_action_price|credits)\//.test(call.path);
       if (!mine && !admin) return null;
       if (!on) return refuse(404, null);
-      return mine ? meRoute(call, who) : adminRoute(call, holds);
+      return mine ? meRoute(call, who) : (priceRoute(call, holds) ?? adminRoute(call, holds));
     },
   };
 }

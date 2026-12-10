@@ -13,13 +13,15 @@ import { hasModule, can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { canManageBilling, formatMoney } from "@/features/billing/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { ActionPrices } from "./components/action-prices";
 import { PackCards } from "./components/pack-cards";
 import { HistoryList } from "./components/history-list";
 import { WalletRing } from "./components/wallet-ring";
 import { PacksAdmin } from "./components/packs-admin";
+import { PricesAdmin } from "./components/prices-admin";
 import { RatesAdmin } from "./components/rates-admin";
-import { getMyCredits, getMyHistory, getMyPacks } from "./dal/wallet";
-import { listPacks, listRates } from "./dal/platform";
+import { getMyCredits, getMyHistory, getMyPacks, getMyPrices } from "./dal/wallet";
+import { listActionPrices, listPacks, listRates } from "./dal/platform";
 import { HISTORY_SIZE, parseHistoryQuery } from "./rules";
 import { CREDIT_PERMISSIONS as P } from "./state";
 
@@ -32,7 +34,7 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
   const access = await openPage("/credits");
   if (access === null) return <NoAccess />;
   const query = parseHistoryQuery(await searchParams);
-  const [t, locale, wallet, history, packs] = await Promise.all([
+  const [t, locale, wallet, history, packs, costs] = await Promise.all([
     getTranslations("credits.wallet"),
     getLocale(),
     getMyCredits(access.session),
@@ -42,9 +44,12 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
       ...(query.type === null ? {} : { type: query.type }),
     }),
     getMyPacks(access.session),
+    getMyPrices(access.session),
   ]);
   if (!wallet.ok) return <LoadError />;
   const packList = packs.ok ? packs.value : [];
+  // Without the price list the wallet still works: the card is not drawn and the history says the code of the action
+  const actionPrices = costs.ok ? costs.value : [];
   const prices = packList.map((pack) => formatMoney(pack.price, pack.currency, locale));
   // Buying a pack goes through the billing checkout: without the module there is nothing to press
   const billingOn = hasModule(access.context, "billing");
@@ -95,12 +100,26 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
           </CardContent>
         </Card>
       </div>
+      {actionPrices.length === 0 ? null : (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>{t("prices.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ActionPrices prices={actionPrices} />
+          </CardContent>
+        </Card>
+      )}
       <Card className="mt-6">
         <CardHeader>
           <CardTitle>{t("history.title")}</CardTitle>
         </CardHeader>
         <CardContent>
-          {history.ok ? <HistoryList page={history.value} type={query.type} /> : <LoadError />}
+          {history.ok ? (
+            <HistoryList page={history.value} type={query.type} prices={actionPrices} />
+          ) : (
+            <LoadError />
+          )}
         </CardContent>
       </Card>
     </>
@@ -141,6 +160,27 @@ export async function CreditPacksPage() {
       ) : (
         <LoadError />
       )}
+    </>
+  );
+}
+
+/** `/platform/credit-prices`: what each action of the app costs in credits (`credit_action_price.*`). */
+export async function CreditPricesPage() {
+  const access = await openPlatform("/platform/credit-prices");
+  if (access === null) return <NoAccess />;
+  const [t, list] = await Promise.all([
+    getTranslations("credits.platform.prices"),
+    listActionPrices(access.session),
+  ]);
+  const permissions = Object.values(P).filter((key) => can(access.context, key));
+  return (
+    <>
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        crumbs={await pageCrumbs("/platform/credit-prices")}
+      />
+      {list.ok ? <PricesAdmin prices={list.value} permissions={permissions} /> : <LoadError />}
     </>
   );
 }

@@ -42,6 +42,8 @@ interface Sub {
   scheduled: { priceId: number; appliesAt: number } | null;
   /** The next period was paid while a downgrade waited: the change can no longer be undone. */
   nextPaid?: boolean;
+  /** A plan the platform gave (2.1p.2): when it ends, or `null` for one with no end. Nothing is ever charged. */
+  gift?: { until: number | null };
 }
 
 export type Scenario =
@@ -59,7 +61,9 @@ export type Scenario =
   | "endingSoon"
   | "trialSoon"
   | "scheduled"
-  | "scheduledManual";
+  | "scheduledManual"
+  | "gift"
+  | "giftUntil";
 const SCENARIOS: readonly Scenario[] = [
   "seed",
   "none",
@@ -76,6 +80,8 @@ const SCENARIOS: readonly Scenario[] = [
   "ending",
   "scheduled",
   "scheduledManual",
+  "gift",
+  "giftUntil",
 ];
 type UsageLevel = "normal" | "warn" | "full";
 
@@ -252,6 +258,11 @@ export function createSubscriptionsMock(
           end: now + 5 * DAY,
           scheduled: { priceId: 1, appliesAt: now + 5 * DAY },
         };
+      // A plan the platform gave: with no end, and until a day two months ahead (its free period ends before)
+      case "gift":
+        return { ...base, auto: false, card: null, gift: { until: null } };
+      case "giftUntil":
+        return { ...base, auto: false, card: null, gift: { until: now + 60 * DAY } };
     }
   };
 
@@ -270,7 +281,8 @@ export function createSubscriptionsMock(
    * to pay it: the subscription ends, it renews by itself, or its price has no period.
    */
   const nextChargeOf = (sub: Sub, code: unknown = null) => {
-    if (!live(sub) || sub.cancelAtEnd || sub.auto || sub.status === "trialing") return null;
+    if (!live(sub) || sub.cancelAtEnd || sub.auto || sub.status === "trialing" || sub.gift)
+      return null;
     const target =
       sub.scheduled === null ? priceOf(sub) : plans.lookup.price(sub.scheduled.priceId);
     if (target === undefined || target.price.amount <= 0 || target.price.interval === null)
@@ -297,7 +309,11 @@ export function createSubscriptionsMock(
   };
 
   const wire = (sub: Sub) => {
-    const renewalNotice = !sub.auto && sub.status === "active" ? sub.end - NOTICE_DAYS * DAY : null;
+    const renewalNotice =
+      !sub.auto && sub.status === "active" && sub.gift === undefined
+        ? sub.end - NOTICE_DAYS * DAY
+        : null;
+    const endsAt = sub.cancelAtEnd ? sub.end : (sub.gift?.until ?? null);
     const target = sub.scheduled === null ? undefined : plans.lookup.price(sub.scheduled.priceId);
     return {
       id: sub.id,
@@ -314,6 +330,8 @@ export function createSubscriptionsMock(
       has_saved_payment_method: sub.card !== null,
       renews_automatically: sub.auto,
       renewal_notice_at: renewalNotice === null ? null : iso(renewalNotice),
+      complimentary: sub.gift !== undefined,
+      ends_at: endsAt === null ? null : iso(endsAt),
       scheduled_change:
         sub.scheduled === null || target === undefined
           ? null
@@ -373,6 +391,7 @@ export function createSubscriptionsMock(
                     },
             },
       trial_available: !live(sub) && state.trialAvailable && !trialUsed.has(owner),
+      complimentary: live(sub) && sub.gift !== undefined,
     });
   };
 
@@ -527,6 +546,7 @@ export function createSubscriptionsMock(
     if (method === "GET" && path === "/me/subscription/change/quote") {
       if (denied !== null) return denied;
       if (!live(sub)) return refuse(404, "not_found");
+      if (sub.gift !== undefined) return refuse(409, "complimentary");
       const result = quoteOf(sub, Number(query.get("price_id")));
       return "quote" in result ? ok(result.quote) : result;
     }
@@ -545,10 +565,15 @@ export function createSubscriptionsMock(
         const target = plans.lookup.price(body.price_id);
         if (target === undefined || target.plan.code !== body.plan_code)
           return refuse(400, "invalid_plan");
-        if (live(sub)) return refuse(409, "invalid_request");
+        // A plan the platform gave does not stop a purchase: what is bought takes its place
+        if (live(sub) && sub.gift === undefined) return refuse(409, "invalid_request");
         const over = overOf(companies.store, who.organizationId, target.plan);
         if (over.length > 0) return overLimit(over);
-        const free = target.price.trial_days > 0 && state.trialAvailable && !trialUsed.has(owner);
+        const free =
+          target.price.trial_days > 0 &&
+          state.trialAvailable &&
+          !trialUsed.has(owner) &&
+          !live(sub);
         const wantsTrial = body.trial === true;
         // A trial that was asked for and is not there (used already, or this price has none): nothing is charged
         if (wantsTrial && !free) return refuse(409, "trial_not_available");
@@ -629,6 +654,7 @@ export function createSubscriptionsMock(
     if (path === "/me/subscription/renew") {
       return once(call, owner, () => {
         if (!live(sub)) return refuse(404, "not_found");
+        if (sub.gift !== undefined) return refuse(409, "complimentary");
         const current = priceOf(sub);
         if (current === undefined || typeof body.provider !== "string")
           return refuse(400, "invalid_request");
@@ -668,6 +694,7 @@ export function createSubscriptionsMock(
     if (path === "/me/subscription/change") {
       return once(call, owner, () => {
         if (!live(sub)) return refuse(404, "not_found");
+        if (sub.gift !== undefined) return refuse(409, "complimentary");
         // As the real backend: a whole number, never the text of one
         if (!Number.isInteger(body.price_id) || Number(body.price_id) <= 0)
           return refuse(400, "invalid_request");
@@ -825,19 +852,34 @@ export function createSubscriptionsMock(
       const known = owner !== null && owners().includes(owner);
       if (!known || plan === undefined || plan.status !== "active")
         return refuse(400, "invalid_plan");
-      if (live(get(owner))) return refuse(409, "invalid_request");
       const now = Date.now();
-      const end =
-        typeof body.current_period_end === "string" ? Date.parse(body.current_period_end) : NaN;
+      // Three shapes: no end (`forever`), until a future date (`current_period_end`) or one period (none of the two)
+      const wrong = (field: string, code: string): Reply => ({
+        status: 400,
+        body: envelope(
+          400,
+          "Bad Request",
+          { errors: [{ field, code }] },
+          "INTERNAL-ONLY gift rule",
+        ),
+      });
+      const dated = body.current_period_end !== undefined;
+      if (body.forever !== undefined && (typeof body.forever !== "boolean" || dated))
+        return wrong("forever", "invalid");
+      const until = dated ? Date.parse(String(body.current_period_end)) : now + 30 * DAY;
+      if (Number.isNaN(until)) return wrong("current_period_end", "invalid");
+      if (until <= now) return wrong("current_period_end", "out_of_range");
       const priceId = plan.prices.find((price) => price.status === "active")?.id ?? 0;
       const gift: Sub = {
         ...active(owner),
         planCode: plan.code,
         priceId,
         start: now,
-        end: Number.isNaN(end) ? now + 30 * DAY : end,
+        // Like the backend: the period is a free one of the plan; the real end is `ends_at`
+        end: Math.min(until, now + 30 * DAY),
         auto: false,
         card: null,
+        gift: { until: body.forever === true ? null : until },
       };
       subs.set(owner, gift);
       return ok(rowOf(gift, plan));
@@ -856,8 +898,12 @@ export function createSubscriptionsMock(
         found.priceId = plan.prices.find((price) => price.status === "active")?.id ?? found.priceId;
         found.scheduled = null;
       }
-      if (typeof body.current_period_end === "string")
+      if (typeof body.current_period_end === "string") {
         found.end = Date.parse(body.current_period_end);
+        // The end of a gift that has one moves with it
+        if (found.gift !== undefined && found.gift.until !== null)
+          found.gift = { until: found.end };
+      }
       if (typeof body.cancel_at_period_end === "boolean")
         found.cancelAtEnd = body.cancel_at_period_end;
       if (body.status === "canceled" || body.status === "expired") found.status = body.status;

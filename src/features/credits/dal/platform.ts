@@ -3,12 +3,13 @@ import { z } from "zod";
 import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, HttpMethod, Output, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
-import type { PackView, RateView, WalletView } from "../rules";
-import { packWire, toPack, toWallet } from "./wallet";
+import type { ActionPriceAdminView, PackView, RateView, WalletView } from "../rules";
+import { packWire, priceWire, toPack, toPrice, toWallet } from "./wallet";
 
 /**
- * The calls of the platform to the credits: the packs (`/credit_pack/*`), the rates (`/ai_credit_rate/*`) and the wallet of
- * an owner (`GET /credits/wallets/{type}/{id}`, `POST .../adjust`). Every change is audited by the backend.
+ * The calls of the platform to the credits: the packs (`/credit_pack/*`), the rates (`/ai_credit_rate/*`), the prices of the
+ * actions (`/credit_action_price/*`) and the wallet of an owner (`GET /credits/wallets/{type}/{id}`, `POST .../adjust`).
+ * Every change is audited by the backend.
  */
 
 function call<S extends z.ZodType>(
@@ -111,6 +112,42 @@ export async function deleteRate(
     query: { id },
   });
   return result.ok ? ok(true) : result;
+}
+
+const adminPriceWire = priceWire.extend({
+  id: z.number().int(),
+  is_active: z.boolean(),
+  declared: z.boolean(),
+});
+
+export const toAdminPrice = (wire: z.infer<typeof adminPriceWire>): ActionPriceAdminView => ({
+  ...toPrice(wire),
+  id: wire.id,
+  isActive: wire.is_active,
+  declared: wire.declared,
+});
+
+/** `GET /credit_action_price/get_all`: every action that can charge credits, the free ones too. */
+export async function listActionPrices(
+  session: SessionData,
+): Promise<Result<ActionPriceAdminView[], ApiError>> {
+  const path = "/credit_action_price/get_all";
+  const result = await call(session, "GET", path, envelope(z.array(adminPriceWire)));
+  return result.ok ? ok(result.value.data.map(toAdminPrice)) : result;
+}
+
+/** `PUT /credit_action_price/edit?id=`: the price, the name, the text and whether it charges. The code never changes. */
+export async function saveActionPrice(
+  session: SessionData,
+  id: number,
+  body: { name: string; description: string | null; credits: number; is_active: boolean },
+): Promise<Result<ActionPriceAdminView, ApiError>> {
+  const path = "/credit_action_price/edit";
+  const result = await call(session, "PUT", path, envelope(adminPriceWire), {
+    query: { id },
+    body,
+  });
+  return result.ok ? ok(toAdminPrice(result.value.data)) : result;
 }
 
 export type WalletOwnerType = "user" | "organization";

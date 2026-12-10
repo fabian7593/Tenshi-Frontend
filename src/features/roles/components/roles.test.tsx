@@ -8,11 +8,26 @@ const save = vi.hoisted(() => vi.fn());
 vi.mock("../actions/roles", () => ({ savePermissionsAction: save }));
 
 const catalog = [
-  { key: "user.get_all", module: "users", description: "List users", scoped: false, isUi: false },
-  { key: "user.update", module: "users", description: "Edit users", scoped: false, isUi: false },
+  {
+    key: "user.get_all",
+    module: "users",
+    name: "Ver los usuarios",
+    description: "La lista de personas de la plataforma.",
+    scoped: false,
+    isUi: false,
+  },
+  {
+    key: "user.update",
+    module: "users",
+    name: null,
+    description: "Edit users",
+    scoped: false,
+    isUi: false,
+  },
   {
     key: "document.get_all",
     module: "document",
+    name: null,
     description: "List documents",
     scoped: true,
     isUi: false,
@@ -20,6 +35,7 @@ const catalog = [
   {
     key: "credit.read",
     module: "credits",
+    name: null,
     description: "Read credits",
     scoped: false,
     isUi: false,
@@ -42,6 +58,36 @@ describe("PermissionsEditor", () => {
     expect(screen.queryByRole("region", { name: "credits" })).not.toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /user.get_all/ })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /user.update/ })).not.toBeChecked();
+  });
+
+  it("shows the name the backend wrote for people, with the key beside it; without a name, the key", () => {
+    renderIntl(
+      <PermissionsEditor
+        roleCode="r"
+        catalog={catalog}
+        initial={[]}
+        modules={["users"]}
+        editable
+      />,
+      { locale: "es" },
+    );
+    expect(screen.getByRole("checkbox", { name: /^Ver los usuarios/ })).toBeInTheDocument();
+    expect(screen.getByText("user.get_all")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /^user\.update/ })).toBeInTheDocument();
+    expect(screen.getAllByText("user.update")).toHaveLength(1);
+  });
+
+  it("does not say the same line twice when the description only repeats the name", () => {
+    renderIntl(
+      <PermissionsEditor
+        roleCode="r"
+        catalog={catalog.map((item) => ({ ...item, name: item.description }))}
+        initial={[]}
+        modules={["users"]}
+        editable
+      />,
+    );
+    expect(screen.getAllByText("Edit users")).toHaveLength(1);
   });
 
   it("saves the choice, keeps the permissions of modules that are off, and shows a refusal", async () => {

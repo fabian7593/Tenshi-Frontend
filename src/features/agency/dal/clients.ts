@@ -55,7 +55,6 @@ export async function loadClients(
       totals: {
         clients: totals.clients,
         members: totals.members,
-        paused: totals.paused,
         byStatus: totals.by_status,
         byPlan: totals.by_plan.map((item) => ({
           code: item.plan_code,

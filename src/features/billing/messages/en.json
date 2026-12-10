@@ -379,6 +379,31 @@
       "doneNow": "Plan changed.",
       "doneLater": "The change is set for {date}."
     },
+    "gift": {
+      "badge": "Complimentary",
+      "noEnd": "No end date",
+      "title": "You have the {plan} plan for free, a gift from the platform.",
+      "until": "It lasts until {date}.",
+      "forever": "It has no end date.",
+      "replaces": "If you buy a plan, it takes the place of this one.",
+      "seePlans": "See plans",
+      "renews": "No charge",
+      "length": "How long it lasts",
+      "lengths": {
+        "forever": "No end date",
+        "until": "Until a date",
+        "period": "One period"
+      },
+      "lengthHints": {
+        "forever": "It renews by itself, free, until you end it.",
+        "until": "It ends on the day you choose.",
+        "period": "It lasts one period of the plan, for example a month."
+      },
+      "note": "Nothing is charged. If the company buys a plan, the complimentary one ends.",
+      "noteUser": "Nothing is charged. If the user buys a plan, the complimentary one ends.",
+      "choose": "You have {name} for free. If you buy a plan, it replaces the free one right away.",
+      "order": "When you pay, this plan replaces the free one you have now."
+    },
     "admin": {
       "title": "Subscriptions",
       "description": "The subscription of every company, with its plan and its state. You can give a plan, change it or end it.",
@@ -413,7 +438,6 @@
       },
       "giveDialog": {
         "title": "Give a plan",
-        "body": "The plan is given with no payment. The company or user has it until the end you choose.",
         "target": "Company",
         "targetUser": "User",
         "targetSearch": "Search by name",
@@ -421,8 +445,6 @@
         "targetHint": "Type at least two letters.",
         "plan": "Plan",
         "planPlaceholder": "Choose a plan",
-        "end": "Last day (optional)",
-        "endHint": "Empty: the plan decides how long it lasts.",
         "confirm": "Give plan",
         "done": "Plan given."
       },

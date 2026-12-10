@@ -4,7 +4,8 @@ What the app tells the customer without being asked: a payment that failed, a su
 run low. Everything here comes from numbers and dates the backend already gives; the web only chooses what to show. It
 exists only where the module that owns the fact is on: no **billing** means no subscription notices, no plan-change sheet and
 no usage bars; no **credits** means no credit notice. Single-company and multi-company apps behave the same (in a
-multi-company app the notices are about the company the person is in, and a member who cannot pay is told whom to ask).
+multi-company app the notices are about the company the person is in, and a member who cannot pay is told whom to ask). The
+bell, which keeps the history of what happened, has its own guide: [Notifications](notifications.md).
 
 > **Is this standard?** Yes. Failed-payment notices with a grace period are what every subscription product does (Stripe
 > calls the retry window «smart retries» and `past_due` the state in which the customer is warned but keeps access).
@@ -41,6 +42,8 @@ How to read the table:
   page and no timers.
 - **Members.** Whoever cannot pay (a member of a company) sees the same banner with «Ask the owner or an admin of the company»
   and no button.
+- **A complimentary plan asks for nothing.** Who has a plan the platform gave never sees a payment or an «ends soon» notice of it:
+  there is nothing to pay. Its billing page says until when it lasts.
 - **Colors.** Danger for the failed payment, warning for the ending ones, info for the trial, success for an approved payment.
   Every banner has an icon and text, never color alone, and it works in the light and the dark theme.
 

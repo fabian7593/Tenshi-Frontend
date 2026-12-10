@@ -113,8 +113,15 @@ export function PermissionsEditor({
                 {items.map((item) => (
                   <li key={item.key} className="flex flex-wrap items-center gap-2">
                     <Checkbox
-                      label={<span className="font-mono text-[13px]">{item.key}</span>}
-                      hint={item.description}
+                      label={item.name ?? <span className="font-mono text-[13px]">{item.key}</span>}
+                      hint={
+                        <>
+                          {item.description === item.name ? null : item.description}
+                          {item.name === null ? null : (
+                            <span className="block font-mono text-xs">{item.key}</span>
+                          )}
+                        </>
+                      }
                       checked={chosen.has(item.key)}
                       disabled={!editable}
                       onChange={(event) => {
@@ -125,7 +132,7 @@ export function PermissionsEditor({
                     {item.scoped && chosen.has(item.key) ? (
                       <div className="w-28">
                         <Select
-                          label={t("scopeOf", { key: item.key })}
+                          label={t("scopeOf", { key: item.name ?? item.key })}
                           value={chosen.get(item.key) ?? "all"}
                           disabled={!editable}
                           onValueChange={(value) => {

@@ -30,6 +30,8 @@ export interface LedgerRow {
   availableAfter: number;
   reason: string | null;
   reference: string | null;
+  /** The code of the action that held or spent the credits (`export_pdf`); `null` for the rest (AI calls, plans, packs). */
+  action: string | null;
   createdAt: string;
 }
 
@@ -140,6 +142,51 @@ export interface RateView {
 /** The default rate (`*` / `*`) answers for every model without its own rate: the backend never deletes it. */
 export const isDefaultRate = (rate: Pick<RateView, "provider" | "model">): boolean =>
   rate.provider === "*" && rate.model === "*";
+
+/** What one action of the app costs (`GET /me/credits/prices`): only the ones that charge today are listed. */
+export interface ActionPriceView {
+  code: string;
+  name: string;
+  description: string | null;
+  credits: number;
+}
+
+/** The price of an action as the platform sees it (`/credit_action_price/*`): also the free ones. */
+export interface ActionPriceAdminView extends ActionPriceView {
+  id: number;
+  isActive: boolean;
+  /** `false`: the code of the app no longer declares the action, so nothing charges it. */
+  declared: boolean;
+}
+
+/** An action that is off, or costs 0, is free: nothing is held and nothing is charged. */
+export const isFreeAction = (price: Pick<ActionPriceAdminView, "isActive" | "credits">): boolean =>
+  !price.isActive || price.credits === 0;
+
+/** What a movement of the ledger says of its action: the name of the price list, else its code (a price that is off). */
+export function actionNameOf(
+  action: string | null,
+  prices: readonly Pick<ActionPriceView, "code" | "name">[],
+): string | null {
+  if (action === null) return null;
+  return prices.find((price) => price.code === action)?.name ?? action;
+}
+
+export const ACTION_NAME_MAX = 150;
+export const ACTION_DESCRIPTION_MAX = 500;
+/** The biggest price the form takes: the same limit as the rates (a whole number the backend can keep). */
+export const ACTION_CREDITS_MAX = 2 ** 31 - 1;
+
+/**
+ * The credits of an action as a person wrote them: a whole number from 0, or `null`. A Japanese or Chinese keyboard writes
+ * full-width digits ("５"): they are the same number.
+ */
+export function parseCredits(text: string): number | null {
+  const clean = text.normalize("NFKC").trim();
+  if (!/^\d{1,10}$/.test(clean)) return null;
+  const credits = Number(clean);
+  return credits <= ACTION_CREDITS_MAX ? credits : null;
+}
 
 export const ADJUST_REASON_MAX = 250;
 

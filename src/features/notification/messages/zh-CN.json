@@ -4,7 +4,7 @@
       "title": "通知"
     },
     "title": "通知",
-    "description": "平台的通知。",
+    "description": "平台发送的通知和邮件的文字。",
     "search": "搜索",
     "yes": "是",
     "no": "否",
@@ -16,12 +16,11 @@
       "code": "代码",
       "type": "类型",
       "subject": "主题",
-      "email_message": "邮件内容",
-      "notification_message": "通知内容"
+      "language": "语言"
     },
     "fields": {
       "action_text": "按钮文字",
-      "action_url": "操作链接",
+      "action_url": "按钮链接",
       "another_message": "其他内容",
       "code": "代码",
       "created_date": "创建日期",
@@ -30,7 +29,7 @@
       "id": "ID",
       "is_deleted": "已删除",
       "language": "语言",
-      "notification_message": "通知内容",
+      "notification_message": "应用内的内容",
       "required_send_email": "同时发送邮件",
       "subject": "主题",
       "text_from_email_message_json": "使用 emailMessages.json 中的文字",
@@ -51,8 +50,8 @@
       "email_template": "要使用的邮件模板，不带 .html 扩展名。留空则使用默认模板。",
       "action_url": "点击通知或邮件中的按钮后前往的地址。",
       "action_text": "邮件中按钮的文字。如果邮件没有按钮，请留空。",
-      "language": "通知的语言，例如 en 或 zh-CN。留空则使用配置中设置的语言。",
-      "is_system": "是 = 平台需要它：你可以编辑文字，但不能删除。"
+      "language": "此版本的语言。每个人收到的是用其语言编写的版本。",
+      "is_system": "是 = 平台需要它：你可以编辑文字，并且始终至少保留一个版本。"
     },
     "examples": {
       "code": "welcome_user",
@@ -67,7 +66,7 @@
       "language": "zh-CN"
     },
     "new": "新建记录",
-    "newDescription": "填写各项内容并保存。",
+    "newDescription": "填写各项内容并保存。请用平台的默认语言编写文字。",
     "requiredNote": "标有 * 的为必填项。",
     "editTitle": "编辑记录",
     "detailTitle": "记录",
@@ -98,8 +97,35 @@
       "reasons": {
         "invalid_type": "此类型不在服务器接受的列表中。请从列表中选择。",
         "code_immutable": "通知创建后，其代码无法更改。",
-        "system_notification": "无法删除系统通知。"
+        "system_notification": "系统通知至少保留一个版本。",
+        "version_exists": "该语言下已有使用此代码的通知。",
+        "invalid_language": "该语言未在平台上启用。请重新加载页面查看已启用的语言。"
       }
+    },
+    "versions": {
+      "description": "每种语言一个版本的文字。",
+      "tabs": "通知的语言",
+      "untranslated": "未翻译",
+      "unsaved": "未保存",
+      "missing": "未翻译：使用此语言的人会收到{language}版本。",
+      "write": "编写此版本",
+      "save": "保存此版本",
+      "saved": "已保存版本：{language}",
+      "saveFirst": "请先保存：测试发送的是已保存的内容。",
+      "delete": "删除此版本",
+      "deleteTitle": "要删除此版本吗？（{language}）",
+      "deleteBody": "只会删除此语言。使用此语言的人将收到{language}版本。此操作无法撤销。",
+      "deleteLastTitle": "要删除整个通知吗？",
+      "deleteLastBody": "这是它唯一的版本：删除后，此通知将不复存在。此操作无法撤销。",
+      "deleteConfirm": "删除",
+      "cancel": "取消",
+      "deleted": "已删除版本：{language}",
+      "more": "更多选项",
+      "sharedTitle": "所有语言都相同",
+      "sharedBody": "此处的更改适用于所有版本。",
+      "sharedSave": "保存",
+      "sharedSaved": "已保存到所有版本",
+      "defaultDesign": "默认设计"
     },
     "sendTest": {
       "action": "给我发送测试",

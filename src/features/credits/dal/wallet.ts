@@ -3,11 +3,12 @@ import { z } from "zod";
 import { envelope, listEnvelope, ok, paginationSchema, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
-import type { LedgerPage, LedgerRow, PackView, WalletView } from "../rules";
+import type { ActionPriceView, LedgerPage, LedgerRow, PackView, WalletView } from "../rules";
 
 /**
- * What the customer's credit screens read (`GET /me/credits`, `/me/credits/history`, `/me/credits/packs`). The owner of
- * the wallet is the person, or the company in a multi-company app; the backend picks it from the session.
+ * What the customer's credit screens read (`GET /me/credits`, `/me/credits/history`, `/me/credits/packs`,
+ * `/me/credits/prices`). The owner of the wallet is the person, or the company in a multi-company app; the backend picks
+ * it from the session.
  */
 
 const balanceWire = z.object({
@@ -43,6 +44,7 @@ const rowWire = z.object({
   available_after: z.number().int(),
   reason: z.string().nullish(),
   reference: z.string().nullish(),
+  action: z.string().nullish(),
   created_date: z.string(),
 });
 
@@ -55,6 +57,7 @@ export const toLedgerRow = (wire: z.infer<typeof rowWire>): LedgerRow => ({
   availableAfter: wire.available_after,
   reason: wire.reason ?? null,
   reference: wire.reference ?? null,
+  action: wire.action ?? null,
   createdAt: wire.created_date,
 });
 
@@ -86,6 +89,20 @@ export const toPack = (wire: z.infer<typeof packWire>): PackView => ({
   currency: wire.currency,
   isActive: wire.is_active,
   sortOrder: wire.sort_order,
+});
+
+export const priceWire = z.object({
+  code: z.string(),
+  name: z.string(),
+  description: z.string().nullish(),
+  credits: z.number().int(),
+});
+
+export const toPrice = (wire: z.infer<typeof priceWire>): ActionPriceView => ({
+  code: wire.code,
+  name: wire.name,
+  description: wire.description ?? null,
+  credits: wire.credits,
 });
 
 /** `GET /me/credits`: balance, reserved, available and what expires soon. */
@@ -123,6 +140,18 @@ export async function getMyHistory(
     page: page?.page ?? query.page,
     size: page?.size ?? query.size,
   });
+}
+
+/** `GET /me/credits/prices`: what each action of the app costs (an action that is off is free and does not come). */
+export async function getMyPrices(
+  session: SessionData,
+): Promise<Result<ActionPriceView[], ApiError>> {
+  const result = await tenshi().request({
+    path: "/me/credits/prices",
+    accessToken: session.at,
+    schema: envelope(z.array(priceWire)),
+  });
+  return result.ok ? ok(result.value.data.map(toPrice)) : result;
 }
 
 /** `GET /me/credits/packs`: the packs on sale, in the order the platform chose. */

@@ -110,6 +110,7 @@ export function createMetricsMock() {
             cancel_scheduled: count(1),
             paused: count(1),
           },
+          complimentary_active: count(2),
           plans: empty
             ? []
             : [

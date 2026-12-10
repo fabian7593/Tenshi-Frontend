@@ -30,6 +30,7 @@ const roleWire = z.object({
 const catalogWire = z.object({
   key: z.string(),
   module: z.string().nullish(),
+  name: z.string().nullish(),
   description: z.string().nullish(),
   scoped: z.boolean().nullish(),
   is_ui: z.boolean().nullish(),
@@ -49,6 +50,8 @@ export interface Role {
 export interface PermissionInfo {
   key: string;
   module: string;
+  /** What the permission lets do, in the language of the page; `null` when it declares no text (the key is shown). */
+  name: string | null;
   description: string;
   scoped: boolean;
   isUi: boolean;
@@ -115,8 +118,8 @@ export async function getRole(
 }
 
 /**
- * `GET /permissions`: every permission, with its module (the editor shows only the modules that are on) and its description
- * in the language of the page.
+ * `GET /permissions`: every permission, with its module (the editor shows only the modules that are on) and its name and
+ * description in the language of the page.
  */
 export async function listPermissionCatalog(
   session: SessionData,
@@ -130,6 +133,7 @@ export async function listPermissionCatalog(
         value: result.value.data.map((item) => ({
           key: item.key,
           module: (item.module ?? "core").toLowerCase(),
+          name: item.name ?? null,
           description: item.description ?? "",
           scoped: item.scoped === true,
           isUi: item.is_ui === true,

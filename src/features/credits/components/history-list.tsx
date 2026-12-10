@@ -2,19 +2,30 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge, EmptyState } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { historyHref, LEDGER_TYPES, ledgerTypeKey, type LedgerPage } from "../rules";
+import {
+  actionNameOf,
+  historyHref,
+  LEDGER_TYPES,
+  ledgerTypeKey,
+  type ActionPriceView,
+  type LedgerPage,
+} from "../rules";
 
 /**
  * The ledger: type chips (links, so the filter lives in the address and works without scripts), the movements of a page,
- * what each type means, and the previous and next page. Every number is the backend's.
+ * what each type means, and the previous and next page. Every number is the backend's. A movement of an action says its
+ * name (the one of the price list) in place of the reason the backend wrote for the machine.
  */
 export function HistoryList({
   page,
   type,
+  prices = [],
 }: {
   page: LedgerPage;
   /** The type filtered by (`null`: all). */
   type: string | null;
+  /** The price list, for the names of the actions. */
+  prices?: readonly ActionPriceView[];
 }) {
   const t = useTranslations("credits.wallet.history");
   const types = useTranslations("credits.wallet.types");
@@ -108,7 +119,9 @@ export function HistoryList({
                   <td className="px-3 py-2 text-right tabular-nums">
                     {format.number(row.balanceAfter)}
                   </td>
-                  <td className="px-3 py-2 text-muted">{row.reason ?? ""}</td>
+                  <td className="px-3 py-2 text-muted">
+                    {actionNameOf(row.action, prices) ?? row.reason ?? ""}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -58,6 +58,7 @@ there is no picker at all: neither in the header, nor on the public pages, nor i
 | Everything the web says: screens, buttons, errors, empty states, page titles | Yes         | `src/messages/<language>.json` and `src/features/<feature>/messages/<language>.json`                           |
 | Dates, numbers, percentages and amounts                                      | Yes         | The web standard (`Intl`) writes them: `Dec 29, 2026`, `29 dic 2026`, `2026/12/29`; nothing by hand            |
 | Emails, receipts, the notices of the bell, the names of the permissions      | Yes         | The **backend** writes them in the language of the account                                                     |
+| The notifications your platform writes                                       | You do it   | One version for each language, in the editor: see [Notifications](notifications.md)                            |
 | A refusal of the backend                                                     | Yes         | The backend sends a code, and the web has its text in the five languages                                       |
 | The names of your plans, companies, coupons and roles, what people write     | No          | They are your data: they show as you wrote them                                                                |
 | The name of your brand                                                       | No          | `BRAND` of the configuration                                                                                   |

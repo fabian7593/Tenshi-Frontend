@@ -4,7 +4,8 @@ Lo que la app le dice al cliente sin que lo pida: un pago que falló, una suscri
 acaban. Todo sale de números y fechas que el backend ya da; la web solo elige qué mostrar. Existe solo donde el módulo dueño del
 dato está encendido: sin **billing** no hay avisos de suscripción, ni hoja de cambio de plan, ni barras de uso; sin **credits**
 no hay aviso de créditos. Las apps de una empresa y de varias se comportan igual (en una de varias, los avisos son de la empresa
-donde está la persona, y a un miembro que no puede pagar se le dice a quién pedírselo).
+donde está la persona, y a un miembro que no puede pagar se le dice a quién pedírselo). La campana, que guarda la historia de lo
+que pasó, tiene su propia guía: [Notificaciones](notifications.md).
 
 > **¿Es lo estándar?** Sí. Avisar de un pago fallido con un periodo de gracia es lo que hace todo producto con suscripciones
 > (Stripe llama «reintentos inteligentes» a la ventana de reintentos y `past_due` al estado en que se avisa al cliente pero
@@ -41,6 +42,8 @@ Cómo leer la tabla:
   página y ningún temporizador.
 - **Miembros.** Quien no puede pagar (un miembro de una empresa) ve el mismo banner con «Pídeselo al dueño o a un admin de la
   empresa» y sin botón.
+- **Un plan de cortesía no pide nada.** Quien tiene un plan que regaló la plataforma nunca ve un aviso de pago ni de «termina pronto»:
+  no hay nada que pagar. Su página de facturación dice hasta cuándo dura.
 - **Colores.** Peligro para el pago fallido, advertencia para los que terminan, información para la prueba, éxito para un pago
   aprobado. Cada banner tiene ícono y texto, nunca solo color, y funciona en el tema claro y el oscuro.
 

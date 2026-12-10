@@ -15,9 +15,17 @@ import { formatMoney } from "../money";
  * a change, the price now paid): nothing here is worked out, only written. A trial with the card says plainly that today
  * nothing is charged and when the first charge comes.
  */
-export function CheckoutOrder({ order }: { order: OrderView }) {
+export function CheckoutOrder({
+  order,
+  endsGift = false,
+}: {
+  order: OrderView;
+  /** The account has a plan the platform gave: paying puts this one in its place. */
+  endsGift?: boolean;
+}) {
   const t = useTranslations("billing.checkout.order");
   const card = useTranslations("billing.card");
+  const gift = useTranslations("billing.gift");
   const format = useFormatter();
   const locale = useLocale();
   const money = (minor: number) => formatMoney(minor, order.currency, locale);
@@ -89,6 +97,11 @@ export function CheckoutOrder({ order }: { order: OrderView }) {
         {order.kind === "trial" ? (
           <p className="m-0 text-sm text-muted" data-testid="checkout-trial-note">
             {t("trialNote", { days: order.trialDays })}
+          </p>
+        ) : null}
+        {endsGift ? (
+          <p className="m-0 text-sm text-muted" data-testid="checkout-gift-note">
+            {gift("order")}
           </p>
         ) : null}
       </CardContent>

@@ -1,14 +1,7 @@
 import { can, type SessionContext } from "@/lib/session/context";
 import type { SaasFlags } from "@/lib/capabilities";
-import { WORKSPACE_ID, type ClientRow, type ClientTotals } from "./schemas";
+import { WORKSPACE_ID, type ClientRow } from "./schemas";
 import type { TeamRole } from "./dal/team";
-
-/**
- * The spaces that really work: `by_status.active` counts the stored state, and a paused space keeps `active` there (the
- * pause is a flag of its own), so the card of "Active" takes the paused ones out, as the table shows them.
- */
-export const workingClients = (totals: Pick<ClientTotals, "byStatus" | "paused">): number =>
-  Math.max(0, (totals.byStatus.active ?? 0) - totals.paused);
 
 /** A workspace id from the address, or `null` when it is not one (the page then answers 404). */
 export const readWorkspaceId = (raw: string): string | null =>

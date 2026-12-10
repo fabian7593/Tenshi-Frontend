@@ -379,6 +379,31 @@
       "doneNow": "Plan cambiado.",
       "doneLater": "El cambio queda para el {date}."
     },
+    "gift": {
+      "badge": "Cortesía",
+      "noEnd": "Sin fecha de fin",
+      "title": "Tienes el plan {plan} gratis, regalo de la plataforma.",
+      "until": "Dura hasta el {date}.",
+      "forever": "No tiene fecha de fin.",
+      "replaces": "Si compras un plan, ocupa el lugar de este.",
+      "seePlans": "Ver planes",
+      "renews": "Sin cobro",
+      "length": "Cuánto dura",
+      "lengths": {
+        "forever": "Sin fecha de fin",
+        "until": "Hasta una fecha",
+        "period": "Un periodo"
+      },
+      "lengthHints": {
+        "forever": "Se renueva solo, gratis, hasta que lo termines.",
+        "until": "Termina el día que elijas.",
+        "period": "Dura un periodo del plan, por ejemplo un mes."
+      },
+      "note": "No se cobra nada. Si la empresa compra un plan, la cortesía termina.",
+      "noteUser": "No se cobra nada. Si el usuario compra un plan, la cortesía termina.",
+      "choose": "Tienes {name} gratis. Si compras un plan, reemplaza al gratis de inmediato.",
+      "order": "Al pagar, este plan reemplaza al gratis que tienes ahora."
+    },
     "admin": {
       "title": "Suscripciones",
       "description": "La suscripción de cada empresa, con su plan y su estado. Puedes regalar un plan, cambiarlo o terminarlo.",
@@ -413,7 +438,6 @@
       },
       "giveDialog": {
         "title": "Regalar un plan",
-        "body": "El plan se regala sin pago. La empresa o el usuario lo tiene hasta el final que elijas.",
         "target": "Empresa",
         "targetUser": "Usuario",
         "targetSearch": "Busca por nombre",
@@ -421,8 +445,6 @@
         "targetHint": "Escribe al menos dos letras.",
         "plan": "Plan",
         "planPlaceholder": "Elige un plan",
-        "end": "Último día (opcional)",
-        "endHint": "Vacío: el plan decide cuánto dura.",
         "confirm": "Regalar plan",
         "done": "Plan regalado."
       },

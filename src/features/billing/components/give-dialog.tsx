@@ -4,7 +4,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button, DatePicker, Dialog, Field, Input, RadioGroup } from "@/components/ui";
 import { giveSubscriptionAction, searchTargetsAction } from "../actions/subscriptions-admin";
-import { periodEndIssue, type Target } from "../admin-rules";
+import {
+  GIFT_LENGTHS,
+  isGiftLength,
+  periodEndIssue,
+  type GiftLength,
+  type Target,
+} from "../admin-rules";
 import { Failure, PlanSelect, useAdminAction, type PlanChoice } from "./admin-dialog-parts";
 
 /** Who a gift goes to: type to search companies (or users, in a single-company app) and pick one of the results. */
@@ -68,8 +74,9 @@ function TargetPicker({
 }
 
 /**
- * "Give a plan": no payment. In a list the person searches the company (or the user); from the page of a company the
- * target is fixed. The last day is optional: without it the plan decides how long the gift lasts.
+ * "Give a plan": a complimentary plan, never charged. In a list the person searches the company (or the user); from the
+ * page of a company the target is fixed. Then the plan and how long it lasts: with no end, until a day (only then the day
+ * is asked) or one period. What the backend refuses is written next to its field.
  */
 export function GiveDialog({
   fixed,
@@ -83,12 +90,25 @@ export function GiveDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("billing.admin");
+  const gift = useTranslations("billing.gift");
   const [target, setTarget] = useState<Target | null>(fixed);
   const [plan, setPlan] = useState("");
+  const [length, setLength] = useState<GiftLength>("forever");
   const [day, setDay] = useState("");
-  const { run, pending, failure } = useAdminAction(t("giveDialog.done"), onClose);
-  const issue = day === "" ? null : periodEndIssue(day, new Date());
-  const ready = target !== null && plan !== "" && issue === null;
+  const { run, pending, failure, issues } = useAdminAction(t("giveDialog.done"), onClose);
+  const until = length === "until";
+  const issue = !until || day === "" ? null : periodEndIssue(day, new Date());
+  const ready =
+    target !== null && plan !== "" && issue === null && !(until && day === "") && !pending;
+  /** The code of what the backend refused of one field, as one of the two texts of a wrong day. */
+  const refused = (field: string): string | undefined => {
+    const code = issues.find((item) => item.field === field)?.code;
+    if (code === undefined) return undefined;
+    return t(code === "out_of_range" ? "errors.past" : "errors.invalid");
+  };
+  const dayError = issue === null ? refused("current_period_end") : t(`errors.${issue}`);
+  const lengthError = until ? undefined : (refused("forever") ?? refused("current_period_end"));
+  const beside = (until && dayError !== undefined) || lengthError !== undefined;
   return (
     <Dialog
       open
@@ -96,7 +116,6 @@ export function GiveDialog({
         if (!open) onClose();
       }}
       title={t("giveDialog.title")}
-      description={t("giveDialog.body")}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -108,7 +127,7 @@ export function GiveDialog({
             disabled={!ready}
             onClick={() => {
               if (target === null) return;
-              run(() => giveSubscriptionAction(target.kind, target.id, plan, day));
+              run(() => giveSubscriptionAction(target.kind, target.id, plan, length, day));
             }}
           >
             {t("giveDialog.confirm")}
@@ -128,16 +147,39 @@ export function GiveDialog({
         label={t("giveDialog.plan")}
         placeholder={t("giveDialog.planPlaceholder")}
       />
-      <Field
-        label={t("giveDialog.end")}
-        hint={t("giveDialog.endHint")}
-        error={issue === null ? undefined : t(`errors.${issue}`)}
-      >
+      <Field label={gift("length")} error={lengthError}>
         {(control) => (
-          <DatePicker {...control} value={day} onValueChange={setDay} invalid={issue !== null} />
+          <RadioGroup
+            {...control}
+            label={gift("length")}
+            value={length}
+            onValueChange={(next) => {
+              if (isGiftLength(next)) setLength(next);
+            }}
+            options={GIFT_LENGTHS.map((value) => ({
+              value,
+              label: gift(`lengths.${value}`),
+              hint: gift(`lengthHints.${value}`),
+            }))}
+          />
         )}
       </Field>
-      <Failure text={failure} />
+      {until ? (
+        <Field label={t("extendDialog.day")} error={dayError} required>
+          {(control) => (
+            <DatePicker
+              {...control}
+              value={day}
+              onValueChange={setDay}
+              invalid={dayError !== undefined}
+            />
+          )}
+        </Field>
+      ) : null}
+      <p className="m-0 text-[13px] text-muted" data-testid="gift-note">
+        {single ? gift("noteUser") : gift("note")}
+      </p>
+      <Failure text={beside ? undefined : failure} />
     </Dialog>
   );
 }

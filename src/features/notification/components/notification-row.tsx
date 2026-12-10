@@ -1,12 +1,26 @@
 "use client";
 
+import { Bell, CreditCard, Info, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { DropdownMenuItem, cn } from "@/components/ui";
 import { markReadAction, type BellItemView } from "../bell-actions";
-import { notificationPath } from "../bell-url";
+import { internalPath } from "../bell-url";
 
-/** One notification: its text, how long ago it came and whether it was read. Opening it marks it read. */
+/** The picture of each type of notification (`NOTIFICATIONS.TYPES`); a type of the project's own shows the bell. */
+const TYPE_ICONS: Readonly<Record<string, LucideIcon>> = {
+  BILLING: CreditCard,
+  SECURITY: ShieldCheck,
+  SYSTEM: Info,
+};
+
+const filled = (text: string | null | undefined): text is string =>
+  text !== null && text !== undefined && text !== "";
+
+/**
+ * One notification: the icon of its type, its text, how long ago it came and whether it was read. When the backend sends
+ * a page of this web (`action_url`) the whole line opens it and shows the words of its button. Opening it marks it read.
+ */
 export function NotificationRow({
   item,
   onRead,
@@ -19,8 +33,10 @@ export function NotificationRow({
 }) {
   const t = useTranslations("notification.bell");
   const format = useFormatter();
-  const href = notificationPath(item);
+  const href = internalPath(item.action_url);
   const unread = item.is_read !== true;
+  const type = item.type ?? "";
+  const Icon = Object.hasOwn(TYPE_ICONS, type) ? (TYPE_ICONS[type] ?? Bell) : Bell;
   const open = () => {
     if (unread) {
       onRead(item.id);
@@ -31,20 +47,25 @@ export function NotificationRow({
     <>
       <span
         aria-hidden="true"
-        className={cn(
-          "mt-1.5 size-2 shrink-0 rounded-full",
-          unread ? "bg-accent" : "bg-transparent",
-        )}
-      />
+        className="relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted"
+        data-testid="notification-icon"
+        data-type={type}
+      >
+        <Icon className="size-4" />
+        {unread ? (
+          <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full border-2 border-surface bg-accent" />
+        ) : null}
+      </span>
       <span className="flex min-w-0 flex-col gap-0.5 text-start">
         <span className={cn("truncate text-sm", unread ? "font-semibold" : "text-muted")}>
           {item.subject ?? item.notification_code ?? ""}
         </span>
-        {item.notification_message === null ||
-        item.notification_message === undefined ||
-        item.notification_message === "" ? null : (
+        {filled(item.notification_message) ? (
           <span className="line-clamp-2 text-xs text-muted">{item.notification_message}</span>
-        )}
+        ) : null}
+        {href !== null && filled(item.action_text) ? (
+          <span className="text-xs font-semibold text-accent">{item.action_text}</span>
+        ) : null}
         <span className="text-xs text-muted">
           {item.created_date === null || item.created_date === undefined
             ? null

@@ -21,6 +21,21 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
   it("a 402 with the reason of credits asks to buy credits", () => {
     expect(needOf(http(402, { reason: "insufficient_credits", available: 0 }))).toEqual({
       kind: "credits",
+      cost: null,
+    });
+  });
+
+  it("keeps what the action costs when the refusal names one", () => {
+    const refusal = (data: Record<string, unknown>) =>
+      needOf(http(402, { reason: "insufficient_credits", ...data }));
+    expect(refusal({ action: "export_pdf", credits: 5 })).toEqual({ kind: "credits", cost: 5 });
+    // Without an action the sheet cannot say "This action costs": today's text stays
+    expect(refusal({ credits: 5 })).toEqual({ kind: "credits", cost: null });
+    expect(refusal({ action: "export_pdf" })).toEqual({ kind: "credits", cost: null });
+    expect(refusal({ action: "export_pdf", credits: 0 })).toEqual({ kind: "credits", cost: null });
+    expect(refusal({ action: "export_pdf", credits: "5" })).toEqual({
+      kind: "credits",
+      cost: null,
     });
   });
 
@@ -90,7 +105,8 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
 
 describe("the note in the cookie", () => {
   const all: Need[] = [
-    { kind: "credits" },
+    { kind: "credits", cost: null },
+    { kind: "credits", cost: 5 },
     { kind: "upgrade", metric: "exports" },
     { kind: "upgrade", metric: null },
     { kind: "wait", metric: "exports", resetsAt: "2026-12-09T00:00:00.000Z" },
@@ -104,6 +120,8 @@ describe("the note in the cookie", () => {
   it("ignores what this module did not write", () => {
     for (const bad of [undefined, null, "", "other"]) expect(decodeNeed(bad)).toBeNull();
     expect(decodeNeed("wait~x~not-a-date")).toEqual({ kind: "wait", metric: "x", resetsAt: null });
+    for (const bad of ["credits~-5", "credits~1e9", "credits~0", "credits~<b>"])
+      expect(decodeNeed(bad)).toEqual({ kind: "credits", cost: null });
     expect(decodeNeed("upgrade~../etc")).toEqual({ kind: "upgrade", metric: null });
     expect(decodeNeed("wait~~garbage")).toEqual({ kind: "wait", metric: null, resetsAt: null });
   });

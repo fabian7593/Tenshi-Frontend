@@ -49,6 +49,10 @@
         "label": "En prueba",
         "help": "Suscripciones en prueba gratis hoy."
       },
+      "complimentary": {
+        "label": "Cortesías activas",
+        "help": "Planes gratis que dio la plataforma y que siguen vigentes. No pagan nada, así que no cuentan en el MRR, en activas ni en nuevos clientes que pagan."
+      },
       "pastDue": {
         "label": "Pago atrasado",
         "help": "Suscripciones cuya renovación falló y siguen dentro de sus días de gracia."

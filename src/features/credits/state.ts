@@ -14,6 +14,8 @@ export const CREDIT_PERMISSIONS = {
   rateCreate: "ai_credit_rate.create",
   rateUpdate: "ai_credit_rate.update",
   rateDelete: "ai_credit_rate.delete",
+  priceRead: "credit_action_price.get_all",
+  priceUpdate: "credit_action_price.update",
   walletRead: "credits.read",
   walletAdjust: "credits.adjust",
 } as const;

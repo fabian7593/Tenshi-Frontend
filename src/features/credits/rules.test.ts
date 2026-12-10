@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionNameOf,
   adjustAttemptFor,
   historyHref,
   isDefaultRate,
+  isFreeAction,
   isLowCredits,
   ledgerTypeKey,
   LEDGER_TYPES,
   nextExpiry,
   packCheckoutHref,
   parseAdjust,
+  parseCredits,
   parseHistoryQuery,
   ringOf,
   shareOf,
@@ -23,6 +26,29 @@ const wallet = (patch: Partial<WalletView> = {}): WalletView => ({
   available: 900,
   expiringSoon: [],
   ...patch,
+});
+
+describe("the prices of the actions", () => {
+  it("an action that is off, or costs 0, is free", () => {
+    expect(isFreeAction({ isActive: true, credits: 5 })).toBe(false);
+    expect(isFreeAction({ isActive: false, credits: 5 })).toBe(true);
+    expect(isFreeAction({ isActive: true, credits: 0 })).toBe(true);
+  });
+
+  it("the name of an action comes from the price list, else its code", () => {
+    const prices = [{ code: "export_pdf", name: "Export to PDF" }];
+    expect(actionNameOf("export_pdf", prices)).toBe("Export to PDF");
+    expect(actionNameOf("old_report", prices)).toBe("old_report");
+    expect(actionNameOf(null, prices)).toBeNull();
+  });
+
+  it("reads the credits a person wrote: a whole number from 0", () => {
+    expect(parseCredits(" 5 ")).toBe(5);
+    expect(parseCredits("0")).toBe(0);
+    expect(parseCredits("１２")).toBe(12);
+    for (const bad of ["", "-1", "1.5", "1,5", "abc", "9999999999"])
+      expect(parseCredits(bad)).toBeNull();
+  });
 });
 
 describe("the ring of the wallet", () => {

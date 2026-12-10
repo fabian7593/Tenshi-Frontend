@@ -49,6 +49,10 @@
         "label": "In trial",
         "help": "Subscriptions in a free trial now."
       },
+      "complimentary": {
+        "label": "Complimentary plans",
+        "help": "Free plans given by the platform and running now. They pay nothing, so they are not in the MRR, in active nor in new paying customers."
+      },
       "pastDue": {
         "label": "Past due",
         "help": "Subscriptions whose renewal failed and are still inside their grace days."

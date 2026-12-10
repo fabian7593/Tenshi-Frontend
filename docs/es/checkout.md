@@ -25,6 +25,9 @@ llevan allí. La página nunca calcula dinero. Muestra las cifras que da el back
 cambio, el precio que ya se paga) y el backend toma el monto del plan, nunca de la petición, así que cambiar la dirección
 no cambia lo que se cobra.
 
+Quien tiene un [plan de cortesía](subscriptions.md#regalar-un-plan-el-plan-de-cortesía) compra como un cliente nuevo, con una línea
+más en el resumen: «Al pagar, este plan reemplaza al gratis que tienes ahora».
+
 La pantalla tiene el resumen, las formas de pagar y **un** botón. Las formas salen de `GET /plans` (`payment_providers`):
 primero las tarjetas (Stripe, Tilopay), luego PayPal, y el proveedor de prueba (`fake`) solo cuando el backend lo tiene
 activo. Cada forma dice si renueva sola o si el cliente paga cada período.

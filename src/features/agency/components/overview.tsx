@@ -1,11 +1,11 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { StatCard } from "@/components/ui";
-import { workingClients } from "../rules";
 import type { ClientTotals } from "../schemas";
 
 /**
  * Cards over every space of the agency, not only the page on screen: how many there are, how many are active, paused or
- * suspended, how many people work in them, and how many are on each plan.
+ * suspended, how many people work in them, and how many are on each plan. Each space is in exactly one number of the
+ * backend's `by_status` (a paused one never counts as active), so the cards write the numbers as they come.
  */
 export async function ClientsOverview({ totals }: { totals: ClientTotals }) {
   const [t, format] = await Promise.all([getTranslations("agency.overview"), getFormatter()]);
@@ -14,8 +14,8 @@ export async function ClientsOverview({ totals }: { totals: ClientTotals }) {
     <section aria-label={t("title")} className="flex flex-col gap-3" data-testid="clients-overview">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <StatCard label={t("clients")} value={number(totals.clients)} />
-        <StatCard label={t("active")} value={number(workingClients(totals))} />
-        <StatCard label={t("paused")} value={number(totals.paused)} />
+        <StatCard label={t("active")} value={number(totals.byStatus.active ?? 0)} />
+        <StatCard label={t("paused")} value={number(totals.byStatus.paused ?? 0)} />
         <StatCard label={t("suspended")} value={number(totals.byStatus.suspended ?? 0)} />
         <StatCard label={t("members")} value={number(totals.members)} />
       </div>

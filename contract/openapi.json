@@ -997,22 +997,6 @@
         ],
         "parameters": [
           {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "size",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
             "name": "status",
             "in": "query",
             "required": false,
@@ -1025,6 +1009,27 @@
                 "completed",
                 "failed"
               ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -1055,6 +1060,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -1065,7 +1073,13 @@
                     "http_code": 200
                   },
                   "data": null,
-                  "info": "My runs of agents, the newest first"
+                  "info": "My runs of agents, the newest first",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -1855,6 +1869,7 @@
                             "support_access",
                             "support_session_minutes",
                             "org_branding",
+                            "custom_domains",
                             "sub_accounts",
                             "sub_account_billing"
                           ],
@@ -1911,6 +1926,10 @@
                                 "white_label"
                               ],
                               "description": "Company branding (2.1l.1): off = no routes (404 branding_off); basic = logo, accent color and display name of each company; white_label = basic plus hiding the brand of the SaaS, a sign-in page per company and its sender name. Always off in single mode. This is what the app offers: whether the plan of the active company includes it (plan features branding and white_label) is in GET /organization/branding (level, features) and GET /me/context (branding is null when it does not apply)"
+                            },
+                            "custom_domains": {
+                              "type": "boolean",
+                              "description": "A company may open the app on a domain of its own (2.1q, TENANCY.CUSTOM_DOMAINS): part of the white label, so false unless org_branding is white_label. Whether the plan of the active company includes it (plan feature custom_domain) is in GET /organization/branding (custom_domain)"
                             },
                             "sub_accounts": {
                               "type": "boolean",
@@ -2091,6 +2110,7 @@
                       "support_access": "off",
                       "support_session_minutes": 60,
                       "org_branding": "off",
+                      "custom_domains": false,
                       "sub_accounts": false,
                       "sub_account_billing": "parent"
                     },
@@ -2130,7 +2150,10 @@
                     "news_emails": true,
                     "languages": [
                       "en",
-                      "es"
+                      "es",
+                      "pt-BR",
+                      "zh-CN",
+                      "ja"
                     ],
                     "notifications": {
                       "types": [
@@ -2145,7 +2168,10 @@
                       ],
                       "languages": [
                         "en",
-                        "es"
+                        "es",
+                        "pt-BR",
+                        "zh-CN",
+                        "ja"
                       ]
                     }
                   },
@@ -5521,6 +5547,299 @@
         "x-role-module": "COUPON"
       }
     },
+    "/credit_action_price/edit": {
+      "put": {
+        "operationId": "putCreditActionPriceEdit",
+        "summary": "Change the price, the name or whether an action is active (its code never changes)",
+        "tags": [
+          "credits"
+        ],
+        "description": "The next charge of the action uses the new price, in every process. is_active false makes the action free (nothing is reserved nor charged). A charge that is already reserved keeps the price it reserved.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "credits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "What one run costs from now on (0 = free)"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150,
+                    "description": "What the screens show"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "is_active": {
+                    "type": "boolean",
+                    "description": "false = the action is free (nothing is reserved nor charged)"
+                  }
+                }
+              },
+              "example": {
+                "credits": 8,
+                "name": "Export to PDF"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CreditActionPrice"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "id": 1,
+                    "code": "export_pdf",
+                    "name": "Export to PDF",
+                    "description": "A report as a PDF file",
+                    "credits": 8,
+                    "is_active": true,
+                    "declared": true,
+                    "created_date": "2026-01-01T00:00:00.000Z",
+                    "updated_date": "2026-01-01T00:00:00.000Z"
+                  },
+                  "info": "Change the price, the name or whether an action is active (its code never changes)"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-permission": "credit_action_price.update",
+        "x-role-module": "CREDIT_ACTION_PRICE"
+      }
+    },
+    "/credit_action_price/get": {
+      "get": {
+        "operationId": "getCreditActionPriceGet",
+        "summary": "The price of one action (admin)",
+        "tags": [
+          "credits"
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CreditActionPrice"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "id": 1,
+                    "code": "export_pdf",
+                    "name": "Export to PDF",
+                    "description": "A report as a PDF file",
+                    "credits": 5,
+                    "is_active": true,
+                    "declared": true,
+                    "created_date": "2026-01-01T00:00:00.000Z",
+                    "updated_date": "2026-01-01T00:00:00.000Z"
+                  },
+                  "info": "The price of one action (admin)"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-role-module": "CREDIT_ACTION_PRICE"
+      }
+    },
+    "/credit_action_price/get_all": {
+      "get": {
+        "operationId": "getCreditActionPriceGetAll",
+        "summary": "Every action that costs credits, with its price (admin)",
+        "tags": [
+          "credits"
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CreditActionPriceList"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": [
+                    {
+                      "id": 1,
+                      "code": "export_pdf",
+                      "name": "Export to PDF",
+                      "description": "A report as a PDF file",
+                      "credits": 5,
+                      "is_active": true,
+                      "declared": true,
+                      "created_date": "2026-01-01T00:00:00.000Z",
+                      "updated_date": "2026-01-01T00:00:00.000Z"
+                    }
+                  ],
+                  "info": "Every action that costs credits, with its price (admin)"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-role-module": "CREDIT_ACTION_PRICE"
+      }
+    },
     "/credit_pack/add": {
       "post": {
         "operationId": "postCreditPackAdd",
@@ -6170,6 +6489,7 @@
                           "available_after": 0,
                           "reason": "<reason>",
                           "reference": "<reference>",
+                          "action": "<action>",
                           "created_date": "2026-01-01T00:00:00.000Z"
                         }
                       ],
@@ -6323,6 +6643,7 @@
                       "available_after": 0,
                       "reason": "<reason>",
                       "reference": "<reference>",
+                      "action": "<action>",
                       "created_date": "2026-01-01T00:00:00.000Z"
                     },
                     "credits": {
@@ -8347,6 +8668,78 @@
         "x-permission": "embeddings.read"
       }
     },
+    "/examples/credits/export": {
+      "post": {
+        "operationId": "postExamplesCreditsExport",
+        "summary": "A sample route that charges the action export_pdf (402 without enough credits)",
+        "tags": [
+          "credits"
+        ],
+        "description": "The price is reserved before the work and charged when the answer is < 400; a failure gives it back. Answers 402 with data { reason: \"insufficient_credits\", action, credits } when the owner has not enough.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CreditActionExampleResult"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "done": true,
+                    "action": "export_pdf",
+                    "credits": 5
+                  },
+                  "info": "A sample route that charges the action export_pdf (402 without enough credits)"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-credit-action": "export_pdf"
+      }
+    },
     "/examples/quota/export": {
       "post": {
         "operationId": "postExamplesQuotaExport",
@@ -10035,7 +10428,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -10043,7 +10438,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -10074,6 +10472,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -10084,7 +10485,13 @@
                     "http_code": 200
                   },
                   "data": null,
-                  "info": "The external MCP servers of the allowlist"
+                  "info": "The external MCP servers of the allowlist",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -11227,7 +11634,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -11235,7 +11644,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -11271,6 +11683,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -11292,7 +11707,13 @@
                       "paused": false
                     }
                   ],
-                  "info": "The client workspaces the person may enter through the agencies they belong to"
+                  "info": "The client workspaces the person may enter through the agencies they belong to",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -11939,6 +12360,7 @@
                         "available_after": 0,
                         "reason": "<reason>",
                         "reference": "<reference>",
+                        "action": "<action>",
                         "created_date": "2026-01-01T00:00:00.000Z"
                       }
                     ],
@@ -12195,6 +12617,77 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/me/credits/prices": {
+      "get": {
+        "operationId": "getMeCreditsPrices",
+        "summary": "What each action costs in credits (only the active ones)",
+        "tags": [
+          "credits"
+        ],
+        "description": "The actions the application charges with spendCredits (\"Export to PDF: 5 credits\"). An action the platform turned off is free and is not listed.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CreditActionPricesList"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": [
+                    {
+                      "code": "export_pdf",
+                      "name": "Export to PDF",
+                      "description": "A report as a PDF file",
+                      "credits": 5
+                    }
+                  ],
+                  "info": "What each action costs in credits (only the active ones)"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
           },
           "429": {
             "$ref": "#/components/responses/Error429"
@@ -12771,6 +13264,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
           },
           "404": {
             "$ref": "#/components/responses/Error404"
@@ -14767,7 +15263,7 @@
         "tags": [
           "payments"
         ],
-        "description": "In the language the receipt was issued in (the user's language: en or es). A refund made later shows as a note on it.",
+        "description": "In the language the receipt was issued in (the language of the person who paid). Chinese and Japanese need a font in PAYMENTS.RECEIPTS.FONTS: without it the PDF comes in the default language. A refund made later shows as a note on it.",
         "parameters": [
           {
             "name": "id",
@@ -14957,7 +15453,7 @@
         "tags": [
           "billing"
         ],
-        "description": "subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from \"plan\", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as \"Pay the next period: X\". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type \"card\": brand and last 4 digits; type \"wallet\": the PayPal account, brand \"paypal\" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency.",
+        "description": "subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from \"plan\", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as \"Pay the next period: X\". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type \"card\": brand and last 4 digits; type \"wallet\": the PayPal account, brand \"paypal\" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency. complimentary (2.1p.2) is true when the platform gave the plan (POST /subscriptions; in a covered workspace, when the plan of the agency is complimentary): nothing is charged, subscription.next_charge and renewal_notice_at are null and subscription.ends_at is the day it ends (null: no end). Renewing or changing it answers 409 complimentary; buying a plan (POST /me/subscription) replaces it with the paid one.",
         "security": [
           {
             "bearerAuth": [],
@@ -15063,6 +15559,8 @@
                       "has_saved_payment_method": true,
                       "renews_automatically": true,
                       "renewal_notice_at": null,
+                      "complimentary": false,
+                      "ends_at": null,
                       "created_date": "2026-12-01T09:00:00.000Z",
                       "price": {
                         "price_id": 12,
@@ -15101,7 +15599,8 @@
                         "last4": "4242"
                       }
                     },
-                    "trial_available": false
+                    "trial_available": false,
+                    "complimentary": false
                   },
                   "info": "The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter"
                 }
@@ -15275,6 +15774,8 @@
                       "has_saved_payment_method": true,
                       "renews_automatically": true,
                       "renewal_notice_at": null,
+                      "complimentary": false,
+                      "ends_at": null,
                       "created_date": "2026-12-01T09:00:00.000Z"
                     }
                   },
@@ -15394,6 +15895,8 @@
                     "has_saved_payment_method": true,
                     "renews_automatically": true,
                     "renewal_notice_at": null,
+                    "complimentary": false,
+                    "ends_at": null,
                     "created_date": "2026-12-01T09:00:00.000Z"
                   },
                   "info": "Cancel at the end of the current period (the plan works until then; nothing is refunded)"
@@ -15549,6 +16052,8 @@
                       "has_saved_payment_method": true,
                       "renews_automatically": true,
                       "renewal_notice_at": null,
+                      "complimentary": false,
+                      "ends_at": null,
                       "created_date": "2026-12-01T09:00:00.000Z"
                     },
                     "payment": {
@@ -15661,6 +16166,8 @@
                     "has_saved_payment_method": true,
                     "renews_automatically": true,
                     "renewal_notice_at": null,
+                    "complimentary": false,
+                    "ends_at": null,
                     "created_date": "2026-12-01T09:00:00.000Z",
                     "price": {
                       "price_id": 12,
@@ -16037,6 +16544,8 @@
                       "has_saved_payment_method": true,
                       "renews_automatically": true,
                       "renewal_notice_at": null,
+                      "complimentary": false,
+                      "ends_at": null,
                       "created_date": "2026-12-01T09:00:00.000Z"
                     }
                   },
@@ -16125,6 +16634,8 @@
                     "has_saved_payment_method": true,
                     "renews_automatically": true,
                     "renewal_notice_at": null,
+                    "complimentary": false,
+                    "ends_at": null,
                     "created_date": "2026-12-01T09:00:00.000Z",
                     "resumed": true
                   },
@@ -16223,10 +16734,11 @@
     "/Notification/add": {
       "post": {
         "operationId": "postNotificationAdd",
-        "summary": "POST /Notification/add",
+        "summary": "Write a notification, or add its version in another language",
         "tags": [
           "notification"
         ],
+        "description": "A new code makes a notification, in language (the default one when it is missing). A code that exists makes its version in another language: each person gets the version of its language, else the one of the default language, else the oldest. A new version takes type, required_send_email and email_template from the notification (they are the same in every version), and action_url when it is not sent. 409 version_exists when the code already has that language; 400 invalid_language when the language is not an active one.",
         "requestBody": {
           "required": true,
           "content": {
@@ -16258,8 +16770,7 @@
                 "action_text": "Review my account",
                 "action_url": "https://example.com/account/security",
                 "text_from_email_message_json": false,
-                "is_deleted": false,
-                "language": "en"
+                "is_deleted": false
               }
             }
           }
@@ -16319,7 +16830,7 @@
                     "is_system": false,
                     "created_date": "2026-01-15T10:30:00.000Z"
                   },
-                  "info": "POST /Notification/add"
+                  "info": "Write a notification, or add its version in another language"
                 }
               }
             }
@@ -16347,10 +16858,11 @@
     "/Notification/delete": {
       "delete": {
         "operationId": "deleteNotificationDelete",
-        "summary": "DELETE /Notification/delete",
+        "summary": "Delete one version of a notification (?id=)",
         "tags": [
           "notification"
         ],
+        "description": "Deleting the last version deletes the notification. A notification of the system keeps at least one version (400 system_notification).",
         "parameters": [
           {
             "name": "id",
@@ -16419,7 +16931,7 @@
                     "is_system": false,
                     "created_date": "2026-01-15T10:30:00.000Z"
                   },
-                  "info": "DELETE /Notification/delete"
+                  "info": "Delete one version of a notification (?id=)"
                 }
               }
             }
@@ -16450,10 +16962,11 @@
     "/Notification/edit": {
       "put": {
         "operationId": "putNotificationEdit",
-        "summary": "PUT /Notification/edit",
+        "summary": "Edit one version of a notification (?id=)",
         "tags": [
           "notification"
         ],
+        "description": "Only the fields sent change. type, required_send_email and email_template change in every version of the notification. The code never changes.",
         "parameters": [
           {
             "name": "id",
@@ -16546,7 +17059,7 @@
                     "is_system": false,
                     "created_date": "2026-01-15T10:30:00.000Z"
                   },
-                  "info": "PUT /Notification/edit"
+                  "info": "Edit one version of a notification (?id=)"
                 }
               }
             }
@@ -16717,6 +17230,7 @@
                 "code",
                 "type",
                 "subject",
+                "language",
                 "created_date"
               ],
               "description": "The column to sort by"
@@ -16746,12 +17260,30 @@
             }
           },
           {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Only the rows whose code is this value"
+            }
+          },
+          {
             "name": "type",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string",
               "description": "Only the rows whose type is this value"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Only the rows whose language is this value"
             }
           },
           {
@@ -16872,9 +17404,37 @@
     "/Notification/get_by_code": {
       "get": {
         "operationId": "getNotificationGetByCode",
-        "summary": "GET /Notification/get_by_code",
+        "summary": "A notification by its code, in one language",
         "tags": [
           "notification"
+        ],
+        "description": "With language, exactly that version (404 when it does not exist); without it, the version of the default language, else the oldest.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The code of the notification, the same in every version"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "es",
+                "pt-BR",
+                "zh-CN",
+                "ja"
+              ],
+              "description": "One of the active languages (PREFERENCES.LANGUAGES)"
+            }
+          }
         ],
         "security": [
           {
@@ -16931,10 +17491,13 @@
                     "is_system": false,
                     "created_date": "2026-01-15T10:30:00.000Z"
                   },
-                  "info": "GET /Notification/get_by_code"
+                  "info": "A notification by its code, in one language"
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
           },
           "401": {
             "$ref": "#/components/responses/Error401"
@@ -16955,41 +17518,41 @@
     "/Notification/send_test": {
       "post": {
         "operationId": "postNotificationSendTest",
-        "summary": "POST /Notification/send_test",
+        "summary": "Send me a test of a notification",
         "tags": [
           "notification"
         ],
+        "description": "It goes to the user who calls, on the channels it has, in the version of its language; with language, in that version (404 when it does not exist).",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/NotificationInput"
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The code of the notification, the same in every version"
                   },
-                  {
-                    "type": "object",
-                    "required": [
-                      "code"
-                    ]
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "pt-BR",
+                      "zh-CN",
+                      "ja"
+                    ],
+                    "description": "One of the active languages (PREFERENCES.LANGUAGES)"
                   }
-                ]
+                }
               },
               "example": {
                 "code": "PASSWORD_CHANGED",
-                "subject": "Your password was changed",
-                "email_message": "We changed the password of your account.",
-                "type": "SECURITY",
-                "notification_message": "Your password was changed",
-                "another_message": "If it was not you, contact support.",
-                "required_send_email": true,
-                "email_template": "notification",
-                "action_text": "Review my account",
-                "action_url": "https://example.com/account/security",
-                "text_from_email_message_json": false,
-                "is_deleted": false,
-                "language": "en"
+                "language": "ja"
               }
             }
           }
@@ -17016,7 +17579,33 @@
                       "$ref": "#/components/schemas/ApiStatus"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Notification"
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "language",
+                        "channels"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "The code of the notification, the same in every version"
+                        },
+                        "language": {
+                          "type": "string",
+                          "description": "The language of the version that was sent"
+                        },
+                        "channels": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "email",
+                              "in_app"
+                            ]
+                          },
+                          "description": "The channels it went out on"
+                        }
+                      }
                     },
                     "info": {
                       "type": [
@@ -17033,23 +17622,116 @@
                     "http_code": 200
                   },
                   "data": {
-                    "id": 3,
                     "code": "PASSWORD_CHANGED",
-                    "type": "SECURITY",
-                    "subject": "Your password was changed",
-                    "email_message": "We changed the password of your account.",
-                    "notification_message": "Your password was changed",
-                    "another_message": "If it was not you, contact support.",
-                    "required_send_email": true,
-                    "email_template": "notification",
-                    "action_text": "Review my account",
-                    "action_url": "https://example.com/account/security",
-                    "language": "en",
-                    "text_from_email_message_json": false,
-                    "is_system": false,
-                    "created_date": "2026-01-15T10:30:00.000Z"
+                    "language": "ja",
+                    "channels": [
+                      "email",
+                      "in_app"
+                    ]
                   },
-                  "info": "POST /Notification/send_test"
+                  "info": "Send me a test of a notification"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-role-module": "NOTIFICATION"
+      }
+    },
+    "/Notification/versions": {
+      "get": {
+        "operationId": "getNotificationVersions",
+        "summary": "Every version of a notification, the oldest first",
+        "tags": [
+          "notification"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The code of the notification, the same in every version"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Notification"
+                      }
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": [
+                    {
+                      "id": 3,
+                      "code": "PASSWORD_CHANGED",
+                      "type": "SECURITY",
+                      "subject": "Your password was changed",
+                      "email_message": "We changed the password of your account.",
+                      "notification_message": "Your password was changed",
+                      "another_message": "If it was not you, contact support.",
+                      "required_send_email": true,
+                      "email_template": "notification",
+                      "action_text": "Review my account",
+                      "action_url": "https://example.com/account/security",
+                      "language": "en",
+                      "text_from_email_message_json": false,
+                      "is_system": false,
+                      "created_date": "2026-01-15T10:30:00.000Z"
+                    }
+                  ],
+                  "info": "Every version of a notification, the oldest first"
                 }
               }
             }
@@ -17137,7 +17819,7 @@
         "tags": [
           "organizations"
         ],
-        "description": "Extends the invitation by TENANCY.INVITATION_TTL_HOURS from now and answers like the creation (token, accept_url, email_sent). An accepted or canceled invitation answers 409 (reason invitation_used / invitation_revoked); more times than TENANCY.INVITATION_MAX_RESENDS answers 409 (reason resend_limit). Needs organization.invite.",
+        "description": "Extends the invitation by TENANCY.INVITATION_TTL_HOURS from now and answers like the creation (token, accept_url, email_sent). An accepted or canceled invitation answers 409 (reason invitation_used / invitation_revoked); more times than TENANCY.INVITATION_MAX_RESENDS answers 409 (reason resend_limit). An expired one needs a free seat again (402 seats_limit). Needs organization.invite.",
         "parameters": [
           {
             "name": "id",
@@ -17319,6 +18001,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
           },
           "403": {
             "$ref": "#/components/responses/Error403"
@@ -17521,7 +18206,7 @@
         "tags": [
           "organizations"
         ],
-        "description": "The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself.",
+        "description": "The answer has token and accept_url (the link to accept, only for who holds organization.invite) and email_sent. With send_email false nothing is sent: share accept_url yourself. accept_url and the button of the email use the custom domain of the company while it applies (GET /organization/branding, custom_domain). 402 reason seats_limit when the plan has no free seat.",
         "parameters": [
           {
             "name": "sort",
@@ -17709,6 +18394,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
           },
           "403": {
             "$ref": "#/components/responses/Error403"
@@ -18696,6 +19384,9 @@
           "401": {
             "$ref": "#/components/responses/Error401"
           },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
           "403": {
             "$ref": "#/components/responses/Error403"
           },
@@ -18897,6 +19588,7 @@
         "tags": [
           "organizations"
         ],
+        "description": "Needs organization.member_manage. A suspended member gives its seat back, so bringing it back (status active) needs a free one in the plan: 402 with reason seats_limit, metric members, limit, used (members and invitations), plan and upgrade_available when there is none (TENANCY.SEATS with the module billing).",
         "parameters": [
           {
             "name": "sort",
@@ -19085,6 +19777,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
           },
           "403": {
             "$ref": "#/components/responses/Error403"
@@ -20006,10 +20701,7 @@
                               "object",
                               "null"
                             ],
-                            "required": [
-                              "en",
-                              "es"
-                            ],
+                            "description": "The name and description in every active language (PREFERENCES.LANGUAGES); null when the permission has none",
                             "properties": {
                               "en": {
                                 "type": [
@@ -20033,6 +20725,69 @@
                                 }
                               },
                               "es": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "name",
+                                  "description"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                }
+                              },
+                              "pt-BR": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "name",
+                                  "description"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                }
+                              },
+                              "zh-CN": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "name",
+                                  "description"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                }
+                              },
+                              "ja": {
                                 "type": [
                                   "object",
                                   "null"
@@ -20105,15 +20860,15 @@
                       "key": "organization.billing",
                       "module": "billing",
                       "name": "Manage billing",
-                      "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization.",
+                      "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company.",
                       "texts": {
                         "en": {
                           "name": "Manage billing",
-                          "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization."
+                          "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company."
                         },
                         "es": {
                           "name": "Gestionar los cobros",
-                          "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones de la organización."
+                          "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones para la empresa."
                         }
                       },
                       "scoped": false,
@@ -20878,7 +21633,7 @@
         "tags": [
           "organizations"
         ],
-        "description": "Needs organization.update. mode is TENANCY.ORG_BRANDING (404 reason branding_off when it is off). level is what applies to this company now: the switch and its plan together (the plan features branding and white_label). With level none (the plan was lowered) the saved values are still here but nothing applies them; they are never erased. limits tells the form the size of the logo, the slug rules and the contrast it needs.",
+        "description": "Needs organization.update. mode is TENANCY.ORG_BRANDING (404 reason branding_off when it is off). level is what applies to this company now: the switch and its plan together (the plan features branding and white_label). With level none (the plan was lowered) the saved values are still here but nothing applies them; they are never erased. limits tells the form the size of the logo, the slug rules and the contrast it needs. custom_domain is the custom domain of the company, its state and the two DNS records to create.",
         "security": [
           {
             "bearerAuth": [],
@@ -20924,7 +21679,8 @@
                     "plan": "pro",
                     "features": {
                       "branding": true,
-                      "white_label": true
+                      "white_label": true,
+                      "custom_domain": true
                     },
                     "name": "Example Inc.",
                     "display_name": "Example",
@@ -20940,6 +21696,30 @@
                     "on_accent": {
                       "color": "#ffffff",
                       "ratio": 5.93
+                    },
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": "app.example-agency.com",
+                      "status": "pending",
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [
+                        {
+                          "type": "CNAME",
+                          "name": "app.example-agency.com",
+                          "value": "domains.mysaas.com"
+                        },
+                        {
+                          "type": "TXT",
+                          "name": "_tenshi-verify.app.example-agency.com",
+                          "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                        }
+                      ],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
                     },
                     "limits": {
                       "logo": {
@@ -21094,7 +21874,8 @@
                     "plan": "pro",
                     "features": {
                       "branding": true,
-                      "white_label": true
+                      "white_label": true,
+                      "custom_domain": true
                     },
                     "name": "Example Inc.",
                     "display_name": "Example",
@@ -21110,6 +21891,30 @@
                     "on_accent": {
                       "color": "#ffffff",
                       "ratio": 5.93
+                    },
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": "app.example-agency.com",
+                      "status": "pending",
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [
+                        {
+                          "type": "CNAME",
+                          "name": "app.example-agency.com",
+                          "value": "domains.mysaas.com"
+                        },
+                        {
+                          "type": "TXT",
+                          "name": "_tenshi-verify.app.example-agency.com",
+                          "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                        }
+                      ],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
                     },
                     "limits": {
                       "logo": {
@@ -21152,6 +21957,417 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-permission": "organization.update"
+      }
+    },
+    "/organization/branding/domain": {
+      "put": {
+        "operationId": "putOrganizationBrandingDomain",
+        "summary": "Save the custom domain of the active company (it waits for its TXT record)",
+        "tags": [
+          "organizations"
+        ],
+        "description": "Needs organization.update, TENANCY.CUSTOM_DOMAINS (404 reason custom_domains_off) and the plan features white_label and custom_domain (402 reason feature_not_in_plan). domain is a subdomain (app.acme.com): never the root (a root cannot have a CNAME), an IP, a local name or a name of this application; letters outside English are stored in Punycode. A mistake is a 400 with data.errors domain: required, too_long, format, or invalid with params.reason root_domain, ip_address, reserved_name or own_domain. The answer has the two DNS records to create (custom_domain.records); then POST /organization/branding/domain/verify. The domain it had stops working at once; the same one again changes nothing. Another company has it: 409 reason domain_taken. When that company never proved it, data.records has the TXT record that proves it is yours: create it and send the domain again, and it is yours, verified.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "maxLength": 253,
+                    "description": "A subdomain of the customer: app.acme.com"
+                  }
+                }
+              },
+              "example": {
+                "domain": "app.example-agency.com"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrganizationBranding"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "mode": "white_label",
+                    "level": "white_label",
+                    "applied": true,
+                    "plan": "pro",
+                    "features": {
+                      "branding": true,
+                      "white_label": true,
+                      "custom_domain": true
+                    },
+                    "name": "Example Inc.",
+                    "display_name": "Example",
+                    "accent_color": "#0369a1",
+                    "hide_powered_by": true,
+                    "slug": "example",
+                    "logo": {
+                      "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                      "content_type": "image/png",
+                      "width": 256,
+                      "height": 256
+                    },
+                    "on_accent": {
+                      "color": "#ffffff",
+                      "ratio": 5.93
+                    },
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": "app.example-agency.com",
+                      "status": "pending",
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [
+                        {
+                          "type": "CNAME",
+                          "name": "app.example-agency.com",
+                          "value": "domains.mysaas.com"
+                        },
+                        {
+                          "type": "TXT",
+                          "name": "_tenshi-verify.app.example-agency.com",
+                          "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                        }
+                      ],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
+                    },
+                    "limits": {
+                      "logo": {
+                        "max_bytes": 524288,
+                        "min_pixels": 64,
+                        "max_pixels": 2048,
+                        "content_types": [
+                          "image/png",
+                          "image/jpeg",
+                          "image/webp"
+                        ]
+                      },
+                      "slug": {
+                        "min_length": 3,
+                        "max_length": 40,
+                        "wait_days": 90
+                      },
+                      "accent": {
+                        "min_contrast": 3,
+                        "on_accent_min_contrast": 4.5,
+                        "light_background": "#ffffff",
+                        "dark_background": "#17131f"
+                      }
+                    },
+                    "logo_uploads_available": true
+                  },
+                  "info": "Save the custom domain of the active company (it waits for its TXT record)"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-permission": "organization.update"
+      },
+      "delete": {
+        "operationId": "deleteOrganizationBrandingDomain",
+        "summary": "Remove the custom domain of the active company",
+        "tags": [
+          "organizations"
+        ],
+        "description": "Needs organization.update and TENANCY.CUSTOM_DOMAINS. The domain stops working at once and the sign-in page is /o/{slug}/sign-in again. It needs no plan feature, so a company that lowered its plan can still remove it. The TXT value of the company stays the same if it comes back.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrganizationBranding"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "mode": "white_label",
+                    "level": "white_label",
+                    "applied": true,
+                    "plan": "pro",
+                    "features": {
+                      "branding": true,
+                      "white_label": true,
+                      "custom_domain": true
+                    },
+                    "name": "Example Inc.",
+                    "display_name": "Example",
+                    "accent_color": "#0369a1",
+                    "hide_powered_by": true,
+                    "slug": "example",
+                    "logo": {
+                      "url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                      "content_type": "image/png",
+                      "width": 256,
+                      "height": 256
+                    },
+                    "on_accent": {
+                      "color": "#ffffff",
+                      "ratio": 5.93
+                    },
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": null,
+                      "status": null,
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
+                    },
+                    "limits": {
+                      "logo": {
+                        "max_bytes": 524288,
+                        "min_pixels": 64,
+                        "max_pixels": 2048,
+                        "content_types": [
+                          "image/png",
+                          "image/jpeg",
+                          "image/webp"
+                        ]
+                      },
+                      "slug": {
+                        "min_length": 3,
+                        "max_length": 40,
+                        "wait_days": 90
+                      },
+                      "accent": {
+                        "min_contrast": 3,
+                        "on_accent_min_contrast": 4.5,
+                        "light_background": "#ffffff",
+                        "dark_background": "#17131f"
+                      }
+                    },
+                    "logo_uploads_available": true
+                  },
+                  "info": "Remove the custom domain of the active company"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-permission": "organization.update"
+      }
+    },
+    "/organization/branding/domain/verify": {
+      "post": {
+        "operationId": "postOrganizationBrandingDomainVerify",
+        "summary": "Check the DNS records of the custom domain now",
+        "tags": [
+          "organizations"
+        ],
+        "description": "Needs organization.update and the same switches and plan as saving it. It always answers 200: verified says whether the TXT record has the value, and check says what the DNS has now (ok, missing, different with the values found, or unavailable when the DNS did not answer). The CNAME only informs: a proxy hides it. A change of DNS takes from minutes to 48 hours. A domain that already works does not stop because of this check: only 3 daily checks in a row without the record do that. Without a domain: 409 reason domain_not_set.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrganizationDomainVerification"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "verified": false,
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": "app.example-agency.com",
+                      "status": "pending",
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [
+                        {
+                          "type": "CNAME",
+                          "name": "app.example-agency.com",
+                          "value": "domains.mysaas.com"
+                        },
+                        {
+                          "type": "TXT",
+                          "name": "_tenshi-verify.app.example-agency.com",
+                          "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                        }
+                      ],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
+                    },
+                    "check": {
+                      "txt": {
+                        "result": "missing",
+                        "name": "_tenshi-verify.app.example-agency.com",
+                        "expected": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70",
+                        "found": []
+                      },
+                      "cname": {
+                        "result": "ok",
+                        "name": "app.example-agency.com",
+                        "expected": "domains.mysaas.com",
+                        "found": [
+                          "domains.mysaas.com"
+                        ]
+                      }
+                    }
+                  },
+                  "info": "Check the DNS records of the custom domain now"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
           },
           "429": {
             "$ref": "#/components/responses/Error429"
@@ -21238,7 +22454,8 @@
                     "plan": "pro",
                     "features": {
                       "branding": true,
-                      "white_label": true
+                      "white_label": true,
+                      "custom_domain": true
                     },
                     "name": "Example Inc.",
                     "display_name": "Example",
@@ -21254,6 +22471,30 @@
                     "on_accent": {
                       "color": "#ffffff",
                       "ratio": 5.93
+                    },
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": "app.example-agency.com",
+                      "status": "pending",
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [
+                        {
+                          "type": "CNAME",
+                          "name": "app.example-agency.com",
+                          "value": "domains.mysaas.com"
+                        },
+                        {
+                          "type": "TXT",
+                          "name": "_tenshi-verify.app.example-agency.com",
+                          "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                        }
+                      ],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
                     },
                     "limits": {
                       "logo": {
@@ -21355,7 +22596,8 @@
                     "plan": "pro",
                     "features": {
                       "branding": true,
-                      "white_label": true
+                      "white_label": true,
+                      "custom_domain": true
                     },
                     "name": "Example Inc.",
                     "display_name": "Example",
@@ -21366,6 +22608,30 @@
                     "on_accent": {
                       "color": "#ffffff",
                       "ratio": 5.93
+                    },
+                    "custom_domain": {
+                      "enabled": true,
+                      "included": true,
+                      "domain": "app.example-agency.com",
+                      "status": "pending",
+                      "applied": false,
+                      "url": null,
+                      "target": "domains.mysaas.com",
+                      "records": [
+                        {
+                          "type": "CNAME",
+                          "name": "app.example-agency.com",
+                          "value": "domains.mysaas.com"
+                        },
+                        {
+                          "type": "TXT",
+                          "name": "_tenshi-verify.app.example-agency.com",
+                          "value": "5f2c9e0b7a6d4c3e8f1a2b3c4d5e6f70"
+                        }
+                      ],
+                      "verified_at": null,
+                      "checked_at": null,
+                      "failed_checks": 0
                     },
                     "limits": {
                       "logo": {
@@ -21555,7 +22821,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -21563,7 +22831,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -21599,6 +22870,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -21621,7 +22895,13 @@
                       "created_date": "2026-01-15T10:30:00.000Z"
                     }
                   ],
-                  "info": "The client workspaces of the active company (an agency), by name, paged"
+                  "info": "The client workspaces of the active company (an agency), by name, paged",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -21734,6 +23014,9 @@
           "401": {
             "$ref": "#/components/responses/Error401"
           },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
           "403": {
             "$ref": "#/components/responses/Error403"
           },
@@ -21761,7 +23044,9 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid",
+              "description": "The id of the client workspace (a company whose agency is the active one)"
             }
           },
           {
@@ -21769,7 +23054,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -21777,7 +23064,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -21813,6 +23103,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -21832,7 +23125,13 @@
                       "created_date": "2026-01-15T10:30:00.000Z"
                     }
                   ],
-                  "info": "The people of the agency assigned to a client workspace"
+                  "info": "The people of the agency assigned to a client workspace",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -21869,14 +23168,6 @@
           {
             "name": "id",
             "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
@@ -21997,14 +23288,6 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true,
-            "schema": {
               "type": "string",
               "format": "uuid",
               "description": "The id of the client workspace (a company whose agency is the active one)"
@@ -22103,14 +23386,6 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true,
-            "schema": {
               "type": "string",
               "format": "uuid",
               "description": "The id of the client workspace (a company whose agency is the active one)"
@@ -22207,14 +23482,6 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true,
-            "schema": {
               "type": "string",
               "format": "uuid",
               "description": "The id of the client workspace (a company whose agency is the active one)"
@@ -22281,6 +23548,9 @@
           "401": {
             "$ref": "#/components/responses/Error401"
           },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
           "403": {
             "$ref": "#/components/responses/Error403"
           },
@@ -22309,14 +23579,6 @@
           {
             "name": "id",
             "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
@@ -22441,14 +23703,16 @@
         "tags": [
           "organizations"
         ],
-        "description": "With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. It only counts the children of THIS agency. totals is over all of them; items is the page. members.used / limit is the main usage (the limits of the plan are per workspace). With billing parent the plan shown is the one of the agency and covered_by_agency is true.",
+        "description": "With TENANCY.SUB_ACCOUNTS off it answers 404 reason sub_accounts_off; on a client workspace it answers 404 not_found. Needs organization.client_read. It only counts the children of THIS agency. totals is over all of them; items is the page. members.used / limit is the main usage (the limits of the plan are per workspace). With billing parent the plan shown is the one of the agency and covered_by_agency is true. Each workspace is in exactly one number of totals.by_status: active counts only the ones that work (a paused one counts in paused, never in active), so the numbers add up to clients.",
         "parameters": [
           {
             "name": "page",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -22456,7 +23720,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -22489,6 +23756,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -22502,7 +23772,10 @@
                     "totals": {
                       "clients": 1,
                       "by_status": {
-                        "active": 1
+                        "active": 1,
+                        "paused": 0,
+                        "suspended": 0,
+                        "closed": 0
                       },
                       "paused": 0,
                       "members": 3,
@@ -22536,7 +23809,13 @@
                       }
                     ]
                   },
-                  "info": "Read-only overview of the client workspaces: members, state, plan and subscription, with totals"
+                  "info": "Read-only overview of the client workspaces: members, state, plan and subscription, with totals",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -22742,14 +24021,6 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true,
-            "schema": {
               "type": "string",
               "format": "uuid",
               "description": "The id of the organization"
@@ -22781,7 +24052,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -22789,7 +24062,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -22825,6 +24101,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -22848,7 +24127,13 @@
                       "joined_at": "2026-01-15T10:30:00.000Z"
                     }
                   ],
-                  "info": "The members of any company, for the platform console (name, email, role, state and its motive, when they joined)"
+                  "info": "The members of any company, for the platform console (name, email, role, state and its motive, when they joined)",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -23184,6 +24469,27 @@
             }
           },
           {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -23282,6 +24588,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -23701,7 +25010,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -23709,7 +25020,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -23745,6 +25059,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -23766,7 +25083,13 @@
                       "ended_at": "2026-12-10T08:20:00.000Z"
                     }
                   ],
-                  "info": "Who entered the active company as support, newest first"
+                  "info": "Who entered the active company as support, newest first",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -25372,11 +26695,11 @@
     "/permissions": {
       "get": {
         "operationId": "getPermissions",
-        "summary": "The catalog of permissions, with a name and description for people in English and Spanish",
+        "summary": "The catalog of permissions, with a name and description for people in every active language",
         "tags": [
           "roles"
         ],
-        "description": "name and description come in the language of Accept-Language (es or en); texts has both. A permission without texts has name null: show its key.",
+        "description": "name and description come in the language of Accept-Language (en, es, pt-BR, zh-CN or ja; the default one for any other); texts has every active language. A permission without texts has name null: show its key.",
         "security": [
           {
             "bearerAuth": [],
@@ -25437,10 +26760,7 @@
                               "object",
                               "null"
                             ],
-                            "required": [
-                              "en",
-                              "es"
-                            ],
+                            "description": "The name and description in every active language (PREFERENCES.LANGUAGES); null when the permission has none",
                             "properties": {
                               "en": {
                                 "type": [
@@ -25464,6 +26784,69 @@
                                 }
                               },
                               "es": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "name",
+                                  "description"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                }
+                              },
+                              "pt-BR": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "name",
+                                  "description"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                }
+                              },
+                              "zh-CN": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "name",
+                                  "description"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                }
+                              },
+                              "ja": {
                                 "type": [
                                   "object",
                                   "null"
@@ -25524,15 +26907,15 @@
                       "key": "organization.billing",
                       "module": "billing",
                       "name": "Manage billing",
-                      "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization.",
+                      "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company.",
                       "texts": {
                         "en": {
                           "name": "Manage billing",
-                          "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the organization."
+                          "description": "Subscribe, change or cancel the plan, buy credit packs and redeem coupons for the company."
                         },
                         "es": {
                           "name": "Gestionar los cobros",
-                          "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones de la organización."
+                          "description": "Contratar, cambiar o cancelar el plan, comprar paquetes de créditos y canjear cupones para la empresa."
                         }
                       },
                       "scoped": false,
@@ -25540,7 +26923,7 @@
                       "is_ui": false
                     }
                   ],
-                  "info": "The catalog of permissions, with a name and description for people in English and Spanish"
+                  "info": "The catalog of permissions, with a name and description for people in every active language"
                 }
               }
             }
@@ -27699,7 +29082,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -27707,7 +29092,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -27738,6 +29126,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -27748,7 +29139,13 @@
                     "http_code": 200
                   },
                   "data": null,
-                  "info": "The prompts of the registry with their active, previous and A/B versions"
+                  "info": "The prompts of the registry with their active, previous and A/B versions",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -28966,6 +30363,168 @@
         "x-permission": "prompts.publish"
       }
     },
+    "/public/branding/by-domain": {
+      "get": {
+        "operationId": "getPublicBrandingByDomain",
+        "summary": "PUBLIC: what a stranger sees of a company, by its custom domain",
+        "tags": [
+          "organizations"
+        ],
+        "description": "Needs the API key, no JWT: the front end asks it when a request arrives at a host that is not its own. The same answer as GET /organization/branding/public, plus the slug. The same 404 (reason not_found) answers a domain nobody has, one that is pending or failed, a company that is not active, a plan without white_label and custom_domain, and TENANCY.CUSTOM_DOMAINS off. A port in host is ignored. Kept 30 seconds (Cache-Control: public, max-age=30).",
+        "parameters": [
+          {
+            "name": "host",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The host of the request (app.acme.com)"
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OrganizationBrandingByDomain"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "display_name": "Example",
+                    "logo_url": "/organization/branding/logo_file/3f9a1c5e7b2d4a6c8e0f1a2b.png",
+                    "accent_color": "#0369a1",
+                    "hide_powered_by": true,
+                    "slug": "example"
+                  },
+                  "info": "PUBLIC: what a stranger sees of a company, by its custom domain"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/public/tls/allowed": {
+      "get": {
+        "operationId": "getPublicTlsAllowed",
+        "summary": "PUBLIC: whether a custom domain may get an HTTPS certificate",
+        "tags": [
+          "organizations"
+        ],
+        "description": "Needs the API key, no JWT. 200 when the domain is verified and applies now, 404 otherwise. A proxy that issues certificates on demand asks it before each new one, so nobody makes it ask for certificates of names that are not of a customer. The ask of Caddy sends no API key: DEPLOYMENT.md has the Caddyfile that adds it. Kept 30 seconds (Cache-Control: public, max-age=30).",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The name the certificate is for (app.acme.com)"
+            }
+          }
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/ApiStatus"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TlsAllowed"
+                    },
+                    "info": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "status": {
+                    "id": 1,
+                    "message": "Success",
+                    "http_code": 200
+                  },
+                  "data": {
+                    "allowed": true
+                  },
+                  "info": "PUBLIC: whether a custom domain may get an HTTPS certificate"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
     "/rag/ask": {
       "post": {
         "operationId": "postRagAsk",
@@ -29102,7 +30661,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
@@ -29110,7 +30671,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
             }
           }
         ],
@@ -29141,6 +30705,9 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
                     }
                   }
                 },
@@ -29151,7 +30718,13 @@
                     "http_code": 200
                   },
                   "data": null,
-                  "info": "My documents of the RAG, the newest first"
+                  "info": "My documents of the RAG, the newest first",
+                  "pagination": {
+                    "total": 1,
+                    "page": 1,
+                    "size": 50,
+                    "total_pages": 1
+                  }
                 }
               }
             }
@@ -31194,6 +32767,8 @@
                       "has_saved_payment_method": true,
                       "renews_automatically": true,
                       "renewal_notice_at": null,
+                      "complimentary": false,
+                      "ends_at": null,
                       "created_date": "2026-12-01T09:00:00.000Z",
                       "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
                       "organization_name": "Acme S.A.",
@@ -31231,11 +32806,11 @@
       },
       "post": {
         "operationId": "postSubscriptions",
-        "summary": "Assign a plan to a company (multi-tenant) or a user (single) without a payment (admin)",
+        "summary": "Give a complimentary plan to a company (multi-tenant) or a user (single): no payment, ever (admin)",
         "tags": [
           "billing"
         ],
-        "description": "Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? }.",
+        "description": "Multi-tenant mode: the body is { organization_id, plan_code, current_period_end? | forever? } and the plan goes to THAT company (its owner is recorded as the payer), never to the active company of the caller; without organization_id it is a 400. A route of the platform (the super admin, or a platform role outside every company, may name any company; anyone acting inside a company gets a 403). 404 when the company does not exist, 409 organization_closed when it is closed. The audit says via platform when the company is not the active one. Single mode: { user_id, plan_code, current_period_end? | forever? }. 2.1p.2: the plan is COMPLIMENTARY (the comped plans of Chargebee and Recurly): complimentary true, never charged, never past_due, no notice to pay, out of the revenue metrics. forever: true renews it by itself, free, each period until the platform ends it; current_period_end (a future date) ends it that day; with neither it ends at the end of one period of the plan. Both together, a date in the past or a forever that is not a boolean answer 400 with data.errors. When it ends the owner is on the default plan (the plan fit pauses what no longer fits). Each free period gives the credits of the plan. The current subscription of the owner ends now (a paid one counts as churn with reason admin). An agency in parent billing covers its workspaces with it.",
         "requestBody": {
           "required": true,
           "content": {
@@ -31261,13 +32836,18 @@
                   "current_period_end": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "Until when the plan lasts (default: one period of its price)"
+                    "description": "The day the complimentary plan ends (a future date). Not with forever. Without both: it ends at the end of one period of the plan"
+                  },
+                  "forever": {
+                    "type": "boolean",
+                    "description": "true: the complimentary plan has no end: a free period starts by itself after each one until the platform ends it (PUT /subscriptions/{id} status). Not with current_period_end. Added in 2.1p.2"
                   }
                 }
               },
               "example": {
                 "organization_id": "{{organization_id}}",
-                "plan_code": "pro"
+                "plan_code": "pro",
+                "forever": true
               }
             }
           }
@@ -31325,10 +32905,12 @@
                     "grace_ends_at": null,
                     "renewal_attempts": 0,
                     "ended_at": null,
-                    "provider": "stripe",
-                    "has_saved_payment_method": true,
-                    "renews_automatically": true,
+                    "provider": null,
+                    "has_saved_payment_method": false,
+                    "renews_automatically": false,
                     "renewal_notice_at": null,
+                    "complimentary": true,
+                    "ends_at": null,
                     "created_date": "2026-12-01T09:00:00.000Z",
                     "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
                     "organization_name": "Acme S.A.",
@@ -31340,7 +32922,7 @@
                     },
                     "plan_name": "Pro"
                   },
-                  "info": "Assign a plan to a company (multi-tenant) or a user (single) without a payment (admin)"
+                  "info": "Give a complimentary plan to a company (multi-tenant) or a user (single): no payment, ever (admin)"
                 }
               }
             }
@@ -31379,17 +32961,6 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": [
-                "string",
-                "integer"
-              ]
             }
           }
         ],
@@ -31486,6 +33057,8 @@
                     "has_saved_payment_method": true,
                     "renews_automatically": true,
                     "renewal_notice_at": null,
+                    "complimentary": false,
+                    "ends_at": null,
                     "created_date": "2026-12-01T09:00:00.000Z",
                     "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
                     "organization_name": "Acme S.A.",
@@ -31628,6 +33201,7 @@
                       "cancel_scheduled": 3,
                       "paused": 1
                     },
+                    "complimentary_active": 2,
                     "plans": [
                       {
                         "plan_code": "pro",
@@ -36150,17 +37724,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": [
-                "string",
-                "integer"
-              ]
-            }
           }
         ],
         "requestBody": {
@@ -37167,7 +38730,7 @@
           "code": {
             "type": "string",
             "maxLength": 60,
-            "description": "Unique code that identifies the notification. Other code refers to it, so it cannot change after it was created.",
+            "description": "Code that identifies the notification, the same in all its versions (one per language). Other code refers to it, so it cannot change after it was created.",
             "example": "PASSWORD_CHANGED"
           },
           "type": {
@@ -37239,12 +38802,9 @@
             "example": "https://example.com/account/security"
           },
           "language": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "maxLength": 10,
-            "description": "Language of the texts (a two-letter code).",
+            "description": "Language of the texts of this version, one of the active languages (en, es, pt-BR, zh-CN, ja). Each person gets the version of its language, else the one of the default language.",
             "example": "en"
           },
           "text_from_email_message_json": {
@@ -37339,12 +38899,9 @@
             "example": "https://example.com/account/security"
           },
           "language": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "maxLength": 10,
-            "description": "Language of the texts (a two-letter code).",
+            "description": "Language of the texts of this version, one of the active languages (en, es, pt-BR, zh-CN, ja). Each person gets the version of its language, else the one of the default language.",
             "example": "en"
           },
           "text_from_email_message_json": {
@@ -37363,7 +38920,7 @@
           "code": {
             "type": "string",
             "maxLength": 60,
-            "description": "Unique code that identifies the notification. Other code refers to it, so it cannot change after it was created.",
+            "description": "Code that identifies the notification, the same in all its versions (one per language). Other code refers to it, so it cannot change after it was created.",
             "example": "PASSWORD_CHANGED"
           },
           "subject": {
@@ -37441,15 +38998,6 @@
           },
           "is_deleted": {
             "type": "boolean"
-          },
-          "language": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 10,
-            "description": "Language of the texts (a two-letter code).",
-            "example": "en"
           }
         }
       },
@@ -37942,6 +39490,64 @@
           }
         }
       },
+      "CreditActionPrice": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "credits",
+          "is_active",
+          "declared",
+          "created_date",
+          "updated_date"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "description": "Declared in the code (declareCreditAction); it never changes"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credits": {
+            "type": "integer",
+            "description": "What one run costs (0 = free)"
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "false = the action is free: nothing is reserved nor charged"
+          },
+          "declared": {
+            "type": "boolean",
+            "description": "false = the code no longer declares the action: nothing charges it"
+          },
+          "created_date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_date": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreditActionPriceList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CreditActionPrice"
+        }
+      },
       "CreditWallet": {
         "type": "object",
         "required": [
@@ -38035,6 +39641,27 @@
           },
           "credits": {
             "$ref": "#/components/schemas/CreditBalance"
+          }
+        }
+      },
+      "CreditActionExampleResult": {
+        "type": "object",
+        "required": [
+          "done",
+          "action",
+          "credits"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string",
+            "description": "The action charged"
+          },
+          "credits": {
+            "type": "integer",
+            "description": "What it costs (charged when the answer ends well; 0 when the action is free or the module credits is off)"
           }
         }
       },
@@ -38827,6 +40454,38 @@
           }
         }
       },
+      "CreditActionPricesList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "name",
+            "description",
+            "credits"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "The action (export_pdf)"
+            },
+            "name": {
+              "type": "string",
+              "description": "What the screens show"
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "credits": {
+              "type": "integer",
+              "description": "What one run costs"
+            }
+          }
+        }
+      },
       "MyInvitation": {
         "type": "object",
         "required": [
@@ -39339,7 +40998,10 @@
             "type": "string",
             "enum": [
               "en",
-              "es"
+              "es",
+              "pt-BR",
+              "zh-CN",
+              "ja"
             ]
           },
           "issued_at": {
@@ -39548,7 +41210,8 @@
         "required": [
           "plan",
           "subscription",
-          "trial_available"
+          "trial_available",
+          "complimentary"
         ],
         "properties": {
           "plan": {
@@ -39574,6 +41237,10 @@
           "trial_available": {
             "type": "boolean",
             "description": "true: the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription, so a plan with a trial starts it"
+          },
+          "complimentary": {
+            "type": "boolean",
+            "description": "true: the plan was given by the platform (subscription.complimentary; in a client workspace covered by its agency, the plan of the agency is). The web shows \"Complimentary plan\" and subscription.ends_at. Added in 2.1p.2"
           },
           "covered_by_agency": {
             "type": "boolean",
@@ -39645,6 +41312,8 @@
           "has_saved_payment_method",
           "renews_automatically",
           "renewal_notice_at",
+          "complimentary",
+          "ends_at",
           "created_date"
         ],
         "properties": {
@@ -39751,7 +41420,19 @@
               "null"
             ],
             "format": "date-time",
-            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice"
+            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice"
+          },
+          "complimentary": {
+            "type": "boolean",
+            "description": "true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2"
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2"
           },
           "created_date": {
             "type": "string",
@@ -39821,6 +41502,8 @@
           "has_saved_payment_method",
           "renews_automatically",
           "renewal_notice_at",
+          "complimentary",
+          "ends_at",
           "created_date",
           "price",
           "scheduled_change",
@@ -39931,7 +41614,19 @@
               "null"
             ],
             "format": "date-time",
-            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice"
+            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice"
+          },
+          "complimentary": {
+            "type": "boolean",
+            "description": "true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2"
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2"
           },
           "created_date": {
             "type": "string",
@@ -40324,6 +42019,8 @@
           "has_saved_payment_method",
           "renews_automatically",
           "renewal_notice_at",
+          "complimentary",
+          "ends_at",
           "created_date",
           "resumed"
         ],
@@ -40431,7 +42128,19 @@
               "null"
             ],
             "format": "date-time",
-            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice"
+            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice"
+          },
+          "complimentary": {
+            "type": "boolean",
+            "description": "true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2"
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2"
           },
           "created_date": {
             "type": "string",
@@ -41085,6 +42794,7 @@
           "slug",
           "logo",
           "on_accent",
+          "custom_domain",
           "limits",
           "logo_uploads_available"
         ],
@@ -41121,7 +42831,8 @@
             "type": "object",
             "required": [
               "branding",
-              "white_label"
+              "white_label",
+              "custom_domain"
             ],
             "properties": {
               "branding": {
@@ -41131,6 +42842,10 @@
               "white_label": {
                 "type": "boolean",
                 "description": "The plan of the company includes the feature white_label (without the module billing: true)"
+              },
+              "custom_domain": {
+                "type": "boolean",
+                "description": "The plan of the company includes the feature custom_domain (without the module billing: true)"
               }
             }
           },
@@ -41208,6 +42923,9 @@
                 "type": "number"
               }
             }
+          },
+          "custom_domain": {
+            "$ref": "#/components/schemas/OrganizationCustomDomain"
           },
           "limits": {
             "type": "object",
@@ -41293,6 +43011,106 @@
           "logo_uploads_available": {
             "type": "boolean",
             "description": "The module uploads is on, so the logo can be set"
+          }
+        }
+      },
+      "OrganizationDomainVerification": {
+        "type": "object",
+        "required": [
+          "verified",
+          "custom_domain",
+          "check"
+        ],
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "description": "The TXT record has the value: the domain is proved"
+          },
+          "custom_domain": {
+            "$ref": "#/components/schemas/OrganizationCustomDomain"
+          },
+          "check": {
+            "type": "object",
+            "required": [
+              "txt",
+              "cname"
+            ],
+            "properties": {
+              "txt": {
+                "type": "object",
+                "required": [
+                  "result",
+                  "name",
+                  "expected",
+                  "found"
+                ],
+                "description": "The proof: it decides",
+                "properties": {
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "missing",
+                      "different",
+                      "unavailable"
+                    ],
+                    "description": "missing: there is no such record; different: it has another value (see found); unavailable: the DNS did not answer, try again"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The full name of the record"
+                  },
+                  "expected": {
+                    "type": "string",
+                    "description": "The value it must have"
+                  },
+                  "found": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The values it has now (5 at most)"
+                  }
+                }
+              },
+              "cname": {
+                "type": "object",
+                "required": [
+                  "result",
+                  "name",
+                  "expected",
+                  "found"
+                ],
+                "description": "Where the visits go: it only informs (a proxy hides it, and the domain still works)",
+                "properties": {
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "missing",
+                      "different",
+                      "unavailable"
+                    ],
+                    "description": "missing: there is no such record; different: it has another value (see found); unavailable: the DNS did not answer, try again"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The full name of the record"
+                  },
+                  "expected": {
+                    "type": "string",
+                    "description": "The value it must have"
+                  },
+                  "found": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The values it has now (5 at most)"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -41466,14 +43284,34 @@
               },
               "by_status": {
                 "type": "object",
-                "additionalProperties": {
-                  "type": "integer"
-                },
-                "description": "Workspaces per state (active, suspended, closed)"
+                "required": [
+                  "active",
+                  "paused",
+                  "suspended",
+                  "closed"
+                ],
+                "description": "Workspaces per state. Each one counts once, so the four numbers add up to clients",
+                "properties": {
+                  "active": {
+                    "type": "integer",
+                    "description": "The ones that work: a paused workspace is never counted here"
+                  },
+                  "paused": {
+                    "type": "integer",
+                    "description": "On pause (by the plan or by a person)"
+                  },
+                  "suspended": {
+                    "type": "integer",
+                    "description": "Stopped by the platform"
+                  },
+                  "closed": {
+                    "type": "integer"
+                  }
+                }
               },
               "paused": {
                 "type": "integer",
-                "description": "2.1p: how many workspaces are paused"
+                "description": "2.1p: how many workspaces are paused (the same number as by_status.paused)"
               },
               "members": {
                 "type": "integer",
@@ -42691,6 +44529,59 @@
           }
         }
       },
+      "OrganizationBrandingByDomain": {
+        "type": "object",
+        "required": [
+          "display_name",
+          "logo_url",
+          "accent_color",
+          "hide_powered_by",
+          "slug"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "description": "The name the company shows: its display name, or its name"
+          },
+          "logo_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address of the logo (relative to the API: GET it with no token); null: no logo"
+          },
+          "accent_color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "#rrggbb; null: the color of the SaaS"
+          },
+          "hide_powered_by": {
+            "type": "boolean",
+            "description": "true: hide the brand of the SaaS (white label only)"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The slug of the company (its sign-in page on the main domain is /o/{slug}/sign-in)"
+          }
+        }
+      },
+      "TlsAllowed": {
+        "type": "object",
+        "required": [
+          "allowed"
+        ],
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "description": "Always true: a domain that may not is a 404"
+          }
+        }
+      },
       "SubscriptionRow": {
         "type": "object",
         "required": [
@@ -42712,6 +44603,8 @@
           "has_saved_payment_method",
           "renews_automatically",
           "renewal_notice_at",
+          "complimentary",
+          "ends_at",
           "created_date",
           "organization_id",
           "organization_name",
@@ -42822,7 +44715,19 @@
               "null"
             ],
             "format": "date-time",
-            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, or has no notice"
+            "description": "When the owner is told to pay the next period (PLANS.RENEWAL_NOTICE_DAYS before the end); null when it renews by itself, ends at the period end, is complimentary, or has no notice"
+          },
+          "complimentary": {
+            "type": "boolean",
+            "description": "true: the platform gave this plan (POST /subscriptions): nothing is ever charged, it never becomes past_due and gets no notice to pay. Added in 2.1p.2"
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the plan ends by itself: the end of a complimentary plan (null when it has no end) or of a prepaid one, or current_period_end when it is set to end at the period end; null when it renews. Then the owner is on the default plan. Added in 2.1p.2"
           },
           "created_date": {
             "type": "string",
@@ -42895,6 +44800,7 @@
           "mrr",
           "arr",
           "counts",
+          "complimentary_active",
           "plans",
           "new_subscriptions",
           "trials_started",
@@ -42977,7 +44883,7 @@
               "cancel_scheduled",
               "paused"
             ],
-            "description": "The current subscriptions now. A paused one (the company is suspended) is only in paused; cancel_scheduled are the ones that end at the end of the period (they are also in active, trialing or past_due)",
+            "description": "The current paid subscriptions now (never a complimentary one: those are complimentary_active). A paused one (the company is suspended) is only in paused; cancel_scheduled are the ones that end at the end of the period (they are also in active, trialing or past_due)",
             "properties": {
               "active": {
                 "type": "integer"
@@ -42995,6 +44901,10 @@
                 "type": "integer"
               }
             }
+          },
+          "complimentary_active": {
+            "type": "integer",
+            "description": "The current complimentary subscriptions now (plans the platform gave with POST /subscriptions), not paused. They are not in counts, plans, mrr, new_subscriptions nor churn. Added in 2.1p.2"
           },
           "plans": {
             "type": "array",
@@ -43033,7 +44943,7 @@
           },
           "new_subscriptions": {
             "type": "integer",
-            "description": "New paid subscriptions in the range: not one that started as a free trial (those are trials_started and, when they pay, trials_converted) and not one that replaces another because the owner bought another plan. New customers that pay in the range = new_subscriptions + trials_converted"
+            "description": "New paid subscriptions in the range: not a complimentary one, not one that started as a free trial (those are trials_started and, when they pay, trials_converted) and not one that replaces another because the owner bought another plan (unless the one replaced was complimentary: then it is a new paying customer). New customers that pay in the range = new_subscriptions + trials_converted"
           },
           "trials_started": {
             "type": "integer",
@@ -43052,7 +44962,7 @@
           },
           "churned": {
             "type": "integer",
-            "description": "Subscriptions that ended (canceled or expired) in the range. Not churn: a free trial that ended without ever paying, and a subscription that another plan bought by the same owner replaced (plan_replaced)"
+            "description": "Subscriptions that ended (canceled or expired) in the range. Not churn: a free trial that ended without ever paying, a subscription that another plan bought by the same owner replaced (plan_replaced), and a complimentary one"
           },
           "churned_by_reason": {
             "type": "object",
@@ -43108,7 +45018,7 @@
           },
           "active_at_start": {
             "type": "integer",
-            "description": "The paying subscriptions on the first day of the range (started before, not ended, past their trial): the base of churn_rate"
+            "description": "The paying subscriptions on the first day of the range (started before, not ended, past their trial, not complimentary): the base of churn_rate"
           },
           "churn_rate": {
             "type": [
@@ -43471,6 +45381,118 @@
           }
         }
       },
+      "OrganizationCustomDomain": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "included",
+          "domain",
+          "status",
+          "applied",
+          "url",
+          "target",
+          "records",
+          "verified_at",
+          "checked_at",
+          "failed_checks"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "The app offers custom domains (TENANCY.CUSTOM_DOMAINS): show the form only then"
+          },
+          "included": {
+            "type": "boolean",
+            "description": "The plan of the company includes it (white_label and custom_domain); false: offer a change of plan"
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "app.acme.com (lower case, Punycode); null: none. It is kept when the plan or the switch stop applying it"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pending",
+              "verified",
+              "failed",
+              null
+            ],
+            "description": "pending: waiting for its TXT record; verified: proved; failed: it was proved and the TXT record has been missing for 3 days in a row, so it stopped working"
+          },
+          "applied": {
+            "type": "boolean",
+            "description": "The domain opens the app now: verified, and the switch, the plan and the company allow it"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "https://{domain} while it applies; null otherwise"
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name the CNAME points to (TENANCY.CUSTOM_DOMAIN_TARGET); null with the switch off"
+          },
+          "records": {
+            "type": "array",
+            "description": "The two DNS records to create where the domain is managed (empty without a domain)",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "CNAME",
+                    "TXT"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The full name of the record"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was proved"
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The last check"
+          },
+          "failed_checks": {
+            "type": "integer",
+            "description": "How many daily checks in a row did not find the TXT record (3: failed)"
+          }
+        }
+      },
       "PlanFitOver": {
         "type": "object",
         "required": [
@@ -43609,7 +45631,10 @@
             "type": "string",
             "enum": [
               "en",
-              "es"
+              "es",
+              "pt-BR",
+              "zh-CN",
+              "ja"
             ]
           },
           "issued_at": {
@@ -43677,6 +45702,7 @@
           "available_after",
           "reason",
           "reference",
+          "action",
           "created_date"
         ],
         "properties": {
@@ -43710,6 +45736,13 @@
               "string",
               "null"
             ]
+          },
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The action of spendCredits that held (reserve) or spent (consume) the credits, such as export_pdf; null for the rest (AI calls, plans, packs)"
           },
           "created_date": {
             "type": "string",

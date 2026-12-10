@@ -520,3 +520,8 @@ Minimum needed, with the reason. None of them blocks 2a.
   - Closing of phase 2: the customer sees and pays everything (2b, 2c, 2d) and the platform manages plans, subscriptions,
     payments, coupons, credits and the business numbers. Phase 3 (AI calls that spend the credits) starts from the rates and
     the sheet that are already here.
+
+- **2g.3 (2026-12-09):** complimentary plans, the price of each action, the billing notices and the versions of a notification by
+  language. The notes are in spec 110, "Notes of phase 2g.3". It changes two lines above: credits are already spent today by the
+  actions of the app (`spendCredits` of the backend), not only from phase 3, and the sheet of their `402` says the price and the
+  balance.

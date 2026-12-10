@@ -37,6 +37,21 @@ function optionsOf(list: readonly string[], current: string | null | undefined, 
   ];
 }
 
+/** The fields of this form: a refusal about one of them shows in it. */
+const FIELDS: readonly string[] = [
+  "code",
+  "subject",
+  "email_message",
+  "type",
+  "notification_message",
+  "another_message",
+  "required_send_email",
+  "email_template",
+  "action_text",
+  "action_url",
+  "text_from_email_message_json",
+];
+
 /** The notification form: creates a record, or edits `row`. Backend refusals show in the field or on top. */
 export function NotificationForm({
   row,
@@ -58,7 +73,6 @@ export function NotificationForm({
   const [textFromEmailMessageJson, setTextFromEmailMessageJson] = useState(
     row?.text_from_email_message_json ?? false,
   );
-  const [language, setLanguage] = useState(row?.language ?? NONE);
   const reasons = t.raw("errors.reasons") as Record<string, string>;
   const fieldError = (name: string): string | undefined => {
     const code = state.fields?.[name];
@@ -73,11 +87,10 @@ export function NotificationForm({
     return undefined;
   };
   const wrong = state.error === "invalid" || state.issues !== undefined;
+  // A rule about a field this form does not show goes on top: it is never lost
+  const shown = state.field !== undefined && FIELDS.includes(state.field);
   const top =
-    state.error !== undefined &&
-    state.error !== "invalid" &&
-    state.field === undefined &&
-    state.issues === undefined;
+    state.error !== undefined && state.error !== "invalid" && !shown && state.issues === undefined;
   const message = state.reason === undefined ? undefined : reasons[state.reason];
   return (
     <Card>
@@ -291,27 +304,6 @@ export function NotificationForm({
               onCheckedChange={setTextFromEmailMessageJson}
             />
           </div>
-          <Field
-            label={t("fields.language")}
-            error={fieldError("language")}
-            help={t("help.language")}
-            example={t("examples.language")}
-            helpLabel={t("helpMore", { field: t("fields.language") })}
-            exampleLabel={t("exampleWord")}
-          >
-            {(control) => (
-              <>
-                <input type="hidden" name="language" value={language === NONE ? "" : language} />
-                <Select
-                  id={control.id}
-                  label={t("fields.language")}
-                  value={language}
-                  onValueChange={setLanguage}
-                  options={optionsOf(capOptions.language ?? [], row?.language, true)}
-                />
-              </>
-            )}
-          </Field>
           <div className="flex gap-2">
             <Button type="submit" variant="primary" loading={pending}>
               {row === undefined ? t("form.create") : t("form.save")}

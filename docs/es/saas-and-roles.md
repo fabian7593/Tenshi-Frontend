@@ -110,7 +110,8 @@ nada por probar: hasta que guardas, no se creó nada. El nivel de una copia no c
 el nivel de un rol propio es una barra deslizante, entre 11 y el nivel justo por debajo del tuyo.
 
 **Por qué un interruptor sale apagado.** Los permisos son los de la empresa (el alcance `organization`), agrupados por
-módulo, con el nombre y la descripción en tu idioma (un permiso sin textos muestra su clave). Nadie da un permiso que no
+módulo, con el nombre y la descripción en tu idioma (un permiso sin textos muestra su clave). Los roles de la plataforma
+(`/platform/roles`) muestran los mismos nombres, con la clave al lado, porque quien los edita también lee el código. Nadie da un permiso que no
 tiene. Un permiso que no tienes sale con el interruptor apagado y la línea "No lo tienes, así que no puedes darlo". Si el
 rol ya lo tiene (alguien por encima de ti se lo dio), el interruptor sale encendido y puedes apagarlo, pero no volver a
 encenderlo: la línea dice "No lo tienes: puedes quitarlo, pero no volver a darlo", y su alcance no cambia. Quitar un

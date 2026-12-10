@@ -46,6 +46,8 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   hasSavedPaymentMethod: true,
   renewsAutomatically: true,
   renewalNoticeAt: null,
+  complimentary: false,
+  endsAt: null,
   scheduledChange: null,
   paymentMethod: { brand: "Visa", last4: "4242" },
   price: null,
