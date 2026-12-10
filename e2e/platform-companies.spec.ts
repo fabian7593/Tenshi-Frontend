@@ -54,7 +54,8 @@ async function enterAsSupport(page: Page, id: string, reason = "Ticket 4821"): P
   await expect(dialog).toContainText("ends on its own after 60 minutes");
   await dialog.getByRole("textbox").fill(reason);
   await dialog.getByRole("button", { name: "Enter company" }).click();
-  await expect(page).toHaveURL(/\/org$/);
+  // `/org` only sends to its first tab: waiting for `/org` itself is a race with that redirect
+  await expect(page).toHaveURL(/\/org\/members$/);
   await expect(banner(page)).toBeVisible();
 }
 

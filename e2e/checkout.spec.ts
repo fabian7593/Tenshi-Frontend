@@ -26,7 +26,7 @@ test.beforeEach(async ({ request, page }) => {
   await refreshPrices(page);
 });
 
-const TEAM_MONTHLY = "/billing/checkout?kind=buy&plan=team&price=3";
+const AGENCY_MONTHLY = "/billing/checkout?kind=buy&plan=agency&price=3";
 const pay = (page: Page) => page.getByTestId("checkout-pay");
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -125,7 +125,7 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { trialAvailable: false });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "Card that is declined");
     await pay(page).click();
     await expect(page.getByTestId("checkout-failed")).toContainText("The card was declined");
@@ -145,13 +145,13 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { trialAvailable: false });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "Charged, but the answer is lost");
     await pay(page).click();
     await expect(page.getByTestId("checkout-unknown")).toContainText("Do not pay again");
 
     // Another try (a reload, the person is nervous): the backend answers 409 and the text is the same
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("checkout-unknown")).toContainText("Do not pay again");
     expect((await billing(request)).payments).toHaveLength(1);
@@ -163,7 +163,7 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { trialAvailable: false });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "Card that works");
 
     const bodies = await cutFirstCall(page, "answer");
@@ -191,7 +191,7 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { trialAvailable: false });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "Card that works");
     const bodies = await cutFirstCall(page, "request");
     await pay(page).click();
@@ -219,7 +219,7 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { trialAvailable: false });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "The request never arrives");
     await pay(page).click();
     // As the real backend: 200 with the payment `unknown`, not an error and not a lost answer
@@ -228,7 +228,7 @@ test.describe("buying a plan", () => {
     expect((await billing(request)).payments.map((item) => item.status)).toEqual(["unknown"]);
 
     // Then new payments are refused with `409 payment_being_verified`
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("checkout-unknown")).toContainText("Do not pay again");
     expect((await billing(request)).payments).toHaveLength(1);
@@ -240,7 +240,7 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { sub: "activeAuto" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await expect(page).toHaveURL(/\/billing\/plans/);
     await expect(pay(page)).toHaveCount(0);
   });
@@ -248,7 +248,7 @@ test.describe("buying a plan", () => {
   test("a double click makes one payment", async ({ page, request }) => {
     await billing(request, { trialAvailable: false, pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).dblclick();
     await expect(page).toHaveURL(/\/billing\/return/);
     expect((await billing(request)).payments).toHaveLength(1);
@@ -260,7 +260,7 @@ test.describe("buying a plan", () => {
   }) => {
     await billing(request, { trialAvailable: false, forced: "authenticate" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("checkout-unavailable")).toContainText("not available here yet");
     await expect(page.getByTestId("checkout-success")).toHaveCount(0);
@@ -269,7 +269,7 @@ test.describe("buying a plan", () => {
   test("without a way to pay there is no checkout", async ({ page, request }) => {
     await setUp(page, request, { providers: "off" });
     await signIn(page, USERS.client);
-    const response = await page.goto(TEAM_MONTHLY);
+    const response = await page.goto(AGENCY_MONTHLY);
     expect(response?.status()).toBe(404);
     await open(page, "/billing/plans");
     await expect(page.getByTestId("buy-plan")).toHaveCount(0);
@@ -278,7 +278,7 @@ test.describe("buying a plan", () => {
   test("with the module billing off the checkout does not exist", async ({ page, request }) => {
     await billing(request, { on: false });
     await signIn(page, USERS.client);
-    const response = await page.goto(TEAM_MONTHLY);
+    const response = await page.goto(AGENCY_MONTHLY);
     expect(response?.status()).toBe(404);
   });
 });
@@ -289,8 +289,8 @@ test.describe("changing and renewing", () => {
     await signIn(page, USERS.client);
     await open(page, "/billing/plans");
     await page
-      .locator('[data-plan="team"]')
-      .getByRole("button", { name: "Change to Team" })
+      .locator('[data-plan="agency"]')
+      .getByRole("button", { name: "Change to Agency" })
       .click();
     await page.getByTestId("change-pay").click();
     await expect(page).toHaveURL(/\/billing\/checkout\?kind=change&price=3/);
@@ -303,11 +303,11 @@ test.describe("changing and renewing", () => {
     });
     const after = await billing(request);
     expect(after.payments[0]?.purpose).toBe("subscription_change");
-    // Only the difference: less than the whole price of Team
+    // Only the difference: less than the whole price of Agency
     expect(after.charged).toBeGreaterThan(0);
     expect(after.charged).toBeLessThan(4900);
     await open(page, "/billing");
-    await expect(page.getByText("Team", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Agency", { exact: true }).first()).toBeVisible();
   });
 
   test("a renewal by hand pays one more period", async ({ page, request }) => {
@@ -415,7 +415,7 @@ test.describe("coming back from the page of the provider", () => {
   }) => {
     await billing(request, { trialAvailable: false, redirectOutcome: "never" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     const status = page.getByTestId("return-status");
     await expect(status).toHaveAttribute("data-view", "waiting");
@@ -430,7 +430,7 @@ test.describe("coming back from the page of the provider", () => {
   }) => {
     await billing(request, { trialAvailable: false, pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     // The reading of the provider settles it at once: one confirm, with no `return`, and no waiting for a webhook
     await expect(page.getByTestId("return-status")).toHaveAttribute("data-view", "success", {
@@ -448,7 +448,7 @@ test.describe("coming back from the page of the provider", () => {
       pollsToSucceed: 1,
     });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     const status = page.getByTestId("return-status");
     await expect(status).toHaveAttribute("data-view", "refunded", { timeout: 20_000 });
@@ -463,7 +463,7 @@ test.describe("coming back from the page of the provider", () => {
       pollsToSucceed: 1,
     });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("return-status")).toHaveAttribute("data-view", "unknown", {
       timeout: 20_000,
@@ -476,7 +476,7 @@ test.describe("coming back from the page of the provider", () => {
   }) => {
     await billing(request, { trialAvailable: false, redirectOutcome: "failed", pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("return-status")).toHaveAttribute("data-view", "failed", {
       timeout: 20_000,
@@ -490,7 +490,7 @@ test.describe("coming back from the page of the provider", () => {
   }) => {
     await billing(request, { trialAvailable: false, redirectOutcome: "never" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page).toHaveURL(/\/billing\/return\?payment=(PAY-MK\d+)/);
     const reference = /payment=(PAY-MK\d+)/.exec(page.url())?.[1] ?? "";
@@ -522,7 +522,7 @@ test.describe("layout, themes and keyboard", () => {
     await billing(request, { trialAvailable: false, providers: "all", pollsToSucceed: 1 });
     await page.setViewportSize({ width: 390, height: 800 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     expect(await overflow(page)).toBe(0);
     await page.getByRole("radio").first().check();
     await pay(page).click();
@@ -541,7 +541,7 @@ test.describe("layout, themes and keyboard", () => {
       await signIn(page, USERS.client);
       // The sign-in applies the theme of the account: the one under test is set after it
       await useTheme(page, theme);
-      await open(page, TEAM_MONTHLY);
+      await open(page, AGENCY_MONTHLY);
       await expectNoViolations(page, `checkout ${theme}`);
       await pay(page).click();
       await expect(page.getByTestId("return-status")).toBeVisible();
@@ -552,7 +552,7 @@ test.describe("layout, themes and keyboard", () => {
   test("the main path works with the keyboard alone", async ({ page, request }) => {
     await billing(request, { trialAvailable: false, pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     for (let step = 0; step < 40; step += 1) {
       const onPay = await page.evaluate(
         () => document.activeElement?.getAttribute("data-testid") === "checkout-pay",

@@ -23,6 +23,11 @@ export interface MemberRow {
   userId: string;
   roleCode: string;
   status: "active" | "suspended";
+  /**
+   * Suspended because the plan of the company shrank (`suspended_reason: plan_limit`): it does not take a seat and comes
+   * back by itself when the plan grows. A member suspended by a person has `false`.
+   */
+  pausedByPlan: boolean;
   firstName: string | null;
   lastName: string | null;
   email: string | null;

@@ -96,6 +96,9 @@
       "not_a_member": "Esa persona todavía no es miembro de este espacio. Invítala primero.",
       "sub_accounts_off": "Los espacios de clientes no están activados en esta app.",
       "client_workspaces_limit": "Tu plan permite {limit} espacios de clientes y tienes {used}. Cambia de plan para agregar más.",
+      "plan_over_limit": "Ese plan no alcanza para lo que tiene la empresa ahora. Quita lo que sobra o elige otro plan.",
+      "workspace_paused": "Este espacio de cliente está en pausa. Nadie puede entrar hasta que la agencia lo reanude.",
+      "workspace_not_paused": "Ese espacio de cliente no está en pausa.",
       "already_member": "Esa persona ya está en la empresa.",
       "creation_not_allowed": "Esta app no te deja crear una empresa. Pide que te inviten a una.",
       "organization_limit": "Ya eres dueño del máximo de empresas que permite esta app.",
@@ -276,7 +279,11 @@
     "organizations": "Tus empresas",
     "noOrganization": "Sin empresa",
     "poweredBy": "Con tecnología de {brand}",
-    "clients": { "title": "Clientes de {agency}", "current": "Estás aquí" },
+    "clients": {
+      "title": "Clientes de {agency}",
+      "current": "Estás aquí",
+      "pausedNote": "En pausa. Nadie entra hasta que la agencia lo reanude desde Clientes."
+    },
     "roles": {
       "owner": "Propietario",
       "admin": "Administrador",
@@ -296,7 +303,15 @@
       "limit": "Llegaste al límite de empresas que puedes crear.",
       "invitations": "Invitaciones pendientes",
       "suspended": "Suspendida",
-      "suspendedReason": "Motivo: {reason}"
+      "suspendedReason": "Motivo: {reason}",
+      "paused": "En pausa",
+      "pausedWhy": "Su agencia lo pausó. Nadie entra hasta que la agencia lo reanude.",
+      "pausedWhyAgency": "{agency} lo pausó. Nadie entra hasta que {agency} lo reanude.",
+      "kind": {
+        "agency": "Agencia",
+        "client": "Cliente",
+        "clientOf": "Cliente de {agency}"
+      }
     },
     "pendingInvitations": "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}",
     "userMenu": "Menú de {name}",

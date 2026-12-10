@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { checkoutHref } from "../checkout-rules";
 import { formatMoney } from "../money";
+import type { PlanOver } from "../plan-fit-rules";
 import {
   noticesOf,
   renewalOf,
@@ -35,9 +36,12 @@ export function SubscriptionSummary({
   single,
   payable,
   cancelReasons,
+  pause = null,
 }: {
   /** The backend has a way to pay that this web can use (payments module on): without it there is no "Pay" at all. */
   payable: boolean;
+  /** A company: the default plan and what it would not fit, for the cancel dialog ("what will be paused"). */
+  pause?: { planName: string; over: readonly PlanOver[] } | null;
   data: MySubscription;
   /** When the page was drawn (ISO). */
   now: string;
@@ -270,6 +274,7 @@ export function SubscriptionSummary({
                   endsOn={subscription.trialEndsAt ?? subscription.currentPeriodEnd}
                   trial={subscription.status === "trialing"}
                   reasons={cancelReasons}
+                  pause={pause}
                 />
               ) : null}
             </div>

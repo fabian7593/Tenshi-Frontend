@@ -22,7 +22,7 @@ const billing = async (request: APIRequestContext, data: Record<string, unknown>
 const PLATFORM_USER = USERS.superAdmin;
 const READER = "paula.payments@example.com";
 const MULTI = "sue.super@example.com";
-const TEAM_MONTHLY = "/billing/checkout?kind=buy&plan=team&price=3";
+const AGENCY_MONTHLY = "/billing/checkout?kind=buy&plan=agency&price=3";
 const PROOF = { name: "receipt.png", mimeType: "image/png", buffer: Buffer.from("png-bytes") };
 const PAID = {
   owner: USERS.client,
@@ -55,7 +55,7 @@ async function transferWaiting(page: Page, request: APIRequestContext): Promise<
   await billing(request, { trialAvailable: false, providers: "manual" });
   await refreshPrices(page);
   await signIn(page, USERS.client);
-  await open(page, TEAM_MONTHLY);
+  await open(page, AGENCY_MONTHLY);
   await page.getByTestId("checkout-pay").click();
   await expect(page.getByTestId("manual-payment")).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles(PROOF);
@@ -155,7 +155,7 @@ test.describe("the payments of the platform", () => {
     await open(page, `/billing/payments/${String(id)}`);
     await expect(page.getByTestId("payment-status")).toHaveAttribute("data-status", "succeeded");
     await open(page, "/billing");
-    await expect(page.getByText("Team").first()).toBeVisible();
+    await expect(page.getByText("Agency").first()).toBeVisible();
   });
 
   test("rejects a transfer with a reason the customer reads, and offers to pay again", async ({
@@ -440,7 +440,7 @@ test.describe("the coupons of the platform", () => {
     // Unused: it can be deleted; the customer uses it first
     await page.context().clearCookies();
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await page.getByTestId("coupon-open").click();
     await page.getByTestId("coupon-input").fill("autumn15");
     await page.getByTestId("coupon-apply").click();

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { DropdownMenuItem, cn } from "@/components/ui";
 import { markReadAction, type BellItemView } from "../bell-actions";
-import { internalPath } from "../bell-url";
+import { notificationPath } from "../bell-url";
 
 /** One notification: its text, how long ago it came and whether it was read. Opening it marks it read. */
 export function NotificationRow({
@@ -19,7 +19,7 @@ export function NotificationRow({
 }) {
   const t = useTranslations("notification.bell");
   const format = useFormatter();
-  const href = internalPath(item.action_url);
+  const href = notificationPath(item);
   const unread = item.is_read !== true;
   const open = () => {
     if (unread) {

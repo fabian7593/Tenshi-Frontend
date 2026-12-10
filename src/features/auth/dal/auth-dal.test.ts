@@ -152,9 +152,21 @@ describe("organizations", () => {
           role_code: "owner",
           status: "suspended",
           suspended_reason: "Unpaid invoice",
+          kind: "agency",
         },
+        {
+          organization_id: "o4",
+          name: "Bella",
+          kind: "client",
+          agency: { id: "o3", name: " Initech " },
+          paused: true,
+        },
+        // A client the backend does not name the agency of, and a kind the web does not know
+        { organization_id: "o5", name: "Nube", kind: "client", agency: { id: "x", name: " " } },
+        { organization_id: "o6", name: "Odd", kind: "reseller", agency: "nope" },
       ]),
     );
+    const plain = { kind: "standard", agencyName: null, paused: false };
     expect(await listOrganizations(session())).toEqual({
       ok: true,
       value: [
@@ -166,6 +178,7 @@ describe("organizations", () => {
           current: true,
           suspended: false,
           suspendedReason: null,
+          ...plain,
         },
         {
           id: "2",
@@ -175,6 +188,7 @@ describe("organizations", () => {
           current: false,
           suspended: false,
           suspendedReason: null,
+          ...plain,
         },
         {
           id: "o3",
@@ -184,6 +198,41 @@ describe("organizations", () => {
           current: false,
           suspended: true,
           suspendedReason: "Unpaid invoice",
+          ...plain,
+          kind: "agency",
+        },
+        {
+          id: "o4",
+          name: "Bella",
+          role: "",
+          roleName: null,
+          current: false,
+          suspended: false,
+          suspendedReason: null,
+          kind: "client",
+          agencyName: "Initech",
+          paused: true,
+        },
+        {
+          id: "o5",
+          name: "Nube",
+          role: "",
+          roleName: null,
+          current: false,
+          suspended: false,
+          suspendedReason: null,
+          ...plain,
+          kind: "client",
+        },
+        {
+          id: "o6",
+          name: "Odd",
+          role: "",
+          roleName: null,
+          current: false,
+          suspended: false,
+          suspendedReason: null,
+          ...plain,
         },
       ],
     });

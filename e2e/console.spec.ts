@@ -58,7 +58,7 @@ const CLIENT_PATHS = [
   "/app",
   "/billing",
   "/billing/plans",
-  "/billing/checkout?kind=buy&plan=team&price=3",
+  "/billing/checkout?kind=buy&plan=agency&price=3",
   "/billing/payments",
   "/billing/usage",
   "/credits",

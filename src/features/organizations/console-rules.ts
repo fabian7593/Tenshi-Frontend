@@ -14,8 +14,17 @@ export type CompanyStatus = (typeof COMPANY_STATUSES)[number];
 /** What the backend can sort and filter the companies by. */
 export const COMPANIES_TABLE: TableSpec = {
   sorts: ["name", "status", "created_date"],
-  filters: ["status"],
+  filters: ["status", "kind"],
   defaultSort: { sort: "name", order: "asc" },
+};
+
+/** The kinds of company the console filters by (backend 2.1p, `?kind=`). */
+export const COMPANY_KINDS = ["standard", "agency", "client"] as const;
+
+/** The members of one company in the console: searched and filtered by state by the backend, oldest first. */
+export const CONSOLE_MEMBERS_TABLE: TableSpec = {
+  sorts: [],
+  filters: ["status"],
 };
 
 /** The reason of a suspension: 3 to 500 characters once trimmed (the same bounds as the backend). */

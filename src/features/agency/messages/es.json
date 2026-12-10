@@ -38,6 +38,7 @@
       "title": "Resumen",
       "clients": "Clientes",
       "active": "Activos",
+      "paused": "En pausa",
       "suspended": "Suspendidos",
       "members": "Personas en todos los espacios",
       "byPlan": "Por plan",
@@ -57,6 +58,8 @@
       "notFound": "Ese cliente no existe.",
       "enter": "Entrar a este cliente",
       "handedOver": "Este cliente fue entregado. Ya no tienes acceso a su espacio.",
+      "paused": "Este espacio está en pausa: nadie puede entrar hasta que lo reanudes. No se borra nada. También puedes entregarlo (eso lo reanuda) o cerrarlo.",
+      "pausedPlan": "Este espacio quedó en pausa porque el plan de tu agencia se achicó. Vuelve solo cuando el plan crezca. No se borra nada. También puedes reanudarlo si hay lugar, entregarlo o cerrarlo.",
       "assignments": {
         "title": "Personas asignadas",
         "body": "Las personas de tu agencia cuya regla dice «asignados» solo entran a los clientes a los que están asignadas.",
@@ -76,6 +79,7 @@
       "title": "Entregar al cliente",
       "body": "El cliente pasa a ser el dueño de este espacio y tu agencia deja de tener acceso. Solo lo puede hacer el dueño de la agencia.",
       "steps": "Primero entra a este espacio e invita a la persona desde Invitaciones, y espera a que acepte. Solo entonces escribe aquí su correo.",
+      "stepsPaused": "¿La persona ya es miembro de este espacio? Escribe aquí su correo: al entregarlo, deja de estar en pausa. Si todavía no lo es, primero reanuda el espacio e invítala.",
       "email": "Correo del nuevo dueño",
       "emailHint": "Ya debe ser miembro del espacio y no trabajar en tu agencia.",
       "open": "Entregar…",
@@ -85,6 +89,28 @@
       "confirm": "Entregar",
       "cancel": "Cancelar",
       "done": "{name} fue entregado."
+    },
+    "pause": {
+      "badge": "En pausa",
+      "about": "Sobre los espacios en pausa",
+      "helpPlan": "El plan de tu agencia se achicó y este espacio quedó en pausa. Nadie puede entrar, no cuenta contra tu plan y no se borra nada. Vuelve solo cuando el plan crezca, o reanúdalo si hay lugar.",
+      "helpManual": "Alguien de tu agencia pausó este espacio. Nadie puede entrar, no cuenta contra tu plan y no se borra nada. Tu agencia lo reanuda cuando quiera.",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "cancel": "Cancelar",
+      "confirmTitle": "¿Pausar {name}?",
+      "confirmBody": "Nadie podrá entrar hasta que lo reanudes. No se borra nada.",
+      "paused": "{name} quedó en pausa.",
+      "resumed": "{name} funciona de nuevo."
+    },
+    "closeClient": {
+      "title": "Cerrar este espacio",
+      "body": "Un espacio en pausa se puede cerrar desde aquí. Nadie volverá a entrar y no se borra nada.",
+      "open": "Cerrar…",
+      "dialogTitle": "Cerrar {name}",
+      "explain": "{name} se cierra para siempre: su gente pierde el acceso. No se borra nada.",
+      "confirm": "Cerrar el espacio",
+      "cancel": "Cancelar"
     },
     "rules": {
       "title": "Acceso del equipo",

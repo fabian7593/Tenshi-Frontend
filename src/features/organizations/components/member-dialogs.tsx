@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button, ConfirmDialog, Dialog, Field, Select } from "@/components/ui";
 import type { RoleOption } from "../members-rules";
 
-/** The three windows of a member row: change the role, remove, hand the company over. */
+/** The windows of a member row: change the role, remove, reactivate, hand the company over. */
 
 const RESERVED = "__default";
 
@@ -118,6 +118,46 @@ export function RemoveMemberDialog({
       description={t("body", { name: memberName, company: companyName })}
       confirmLabel={t("confirm")}
       cancelLabel={common("cancel")}
+      pending={pending}
+      error={error}
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+/**
+ * Asks before a suspended member works again: they take a seat, so a plan with no room says so here (`402 seats_limit`)
+ * while the one plan sheet of the app offers to change the plan (to who may). A member paused by the plan comes back by
+ * itself when the plan grows; this is the way to choose who comes back first.
+ */
+export function ReactivateMemberDialog({
+  open,
+  onOpenChange,
+  memberName,
+  pausedByPlan,
+  pending,
+  error,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  memberName: string;
+  pausedByPlan: boolean;
+  pending: boolean;
+  error?: string;
+  onConfirm: () => void;
+}) {
+  const t = useTranslations("organizations.members.reactivate");
+  const common = useTranslations("organizations.members");
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("title", { name: memberName })}
+      description={pausedByPlan ? t("bodyPlan") : t("body")}
+      confirmLabel={t("confirm")}
+      cancelLabel={common("cancel")}
+      confirmVariant="primary"
       pending={pending}
       error={error}
       onConfirm={onConfirm}

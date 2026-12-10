@@ -3,7 +3,8 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Badge, Button, initialsOf, Input, Pagination } from "@/components/ui";
+import { Badge, Button, cn, InfoTip, initialsOf, Input, Pagination } from "@/components/ui";
+import { KindBadge } from "@/components/shell/company-parts";
 import { roleLabelOf } from "@/components/shell/role-label";
 import { SWITCHER_SEARCH_MIN } from "@/components/shell/org-switcher-lists";
 import { filterByName } from "@/lib/text-search";
@@ -23,6 +24,11 @@ export interface CompanyListItem {
   suspended?: boolean;
   /** Why, when the backend tells this person (the owner). */
   suspendedReason?: string | null;
+  /** Agency, client space of an agency (named only when the backend sends it) or standard (no mark). */
+  kind?: "standard" | "agency" | "client";
+  agencyName?: string | null;
+  /** A client space its agency paused: grey, marked, and it cannot be entered. */
+  paused?: boolean;
 }
 
 /**
@@ -79,16 +85,28 @@ export function CompanyList({
             <li
               key={item.id}
               data-testid="my-company"
-              className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4"
+              data-paused={item.paused === true ? "true" : undefined}
+              className={cn(
+                "flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4",
+                item.paused === true && "bg-surface-2 text-muted",
+              )}
             >
               <span
                 aria-hidden="true"
-                className="grid size-[30px] shrink-0 place-items-center rounded-md bg-accent text-xs font-bold text-accent-contrast"
+                className={cn(
+                  "grid size-[30px] shrink-0 place-items-center rounded-md text-xs font-bold",
+                  item.paused === true
+                    ? "bg-surface-hover text-muted"
+                    : "bg-accent text-accent-contrast",
+                )}
               >
                 {initialsOf(item.name)}
               </span>
               <div className="min-w-0 flex-1 basis-48">
-                <b className="block break-words">{item.name}</b>
+                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <b className="break-words">{item.name}</b>
+                  <KindBadge organization={item} />
+                </span>
                 {role === null ? null : <div className="text-xs text-muted">{role}</div>}
                 {item.suspended === true && item.suspendedReason ? (
                   <div
@@ -101,6 +119,18 @@ export function CompanyList({
               </div>
               {item.suspended === true ? (
                 <Badge tone="warning">{t("suspended")}</Badge>
+              ) : item.paused === true ? (
+                <span className="inline-flex items-center gap-1" data-testid="company-paused">
+                  <Badge tone="neutral">{t("paused")}</Badge>
+                  <InfoTip
+                    label={t("pausedAbout", { name: item.name })}
+                    help={
+                      item.agencyName
+                        ? t("pausedHelpAgency", { agency: item.agencyName })
+                        : t("pausedHelp")
+                    }
+                  />
+                </span>
               ) : item.current ? (
                 <Badge tone="accent" aria-current="true">
                   <Check className="me-1 size-3.5" aria-hidden="true" />

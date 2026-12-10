@@ -8,15 +8,18 @@ import { loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
 import { AssignmentsCard } from "./components/assignments-card";
+import { CloseClientCard } from "./components/close-client-card";
 import { EnterButton } from "./components/enter-button";
+import { PauseButton, PausedBadge } from "./components/pause-client";
 import { TransferCard } from "./components/transfer-card";
 import { listAssignments } from "./dal/clients";
 import { findClient, listTeam, listTeamRoles } from "./dal/team";
 import { assignable, isAgency, isMissing, readWorkspaceId } from "./rules";
 
 /**
- * `/org/clients/{id}`: one client space: who of the agency is assigned to it, a way in, and (for the owner of the
- * agency) the hand-over. A space that was handed over shows only that fact: the agency has no access to it any more.
+ * `/org/clients/{id}`: one client space: who of the agency is assigned to it, a way in, "Pause" or "Resume", and (for
+ * the owner of the agency) the hand-over. A paused space has no way in and can also be closed. A space that was handed
+ * over shows only that fact: the agency has no access to it any more.
  */
 export async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const id = readWorkspaceId((await params).id);
@@ -37,6 +40,7 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
   if (client.value === null) notFound();
   const row = client.value;
   const manage = can(context, "organization.client_manage");
+  const paused = row.paused && row.status === "active" && !row.transferred;
   const [assigned, team, roles] = row.transferred
     ? [null, null, null]
     : await Promise.all([listAssignments(session, id), listTeam(session), listTeamRoles(session)]);
@@ -57,15 +61,27 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
           </Link>
           <h2 className="m-0 flex flex-wrap items-center gap-2 font-display text-xl font-semibold">
             {row.name}
-            <Badge tone={row.status === "active" ? "success" : "warning"}>
-              {t(`clients.status.${row.status}`)}
-            </Badge>
+            {paused ? (
+              <PausedBadge reason={row.pausedReason} />
+            ) : (
+              <Badge tone={row.status === "active" ? "success" : "warning"}>
+                {t(`clients.status.${row.status}`)}
+              </Badge>
+            )}
           </h2>
         </div>
         {row.transferred || row.status !== "active" ? null : (
-          <EnterButton clientId={row.id} label={t("detail.enter")} />
+          <div className="flex flex-wrap items-center gap-2">
+            {manage ? <PauseButton id={row.id} name={row.name} paused={paused} /> : null}
+            {paused ? null : <EnterButton clientId={row.id} label={t("detail.enter")} />}
+          </div>
         )}
       </div>
+      {paused ? (
+        <InlineAlert tone="warning">
+          {row.pausedReason === "plan_limit" ? t("detail.pausedPlan") : t("detail.paused")}
+        </InlineAlert>
+      ) : null}
       {row.transferred ? (
         <InlineAlert tone="info">{t("detail.handedOver")}</InlineAlert>
       ) : assigned?.ok === true ? (
@@ -77,7 +93,10 @@ export async function ClientDetailPage({ params }: { params: Promise<{ id: strin
             canManage={manage}
           />
           {can(context, "organization.client_transfer") ? (
-            <TransferCard clientId={row.id} clientName={row.name} />
+            <TransferCard clientId={row.id} clientName={row.name} paused={paused} />
+          ) : null}
+          {paused && can(context, "organization.close") ? (
+            <CloseClientCard clientId={row.id} clientName={row.name} />
           ) : null}
         </>
       ) : (

@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { badgeText, internalPath } from "./bell-url";
+import { badgeText, internalPath, notificationPath } from "./bell-url";
+
+describe("notificationPath", () => {
+  it("follows the backend's own link first, and a page of its code when it sends none", () => {
+    expect(
+      notificationPath({ action_url: "/org/clients", notification_code: "PLAN_FIT_PAUSED" }),
+    ).toBe("/org/clients");
+    expect(notificationPath({ action_url: null, notification_code: "PLAN_FIT_PAUSED" })).toBe(
+      "/billing/plans",
+    );
+    expect(notificationPath({ notification_code: "PLAN_FIT_MEMBER_PAUSED" })).toBe(
+      "/account/companies",
+    );
+    // A link of another site is never followed, not even to fall back
+    expect(
+      notificationPath({ action_url: "https://example.com", notification_code: "OTHER" }),
+    ).toBeNull();
+    expect(notificationPath({ notification_code: "toString" })).toBeNull();
+    expect(notificationPath({})).toBeNull();
+  });
+});
 
 describe("internalPath", () => {
   it("follows only paths of this site", () => {

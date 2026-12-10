@@ -481,3 +481,52 @@ billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This clos
   inside the card; `aria-label` per bar; the table stays. The SVG is `role="group"` and each bar `role="img"`.
 - **Agency help.** A one-line "Who do I invite where?" with an InfoTip on Clients and Team access.
 - **Mock.** `/__companies` gives a person `count` extra companies (`e2e/switcher-search.spec.ts`).
+
+## Notes of phase 2g.2 (backend 2.1p: plans that fit, back to Free, kinds and the console)
+
+- **Contract.** Synced from 2.1p: neutral plans **Free / Pro / Agency** and the metric `exports_per_month` (the mock,
+  fixtures and e2e use them). `over` items are `{metric, limit, used, members?, invitations?}`; the web reads them in
+  `features/billing/plan-fit-rules.ts` (`overWire`, `excessOf`, `fixHref`, `pausePreviewOf`, `overOfError`).
+- **Downgrade only if it fits.** `/billing/plans` asks `GET /me/subscription/fit?plan_code=` for each smaller paid plan
+  (in parallel, server side). A plan that does not fit keeps its button disabled and shows `OverNotice`: one sentence per
+  item (people with pending invitations counted, client workspaces, any other metric by name) and links to Members,
+  Invitations or Clients. The quote now carries `over`: `changePlanAction` refuses before calling the backend, and a
+  `409 plan_over_limit` (a race) brings the same list through `failureOf`, so the dialog shows the notice in place of
+  Confirm. A failed fit call counts as "fits" (the backend still refuses at the change).
+- **Back to Free.** `offerFor` returns `backToDefault` (with the end of the period) for the default plan while a
+  subscription runs, and `returning` once it is set to end. The dialog (`BackToDefaultDialog`) is a cancel at the end of
+  the period, never blocked, with `PausePreviewNote`: what will be paused in the backend's order (newest invitations,
+  then the last members, never the owner, then the newest client workspaces), "nothing is deleted" and links to choose.
+  **Cancel subscription** on `/billing` shows the same preview.
+- **Paused by the plan.** Members with `suspended_reason: plan_limit` show "Paused by the plan" with an InfoTip;
+  **Reactivate** sends `PUT /organization_member/edit` with `status: active`; a `402 seats_limit` keeps the dialog open
+  with the reason, and the one plan sheet of the app (spec 100, section 4) offers **Change plan** to who may.
+- **Pause and resume a client.** `POST /organization/clients/{id}/pause|resume` (needs `organization.client_manage`)
+  from the row menu and the client page; pause asks first; resume without room (`402 client_workspaces_limit`) leaves
+  the plan sheet alone to offer **Change plan**, as creating a client does (no second window or toast on top of the
+  sheet; on a phone both sit at the bottom). Any other refusal of resume is a toast. The overview counts `totals.paused`
+  and its "Active" card shows `by_status.active - paused` (`workingClients`): the backend keeps a paused space as
+  `active` in `by_status`. The state filter has `paused` as its own value. A paused space can be handed over (it resumes) or closed from its page (`CloseClientCard`, typed name,
+  `DELETE /organization/delete?id=`).
+- **Kinds and paused spaces in the switcher.** `GET /me/organizations` brings `kind`, `agency` and `paused`. `KindBadge`
+  ("Agency", "Client of {agency}", or "Client" when the backend names no agency: never guessed) in the switcher, the
+  phone sheet and My account > Companies; client workspaces of every company show as soon as any company is an agency.
+  A paused space is grey and disabled; in a menu a visible line says why (an InfoTip inside a menu item cannot be reached
+  with the keyboard); in My account it has an InfoTip. A switch into one (`409 workspace_paused`) goes to
+  `/account/companies?paused=1`; a session inside one ends with `401 workspace_paused` on the refresh (or `409` on
+  `/me/context`) and lands on `/sign-in?support=paused`.
+- **Console.** `GET /organization/get_all` rows bring `owner`, `owners_count`, `kind`, `agency`, `paused`: columns
+  Owner (name, email, +N), Kind and a "Paused" status; filter `?kind=`; the search also matches owner emails. The detail
+  adds owner and kind, and a read-only, paged list of members (`GET /organization/console/{id}/members`, its DAL in
+  `dal/console-members.ts`) with "Paused by the plan".
+- **Notices.** `PLAN_FIT_PAUSED` and `PLAN_FIT_MEMBER_PAUSED` arrive without `action_url`: `notificationPath` falls back to
+  `/billing/plans` and `/account/companies` per code; a link the backend sends always wins.
+- **Mock.** `e2e/mock-backend/plan-fit.ts` (`overOf`, `enforce`); `/me/subscription/fit`; `over` in the quote and
+  `409 plan_over_limit` on the change and the purchase; pause/resume with `402`; `409` and `401 workspace_paused`;
+  `/organization/console/{id}/members`; `?kind=` and owner search. Controls: `/__plan_fit` (`{id, plan}` applies a plan
+  like the end of a period, `{pause}` pauses a workspace by name, `{suspend, id}` pauses a member by the plan) and `/__bell`
+  (the two plan-fit notices). Tests: `e2e/plan-fit.spec.ts` at 1366 and 390, light and dark axe.
+- **Backend gaps noted (not fixed here).** `get_all` lost `page`/`size`/pagination in the contract; the console members
+  schema has no pagination; pause, resume and transfer list the id both in the path and in the query; the plan-fit notices
+  have no `action_url` (ask for it, or for the company in the payload); `PUT /organization_member/edit` does not list its
+  `402 seats_limit`.

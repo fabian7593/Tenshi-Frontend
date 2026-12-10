@@ -254,9 +254,9 @@ describe("the attempt: one key tied to its data", () => {
   });
 
   it("has one place per checkout, so another plan has its own attempt", () => {
-    const team = attemptSlot({ kind: "buy", planCode: "team", priceId: 3 });
-    expect(team).toBe(attemptSlot({ kind: "buy", planCode: "team", priceId: 3 }));
-    expect(team).not.toBe(attemptSlot({ kind: "buy", planCode: "pro", priceId: 2 }));
-    expect(team).not.toBe(attemptSlot({ kind: "renew", planCode: null, priceId: null }));
+    const agency = attemptSlot({ kind: "buy", planCode: "agency", priceId: 3 });
+    expect(agency).toBe(attemptSlot({ kind: "buy", planCode: "agency", priceId: 3 }));
+    expect(agency).not.toBe(attemptSlot({ kind: "buy", planCode: "pro", priceId: 2 }));
+    expect(agency).not.toBe(attemptSlot({ kind: "renew", planCode: null, priceId: null }));
   });
 });

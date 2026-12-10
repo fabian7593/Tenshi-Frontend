@@ -9,6 +9,7 @@ import { createCreditsMock } from "./credits";
 import { createMetricsMock } from "./metrics";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
+import { enforce } from "./plan-fit";
 import { createPlatformMock, type Reply } from "./platform";
 import { createSubscriptionsMock } from "./subscriptions";
 import { createAgencyMock } from "./agency";
@@ -471,6 +472,59 @@ export function createMockBackend(options: MockOptions) {
       }
       return send(response, 200, tenancyState);
     }
+    // 2.1p, what a smaller plan pauses: `{id, plan}` pauses what does not fit the plan of that code (as the backend does
+    // when a cancel ends); `{pause: name, reason}` pauses one client workspace; `{suspend: email, id}` suspends one
+    // member because of the plan. The sessions inside end, and a refresh says why.
+    if (path === "/__plan_fit") {
+      const body = await readBody(request);
+      const end = (organizationId: string, email?: string) => {
+        for (const other of sessions.values())
+          if (other.org === organizationId && (email === undefined || other.user.email === email)) {
+            other.revoked = true;
+            if (email === undefined) other.endReason = "workspace_paused";
+          }
+      };
+      if (typeof body.id === "string" && typeof body.plan === "string") {
+        const plan = plans.lookup.plan(body.plan);
+        if (plan === undefined || companies.store.company(body.id) === undefined)
+          return send(response, 404, { ok: false });
+        const done = enforce(companies.store, body.id, plan);
+        for (const member of done.members) end(member.organizationId, member.email);
+        for (const id of done.workspaces) end(id);
+        return send(response, 200, done);
+      }
+      if (typeof body.pause === "string") {
+        const workspace = companies.store
+          .all()
+          .find((item) => item.name === body.pause && (item.parentId ?? null) !== null);
+        if (workspace === undefined) return send(response, 404, { ok: false });
+        workspace.paused = true;
+        workspace.pausedReason = body.reason === "manual" ? "manual" : "plan_limit";
+        end(workspace.id);
+        return send(response, 200, { ok: true, id: workspace.id });
+      }
+      if (typeof body.suspend === "string" && typeof body.id === "string") {
+        const member = companies.store
+          .members()
+          .find(
+            (item) =>
+              item.email === body.suspend &&
+              item.organizationId === body.id &&
+              item.status === "active",
+          );
+        if (member === undefined) return send(response, 404, { ok: false });
+        member.status = "suspended";
+        member.suspendedReason = "plan_limit";
+        end(member.organizationId, member.email);
+        return send(response, 200, { ok: true });
+      }
+      return send(response, 400, { ok: false });
+    }
+    // Puts the two notices of a smaller plan at the top of the bell (`PLAN_FIT_PAUSED`, `PLAN_FIT_MEMBER_PAUSED`)
+    if (path === "/__bell") {
+      platform.addPlanFitNotices();
+      return send(response, 200, { ok: true });
+    }
     // Turns `ORG_CUSTOM_ROLES` on or off (the roles of a company can be edited, or they are fixed)
     if (path === "/__custom_roles") {
       const body = await readBody(request);
@@ -573,12 +627,13 @@ export function createMockBackend(options: MockOptions) {
               (email === undefined || other.user.email === email)
             ) {
               other.revoked = true;
-              // A suspended or closed company says so when the session tries to renew
+              // A suspended, closed or paused company says so when the session tries to renew
               if (email === undefined)
                 other.endReason =
-                  value.headers?.["x-keep-support"] === undefined
+                  value.headers?.["x-end-reason"] ??
+                  (value.headers?.["x-keep-support"] === undefined
                     ? "organization_closed"
-                    : "organization_suspended";
+                    : "organization_suspended");
             }
           }
         }
@@ -931,6 +986,14 @@ export function createMockBackend(options: MockOptions) {
       );
     }
     if (method === "POST" && path === "/me/organization") {
+      // 2.1p: a client workspace its agency paused is there, but nobody enters it (its people and the agency alike)
+      const target = body.organization_id;
+      if (
+        companies.isPaused(target) &&
+        (companies.isMemberOf(session.user.email, target) ||
+          companies.accessRole(session.user.email, String(target)) !== null)
+      )
+        return reply(refuse(409, "workspace_paused"));
       if (!companies.canEnter(session.user.email, body.organization_id)) {
         // A company that is suspended is there, but nobody enters it
         if (companies.isMemberOf(session.user.email, body.organization_id))

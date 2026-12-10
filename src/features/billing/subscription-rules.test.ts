@@ -198,7 +198,7 @@ describe("isCurrentPrice", () => {
     expect(
       isCurrentPrice({ code: "pro" }, price(2, { interval: "year", amount: 19000 }), current),
     ).toBe(false);
-    expect(isCurrentPrice({ code: "team" }, price(3), current)).toBe(false);
+    expect(isCurrentPrice({ code: "agency" }, price(3), current)).toBe(false);
   });
   it("is the free plan when it has no price and the account pays nothing", () => {
     const free: CurrentPlanView = {
@@ -214,7 +214,7 @@ describe("isCurrentPrice", () => {
 
 describe("offerFor", () => {
   const pro = plan("pro", [price(1, { trialDays: 14 })]);
-  const team = plan("team", [price(3, { amount: 4900 })]);
+  const team = plan("agency", [price(3, { amount: 4900 })]);
   const free = plan("free", [], { isDefault: true });
   const base = { trialAvailable: true, trialMode: "end" as const };
 
@@ -285,5 +285,42 @@ describe("offerFor", () => {
     ).toEqual({
       kind: "current",
     });
+  });
+
+  it("makes the free default plan the way back while a subscription runs, and says when once it ends", () => {
+    const end = "2026-12-27T00:00:00Z";
+    expect(offerFor({ ...base, plan: free, price: null, current, subscription: sub() })).toEqual({
+      kind: "backToDefault",
+      on: end,
+    });
+    const zero = price(7, { amount: 0 });
+    expect(
+      offerFor({
+        ...base,
+        plan: { ...free, prices: [zero] },
+        price: zero,
+        current,
+        subscription: sub(),
+      }),
+    ).toEqual({ kind: "backToDefault", on: end });
+    expect(
+      offerFor({
+        ...base,
+        plan: free,
+        price: null,
+        current,
+        subscription: sub({ cancelAtPeriodEnd: true }),
+      }),
+    ).toEqual({ kind: "returning", on: end });
+    // After the subscription is over the default plan is not "bought" either
+    expect(
+      offerFor({
+        ...base,
+        plan: free,
+        price: null,
+        current,
+        subscription: sub({ status: "expired" }),
+      }),
+    ).toEqual({ kind: "none" });
   });
 });

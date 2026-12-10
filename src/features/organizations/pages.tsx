@@ -140,9 +140,10 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
 /**
  * `/account/companies`: the tab "Companies" of the account (multi-tenant only). The companies of the person (the same
  * list as the switcher) and, below, the invitations that wait for the account, the same list as the welcome screen.
- * Joining one enters that company. The switcher links to the `#invitations` anchor.
+ * Joining one enters that company. The switcher links to the `#invitations` anchor. `pausedNotice`: the person tried
+ * to enter a client space its agency paused (`409 workspace_paused`) and is told why, here, in their account.
  */
-export async function AccountCompaniesPage() {
+export async function AccountCompaniesPage({ pausedNotice = false }: { pausedNotice?: boolean }) {
   const { session, context } = await requireContext();
   if (context.tenancy !== "multi") notFound();
   const [t, listed, mine] = await Promise.all([
@@ -169,6 +170,11 @@ export async function AccountCompaniesPage() {
         <h2 id="my-companies-title" className="font-display text-lg font-semibold">
           {t("mineTitle")}
         </h2>
+        {pausedNotice ? (
+          <InlineAlert tone="warning">
+            <span data-testid="paused-notice">{t("pausedNotice")}</span>
+          </InlineAlert>
+        ) : null}
         <CompanyList items={companies} enter={switchOrganizationAction} />
       </section>
       <section

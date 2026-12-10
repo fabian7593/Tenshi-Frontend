@@ -80,6 +80,11 @@
       "enterCompany": "Enter {name}",
       "suspended": "Suspended",
       "suspendedReason": "Reason: {reason}",
+      "paused": "Paused",
+      "pausedAbout": "Why {name} is paused",
+      "pausedHelp": "Its agency paused this client space. Nobody can enter it until the agency resumes it. Nothing was deleted.",
+      "pausedHelpAgency": "{agency} paused this client space. Nobody can enter it until {agency} resumes it. Nothing was deleted.",
+      "pausedNotice": "That client space is paused by its agency, so you cannot enter it now. Nothing was deleted: ask the agency to resume it.",
       "pendingTitle": "Pending invitations",
       "none": "You have no pending invitations."
     },
@@ -142,6 +147,9 @@
       "search": "Search members",
       "you": "You",
       "suspended": "Suspended",
+      "pausedByPlan": "Paused by the plan",
+      "pausedByPlanAbout": "About paused by the plan",
+      "pausedByPlanHelp": "The plan of the company got smaller, so this person was paused. They do not take a seat and nothing of theirs is deleted. They come back by themselves when the plan grows, or reactivate them if there is a free seat.",
       "deletedAccount": "Deleted account",
       "higherRole": "Higher role",
       "cancel": "Cancel",
@@ -153,8 +161,16 @@
       },
       "actions": {
         "changeRole": "Change role",
+        "reactivate": "Reactivate",
         "transfer": "Hand over the company",
         "remove": "Remove from company"
+      },
+      "reactivate": {
+        "title": "Reactivate {name}?",
+        "body": "They can enter the company again and take a seat of the plan.",
+        "bodyPlan": "They were paused when the plan got smaller. Reactivating them takes a free seat of the plan; without one, change the plan first.",
+        "confirm": "Reactivate",
+        "done": "Member reactivated."
       },
       "changeRole": {
         "title": "Change the role of {name}",
@@ -335,23 +351,56 @@
     "console": {
       "title": "Companies",
       "description": "Every company of the platform. Open one to see it, rename it, suspend it or enter it as support.",
-      "search": "Search companies",
+      "search": "Search by company name or owner email",
       "noPlan": "No plan",
+      "noOwner": "No owner",
+      "moreOwners": "{count, plural, one {# more owner} other {# more owners}}",
       "empty": {
         "title": "No companies found",
         "body": "No company matches this search or filter."
       },
       "columns": {
         "name": "Company",
+        "owner": "Owner",
+        "kind": "Kind",
         "plan": "Plan",
         "status": "Status",
         "members": "Members"
       },
+      "kind": {
+        "standard": "Standard",
+        "agency": "Agency",
+        "client": "Client"
+      },
       "status": {
         "active": "Active",
+        "paused": "Paused",
         "suspended": "Suspended",
         "closed": "Closed",
         "closingOn": "Closing on {date}"
+      },
+      "members": {
+        "title": "Members",
+        "description": "The people of this company, oldest first. Read only: the platform does not change members from here.",
+        "search": "Search name or email",
+        "deletedAccount": "Deleted account",
+        "pausedByPlan": "Paused by the plan",
+        "columns": {
+          "name": "Member",
+          "email": "Email",
+          "role": "Role",
+          "status": "Status",
+          "joined": "Joined"
+        },
+        "status": {
+          "active": "Active",
+          "suspended": "Suspended",
+          "removed": "Removed"
+        },
+        "empty": {
+          "title": "No members",
+          "body": "No member matches this search or filter."
+        }
       },
       "subscription": {
         "active": "Active",
@@ -372,6 +421,8 @@
         "plan": "Plan",
         "subscription": "Subscription",
         "noSubscription": "None",
+        "owner": "Owner",
+        "kind": "Kind",
         "members": "Members",
         "created": "Created",
         "suspended": "Suspended.",

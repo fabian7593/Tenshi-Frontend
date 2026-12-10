@@ -41,10 +41,11 @@ import {
 } from "./subscription";
 
 const KEY = "attempt-0001";
-const quote = (chargeNow: number) => ({
+const quote = (chargeNow: number, over: unknown[] = []) => ({
   ok: true,
-  value: { chargeNow, kind: "upgrade", applies: "now", inTrial: false },
+  value: { chargeNow, kind: "upgrade", applies: "now", inTrial: false, over },
 });
+const people = { metric: "members", limit: 2, used: 4, members: 4, invitations: 0 };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -96,6 +97,28 @@ describe("changePlanAction", () => {
     const result = await changePlanAction(3, KEY);
     expect(result.view).toEqual({ kind: "refused", reason: "payment_needed" });
     expect(mocks.changePlan).not.toHaveBeenCalled();
+  });
+
+  it("never moves to a plan that does not fit: it says what is over (2.1p)", async () => {
+    mocks.quote.mockResolvedValue(quote(0, [people]));
+    expect(await changePlanAction(3, KEY)).toEqual({
+      view: { kind: "refused", reason: "plan_over_limit" },
+      over: [people],
+    });
+    expect(mocks.changePlan).not.toHaveBeenCalled();
+    // Something grew between the quote and the change: the backend's 409 brings the list too
+    mocks.quote.mockResolvedValue(quote(0));
+    mocks.changePlan.mockResolvedValue({
+      ok: false,
+      error: {
+        kind: "http",
+        status: 409,
+        body: { success: false, data: { reason: "plan_over_limit", over: [people] } },
+      },
+    });
+    const raced = await changePlanAction(3, KEY);
+    expect(raced.view).toEqual({ kind: "refused", reason: "plan_over_limit" });
+    expect(raced.over).toEqual([people]);
   });
 
   it("checks what the browser sent", async () => {

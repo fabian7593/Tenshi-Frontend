@@ -3,6 +3,7 @@ import type { createCompaniesMock } from "./companies";
 import type { createPaymentsMock } from "./payments";
 import type { createPlansMock, Plan, Price } from "./plans";
 import type { Call, Reply } from "./platform";
+import { overOf, type FitOver } from "./plan-fit";
 import { USERS, findUser, type MockUser } from "./users";
 
 /**
@@ -47,7 +48,7 @@ export type Scenario =
   | "seed"
   | "none"
   | "activeAuto"
-  | "teamActive"
+  | "agencyActive"
   | "activeManual"
   | "payDue"
   | "payDueYearly"
@@ -63,7 +64,7 @@ const SCENARIOS: readonly Scenario[] = [
   "seed",
   "none",
   "activeAuto",
-  "teamActive",
+  "agencyActive",
   "activeManual",
   "payDue",
   "payDueYearly",
@@ -178,8 +179,8 @@ export function createSubscriptionsMock(
         return owner === "org-1" || owner === "org-5" ? base : null;
       case "activeAuto":
         return base;
-      case "teamActive":
-        return { ...base, planCode: "team", priceId: 3 };
+      case "agencyActive":
+        return { ...base, planCode: "agency", priceId: 3 };
       case "activeManual":
         return { ...base, auto: false, card: null, end: now + 25 * DAY };
       case "payDue":
@@ -236,7 +237,7 @@ export function createSubscriptionsMock(
       case "scheduled":
         return {
           ...base,
-          planCode: "team",
+          planCode: "agency",
           priceId: 3,
           scheduled: { priceId: 1, appliesAt: base.end },
         };
@@ -244,7 +245,7 @@ export function createSubscriptionsMock(
       case "scheduledManual":
         return {
           ...base,
-          planCode: "team",
+          planCode: "agency",
           priceId: 3,
           auto: false,
           card: null,
@@ -381,18 +382,19 @@ export function createSubscriptionsMock(
     const plan = (live(sub) ? priceOf(sub)?.plan : undefined) ?? plans.lookup.defaultPlan();
     if (plan === undefined) return ok({ plan: "", metrics: [] });
     const share = state.usage === "full" ? 1 : state.usage === "warn" ? 0.85 : 0.2;
-    const metrics: Record<string, unknown>[] = Object.entries(plan.limits).map(
-      ([metric, limit]) => {
+    // The seats and the client workspaces count what exists: the people and the agency mocks add those
+    const metrics: Record<string, unknown>[] = Object.entries(plan.limits)
+      .filter(([metric]) => metric !== "members" && metric !== "client_workspaces")
+      .map(([metric, limit]) => {
         const period = /_per_(day|week|month)$/.exec(metric)?.[1] ?? "lifetime";
         const used = Math.floor(limit * share);
         const reset = period === "lifetime" ? null : iso(Date.now() + 3 * DAY);
         return { metric, period, limit, used, remaining: limit - used, resets_at: reset };
-      },
-    );
+      });
     // A metric with no limit, to draw "no limit" (paid plans only)
     if (metrics.length > 0 && !plan.is_default)
       metrics.push({
-        metric: "exports_per_month",
+        metric: "reports_per_month",
         period: "month",
         limit: null,
         used: 120,
@@ -441,9 +443,21 @@ export function createSubscriptionsMock(
         effective_at: iso(effective),
         new_period_start: iso(effective),
         new_period_end: iso(effective + lengthOf(target.price)),
+        // 2.1p: what the company has over the limits of the new plan (empty: it fits)
+        over: overOf(
+          companies.store,
+          companies.store.company(sub.owner) ? sub.owner : null,
+          target.plan,
+        ),
       },
     };
   };
+
+  /** 2.1p: the refusal of a voluntary move to a plan that does not fit, with what is over. */
+  const overLimit = (over: FitOver[]): Reply => ({
+    status: 409,
+    body: envelope(409, "Conflict", { reason: "plan_over_limit", over }, "INTERNAL-ONLY plan fit"),
+  });
 
   const needsBilling = (who: SubscriptionsWho): Reply | null =>
     who.user.tenancy === "single" || who.can("organization.billing") ? null : refuse(403, null);
@@ -516,6 +530,14 @@ export function createSubscriptionsMock(
       const result = quoteOf(sub, Number(query.get("price_id")));
       return "quote" in result ? ok(result.quote) : result;
     }
+    // 2.1p: whether what the company has fits a plan (only the limits that count what exists)
+    if (method === "GET" && path === "/me/subscription/fit") {
+      if (denied !== null) return denied;
+      const plan = plans.lookup.plan(query.get("plan_code"));
+      if (plan === undefined || plan.status !== "active") return refuse(400, "invalid_plan");
+      const over = overOf(companies.store, who.organizationId, plan);
+      return ok({ plan_code: plan.code, fits: over.length === 0, over });
+    }
     if (method !== "POST") return null;
     if (denied !== null) return denied;
     if (path === "/me/subscription") {
@@ -524,6 +546,8 @@ export function createSubscriptionsMock(
         if (target === undefined || target.plan.code !== body.plan_code)
           return refuse(400, "invalid_plan");
         if (live(sub)) return refuse(409, "invalid_request");
+        const over = overOf(companies.store, who.organizationId, target.plan);
+        if (over.length > 0) return overLimit(over);
         const free = target.price.trial_days > 0 && state.trialAvailable && !trialUsed.has(owner);
         const wantsTrial = body.trial === true;
         // A trial that was asked for and is not there (used already, or this price has none): nothing is charged
@@ -649,6 +673,8 @@ export function createSubscriptionsMock(
           return refuse(400, "invalid_request");
         const result = quoteOf(sub, Number(body.price_id));
         if (!("quote" in result)) return result;
+        // A voluntary move to a plan that does not fit is refused (a cancel never is)
+        if (result.quote.over.length > 0) return overLimit(result.quote.over);
         const target = result.target;
         const charge = result.quote.charge_now;
         if (charge > 0) {

@@ -6,7 +6,15 @@ import { z } from "zod";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { enterCompany, requireContext } from "@/features/auth/server";
-import { addAssignment, createClient, removeAssignment, transferClient } from "../dal/clients";
+import {
+  addAssignment,
+  closeClient,
+  createClient,
+  pauseClient,
+  removeAssignment,
+  resumeClient,
+  transferClient,
+} from "../dal/clients";
 import { findClient } from "../dal/team";
 import { confirmsName, readWorkspaceId } from "../rules";
 import type { AgencyState } from "../schemas";
@@ -70,6 +78,40 @@ export async function unassignAction(clientId: string, userId: string): Promise<
   if (!result.ok) return failed(result.error);
   revalidatePath(`/org/clients/${id}`);
   return { ok: true };
+}
+
+/**
+ * Pauses or resumes a client space (`POST .../pause|resume`). A pause ends every session inside; a resume needs a free
+ * client space in the plan (`402 client_workspaces_limit`: the screen offers to change the plan).
+ */
+export async function pauseClientAction(clientId: string, pause: boolean): Promise<AgencyState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "organization.client_manage")) return { view: NO_PERMISSION };
+  const id = readWorkspaceId(clientId);
+  if (id === null) return { view: { kind: "notFound" } };
+  const result = pause ? await pauseClient(session, id) : await resumeClient(session, id);
+  if (!result.ok) return failed(result.error);
+  revalidatePath("/org/clients", "layout");
+  return { ok: true };
+}
+
+/**
+ * Closes a paused client space from the agency (`DELETE /organization/delete?id=`). The typed name is checked here
+ * against the real name; only a paused space is offered (the backend refuses any other).
+ */
+export async function closeClientAction(clientId: string, typedName: string): Promise<AgencyState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "organization.close")) return { view: NO_PERMISSION };
+  const id = readWorkspaceId(clientId);
+  if (id === null) return { view: { kind: "notFound" } };
+  const client = await findClient(session, id);
+  if (!client.ok) return failed(client.error);
+  if (client.value === null || !client.value.paused) return { view: { kind: "notFound" } };
+  if (!confirmsName(typedName, client.value.name)) return refuse("confirm", "invalid");
+  const result = await closeClient(session, id);
+  if (!result.ok) return failed(result.error);
+  revalidatePath("/org/clients", "layout");
+  return redirect("/org/clients");
 }
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));

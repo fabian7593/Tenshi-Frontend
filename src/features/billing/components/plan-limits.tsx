@@ -14,7 +14,7 @@ function replaceAt<T>(list: readonly T[], index: number, value: T): T[] {
   return list.map((item, at) => (at === index ? value : item));
 }
 
-/** The limits of the plan: a metric, how much of it, and over what period (the web writes `matches_per_week`). */
+/** The limits of the plan: a metric, how much of it, and over what period (the web writes `exports_per_month`). */
 export function PlanLimits({
   draft,
   onChange,
@@ -45,7 +45,7 @@ export function PlanLimits({
                 {...control}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="matches"
+                placeholder="exports"
                 value={row.name}
                 onChange={(event) => {
                   setRow(index, { ...row, name: event.target.value });

@@ -1,7 +1,14 @@
 import { can, type SessionContext } from "@/lib/session/context";
 import type { SaasFlags } from "@/lib/capabilities";
-import { WORKSPACE_ID, type ClientRow } from "./schemas";
+import { WORKSPACE_ID, type ClientRow, type ClientTotals } from "./schemas";
 import type { TeamRole } from "./dal/team";
+
+/**
+ * The spaces that really work: `by_status.active` counts the stored state, and a paused space keeps `active` there (the
+ * pause is a flag of its own), so the card of "Active" takes the paused ones out, as the table shows them.
+ */
+export const workingClients = (totals: Pick<ClientTotals, "byStatus" | "paused">): number =>
+  Math.max(0, (totals.byStatus.active ?? 0) - totals.paused);
 
 /** A workspace id from the address, or `null` when it is not one (the page then answers 404). */
 export const readWorkspaceId = (raw: string): string | null =>
@@ -47,13 +54,17 @@ export interface ClientFilters {
   transferred: string | undefined;
 }
 
+/** The state a filter of the list matches: `paused` is its own choice, so "Active" means active and not paused. */
+const statusOf = (row: ClientRow): string =>
+  row.paused && row.status === "active" ? "paused" : row.status;
+
 /** The search of the list: name, state and handed over or not. The backend has no search yet, so the page is filtered here. */
 export function filterClients(rows: readonly ClientRow[], filters: ClientFilters): ClientRow[] {
   const needle = filters.q.trim().toLowerCase();
   return rows.filter(
     (row) =>
       (needle === "" || row.name.toLowerCase().includes(needle)) &&
-      (filters.status === undefined || row.status === filters.status) &&
+      (filters.status === undefined || statusOf(row) === filters.status) &&
       (filters.transferred === undefined || String(row.transferred) === filters.transferred),
   );
 }

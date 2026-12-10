@@ -6,7 +6,8 @@
       "support": {
         "ended": "Your support visit ended. Sign in again to go back to the companies.",
         "suspended": "The company you were in was suspended. You were signed out.",
-        "closed": "The company you were in was closed. You were signed out."
+        "closed": "The company you were in was closed. You were signed out.",
+        "paused": "The client space you were in was paused by its agency, so nobody can enter it for now. Nothing was deleted. Sign in again to go on with your other companies."
       },
       "transferred": "The company now belongs to someone else. Sign in again to continue with your new role.",
       "resetDone": "Your password was changed. Sign in with the new one."

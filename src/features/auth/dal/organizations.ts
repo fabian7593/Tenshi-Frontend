@@ -16,6 +16,12 @@ const organizationsSchema = envelope(
       status: z.enum(["active", "suspended"]).nullish(),
       /** Only the owner of the company is told why. */
       suspended_reason: z.string().nullish(),
+      /** Backend 2.1p: what the company is to this person; an unknown value reads as standard (no mark). */
+      kind: z.enum(["standard", "agency", "client"]).nullish().catch(null),
+      /** The agency of a client space (only with kind `client`). */
+      agency: z.object({ id: z.string(), name: z.string() }).nullish().catch(null),
+      /** A client space its agency paused: switching into it answers `409 workspace_paused`. */
+      paused: z.boolean().nullish(),
     }),
   ),
 );
@@ -35,6 +41,12 @@ export interface OrganizationChoice {
   suspended: boolean;
   /** Why, when the person is the owner (the backend tells nobody else); `null` otherwise. */
   suspendedReason: string | null;
+  /** What the company is to this person: an agency, a client space of an agency, or a standard company. */
+  kind: "standard" | "agency" | "client";
+  /** The name of the agency of a client space; `null` when the backend does not send one (never guessed). */
+  agencyName: string | null;
+  /** A client space its agency paused: it is listed, but nobody enters it. */
+  paused: boolean;
 }
 
 /** `GET /me/organizations`: where the user belongs (multi-tenant mode). */
@@ -57,6 +69,9 @@ export async function listOrganizations(
       current: item.current === true,
       suspended: item.status === "suspended",
       suspendedReason: item.suspended_reason ?? null,
+      kind: item.kind ?? "standard",
+      agencyName: item.kind === "client" ? item.agency?.name.trim() || null : null,
+      paused: item.paused === true,
     })),
   };
 }

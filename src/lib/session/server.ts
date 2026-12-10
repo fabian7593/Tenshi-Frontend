@@ -66,8 +66,13 @@ export async function requireContext(
     const headerStore = await headers();
     return redirect(buildSignInPath(headerStore.get(RETURN_TO_HEADER)));
   }
-  // A token that slipped into a company the platform just suspended: the person is told why they are out
-  if ("status" in result.error && result.error.status === 403 && notice !== null)
+  // A token that slipped into a company the platform just suspended (403), or into a client space its agency just
+  // paused (409 workspace_paused): the person is told why they are out, never shown a raw error
+  if (
+    "status" in result.error &&
+    (result.error.status === 403 || result.error.status === 409) &&
+    notice !== null
+  )
     return redirect(`/sign-in?support=${notice}`);
   throw new ContextUnavailableError(result.error.kind);
 }

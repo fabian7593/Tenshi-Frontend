@@ -113,3 +113,56 @@ describe("the company switcher with a search", () => {
     expect(screen.getAllByRole("menuitemradio")[0]).toHaveFocus();
   });
 });
+
+describe("the kind of each company and a paused client space", () => {
+  const kinds: ShellOrganization[] = [
+    { id: "o1", name: "Acme", role: "owner", current: true, kind: "agency" },
+    {
+      id: "o2",
+      name: "Bella",
+      role: "member",
+      current: false,
+      kind: "client",
+      agencyName: "Acme",
+      paused: true,
+    },
+    { id: "o3", name: "Nube", role: "member", current: false, kind: "client", agencyName: null },
+    { id: "o4", name: "Globex", role: "member", current: false, kind: "standard" },
+  ];
+  const show = async (mode: "menu" | "sheet") => {
+    const switchOrganization = vi.fn(() => Promise.resolve());
+    const view = renderIntl(
+      <OrgSwitcher
+        name="Acme"
+        organizations={kinds}
+        switchOrganization={switchOrganization}
+        mode={mode}
+      />,
+    );
+    await view.user.click(screen.getByRole("button", { name: /^Company: Acme/ }));
+    return { ...view, switchOrganization };
+  };
+
+  it("marks an agency and a client of it, never invents an agency, and greys a paused space out", async () => {
+    const { user, switchOrganization } = await show("menu");
+    const badges = screen.getAllByTestId("kind-badge").map((item) => item.textContent);
+    expect(badges).toEqual(["Agency", "Client of Acme", "Client"]);
+    const bella = screen.getByRole("menuitemradio", { name: /Bella/ });
+    expect(bella).toHaveAttribute("aria-disabled", "true");
+    expect(bella).toHaveTextContent("Paused");
+    expect(bella).toHaveTextContent("Acme paused it. Nobody enters until Acme resumes it.");
+    await user.click(bella);
+    expect(switchOrganization).not.toHaveBeenCalled();
+    // A standard company has no mark
+    expect(screen.getByRole("menuitemradio", { name: /Globex/ })).not.toHaveTextContent(
+      /Agency|Client/,
+    );
+  });
+
+  it("does the same in the sheet of a phone", async () => {
+    await show("sheet");
+    expect(screen.getAllByTestId("kind-badge")).toHaveLength(3);
+    expect(screen.getByRole("button", { name: /Bella/ })).toBeDisabled();
+    expect(screen.getByTestId("paused-note")).toHaveTextContent("Acme paused it.");
+  });
+});

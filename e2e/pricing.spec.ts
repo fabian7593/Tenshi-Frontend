@@ -33,16 +33,18 @@ test.describe("the price page", () => {
   test("a visitor sees the public plans and their prices without a session", async ({ page }) => {
     await open(page, "/pricing");
     await expect(page.getByRole("heading", { name: "Plans and prices", level: 1 })).toBeVisible();
-    // Free, Pro and Team: the private plan is not on the page
+    // Free, Pro and Agency: the private plan is not on the page
     await expect(cards(page)).toHaveCount(3);
     await expect(card(page, "partner")).toHaveCount(0);
     await expect(card(page, "free").getByTestId("price-amount")).toHaveText("Free");
     await expect(card(page, "pro").getByTestId("price-amount")).toHaveText("$19");
     await expect(card(page, "pro").getByTestId("price-shape")).toHaveText("per month");
-    await expect(card(page, "team").getByTestId("price-amount")).toHaveText("$49");
+    await expect(card(page, "agency").getByTestId("price-amount")).toHaveText("$49");
     // Limits and features come from the plan
-    await expect(card(page, "pro")).toContainText("50 matches per week");
-    await expect(card(page, "pro")).toContainText("Email alerts");
+    await expect(card(page, "pro")).toContainText("100 exports per month");
+    await expect(card(page, "pro")).toContainText("Up to 8 people");
+    await expect(card(page, "pro")).toContainText("Your logo and colors");
+    await expect(card(page, "agency")).toContainText("Up to 3 client workspaces");
     // The card in the middle stands out, and the default plan says it is for everyone
     await expect(card(page, "pro")).toHaveAttribute("data-featured", "true");
     await expect(card(page, "free")).not.toHaveAttribute("data-featured", "true");
@@ -61,7 +63,7 @@ test.describe("the price page", () => {
     await expect(yearly).toHaveAttribute("aria-pressed", "true");
     await expect(card(page, "pro").getByTestId("price-amount")).toHaveText("$190");
     await expect(card(page, "pro").getByTestId("price-shape")).toHaveText("per year");
-    await expect(card(page, "team").getByTestId("price-amount")).toHaveText("$490");
+    await expect(card(page, "agency").getByTestId("price-amount")).toHaveText("$490");
     // The free plan has no yearly price: it stays free
     await expect(card(page, "free").getByTestId("price-amount")).toHaveText("Free");
     await monthly.click();
@@ -85,7 +87,7 @@ test.describe("the price page", () => {
     );
     await expect(card(page, "pro").getByRole("link", { name: "Start free trial" })).toBeVisible();
     // A plan without a trial says nothing about one
-    await expect(card(page, "team").getByTestId("price-trial")).toHaveText("");
+    await expect(card(page, "agency").getByTestId("price-trial")).toHaveText("");
 
     await billing(request, { trial: "start" });
     await open(page, "/pricing");
@@ -148,8 +150,8 @@ test.describe("the price page", () => {
   test("someone who is signed in goes to the plan chooser", async ({ page }) => {
     await signIn(page, USERS.client);
     await open(page, "/pricing");
-    await card(page, "team").getByRole("link", { name: "Choose Team" }).click();
-    await expect(page).toHaveURL(/\/billing\/plans\?plan=team&price=3$/);
+    await card(page, "agency").getByRole("link", { name: "Choose Agency" }).click();
+    await expect(page).toHaveURL(/\/billing\/plans\?plan=agency&price=3$/);
   });
 
   test("without the module billing there is no price page and no link to it", async ({

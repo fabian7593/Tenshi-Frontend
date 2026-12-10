@@ -84,6 +84,7 @@ export async function listEnterable(
       status: row.status,
       agencyId: row.agency_id,
       agencyName: row.agency_name,
+      paused: row.paused,
     })),
   };
 }

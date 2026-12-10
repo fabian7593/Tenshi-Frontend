@@ -6,6 +6,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("account.tabs"))("companies") };
 }
 
-export default function Route() {
-  return <AccountCompaniesPage />;
+export default async function Route({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // `?paused=1`: the person chose a client space its agency paused, and was sent here with a notice
+  const { paused } = await searchParams;
+  return <AccountCompaniesPage pausedNotice={paused === "1"} />;
 }

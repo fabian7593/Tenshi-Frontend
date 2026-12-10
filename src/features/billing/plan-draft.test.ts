@@ -13,8 +13,8 @@ const valid: PlanDraft = {
   ...EMPTY_DRAFT,
   name: "Pro",
   code: "pro",
-  limits: [{ name: "matches", period: "week", limit: "50" }],
-  features: ["email_alerts"],
+  limits: [{ name: "exports", period: "month", limit: "50" }],
+  features: ["branding"],
 };
 const context = { planId: 7, currency: "USD", decimal: "." as const, digits: 2 };
 const price = (patch: Partial<PriceDraft>): PriceDraft => ({
@@ -37,7 +37,7 @@ describe("draftIssues", () => {
   });
 
   it("refuses a limit that is not a whole number", () => {
-    const bad = { ...valid, limits: [{ name: "matches", period: "week" as const, limit: "5.5" }] };
+    const bad = { ...valid, limits: [{ name: "exports", period: "month" as const, limit: "5.5" }] };
     expect(draftIssues(bad, true).length).toBeGreaterThan(0);
   });
 });
@@ -46,7 +46,7 @@ describe("planBody", () => {
   it("sends the period inside the metric and leaves the code out when editing", () => {
     const body = planBody(valid, true);
     expect(body.code).toBe("pro");
-    expect(body.limits).toEqual({ matches_per_week: 50 });
+    expect(body.limits).toEqual({ exports_per_month: 50 });
     expect(planBody(valid, false)).not.toHaveProperty("code");
   });
 

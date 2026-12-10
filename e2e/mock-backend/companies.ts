@@ -50,6 +50,9 @@ interface Company {
   transferredAt?: string | null;
   /** After a transfer: the role the agency keeps as a collaborator; `null` while the client has not decided. */
   collaboratorRole?: string | null;
+  /** 2.1p: a client workspace its agency paused (nobody enters it), and why. */
+  paused?: boolean;
+  pausedReason?: "plan_limit" | "manual" | null;
 }
 /** A rule of the team access of an agency: its role `agencyRole` enters the workspaces with the role `clientRole`. */
 export interface AgencyRule {
@@ -91,7 +94,9 @@ export interface Member {
   email: string;
   organizationId: string;
   role: string;
-  status: "active" | "removed";
+  status: "active" | "suspended" | "removed";
+  /** 2.1p: `plan_limit` when the plan of the company shrank (it comes back by itself); `null` otherwise. */
+  suspendedReason?: string | null;
   createdDate: string;
   /** Names for a member that is not one of the mock users (the list shows the ones of the account). */
   firstName?: string;
@@ -311,7 +316,9 @@ export function createCompaniesMock() {
   /** The companies a person can work in: a suspended one is listed but cannot be entered. */
   const enterableOf = (email: string) =>
     membershipsOf(email).filter(
-      (member) => companies.get(member.organizationId)?.status === "active",
+      (member) =>
+        companies.get(member.organizationId)?.status === "active" &&
+        companies.get(member.organizationId)?.paused !== true,
     );
   const ownedBy = (email: string) =>
     membershipsOf(email).filter((member) => member.role === "owner").length;
@@ -354,20 +361,69 @@ export function createCompaniesMock() {
   const countMembers = (id: string) =>
     members.filter((member) => member.organizationId === id && member.status === "active").length;
 
-  const rowOf = (company: Company) => ({
-    id: company.id,
-    name: company.name,
-    status: company.status,
-    closing_at: company.closesAt,
-    suspended_at: company.suspendedAt,
-    suspended_reason: company.suspendedReason,
-    plan_code: company.planName.toLowerCase(),
-    plan_name: company.planName,
-    members_count: countMembers(company.id),
-    subscription_status: company.subscriptionStatus,
-    created_date: "2026-01-15T10:30:00.000Z",
-    updated_date: "2026-01-15T10:30:00.000Z",
-  });
+  /** The active owners of a company, the oldest first. */
+  const ownersOf = (id: string) =>
+    members
+      .filter(
+        (item) => item.organizationId === id && item.role === "owner" && item.status === "active",
+      )
+      .sort((a, b) => a.createdDate.localeCompare(b.createdDate) || a.id - b.id);
+  const nameOf = (member: Member): string =>
+    member.firstName !== undefined
+      ? `${member.firstName} ${member.lastName ?? ""}`.trim()
+      : (USERS.find((user) => user.email === member.email)?.name ?? "");
+
+  /**
+   * What a company is (backend 2.1p, `OrganizationKinds`): an agency owns a client workspace (paused counts), a client
+   * workspace its agency still owns is `client` for the platform (`viewer` null) and for the agency people, and
+   * everything else is `standard` (the client's own people never learn there is an agency).
+   */
+  const kindOf = (company: Company, viewer: string | null) => {
+    if (!tenancyState.subAccounts) return { kind: "standard", agency: null };
+    const parentId = company.parentId ?? null;
+    if (parentId === null) {
+      const owns = [...companies.values()].some(
+        (item) =>
+          item.parentId === company.id && item.transferred !== true && item.status !== "closed",
+      );
+      return { kind: owns ? "agency" : "standard", agency: null };
+    }
+    const throughAgency =
+      viewer === null ||
+      members.some(
+        (item) =>
+          item.email === viewer && item.organizationId === parentId && item.status === "active",
+      );
+    if (company.transferred === true || !throughAgency) return { kind: "standard", agency: null };
+    return {
+      kind: "client",
+      agency: { id: parentId, name: companies.get(parentId)?.name ?? "" },
+    };
+  };
+
+  const rowOf = (company: Company, viewer: string | null = null) => {
+    const owners = ownersOf(company.id);
+    const first = owners[0];
+    return {
+      id: company.id,
+      name: company.name,
+      status: company.status,
+      closing_at: company.closesAt,
+      suspended_at: company.suspendedAt,
+      suspended_reason: company.suspendedReason,
+      plan_code: company.planName.toLowerCase(),
+      plan_name: company.planName,
+      members_count: countMembers(company.id),
+      subscription_status: company.subscriptionStatus,
+      owner:
+        first === undefined ? null : { id: first.email, name: nameOf(first), email: first.email },
+      owners_count: owners.length,
+      ...kindOf(company, viewer),
+      paused: company.paused === true,
+      created_date: "2026-01-15T10:30:00.000Z",
+      updated_date: "2026-01-15T10:30:00.000Z",
+    };
+  };
 
   /**
    * The role an agency person gets inside a client workspace: worked out from the rules, never stored (as the backend
@@ -577,8 +633,13 @@ export function createCompaniesMock() {
           status: company?.status ?? "active",
           // Only the owner learns why (the rest only see that it is suspended)
           suspended_reason: member.role === "owner" ? (company?.suspendedReason ?? null) : null,
+          ...(company === undefined ? { kind: "standard", agency: null } : kindOf(company, email)),
+          paused: company?.paused === true,
         };
       }),
+    /** A client workspace its agency paused: nobody enters it (`409 workspace_paused`). */
+    isPaused: (id: unknown): boolean =>
+      typeof id === "string" && companies.get(id)?.paused === true,
     /** The status of a company, or null when it does not exist. */
     statusOf: (id: string): Company["status"] | null => companies.get(id)?.status ?? null,
     /** The company of a support visit: it has no membership, so it is read straight from the table. */
@@ -621,7 +682,9 @@ export function createCompaniesMock() {
     canEnter: (email: string, id: unknown): boolean =>
       typeof id === "string" &&
       (enterableOf(email).some((item) => item.organizationId === id) ||
-        (accessRole(email, id) !== null && companies.get(id)?.status === "active")),
+        (accessRole(email, id) !== null &&
+          companies.get(id)?.status === "active" &&
+          companies.get(id)?.paused !== true)),
 
     /** The routes of the companies; `null` when the call is not one of them. */
     route(call: Call, who: CompanyCall): Reply | null {
@@ -683,10 +746,17 @@ export function createCompaniesMock() {
       /** The company of `?id=`: one the person belongs to, or any of them for the platform. */
       const target = (): Company | Reply => {
         const company = companies.get(query.get("id") ?? who.organizationId ?? "");
+        // 2.1p: the agency may close a PAUSED workspace of its own from outside (it has no owner to do it)
+        const pausedOfMine =
+          company !== undefined &&
+          company.paused === true &&
+          company.transferred !== true &&
+          (company.parentId ?? null) === who.organizationId;
         if (
           company === undefined ||
           !(
             isSuper(who.user) ||
+            pausedOfMine ||
             members.some((m) => m.organizationId === company.id && m.email === who.user.email)
           )
         )
@@ -705,7 +775,7 @@ export function createCompaniesMock() {
           (m) =>
             m.organizationId === company.id && m.email === who.user.email && m.role === "owner",
         );
-        const row = rowOf(company);
+        const row = rowOf(company, platform ? null : who.user.email);
         return ok(
           platform || owner ? row : { ...row, suspended_reason: null },
           "Get an organization",
@@ -896,12 +966,22 @@ export function createCompaniesMock() {
         const status = query.get("status");
         if (status !== null && status !== "" && !["active", "suspended", "closed"].includes(status))
           return invalid("status", "invalid");
+        // 2.1p: `kind` filters (an unknown value is ignored) and `q` also finds the email of an active owner
+        const kind = query.get("kind");
+        const kindFilter =
+          kind !== null && ["agency", "client", "standard"].includes(kind) ? kind : null;
         const sort = query.get("sort") ?? "name";
         const dir = query.get("order") === "desc" ? -1 : 1;
         let rows = [...companies.values()]
-          .filter((company) => q === "" || company.name.toLowerCase().includes(q))
+          .filter(
+            (company) =>
+              q === "" ||
+              company.name.toLowerCase().includes(q) ||
+              ownersOf(company.id).some((owner) => owner.email.toLowerCase().includes(q)),
+          )
           .filter((company) => status === null || status === "" || company.status === status)
-          .map(rowOf);
+          .map((company) => rowOf(company))
+          .filter((row) => kindFilter === null || row.kind === kindFilter);
         const key =
           sort === "status" ? "status" : sort === "created_date" ? "created_date" : "name";
         rows = rows.sort((a, b) => dir * a[key].localeCompare(b[key]));
@@ -910,6 +990,74 @@ export function createCompaniesMock() {
           body: {
             ...envelope(200, "Success", rows, "Every organization of the platform"),
             pagination: { total: rows.length, page: 1, size: 50, total_pages: 1 },
+          },
+        };
+      }
+
+      // 2.1p: the members of any company, read only, for the platform (`organization.get_all`)
+      const consoleMembers = /^\/organization\/console\/([^/]+)\/members$/.exec(path);
+      if (method === "GET" && consoleMembers !== null) {
+        if (!allowed("organization.get_all")) return forbidden();
+        const company = companies.get(consoleMembers[1] ?? "");
+        if (company === undefined) return refuse(404, "not_found");
+        const q = (query.get("q") ?? "").trim().toLowerCase();
+        const status = query.get("status") ?? "";
+        const rows = members
+          .filter((item) => item.organizationId === company.id)
+          .filter((item) => (status === "" ? item.status !== "removed" : item.status === status))
+          .map((item) => {
+            const user = USERS.find((entry) => entry.email === item.email);
+            const [first = "", ...rest] = (user?.name ?? "").split(" ");
+            const firstName = item.deleted === true ? null : (item.firstName ?? (first || null));
+            const lastName =
+              item.deleted === true ? null : (item.lastName ?? (rest.join(" ") || null));
+            return {
+              id: item.id,
+              user_id: item.email,
+              first_name: firstName,
+              last_name: lastName,
+              email: item.deleted === true ? null : item.email,
+              role_code: item.role,
+              role_name:
+                (
+                  {
+                    owner: "Owner",
+                    admin: "Admin",
+                    member: "Member",
+                    manager: "Manager",
+                    support: "Support",
+                  } as Record<string, string>
+                )[item.role] ?? null,
+              status: item.status,
+              suspended_reason: item.status === "suspended" ? (item.suspendedReason ?? null) : null,
+              joined_at: item.createdDate,
+            };
+          })
+          .filter(
+            (row) =>
+              q === "" ||
+              [row.first_name, row.last_name, row.email].some(
+                (part) => part !== null && part.toLowerCase().includes(q),
+              ),
+          )
+          .sort((a, b) => a.joined_at.localeCompare(b.joined_at) || a.id - b.id);
+        const size = Math.min(200, Math.max(1, Number(query.get("size") ?? 50) || 50));
+        const page = Math.max(1, Number(query.get("page") ?? 1) || 1);
+        return {
+          status: 200,
+          body: {
+            ...envelope(
+              200,
+              "Success",
+              rows.slice((page - 1) * size, page * size),
+              "The members of a company",
+            ),
+            pagination: {
+              total: rows.length,
+              page,
+              size,
+              total_pages: Math.max(1, Math.ceil(rows.length / size)),
+            },
           },
         };
       }

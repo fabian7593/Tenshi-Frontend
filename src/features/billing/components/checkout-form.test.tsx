@@ -33,7 +33,7 @@ const METHODS = [
     publicConfig: null,
   },
 ] as const;
-const SLOT = attemptSlot({ kind: "buy", planCode: "team", priceId: 3 });
+const SLOT = attemptSlot({ kind: "buy", planCode: "agency", priceId: 3 });
 
 function form() {
   return (
@@ -44,7 +44,7 @@ function form() {
     >
       <CheckoutForm
         kind="buy"
-        planCode="team"
+        planCode="agency"
         priceId={3}
         methods={METHODS}
         payLabel="Pay $49"

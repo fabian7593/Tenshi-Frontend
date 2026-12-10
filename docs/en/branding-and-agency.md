@@ -103,6 +103,38 @@ the clients of the page you are looking at: the backend has no search on this li
   the "Change plan" sheet opens by itself (`402 client_workspaces_limit`). Without the billing module the cap is
   `TENANCY.MAX_CLIENT_WORKSPACES` of the backend (`0` = none). A space handed over to its client no longer counts.
 
+### Pausing and resuming a client
+
+A client that stops working with you for a while does not have to be closed: **pause** it. The row menu of the list and
+the page of the client offer **Pause** (and **Resume** once it is paused) to whoever holds `organization.client_manage`.
+
+- **Pause** asks first, in one short sentence: «Pause Bella Bakery? Nobody will be able to enter until you resume it.
+  Nothing is deleted.» The people inside are signed out on their next page, with a notice that says why. A paused space
+  shows **Paused** with an (i), does not count against `client_workspaces`, and the numbers at the top add **Paused**
+  (**Active** counts only the spaces that work, never a paused one).
+- **Resume** needs room in the plan. With room it works at once («Bella Bakery works again.»). Without room
+  (`402 client_workspaces_limit`) the plan sheet of the app opens with **Change plan**, the same sheet as when a new
+  client does not fit. Pausing another client first also makes room.
+- The backend also pauses spaces by itself when the agency moves to a plan with fewer client spaces (the newest first;
+  see [Back to Free](subscriptions.md#back-to-free)). Those say so in their (i) and come back by themselves on a bigger
+  plan.
+- A paused space can still be **handed over** (the hand-over resumes it for its new owner) or **closed**: its page shows
+  **Close this space**, with the name typed to confirm. Nobody can enter a paused space, so the agency closes it from
+  outside; nothing is deleted.
+
+Which one do I choose? Pause, hand over or close: **pause** when the client may come back (nothing changes for them and
+they stop counting), **hand over** when the client wants to keep the space without you, **close** when the work is over
+for good. Pausing instead of deleting is the industry standard for seats and projects that are not used (Slack deactivates
+members, Vercel pauses projects, Atlassian suspends access); the data waits.
+
+### The kind of a company: «Agency» and «Client of {agency}»
+
+The company switcher (and its sheet on a phone) and **My account > Companies** put a small mark next to each name:
+**Agency** for a company that runs client spaces, **Client of {agency}** for a client space. A normal company has no mark.
+The name of the agency shows only when the backend sends it; without it the mark just says **Client** (the web never
+guesses an agency). A paused client space is grey there, says **Paused** with the reason, and cannot be entered; someone
+who tries from an old page lands on **My account > Companies** with a notice.
+
 ### Team access: `/org/team-access`
 
 One row per role of the agency: **which role it gets inside the client spaces**, and **where**.
@@ -205,6 +237,7 @@ decide), and Mia never sees Casa Cafe.
 ## Limits of the first version
 
 - The list of clients filters the page you see, not all pages (the backend has no search on `/organization/clients` yet).
+  The state filter has **Paused** as its own choice, so **Active** means active and not paused.
 - The roles offered for a rule are those of the agency itself; a role that exists only in the client spaces cannot be
   mapped from here.
 - The logo goes through the web in one request (up to a few hundred KB), not as a resumable upload from the browser.

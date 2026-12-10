@@ -11,10 +11,10 @@ const http = (status: number, data: unknown = null): QuotaFailure => ({
 describe("quotaNoticeOf", () => {
   it("offers a better plan on a 402, with the metric the backend named", () => {
     expect(
-      quotaNoticeOf(http(402, { reason: "quota_exceeded", metric: "matches_per_week" })),
+      quotaNoticeOf(http(402, { reason: "quota_exceeded", metric: "exports_per_month" })),
     ).toEqual({
       kind: "upgrade",
-      metric: "matches_per_week",
+      metric: "exports_per_month",
     });
     expect(quotaNoticeOf(http(402))).toEqual({ kind: "upgrade", metric: null });
   });
@@ -57,10 +57,10 @@ describe("failureOf", () => {
       requestId: "r1",
       message: null,
       retryAfter: null,
-      body: { data: { reason: "quota_exceeded", metric: "saved_searches" } },
+      body: { data: { reason: "quota_exceeded", metric: "projects" } },
     };
     const failure = failureOf(error);
-    expect(failure.quota).toEqual({ kind: "upgrade", metric: "saved_searches" });
+    expect(failure.quota).toEqual({ kind: "upgrade", metric: "projects" });
     expect(failure.view.kind).toBeDefined();
     expect(failureOf({ ...error, status: 400 }).quota).toBeUndefined();
   });

@@ -61,6 +61,42 @@ describe("CompanyList", () => {
     expect(screen.queryByRole("button", { name: "Enter Globex" })).toBeNull();
   });
 
+  it("marks the kind of each company and greys out a paused client space, with why and no Enter", async () => {
+    const { user } = renderIntl(
+      <CompanyList
+        items={[
+          { id: "a", name: "Acme", role: "owner", current: true, kind: "agency" },
+          {
+            id: "b",
+            name: "Bella",
+            role: "member",
+            current: false,
+            kind: "client",
+            agencyName: "Acme",
+            paused: true,
+          },
+          { id: "c", name: "Nube", role: "member", current: false, kind: "client" },
+          { id: "d", name: "Globex", role: "member", current: false, kind: "standard" },
+        ]}
+        enter={vi.fn(() => Promise.resolve())}
+      />,
+    );
+    expect(screen.getAllByTestId("kind-badge").map((item) => item.textContent)).toEqual([
+      "Agency",
+      "Client of Acme",
+      "Client",
+    ]);
+    const bella = screen.getAllByTestId("my-company")[1] as HTMLElement;
+    expect(bella).toHaveAttribute("data-paused", "true");
+    expect(screen.getByTestId("company-paused")).toHaveTextContent("Paused");
+    expect(screen.queryByRole("button", { name: "Enter Bella" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Why Bella is paused" }));
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Acme paused this client space. Nobody can enter it until Acme resumes it. Nothing was deleted.",
+    );
+    expect(screen.getByRole("button", { name: "Enter Globex" })).toBeInTheDocument();
+  });
+
   it("has no search for a few companies, and a search plus pages of 20 for many", async () => {
     const { user, unmount } = renderIntl(
       <CompanyList items={items} enter={vi.fn(() => Promise.resolve())} />,

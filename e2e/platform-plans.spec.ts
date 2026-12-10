@@ -30,15 +30,15 @@ test.describe("the plans of the platform", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/plans");
     await expect(page.getByRole("heading", { name: "Plans", level: 1 })).toBeVisible();
-    for (const name of ["Free", "Pro", "Team", "Partner"])
+    for (const name of ["Free", "Pro", "Agency", "Partner"])
       await expect(planLink(page, name)).toBeVisible();
     await expect(visible(page, "link", "Plans").first()).toBeVisible();
     await expect(page.getByText("Default").first()).toBeVisible();
     await expect(page.getByRole("cell", { name: "4 (2 in trial)" })).toBeVisible();
 
     // Search by name or code, and filter by "shown on the price page"
-    await page.getByRole("searchbox").fill("tea");
-    await expect(planLink(page, "Team")).toBeVisible();
+    await page.getByRole("searchbox").fill("agen");
+    await expect(planLink(page, "Agency")).toBeVisible();
     await expect(planLink(page, "Pro")).toHaveCount(0);
     await open(page, "/platform/plans?is_public=false");
     await expect(planLink(page, "Partner")).toBeVisible();
@@ -92,12 +92,12 @@ test.describe("the plans of the platform", () => {
     await expect(page).toHaveURL(/\/platform\/plans\/2$/);
     await expect(page.getByRole("heading", { name: "Pro", level: 1 })).toBeVisible();
     await expect(page.getByLabel("Code")).toBeDisabled();
-    await page.getByLabel("Description").fill("Everything to apply faster.");
+    await page.getByLabel("Description").fill("Everything a growing team needs.");
     await page.getByRole("button", { name: "Save plan" }).click();
     await expect(page).toHaveURL(/\/platform\/plans$/);
 
     await open(page, "/pricing");
-    await expect(priceCard(page, "pro")).toContainText("Everything to apply faster.");
+    await expect(priceCard(page, "pro")).toContainText("Everything a growing team needs.");
   });
 
   test("a price in use is archived, never edited, and the screen says so before", async ({
@@ -161,14 +161,14 @@ test.describe("the plans of the platform", () => {
     await expect(page.getByRole("menuitem", { name: "Archive" })).toHaveCount(0);
     await page.keyboard.press("Escape");
 
-    await visible(page, "button", "Actions for Team").click();
+    await visible(page, "button", "Actions for Agency").click();
     await page.getByRole("menuitem", { name: "Archive" }).click();
     await page.getByRole("button", { name: "Archive plan" }).click();
-    // The toast, not the live region that also reads it aloud for a moment ("Notifications Team archived")
-    await expect(page.getByText("Team archived", { exact: true })).toBeVisible();
+    // The toast, not the live region that also reads it aloud for a moment ("Notifications Agency archived")
+    await expect(page.getByText("Agency archived", { exact: true })).toBeVisible();
 
     await open(page, "/pricing");
-    await expect(priceCard(page, "team")).toHaveCount(0);
+    await expect(priceCard(page, "agency")).toHaveCount(0);
   });
 
   test("a company admin and a client do not see the plans of the platform", async ({ page }) => {

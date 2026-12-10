@@ -105,6 +105,39 @@ Números de todos los clientes (cuántos, activos, suspendidos, gente en todos l
   agencia). En el tope se abre sola la hoja «Cambiar plan» (`402 client_workspaces_limit`). Sin el módulo de cobros, el
   tope es `TENANCY.MAX_CLIENT_WORKSPACES` del backend (`0` = sin tope). Un espacio entregado a su cliente ya no cuenta.
 
+### Pausar y reanudar un cliente
+
+Un cliente que deja de trabajar contigo por un tiempo no tiene que cerrarse: **pausalo**. El menú de cada fila de la lista
+y la página del cliente ofrecen **Pausar** (y **Reanudar** cuando ya está en pausa) a quien tenga
+`organization.client_manage`.
+
+- **Pausar** pregunta antes, con una frase corta: «¿Pausar Bella Bakery? Nadie podrá entrar hasta que lo reanudes. No se
+  borra nada.» Quienes estaban adentro salen en su siguiente página, con un aviso que dice por qué. Un espacio en pausa
+  muestra **En pausa** con una (i), no cuenta contra `client_workspaces` y los números de arriba suman **En pausa**
+  (**Activos** cuenta solo los espacios que funcionan, nunca uno en pausa).
+- **Reanudar** necesita lugar en el plan. Con lugar funciona de una vez («Bella Bakery funciona de nuevo.»). Sin lugar
+  (`402 client_workspaces_limit`) se abre la hoja de planes de la app con **Cambiar de plan**, la misma hoja de cuando un
+  cliente nuevo no cabe. Pausar otro cliente primero también hace lugar.
+- El backend también pausa espacios solo cuando la agencia pasa a un plan con menos espacios de clientes (los más nuevos
+  primero; ver [Volver a Free](subscriptions.md#volver-a-free)). Esos lo dicen en su (i) y vuelven solos con un plan más
+  grande.
+- Un espacio en pausa todavía se puede **entregar** (la entrega lo reanuda para su nuevo dueño) o **cerrar**: su página
+  muestra **Cerrar este espacio**, con el nombre escrito para confirmar. Nadie puede entrar a un espacio en pausa, así que
+  la agencia lo cierra desde afuera; no se borra nada.
+
+¿Cuál elijo? Pausar, entregar o cerrar: **pausa** cuando el cliente puede volver (para él no cambia nada y deja de
+contar), **entrega** cuando el cliente quiere quedarse con el espacio sin ti, **cierra** cuando el trabajo terminó para
+siempre. Pausar en vez de borrar es el estándar de la industria para asientos y proyectos que no se usan (Slack desactiva
+miembros, Vercel pausa proyectos, Atlassian suspende el acceso); los datos esperan.
+
+### El tipo de una empresa: «Agencia» y «Cliente de {agencia}»
+
+El selector de empresas (y su hoja en el teléfono) y **Mi cuenta > Empresas** ponen una marca pequeña junto a cada nombre:
+**Agencia** para una empresa que maneja espacios de clientes, **Cliente de {agencia}** para un espacio de cliente. Una
+empresa normal no lleva marca. El nombre de la agencia sale solo cuando el backend lo manda; sin él la marca dice solo
+**Cliente** (la web nunca adivina una agencia). Un espacio de cliente en pausa sale ahí en gris, dice **En pausa** con el
+motivo y no se puede entrar; quien lo intenta desde una página vieja llega a **Mi cuenta > Empresas** con un aviso.
+
 ### Acceso del equipo: `/org/team-access`
 
 Una fila por cada rol de la agencia: **qué rol recibe dentro de los espacios de clientes** y **dónde**.
@@ -209,7 +242,8 @@ donde deciden), y Mia nunca ve Casa Cafe.
 ## Límites de la primera versión
 
 - La lista de clientes filtra la página que ves, no todas las páginas (el backend aún no tiene búsqueda en
-  `/organization/clients`).
+  `/organization/clients`). El filtro de estado tiene **En pausa** como opción propia, así que **Activo** significa
+  activo y no en pausa.
 - Los roles que se ofrecen para una regla son los de la propia agencia; un rol que existe solo en los espacios de clientes
   no se puede asignar desde aquí.
 - El logo pasa por la web en una sola petición (hasta unos cientos de KB), no como subida reanudable desde el navegador.

@@ -6,7 +6,8 @@
       "support": {
         "ended": "Tu visita de soporte terminó. Entra de nuevo para volver a las empresas.",
         "suspended": "La empresa en la que estabas fue suspendida. Se cerró tu sesión.",
-        "closed": "La empresa en la que estabas se cerró. Se cerró tu sesión."
+        "closed": "La empresa en la que estabas se cerró. Se cerró tu sesión.",
+        "paused": "Su agencia pausó el espacio de cliente en el que estabas, así que por ahora nadie puede entrar. No se borró nada. Vuelve a entrar para seguir con tus otras empresas."
       },
       "transferred": "La empresa ahora es de otra persona. Entra de nuevo para seguir con tu nuevo rol.",
       "resetDone": "Tu contraseña cambió. Entra con la nueva."

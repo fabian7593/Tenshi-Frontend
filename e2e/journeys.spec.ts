@@ -24,8 +24,16 @@ test.describe("sign-in", () => {
     // The Set-Cookie header is the source of truth (some browsers report SameSite of cookies in their own way)
     const setCookies: string[] = [];
     page.on("response", (response) => {
-      void response.headerValues("set-cookie").then((values) => setCookies.push(...values));
+      response.headerValues("set-cookie").then(
+        (values) => setCookies.push(...values),
+        // A response that was still on its way when the page closed: what the test needs was already read by then
+        () => undefined,
+      );
     });
+    const sessionCookie = () =>
+      setCookies.find(
+        (line) => line.startsWith("tenshi_session=") && !line.startsWith("tenshi_session=;"),
+      );
     for (const [email, area] of [
       [USERS.client, "/app"],
       [USERS.superAdmin, "/platform"],
@@ -34,10 +42,8 @@ test.describe("sign-in", () => {
       setCookies.length = 0;
       await signIn(page, email);
       await expect(page).toHaveURL(new RegExp(`${area}$`));
-      const session = setCookies.find(
-        (line) => line.startsWith("tenshi_session=") && !line.startsWith("tenshi_session=;"),
-      );
-      expect(session, "the sign-in sets the session cookie").toBeDefined();
+      await expect.poll(sessionCookie, "the sign-in sets the session cookie").toBeDefined();
+      const session = sessionCookie();
       expect(session).toMatch(/HttpOnly/i);
       expect(session).toMatch(/SameSite=lax/i);
       expect(session).toMatch(/Path=\//i);

@@ -7,16 +7,27 @@ import {
   Badge,
   DataTable,
   DropdownMenuItem,
+  InfoTip,
   toast,
   type DataColumn,
   type DataFilter,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { TableState } from "@/lib/table";
-import { changeRoleAction, removeMemberAction, transferOwnershipAction } from "../actions/members";
+import {
+  changeRoleAction,
+  reactivateMemberAction,
+  removeMemberAction,
+  transferOwnershipAction,
+} from "../actions/members";
 import { MEMBERS_TABLE, type RoleOption } from "../members-rules";
 import type { MemberState } from "../schemas";
-import { ChangeRoleDialog, RemoveMemberDialog, TransferDialog } from "./member-dialogs";
+import {
+  ChangeRoleDialog,
+  ReactivateMemberDialog,
+  RemoveMemberDialog,
+  TransferDialog,
+} from "./member-dialogs";
 import { useSupportBlock } from "./support-mode";
 
 /** One row of the table as the server worked it out: names, the role the person may see, and what they may do. */
@@ -30,11 +41,13 @@ export interface MemberView {
   since: string;
   isSelf: boolean;
   suspended: boolean;
+  /** Suspended because the plan shrank: it takes no seat and comes back by itself on a bigger plan. */
+  pausedByPlan: boolean;
   canManage: boolean;
   canTransfer: boolean;
 }
 
-type Open = { kind: "role" | "remove" | "transfer"; row: MemberView } | null;
+type Open = { kind: "role" | "remove" | "transfer" | "reactivate"; row: MemberView } | null;
 
 /**
  * The members of the company: the standard table (cards on a phone) with the role as a chip and a menu per row. The
@@ -80,6 +93,7 @@ export function MembersTable({
         close();
         toast({ title: done, tone: "success" });
       } else {
+        // A `402 seats_limit` also opens the plan sheet of the app; the window keeps the reason
         setFailure(errors.text(result.view));
       }
     });
@@ -97,7 +111,14 @@ export function MembersTable({
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-semibold">{row.name}</span>
             {row.isSelf ? <Badge tone="accent">{t("you")}</Badge> : null}
-            {row.suspended ? <Badge tone="warning">{t("suspended")}</Badge> : null}
+            {row.pausedByPlan ? (
+              <span className="inline-flex items-center gap-1" data-testid="paused-by-plan">
+                <Badge tone="neutral">{t("pausedByPlan")}</Badge>
+                <InfoTip label={t("pausedByPlanAbout")} help={t("pausedByPlanHelp")} />
+              </span>
+            ) : row.suspended ? (
+              <Badge tone="warning">{t("suspended")}</Badge>
+            ) : null}
           </span>
         </div>
       ),
@@ -168,6 +189,17 @@ export function MembersTable({
                         {t("actions.changeRole")}
                       </DropdownMenuItem>
                     ) : null}
+                    {row.canManage && row.suspended ? (
+                      <DropdownMenuItem
+                        disabled={manageBlock !== null}
+                        title={manageBlock ?? undefined}
+                        onSelect={() => {
+                          setOpen({ kind: "reactivate", row });
+                        }}
+                      >
+                        {t("actions.reactivate")}
+                      </DropdownMenuItem>
+                    ) : null}
                     {row.canTransfer ? (
                       <DropdownMenuItem
                         disabled={transferBlock !== null}
@@ -222,6 +254,19 @@ export function MembersTable({
         error={failure}
         onConfirm={() => {
           if (open !== null) run(() => removeMemberAction(open.row.id), t("remove.done"));
+        }}
+      />
+      <ReactivateMemberDialog
+        open={open?.kind === "reactivate"}
+        onOpenChange={(next) => {
+          if (!next) close();
+        }}
+        memberName={open?.row.name ?? ""}
+        pausedByPlan={open?.row.pausedByPlan ?? false}
+        pending={pending}
+        error={failure}
+        onConfirm={() => {
+          if (open !== null) run(() => reactivateMemberAction(open.row.id), t("reactivate.done"));
         }}
       />
       <TransferDialog

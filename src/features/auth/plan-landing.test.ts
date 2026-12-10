@@ -18,7 +18,7 @@ import type { SessionContext } from "@/lib/session/context";
 
 const session = { at: "token" } as never;
 const context = (planIntent: SessionContext["planIntent"]) => ({ planIntent }) as SessionContext;
-const SERVER = { plan: "team", price: 3, name: "Team" };
+const SERVER = { plan: "agency", price: 3, name: "Agency" };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -35,8 +35,8 @@ describe("the plan chosen: the server against the cookie", () => {
   });
 
   it("does not bother the server when the cookie says what it already has", async () => {
-    mocks.cookie = { plan: "team", price: 3 };
-    expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "team", price: 3 });
+    mocks.cookie = { plan: "agency", price: 3 };
+    expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "agency", price: 3 });
     expect(mocks.save).not.toHaveBeenCalled();
     expect(mocks.clear).toHaveBeenCalledTimes(1);
   });
@@ -54,12 +54,12 @@ describe("the plan chosen: the server against the cookie", () => {
         body: null,
       },
     });
-    expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "team", price: 3 });
+    expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "agency", price: 3 });
     expect(mocks.clear).toHaveBeenCalledTimes(1);
   });
 
   it("uses the plan of the server on a device that has no cookie", async () => {
-    expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "team", price: 3 });
+    expect(await settlePlanIntent(session, context(SERVER))).toEqual({ plan: "agency", price: 3 });
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 

@@ -1,16 +1,28 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Button } from "@/components/ui";
 import { checkoutHref } from "../checkout-rules";
+import type { PlanOver } from "../plan-fit-rules";
 import type { PlanView, PriceView } from "../plan-rules";
 import type { CardOffer } from "../subscription-rules";
+import { OverNotice } from "./over-notice";
+
+/** The offers that move the account to the plan of the card: they wait while the plan does not fit. */
+const MOVES: ReadonlySet<CardOffer["kind"]> = new Set([
+  "startTrial",
+  "trialWithCard",
+  "buy",
+  "change",
+]);
 
 /**
  * The button of one plan card, from what `offerFor` says. Everything that needs a payment is a link to the one checkout
- * (`/billing/checkout`); the free trial with no card starts with one click; a change opens its quote. Without the right to
- * manage the billing the card has no button (hiding is comfort: the actions ask again and the backend decides).
+ * (`/billing/checkout`); the free trial with no card starts with one click; a change opens its quote; the default plan
+ * says "Back to Free" (a cancel at the end of the period, never blocked). A plan that does not fit what the company has
+ * keeps its button off and says what is over. Without the right to manage the billing the card has no button (hiding is
+ * comfort: the actions ask again and the backend decides).
  */
 export function CardAction({
   offer,
@@ -20,8 +32,10 @@ export function CardAction({
   canManage,
   payable,
   pending,
+  over = [],
   onStartTrial,
   onChange,
+  onBackToDefault,
 }: {
   /** There is a way to pay here; without one no card leads to the checkout. */
   payable: boolean;
@@ -31,10 +45,14 @@ export function CardAction({
   primary: boolean;
   canManage: boolean;
   pending: boolean;
+  /** What the plan would not fit (`GET /me/subscription/fit`); empty when it fits. */
+  over?: readonly PlanOver[];
   onStartTrial: (planCode: string, priceId: number) => void;
   onChange: (priceId: number, name: string) => void;
+  onBackToDefault: () => void;
 }) {
   const t = useTranslations("billing.choose");
+  const format = useFormatter();
   const variant = primary ? "primary" : "secondary";
   if (offer.kind === "current")
     return (
@@ -42,13 +60,54 @@ export function CardAction({
         {t("currentBadge")}
       </Button>
     );
+  if (offer.kind === "returning")
+    return (
+      <p className="m-0 text-center text-sm text-muted" data-testid="returning">
+        {t("returning", {
+          name: plan.name,
+          date: format.dateTime(new Date(offer.on), { dateStyle: "long" }),
+        })}
+      </p>
+    );
   const trialUsed =
     offer.kind === "buy" && offer.trialUsed ? (
       <p className="m-0 text-center text-sm text-muted" data-testid="trial-used">
         {t("trialUsed")}
       </p>
     ) : null;
-  if (!canManage || price === null) return trialUsed;
+  if (!canManage) return trialUsed;
+  if (offer.kind === "backToDefault")
+    return (
+      <Button
+        variant="secondary"
+        size="lg"
+        className="w-full"
+        data-testid="back-to-default"
+        onClick={onBackToDefault}
+      >
+        {t("backTo", { name: plan.name })}
+      </Button>
+    );
+  if (price === null) return trialUsed;
+
+  const label =
+    offer.kind === "startTrial"
+      ? t("trialStart", { days: offer.days })
+      : offer.kind === "trialWithCard"
+        ? t("trialStartCard", { days: offer.days })
+        : offer.kind === "change"
+          ? t("change", { name: plan.name })
+          : t("buy", { name: plan.name });
+  // The plan does not fit what the company has now: the move waits, and the card says what to adjust
+  if (MOVES.has(offer.kind) && over.length > 0)
+    return (
+      <div className="flex flex-col gap-3">
+        <Button variant={variant} size="lg" className="w-full" disabled data-testid="move-blocked">
+          {label}
+        </Button>
+        <OverNotice planName={plan.name} over={over} />
+      </div>
+    );
 
   if (offer.kind === "startTrial")
     return (
@@ -61,7 +120,7 @@ export function CardAction({
           onStartTrial(plan.code, price.id);
         }}
       >
-        {t("trialStart", { days: offer.days })}
+        {label}
       </Button>
     );
   if (offer.kind === "change")
@@ -74,15 +133,11 @@ export function CardAction({
           onChange(price.id, plan.name);
         }}
       >
-        {t("change", { name: plan.name })}
+        {label}
       </Button>
     );
   if ((offer.kind === "trialWithCard" || offer.kind === "buy") && payable) {
     const trial = offer.kind === "trialWithCard";
-    const label =
-      offer.kind === "trialWithCard"
-        ? t("trialStartCard", { days: offer.days })
-        : t("buy", { name: plan.name });
     return (
       <div className="flex flex-col gap-2">
         {trialUsed}

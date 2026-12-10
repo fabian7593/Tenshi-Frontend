@@ -82,6 +82,8 @@ export function createMembersMock(companies: CompaniesMock) {
     ...accountOf(member),
     role_code: member.role,
     status: member.status,
+    // 2.1p: why a member is suspended (`plan_limit`: the plan shrank; null: a person did it)
+    suspended_reason: member.status === "suspended" ? (member.suspendedReason ?? null) : null,
     added_by: null,
     last_used_at: null,
     created_date: member.createdDate,
@@ -254,7 +256,7 @@ export function createMembersMock(companies: CompaniesMock) {
             (item) =>
               String(item.id) === (query.get("id") ?? "") &&
               item.organizationId === organizationId &&
-              item.status === "active",
+              item.status !== "removed",
           );
         if (found === undefined) return refuse(404, "not_found");
         if (found === me) return refuse(403, "self_change");
@@ -278,11 +280,27 @@ export function createMembersMock(companies: CompaniesMock) {
         if (!allowed("organization.member_manage")) return forbidden();
         const found = target();
         if (isReply(found)) return found;
-        const role = grantable(body.role_code, level);
-        if ("status" in role) return role;
-        found.role = role.code;
+        if (body.role_code === undefined && body.status === undefined)
+          return invalid("role_code", "required");
+        // 2.1p: the state by hand (`active` or `suspended`); a state set here clears `suspended_reason`
+        if (body.status !== undefined) {
+          if (body.status !== "active" && body.status !== "suspended")
+            return invalid("status", "invalid");
+          // Back to active takes a seat again
+          if (body.status === "active" && found.status === "suspended") {
+            const full = noSeat(organizationId);
+            if (full !== null) return full;
+          }
+          found.status = body.status;
+          found.suspendedReason = null;
+        }
+        if (body.role_code !== undefined) {
+          const role = grantable(body.role_code, level);
+          if ("status" in role) return role;
+          found.role = role.code;
+        }
         return {
-          ...ok(memberRow(found), "Change the role of a member"),
+          ...ok(memberRow(found), "Change a member"),
           headers: { "x-end-sessions-in": `${organizationId}|${found.email}` },
         };
       }

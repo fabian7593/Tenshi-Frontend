@@ -6,7 +6,12 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { clearSessionCookie } from "@/lib/session/write";
 import { enterCompany, requireContext } from "@/features/auth/server";
-import { changeMemberRole, removeMember, transferOwnership } from "../dal/members";
+import {
+  changeMemberRole,
+  reactivateMember,
+  removeMember,
+  transferOwnership,
+} from "../dal/members";
 import { readId, readRoleCode } from "../members-rules";
 import type { MemberState } from "../schemas";
 
@@ -41,6 +46,21 @@ export async function removeMemberAction(memberId: unknown): Promise<MemberState
   const id = readId(memberId);
   if (id === null) return { view: NOT_FOUND };
   const result = await removeMember(session, id);
+  if (!result.ok) return failed(result.error);
+  revalidatePath("/org/members");
+  return { ok: true };
+}
+
+/**
+ * A suspended member works again (`PUT /organization_member/edit` with `status: active`), whether a person or the plan
+ * paused them. They take a seat: a plan with no room answers `402 seats_limit` and the window offers to change it.
+ */
+export async function reactivateMemberAction(memberId: unknown): Promise<MemberState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "organization.member_manage")) return { view: NO_PERMISSION };
+  const id = readId(memberId);
+  if (id === null) return { view: NOT_FOUND };
+  const result = await reactivateMember(session, id);
   if (!result.ok) return failed(result.error);
   revalidatePath("/org/members");
   return { ok: true };

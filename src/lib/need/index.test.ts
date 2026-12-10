@@ -34,14 +34,14 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
       needOf(
         http(402, {
           reason: "quota_exceeded",
-          metric: "matches_per_week",
+          metric: "exports_per_month",
           limit: 5,
           resets_at: "2026-12-14T00:00:00.000Z",
         }),
       ),
     ).toEqual({
       kind: "upgrade",
-      metric: "matches_per_week",
+      metric: "exports_per_month",
     });
     expect(needOf(http(402, { reason: "feature_not_in_plan" }))).toEqual({
       kind: "upgrade",

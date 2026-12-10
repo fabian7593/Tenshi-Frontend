@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { humanize, metricBase, type LimitPeriod } from "../plan-rules";
 
 /**
- * The words of a metric of the plan ("matches_per_week" is "matches"): the text of the messages when the SaaS wrote
+ * The words of a metric of the plan ("exports_per_month" is "exports"): the text of the messages when the SaaS wrote
  * one under `billing.card.metrics`, else the name of the metric made readable. Used by the cards, the usage bars and
  * the notice of a limit that was reached.
  */

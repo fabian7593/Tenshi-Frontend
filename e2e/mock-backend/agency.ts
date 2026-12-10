@@ -76,8 +76,30 @@ export function createAgencyMock(companies: CompaniesMock) {
       slug: null,
       transferred: company.transferred === true,
       collaborator_role: company.collaboratorRole ?? null,
+      paused: company.paused === true,
+      paused_reason: company.paused === true ? (company.pausedReason ?? "manual") : null,
       created_date: "2026-11-20T10:30:00.000Z",
     };
+  };
+
+  /** The workspaces that count against `client_workspaces`: not handed over, not paused, not closed (2.1p). */
+  const counted = (agencyId: string) =>
+    workspacesOf(agencyId).filter(
+      (item) => item.transferred !== true && item.paused !== true && item.status !== "closed",
+    );
+
+  /** `402 client_workspaces_limit` when the plan of the agency has no free client workspace, else `null`. */
+  const noRoom = (agencyId: string, planName: string): Reply | null => {
+    const used = counted(agencyId).length;
+    const limit = tenancyState.clientLimit;
+    if (limit === null || used < limit) return null;
+    return refuse(402, "client_workspaces_limit", {
+      metric: "client_workspaces",
+      limit,
+      used,
+      plan: planName.toLowerCase(),
+      upgrade_available: true,
+    });
   };
 
   /** Whether the agency pays for the workspace: `parent` billing and not handed over. */
@@ -113,8 +135,7 @@ export function createAgencyMock(companies: CompaniesMock) {
   return {
     covered,
     /** The count of `client_workspaces` against the plan (the workspaces the agency still covers). */
-    used: (agencyId: string): number =>
-      workspacesOf(agencyId).filter((item) => item.transferred !== true).length,
+    used: (agencyId: string): number => counted(agencyId).length,
     /** The usage metric a `/me/usage` of an agency adds: `null` when it does not apply. */
     usageMetric(organizationId: string | null) {
       const company = organizationId === null ? undefined : store.company(organizationId);
@@ -127,7 +148,7 @@ export function createAgencyMock(companies: CompaniesMock) {
         tenancyState.clientLimit === null
       )
         return null;
-      const used = workspacesOf(organizationId).filter((item) => item.transferred !== true).length;
+      const used = counted(organizationId).length;
       return {
         metric: "client_workspaces",
         period: "lifetime",
@@ -150,7 +171,7 @@ export function createAgencyMock(companies: CompaniesMock) {
         path === "/organization/clients" ||
         path === "/organization/clients/overview" ||
         path === "/organization/agency_rules" ||
-        /^\/organization\/clients\/[^/]+\/(assignments|transfer)$/.test(path);
+        /^\/organization\/clients\/[^/]+\/(assignments|transfer|pause|resume)$/.test(path);
       const decisionRoute = path === "/organization/agency_access";
       if (!agencyRoute && !decisionRoute && path !== "/me/client_workspaces") return null;
       // Nothing of it exists when the switch is off, and the permission is not even checked
@@ -183,17 +204,10 @@ export function createAgencyMock(companies: CompaniesMock) {
         const name = typeof body.name === "string" ? body.name.trim() : "";
         if (name === "") return invalid("name", "required");
         if (name.length > 150) return invalid("name", "too_long", { max: 150 });
-        const used = workspacesOf(id).filter((item) => item.transferred !== true).length;
-        const limit = tenancyState.clientLimit;
-        // Like the backend: the plan limit counts the spaces the agency still owns with both billings (parent and each)
-        if (limit !== null && used >= limit)
-          return refuse(402, "client_workspaces_limit", {
-            metric: "client_workspaces",
-            limit,
-            used,
-            plan: here.planName.toLowerCase(),
-            upgrade_available: true,
-          });
+        // Like the backend: the plan limit counts the spaces the agency still owns with both billings (parent and
+        // each), except the paused ones (2.1p)
+        const full = noRoom(id, here.planName);
+        if (full !== null) return full;
         const created = store.addWorkspace(id, name, tenancyState.billing);
         return ok(clientRow(created.id), "Create a client workspace");
       }
@@ -211,6 +225,8 @@ export function createAgencyMock(companies: CompaniesMock) {
             ? { code: here.planName.toLowerCase(), name: here.planName }
             : { code: item.planName.toLowerCase(), name: item.planName },
           subscription_status: covered(item.id) ? null : item.subscriptionStatus,
+          paused: item.paused === true,
+          paused_reason: item.paused === true ? (item.pausedReason ?? "manual") : null,
           created_date: "2026-11-20T10:30:00.000Z",
         }));
         const statuses = new Map<string, number>();
@@ -228,6 +244,7 @@ export function createAgencyMock(companies: CompaniesMock) {
           totals: {
             clients: items.length,
             by_status: byStatus,
+            paused: items.filter((item) => item.paused).length,
             members: items.reduce((sum, item) => sum + item.members.used, 0),
             by_plan: [...byPlan.entries()].map(([plan_code, count]) => ({
               plan_code,
@@ -377,6 +394,32 @@ export function createAgencyMock(companies: CompaniesMock) {
         }
       }
 
+      // 2.1p: the agency pauses a workspace (nobody enters, it stops counting, nothing is deleted) or resumes it
+      const pausing = /^\/organization\/clients\/([^/]+)\/(pause|resume)$/.exec(path);
+      if (pausing !== null && method === "POST") {
+        if (!manage) return forbidden();
+        const workspace = workspacesOf(id).find((item) => item.id === pausing[1]);
+        if (workspace === undefined || workspace.status === "closed")
+          return refuse(404, "not_found");
+        if (workspace.transferred === true) return refuse(409, "client_already_transferred");
+        if (pausing[2] === "pause") {
+          if (workspace.paused === true) return refuse(409, "workspace_paused");
+          workspace.paused = true;
+          workspace.pausedReason = "manual";
+          // Every session inside ends; a refresh says why
+          return {
+            ...ok(clientRow(workspace.id), "Pause a client workspace"),
+            headers: { "x-end-sessions-in": workspace.id, "x-end-reason": "workspace_paused" },
+          };
+        }
+        if (workspace.paused !== true) return refuse(409, "workspace_not_paused");
+        const full = noRoom(id, here.planName);
+        if (full !== null) return full;
+        workspace.paused = false;
+        workspace.pausedReason = null;
+        return ok(clientRow(workspace.id), "Resume a client workspace");
+      }
+
       const transfer = /^\/organization\/clients\/([^/]+)\/transfer$/.exec(path);
       if (transfer !== null && method === "POST") {
         if (!holds("organization.client_transfer")) return forbidden();
@@ -413,6 +456,9 @@ export function createAgencyMock(companies: CompaniesMock) {
         workspace.transferred = true;
         workspace.transferredAt = new Date().toISOString();
         workspace.collaboratorRole = null;
+        // 2.1p: handing a paused workspace over resumes it (the client gets an active company)
+        workspace.paused = false;
+        workspace.pausedReason = null;
         const entries = store
           .members()
           .filter((item) => item.organizationId === id && item.status === "active")
@@ -452,6 +498,8 @@ export function createAgencyMock(companies: CompaniesMock) {
             agency_name: store.company(agencyId)?.name ?? "",
             agency_role: mine.role,
             client_role: role,
+            // 2.1p: listed, but entering it answers `409 workspace_paused`
+            paused: item.paused === true,
           },
         ];
       })

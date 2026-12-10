@@ -25,6 +25,8 @@ const memberWire = z.object({
   email: text,
   role_code: z.string(),
   status: z.string(),
+  /** 2.1p: `plan_limit` = paused because the plan shrank (comes back by itself); null = a person suspended it. */
+  suspended_reason: z.string().nullish(),
   created_date: z.string(),
 });
 
@@ -55,6 +57,7 @@ function toRow(wire: z.infer<typeof memberWire>): MemberRow | null {
     userId: wire.user_id,
     roleCode: wire.role_code,
     status: wire.status,
+    pausedByPlan: wire.status === "suspended" && wire.suspended_reason === "plan_limit",
     firstName: wire.first_name,
     lastName: wire.last_name,
     email: wire.email,
@@ -106,6 +109,21 @@ export async function changeMemberRole(
   const result = await call(session, "PUT", "/organization_member/edit", anyData, {
     query: { id: memberId },
     body: { role_code: roleCode },
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}
+
+/**
+ * `PUT /organization_member/edit?id=` with `status: active`: a suspended member (by a person or by the plan) works again.
+ * It takes a seat, so it follows the seat rule: `402 seats_limit` when the plan has no room.
+ */
+export async function reactivateMember(
+  session: SessionData,
+  memberId: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "PUT", "/organization_member/edit", anyData, {
+    query: { id: memberId },
+    body: { status: "active" },
   });
   return result.ok ? { ok: true, value: true } : result;
 }

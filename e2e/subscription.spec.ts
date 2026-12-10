@@ -97,10 +97,10 @@ test.describe("changing the plan", () => {
     page,
     request,
   }) => {
-    await billing(request, { sub: "teamActive" });
+    await billing(request, { sub: "agencyActive" });
     await signIn(page, USERS.client);
     await open(page, "/billing/plans");
-    await expect(card(page, "team")).toHaveAttribute("data-offer", "current");
+    await expect(card(page, "agency")).toHaveAttribute("data-offer", "current");
     await card(page, "pro").getByRole("button", { name: "Change to Pro" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("You move down at the end of the period you already paid");
@@ -123,7 +123,7 @@ test.describe("changing the plan", () => {
     await billing(request, { sub: "activeAuto" });
     await signIn(page, USERS.client);
     await open(page, "/billing/plans");
-    await card(page, "team").getByRole("button", { name: "Change to Team" }).click();
+    await card(page, "agency").getByRole("button", { name: "Change to Agency" }).click();
     const dialog = page.getByRole("dialog");
     const quote = dialog.getByTestId("change-quote");
     await expect(dialog).toContainText("You move up now");
@@ -239,7 +239,7 @@ test.describe("the screens hold up", () => {
         await expectNoViolations(page, `${path} (${theme})`);
       }
       await open(page, "/billing/plans");
-      await card(page, "team").getByRole("button", { name: "Change to Team" }).click();
+      await card(page, "agency").getByRole("button", { name: "Change to Agency" }).click();
       await expect(page.getByTestId("change-quote")).toBeVisible();
       await expectNoViolations(page, `the quote (${theme})`, true);
       await page.keyboard.press("Escape");

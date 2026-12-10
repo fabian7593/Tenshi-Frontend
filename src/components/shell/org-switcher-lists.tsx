@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import {
-  Badge,
   cn,
   DropdownMenuLabel,
   DropdownMenuItem,
@@ -15,7 +14,7 @@ import {
 } from "@/components/ui";
 import { filterByName } from "@/lib/text-search";
 import { ClientGroupsMenu, ClientGroupsSheet } from "./client-groups";
-import { SuspendedReason } from "./company-parts";
+import { closed, OrganizationName, OrganizationState, pausedLook } from "./company-parts";
 import type { ShellClientGroup, ShellOrganization } from "./types";
 
 /** From this many options (companies plus client spaces) the switcher shows a search field. */
@@ -44,6 +43,19 @@ export function filterOptions(
       .map((group) => ({ ...group, items: filterByName(group.items, query) }))
       .filter((group) => group.items.length > 0),
   };
+}
+
+/** Enter on the search field: the first result that can be entered (a company first, else a client space). */
+function pickFirst(
+  shown: ReturnType<typeof filterOptions>,
+  onChoose: (id: string) => void,
+  onEnterClient: (id: string) => void,
+): void {
+  const first = shown.organizations[0] ?? null;
+  const firstClient = shown.groups[0]?.items[0] ?? null;
+  if (first !== null && !closed(first)) onChoose(first.id);
+  else if (first === null && firstClient !== null && !closed(firstClient))
+    onEnterClient(firstClient.id);
 }
 
 interface SwitcherListProps {
@@ -145,8 +157,6 @@ export function OrgMenuList({
     };
   }, [searchable]);
   const shown = filterOptions(organizations, clientGroups, searchable ? query : "");
-  const first = shown.organizations[0] ?? null;
-  const firstClient = shown.groups[0]?.items[0] ?? null;
   const current = organizations.find((organization) => organization.current);
   return (
     <>
@@ -156,9 +166,7 @@ export function OrgMenuList({
           query={query}
           onQueryChange={setQuery}
           onPickFirst={() => {
-            if (first !== null && first.suspended !== true) onChoose(first.id);
-            else if (first === null && firstClient !== null && firstClient.suspended !== true)
-              onEnterClient(firstClient.id);
+            pickFirst(shown, onChoose, onEnterClient);
           }}
           inputRef={inputRef}
           listRef={listRef}
@@ -170,19 +178,13 @@ export function OrgMenuList({
             <DropdownMenuRadioItem
               key={organization.id}
               value={organization.id}
-              disabled={organization.suspended === true}
+              disabled={closed(organization)}
+              className={pausedLook(organization)}
             >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{organization.name}</span>
-                <SuspendedReason organization={organization} />
+              <OrganizationName organization={organization} />
+              <span className="ms-3">
+                <OrganizationState organization={organization} roleLabel={roleLabel} />
               </span>
-              {organization.suspended === true ? (
-                <Badge tone="warning" className="ms-3">
-                  {t("company.suspended")}
-                </Badge>
-              ) : (
-                <span className="ms-3 text-xs text-muted">{roleLabel(organization)}</span>
-              )}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
@@ -220,8 +222,6 @@ export function OrgSheetList({
   const listRef = useRef<HTMLDivElement>(null);
   const searchable = optionCount(organizations, clientGroups) >= SWITCHER_SEARCH_MIN;
   const shown = filterOptions(organizations, clientGroups, searchable ? query : "");
-  const first = shown.organizations[0] ?? null;
-  const firstClient = shown.groups[0]?.items[0] ?? null;
   return (
     <>
       {searchable ? (
@@ -229,9 +229,7 @@ export function OrgSheetList({
           query={query}
           onQueryChange={setQuery}
           onPickFirst={() => {
-            if (first !== null && first.suspended !== true) onChoose(first.id);
-            else if (first === null && firstClient !== null && firstClient.suspended !== true)
-              onEnterClient(firstClient.id);
+            pickFirst(shown, onChoose, onEnterClient);
           }}
           listRef={listRef}
         />
@@ -243,24 +241,18 @@ export function OrgSheetList({
               <button
                 type="button"
                 aria-current={organization.current ? "true" : undefined}
-                disabled={organization.suspended === true}
+                disabled={closed(organization)}
                 onClick={() => {
                   onChoose(organization.id);
                 }}
                 className={cn(
                   "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start text-sm transition-colors duration-[var(--duration)] hover:bg-surface-hover active:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent",
                   organization.current && "bg-accent-soft font-semibold",
+                  pausedLook(organization),
                 )}
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{organization.name}</span>
-                  <SuspendedReason organization={organization} />
-                </span>
-                {organization.suspended === true ? (
-                  <Badge tone="warning">{t("company.suspended")}</Badge>
-                ) : (
-                  <span className="text-xs text-muted">{roleLabel(organization)}</span>
-                )}
+                <OrganizationName organization={organization} />
+                <OrganizationState organization={organization} roleLabel={roleLabel} />
                 {organization.current ? (
                   <Check className="size-4 text-accent" aria-hidden="true" />
                 ) : null}

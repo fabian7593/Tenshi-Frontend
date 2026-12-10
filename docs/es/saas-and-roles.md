@@ -207,6 +207,29 @@ Los errores de estas pantallas llegan como códigos y la web escribe el texto: `
 `already_suspended`, `not_suspended`, `organization_closed`, `support_read_only`, `support_not_allowed`,
 `support_visit_ended`, `not_in_support`. El `info` del backend nunca llega a la pantalla.
 
+## Pantallas de la fase 2g.2: dueños, tipos y miembros en la consola
+
+La consola de las empresas responde las primeras preguntas de un caso de soporte sin entrar a la empresa: de quién es,
+qué es y quién está adentro.
+
+| Pantalla    | Dónde                          | Qué cambió                                                                                                                                                                                                                                                      |
+| ----------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La lista    | `/platform/organizations`      | Columnas nuevas **Dueño** (nombre y correo del dueño más antiguo, y **+1** cuando tiene más) y **Tipo** (**Agencia**, **Cliente de {agencia}** o **Estándar**). El estado dice **En pausa** para un espacio de cliente que su agencia pausó.                    |
+| Los filtros | `/platform/organizations`      | Un filtro **Tipo** (`?kind=standard`, `agency` o `client`) junto al estado. La búsqueda encuentra el nombre de la empresa **o el correo de un dueño**: un caso de soporte suele traer un correo.                                                                |
+| El detalle  | `/platform/organizations/[id]` | Dueño y tipo en el resumen, y una sección nueva **Miembros**: nombre, correo, rol, estado y desde cuándo, del más antiguo al más nuevo, con su propia búsqueda, un filtro de estado y páginas. Es solo lectura: la plataforma nunca cambia miembros desde aquí. |
+
+Un espacio de cliente que todavía es de su agencia **no tiene dueño** propio (el dueño es la agencia), así que su fila
+dice **Sin dueño**. Un miembro que el plan dejó en pausa dice **En pausa por el plan** en la consola y en la pestaña
+Miembros de la empresa; no ocupa asiento y vuelve solo cuando el plan crece (ver
+[Volver a Free](subscriptions.md#volver-a-free)). Dentro de la empresa, **Reactivar** en el menú de la fila trae antes a
+esa persona si hay un asiento libre; si no hay, el diálogo lo dice y la hoja de planes de la app ofrece **Cambiar de
+plan**.
+
+¿Cuál elijo? Para encontrar una empresa desde un caso, busca el **correo** de quien escribió (los dueños coinciden); usa
+**Tipo** para revisar juntas a las agencias y sus clientes. Mostrar el dueño y los miembros en solo lectura en una
+consola de administración es el estándar de la industria (las consolas de Vercel, Atlassian y Slack hacen lo mismo):
+soporte lee primero y entra solo cuando hace falta.
+
 ## El tipo de SaaS
 
 Un tipo es un conjunto de interruptores, no otro camino de código. La web nunca lo decide: lee `saas` de

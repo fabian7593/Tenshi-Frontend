@@ -15,6 +15,7 @@ import {
   isAgency,
   isMissing,
   readWorkspaceId,
+  workingClients,
 } from "./rules";
 import type { ClientRow } from "./schemas";
 
@@ -27,6 +28,8 @@ const row = (over: Partial<ClientRow>): ClientRow => ({
   members: { used: 1, limit: null },
   planName: "Pro",
   planCode: "pro",
+  paused: false,
+  pausedReason: null,
   createdAt: "2026-11-20T10:30:00.000Z",
   ...over,
 });
@@ -37,6 +40,14 @@ const roles = [
   { code: "member", name: "Member", level: 20, assignable: true },
   { code: "locked", name: "Locked", level: 10, assignable: false },
 ];
+
+describe("the spaces that really work", () => {
+  it("takes the paused ones out of the active state, and never goes below zero", () => {
+    expect(workingClients({ byStatus: { active: 2, suspended: 1 }, paused: 1 })).toBe(1);
+    expect(workingClients({ byStatus: {}, paused: 0 })).toBe(0);
+    expect(workingClients({ byStatus: { active: 1 }, paused: 2 })).toBe(0);
+  });
+});
 
 describe("a workspace id", () => {
   it("is a short text of letters, digits, hyphens and underscores, not only digits", () => {
@@ -75,6 +86,16 @@ describe("filterClients", () => {
         (item) => item.id,
       ),
     ).toEqual(["a"]);
+  });
+
+  it("filters a paused client space as its own state: Active leaves it out", () => {
+    const withPaused = [...rows, row({ id: "p", name: "Pia Pizza", paused: true })];
+    expect(filterClients(withPaused, { ...none, status: "paused" }).map((item) => item.id)).toEqual(
+      ["p"],
+    );
+    expect(filterClients(withPaused, { ...none, status: "active" }).map((item) => item.id)).toEqual(
+      ["a", "c"],
+    );
   });
 });
 

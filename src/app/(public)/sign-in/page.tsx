@@ -41,7 +41,10 @@ export default async function SignInPage({
         left: left !== undefined,
         transferred: transferred !== undefined,
         support:
-          support === "ended" || support === "suspended" || support === "closed"
+          support === "ended" ||
+          support === "suspended" ||
+          support === "closed" ||
+          support === "paused"
             ? support
             : undefined,
       }}

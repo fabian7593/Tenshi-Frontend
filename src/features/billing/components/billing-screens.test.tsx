@@ -239,10 +239,10 @@ const metric = (name: string, used: number, limit: number | null): UsageMetric =
 
 describe("UsageBars", () => {
   const metrics = [
-    metric("matches_per_week", 10, 50),
-    metric("saved_searches", 9, 10),
+    metric("exports_per_month", 10, 50),
+    metric("projects", 9, 10),
     metric("alerts", 5, 5),
-    metric("exports_per_week", 120, null),
+    metric("reports_per_month", 120, null),
   ];
 
   it("draws a bar per metric with its level, 80 % warns and 100 % is in danger", () => {
@@ -251,10 +251,10 @@ describe("UsageBars", () => {
       .getAllByTestId("usage-metric")
       .map((item) => [item.getAttribute("data-metric"), item.getAttribute("data-level")]);
     expect(levels).toEqual([
-      ["matches_per_week", "ok"],
-      ["saved_searches", "warning"],
+      ["exports_per_month", "ok"],
+      ["projects", "warning"],
       ["alerts", "danger"],
-      ["exports_per_week", "unlimited"],
+      ["reports_per_month", "unlimited"],
     ]);
     expect(screen.getByText("No limit", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByText("10 of 50 used")).toBeInTheDocument();
@@ -279,14 +279,14 @@ describe("UsageBars", () => {
   });
 
   it("says nothing is reached when every bar has room", () => {
-    show(<UsageBars metrics={[metric("matches_per_week", 1, 50)]} canChange />);
+    show(<UsageBars metrics={[metric("exports_per_month", 1, 50)]} canChange />);
     expect(screen.queryByTestId("limit-reached")).toBeNull();
   });
 });
 
 describe("LimitReached", () => {
   it("offers Change plan on a 402 (a better plan exists)", () => {
-    show(<LimitReached notice={{ kind: "upgrade", metric: "matches_per_week" }} canChange />);
+    show(<LimitReached notice={{ kind: "upgrade", metric: "exports_per_month" }} canChange />);
     expect(screen.getByTestId("limit-reached")).toHaveAttribute("data-kind", "upgrade");
     expect(screen.getByRole("link", { name: "Change plan" })).toBeInTheDocument();
   });

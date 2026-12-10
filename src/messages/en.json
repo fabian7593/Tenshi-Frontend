@@ -96,6 +96,9 @@
       "not_a_member": "That person is not a member of this space yet. Invite them first.",
       "sub_accounts_off": "Client spaces are not turned on in this app.",
       "client_workspaces_limit": "Your plan allows {limit} client spaces and you have {used}. Change plan to add more.",
+      "plan_over_limit": "That plan does not fit what the company has now. Remove what is over, or choose another plan.",
+      "workspace_paused": "This client space is paused. Nobody can enter it until the agency resumes it.",
+      "workspace_not_paused": "That client space is not paused.",
       "already_member": "That person is already in the company.",
       "creation_not_allowed": "This app does not let you create a company. Ask to be invited to one.",
       "organization_limit": "You already own the most companies this app allows.",
@@ -276,7 +279,11 @@
     "organizations": "Your companies",
     "noOrganization": "No company",
     "poweredBy": "Powered by {brand}",
-    "clients": { "title": "Clients of {agency}", "current": "You are here" },
+    "clients": {
+      "title": "Clients of {agency}",
+      "current": "You are here",
+      "pausedNote": "Paused. Nobody enters until the agency resumes it from Clients."
+    },
     "roles": {
       "owner": "Owner",
       "admin": "Admin",
@@ -296,7 +303,15 @@
       "limit": "You reached the limit of companies you can create.",
       "invitations": "Pending invitations",
       "suspended": "Suspended",
-      "suspendedReason": "Reason: {reason}"
+      "suspendedReason": "Reason: {reason}",
+      "paused": "Paused",
+      "pausedWhy": "Its agency paused it. Nobody enters until the agency resumes it.",
+      "pausedWhyAgency": "{agency} paused it. Nobody enters until {agency} resumes it.",
+      "kind": {
+        "agency": "Agency",
+        "client": "Client",
+        "clientOf": "Client of {agency}"
+      }
     },
     "pendingInvitations": "{count, plural, one {# pending invitation} other {# pending invitations}}",
     "userMenu": "Menu of {name}",

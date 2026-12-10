@@ -11,9 +11,11 @@ import {
 } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import type { ChangeQuote } from "../change-rules";
+import { toOver, type FitMap, type PlanOver } from "../plan-fit-rules";
 import type { MySubscription, SubscriptionView } from "../subscription-rules";
 import type { UsageMetric } from "../usage-rules";
 import {
+  fitWire,
   mySubscriptionWire,
   quoteWire,
   subscriptionWire,
@@ -67,6 +69,37 @@ export async function getChangeQuote(
     query: { price_id: priceId },
   });
   return result.ok ? ok(toQuote(result.value.data)) : result;
+}
+
+/**
+ * `GET /me/subscription/fit?plan_code=`: what the company has now that a plan would not fit (its people and pending
+ * invitations, its client workspaces), changing nothing. Empty when it fits. Needs `organization.billing`.
+ */
+export async function getPlanFit(
+  session: SessionData,
+  planCode: string,
+): Promise<Result<PlanOver[], ApiError>> {
+  const result = await call(session, "GET", "/me/subscription/fit", envelope(fitWire), {
+    query: { plan_code: planCode },
+  });
+  return result.ok ? ok(result.value.data.fits ? [] : result.value.data.over.map(toOver)) : result;
+}
+
+/**
+ * The fit of several plans at once (the cards of the plan chooser), only the ones that do not fit. A failed question
+ * counts as "fits": the backend still refuses the move with `409 plan_over_limit`, and the screen says it then.
+ */
+export async function loadPlanFits(
+  session: SessionData,
+  planCodes: readonly string[],
+): Promise<FitMap> {
+  const answers = await Promise.all(
+    planCodes.map(async (code) => [code, await getPlanFit(session, code)] as const),
+  );
+  const fits: Record<string, PlanOver[]> = {};
+  for (const [code, answer] of answers)
+    if (answer.ok && answer.value.length > 0) fits[code] = answer.value;
+  return fits;
 }
 
 const startWire = envelope(z.object({ subscription: subscriptionWire.nullable() }));

@@ -11,7 +11,9 @@ import {
   undoChangeAction,
 } from "../actions/subscription";
 import { CANCEL_COMMENT_MAX, cancelReasonKey } from "../cancel-rules";
+import type { PlanOver } from "../plan-fit-rules";
 import type { SubscriptionState } from "../state";
+import { PausePreviewNote } from "./pause-preview";
 
 /**
  * Runs an action of the subscription: the toast on success and a new read of the page; the failure comes back as codes
@@ -121,11 +123,14 @@ export function CancelButton({
   endsOn,
   trial,
   reasons,
+  pause = null,
 }: {
   endsOn: string;
   trial: boolean;
   /** The reasons the backend offers (`billing.cancel_reasons`); none: the reason field is not drawn. */
   reasons: readonly string[];
+  /** What the default plan would not fit (a company): the dialog says what will be paused that day. */
+  pause?: { planName: string; over: readonly PlanOver[] } | null;
 }) {
   const t = useTranslations("billing.subscription");
   const format = useFormatter();
@@ -180,6 +185,7 @@ export function CancelButton({
         </>
       }
     >
+      {pause === null ? null : <PausePreviewNote planName={pause.planName} over={pause.over} />}
       {reasons.length === 0 ? null : (
         <Field label={t("cancel.reason")}>
           {(control) => (

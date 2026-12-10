@@ -85,6 +85,32 @@ describe("requireContext", () => {
     await expect(requireContext(loader)).rejects.toThrow("REDIRECT /sign-in?returnTo=%2Fapp");
   });
 
+  it("tells the person why when the company or the client space ended under them", async () => {
+    login(productionEnv());
+    const refused = (status: number, reason: string) => () =>
+      Promise.resolve({
+        ok: false as const,
+        error: { kind: "http", status, body: { success: false, data: { reason } } },
+      });
+    await expect(requireContext(refused(401, "organization_suspended"))).rejects.toThrow(
+      "REDIRECT /sign-in?support=suspended",
+    );
+    await expect(requireContext(refused(403, "organization_closed"))).rejects.toThrow(
+      "REDIRECT /sign-in?support=closed",
+    );
+    // 2.1p: a client space its agency paused answers 409 (or 401 on the refresh)
+    await expect(requireContext(refused(409, "workspace_paused"))).rejects.toThrow(
+      "REDIRECT /sign-in?support=paused",
+    );
+    await expect(requireContext(refused(401, "workspace_paused"))).rejects.toThrow(
+      "REDIRECT /sign-in?support=paused",
+    );
+    // Any other 409 is not the end of a session
+    await expect(requireContext(refused(409, "already_canceled"))).rejects.toBeInstanceOf(
+      ContextUnavailableError,
+    );
+  });
+
   it("raises an error for the error page on any other failure", async () => {
     login(productionEnv());
     const loader = () => Promise.resolve({ ok: false as const, error: { kind: "timeout" } });

@@ -4,6 +4,8 @@
  * (`GET /me/subscription/change/quote`) is the backend's own calculation: the web never works money out, it shows it.
  */
 
+import type { PlanOver } from "./plan-fit-rules";
+
 export interface ChangeQuote {
   kind: "upgrade" | "downgrade";
   /** `now`, or `period_end` (a downgrade waits for the end of the period). */
@@ -23,6 +25,8 @@ export interface ChangeQuote {
   effectiveAt: string;
   newPeriodStart: string;
   newPeriodEnd: string;
+  /** What the target plan would not fit: not empty, the change is refused until the company adjusts. */
+  over: readonly PlanOver[];
 }
 
 /**

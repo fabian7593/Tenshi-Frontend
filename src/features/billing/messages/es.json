@@ -135,6 +135,34 @@
       "change": "Cambiar de plan",
       "askOwner": "Pide al dueño o a un admin de la empresa que cambie el plan."
     },
+    "over": {
+      "title": "{plan} no alcanza para lo que tienes ahora",
+      "members": "Tienes {used, plural, one {# persona} other {# personas}} y {plan} permite {limit}. Quita {excess} o elige otro plan.",
+      "membersInvited": "Tienes {used, plural, one {# persona} other {# personas}} (contando {invitations, plural, one {# invitación pendiente} other {# invitaciones pendientes}}) y {plan} permite {limit}. Quita {excess} o elige otro plan.",
+      "clientWorkspaces": "Tienes {used, plural, one {# espacio de cliente activo} other {# espacios de clientes activos}} y {plan} permite {limit}. Pausa o entrega {excess} o elige otro plan.",
+      "other": "Usas {used} {name} y {plan} permite {limit}. Baja {excess} o elige otro plan.",
+      "toMembers": "Ir a Miembros",
+      "toInvitations": "Ir a Invitaciones",
+      "toClients": "Ir a Clientes"
+    },
+    "pause": {
+      "line": "Se {total, plural, one {pausará} other {pausarán}} {things}.",
+      "people": "{count, plural, one {# persona} other {# personas}}",
+      "workspaces": "{count, plural, one {# espacio de cliente} other {# espacios de clientes}}",
+      "both": "{people} y {workspaces}",
+      "nothingDeleted": "No se borra nada; vuelven solos si subes de plan.",
+      "invitations": "{count, plural, one {Se cancela # invitación pendiente.} other {Se cancelan # invitaciones pendientes.}} Puedes enviarlas de nuevo después.",
+      "fits": "Todo lo que tienes cabe en {name}: no se pausará nada.",
+      "chooseMembers": "Elegir quién sigue activo",
+      "chooseClients": "Elegir qué clientes siguen activos"
+    },
+    "backTo": {
+      "title": "¿Volver a {name}?",
+      "when": "Mantienes {current} hasta el {date}, el fin del período que ya pagaste. Ese día tu cuenta pasa a {name} y no se cobra nada más.",
+      "confirm": "Volver a {name}",
+      "keep": "Mantener {current}",
+      "done": "Listo. Tu cuenta pasa a {name} el {date}."
+    },
     "checkout": {
       "metaTitle": "Pagar",
       "title": "Pagar",
@@ -319,6 +347,8 @@
       "trialUsed": "Ya usaste tu prueba gratis",
       "buy": "Elegir {name}",
       "change": "Cambiar a {name}",
+      "backTo": "Volver a {name}",
+      "returning": "Tu cuenta vuelve a {name} el {date}.",
       "back": "Volver a la suscripción",
       "readOnly": "Pide al dueño o a un admin de la empresa que elija o cambie el plan.",
       "chosen": "Elegiste {name} en la página de precios.",
@@ -482,11 +512,20 @@
         "day": "{amount} {name} por día",
         "week": "{amount} {name} por semana",
         "month": "{amount} {name} por mes",
-        "lifetime": "{amount} {name} en total"
+        "lifetime": "Hasta {amount} {name}"
       },
       "credits": "{amount} créditos de {type} cada periodo",
       "creditTypes": {
         "ai": "IA"
+      },
+      "metrics": {
+        "members": "personas",
+        "client_workspaces": "espacios de clientes",
+        "exports_per_month": "exportaciones"
+      },
+      "features": {
+        "branding": "Tu logo y tus colores",
+        "white_label": "Marca blanca: oculta nuestra marca"
       }
     },
     "plans": {

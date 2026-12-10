@@ -72,13 +72,19 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
           logo: branding.logoSrc,
           poweredBy: branding.hidePoweredBy ? null : publicConfig.brandName,
         };
-  // The client spaces an agency person may enter: asked only for people who work inside an agency or one of its clients
+  // The companies of the person (multi-tenant): asked first, because an agency among them shows its client spaces
+  const listed = context.tenancy === "multi" ? await listOrganizations(session) : null;
+  const mine = listed?.ok === true ? listed.value : [];
+  // The client spaces an agency person may enter: asked for people inside an agency or one of its clients, and for
+  // anyone with an agency among their companies (they see its clients from any company: multi-tenant 3.8)
   const inAgency =
-    context.organization?.kind === "agency" || context.organization?.kind === "client";
+    context.organization?.kind === "agency" ||
+    context.organization?.kind === "client" ||
+    mine.some((item) => item.kind === "agency");
   const enterable = saas.subAccounts && inAgency ? await listEnterable(session) : null;
   const clientGroups = new Map<
     string,
-    { id: string; name: string; suspended: boolean; current: boolean }[]
+    { id: string; name: string; suspended: boolean; paused: boolean; current: boolean }[]
   >();
   for (const item of enterable?.ok === true ? enterable.value : []) {
     const group = clientGroups.get(item.agencyName) ?? [];
@@ -86,6 +92,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
       id: item.id,
       name: item.name,
       suspended: item.status === "suspended",
+      paused: item.paused,
       current: item.id === context.organization?.id,
     });
     clientGroups.set(item.agencyName, group);
@@ -117,8 +124,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
 
   let organizations: ShellOrganization[] = [];
   if (context.tenancy === "multi") {
-    const listed = await listOrganizations(session);
-    organizations = listed.ok ? listed.value : [];
+    organizations = mine;
     if (
       context.organization !== null &&
       !inClientGroup &&

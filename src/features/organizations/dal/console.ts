@@ -29,7 +29,16 @@ const companyWire = z.object({
   plan_code: text,
   plan_name: text,
   subscription_status: text,
+  /** 2.1p: the oldest active owner (null: none, like a client space its agency still owns) and how many it has. */
+  owner: z.object({ id: z.string(), name: z.string(), email: z.string() }).nullish().catch(null),
+  owners_count: z.number().nullish(),
+  /** 2.1p: what the company really is, with its agency and whether it is a paused client space. */
+  kind: z.enum(["standard", "agency", "client"]).nullish().catch(null),
+  agency: z.object({ id: z.string(), name: z.string() }).nullish().catch(null),
+  paused: z.boolean().nullish(),
 });
+
+export type CompanyKind = "standard" | "agency" | "client";
 
 export interface CompanyRow {
   id: string;
@@ -43,10 +52,24 @@ export interface CompanyRow {
   members: number;
   planName: string | null;
   subscriptionStatus: string | null;
+  /** The oldest active owner: its name (empty when the account has none) and email; `null` when it has none. */
+  owner: { name: string; email: string } | null;
+  /** How many active owners it has (`+1` next to the owner when there are more). */
+  ownersCount: number;
+  kind: CompanyKind;
+  /** The agency of a client space, as the backend names it. */
+  agencyName: string | null;
+  /** A paused client space: nobody enters it. */
+  paused: boolean;
 }
 
 function toRow(wire: z.infer<typeof companyWire>): CompanyRow {
   return {
+    owner: wire.owner == null ? null : { name: wire.owner.name, email: wire.owner.email },
+    ownersCount: wire.owners_count ?? (wire.owner == null ? 0 : 1),
+    kind: wire.kind ?? "standard",
+    agencyName: wire.kind === "client" ? (wire.agency?.name ?? null) : null,
+    paused: wire.paused === true,
     id: String(wire.id),
     name: wire.name,
     // A status the web does not know is shown as closed: nothing can be done to it from here

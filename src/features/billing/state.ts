@@ -6,6 +6,7 @@ import type { BillingDetailsValues } from "./billing-details-rules";
 import type { ProofView } from "./payment-list-rules";
 import type { PriceView } from "./plan-rules";
 import type { Target } from "./admin-rules";
+import type { PlanOver } from "./plan-fit-rules";
 import type { QuotaNotice } from "./quota";
 
 /** Result of an action on a plan: done, or the codes of what failed (the screen writes its own text for them). */
@@ -36,6 +37,8 @@ export interface TrialState {
   view?: ErrorView;
   /** The refusal was a quota of the plan: the screen draws `LimitReached` with it. */
   quota?: QuotaNotice;
+  /** The plan does not fit what the company has (`409 plan_over_limit`): the screen draws `OverNotice`. */
+  over?: PlanOver[];
   endsAt?: string;
 }
 
@@ -44,6 +47,7 @@ export interface QuoteState {
   quote?: ChangeQuote;
   view?: ErrorView;
   quota?: QuotaNotice;
+  over?: PlanOver[];
 }
 
 /** Result of a change of plan: when it applies and whether it waits for the end of the period. */
@@ -51,6 +55,7 @@ export interface ChangeState {
   ok?: true;
   view?: ErrorView;
   quota?: QuotaNotice;
+  over?: PlanOver[];
   scheduled?: boolean;
   effectiveAt?: string;
 }

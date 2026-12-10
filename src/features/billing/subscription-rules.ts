@@ -221,6 +221,10 @@ export type CardOffer =
   /** A price that is paid now: the checkout. `trialUsed`: it has a trial but this owner already had it. */
   | { kind: "buy"; trialUsed: boolean }
   | { kind: "change" }
+  /** The default plan while a subscription runs: going back to it is a cancel at the end of the period (`on`). */
+  | { kind: "backToDefault"; on: string }
+  /** The subscription already ends: the account goes back to the default plan on `on`. */
+  | { kind: "returning"; on: string }
   /** A free price, or one the screen does not change to. */
   | { kind: "none" };
 
@@ -240,12 +244,19 @@ export function offerFor(input: {
   const { plan, price, current, subscription, trialAvailable, trialMode } = input;
   if (isCurrentPrice(plan, price, current) && (subscription !== null || plan.isDefault))
     return { kind: "current" };
-  if (price === null || price.amount <= 0) return { kind: "none" };
-  if (
+  const over =
     subscription === null ||
     subscription.status === "canceled" ||
-    subscription.status === "expired"
-  ) {
+    subscription.status === "expired";
+  // The free default plan is never "bought": while a subscription runs, its card is the way back (a cancel)
+  if (plan.isDefault && !over && (price === null || price.amount <= 0)) {
+    const on = subscription.currentPeriodEnd;
+    return subscription.cancelAtPeriodEnd
+      ? { kind: "returning", on }
+      : { kind: "backToDefault", on };
+  }
+  if (price === null || price.amount <= 0) return { kind: "none" };
+  if (over) {
     if (price.trialDays > 0 && trialAvailable)
       return trialMode === "end"
         ? { kind: "startTrial", days: price.trialDays }

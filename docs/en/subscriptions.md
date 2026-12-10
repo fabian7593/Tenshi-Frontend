@@ -64,13 +64,13 @@ The rule is the usual one, and the backend applies it; the web shows what it wil
   you paid for it. Nothing is charged and nothing is refunded.
 - **During the free trial** every change applies now and nothing is charged.
 
-A worked example. Pro costs $19 a month and Team $49 a month. The current period runs from November 27 to December 27
+A worked example. Pro costs $19 a month and Agency $49 a month. The current period runs from November 27 to December 27
 (30 days) and today is December 7, so 10 days were used and 20 are left.
 
-| You do                   | When it applies  | What you pay now                                      | What happens next                                        |
-| ------------------------ | ---------------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| Go from Pro up to Team   | December 7 (now) | $49.00 − credit of $12.67 (20/30 of $19) = **$36.33** | New period December 7 to January 6, at $49 from then on. |
-| Go from Team down to Pro | December 27      | Nothing                                               | You keep Team until December 27, then Pro at $19.        |
+| You do                     | When it applies  | What you pay now                                      | What happens next                                        |
+| -------------------------- | ---------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| Go from Pro up to Agency   | December 7 (now) | $49.00 − credit of $12.67 (20/30 of $19) = **$36.33** | New period December 7 to January 6, at $49 from then on. |
+| Go from Agency down to Pro | December 27      | Nothing                                               | You keep Agency until December 27, then Pro at $19.      |
 
 The quote shows exactly these lines (**Charged now**, **Credit for the time you did not use**, **Applies**, **New
 period**) before the confirm button, so nobody is surprised by an amount.
@@ -87,6 +87,70 @@ dialog says so and only has **Close**; it never changes anything without paying.
 
 A downgrade waits, so it can be undone. While it waits, the Plan tab shows «Changes to Pro on December 27, 2026» with
 the button **Undo the change**. After the day it applied, it is a normal change.
+
+### Going down only when it fits
+
+A smaller paid plan can only be chosen when what the company has today fits in it. Before showing the cards,
+`/billing/plans` asks the backend whether each smaller plan fits (`GET /me/subscription/fit`). When one does not, its
+card keeps the button **disabled** and shows a notice with one sentence per limit that is over, and a link to the page
+where you fix it:
+
+> **Pro does not fit what you have now**
+> You have 9 people (counting 2 pending invitations) and Pro allows 8. Remove 1 or choose another plan.
+> [Go to Members] [Go to Invitations]
+
+> You have 3 active client workspaces and Pro allows 1. Pause or hand over 2 or choose another plan. [Go to Clients]
+
+Pending invitations count as people, because each one takes a seat the moment it is accepted. Once you removed what is
+over, come back to the plans: the button works again.
+
+If something grows between opening the dialog and confirming (someone accepts an invitation in the meantime), the backend
+refuses the change with `409 plan_over_limit` and the dialog shows the same notice instead of the confirm button.
+
+Which one do I choose? Blocking a smaller plan until it fits, or letting it through and pausing what is over: for a paid
+plan this screen blocks, because the person is choosing and can adjust first; nothing disappears by surprise. This is
+the industry standard (Slack, Atlassian and Vercel ask you to remove seats or projects before a smaller paid plan).
+Going back to the free plan is the one exception, below.
+
+## Back to Free
+
+While a subscription runs, the card of the free plan (the plan marked as default) says **Back to Free** instead of being
+hidden. Going back is a cancel at the end of the period, so it is **never blocked**: the customer must always be able to
+stop paying. The dialog says when and what happens:
+
+> **Back to Free?**
+> You keep Pro until December 27, 2026, the end of the period you already paid. That day your account moves to Free and
+> nothing more is charged.
+> 2 people will be paused. 1 pending invitation is canceled. You can send them again later.
+> Nothing is deleted; they come back by themselves if you move up again.
+> [Choose who stays active] [Choose which clients stay active]
+>
+> [Keep Pro] [Back to Free]
+
+After confirming, the toast says «Done. Your account moves to Free on December 27, 2026.», the card says «Your account
+goes back to Free on December 27, 2026.» and the Plan tab offers **Resume subscription** until that day. **Cancel
+subscription** on `/billing` shows the same preview of what will be paused.
+
+### What is paused that day, and in which order
+
+When the period ends, the backend makes the company fit the free plan, in this order:
+
+1. **Pending invitations**, the newest first, are canceled.
+2. **Members** who joined last are paused (never the owner). They show «Paused by the plan» in Members, with an (i)
+   that explains it. They take no seat and keep everything they had.
+3. **Client spaces** of an agency, the newest first, are paused. Nobody enters them; nothing inside is deleted.
+
+The people affected get a notice: the owner reads what did not fit (it opens `/billing/plans`), and each paused member
+reads that their access is on pause because of the plan (it opens **My account > Companies**).
+
+Everything comes back by itself when the company moves to a plan with room. To bring one person back sooner, open the
+menu of their row in Members and choose **Reactivate**: it takes a free seat, and without one the dialog says so and the
+plan sheet of the app offers **Change plan**.
+
+Which one do I choose? Letting the backend choose, or choosing yourself: if it matters who stays, remove or pause them
+yourself before the day (the links of the dialog go straight there); otherwise let the backend pause the newest. Pausing
+instead of deleting, and the newest first, is the industry standard for a downgrade to free (Slack keeps the history,
+Atlassian and Vercel ask you to choose or pause the extra).
 
 ## Canceling and resuming
 
@@ -166,6 +230,11 @@ When the platform suspends or closes a company, the people who are inside lose t
 land on the sign-in page with a notice: «The company you were in was suspended. You were signed out» (or «closed»). The
 notice is shown once, and signing in again works for their other companies.
 
+The same happens inside a client space its agency paused: the next page lands on the sign-in page with «The client space
+you were in was paused by its agency, so nobody can enter it for now». Someone who tries to switch into a paused space from an old page goes to **My
+account > Companies** with a notice instead. A paused space is listed there grey, with «Paused» and an (i) that says
+who resumes it, and it cannot be entered.
+
 ## Errors you can see
 
 | Situation                                      | What the screen says                                                                  |
@@ -176,6 +245,8 @@ notice is shown once, and signing in again works for their other companies.
 | Cancel what is already over                    | That subscription is already over.                                                    |
 | A change that would charge, with no way to pay | «This change charges money and there is no way to pay here yet. Nothing was changed.» |
 | A plan limit                                   | The notice of limits, with or without **Change plan**.                                |
+| A smaller plan that does not fit               | The notice «Pro does not fit what you have now», one sentence per limit, with links.  |
+| Reactivate a member with no free seat          | «Your plan has no free seats (5 of 5 in use).» and **Change plan**.                   |
 
 Each change that is sent carries an idempotency key, so pressing twice, or a retry after a network failure, never does it
 twice.

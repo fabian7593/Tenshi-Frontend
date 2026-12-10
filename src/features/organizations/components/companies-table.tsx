@@ -10,8 +10,14 @@ import {
   type DataColumn,
   type DataFilter,
 } from "@/components/ui";
+import { KindBadge } from "@/components/shell/company-parts";
 import type { TableState } from "@/lib/table";
-import { COMPANIES_TABLE, COMPANY_STATUSES, type CompanyStatus } from "../console-rules";
+import {
+  COMPANIES_TABLE,
+  COMPANY_KINDS,
+  COMPANY_STATUSES,
+  type CompanyStatus,
+} from "../console-rules";
 import type { CompanyRow } from "../dal/console";
 
 const TONES: Record<CompanyStatus, "success" | "warning" | "neutral"> = {
@@ -20,13 +26,22 @@ const TONES: Record<CompanyStatus, "success" | "warning" | "neutral"> = {
   closed: "neutral",
 };
 
-/** The status of a company as a badge; a scheduled closing adds a second one with the last day. */
+/**
+ * The status of a company as a badge; a scheduled closing adds a second one with the last day, and a client space its
+ * agency paused says "Paused".
+ */
 export function CompanyStatusBadges({ company }: { company: CompanyRow }) {
   const t = useTranslations("organizations.console");
   const format = useFormatter();
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <Badge tone={TONES[company.status]}>{t(`status.${company.status}`)}</Badge>
+      {company.paused && company.status === "active" ? (
+        <Badge tone="neutral" data-testid="company-paused">
+          {t("status.paused")}
+        </Badge>
+      ) : (
+        <Badge tone={TONES[company.status]}>{t(`status.${company.status}`)}</Badge>
+      )}
       {company.closingAt !== null && company.status !== "closed" ? (
         <Badge tone="warning">
           {t("status.closingOn", {
@@ -34,6 +49,45 @@ export function CompanyStatusBadges({ company }: { company: CompanyRow }) {
           })}
         </Badge>
       ) : null}
+    </span>
+  );
+}
+
+/** The kind of a company in the console: the same mark as the switcher, and "Standard" in words (here it is a column). */
+export function CompanyKind({ company }: { company: Pick<CompanyRow, "kind" | "agencyName"> }) {
+  const t = useTranslations("organizations.console");
+  return company.kind === "standard" ? (
+    <span className="text-sm text-muted">{t("kind.standard")}</span>
+  ) : (
+    <KindBadge organization={company} />
+  );
+}
+
+/** The oldest owner of a company: name and email, and "+N" when it has more owners. */
+export function OwnerCell({ company }: { company: CompanyRow }) {
+  const t = useTranslations("organizations.console");
+  if (company.owner === null) return <span className="text-sm text-muted">{t("noOwner")}</span>;
+  const more = company.ownersCount - 1;
+  return (
+    // Blocks, not a flex row: both lines follow the side of the cell (start in a table, end in the cards of a phone)
+    <span className="block min-w-0" data-testid="company-owner">
+      <span className="block break-words">
+        <span className="font-medium">
+          {company.owner.name.trim() === "" ? company.owner.email : company.owner.name}
+        </span>
+        {more > 0 ? (
+          <Badge
+            tone="neutral"
+            className="ms-1.5 align-middle"
+            title={t("moreOwners", { count: more })}
+          >
+            +{more}
+          </Badge>
+        ) : null}
+      </span>
+      {company.owner.name.trim() === "" ? null : (
+        <span className="block truncate text-xs text-muted">{company.owner.email}</span>
+      )}
     </span>
   );
 }
@@ -65,9 +119,21 @@ export function CompaniesTable({
       ),
     },
     {
+      id: "owner",
+      header: t("columns.owner"),
+      card: "detail",
+      cell: (row) => <OwnerCell company={row} />,
+    },
+    {
+      id: "kind",
+      header: t("columns.kind"),
+      priority: 2,
+      cell: (row) => <CompanyKind company={row} />,
+    },
+    {
       id: "plan",
       header: t("columns.plan"),
-      priority: 2,
+      priority: 3,
       cell: (row) => row.planName ?? t("noPlan"),
     },
     {
@@ -89,6 +155,11 @@ export function CompaniesTable({
       id: "status",
       label: t("columns.status"),
       options: COMPANY_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
+    },
+    {
+      id: "kind",
+      label: t("columns.kind"),
+      options: COMPANY_KINDS.map((value) => ({ value, label: t(`kind.${value}`) })),
     },
   ];
   return (

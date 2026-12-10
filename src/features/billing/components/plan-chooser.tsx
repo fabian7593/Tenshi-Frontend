@@ -17,19 +17,23 @@ import {
   type PageInterval,
   type PlanView,
 } from "../plan-rules";
+import type { FitMap, PlanOver } from "../plan-fit-rules";
 import type { QuotaNotice } from "../quota";
 import { offerFor, type MySubscription } from "../subscription-rules";
+import { BackToDefaultDialog } from "./back-to-default";
 import { CardAction } from "./card-action";
 import { ChangeDialog } from "./change-dialog";
 import { IntervalSwitch } from "./interval-switch";
 import { LimitReached } from "./limit-reached";
+import { OverNotice } from "./over-notice";
 import { PriceCard } from "./price-card";
 
 /**
  * The screen that chooses or changes the plan: the same cards as the price page, the plan of the account marked, the
  * plan the person chose before (kept on the server, with the cookie as a fallback) pointed out and then used up. With no
  * subscription a price with a free trial and no card at the start starts the trial (once); anything that pays goes to the
- * checkout; with a subscription, another recurring price opens the quote of the change.
+ * checkout; with a subscription, another recurring price opens the quote of the change and the default plan is the way
+ * back ("Back to Free"). A plan that does not fit what the company has now keeps its button off and says what is over.
  */
 export function PlanChooser({
   plans,
@@ -40,9 +44,12 @@ export function PlanChooser({
   intent: arrived,
   canceled = false,
   payable,
+  fits = {},
 }: {
   /** The backend has a way to pay that this web can use: without it no card leads to the checkout. */
   payable: boolean;
+  /** What each plan would not fit, by code (`GET /me/subscription/fit`); a plan that fits is not in it. */
+  fits?: FitMap;
   /** The customer came back from a checkout they canceled: nothing was charged. */
   canceled?: boolean;
   plans: readonly PlanView[];
@@ -68,9 +75,11 @@ export function PlanChooser({
     chosenPrice?.interval === "year" && intervals.includes("year") ? "year" : "month",
   );
   const [changing, setChanging] = useState<{ priceId: number; name: string } | null>(null);
+  const [backing, setBacking] = useState<{ name: string; code: string; on: string } | null>(null);
   const [started, setStarted] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [quota, setQuota] = useState<QuotaNotice | null>(null);
+  const [over, setOver] = useState<{ name: string; items: PlanOver[] } | null>(null);
   const [pending, startTransition] = useTransition();
   const key = useRef<string | null>(null);
   const saving = yearlySavingPercent(plans);
@@ -85,6 +94,7 @@ export function PlanChooser({
 
   const startTrial = (planCode: string, priceId: number) => {
     setFailure(undefined);
+    setOver(null);
     key.current ??= crypto.randomUUID();
     const attempt = key.current;
     startTransition(async () => {
@@ -95,7 +105,14 @@ export function PlanChooser({
         router.refresh();
       } else {
         setQuota(result.quota ?? null);
-        setFailure(result.quota === undefined ? errors.text(result.view) : undefined);
+        // The plan does not fit what the company has (`409 plan_over_limit`): the same notice as the card
+        const name = plans.find((plan) => plan.code === planCode)?.name ?? planCode;
+        setOver(result.over === undefined ? null : { name, items: result.over });
+        setFailure(
+          result.quota === undefined && result.over === undefined
+            ? errors.text(result.view)
+            : undefined,
+        );
         // The trial was used (even a second ago in another tab): the cards are drawn again without it
         if (result.view?.reason === "trial_not_available") router.refresh();
       }
@@ -119,6 +136,7 @@ export function PlanChooser({
         </InlineAlert>
       ) : null}
       {quota === null ? null : <LimitReached notice={quota} canChange={canManage} />}
+      {over === null ? null : <OverNotice planName={over.name} over={over.items} live />}
       {failure === undefined ? null : (
         <InlineAlert tone="danger">
           <p className="m-0">{failure}</p>
@@ -183,9 +201,14 @@ export function PlanChooser({
                     canManage={canManage}
                     payable={payable}
                     pending={pending}
+                    over={fits[plan.code] ?? []}
                     onStartTrial={startTrial}
                     onChange={(priceId, name) => {
                       setChanging({ priceId, name });
+                    }}
+                    onBackToDefault={() => {
+                      if (offer.kind === "backToDefault")
+                        setBacking({ name: plan.name, code: plan.code, on: offer.on });
                     }}
                   />
                 }
@@ -202,6 +225,17 @@ export function PlanChooser({
           planName={changing.name}
           onClose={() => {
             setChanging(null);
+          }}
+        />
+      )}
+      {backing === null ? null : (
+        <BackToDefaultDialog
+          defaultName={backing.name}
+          currentName={mine.plan?.name ?? ""}
+          on={backing.on}
+          over={fits[backing.code] ?? []}
+          onClose={() => {
+            setBacking(null);
           }}
         />
       )}

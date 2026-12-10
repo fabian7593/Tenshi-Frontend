@@ -33,6 +33,7 @@ const row = (id: string, userId: string, roleCode: string, name: string | null):
   userId,
   roleCode,
   status: "active",
+  pausedByPlan: false,
   firstName: name === null ? null : (name.split(" ")[0] ?? null),
   lastName: name === null ? null : (name.split(" ")[1] ?? null),
   email: name === null ? null : `${userId}@example.com`,

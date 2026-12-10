@@ -2,6 +2,7 @@ import { z } from "zod";
 import { INTERVALS, type Interval } from "../plan-rules";
 import { limitPeriodWire } from "./wire";
 import type { ChangeQuote } from "../change-rules";
+import { overWire, toOver } from "../plan-fit-rules";
 import {
   SUBSCRIPTION_STATUSES,
   type CurrentPlanView,
@@ -218,6 +219,15 @@ export const quoteWire = z.object({
   effective_at: z.string(),
   new_period_start: z.string(),
   new_period_end: z.string(),
+  /** Backend 2.1p: what the target plan would not fit (empty when it fits). */
+  over: z.array(overWire).nullish(),
+});
+
+/** `data` of `GET /me/subscription/fit`. */
+export const fitWire = z.object({
+  plan_code: z.string(),
+  fits: z.boolean(),
+  over: z.array(overWire),
 });
 
 export function toQuote(wire: z.infer<typeof quoteWire>): ChangeQuote {
@@ -237,5 +247,6 @@ export function toQuote(wire: z.infer<typeof quoteWire>): ChangeQuote {
     effectiveAt: wire.effective_at,
     newPeriodStart: wire.new_period_start,
     newPeriodEnd: wire.new_period_end,
+    over: (wire.over ?? []).map(toOver),
   };
 }

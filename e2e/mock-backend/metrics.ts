@@ -119,7 +119,7 @@ export function createMetricsMock() {
                   subscribers: 8,
                   mrr: { USD: usd - 4500, CRC: 450_000 },
                 },
-                { plan_code: "team", plan_name: "Team", subscribers: 4, mrr: { USD: 4500 } },
+                { plan_code: "agency", plan_name: "Agency", subscribers: 4, mrr: { USD: 4500 } },
                 { plan_code: "old", plan_name: null, subscribers: 1, mrr: {} },
               ],
           new_subscriptions: count(Math.round(days / 6)),

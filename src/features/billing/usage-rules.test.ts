@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { levelOf, percentOf, reachedOf, worstLevel, type UsageMetric } from "./usage-rules";
 
-const metric = (used: number, limit: number | null, name = "matches_per_week"): UsageMetric => ({
+const metric = (used: number, limit: number | null, name = "exports_per_month"): UsageMetric => ({
   metric: name,
-  period: "week",
+  period: "month",
   limit,
   used,
   remaining: limit === null ? null : Math.max(0, limit - used),
@@ -38,9 +38,7 @@ describe("worstLevel and reachedOf", () => {
     expect(worstLevel([metric(1, 100), metric(100, 100), metric(85, 100)])).toBe("danger");
   });
   it("names the metrics at their limit", () => {
-    const full = metric(10, 10, "saved_searches");
-    expect(reachedOf([metric(1, 100), full]).map((item) => item.metric)).toEqual([
-      "saved_searches",
-    ]);
+    const full = metric(10, 10, "projects");
+    expect(reachedOf([metric(1, 100), full]).map((item) => item.metric)).toEqual(["projects"]);
   });
 });

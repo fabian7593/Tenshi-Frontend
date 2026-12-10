@@ -55,6 +55,7 @@ export async function loadClients(
       totals: {
         clients: totals.clients,
         members: totals.members,
+        paused: totals.paused,
         byStatus: totals.by_status,
         byPlan: totals.by_plan.map((item) => ({
           code: item.plan_code,
@@ -71,6 +72,8 @@ export async function loadClients(
         members: item.members,
         planName: item.plan.name,
         planCode: item.plan.code,
+        paused: item.paused,
+        pausedReason: item.paused ? (item.paused_reason ?? "manual") : null,
         createdAt: item.created_date,
       })),
       total: result.value.pagination?.total ?? items.length,
@@ -131,6 +134,46 @@ export async function removeAssignment(
 ): Promise<Result<true, ApiError>> {
   const result = await call(session, "DELETE", `${base(id)}/assignments`, assignmentsEnvelope, {
     query: { user_id: userId },
+  });
+  return result.ok ? { ok: true, value: true } : result;
+}
+
+/**
+ * `POST /organization/clients/{id}/pause`: nobody enters the space (every session inside ends), it stops counting
+ * against the plan of the agency, and nothing is deleted. `409 workspace_paused` when it is paused already.
+ */
+export async function pauseClient(
+  session: SessionData,
+  id: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "POST", `${base(id)}/pause`, envelope(workspaceWire));
+  return result.ok ? { ok: true, value: true } : result;
+}
+
+/**
+ * `POST /organization/clients/{id}/resume`: the space works again. It needs a free client space in the plan of the
+ * agency: `402 client_workspaces_limit` otherwise (pause another one, or move to a plan with more).
+ */
+export async function resumeClient(
+  session: SessionData,
+  id: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "POST", `${base(id)}/resume`, envelope(workspaceWire));
+  return result.ok ? { ok: true, value: true } : result;
+}
+
+const closedWire = z.object({ status: z.string(), closes_at: z.string().nullish() });
+
+/**
+ * `DELETE /organization/delete?id=` of a PAUSED space: the agency closes it from outside (nobody can enter a paused
+ * space). Nothing is deleted. Any other space of someone else answers `404`.
+ */
+export async function closeClient(
+  session: SessionData,
+  id: string,
+): Promise<Result<true, ApiError>> {
+  const result = await call(session, "DELETE", "/organization/delete", envelope(closedWire), {
+    query: { id },
   });
   return result.ok ? { ok: true, value: true } : result;
 }

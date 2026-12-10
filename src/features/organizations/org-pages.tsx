@@ -139,6 +139,7 @@ export async function MembersPage({ searchParams }: { searchParams: Promise<Sear
     since: row.since,
     isSelf: isSelf(row, context),
     suspended: row.status === "suspended",
+    pausedByPlan: row.pausedByPlan,
     canManage: canManageMember(row, known, context),
     canTransfer: canTransferTo(row, context),
   }));

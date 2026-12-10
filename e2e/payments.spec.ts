@@ -26,7 +26,7 @@ test.beforeEach(async ({ request, page }) => {
   await refreshPrices(page);
 });
 
-const TEAM_MONTHLY = "/billing/checkout?kind=buy&plan=team&price=3";
+const AGENCY_MONTHLY = "/billing/checkout?kind=buy&plan=agency&price=3";
 const pay = (page: Page) => page.getByTestId("checkout-pay");
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -50,7 +50,7 @@ test.describe("the bank asks for confirmation (3-D Secure)", () => {
   }) => {
     await setUp(page, request, { trialAvailable: false, providers: "fake", pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "Card that asks for confirmation (3-D Secure)");
     await pay(page).click();
     await expect(page.getByRole("heading", { name: /3-D Secure/ })).toBeVisible();
@@ -68,7 +68,7 @@ test.describe("the bank asks for confirmation (3-D Secure)", () => {
   }) => {
     await setUp(page, request, { trialAvailable: false, providers: "fake", pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pickCard(page, "Card that asks for confirmation (3-D Secure)");
     await pay(page).click();
     await page.getByRole("button", { name: "Fail" }).click();
@@ -86,7 +86,7 @@ test.describe("paying by transfer", () => {
   }) => {
     await setUp(page, request, { trialAvailable: false, providers: "manual" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("manual-payment")).toBeVisible();
     await expect(page.getByLabel("Reference")).toHaveValue(/^PAY-/);
@@ -112,7 +112,7 @@ test.describe("paying by transfer", () => {
   test("a payment that waits for the receipt can be canceled", async ({ page, request }) => {
     await setUp(page, request, { trialAvailable: false, providers: "manual" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await page.getByTestId("manual-cancel").click();
     await expect.poll(async () => (await billing(request)).payments[0]?.status).toBe("canceled");
@@ -121,7 +121,7 @@ test.describe("paying by transfer", () => {
   test("a receipt that is rejected asks for a new one", async ({ page, request }) => {
     await setUp(page, request, { trialAvailable: false, providers: "manual" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await sendProof(page);
     const id = (await billing(request)).payments[0]?.id;
@@ -138,7 +138,7 @@ test.describe("coupons", () => {
   }) => {
     await setUp(page, request, { trialAvailable: false, providers: "fake", pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await page.getByTestId("coupon-open").click();
     await page.getByTestId("coupon-input").fill("summer20");
     await page.getByTestId("coupon-apply").click();
@@ -158,7 +158,7 @@ test.describe("coupons", () => {
   }) => {
     await setUp(page, request, { trialAvailable: false, providers: "fake" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await page.getByTestId("coupon-open").click();
     for (const [code, text] of [
       ["NOPE", /does not exist/],
@@ -191,7 +191,7 @@ test.describe("my payments, receipts and billing details", () => {
   }) => {
     await setUp(page, request, { trialAvailable: false, providers: "fake", pollsToSucceed: 1 });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("return-status")).toHaveAttribute("data-view", "success", {
       timeout: 20_000,
@@ -278,7 +278,7 @@ test.describe("a double click makes one payment", () => {
   test("by transfer too", async ({ page, request }) => {
     await setUp(page, request, { trialAvailable: false, providers: "manual" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).dblclick();
     await expect(page.getByTestId("manual-payment")).toBeVisible();
     expect((await billing(request)).payments).toHaveLength(1);
@@ -290,7 +290,7 @@ test.describe("layout, themes and keyboard", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await setUp(page, request, { trialAvailable: false, providers: "manual" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).click();
     await expect(page.getByTestId("manual-payment")).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -309,7 +309,7 @@ test.describe("layout, themes and keyboard", () => {
       await signIn(page, USERS.client);
       // Signing in sets the theme to "system": the one under test is chosen after it
       await useTheme(page, theme);
-      await open(page, TEAM_MONTHLY);
+      await open(page, AGENCY_MONTHLY);
       await pay(page).click();
       await expect(page.getByTestId("manual-payment")).toBeVisible();
       await expectNoViolations(page, `transfer ${theme}`);
@@ -323,7 +323,7 @@ test.describe("layout, themes and keyboard", () => {
   test("the transfer path works with the keyboard alone", async ({ page, request }) => {
     await setUp(page, request, { trialAvailable: false, providers: "manual" });
     await signIn(page, USERS.client);
-    await open(page, TEAM_MONTHLY);
+    await open(page, AGENCY_MONTHLY);
     await pay(page).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("manual-payment")).toBeVisible();

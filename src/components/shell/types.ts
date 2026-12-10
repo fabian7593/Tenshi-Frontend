@@ -36,6 +36,14 @@ export interface ShellOrganization {
   suspended?: boolean;
   /** Why it is suspended, when the backend tells this person (the owner); `null` or missing otherwise. */
   suspendedReason?: string | null;
+  /**
+   * What the company is to this person (backend 2.1p): an agency, a client space of an agency (`agencyName` says which,
+   * only when the backend sends it), or a standard company (no mark: it is the normal case).
+   */
+  kind?: "standard" | "agency" | "client";
+  agencyName?: string | null;
+  /** A client space its agency paused: it is listed in grey and cannot be entered. */
+  paused?: boolean;
 }
 
 /** State of the "new company" form of the switcher: nothing yet, or the codes of what failed. */
@@ -57,7 +65,14 @@ export interface ShellCompanyBrand {
 export interface ShellClientGroup {
   agencyName: string;
   /** `current`: the space the person is in now (marked; choosing it again does nothing). */
-  items: readonly { id: string; name: string; suspended?: boolean; current?: boolean }[];
+  items: readonly {
+    id: string;
+    name: string;
+    suspended?: boolean;
+    /** Paused by the agency: listed in grey, it cannot be entered. */
+    paused?: boolean;
+    current?: boolean;
+  }[];
 }
 
 export interface ShellActions {

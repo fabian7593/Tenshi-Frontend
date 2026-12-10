@@ -62,10 +62,10 @@ test.describe("the subscriptions of the platform", () => {
     await dialog.getByPlaceholder("Search by name").fill("glob");
     await dialog.getByRole("radio", { name: /Globex/ }).click();
     await dialog.getByRole("combobox", { name: "Plan" }).click();
-    await page.getByRole("option", { name: "Team" }).click();
+    await page.getByRole("option", { name: "Agency" }).click();
     await dialog.getByRole("button", { name: "Give plan" }).click();
     await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
-    await expect(row(page, "Globex")).toContainText("Team");
+    await expect(row(page, "Globex")).toContainText("Agency");
 
     // Extend: a day in the past is refused by the form, a day in the future is saved
     await menu(page, "Globex", "Extend the end");

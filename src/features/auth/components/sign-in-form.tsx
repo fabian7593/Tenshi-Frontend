@@ -30,7 +30,7 @@ export interface SignInNotice {
    * The visit of the platform to a company ran out of time, or the company was suspended or closed while the person was
    * in it.
    */
-  support?: "ended" | "suspended" | "closed";
+  support?: "ended" | "suspended" | "closed" | "paused";
 }
 
 /** The sign-in card: one email, one password, one action. A wrong answer keeps the email and never the password. */
@@ -54,7 +54,7 @@ export function SignInForm({
 }) {
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(signInAction, {});
-  let alert: { tone: "danger" | "success"; text: string } | null = null;
+  let alert: { tone: "danger" | "warning" | "success"; text: string } | null = null;
   if (state.error === "accountLocked") alert = null;
   else if (state.error !== undefined) alert = { tone: "danger", text: t(`errors.${state.error}`) };
   else if (notice.reset === true) alert = { tone: "success", text: t("signIn.resetDone") };
@@ -63,7 +63,11 @@ export function SignInForm({
   else if (notice.left === true) alert = { tone: "success", text: t("signIn.left") };
   else if (notice.transferred === true) alert = { tone: "success", text: t("signIn.transferred") };
   else if (notice.support !== undefined)
-    alert = { tone: "danger", text: t(`signIn.support.${notice.support}`) };
+    alert = {
+      // A paused client space is not a failure: the person is told why, and their other companies are still there
+      tone: notice.support === "paused" ? "warning" : "danger",
+      text: t(`signIn.support.${notice.support}`),
+    };
   else if (notice.expired === true) alert = { tone: "danger", text: t("errors.expired") };
   else if (notice.oauth !== undefined)
     alert = { tone: "danger", text: t(`oauthErrors.${notice.oauth}`) };

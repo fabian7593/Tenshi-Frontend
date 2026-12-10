@@ -95,14 +95,14 @@ test.describe("the terms at sign-up", () => {
 
   test("a sign-up with the plan chosen sends it to the server", async ({ page, request }) => {
     await intents(request, { consents: "on" });
-    await open(page, "/register?plan=team&price=3");
+    await open(page, "/register?plan=agency&price=3");
     await fillRegister(page, USERS.client);
     await page.getByLabel(/I accept the terms of service/).check();
     await page.getByLabel(/I accept the privacy policy/).check();
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
     expect((await intents(request)).intents[USERS.client]).toEqual({
-      plan_code: "team",
+      plan_code: "agency",
       price_id: 3,
     });
   });
@@ -245,7 +245,7 @@ test.describe("the legal pages", () => {
 
   test("the checkout links to them", async ({ page }) => {
     await signIn(page, USERS.client);
-    await open(page, "/billing/checkout?kind=buy&plan=team&price=3");
+    await open(page, "/billing/checkout?kind=buy&plan=agency&price=3");
     await expect(page.getByRole("link", { name: "terms of service" })).toHaveAttribute(
       "href",
       "/terms",
@@ -265,13 +265,13 @@ test.describe("the plan chosen lives on the server", () => {
     browser,
   }) => {
     await configureOAuth(request, { user: USERS.client });
-    await context.addCookies([{ name: "tenshi_plan", value: "team:3", url: E2E.webOrigin }]);
+    await context.addCookies([{ name: "tenshi_plan", value: "agency:3", url: E2E.webOrigin }]);
     await open(page, "/sign-in");
     await page.getByRole("link", { name: "Continue with Google" }).click();
     await expect(page).toHaveURL(/\/billing\/plans/);
-    await expect(page.getByTestId("chosen-plan")).toContainText("You chose Team");
+    await expect(page.getByTestId("chosen-plan")).toContainText("You chose Agency");
     // The server has it now and the cookie is gone
-    expect((await intents(request)).intents[USERS.client]?.plan_code).toBe("team");
+    expect((await intents(request)).intents[USERS.client]?.plan_code).toBe("agency");
     await expect
       .poll(async () => (await context.cookies()).some((item) => item.name === "tenshi_plan"))
       .toBe(false);
@@ -281,7 +281,7 @@ test.describe("the plan chosen lives on the server", () => {
     const second = await other.newPage();
     await signIn(second, USERS.client);
     await expect(second).toHaveURL(/\/billing\/plans/);
-    await expect(second.getByTestId("chosen-plan")).toContainText("You chose Team");
+    await expect(second.getByTestId("chosen-plan")).toContainText("You chose Agency");
     await other.close();
   });
 });

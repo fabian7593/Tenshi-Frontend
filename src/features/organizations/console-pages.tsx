@@ -24,12 +24,25 @@ import {
   suspendCompanyAction,
   undoCloseByIdAction,
 } from "./actions/console";
-import { CompaniesTable, CompanyStatusBadges } from "./components/companies-table";
+import {
+  CompaniesTable,
+  CompanyKind,
+  CompanyStatusBadges,
+  OwnerCell,
+} from "./components/companies-table";
 import { CompanyActionBar } from "./components/company-actions";
 import { ClosePanel } from "./components/close-panel";
-import { COMPANIES_TABLE, COMPANY_ID, companyActions, daysUntil } from "./console-rules";
+import { ConsoleMembersTable } from "./components/console-members-table";
+import {
+  COMPANIES_TABLE,
+  COMPANY_ID,
+  CONSOLE_MEMBERS_TABLE,
+  companyActions,
+  daysUntil,
+} from "./console-rules";
 import { previewClose } from "./dal/company";
 import { getCompany, listCompanies } from "./dal/console";
+import { listConsoleMembers } from "./dal/console-members";
 
 const HREF = "/platform/organizations";
 
@@ -44,7 +57,10 @@ async function openConsolePage() {
   return { access: await openPage(HREF), saas };
 }
 
-/** `/platform/organizations`: every company of the platform, with search and a filter by status. */
+/**
+ * `/platform/organizations`: every company of the platform with its owner and kind, a search by name or owner email, and
+ * filters by status and kind.
+ */
 export async function CompaniesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { access } = await openConsolePage();
   if (access === null) return <NoAccess />;
@@ -75,7 +91,14 @@ export async function CompaniesPage({ searchParams }: { searchParams: Promise<Se
  * person may do with it (enter as support, rename, suspend or reactivate), then the closing, apart and in red. There is
  * no button to delete a company and none to add people to it.
  */
-export async function CompanyDetailPage({ id }: { id: string }) {
+export async function CompanyDetailPage({
+  id,
+  searchParams,
+}: {
+  id: string;
+  /** The state of the members table (search, state filter, page). */
+  searchParams?: Promise<SearchParams>;
+}) {
   const { access, saas } = await openConsolePage();
   if (access === null) return <NoAccess />;
   if (!COMPANY_ID.test(id)) notFound();
@@ -86,7 +109,12 @@ export async function CompanyDetailPage({ id }: { id: string }) {
     return <LoadError />;
   }
   const company = found.value;
-  const [t, format] = await Promise.all([getTranslations("organizations.console"), getFormatter()]);
+  const memberState = parseTableState((await searchParams) ?? {}, CONSOLE_MEMBERS_TABLE);
+  const [t, format, members] = await Promise.all([
+    getTranslations("organizations.console"),
+    getFormatter(),
+    listConsoleMembers(session, company.id, toBackendQuery(memberState)),
+  ]);
   const actions = companyActions({
     status: company.status,
     has: (permission) => can(context, permission),
@@ -109,6 +137,8 @@ export async function CompanyDetailPage({ id }: { id: string }) {
             ? t(`subscription.${company.subscriptionStatus}`)
             : company.subscriptionStatus,
     },
+    { label: t("detail.owner"), value: <OwnerCell company={company} /> },
+    { label: t("detail.kind"), value: <CompanyKind company={company} /> },
     { label: t("detail.members"), value: company.members },
     { label: t("detail.created"), value: date(company.createdDate) },
   ];
@@ -153,6 +183,19 @@ export async function CompanyDetailPage({ id }: { id: string }) {
             <DescriptionList items={items} />
           </CardContent>
         </Card>
+        {/* Not a landmark of its own: the table inside is already the region named "Members" */}
+        <div className="flex flex-col gap-3" data-testid="console-members">
+          <div className="flex flex-col gap-1">
+            <h2 className="m-0 font-display text-lg font-semibold">{t("members.title")}</h2>
+            <p className="m-0 text-sm text-muted">{t("members.description")}</p>
+          </div>
+          <ConsoleMembersTable
+            rows={members.ok ? members.value.rows : []}
+            total={members.ok ? members.value.total : 0}
+            state={memberState}
+            error={!members.ok}
+          />
+        </div>
         <CompanyPlanSection
           session={session}
           context={context}

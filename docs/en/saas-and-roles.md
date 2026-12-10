@@ -207,6 +207,28 @@ Errors on these screens come as codes and the web writes the text: `organization
 `not_suspended`, `organization_closed`, `support_read_only`, `support_not_allowed`, `support_visit_ended`,
 `not_in_support`. The `info` of the backend never reaches the screen.
 
+## Screens of phase 2g.2: owners, kinds and members in the console
+
+The console of the companies answers the first questions of a support ticket without entering the company: who owns it,
+what it is, and who is in it.
+
+| Screen      | Where                          | What changed                                                                                                                                                                                                                       |
+| ----------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The list    | `/platform/organizations`      | New columns **Owner** (name and email of the oldest owner, and **+1** when it has more) and **Kind** (**Agency**, **Client of {agency}** or **Standard**). The status says **Paused** for a client space its agency paused.        |
+| The filters | `/platform/organizations`      | A filter **Kind** (`?kind=standard`, `agency` or `client`) next to the status. The search finds the name of the company **or the email of an owner**: a ticket usually brings an email.                                            |
+| The detail  | `/platform/organizations/[id]` | Owner and kind in the summary, and a new section **Members**: name, email, role, state and since when, oldest first, with its own search, a state filter and pages. It is read only: the platform never changes members from here. |
+
+A client space its agency still owns has **no owner** of its own (the agency owns it), so its row says **No owner**.
+A member that the plan paused shows **Paused by the plan** in the console and in the Members tab of the company; it
+takes no seat and comes back by itself when the plan grows (see [Back to Free](subscriptions.md#back-to-free)). Inside
+the company, **Reactivate** in the row menu brings that person back sooner if there is a free seat; without one the
+dialog says so and the plan sheet of the app offers **Change plan**.
+
+Which one do I choose? To find a company from a ticket, search the **email** of the person who wrote (owners match);
+use **Kind** to review agencies and their clients together. Showing the owner and the members read only in an admin
+console is the industry standard (Vercel, Atlassian and Slack admin consoles do the same): support reads first and
+enters only when it must.
+
 ## The shape of the SaaS
 
 A shape is a preset of switches, not another code path. The web never decides it: it reads `saas` from

@@ -29,7 +29,7 @@ export const LIMIT_MAX = 4_294_967_295;
 export const METRIC_PERIODS = LIMIT_PERIODS;
 
 export interface LimitRow {
-  /** The metric without its period (`matches`). */
+  /** The metric without its period (`exports`). */
   name: string;
   period: (typeof METRIC_PERIODS)[number];
   limit: string;
@@ -79,7 +79,7 @@ export function draftOf(plan: PlanView): PlanDraft {
   };
 }
 
-/** The metric the backend stores: `matches` and `week` is `matches_per_week`; a `lifetime` limit keeps the bare name. */
+/** The metric the backend stores: `exports` and `month` is `exports_per_month`; a `lifetime` limit keeps the bare name. */
 export const metricOf = (row: Pick<LimitRow, "name" | "period">): string =>
   row.period === "lifetime" ? row.name.trim() : `${row.name.trim()}_per_${row.period}`;
 

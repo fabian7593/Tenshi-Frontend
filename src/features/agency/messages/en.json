@@ -38,6 +38,7 @@
       "title": "Overview",
       "clients": "Clients",
       "active": "Active",
+      "paused": "Paused",
       "suspended": "Suspended",
       "members": "People in all spaces",
       "byPlan": "By plan",
@@ -57,6 +58,8 @@
       "notFound": "That client does not exist.",
       "enter": "Enter this client",
       "handedOver": "This client was handed over. You no longer have access to its space.",
+      "paused": "This space is paused: nobody can enter it until you resume it. Nothing is deleted. You can also hand it over (that resumes it) or close it.",
+      "pausedPlan": "This space was paused because the plan of your agency got smaller. It comes back by itself when the plan grows. Nothing is deleted. You can also resume it if there is room, hand it over or close it.",
       "assignments": {
         "title": "Assigned people",
         "body": "People of your agency whose rule says “assigned” enter only the clients they are assigned to.",
@@ -76,6 +79,7 @@
       "title": "Hand over to the client",
       "body": "The client becomes the owner of this space and your agency stops having access to it. Only the owner of the agency can do it.",
       "steps": "First enter this space and invite the person from Invitations, then wait until they accept. Only then type their email here.",
+      "stepsPaused": "Is the person already a member of this space? Type their email here: handing it over also resumes it. If not, resume the space first and invite them.",
       "email": "Email of the new owner",
       "emailHint": "They must already be a member of the space and not work in your agency.",
       "open": "Hand over…",
@@ -85,6 +89,28 @@
       "confirm": "Hand over",
       "cancel": "Cancel",
       "done": "{name} was handed over."
+    },
+    "pause": {
+      "badge": "Paused",
+      "about": "About paused spaces",
+      "helpPlan": "The plan of your agency got smaller, so this space was paused. Nobody can enter it, it does not count against your plan, and nothing is deleted. It comes back by itself when the plan grows, or resume it if there is room.",
+      "helpManual": "Someone of your agency paused this space. Nobody can enter it, it does not count against your plan, and nothing is deleted. Your agency resumes it when it wants.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel",
+      "confirmTitle": "Pause {name}?",
+      "confirmBody": "Nobody will be able to enter until you resume it. Nothing is deleted.",
+      "paused": "{name} is paused.",
+      "resumed": "{name} works again."
+    },
+    "closeClient": {
+      "title": "Close this space",
+      "body": "A paused space can be closed from here. Nobody will enter it again and nothing is deleted.",
+      "open": "Close…",
+      "dialogTitle": "Close {name}",
+      "explain": "{name} closes for good: its people lose their access. Nothing is deleted.",
+      "confirm": "Close the space",
+      "cancel": "Cancel"
     },
     "rules": {
       "title": "Team access",

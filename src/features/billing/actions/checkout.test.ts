@@ -42,7 +42,7 @@ import { checkoutAction, confirmReturnAction, type CheckoutInput } from "./check
 const KEY = "attempt-0001";
 const input = (extra: Partial<CheckoutInput> = {}): CheckoutInput => ({
   kind: "buy",
-  planCode: "team",
+  planCode: "agency",
   priceId: 3,
   provider: "stripe",
   flow: "redirect",
@@ -104,7 +104,7 @@ describe("checkoutAction", () => {
   });
 
   it("is a success only when the backend says succeeded, and then forgets the plan chosen", async () => {
-    mocks.readPlanIntent.mockResolvedValue({ plan: "team", price: 3 });
+    mocks.readPlanIntent.mockResolvedValue({ plan: "agency", price: 3 });
     mocks.subscribe.mockResolvedValue(answer("succeeded"));
     const state = await checkoutAction(
       input({ provider: "fake", flow: "direct", token: "fake_tok_success" }),
@@ -115,7 +115,7 @@ describe("checkoutAction", () => {
     // The key of the attempt travels to the backend
     expect(mocks.subscribe).toHaveBeenCalledWith(
       { at: "token" },
-      expect.objectContaining({ planCode: "team", priceId: 3, trial: false }),
+      expect.objectContaining({ planCode: "agency", priceId: 3, trial: false }),
       KEY,
     );
   });

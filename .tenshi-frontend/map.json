@@ -45,6 +45,7 @@
       "organization.client_manage",
       "organization.client_read",
       "organization.client_transfer",
+      "organization.close",
       "organization.transfer"
     ],
     "operations": [
@@ -52,6 +53,7 @@
       "GET /organization_role/get_all"
     ],
     "tests": [
+      "agency/components/pause-client.test.tsx",
       "agency/rules.test.ts"
     ]
   },
@@ -179,6 +181,7 @@
       "billing/checkout-rules.test.ts",
       "billing/components/billing-screens.test.tsx",
       "billing/components/checkout-form.test.tsx",
+      "billing/components/plan-fit.test.tsx",
       "billing/components/provider-panels.test.tsx",
       "billing/coupon-admin-rules.test.ts",
       "billing/coupon-rules.test.ts",
@@ -192,6 +195,7 @@
       "billing/payments-admin-rules.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
+      "billing/plan-fit-rules.test.ts",
       "billing/plan-rules.test.ts",
       "billing/proof-rules.test.ts",
       "billing/provider-adapters.test.ts",
@@ -356,9 +360,12 @@
     "tests": [
       "organizations/closing-hidden.test.ts",
       "organizations/components/company-list.test.tsx",
+      "organizations/components/console-tables.test.tsx",
       "organizations/components/invite-form.test.tsx",
+      "organizations/components/members-table.test.tsx",
       "organizations/components/support-banner.test.tsx",
       "organizations/console-rules.test.ts",
+      "organizations/dal/console-members.test.ts",
       "organizations/invitations-rules.test.ts",
       "organizations/members-rules.test.ts",
       "organizations/roles-rules.test.ts",

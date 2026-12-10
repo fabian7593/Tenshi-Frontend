@@ -4,12 +4,52 @@ import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Badge,
+  cn,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui";
+import { pausedLook } from "./company-parts";
 import type { ShellClientGroup } from "./types";
+
+type ClientItem = ShellClientGroup["items"][number];
+
+/** The name of a client space; a paused one says, under it, that the agency resumes it from Clients. */
+function ClientName({ item }: { item: ClientItem }) {
+  const t = useTranslations("shell.clients");
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block truncate">{item.name}</span>
+      {item.paused === true ? (
+        <span
+          className="mt-0.5 block whitespace-normal break-words text-xs font-normal text-muted"
+          data-testid="paused-note"
+        >
+          {t("pausedNote")}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** "Suspended" or "Paused" next to a client space that cannot be entered. */
+function ClientState({ item, className }: { item: ClientItem; className?: string }) {
+  const t = useTranslations("shell.company");
+  if (item.suspended === true)
+    return (
+      <Badge tone="warning" className={className}>
+        {t("suspended")}
+      </Badge>
+    );
+  if (item.paused === true)
+    return (
+      <Badge tone="neutral" className={className}>
+        {t("paused")}
+      </Badge>
+    );
+  return null;
+}
 
 /** "Clients of {agency}" in the switcher of a computer: one labelled group per agency, one item per client space. */
 export function ClientGroupsMenu({
@@ -27,18 +67,15 @@ export function ClientGroupsMenu({
       {group.items.map((item) => (
         <DropdownMenuItem
           key={item.id}
-          disabled={item.suspended === true}
+          disabled={item.suspended === true || item.paused === true}
+          className={pausedLook(item)}
           aria-current={item.current === true ? "true" : undefined}
           onSelect={() => {
             if (item.current !== true) onEnter(item.id);
           }}
         >
-          <span className="min-w-0 flex-1 truncate">{item.name}</span>
-          {item.suspended === true ? (
-            <Badge tone="warning" className="ms-3">
-              {t("company.suspended")}
-            </Badge>
-          ) : null}
+          <ClientName item={item} />
+          <ClientState item={item} className="ms-3" />
           {item.current === true ? (
             <Check className="ms-3 size-4 text-accent" aria-label={t("clients.current")} />
           ) : null}
@@ -71,17 +108,18 @@ export function ClientGroupsSheet({
           <li key={item.id}>
             <button
               type="button"
-              disabled={item.suspended === true}
+              disabled={item.suspended === true || item.paused === true}
               aria-current={item.current === true ? "true" : undefined}
               onClick={() => {
                 if (item.current !== true) onEnter(item.id);
               }}
-              className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start text-sm hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-70"
+              className={cn(
+                "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-start text-sm hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-70",
+                pausedLook(item),
+              )}
             >
-              <span className="min-w-0 flex-1 truncate">{item.name}</span>
-              {item.suspended === true ? (
-                <Badge tone="warning">{t("company.suspended")}</Badge>
-              ) : null}
+              <ClientName item={item} />
+              <ClientState item={item} />
               {item.current === true ? (
                 <Check className="size-4 text-accent" aria-label={t("clients.current")} />
               ) : null}

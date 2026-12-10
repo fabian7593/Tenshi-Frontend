@@ -47,8 +47,11 @@ interface SessionStep {
   /** `undefined`: the request cookie stays; `null`: remove it; string: replace it. */
   requestCookie: string | null | undefined;
   data: SessionData | null;
-  /** The session ended because its company was suspended or closed: the sign-in page says why (`?support=`). */
-  notice?: "suspended" | "closed";
+  /**
+   * The session ended because of its company (suspended or closed by the platform, or a client space its agency paused):
+   * the sign-in page says why (`?support=`).
+   */
+  notice?: "suspended" | "closed" | "paused";
 }
 
 async function stepSession(request: NextRequest, deps: ProxyDeps): Promise<SessionStep> {

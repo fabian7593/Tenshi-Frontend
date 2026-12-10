@@ -29,6 +29,7 @@ const FORBIDDEN: ErrorView = { kind: "forbidden" };
 const INVALID: ErrorView = { kind: "refused" };
 /** The step needs a payment, which this screen does not make yet (TODO(2b.3)). */
 const PAYMENT_NEEDED: ErrorView = { kind: "refused", reason: "payment_needed" };
+const OVER_LIMIT: ErrorView = { kind: "refused", reason: "plan_over_limit" };
 
 const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
 const KEY = /^[A-Za-z0-9._-]{8,64}$/;
@@ -88,6 +89,8 @@ export async function changePlanAction(
   if (!isId(priceId) || !KEY.test(idempotencyKey)) return { view: INVALID };
   const quote = await getChangeQuote(session, priceId);
   if (!quote.ok) return failureOf(quote.error);
+  // The plan does not fit what the company has: the backend would refuse it, so the screen says what to adjust
+  if (quote.value.over.length > 0) return { view: OVER_LIMIT, over: [...quote.value.over] };
   if (quoteAction(quote.value) === "pay") return { view: PAYMENT_NEEDED };
   const result = await changePlan(session, priceId, idempotencyKey);
   if (!result.ok) return failureOf(result.error);

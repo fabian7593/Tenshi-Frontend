@@ -1028,6 +1028,37 @@ export function createPlatformMock(
     reset,
     publicRoute,
     actorRoute,
+    /**
+     * Test control: the two notices of backend 2.1p when a plan shrank, at the top of the bell. Like the backend, they
+     * come without `action_url` (the web knows where each code goes).
+     */
+    addPlanFitNotices: () => {
+      const now = Date.now();
+      bell.unshift(
+        {
+          id: 900,
+          notification_code: "PLAN_FIT_PAUSED",
+          type: "BILLING",
+          subject: "What did not fit the Free plan of Acme Inc. is on pause",
+          notification_message: "What did not fit the Free plan of Acme Inc. is on pause",
+          action_url: null,
+          action_text: null,
+          is_read: false,
+          created_date: new Date(now - 60_000).toISOString(),
+        },
+        {
+          id: 901,
+          notification_code: "PLAN_FIT_MEMBER_PAUSED",
+          type: "SYSTEM",
+          subject: "Your access to Acme Inc. is on pause because of the plan of the company",
+          notification_message: "Your access to Acme Inc. is on pause",
+          action_url: null,
+          action_text: null,
+          is_read: false,
+          created_date: new Date(now - 120_000).toISOString(),
+        },
+      );
+    },
     tokens: () => ({
       register: tokens.register.at(-1)?.token ?? null,
       forgot: tokens.forgot.at(-1)?.token ?? null,

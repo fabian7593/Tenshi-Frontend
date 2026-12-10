@@ -52,6 +52,7 @@ export async function ClientsPage({ searchParams }: { searchParams: Promise<Sear
         state={state}
         agencyName={organization.name}
         canEnter
+        canManage={can(context, "organization.client_manage")}
         toolbar={
           can(context, "organization.client_manage") ? (
             <CreateClient action={createClientAction} />

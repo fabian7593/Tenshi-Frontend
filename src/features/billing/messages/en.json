@@ -135,6 +135,34 @@
       "change": "Change plan",
       "askOwner": "Ask the owner or an admin of the company to change the plan."
     },
+    "over": {
+      "title": "{plan} does not fit what you have now",
+      "members": "You have {used, plural, one {# person} other {# people}} and {plan} allows {limit}. Remove {excess} or choose another plan.",
+      "membersInvited": "You have {used, plural, one {# person} other {# people}} (counting {invitations, plural, one {# pending invitation} other {# pending invitations}}) and {plan} allows {limit}. Remove {excess} or choose another plan.",
+      "clientWorkspaces": "You have {used, plural, one {# active client workspace} other {# active client workspaces}} and {plan} allows {limit}. Pause or hand over {excess} or choose another plan.",
+      "other": "You use {used} {name} and {plan} allows {limit}. Lower it by {excess} or choose another plan.",
+      "toMembers": "Go to Members",
+      "toInvitations": "Go to Invitations",
+      "toClients": "Go to Clients"
+    },
+    "pause": {
+      "line": "{total, plural, one {{things} will be paused.} other {{things} will be paused.}}",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "workspaces": "{count, plural, one {# client workspace} other {# client workspaces}}",
+      "both": "{people} and {workspaces}",
+      "nothingDeleted": "Nothing is deleted; they come back by themselves if you move up again.",
+      "invitations": "{count, plural, one {# pending invitation is canceled.} other {# pending invitations are canceled.}} You can send them again later.",
+      "fits": "Everything you have fits in {name}: nothing will be paused.",
+      "chooseMembers": "Choose who stays active",
+      "chooseClients": "Choose which clients stay active"
+    },
+    "backTo": {
+      "title": "Back to {name}?",
+      "when": "You keep {current} until {date}, the end of the period you already paid. That day your account moves to {name} and nothing more is charged.",
+      "confirm": "Back to {name}",
+      "keep": "Keep {current}",
+      "done": "Done. Your account moves to {name} on {date}."
+    },
     "checkout": {
       "metaTitle": "Checkout",
       "title": "Checkout",
@@ -319,6 +347,8 @@
       "trialUsed": "You already used your free trial",
       "buy": "Choose {name}",
       "change": "Change to {name}",
+      "backTo": "Back to {name}",
+      "returning": "Your account goes back to {name} on {date}.",
       "back": "Back to the subscription",
       "readOnly": "Ask the owner or an admin of the company to choose or change the plan.",
       "chosen": "You chose {name} on the price page.",
@@ -482,11 +512,20 @@
         "day": "{amount} {name} per day",
         "week": "{amount} {name} per week",
         "month": "{amount} {name} per month",
-        "lifetime": "{amount} {name} in total"
+        "lifetime": "Up to {amount} {name}"
       },
       "credits": "{amount} {type} credits each period",
       "creditTypes": {
         "ai": "AI"
+      },
+      "metrics": {
+        "members": "people",
+        "client_workspaces": "client workspaces",
+        "exports_per_month": "exports"
+      },
+      "features": {
+        "branding": "Your logo and colors",
+        "white_label": "White label: hide our brand"
       }
     },
     "plans": {

@@ -80,6 +80,11 @@
       "enterCompany": "Entrar a {name}",
       "suspended": "Suspendida",
       "suspendedReason": "Motivo: {reason}",
+      "paused": "En pausa",
+      "pausedAbout": "Por qué {name} está en pausa",
+      "pausedHelp": "Su agencia pausó este espacio de cliente. Nadie puede entrar hasta que la agencia lo reanude. No se borró nada.",
+      "pausedHelpAgency": "{agency} pausó este espacio de cliente. Nadie puede entrar hasta que {agency} lo reanude. No se borró nada.",
+      "pausedNotice": "Ese espacio de cliente está en pausa por su agencia, así que ahora no puedes entrar. No se borró nada: pide a la agencia que lo reanude.",
       "pendingTitle": "Invitaciones pendientes",
       "none": "No tienes invitaciones pendientes."
     },
@@ -142,6 +147,9 @@
       "search": "Buscar miembros",
       "you": "Tú",
       "suspended": "Suspendido",
+      "pausedByPlan": "En pausa por el plan",
+      "pausedByPlanAbout": "Sobre en pausa por el plan",
+      "pausedByPlanHelp": "El plan de la empresa se achicó y esta persona quedó en pausa. No ocupa asiento y no se borra nada suyo. Vuelve sola cuando el plan crezca, o reactívala si hay un asiento libre.",
       "deletedAccount": "Cuenta borrada",
       "higherRole": "Rol superior",
       "cancel": "Cancelar",
@@ -153,8 +161,16 @@
       },
       "actions": {
         "changeRole": "Cambiar rol",
+        "reactivate": "Reactivar",
         "transfer": "Traspasar la empresa",
         "remove": "Quitar de la empresa"
+      },
+      "reactivate": {
+        "title": "¿Reactivar a {name}?",
+        "body": "Podrá entrar de nuevo a la empresa y ocupará un asiento del plan.",
+        "bodyPlan": "Quedó en pausa cuando el plan se achicó. Reactivarla ocupa un asiento libre del plan; si no hay, cambia de plan primero.",
+        "confirm": "Reactivar",
+        "done": "Miembro reactivado."
       },
       "changeRole": {
         "title": "Cambiar el rol de {name}",
@@ -339,23 +355,56 @@
     "console": {
       "title": "Empresas",
       "description": "Todas las empresas de la plataforma. Abre una para verla, renombrarla, suspenderla o entrar como soporte.",
-      "search": "Buscar empresas",
+      "search": "Buscar por nombre de empresa o correo del dueño",
       "noPlan": "Sin plan",
+      "noOwner": "Sin dueño",
+      "moreOwners": "{count, plural, one {# dueño más} other {# dueños más}}",
       "empty": {
         "title": "No hay empresas",
         "body": "Ninguna empresa coincide con esta búsqueda o filtro."
       },
       "columns": {
         "name": "Empresa",
+        "owner": "Dueño",
+        "kind": "Tipo",
         "plan": "Plan",
         "status": "Estado",
         "members": "Miembros"
       },
+      "kind": {
+        "standard": "Estándar",
+        "agency": "Agencia",
+        "client": "Cliente"
+      },
       "status": {
         "active": "Activa",
+        "paused": "En pausa",
         "suspended": "Suspendida",
         "closed": "Cerrada",
         "closingOn": "Cierra el {date}"
+      },
+      "members": {
+        "title": "Miembros",
+        "description": "La gente de esta empresa, de la más antigua a la más nueva. Solo lectura: la plataforma no cambia miembros desde aquí.",
+        "search": "Buscar nombre o correo",
+        "deletedAccount": "Cuenta borrada",
+        "pausedByPlan": "En pausa por el plan",
+        "columns": {
+          "name": "Miembro",
+          "email": "Correo",
+          "role": "Rol",
+          "status": "Estado",
+          "joined": "Desde"
+        },
+        "status": {
+          "active": "Activo",
+          "suspended": "Suspendido",
+          "removed": "Quitado"
+        },
+        "empty": {
+          "title": "No hay miembros",
+          "body": "Ningún miembro coincide con esta búsqueda o filtro."
+        }
       },
       "subscription": {
         "active": "Activa",
@@ -376,6 +425,8 @@
         "plan": "Plan",
         "subscription": "Suscripción",
         "noSubscription": "Ninguna",
+        "owner": "Dueño",
+        "kind": "Tipo",
         "members": "Miembros",
         "created": "Creada",
         "suspended": "Suspendida.",

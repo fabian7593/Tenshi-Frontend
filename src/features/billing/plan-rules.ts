@@ -148,13 +148,13 @@ export function shapeOf(price: PriceView | null): PriceShape {
   return { kind: "every", interval: price.interval, count: price.intervalCount };
 }
 
-/** "matches_per_week" is the metric `matches` over a `week` once the period is cut off; used when no text is defined. */
+/** "exports_per_month" is the metric `exports` over a `month` once the period is cut off; used when no text is defined. */
 export function humanize(key: string): string {
   const spaced = key.replaceAll(/[._]+/g, " ").trim();
   return spaced === "" ? key : spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-/** The metric without the period it ends in (`matches_per_week` with `week`: `matches`). */
+/** The metric without the period it ends in (`exports_per_month` with `month`: `exports`). */
 export function metricBase(metric: string, period: LimitPeriod): string {
   const suffix = `_per_${period}`;
   return metric.endsWith(suffix) ? metric.slice(0, -suffix.length) : metric;

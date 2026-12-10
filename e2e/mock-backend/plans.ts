@@ -106,6 +106,8 @@ function seed(): Plan[] {
     created_date: "2026-11-01T10:00:00Z",
   };
   return [
+    // Neutral sample plans, the same as the backend's: people (`members`), exports a month and, for an agency, the
+    // client workspaces it may run
     {
       ...base,
       id: 1,
@@ -113,8 +115,8 @@ function seed(): Plan[] {
       name: "Free",
       description: "Try it with no card.",
       is_default: true,
-      limits: { matches_per_week: 5 },
-      features: ["basic_search"],
+      limits: { members: 2, exports_per_month: 5 },
+      features: [],
       prices: [],
       active_subscribers: 12,
       sort_order: 1,
@@ -124,9 +126,9 @@ function seed(): Plan[] {
       id: 2,
       code: "pro",
       name: "Pro",
-      description: "For people who apply every week.",
-      limits: { matches_per_week: 50, saved_searches: 10 },
-      features: ["basic_search", "email_alerts"],
+      description: "For a team that works every day.",
+      limits: { members: 8, exports_per_month: 100 },
+      features: ["branding"],
       prices: [
         price(1, 1900, "month", { trial_days: 14, used: true }),
         price(2, 19000, "year", { trial_days: 14 }),
@@ -138,11 +140,11 @@ function seed(): Plan[] {
     {
       ...base,
       id: 3,
-      code: "team",
-      name: "Team",
-      description: "Shared searches for a small team.",
-      limits: { matches_per_week: 200 },
-      features: ["basic_search", "email_alerts", "priority_support"],
+      code: "agency",
+      name: "Agency",
+      description: "Run the workspaces of your clients.",
+      limits: { members: 20, client_workspaces: 3, exports_per_month: 500 },
+      features: ["branding", "white_label"],
       prices: [price(3, 4900, "month"), price(4, 49000, "year")],
       sort_order: 3,
     },

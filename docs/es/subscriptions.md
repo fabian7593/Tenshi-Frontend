@@ -63,13 +63,13 @@ La regla es la habitual y la aplica el backend; la web muestra lo que hará ante
   No se cobra ni se devuelve nada.
 - **Durante la prueba gratis** todo cambio se aplica ya y no se cobra nada.
 
-Un ejemplo con números. Pro cuesta $19 al mes y Team $49 al mes. El período actual va del 27 de noviembre al 27 de
+Un ejemplo con números. Pro cuesta $19 al mes y Agency $49 al mes. El período actual va del 27 de noviembre al 27 de
 diciembre (30 días) y hoy es 7 de diciembre: se usaron 10 días y quedan 20.
 
-| Haces               | Cuándo se aplica    | Qué pagas ahora                                        | Qué pasa después                                          |
-| ------------------- | ------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| Subir de Pro a Team | 7 de diciembre (ya) | $49.00 − crédito de $12.67 (20/30 de $19) = **$36.33** | Período nuevo del 7 de diciembre al 6 de enero, a $49.    |
-| Bajar de Team a Pro | 27 de diciembre     | Nada                                                   | Conservas Team hasta el 27 de diciembre; luego Pro a $19. |
+| Haces                 | Cuándo se aplica    | Qué pagas ahora                                        | Qué pasa después                                            |
+| --------------------- | ------------------- | ------------------------------------------------------ | ----------------------------------------------------------- |
+| Subir de Pro a Agency | 7 de diciembre (ya) | $49.00 − crédito de $12.67 (20/30 de $19) = **$36.33** | Período nuevo del 7 de diciembre al 6 de enero, a $49.      |
+| Bajar de Agency a Pro | 27 de diciembre     | Nada                                                   | Conservas Agency hasta el 27 de diciembre; luego Pro a $19. |
 
 La cotización muestra exactamente estas líneas (**Se cobra ahora**, **Crédito por el tiempo que no usaste**, **Se
 aplica**, **Periodo nuevo**) antes del botón de confirmar, para que nadie se lleve una sorpresa con un monto.
@@ -86,6 +86,71 @@ dice y solo tiene **Cerrar**; nunca cambia nada sin pagar.
 
 Una baja espera, así que se puede deshacer. Mientras espera, la pestaña Plan muestra «Cambia a Pro el 27 de diciembre de
 2026» con el botón **Deshacer el cambio**. Pasado el día en que se aplicó, ya es un cambio normal.
+
+### Bajar solo si cabe
+
+Un plan de pago más chico solo se puede elegir cuando lo que la empresa tiene hoy cabe en él. Antes de mostrar las
+tarjetas, `/billing/plans` le pregunta al backend si cada plan más chico alcanza (`GET /me/subscription/fit`). Cuando uno
+no alcanza, su tarjeta deja el botón **desactivado** y muestra un aviso con una frase por cada límite que sobra, y un
+enlace a la página donde se arregla:
+
+> **Pro no alcanza para lo que tienes ahora**
+> Tienes 9 personas (contando 2 invitaciones pendientes) y Pro permite 8. Quita 1 o elige otro plan.
+> [Ir a Miembros] [Ir a Invitaciones]
+
+> Tienes 3 espacios de clientes activos y Pro permite 1. Pausa o entrega 2 o elige otro plan. [Ir a Clientes]
+
+Las invitaciones pendientes cuentan como personas, porque cada una ocupa un asiento en cuanto se acepta. Cuando quitaste
+lo que sobra, vuelve a los planes: el botón funciona otra vez.
+
+Si algo crece entre abrir el diálogo y confirmar (alguien acepta una invitación mientras tanto), el backend rechaza el
+cambio con `409 plan_over_limit` y el diálogo muestra el mismo aviso en lugar del botón de confirmar.
+
+¿Cuál elijo? Bloquear un plan más chico hasta que quepa, o dejarlo pasar y pausar lo que sobra: para un plan de pago esta
+pantalla bloquea, porque la persona está eligiendo y puede ajustar antes; nada desaparece por sorpresa. Es el estándar de
+la industria (Slack, Atlassian y Vercel te piden quitar asientos o proyectos antes de un plan de pago más chico). Volver
+al plan gratis es la única excepción, abajo.
+
+## Volver a Free
+
+Mientras corre una suscripción, la tarjeta del plan gratis (el plan marcado por defecto) dice **Volver a Free** en vez de
+esconderse. Volver es cancelar al final del período, así que **nunca se bloquea**: el cliente siempre debe poder dejar
+de pagar. El diálogo dice cuándo y qué pasa:
+
+> **¿Volver a Free?**
+> Mantienes Pro hasta el 27 de diciembre de 2026, el fin del período que ya pagaste. Ese día tu cuenta pasa a Free y no
+> se cobra nada más.
+> Se pausarán 2 personas. Se cancela 1 invitación pendiente. Puedes enviarlas de nuevo después.
+> No se borra nada; vuelven solos si subes de plan.
+> [Elegir quién sigue activo] [Elegir qué clientes siguen activos]
+>
+> [Mantener Pro] [Volver a Free]
+
+Al confirmar, el aviso dice «Listo. Tu cuenta pasa a Free el 27 de diciembre de 2026.», la tarjeta dice «Tu cuenta vuelve
+a Free el 27 de diciembre de 2026.» y la pestaña Plan ofrece **Reanudar suscripción** hasta ese día. **Cancelar
+suscripción** en `/billing` muestra la misma vista previa de lo que se pausará.
+
+### Qué se pausa ese día, y en qué orden
+
+Cuando termina el período, el backend hace que la empresa quepa en el plan gratis, en este orden:
+
+1. Las **invitaciones pendientes**, de la más nueva a la más vieja, se cancelan.
+2. Los **miembros** que entraron de últimos quedan en pausa (nunca el dueño). En Miembros dicen «En pausa por el plan»,
+   con una (i) que lo explica. No ocupan asiento y conservan todo lo que tenían.
+3. Los **espacios de clientes** de una agencia, del más nuevo al más viejo, quedan en pausa. Nadie entra; no se borra nada
+   de adentro.
+
+Las personas afectadas reciben un aviso: el dueño lee qué no cupo (abre `/billing/plans`) y cada miembro en pausa lee que
+su acceso está en pausa por el plan (abre **Mi cuenta > Empresas**).
+
+Todo vuelve solo cuando la empresa pasa a un plan con espacio. Para traer antes a una persona, abre el menú de su fila en
+Miembros y elige **Reactivar**: ocupa un asiento libre, y si no hay, el diálogo lo dice y la hoja de planes de la app
+ofrece **Cambiar de plan**.
+
+¿Cuál elijo? Dejar que elija el backend, o elegir tú: si importa quién se queda, quita o pausa tú antes de ese día (los
+enlaces del diálogo llevan directo); si no, deja que el backend pause a los más nuevos. Pausar en vez de borrar, y a los
+más nuevos primero, es el estándar de la industria al bajar a gratis (Slack conserva el historial, Atlassian y Vercel te
+piden elegir o pausar lo que sobra).
 
 ## Cancelar y reanudar
 
@@ -166,6 +231,11 @@ Cuando la plataforma suspende o cierra una empresa, quienes estaban dentro pierd
 Llegan a la página de inicio de sesión con un aviso: «La empresa en la que estabas fue suspendida. Se cerró tu sesión» (o
 «cerrada»). El aviso sale una vez, e iniciar sesión de nuevo sirve para sus otras empresas.
 
+Lo mismo pasa dentro de un espacio de cliente que su agencia pausó: la siguiente página lleva al inicio de sesión con «Su
+agencia pausó el espacio de cliente en el que estabas, así que por ahora nadie puede entrar». Quien intenta cambiarse a un espacio en pausa desde una página
+vieja llega a **Mi cuenta > Empresas** con un aviso. Ahí un espacio en pausa sale en gris, con «En pausa» y una (i) que
+dice quién lo reanuda, y no se puede entrar.
+
 ## Errores que puedes ver
 
 | Situación                                    | Qué dice la pantalla                                                            |
@@ -176,6 +246,8 @@ Llegan a la página de inicio de sesión con un aviso: «La empresa en la que es
 | Cancelar lo que ya terminó                   | Esa suscripción ya terminó.                                                     |
 | Un cambio que cobraría, sin forma de pagar   | «Este cambio cobra dinero y todavía no hay cómo pagar aquí. No se cambió nada.» |
 | Un límite del plan                           | El aviso de límites, con o sin **Cambiar de plan**.                             |
+| Un plan más chico que no alcanza             | El aviso «Pro no alcanza para lo que tienes ahora», una frase por límite.       |
+| Reactivar a un miembro sin asiento libre     | «Tu plan no tiene asientos libres (5 de 5 en uso).» y **Cambiar de plan**.      |
 
 Cada cambio que se envía lleva una clave de idempotencia, así que pulsar dos veces, o reintentar tras una falla de red,
 nunca lo hace dos veces.

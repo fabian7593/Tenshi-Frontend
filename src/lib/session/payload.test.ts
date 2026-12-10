@@ -155,6 +155,8 @@ describe("why a session ended", () => {
   it("knows the two reasons of a company that the platform stopped", () => {
     expect(isCompanyEndReason("organization_suspended")).toBe(true);
     expect(isCompanyEndReason("organization_closed")).toBe(true);
+    // 2.1p: a client space its agency paused ends the sessions inside it too
+    expect(isCompanyEndReason("workspace_paused")).toBe(true);
     expect(isCompanyEndReason("invalid_token")).toBe(false);
     expect(isCompanyEndReason(undefined)).toBe(false);
   });
@@ -162,6 +164,7 @@ describe("why a session ended", () => {
   it("turns each reason into the notice of the sign-in page, and nothing for any other end", () => {
     expect(endNoticeOf("organization_suspended")).toBe("suspended");
     expect(endNoticeOf("organization_closed")).toBe("closed");
+    expect(endNoticeOf("workspace_paused")).toBe("paused");
     expect(endNoticeOf("refresh_rejected")).toBeNull();
     expect(endNoticeOf("expired_idle")).toBeNull();
   });

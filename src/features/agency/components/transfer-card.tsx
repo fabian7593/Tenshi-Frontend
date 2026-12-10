@@ -19,9 +19,18 @@ import { transferClientAction } from "../actions/clients";
 /**
  * Handing a space over to its client. The person is first invited into the space (the card says so), then the email is
  * typed here and the name of the space is typed to confirm. The backend decides who may be the new owner
- * (`not_a_member`, `agency_member`) and its answer is shown in words under the email.
+ * (`not_a_member`, `agency_member`) and its answer is shown in words under the email. Nobody enters a `paused` space, so
+ * there the steps say to resume it first when the person still has to be invited.
  */
-export function TransferCard({ clientId, clientName }: { clientId: string; clientName: string }) {
+export function TransferCard({
+  clientId,
+  clientName,
+  paused = false,
+}: {
+  clientId: string;
+  clientName: string;
+  paused?: boolean;
+}) {
   const t = useTranslations("agency.transfer");
   const errors = useErrorText();
   const [email, setEmail] = useState("");
@@ -48,7 +57,7 @@ export function TransferCard({ clientId, clientName }: { clientId: string; clien
         <p className="m-0 text-sm text-muted">{t("body")}</p>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <p className="m-0 text-sm">{t("steps")}</p>
+        <p className="m-0 text-sm">{paused ? t("stepsPaused") : t("steps")}</p>
         <Field label={t("email")} hint={t("emailHint")} error={failure}>
           {(control) => (
             <Input

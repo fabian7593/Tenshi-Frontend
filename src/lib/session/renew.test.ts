@@ -86,7 +86,7 @@ describe("createRenewer", () => {
     });
   });
 
-  it.each(["organization_suspended", "organization_closed"] as const)(
+  it.each(["organization_suspended", "organization_closed", "workspace_paused"] as const)(
     "says why the session ended when the backend answers %s",
     async (reason) => {
       const refresh = vi.fn<RefreshFunction>().mockResolvedValue({ kind: "rejected", reason });

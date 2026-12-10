@@ -17,15 +17,18 @@ import { changePlanAction, quoteChangeAction } from "../actions/subscription";
 import { quoteAction, summaryOf, type ChangeQuote } from "../change-rules";
 import { checkoutHref } from "../checkout-rules";
 import { formatMoney } from "../money";
+import type { PlanOver } from "../plan-fit-rules";
 import type { QuotaNotice } from "../quota";
 import type { QuoteState } from "../state";
 import { LimitReached } from "./limit-reached";
+import { OverNotice } from "./over-notice";
 
 /**
  * The dialog of a change of plan. It asks the backend what the change would do (`quote`: it writes nothing) and shows it:
  * going up or down, what is charged now, the credit for the time not used, when it applies and the new dates. A change
  * that charges nothing is confirmed with one click (with an `Idempotency-Key` that stays the same on a retry); a change
- * that charges money shows the quote and leads to the checkout ("Pay"), where the person chooses how to pay.
+ * that charges money shows the quote and leads to the checkout ("Pay"), where the person chooses how to pay. A plan that
+ * does not fit what the company has (the quote's `over`, or a `409 plan_over_limit`) says what is over and offers no step.
  */
 export function ChangeDialog({
   priceId,
@@ -47,6 +50,7 @@ export function ChangeDialog({
   const [state, setState] = useState<QuoteState | null>(null);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [quota, setQuota] = useState<QuotaNotice | null>(null);
+  const [refusedOver, setRefusedOver] = useState<readonly PlanOver[] | null>(null);
   const [pending, startTransition] = useTransition();
   // One key per attempt: the same one is sent again if the first answer was lost.
   const key = useRef<string | null>(null);
@@ -80,12 +84,19 @@ export function ChangeDialog({
         });
         onClose();
         router.refresh();
-      } else if (result.quota === undefined) setFailure(errors.text(result.view));
+      } else if (result.over !== undefined) setRefusedOver(result.over);
+      else if (result.quota === undefined) setFailure(errors.text(result.view));
       else setQuota(result.quota);
     });
   };
 
   const quote = state?.quote;
+  // What is over the plan: from the quote, from a refused change, or from a quote that was refused itself
+  const over =
+    refusedOver ??
+    (quote !== undefined && quote.over.length > 0 ? quote.over : state?.over) ??
+    null;
+  const blocked = over !== null && over.length > 0;
   const items: DescriptionItem[] =
     quote === undefined
       ? []
@@ -116,18 +127,18 @@ export function ChangeDialog({
         if (!open) onClose();
       }}
       title={t("title", { name: planName })}
-      description={quote === undefined ? undefined : t(summaryOf(quote))}
+      description={quote === undefined || blocked ? undefined : t(summaryOf(quote))}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            {quote !== undefined ? t("cancel") : t("close")}
+            {quote !== undefined && !blocked ? t("cancel") : t("close")}
           </Button>
-          {quote !== undefined && !pay ? (
+          {quote !== undefined && !pay && !blocked ? (
             <Button variant="primary" loading={pending} onClick={confirm}>
               {t("confirm")}
             </Button>
           ) : null}
-          {quote !== undefined && pay && payable ? (
+          {quote !== undefined && pay && payable && !blocked ? (
             <Button asChild variant="primary">
               <Link
                 href={checkoutHref({ kind: "change", planCode: null, priceId })}
@@ -150,14 +161,14 @@ export function ChangeDialog({
             <Skeleton className="h-5 w-1/2" />
           </div>
         ) : quote === undefined ? (
-          state.quota === undefined ? (
+          blocked ? null : state.quota === undefined ? (
             <p role="alert" className="m-0 text-sm font-medium text-danger">
               {errors.text(state.view)}
             </p>
           ) : (
             <LimitReached notice={state.quota} canChange={false} />
           )
-        ) : (
+        ) : blocked ? null : (
           <div className="flex flex-col gap-3">
             <DescriptionList items={items} />
             <p className="m-0 text-sm text-muted">
@@ -166,6 +177,7 @@ export function ChangeDialog({
           </div>
         )}
       </div>
+      {blocked ? <OverNotice planName={planName} over={over} live /> : null}
       {quota === null ? null : <LimitReached notice={quota} canChange={false} />}
       {failure === undefined ? null : (
         <p role="alert" className="m-0 text-[13px] font-medium text-danger">

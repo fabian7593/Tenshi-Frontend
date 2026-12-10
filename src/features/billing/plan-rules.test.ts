@@ -90,7 +90,7 @@ describe("priceFor", () => {
 
 describe("featuredCode", () => {
   it("marks the middle plan of three", () => {
-    expect(featuredCode([plan("free"), plan("pro"), plan("team")])).toBe("pro");
+    expect(featuredCode([plan("free"), plan("pro"), plan("agency")])).toBe("pro");
   });
 
   it("marks the plan that is not the default of two", () => {
