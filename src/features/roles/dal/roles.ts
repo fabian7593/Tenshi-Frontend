@@ -73,7 +73,11 @@ const toRole = (wire: z.infer<typeof roleWire>): Role => ({
   permissionCount: wire.permission_count ?? 0,
 });
 
-function call<S extends z.ZodType>(
+/**
+ * Every call says the language of the page: the roles Tenshi ships and the permissions come named in it, and an edit that
+ * sends that same name back changes nothing (the backend knows the text it showed).
+ */
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -81,10 +85,10 @@ function call<S extends z.ZodType>(
   options: {
     body?: unknown;
     query?: Record<string, string | number | boolean | undefined>;
-    headers?: Record<string, string>;
   } = {},
 ): Promise<Result<Output<S>, ApiError>> {
-  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+  const headers = await languageHeader();
+  return tenshi().request({ method, path, accessToken: session.at, schema, headers, ...options });
 }
 
 /** `GET /roles` with the list conventions (`page`, `size`, `sort`, `order`, `q`, filters). */
@@ -124,9 +128,7 @@ export async function getRole(
 export async function listPermissionCatalog(
   session: SessionData,
 ): Promise<Result<PermissionInfo[], ApiError>> {
-  const result = await call(session, "GET", "/permissions", envelope(z.array(catalogWire)), {
-    headers: await languageHeader(),
-  });
+  const result = await call(session, "GET", "/permissions", envelope(z.array(catalogWire)));
   return result.ok
     ? {
         ok: true,

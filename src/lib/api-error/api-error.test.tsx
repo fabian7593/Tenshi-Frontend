@@ -30,6 +30,29 @@ describe("errorViewOf", () => {
     expect(view.issues).toEqual([{ field: "name", code: "too_long", params: { max: 150 } }]);
   });
 
+  it("leaves out a parameter that is a list or an object, and still reads the rest", () => {
+    const view = errorViewOf(
+      http(400, {
+        data: {
+          errors: [
+            {
+              field: "subject",
+              code: "invalid",
+              params: { reason: "unknown_variable", variable: "{name}", known: ["plan"], of: {} },
+            },
+          ],
+        },
+      }),
+    );
+    expect(view.issues).toEqual([
+      {
+        field: "subject",
+        code: "invalid",
+        params: { reason: "unknown_variable", variable: "{name}" },
+      },
+    ]);
+  });
+
   it("keeps what a low contrast says about each theme and never the numbers of the info", () => {
     const view = errorViewOf(
       http(400, {

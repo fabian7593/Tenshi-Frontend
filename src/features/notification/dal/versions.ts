@@ -1,21 +1,46 @@
 import "server-only";
 import { z } from "zod";
-import { envelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
+import { envelope, listEnvelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
-import { notificationWire, type NotificationRow } from "../schemas.generated";
+import { notificationWire } from "../schemas.generated";
+
+/**
+ * A version with the data of its texts typed (the contract says "a list"). Only a notice of the system brings it, with
+ * `customized` and `editable`: in a notification somebody wrote the three are `null`.
+ */
+const versionWire = notificationWire.extend({
+  variables: z.array(z.object({ name: z.string(), example: z.string() })).nullish(),
+});
+export type VersionRow = z.infer<typeof versionWire>;
 
 /** `GET /Notification/versions?code=`: every version of a notification, the oldest first. */
 export async function listVersions(
   session: SessionData,
   code: string,
-): Promise<Result<NotificationRow[], ApiError>> {
+): Promise<Result<VersionRow[], ApiError>> {
   const result = await tenshi().request({
     path: "/Notification/versions",
     accessToken: session.at,
     query: { code },
-    schema: envelope(z.array(notificationWire)),
+    schema: envelope(z.array(versionWire)),
   });
   return result.ok ? ok(result.value.data) : result;
+}
+
+/** `GET /Notification/get_all` with what a notice of the system brings. */
+export async function listNotices(
+  session: SessionData,
+  query: Record<string, string | number>,
+): Promise<Result<{ rows: VersionRow[]; total: number }, ApiError>> {
+  const result = await tenshi().request({
+    path: "/Notification/get_all",
+    accessToken: session.at,
+    query,
+    schema: listEnvelope(versionWire),
+  });
+  if (!result.ok) return result;
+  const { data, pagination } = result.value;
+  return ok({ rows: data, total: pagination?.total ?? data.length });
 }
 
 /**
@@ -31,6 +56,21 @@ export async function addVersion(
     path: "/Notification/add",
     accessToken: session.at,
     body,
+    schema: envelope(z.unknown()),
+  });
+  return result.ok ? ok(true) : result;
+}
+
+/** `POST /Notification/restore?id=`: the version of a notice goes out again with its original text. */
+export async function restoreVersion(
+  session: SessionData,
+  id: string,
+): Promise<Result<true, ApiError>> {
+  const result = await tenshi().request({
+    method: "POST",
+    path: "/Notification/restore",
+    accessToken: session.at,
+    query: { id },
     schema: envelope(z.unknown()),
   });
   return result.ok ? ok(true) : result;

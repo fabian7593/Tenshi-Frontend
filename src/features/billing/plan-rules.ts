@@ -16,8 +16,10 @@ export type LimitPeriod = (typeof LIMIT_PERIODS)[number];
 export interface PriceView {
   id: number;
   type: PriceType;
-  /** Minor units of the currency (700 is US$7.00). */
+  /** Minor units of the currency (700 is US$7.00); of ONE person when the price is per seat. */
   amount: number;
+  /** The price is paid for each person: the customer says how many (`seat-rules.ts`). */
+  perSeat: boolean;
   currency: string;
   /** `null` for a lifetime price. */
   interval: Interval | null;
@@ -49,7 +51,7 @@ export interface PlanView {
   /** Only in the lists of the platform. */
   activeSubscribers: number;
   trialSubscribers: number;
-  /** Only in the lists of the platform: the name and the description in other languages (`{}`: none). Not drawn yet. */
+  /** Only in the lists of the platform: the name and the description in other languages (`{}`: none), for the editor. */
   translations: Translations;
 }
 
@@ -138,7 +140,10 @@ export type PriceShape =
   | { kind: "prepaid"; interval: Interval; count: number; periods: number }
   | { kind: "once" };
 
-export function shapeOf(price: PriceView | null): PriceShape {
+/** What the period of a price is made of. */
+export type PricePeriod = Pick<PriceView, "type" | "interval" | "intervalCount" | "periodCount">;
+
+export function shapeOf(price: PricePeriod | null): PriceShape {
   if (price === null) return { kind: "free" };
   if (price.type === "lifetime" || price.interval === null) return { kind: "once" };
   if (price.type === "prepaid")

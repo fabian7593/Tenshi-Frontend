@@ -18,6 +18,7 @@ import { createDomainsMock } from "./domains";
 import { setCustomRoles } from "./roles";
 import { resetTenancyState, tenancyState } from "./tenancy-state";
 import { createSupportMock, supportAccess, type Visit } from "./support";
+import { languageOf, roleNameIn } from "./texts";
 import { findUser, TEST_CODE, TEST_PASSWORD, TEST_RECOVERY_CODE, type MockUser } from "./users";
 
 export interface MockOptions {
@@ -113,9 +114,9 @@ export function createMockBackend(options: MockOptions) {
   const preferences = new Map<string, Record<string, unknown>>();
   const extras = createBillingExtrasMock();
   const payments = createPaymentsMock(extras);
-  const credits = createCreditsMock(payments);
+  const credits = createCreditsMock(payments, () => config.languages);
   const metrics = createMetricsMock();
-  const plans = createPlansMock(payments.providers);
+  const plans = createPlansMock(payments.providers, () => config.languages);
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability, () => config.languages);
   const companies = createCompaniesMock();
@@ -123,7 +124,9 @@ export function createMockBackend(options: MockOptions) {
   const branding = createBrandingMock(companies, domains.view);
   const agency = createAgencyMock(companies);
   const subscriptions = createSubscriptionsMock(plans, companies, payments, extras);
-  const people = createMembersMock(companies);
+  const people = createMembersMock(companies, (id) =>
+    plans.isOn() ? subscriptions.seatsHeld(id) : null,
+  );
   const oauth = createOAuthMock();
   const support = createSupportMock();
 
@@ -276,7 +279,8 @@ export function createMockBackend(options: MockOptions) {
     }
   };
 
-  const contextOf = (session: Session) => {
+  /** `language`: the one of the request; the roles the framework ships come with their name in it. */
+  const contextOf = (session: Session, language: string) => {
     const visit = session.visit;
     const organization =
       visit !== undefined && session.org !== null
@@ -286,7 +290,7 @@ export function createMockBackend(options: MockOptions) {
     const effective = companies.effective(session.user, session.org, visit !== undefined);
     return {
       user: { id: session.user.email, email: session.user.email, name: session.user.name },
-      role: effective.role,
+      role: { ...effective.role, name: roleNameIn(effective.role.name, language) },
       organization,
       agency_access:
         visit === undefined ? companies.agencyAccessOf(session.user.email, session.org) : null,
@@ -543,6 +547,11 @@ export function createMockBackend(options: MockOptions) {
       platform.addNotices(body.billing === true ? "billing" : "plan_fit");
       return send(response, 200, { ok: true });
     }
+    // Puts the notices the platform sends by itself in the list of notifications, one version per active language
+    if (path === "/__notices") {
+      platform.addSystemNotices();
+      return send(response, 200, { ok: true });
+    }
     // Writes a version of a notification template, as someone else would while a page is open
     if (path === "/__template") {
       platform.addTemplate(await readBody(request));
@@ -631,6 +640,7 @@ export function createMockBackend(options: MockOptions) {
         ),
       ),
     };
+    const language = languageOf(call, config.languages);
     const endSessionsOf = (email: string) => {
       for (const other of sessions.values()) if (other.user.email === email) other.revoked = true;
     };
@@ -980,7 +990,7 @@ export function createMockBackend(options: MockOptions) {
     const actorReply = platform.actorRoute(call, { user: session.user, sid: session.sid });
     if (actorReply !== null) return reply(actorReply);
     if (method === "GET" && path === "/me/context") {
-      return send(response, 200, envelope(200, "Success", contextOf(session)), record);
+      return send(response, 200, envelope(200, "Success", contextOf(session, language)), record);
     }
     if (method === "POST" && path === "/auth/logout") {
       session.revoked = true;
@@ -1011,7 +1021,11 @@ export function createMockBackend(options: MockOptions) {
       return send(
         response,
         200,
-        envelope(200, "Success", companies.organizationsOf(session.user.email, session.org)),
+        envelope(
+          200,
+          "Success",
+          companies.organizationsOf(session.user.email, session.org, language),
+        ),
         record,
       );
     }

@@ -34,7 +34,9 @@
       "subject": "主题",
       "text_from_email_message_json": "使用 emailMessages.json 中的文字",
       "type": "类型",
-      "is_system": "系统"
+      "is_system": "系统",
+      "customized": "内容已由你修改",
+      "editable": "内容可以修改"
     },
     "helpMore": "关于“{field}”的更多信息",
     "exampleWord": "示例",
@@ -51,7 +53,9 @@
       "action_url": "点击通知或邮件中的按钮后前往的地址。",
       "action_text": "邮件中按钮的文字。如果邮件没有按钮，请留空。",
       "language": "此版本的语言。每个人收到的是用其语言编写的版本。",
-      "is_system": "是 = 平台需要它：你可以编辑文字，并且始终至少保留一个版本。"
+      "is_system": "是 = 平台需要它：你可以编辑文字，并且始终至少保留一个版本。",
+      "customized": "是 = 人们收到的是你写的内容。否 = 收到的是原始内容。",
+      "editable": "否 = 其内容来自你项目的代码。"
     },
     "examples": {
       "code": "welcome_user",
@@ -126,6 +130,30 @@
       "sharedSave": "保存",
       "sharedSaved": "已保存到所有版本",
       "defaultDesign": "默认设计"
+    },
+    "notice": {
+      "description": "平台会自动发送此通知。可以保留原文，也可以写你自己的内容。",
+      "fixedDescription": "平台会自动发送此通知。",
+      "original": "大家收到的是原文。修改后会改发你的内容。",
+      "customized": "内容已由你修改",
+      "changedNote": "已修改",
+      "fixed": "此通知的内容来自你项目的代码，因此不能在这里修改。",
+      "dataTitle": "可用的数据",
+      "dataHint": "点击一项，即可插入到你正在输入的位置。每个人看到的是自己的数据。",
+      "insert": "插入 {name}",
+      "wholeTexts": "这些是针对所发生事情的原文：标题、正文和短文。如果通知涉及金额或日期，请保留它们，它们始终显示正确的内容。",
+      "unknownVariable": "此通知没有 {variable}。请只使用列表中的数据。",
+      "sampleTitle": "用示例数据预览",
+      "sample": {
+        "email": "邮件中",
+        "app": "应用中"
+      },
+      "test": "测试使用示例数据。",
+      "restore": "恢复原文",
+      "restoreTitle": "要恢复原文吗？（{language}）",
+      "restoreBody": "你在此语言中写的内容会丢失。其他语言不变。",
+      "restoreConfirm": "使用原文",
+      "restored": "已恢复原文：{language}"
     },
     "sendTest": {
       "action": "给我发送测试",

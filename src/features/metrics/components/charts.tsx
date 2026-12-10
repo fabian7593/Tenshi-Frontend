@@ -184,6 +184,8 @@ export function PlansChart({ view }: { view: MetricsView }) {
   const t = useTranslations("metrics.charts.plans");
   const format = useFormatter();
   const locale = useLocale();
+  /** Somebody pays some plan per person: the seats have a column. */
+  const perSeat = view.paidSeats > 0;
   const name = (plan: MetricsView["plans"][number]) =>
     plan.planName ?? `${t("removed")} (${plan.planCode})`;
   const mrr = (plan: MetricsView["plans"][number]) =>
@@ -191,6 +193,7 @@ export function PlansChart({ view }: { view: MetricsView }) {
   const bars = view.plans.map((plan) => {
     const lines = [
       `${t("subscribers")}: ${format.number(plan.subscribers)}`,
+      ...(plan.paidSeats === 0 ? [] : [`${t("seats")}: ${format.number(plan.paidSeats)}`]),
       ...mrr(plan).map((line) => `${t("mrr")}: ${line}`),
     ];
     return {
@@ -224,6 +227,11 @@ export function PlansChart({ view }: { view: MetricsView }) {
               <th scope="col" className={th}>
                 {t("subscribers")}
               </th>
+              {perSeat ? (
+                <th scope="col" className={th}>
+                  {t("seats")}
+                </th>
+              ) : null}
               <th scope="col" className={th}>
                 {t("mrr")}
               </th>
@@ -236,6 +244,7 @@ export function PlansChart({ view }: { view: MetricsView }) {
                   {name(plan)}
                 </th>
                 <td className={td}>{format.number(plan.subscribers)}</td>
+                {perSeat ? <td className={td}>{format.number(plan.paidSeats)}</td> : null}
                 <td className={td}>
                   {mrr(plan).map((line) => (
                     <div key={line}>{line}</div>

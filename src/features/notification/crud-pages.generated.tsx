@@ -46,8 +46,8 @@ export async function NotificationNewPage() {
       />
       <NotificationForm
         capOptions={{
-          email_template: capabilityList(await loadCapabilities(), "notifications.email_templates"),
           language: capabilityList(await loadCapabilities(), "notifications.languages"),
+          email_template: capabilityList(await loadCapabilities(), "notifications.email_templates"),
         }}
       />
     </>
@@ -146,6 +146,16 @@ export async function NotificationDetailPage({ id }: { id: string }) {
       help: t("help.is_system"),
     },
     {
+      name: "customized",
+      value: row.customized === true ? t("yes") : row.customized === false ? t("no") : "",
+      help: t("help.customized"),
+    },
+    {
+      name: "editable",
+      value: row.editable === true ? t("yes") : row.editable === false ? t("no") : "",
+      help: t("help.editable"),
+    },
+    {
       name: "created_date",
       value:
         row.created_date === null || row.created_date === undefined
@@ -234,8 +244,8 @@ export async function NotificationEditPage({ id }: { id: string }) {
       <NotificationForm
         row={found.value}
         capOptions={{
-          email_template: capabilityList(await loadCapabilities(), "notifications.email_templates"),
           language: capabilityList(await loadCapabilities(), "notifications.languages"),
+          email_template: capabilityList(await loadCapabilities(), "notifications.email_templates"),
         }}
       />
     </>

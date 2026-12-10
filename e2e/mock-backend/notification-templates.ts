@@ -1,10 +1,11 @@
 import type { Call, Reply } from "./platform";
+import { editNotice, isNotice, noticeRows, restoreNotice } from "./system-notices";
 
 /**
  * The templates of the notifications (`/Notification/*`), as backend 2.1s answers them: one code has one version per
  * language. The type, the email template and "send by email" are the same in every version; the texts are of each one.
- * Deleting a version deletes only it (the last one takes the template with it, and a system one keeps at least one).
- * Test-only.
+ * Deleting a version deletes only it (the last one takes the template with it, and a system one keeps at least one). The
+ * notices the platform sends by itself have their own rules (`system-notices.ts`). Test-only.
  */
 
 type Template = Record<string, unknown> & { id: number; code: string; language: string };
@@ -53,6 +54,10 @@ const seeds = (): Template[] =>
     required_send_email: index % 2 === 0 ? 1 : 0,
     text_from_email_message_json: 0,
     created_date: "2026-01-15T10:00:00Z",
+    // Backend 2.1r.2: a template is no notice of the platform, so nobody asks whether its text was changed
+    customized: null,
+    editable: true,
+    variables: [],
   }));
 
 export function createTemplatesMock(languages: () => string[]) {
@@ -80,6 +85,8 @@ export function createTemplatesMock(languages: () => string[]) {
       return reasonOf(400, "invalid_language", "language", "That language is not active");
     const versions = versionsOf(body.code);
     const first = versions[0];
+    if (first !== undefined && isNotice(first))
+      return reasonOf(400, "system_notification", "code", "A notice has all its versions");
     if (versions.some((row) => row.language === language))
       return reasonOf(409, "version_exists", "language", "That version already exists");
     const shared =
@@ -94,6 +101,9 @@ export function createTemplatesMock(languages: () => string[]) {
       language,
       id: Math.max(0, ...rows.map((row) => row.id)) + 1,
       is_system: first?.is_system === true,
+      customized: null,
+      editable: true,
+      variables: [],
     }) as Template;
     rows.push(created);
     return ok(created);
@@ -105,6 +115,10 @@ export function createTemplatesMock(languages: () => string[]) {
       return reasonOf(400, "invalid_type", "type", "Invalid notification type");
     if (body.code !== undefined && body.code !== found.code)
       return reasonOf(400, "code_immutable", "code", "The code cannot be changed");
+    if (isNotice(found)) {
+      const refused = editNotice(found, body);
+      return refused === null ? ok(found) : answer(400, "Bad Request", refused, "Notice rule");
+    }
     tinyints(Object.assign(found, body));
     for (const row of versionsOf(found.code))
       for (const key of SHARED) if (body[key] !== undefined) row[key] = found[key];
@@ -113,6 +127,8 @@ export function createTemplatesMock(languages: () => string[]) {
 
   function remove(found: Template | undefined): Reply {
     if (found === undefined) return refuse(400, "Notification not found");
+    if (isNotice(found))
+      return reasonOf(400, "system_notification", "code", "A notice is restored, not deleted");
     if (found.is_system === true && versionsOf(found.code).length === 1)
       return reasonOf(
         400,
@@ -121,6 +137,16 @@ export function createTemplatesMock(languages: () => string[]) {
         "A system notification keeps at least one version",
       );
     rows = rows.filter((row) => row !== found);
+    return ok(found);
+  }
+
+  function restore(found: Template | undefined): Reply {
+    if (found === undefined) return refuse(404, "Notification not found");
+    if (!isNotice(found))
+      return reasonOf(400, "no_original_text", "id", "A template has no original text");
+    if (found.editable !== true)
+      return reasonOf(400, "not_editable", "id", "The code of the project writes it");
+    restoreNotice(found);
     return ok(found);
   }
 
@@ -168,6 +194,10 @@ export function createTemplatesMock(languages: () => string[]) {
       rows = seeds();
       sendTests = 0;
     },
+    /** Puts the notices of the platform first in the list, as the backend writes them when it starts. */
+    addSystemNotices: () => {
+      rows = [...noticeRows(languages()), ...rows.filter((row) => !isNotice(row))];
+    },
     /** `null`: not a route of this file. */
     route: ({ method, path, query, body }: Call): Reply | null => {
       if (!path.startsWith("/Notification/")) return null;
@@ -187,6 +217,8 @@ export function createTemplatesMock(languages: () => string[]) {
           return edit(found, body);
         case "DELETE /Notification/delete":
           return remove(found);
+        case "POST /Notification/restore":
+          return restore(found);
         case "POST /Notification/send_test":
           return sendTest(body);
         default:

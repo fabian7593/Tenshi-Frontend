@@ -101,6 +101,17 @@ export async function MetricsPage({ searchParams }: { searchParams: Promise<Para
           lines={count(view.complimentaryActive)}
           empty=""
         />
+        {/* Only where somebody pays per person: in any other business it is a 0 that says nothing */}
+        {view.paidSeats === 0 ? null : (
+          <MetricCard
+            id="paid-seats"
+            label={t("cards.paidSeats.label")}
+            help={t("cards.paidSeats.help")}
+            helpLabel={helpLabel(t("cards.paidSeats.label"))}
+            lines={count(view.paidSeats)}
+            empty=""
+          />
+        )}
         <MetricCard
           id="past-due"
           label={t("cards.pastDue.label")}

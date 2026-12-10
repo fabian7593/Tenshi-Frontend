@@ -18,6 +18,8 @@ const priceWire = z.object({
   id: z.number().int(),
   type: z.enum(PRICE_TYPES),
   amount: z.number().int().min(0),
+  /** Backend 2.1r: the amount is of one person and the customer says how many. */
+  per_seat: z.boolean().optional(),
   currency: z.string(),
   interval: z.enum(INTERVALS).nullish(),
   interval_count: z.number().int().min(1),
@@ -55,6 +57,7 @@ export function toPriceView(wire: PriceWire): PriceView {
     id: wire.id,
     type: wire.type,
     amount: wire.amount,
+    perSeat: wire.per_seat === true,
     currency: wire.currency,
     interval: wire.interval ?? null,
     intervalCount: wire.interval_count,

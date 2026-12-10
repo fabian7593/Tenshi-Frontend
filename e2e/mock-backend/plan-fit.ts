@@ -39,23 +39,30 @@ export const liveWorkspaces = (store: Store, agencyId: string) =>
         item.status !== "closed",
     );
 
-/** What the company has over the limits of `plan`; empty when it fits (and for an owner that is not a company). */
-export function overOf(store: Store, organizationId: string | null, plan: Plan): FitOver[] {
+/** The people who take a seat of a company: its active members and the invitations that wait. */
+export function peopleOf(store: Store, organizationId: string) {
+  const members = store.countMembers(organizationId);
+  const invitations = pendingOf(store, organizationId).length;
+  return { members, invitations, used: members + invitations };
+}
+
+/**
+ * What the company has over the limits of `plan`; empty when it fits (and for an owner that is not a company). `bought`:
+ * the seats of a plan paid per person, which take the place of the `members` written in the plan (backend 2.1r).
+ */
+export function overOf(
+  store: Store,
+  organizationId: string | null,
+  plan: Plan,
+  bought: number | null = null,
+): FitOver[] {
   const company = organizationId === null ? undefined : store.company(organizationId);
   if (organizationId === null || company === undefined) return [];
   const out: FitOver[] = [];
-  const seats = plan.limits.members;
+  const seats = bought ?? plan.limits.members;
   if (seats !== undefined) {
-    const members = store.countMembers(organizationId);
-    const invitations = pendingOf(store, organizationId).length;
-    if (members + invitations > seats)
-      out.push({
-        metric: "members",
-        limit: seats,
-        used: members + invitations,
-        members,
-        invitations,
-      });
+    const people = peopleOf(store, organizationId);
+    if (people.used > seats) out.push({ metric: "members", limit: seats, ...people });
   }
   if (tenancyState.subAccounts && (company.parentId ?? null) === null) {
     const used = liveWorkspaces(store, organizationId).length;

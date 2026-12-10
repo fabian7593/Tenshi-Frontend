@@ -95,6 +95,10 @@ change** (the backend only lets you edit the name, whether it is on sale and the
 and create another one, so old receipts keep saying what the customer really bought. A pack that was sold cannot be deleted;
 deactivate it.
 
+**Its name in other languages.** With two or more active languages the form has a tab per language: «Starter» can be «Inicial»
+for who reads in Portuguese. Where you leave it empty, people read the original. The rules, and when it is worth it, are the ones
+of the [plans](plans-and-prices.md#the-texts-in-other-languages).
+
 ### The price of each action: `/platform/credit-prices`
 
 Menu: **Action prices**, next to **Credit packs**. Needs `credit_action_price.get_all` to see and `credit_action_price.update` to
@@ -106,8 +110,8 @@ balance, and a visible price for each thing you can do with it.
 - **The code declares the action.** The programmer writes it once in the backend (`declareCreditAction`, with a first price) and
   protects the route that does the work. That is why there is no «New» button here: an action that no code charges would mean
   nothing. The (i) at the top of the screen says it.
-- **The platform changes the price**, the name and the line people read, or turns it off. The new price is used by the next
-  charge; one that is already running keeps the price it started with.
+- **The platform changes the price**, the name and the line people read (also [in each language](plans-and-prices.md#the-texts-in-other-languages)),
+  or turns it off. The new price is used by the next charge; one that is already running keeps the price it started with.
 - **The customer sees** the price in the wallet, in the history and in the notice when the balance is short.
 
 An action that is **off** or costs **0** is **free**, and the table says «Free». A row that says «No longer in the app»
@@ -163,6 +167,7 @@ one place (the client of the API), not one per screen:
 | ------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- |
 | `402` `insufficient_credits` of an **action**           | This action costs 5 credits and you have 2               | **Buy credits** (to `/credits`)       |
 | `402` `insufficient_credits` of anything else           | You have no credits left                                 | **Buy credits** (to `/credits`)       |
+| `402` `seats_limit` in a plan paid per person           | There is no free seat, and what one more costs           | **Buy 1 more seat**                   |
 | Any other `402` (a quota, limit or feature of the plan) | Your plan does not include this                          | **Change plan** (to `/billing/plans`) |
 | `429` with `data.reason` `quota_exceeded`               | You reached a limit for now: it starts again on the date | none, only **Close**                  |
 
@@ -170,8 +175,8 @@ Details that matter:
 
 - The web decides by the status and `data.reason` only, never by the text of the message (the text can change or be
   translated). Branching on a stable code is the industry standard for API errors.
-- The refusal of an action brings its price (`data.action` and `data.credits`), not what the person has: the sheet reads the
-  balance when it opens. If it cannot be read, it says «and you do not have enough» instead of a number.
+- The refusal of an action brings its price and what the person has (`data.credits` and `data.available`), so the sheet opens with
+  the two numbers. If the second one is missing, it says «and you do not have enough» instead of a number.
 - A `429` is **not** an upgrade: no plan raises that limit, so the sheet only says when the count starts again (from
   `data.resets_at`, else `Retry-After`; without both, «later»). A plain rate limit (`429` `rate_limited` or
   `provider_rate_limited`) opens no sheet: the screen shows its own error.

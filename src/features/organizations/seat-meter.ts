@@ -1,12 +1,15 @@
 /**
  * The seats of a company (spec 110, section 5). The backend counts the active members PLUS the pending invitations
- * against the plan limit `members`; the numbers come from `GET /me/usage` and the web only reads them.
+ * against the seats of the plan (the limit `members`, or the ones bought when the plan is paid per person); the numbers
+ * come from `GET /me/usage` (`seats`) and the web only reads them.
  */
 export interface SeatUsage {
   /** Active members plus pending invitations, as the backend counts them. */
   used: number;
   /** `null`: the plan has no cap. */
   limit: number | null;
+  /** The plan is paid per person: the way out of "full" is one more seat, not another plan. */
+  perSeat?: boolean;
 }
 
 /**

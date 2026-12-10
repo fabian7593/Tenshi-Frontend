@@ -15,12 +15,15 @@ import { formatMoney } from "../money";
  */
 export function CouponField({
   priceId,
+  seats = null,
   applied,
   onApplied,
   disabled,
   showTotal,
 }: {
   priceId: number;
+  /** The seats of the order, only for a price per person. */
+  seats?: number | null;
   /** The quote in force, or `null`. */
   applied: CouponQuote | null;
   onApplied: (quote: CouponQuote | null) => void;
@@ -46,7 +49,7 @@ export function CouponField({
     startTransition(async () => {
       let answer: Awaited<ReturnType<typeof quoteCouponAction>>;
       try {
-        answer = await quoteCouponAction(priceId, text);
+        answer = await quoteCouponAction(priceId, text, seats);
       } catch {
         answer = { problem: "unavailable" };
       }

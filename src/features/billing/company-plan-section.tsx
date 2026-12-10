@@ -1,3 +1,4 @@
+import { loadSaas } from "@/features/auth/server";
 import { can, hasModule, type SessionContext } from "@/lib/session";
 import type { SessionData } from "@/lib/session/payload";
 import { CompanyPlanCard } from "./components/company-plan-card";
@@ -19,15 +20,17 @@ export async function CompanyPlanSection({
   company: { id: string; name: string };
 }) {
   if (!hasModule(context, "billing") || !can(context, "subscription.get_all")) return null;
-  const [subscription, plans] = await Promise.all([
+  const [subscription, plans, saas] = await Promise.all([
     getCompanySubscription(session, company.id),
     loadPlanChoices(session, context),
+    loadSaas(),
   ]);
   return (
     <CompanyPlanCard
       company={company}
       row={subscription.ok ? subscription.value : null}
       plans={plans}
+      seatsOn={saas.companies && saas.seats}
       permissions={["subscription.create", "subscription.update"].filter((key) =>
         can(context, key),
       )}

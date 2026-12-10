@@ -7,7 +7,7 @@ import { forgetPlanIntent, requireContext } from "@/features/auth/server";
 import { clearPlanIntent, readPlanIntent } from "@/lib/session/write";
 import { canManageBilling } from "../access";
 import { CHECKOUT_KINDS, type CheckoutKind } from "../checkout-rules";
-import { confirmPayment, getPayment, payChange, renew, subscribe } from "../dal/payments";
+import { confirmPayment, getPayment, payChange, paySeats, renew, subscribe } from "../dal/payments";
 import { buyPack } from "../dal/pack-order";
 import { hasModule } from "@/lib/session";
 import type { Method, PaymentAnswer } from "../dal/payments";
@@ -15,6 +15,7 @@ import { failureOf } from "../failure";
 import { cleanCouponCode, takesCoupon } from "../coupon-rules";
 import { FAKE_PROVIDER, isFakeToken, isFlow, outcomeOf } from "../payment-rules";
 import { returnParamsOf } from "../return-rules";
+import { isSeats } from "../seat-rules";
 import type { CheckoutState, PaymentState } from "../state";
 
 /**
@@ -35,6 +36,8 @@ export interface CheckoutInput {
   kind: CheckoutKind;
   planCode: string | null;
   priceId: number | null;
+  /** The seats in TOTAL: only for a price per person, or the ones to have (`seats`). */
+  seats?: number | null;
   provider: string;
   flow: string;
   /** The test card of the fake provider; `null` for every other way. */
@@ -79,6 +82,8 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
     return INVALID;
 
   const { kind, planCode, priceId } = input;
+  const seats = input.seats ?? null;
+  if (!isSeats(seats) || (kind === "seats" && seats === null)) return INVALID;
   // A coupon rides only with a purchase or the next period, and only a well formed code is sent (the backend judges it)
   const coupon = takesCoupon(kind) && input.coupon !== null ? cleanCouponCode(input.coupon) : null;
   if (input.coupon !== null && takesCoupon(kind) && coupon === null) return INVALID;
@@ -94,7 +99,9 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
   else if (kind === "pack")
     result = await buyPack(session, { packId: priceId as number, method }, input.key);
   else if (kind === "change")
-    result = await payChange(session, { priceId: priceId as number, method }, input.key);
+    result = await payChange(session, { priceId: priceId as number, seats, method }, input.key);
+  else if (kind === "seats")
+    result = await paySeats(session, { seats: seats as number, method }, input.key);
   else
     result = await subscribe(
       session,
@@ -102,6 +109,7 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
         planCode: planCode as string,
         priceId: priceId as number,
         trial: kind === "trial",
+        seats,
         method,
         couponCode: coupon,
       },
@@ -137,7 +145,11 @@ async function stateOfAnswer(answer: PaymentAnswer, session: SessionData): Promi
   // No revalidation of /billing here: this very page is `buy` and would redirect to the plans (the subscription is alive
   // now) and swallow the success screen. The pages of billing are dynamic: they read the backend on every visit.
   const sub = answer.subscription;
-  return { outcome, until: sub === null ? null : (sub.trialEndsAt ?? sub.currentPeriodEnd) };
+  return {
+    outcome,
+    until: sub === null ? null : (sub.trialEndsAt ?? sub.currentPeriodEnd),
+    seats: sub?.quantity ?? null,
+  };
 }
 
 /** Asks the backend for the state of a payment of mine now (it reads it from the provider when it has to). */

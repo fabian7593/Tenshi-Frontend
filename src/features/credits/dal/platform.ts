@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { translationsWire } from "@/lib/i18n/translations";
+import { translationsWire, type TranslationsPatch } from "@/lib/i18n/translations";
 import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, HttpMethod, Output, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
@@ -146,11 +146,20 @@ export async function listActionPrices(
   return result.ok ? ok(result.value.data.map(toAdminPrice)) : result;
 }
 
-/** `PUT /credit_action_price/edit?id=`: the price, the name, the text and whether it charges. The code never changes. */
+/**
+ * `PUT /credit_action_price/edit?id=`: the price, the name, the text, whether it charges and the texts that changed in other
+ * languages. The code never changes.
+ */
 export async function saveActionPrice(
   session: SessionData,
   id: number,
-  body: { name: string; description: string | null; credits: number; is_active: boolean },
+  body: {
+    name: string;
+    description: string | null;
+    credits: number;
+    is_active: boolean;
+    translations?: TranslationsPatch;
+  },
 ): Promise<Result<ActionPriceAdminView, ApiError>> {
   const path = "/credit_action_price/edit";
   const result = await call(session, "PUT", path, envelope(adminPriceWire), {

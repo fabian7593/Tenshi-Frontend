@@ -28,11 +28,14 @@ const metricsWire = z.object({
   }),
   /** 2.1p.2: plans the platform gave; in no other number. */
   complimentary_active: z.number().int().default(0),
+  /** 2.1r: the seats paid now, in total and by plan. */
+  paid_seats: z.number().int().default(0),
   plans: z.array(
     z.object({
       plan_code: z.string(),
       plan_name: z.string().nullable(),
       subscribers: z.number().int(),
+      paid_seats: z.number().int().default(0),
       mrr: money,
     }),
   ),
@@ -72,10 +75,12 @@ export function toMetrics(wire: z.infer<typeof metricsWire>): MetricsView {
       paused: wire.counts.paused,
     },
     complimentaryActive: wire.complimentary_active,
+    paidSeats: wire.paid_seats,
     plans: wire.plans.map((plan) => ({
       planCode: plan.plan_code,
       planName: plan.plan_name,
       subscribers: plan.subscribers,
+      paidSeats: plan.paid_seats,
       mrr: plan.mrr,
     })),
     newSubscriptions: wire.new_subscriptions,

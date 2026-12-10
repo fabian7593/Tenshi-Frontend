@@ -6,6 +6,8 @@ import { resetTenshiForTests } from "@/lib/tenshi/server";
 import { fetchSessionContext } from "./context";
 import { refreshTokens } from "./refresh";
 
+vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("ja") }));
+
 const envelopeOf = (data: unknown, status = 200) =>
   Response.json(
     { status: { id: 1, message: "m", http_code: status }, data, info: null },
@@ -103,9 +105,22 @@ describe("fetchSessionContext", () => {
     const result = await fetchSessionContext(session());
     expect(result.ok && result.value.permissions.get("user.get_one")).toBe("own");
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe("http://backend.internal:3000/me/context");
-    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("authorization")).toMatch(
-      /^Bearer /,
-    );
+    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+    expect(headers.get("authorization")).toMatch(/^Bearer /);
+    // The name of the role and of the chosen plan come in the language of the page
+    expect(headers.get("accept-language")).toBe("ja");
+  });
+
+  it("takes a role with no name: nothing is shown for it, never its code", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(envelopeOf({ ...wire, role: { ...wire.role, name: null } }));
+    const result = await fetchSessionContext(session());
+    expect(result.ok && result.value.role).toEqual({
+      code: "client",
+      name: "",
+      level: 10,
+      systemKey: "client",
+    });
   });
 
   it("returns the error of the client when the call fails", async () => {

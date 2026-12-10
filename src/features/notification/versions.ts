@@ -1,8 +1,10 @@
+import type { NoticeState } from "./notice-rules";
 import type { NotificationRow } from "./schemas.generated";
 
 /**
  * The versions of a notification (specs/110-saas-shapes-and-roles.md): one code, one text per language. The type, the email
- * template and "send by email" are the same in every version. Pure module.
+ * template and "send by email" are the same in every version. A notice the platform sends by itself has its own rules
+ * (`notice-rules.ts`). Pure module.
  */
 
 /** The texts of one version, as the form edits them (an empty text is ""). */
@@ -20,6 +22,8 @@ export interface TemplateVersion {
   id: string;
   language: string;
   texts: VersionTexts;
+  /** Only for a notice the platform sends by itself; `null`: a notification somebody wrote. */
+  notice: NoticeState | null;
 }
 
 /** What every version of the notification shares. */
@@ -33,12 +37,19 @@ export interface TemplateSettings {
 export interface TemplateView {
   code: string;
   isSystem: boolean;
+  /** A notice the platform sends by itself: its versions exist from the start, and only its texts change. */
+  isNotice: boolean;
   settings: TemplateSettings;
   /** The oldest first, as the backend sends them. Never empty. */
   versions: readonly [TemplateVersion, ...TemplateVersion[]];
 }
 
-const textsOf = (row: NotificationRow): VersionTexts => ({
+/** A row of `GET /Notification/versions`. */
+export type VersionSource = Omit<NotificationRow, "variables"> & {
+  variables?: readonly { name: string; example: string }[] | null;
+};
+
+const textsOf = (row: VersionSource): VersionTexts => ({
   subject: row.subject ?? "",
   emailMessage: row.email_message ?? "",
   notificationMessage: row.notification_message ?? "",
@@ -48,12 +59,21 @@ const textsOf = (row: NotificationRow): VersionTexts => ({
   fromMessagesFile: row.text_from_email_message_json === true,
 });
 
+const noticeOf = (row: VersionSource): NoticeState | null =>
+  row.customized === null || row.customized === undefined
+    ? null
+    : {
+        customized: row.customized,
+        editable: row.editable !== false,
+        variables: row.variables ?? [],
+      };
+
 /**
  * The template of the rows of `GET /Notification/versions`, or `null` when there is none. A version written before the
  * languages existed has none: it counts as the default language (`languages[0]`).
  */
 export function toTemplate(
-  rows: readonly NotificationRow[],
+  rows: readonly VersionSource[],
   languages: readonly string[],
 ): TemplateView | null {
   const versions = rows
@@ -62,6 +82,7 @@ export function toTemplate(
       id: String(row.id),
       language: row.language ?? languages[0] ?? "en",
       texts: textsOf(row),
+      notice: noticeOf(row),
     }));
   const [first, ...rest] = versions;
   const row = rows[0];
@@ -69,6 +90,7 @@ export function toTemplate(
   return {
     code: row.code ?? "",
     isSystem: rows.some((item) => item.is_system === true),
+    isNotice: versions.some((version) => version.notice !== null),
     settings: {
       type: row.type ?? "",
       emailTemplate: row.email_template ?? null,
@@ -99,9 +121,13 @@ export function fallbackVersion(
   return left.find((version) => version.language === active[0]) ?? left[0] ?? null;
 }
 
-/** A system notification keeps at least one version; any other may lose the last one (and it is gone). */
-export const canDeleteVersion = (template: Pick<TemplateView, "isSystem" | "versions">): boolean =>
-  !template.isSystem || template.versions.length > 1;
+/**
+ * A system notification keeps at least one version; any other may lose the last one (and it is gone). A notice the
+ * platform sends by itself is never deleted: its original text comes back instead.
+ */
+export const canDeleteVersion = (
+  template: Pick<TemplateView, "isSystem" | "isNotice" | "versions">,
+): boolean => !template.isNotice && (!template.isSystem || template.versions.length > 1);
 
 export const sameTexts = (a: VersionTexts, b: VersionTexts): boolean =>
   (Object.keys(a) as (keyof VersionTexts)[]).every((key) => a[key] === b[key]);

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Call, Reply } from "./platform";
 import { effectiveOf, resetRoles, roleOf } from "./roles";
 import { tenancyState } from "./tenancy-state";
+import { roleNameIn } from "./texts";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -617,7 +618,7 @@ export function createCompaniesMock() {
       return true;
     },
     /** Where the user belongs: `GET /me/organizations`. */
-    organizationsOf: (email: string, current: string | null) =>
+    organizationsOf: (email: string, current: string | null, language = "en") =>
       membershipsOf(email).map((member) => {
         const company = companies.get(member.organizationId);
         return {
@@ -626,9 +627,10 @@ export function createCompaniesMock() {
           role_code: member.role,
           // The name of the role as the company sees it (backend 2.1m.4); the mock names only the system roles
           role_name:
-            ({ owner: "Owner", admin: "Admin", member: "Member" } as Record<string, string>)[
-              member.role
-            ] ?? null,
+            member.role === "owner"
+              ? roleNameIn("Owner", language)
+              : (({ admin: "Admin", member: "Member" } as Record<string, string>)[member.role] ??
+                null),
           current: member.organizationId === current,
           status: company?.status ?? "active",
           // Only the owner learns why (the rest only see that it is suspended)

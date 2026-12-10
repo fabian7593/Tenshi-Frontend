@@ -2,6 +2,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import { inviteAction } from "../actions/invitations";
 import type { InvitationDelivery } from "../invitations-rules";
 import { DeliveryNotice } from "./delivery-notice";
 import { InviteForm } from "./invite-form";
@@ -29,7 +30,7 @@ describe("the invitation form", () => {
   const roles = [{ code: "member", name: "Member", level: 10, assignable: true }];
 
   it("offers by email (the default) or a link, and the button follows the choice", async () => {
-    const { user } = renderIntl(<InviteForm roles={roles} />);
+    const { user } = renderIntl(<InviteForm title="Invite someone" roles={roles} />);
     expect(screen.getByRole("radio", { name: /By email/ })).toBeChecked();
     expect(screen.getByRole("button", { name: "Send invitation" })).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Copy a link/ }));
@@ -38,8 +39,24 @@ describe("the invitation form", () => {
     expect(document.querySelector('input[name="delivery"]')).toHaveValue("link");
   });
 
+  it("keeps what happened with the invitation that took the last seat, and only that", async () => {
+    vi.mocked(inviteAction).mockResolvedValue({ delivery: delivery(false) });
+    const view = renderIntl(<InviteForm title="Invite someone" roles={roles} />);
+    await view.user.type(screen.getByRole("textbox"), "ana@example.com");
+    await view.user.click(screen.getByRole("button", { name: "Send invitation" }));
+    expect(await screen.findByText("Link for ana@example.com is ready.")).toBeInTheDocument();
+    view.rerender(<InviteForm title="Invite someone" roles={roles} waiting />);
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Send invitation" })).toBeNull();
+  });
+
+  it("is not drawn while there is no seat to invite with", () => {
+    renderIntl(<InviteForm title="Invite someone" roles={roles} waiting />);
+    expect(screen.queryByText("Invite someone")).toBeNull();
+  });
+
   it("speaks Spanish", () => {
-    renderIntl(<InviteForm roles={roles} />, { locale: "es" });
+    renderIntl(<InviteForm title="Invitar" roles={roles} />, { locale: "es" });
     expect(screen.getByRole("radio", { name: /Por correo/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: /Copiar un enlace/ })).toBeInTheDocument();
   });

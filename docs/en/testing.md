@@ -87,25 +87,27 @@ suite never stops a process. A full run takes about four minutes.
 
 Every path of money and of people has a test against the real backend (`e2e/real`) and, where it adds something, a faster one against the mock (`e2e`).
 
-| Path                                         | Real backend (`e2e/real`)                                                            | Mock (`e2e`)                                             |
-| -------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| Registration, confirmation by email, sign-in | `plan-and-purchase.spec.ts`, `aa-smoke.spec.ts`                                      | `journeys.spec.ts`, `screens.spec.ts`                    |
-| Terms and consents                           | `consents.spec.ts`                                                                   | `consents.spec.ts`                                       |
-| Company (creating, switching, clients)       | `agency.spec.ts`                                                                     | `companies.spec.ts`, `platform-companies.spec.ts`        |
-| Team (invitation, joining, read-only member) | `team.spec.ts`                                                                       | `members.spec.ts`, `roles.spec.ts`                       |
-| Plans and prices (platform), price page      | `plan-and-purchase.spec.ts`                                                          | `platform-plans.spec.ts`, `pricing.spec.ts`              |
-| Subscription (trial, change, cancel, resume) | `payments.spec.ts`, `subscription-changes.spec.ts`, `platform-subscriptions.spec.ts` | `subscription.spec.ts`, `platform-subscriptions.spec.ts` |
-| Checkout, hosted page of the provider        | `billing-money.spec.ts`                                                              | `checkout.spec.ts`, `payments.spec.ts`                   |
-| Checkout, 3-D Secure and declined card       | `billing-money.spec.ts`, `payments.spec.ts`                                          | `payments.spec.ts`                                       |
-| Transfer with receipt, approval              | `billing-money.spec.ts`, `platform-payments.spec.ts`                                 | `payments.spec.ts`, `platform-payments.spec.ts`          |
-| Coupons                                      | `billing-money.spec.ts`, `platform-payments.spec.ts`                                 | `payments.spec.ts`, `platform-payments.spec.ts`          |
-| Refund                                       | `platform-payments.spec.ts`                                                          | `platform-payments.spec.ts`                              |
-| Credits (packs, wallet, 402)                 | `credits.spec.ts`                                                                    | `credits.spec.ts`                                        |
-| Notices (trial ends, subscription ends)      | `payments.spec.ts`, `subscription-changes.spec.ts`                                   | `notices.spec.ts`                                        |
-| Business panel (metrics, cancel reasons)     | `metrics.spec.ts`                                                                    | `platform-metrics.spec.ts`                               |
-| Brand (white label, logo)                    | `brand.spec.ts`                                                                      | `branding.spec.ts`                                       |
-| Visitor IP                                   | `visitor-ip.spec.ts`                                                                 | unit tests of `src/lib/tenshi`                           |
-| Several copies of the web                    | `web-copies.spec.ts`                                                                 | unit tests of `src/lib/session`                          |
+| Path                                                                 | Real backend (`e2e/real`)                                                            | Mock (`e2e`)                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Registration, confirmation by email, sign-in                         | `plan-and-purchase.spec.ts`, `aa-smoke.spec.ts`                                      | `journeys.spec.ts`, `screens.spec.ts`                    |
+| Terms and consents                                                   | `consents.spec.ts`                                                                   | `consents.spec.ts`                                       |
+| Company (creating, switching, clients)                               | `agency.spec.ts`                                                                     | `companies.spec.ts`, `platform-companies.spec.ts`        |
+| Team (invitation, joining, read-only member)                         | `team.spec.ts`                                                                       | `members.spec.ts`, `roles.spec.ts`                       |
+| Plans and prices (platform), price page                              | `plan-and-purchase.spec.ts`                                                          | `platform-plans.spec.ts`, `pricing.spec.ts`              |
+| Subscription (trial, change, cancel, resume)                         | `payments.spec.ts`, `subscription-changes.spec.ts`, `platform-subscriptions.spec.ts` | `subscription.spec.ts`, `platform-subscriptions.spec.ts` |
+| Seats paid per person (buy, add, lower, undo, invite with none left) | `seats.spec.ts`                                                                      | `seats.spec.ts`, `platform-plans.spec.ts`                |
+| Texts by language (plans, credits, system notices)                   | the backend tests them                                                               | `translations.spec.ts`, `system-notices.spec.ts`         |
+| Checkout, hosted page of the provider                                | `billing-money.spec.ts`                                                              | `checkout.spec.ts`, `payments.spec.ts`                   |
+| Checkout, 3-D Secure and declined card                               | `billing-money.spec.ts`, `payments.spec.ts`                                          | `payments.spec.ts`                                       |
+| Transfer with receipt, approval                                      | `billing-money.spec.ts`, `platform-payments.spec.ts`                                 | `payments.spec.ts`, `platform-payments.spec.ts`          |
+| Coupons                                                              | `billing-money.spec.ts`, `platform-payments.spec.ts`                                 | `payments.spec.ts`, `platform-payments.spec.ts`          |
+| Refund                                                               | `platform-payments.spec.ts`                                                          | `platform-payments.spec.ts`                              |
+| Credits (packs, wallet, 402)                                         | `credits.spec.ts`                                                                    | `credits.spec.ts`                                        |
+| Notices (trial ends, subscription ends)                              | `payments.spec.ts`, `subscription-changes.spec.ts`                                   | `notices.spec.ts`                                        |
+| Business panel (metrics, cancel reasons)                             | `metrics.spec.ts`                                                                    | `platform-metrics.spec.ts`                               |
+| Brand (white label, logo)                                            | `brand.spec.ts`                                                                      | `branding.spec.ts`                                       |
+| Visitor IP                                                           | `visitor-ip.spec.ts`                                                                 | unit tests of `src/lib/tenshi`                           |
+| Several copies of the web                                            | `web-copies.spec.ts`                                                                 | unit tests of `src/lib/session`                          |
 
 The reminders that depend on the clock (the email that tells a customer to pay by hand some days before the period ends)
 cannot be produced on demand in the real backend: the mock suite covers how the web shows them.

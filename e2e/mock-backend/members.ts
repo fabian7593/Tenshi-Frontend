@@ -72,8 +72,15 @@ const paged = (
   } satisfies Reply;
 };
 
-export function createMembersMock(companies: CompaniesMock) {
+/** `held`: the seats a company has by its subscription (a plan paid per person, or a gift), or `null`: the plan says. */
+export function createMembersMock(
+  companies: CompaniesMock,
+  held: (organizationId: string) => { perSeat: boolean; quantity: number } | null = () => null,
+) {
   const store = companies.store;
+  /** How many people fit in a company (`null`: no cap). */
+  const limitOf = (organizationId: string): number | null =>
+    held(organizationId)?.quantity ?? store.company(organizationId)?.seatLimit ?? null;
 
   const memberRow = (member: Member) => ({
     id: member.id,
@@ -121,18 +128,21 @@ export function createMembersMock(companies: CompaniesMock) {
   /** `402 seats_limit` when the company has no free seat (members plus pending invitations), else `null`. */
   const noSeat = (organizationId: string): Reply | null => {
     const company = store.company(organizationId);
-    if (company === undefined || company.seatLimit === null) return null;
+    const limit = limitOf(organizationId);
+    if (company === undefined || limit === null) return null;
     const members = store.countMembers(organizationId);
     const invitations = pendingOf(organizationId).length;
-    if (members + invitations < company.seatLimit) return null;
+    if (members + invitations < limit) return null;
     return refuse(402, "seats_limit", {
       metric: "members",
-      limit: company.seatLimit,
+      limit,
       used: members + invitations,
       members,
       invitations,
       plan: company.planName.toLowerCase(),
       upgrade_available: false,
+      // 2.1r: the way out is to buy more seats, not another plan
+      per_seat: held(organizationId)?.perSeat === true,
     });
   };
 
@@ -168,15 +178,16 @@ export function createMembersMock(companies: CompaniesMock) {
       if (method === "GET" && path === "/me/usage") {
         if (company === undefined) return ok({ plan: "none", metrics: [] });
         const used = store.countMembers(organizationId) + pendingOf(organizationId).length;
+        const limit = limitOf(organizationId);
         return ok({
           plan: company.planName.toLowerCase(),
           metrics: [
             {
               metric: "members",
               period: "lifetime",
-              limit: company.seatLimit,
+              limit,
               used,
-              remaining: company.seatLimit === null ? null : Math.max(0, company.seatLimit - used),
+              remaining: limit === null ? null : Math.max(0, limit - used),
               resets_at: null,
             },
           ],

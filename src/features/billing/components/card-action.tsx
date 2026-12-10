@@ -33,6 +33,7 @@ export function CardAction({
   payable,
   pending,
   over = [],
+  seats = null,
   onStartTrial,
   onChange,
   onBackToDefault,
@@ -47,7 +48,9 @@ export function CardAction({
   pending: boolean;
   /** What the plan would not fit (`GET /me/subscription/fit`); empty when it fits. */
   over?: readonly PlanOver[];
-  onStartTrial: (planCode: string, priceId: number) => void;
+  /** How many seats the card is for, only for a price per person. */
+  seats?: number | null;
+  onStartTrial: (planCode: string, priceId: number, seats: number | null) => void;
   onChange: (priceId: number, name: string) => void;
   onBackToDefault: () => void;
 }) {
@@ -117,7 +120,7 @@ export function CardAction({
         className="w-full"
         loading={pending}
         onClick={() => {
-          onStartTrial(plan.code, price.id);
+          onStartTrial(plan.code, price.id, seats);
         }}
       >
         {label}
@@ -147,6 +150,7 @@ export function CardAction({
               kind: trial ? "trial" : "buy",
               planCode: plan.code,
               priceId: price.id,
+              seats,
             })}
             data-testid={trial ? "trial-with-card" : "buy-plan"}
           >

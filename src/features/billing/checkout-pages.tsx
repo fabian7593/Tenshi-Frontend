@@ -10,7 +10,7 @@ import { legalLinksHere } from "@/features/legal/server";
 import { getConfig } from "@/lib/config/server";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { canManageBilling } from "./access";
-import { getChangeQuote, getMySubscription } from "./dal/subscription";
+import { getChangeQuote, getMySubscription, getSeatsQuote } from "./dal/subscription";
 import { findPaymentByReference } from "./dal/payments";
 import { findPackOnSale } from "./dal/pack-order";
 import { loadPublicPlans } from "./dal/plans";
@@ -23,12 +23,14 @@ import {
   orderOfPack,
   orderOfPrice,
   orderOfRenewal,
+  orderOfSeats,
   parseCheckoutRequest,
   type OrderView,
 } from "./checkout-rules";
 import { formatMoney } from "./money";
 import { proofLimitsOf } from "./proof-rules";
 import { methodsOf } from "./provider-adapters";
+import { startingSeats } from "./seat-rules";
 import { giftOf, startedJustNow, stateOf } from "./subscription-rules";
 import { isReference, returnParamsOf } from "./return-rules";
 import { openBillingPage } from "./subscription-pages";
@@ -72,6 +74,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
   if (request.kind === "buy" && live && !gift && !justStarted) return redirect("/billing/plans");
 
   let order: OrderView | null = null;
+  let seats: number | null = request.seats ?? null;
   if (request.kind === "pack") {
     // A pack of credits: the module must be on, and the pack must still be on sale
     if (!hasModule(access.context, "credits")) notFound();
@@ -84,11 +87,18 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
     const found = findPrice(plans, request);
     if (found !== null) {
       const trialOk = found.price.trialDays > 0 && mine.value.trialAvailable;
-      if (request.kind === "buy" || trialOk)
-        order = orderOfPrice(request.kind, found.plan, found.price, new Date());
+      if (request.kind === "buy" || trialOk) {
+        // A price per person is bought for the number chosen, and never for fewer than the people there are now
+        seats = found.price.perSeat ? startingSeats(request.seats, mine.value.seats) : null;
+        order = orderOfPrice(request.kind, found.plan, found.price, new Date(), seats ?? 1);
+      }
     }
+  } else if (request.kind === "seats" && request.seats != null) {
+    const quote = await getSeatsQuote(access.session, request.seats);
+    // Only more seats that cost something are paid here; the rest is confirmed in the dialog of the seats
+    if (quote.ok && quote.value.chargeNow > 0) order = orderOfSeats(mine.value, quote.value);
   } else if (request.kind === "change" && request.priceId !== null) {
-    const quote = await getChangeQuote(access.session, request.priceId);
+    const quote = await getChangeQuote(access.session, request.priceId, seats);
     if (quote.ok && quote.value.chargeNow > 0) {
       const price = plans
         .flatMap((plan) => plan.prices)
@@ -98,9 +108,19 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
   } else {
     order = orderOfRenewal(mine.value);
   }
-  if (order === null) return redirect(request.kind === "renew" ? "/billing" : "/billing/plans");
+  const invites = request.from === "invitations";
   const backHref =
-    request.kind === "pack" ? "/credits" : request.kind === "renew" ? "/billing" : "/billing/plans";
+    request.kind === "pack"
+      ? "/credits"
+      : request.kind === "seats"
+        ? invites
+          ? "/org/invitations"
+          : "/billing"
+        : request.kind === "renew"
+          ? "/billing"
+          : "/billing/plans";
+  // Nothing to pay any more (it was paid in another tab, the price is gone): back to where it is chosen
+  if (order === null) return redirect(backHref);
 
   const methods = methodsOf(catalog.value.providers, { savesCard: request.kind === "trial" });
   const canPay = canManageBilling(access.context);
@@ -158,6 +178,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
               kind={request.kind}
               planCode={request.planCode}
               priceId={request.priceId}
+              seats={order.seats?.count ?? null}
               methods={methods}
               payLabel={payLabel}
               legal={await legalLinksHere()}

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { envelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import type { CouponQuote } from "../coupon-rules";
+import { seatsParam } from "./subscription";
 
 /**
  * The calls of the coupons of the person who pays (the organization, in multi mode; they need `organization.billing`):
@@ -31,11 +32,12 @@ const quoteWire = envelope(
 /** `GET /me/coupons/quote`: what the code does to the first charge of a plan price. Nothing is redeemed or counted. */
 export async function quoteCoupon(
   session: SessionData,
-  input: { code: string; priceId: number },
+  input: { code: string; priceId: number; seats: number | null },
 ): Promise<Result<CouponQuote, ApiError>> {
   const result = await tenshi().request({
     path: "/me/coupons/quote",
-    query: { code: input.code, price_id: input.priceId },
+    // The coupon takes off the TOTAL of a price per person, once: the seats go along
+    query: { code: input.code, price_id: input.priceId, ...seatsParam(input.seats) },
     accessToken: session.at,
     schema: quoteWire,
   });

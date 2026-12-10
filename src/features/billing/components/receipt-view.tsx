@@ -79,11 +79,8 @@ export function ReceiptDetail({ receipt }: { receipt: ReceiptView }) {
           <tbody>
             {receipt.lines.map((line, index) => (
               <tr key={`${String(index)}-${line.description}`} className="border-b border-border">
-                <td className="py-2">
-                  {line.quantity > 1
-                    ? `${line.description} × ${String(line.quantity)}`
-                    : line.description}
-                </td>
+                {/* The line already says how many ("Team (monthly): 5 seats × $7.00"), and its amount is of all of them */}
+                <td className="py-2">{line.description}</td>
                 <td className="py-2 text-end">{money(line.amount)}</td>
               </tr>
             ))}

@@ -64,6 +64,8 @@ Messages are never rewritten, so your translations are safe. **You turned a lang
 
 ### Labels
 
+In English the name of the screen (title, menu) is the `x-title-plural` of the row schema in the contract ("Credit packs"), else its `title`, else the technical name of the module.
+
 In English the label of a field (columns, forms, detail) is the contract `x-label`, else `title`, else a short `description` (60 characters at most), else the humanized name. The other languages start from that same text.
 
 ### Help on each field

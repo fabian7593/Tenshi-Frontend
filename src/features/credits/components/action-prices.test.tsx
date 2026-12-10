@@ -25,6 +25,7 @@ const price = (patch: Partial<ActionPriceAdminView> = {}): ActionPriceAdminView 
   ...patch,
 });
 const ALL = [P.priceRead, P.priceUpdate];
+const LANGS = ["en", "es", "ja"];
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -35,6 +36,7 @@ describe("the prices of the actions in the platform", () => {
   it("shows the name, the code, the credits and whether it charges; off or at 0 is free", () => {
     renderIntl(
       <PricesAdmin
+        languages={LANGS}
         permissions={ALL}
         prices={[
           price(),
@@ -64,33 +66,70 @@ describe("the prices of the actions in the platform", () => {
   });
 
   it("changes what an action costs, its name and whether it charges", async () => {
-    const { user } = renderIntl(<PricesAdmin permissions={ALL} prices={[price()]} />);
+    const { user } = renderIntl(
+      <PricesAdmin languages={LANGS} permissions={ALL} prices={[price()]} />,
+    );
     await user.click(screen.getByRole("button", { name: "Edit" }));
     const credits = screen.getByLabelText(/Credits it costs/);
     await user.clear(credits);
     expect(screen.getByText("Enter a whole number, 0 or more.")).toBeInTheDocument();
     expect(screen.getByTestId("price-save")).toBeDisabled();
     await user.type(credits, "8");
-    const name = screen.getByLabelText(/^Name/);
+    const name = screen.getByLabelText("Name");
     await user.clear(name);
     expect(screen.getByText("Write a name.")).toBeInTheDocument();
     expect(screen.getByTestId("price-save")).toBeDisabled();
     await user.type(name, "Download a PDF");
     await user.click(screen.getByRole("switch", { name: "Charge for this action" }));
     await user.click(screen.getByTestId("price-save"));
-    expect(save).toHaveBeenCalledWith(1, {
-      name: "Download a PDF",
-      description: "A report as a PDF file",
-      credits: 8,
-      isActive: false,
-    });
+    expect(save).toHaveBeenCalledWith(
+      1,
+      {
+        name: "Download a PDF",
+        description: "A report as a PDF file",
+        credits: 8,
+        isActive: false,
+      },
+      null,
+    );
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("translates the texts in one tab per language and sends only what changed", async () => {
+    const translations = { es: { name: "Exportar a PDF", description: "Un informe" } };
+    const { user } = renderIntl(
+      <PricesAdmin languages={LANGS} permissions={ALL} prices={[price({ translations })]} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    // An empty tab says so, and what people read meanwhile
+    await user.click(screen.getByRole("tab", { name: "日本語 (not translated)" }));
+    expect(
+      screen.getByText("Empty: people read the original, “Export to PDF”."),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Name (日本語)"), "PDFに書き出す");
+    await user.click(screen.getByRole("tab", { name: "Español" }));
+    await user.clear(screen.getByLabelText("Description (Español)"));
+    await user.click(screen.getByTestId("price-save"));
+    expect(save).toHaveBeenCalledWith(1, expect.anything(), {
+      ja: { name: "PDFに書き出す" },
+      es: { description: null },
+    });
+  });
+
+  it("has nothing to translate with one language", async () => {
+    const { user } = renderIntl(
+      <PricesAdmin languages={["en"]} permissions={ALL} prices={[price()]} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.queryByTestId("translations")).toBeNull();
+  });
+
   it("keeps the dialog open and says why when the price was not saved", async () => {
     save.mockResolvedValueOnce({ view: { kind: "unavailable" } });
-    const { user } = renderIntl(<PricesAdmin permissions={ALL} prices={[price()]} />);
+    const { user } = renderIntl(
+      <PricesAdmin languages={LANGS} permissions={ALL} prices={[price()]} />,
+    );
     await user.click(screen.getByRole("button", { name: "Edit" }));
     await user.click(screen.getByTestId("price-save"));
     expect(await screen.findByRole("alert")).not.toBeEmptyDOMElement();
@@ -98,10 +137,12 @@ describe("the prices of the actions in the platform", () => {
   });
 
   it("who can only read gets no button, and an app without actions says so", () => {
-    const { unmount } = renderIntl(<PricesAdmin permissions={[P.priceRead]} prices={[price()]} />);
+    const { unmount } = renderIntl(
+      <PricesAdmin languages={LANGS} permissions={[P.priceRead]} prices={[price()]} />,
+    );
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
     unmount();
-    renderIntl(<PricesAdmin permissions={ALL} prices={[]} />);
+    renderIntl(<PricesAdmin languages={LANGS} permissions={ALL} prices={[]} />);
     expect(screen.getByText("No action of the app costs credits.")).toBeInTheDocument();
   });
 });

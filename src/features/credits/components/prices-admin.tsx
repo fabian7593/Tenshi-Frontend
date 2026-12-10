@@ -12,7 +12,13 @@ import {
   Input,
   Switch,
   Textarea,
+  TranslationsField,
 } from "@/components/ui";
+import {
+  translationsDraft,
+  translationsPatch,
+  type TranslationsDraft,
+} from "@/lib/i18n/translations";
 import { saveActionPriceAction } from "../actions/platform";
 import { CREDIT_PERMISSIONS as P } from "../state";
 import {
@@ -24,8 +30,19 @@ import {
 } from "../rules";
 import { useCreditsAction } from "./use-credits-action";
 
-function PriceDialog({ price, onClose }: { price: ActionPriceAdminView; onClose: () => void }) {
+function PriceDialog({
+  price,
+  languages,
+  onClose,
+}: {
+  price: ActionPriceAdminView;
+  languages: readonly string[];
+  onClose: () => void;
+}) {
   const t = useTranslations("credits.platform.prices.form");
+  const [texts, setTexts] = useState<TranslationsDraft>(
+    translationsDraft(price.translations, languages),
+  );
   const { run, pending, failure } = useCreditsAction();
   const [name, setName] = useState(price.name);
   const [description, setDescription] = useState(price.description ?? "");
@@ -54,7 +71,11 @@ function PriceDialog({ price, onClose }: { price: ActionPriceAdminView; onClose:
               if (amount === null) return;
               run(
                 () =>
-                  saveActionPriceAction(price.id, { name, description, credits: amount, isActive }),
+                  saveActionPriceAction(
+                    price.id,
+                    { name, description, credits: amount, isActive },
+                    translationsPatch(price.translations, texts) ?? null,
+                  ),
                 t("saved"),
                 onClose,
               );
@@ -118,6 +139,12 @@ function PriceDialog({ price, onClose }: { price: ActionPriceAdminView; onClose:
           />
         )}
       </Field>
+      <TranslationsField
+        languages={languages}
+        value={texts}
+        onChange={setTexts}
+        original={{ name, description }}
+      />
       {failure === undefined ? null : (
         <p role="alert" className="m-0 text-[13px] font-medium text-danger">
           {failure}
@@ -133,9 +160,12 @@ function PriceDialog({ price, onClose }: { price: ActionPriceAdminView; onClose:
  */
 export function PricesAdmin({
   prices,
+  languages,
   permissions,
 }: {
   prices: readonly ActionPriceAdminView[];
+  /** The active languages of the platform: the texts of an action can be written in each one. */
+  languages: readonly string[];
   permissions: readonly string[];
 }) {
   const t = useTranslations("credits.platform.prices");
@@ -225,6 +255,7 @@ export function PricesAdmin({
         <PriceDialog
           key={editing.id}
           price={editing}
+          languages={languages}
           onClose={() => {
             setEditing(null);
           }}

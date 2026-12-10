@@ -44,12 +44,17 @@ describe("tenshi()", () => {
   });
 
   it("leaves a note for the browser when a call comes back 402 (any screen, one place)", async () => {
-    stubBackend(402, { reason: "insufficient_credits" });
+    stubBackend(402, {
+      reason: "insufficient_credits",
+      action: "report.export",
+      credits: 5,
+      available: 2,
+    });
     const result = await tenshi().request({ path: "/ai/chat" });
     expect(result.ok).toBe(false);
     expect(cookieSet).toHaveBeenCalledWith(
       NEED_COOKIE,
-      "credits",
+      "credits~5~2",
       expect.objectContaining({ path: "/", httpOnly: false, sameSite: "lax" }),
     );
   });

@@ -25,7 +25,8 @@ const view = (patch: Partial<MetricsView> = {}): MetricsView => ({
   arr: { USD: 150000, CRC: 5400000 },
   counts: { active: 12, trialing: 3, pastDue: 2, cancelScheduled: 1, paused: 0 },
   complimentaryActive: 2,
-  plans: [{ planCode: "pro", planName: "Pro", subscribers: 8, mrr: { USD: 8000 } }],
+  paidSeats: 24,
+  plans: [{ planCode: "pro", planName: "Pro", subscribers: 8, paidSeats: 24, mrr: { USD: 8000 } }],
   newSubscriptions: 5,
   trialsStarted: 10,
   trialsConverted: 4,
@@ -136,6 +137,8 @@ describe("the CSV", () => {
     const lines = toCsv(view()).trimEnd().split("\r\n");
     expect(lines[0]).toBe("section,metric,currency,value");
     expect(lines).toContain("now,complimentary_active,,2");
+    expect(lines).toContain("now,paid_seats,,24");
+    expect(lines).toContain("plan_paid_seats,pro,,24");
     expect(lines).toContain("now,mrr,CRC,450000");
     expect(lines).toContain("now,mrr,USD,12500");
     expect(lines).toContain("range,new_paying_customers,,9");

@@ -9,6 +9,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import type { ChangeQuote } from "../change-rules";
 import { toOver, type FitMap, type PlanOver } from "../plan-fit-rules";
@@ -32,7 +33,8 @@ import {
  * is charged, when it applies); these functions only ask and read.
  */
 
-function call<S extends z.ZodType>(
+/** Every call says the language of the page: the answers carry the name of the plan, which the backend translates. */
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -43,8 +45,13 @@ function call<S extends z.ZodType>(
     idempotencyKey?: string;
   } = {},
 ): Promise<Result<Output<S>, ApiError>> {
-  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+  const headers = await languageHeader();
+  return tenshi().request({ method, path, accessToken: session.at, schema, headers, ...options });
 }
+
+/** `quantity` of a call: only with a price per person. */
+export const seatsParam = (seats: number | null): { quantity?: number } =>
+  seats === null ? {} : { quantity: seats };
 
 /** `GET /me/subscription`: the plan, the subscription (`null` on the default plan) and whether a trial is still there. */
 export async function getMySubscription(
@@ -60,27 +67,33 @@ export async function getMyUsage(session: SessionData): Promise<Result<UsageMetr
   return result.ok ? ok(toUsage(result.value.data)) : result;
 }
 
-/** `GET /me/subscription/change/quote?price_id=`: what the change would do, writing nothing. */
+/**
+ * `GET /me/subscription/change/quote?price_id=`: what the change would do, writing nothing. `seats` goes only with a price
+ * per person (the backend refuses it with any other).
+ */
 export async function getChangeQuote(
   session: SessionData,
   priceId: number,
+  seats: number | null = null,
 ): Promise<Result<ChangeQuote, ApiError>> {
   const result = await call(session, "GET", "/me/subscription/change/quote", envelope(quoteWire), {
-    query: { price_id: priceId },
+    query: { price_id: priceId, ...seatsParam(seats) },
   });
   return result.ok ? ok(toQuote(result.value.data)) : result;
 }
 
 /**
  * `GET /me/subscription/fit?plan_code=`: what the company has now that a plan would not fit (its people and pending
- * invitations, its client workspaces), changing nothing. Empty when it fits. Needs `organization.billing`.
+ * invitations, its client workspaces), changing nothing. Empty when it fits. Needs `organization.billing`. `seats`: the
+ * ones to buy, which take the place of the limit of people in a plan paid per person.
  */
 export async function getPlanFit(
   session: SessionData,
   planCode: string,
+  seats: number | null = null,
 ): Promise<Result<PlanOver[], ApiError>> {
   const result = await call(session, "GET", "/me/subscription/fit", envelope(fitWire), {
-    query: { plan_code: planCode },
+    query: { plan_code: planCode, ...seatsParam(seats) },
   });
   return result.ok ? ok(result.value.data.fits ? [] : result.value.data.over.map(toOver)) : result;
 }
@@ -91,10 +104,12 @@ export async function getPlanFit(
  */
 export async function loadPlanFits(
   session: SessionData,
-  planCodes: readonly string[],
+  plans: readonly { code: string; seats?: number | null }[],
 ): Promise<FitMap> {
   const answers = await Promise.all(
-    planCodes.map(async (code) => [code, await getPlanFit(session, code)] as const),
+    plans.map(
+      async ({ code, seats }) => [code, await getPlanFit(session, code, seats ?? null)] as const,
+    ),
   );
   const fits: Record<string, PlanOver[]> = {};
   for (const [code, answer] of answers)
@@ -110,13 +125,18 @@ const startWire = envelope(z.object({ subscription: subscriptionWire.nullable() 
  */
 export async function startTrial(
   session: SessionData,
-  input: { planCode: string; priceId: number },
+  input: { planCode: string; priceId: number; seats: number | null },
   idempotencyKey: string,
 ): Promise<Result<SubscriptionView | null, ApiError>> {
   const result = await call(session, "POST", "/me/subscription", startWire, {
     // `trial: true`: the person asked for the free trial and nothing else. If it is not available (used, even a second ago
     // in another tab) the backend answers `409 trial_not_available` and charges nothing; without it, it would be paid.
-    body: { plan_code: input.planCode, price_id: input.priceId, trial: true },
+    body: {
+      plan_code: input.planCode,
+      price_id: input.priceId,
+      trial: true,
+      ...seatsParam(input.seats),
+    },
     idempotencyKey,
   });
   if (!result.ok) return result;
@@ -137,20 +157,50 @@ export interface ChangeResult {
   effectiveAt: string;
 }
 
+const toChangeResult = (data: z.infer<typeof changeWire>["data"]): ChangeResult => ({
+  status: data.change.status,
+  effectiveAt: data.change.effective_at,
+});
+
 /** `POST /me/subscription/change`: the change the quote described (here only one that charges nothing). */
 export async function changePlan(
   session: SessionData,
-  priceId: number,
+  input: { priceId: number; seats: number | null },
   idempotencyKey: string,
 ): Promise<Result<ChangeResult, ApiError>> {
   const result = await call(session, "POST", "/me/subscription/change", changeWire, {
     // A whole number (the contract types it as an integer)
-    body: { price_id: priceId },
+    body: { price_id: input.priceId, ...seatsParam(input.seats) },
     idempotencyKey,
   });
-  if (!result.ok) return result;
-  const { change } = result.value.data;
-  return ok({ status: change.status, effectiveAt: change.effective_at });
+  return result.ok ? ok(toChangeResult(result.value.data)) : result;
+}
+
+/** `GET /me/subscription/seats/quote?quantity=`: what having that many seats in TOTAL would do, writing nothing. */
+export async function getSeatsQuote(
+  session: SessionData,
+  seats: number,
+): Promise<Result<ChangeQuote, ApiError>> {
+  const result = await call(session, "GET", "/me/subscription/seats/quote", envelope(quoteWire), {
+    query: { quantity: seats },
+  });
+  return result.ok ? ok(toQuote(result.value.data)) : result;
+}
+
+/**
+ * `POST /me/subscription/seats`: the change of seats a quote described, here only one that charges nothing (fewer seats at
+ * the end of the period, a free trial, an amount too small to charge). One that charges goes through the checkout.
+ */
+export async function changeSeats(
+  session: SessionData,
+  seats: number,
+  idempotencyKey: string,
+): Promise<Result<ChangeResult, ApiError>> {
+  const result = await call(session, "POST", "/me/subscription/seats", changeWire, {
+    body: { quantity: seats },
+    idempotencyKey,
+  });
+  return result.ok ? ok(toChangeResult(result.value.data)) : result;
 }
 
 const subscriptionOnly = envelope(subscriptionWire);

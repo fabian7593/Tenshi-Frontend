@@ -84,6 +84,33 @@ this). The active languages are chosen in [Languages](languages.md).
 There are no tabs: the notification is a normal form, and a new one is written in the default language of the platform. If you
 activate another language later, the tabs appear by themselves and what you had is the version of the default language.
 
+### The notices the platform sends by itself
+
+«Your Pro plan is active», «Your plan ends on December 24»: the backend sends these, already written in the five languages. You
+do not have to do anything. If you want to say it your own way, open the notice in the same list: it is named by what it says,
+and a line tells you that people get the original text.
+
+1. Write the **subject**, the **message** and the **short text** of the bell, in the tab of the language you want to change.
+2. **Data you can use** has what changes in each notice (`{plan}`, a date): press one and it goes where you were writing. Beside
+   it you see **how it reads, with sample data**.
+3. Save. The notice says **Text changed by you**, and only that language changed.
+
+**Back to the original text** undoes it, language by language. Data that the notice does not have (`{customer}`) is refused next
+to its field. The type, the design and whether it is also sent by email are decided by the code.
+
+**Which one do I choose? The original texts with my tone around them, or all in my own words.**
+
+| What the notice says                                | Write                                                                                                        |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| An amount, a date or what happens next              | Your greeting and then `{details}`: it is the original message, and it always says the right amount and date |
+| Something general («Your plan is active. Welcome!») | Your own words                                                                                               |
+
+_Example._ Subject: `Welcome to {plan}`. Message: `Thank you for trusting us. {details}`. The customer reads «Thank you for
+trusting us. Your Pro plan is active from today…». Changing the texts of the system notices with data in braces is industry
+standard (Stripe, Auth0 and Shopify work like this).
+
+A notice whose text is written by the code of your project says so and has no form: it is changed there.
+
 ### What you may see
 
 | Situation                                       | What the screen says                                                                 |
@@ -97,5 +124,6 @@ activate another language later, the tabs appear by themselves and what you had 
 
 `src/features/notification` has the screens: the list and the form are generated (see the [generator](generator.md)) and the
 editor of versions is written by hand (`components/template-editor.tsx`, rules in `versions.ts`, its Server Actions in
-`template-actions.ts`). The mock is `e2e/mock-backend/notification-templates.ts` and the browser tests are
-`e2e/notification-templates.spec.ts` and `e2e/notifications.spec.ts`.
+`template-actions.ts`). A notice the platform sends by itself is drawn by `components/notice-panel.tsx`, with its rules in
+`notice-rules.ts`. The mocks are `e2e/mock-backend/notification-templates.ts` and `system-notices.ts`, and the browser tests are
+`e2e/notification-templates.spec.ts`, `e2e/system-notices.spec.ts` and `e2e/notifications.spec.ts`.

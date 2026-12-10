@@ -4,10 +4,15 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, InlineAlert, toast } from "@/components/ui";
+import { Button, InlineAlert, TranslationsField, toast } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { TrialPaymentMethod } from "@/lib/capabilities";
+import {
+  translationsDraft,
+  translationsPatch,
+  type TranslationsDraft,
+} from "@/lib/i18n/translations";
 import { savePlanAction, savePriceAction } from "../actions/plans";
 import { DEFAULT_CURRENCY, decimalSeparator, minorDigits } from "../money";
 import {
@@ -16,17 +21,23 @@ import {
   checkPrice,
   draftIssues,
   draftOf,
+  isAgencyPlan,
   previewOf,
   type PlanDraft,
   type PriceDraft,
 } from "../plan-draft";
 import { priceFor, trialNote, type PlanView } from "../plan-rules";
+import type { SeatPricing } from "./charge-field";
 import { FormSection } from "./form-section";
 import { PlanBasics } from "./plan-basics";
 import { PlanCredits, PlanFeatures, PlanLimits } from "./plan-limits";
 import { PriceCard } from "./price-card";
 import { PriceFields } from "./price-fields";
 import { PricesSection } from "./prices-section";
+import { SeatPicker } from "./seat-picker";
+
+/** The people the preview of a price per person starts with: enough to see the total move. */
+const PREVIEW_PEOPLE = 5;
 
 /** What the person may do here; the actions ask the session again. */
 export interface EditorPermissions {
@@ -45,6 +56,8 @@ export function PlanEditor({
   plan,
   trialMode,
   creditsOn,
+  seats,
+  languages,
   can,
 }: {
   /** `null`: a new plan. */
@@ -52,15 +65,22 @@ export function PlanEditor({
   trialMode: TrialPaymentMethod;
   /** The module credits is on: the plan can give credits each period. */
   creditsOn: boolean;
+  seats: SeatPricing;
+  /** The active languages of the platform: the name and the description can be written in each one. */
+  languages: readonly string[];
   can: EditorPermissions;
 }) {
   const t = useTranslations("billing.editor");
+  const words = useTranslations("ui.translations");
   const errors = useErrorText();
   const locale = useLocale();
   const router = useRouter();
   const creating = plan === null;
   const [draft, setDraft] = useState<PlanDraft>(plan === null ? EMPTY_DRAFT : draftOf(plan));
+  const saved = plan?.translations ?? {};
+  const [texts, setTexts] = useState<TranslationsDraft>(translationsDraft(saved, languages));
   const [firstPrice, setFirstPrice] = useState<PriceDraft>(EMPTY_PRICE);
+  const [people, setPeople] = useState(PREVIEW_PEOPLE);
   const [issues, setIssues] = useState<readonly ApiIssue[]>([]);
   const [priceIssues, setPriceIssues] = useState<readonly ApiIssue[]>([]);
   const [notice, setNotice] = useState<string | undefined>(undefined);
@@ -89,7 +109,11 @@ export function PlanEditor({
     setPriceIssues(priceCheck !== null && !priceCheck.ok ? priceCheck.issues : []);
     if (found.length > 0 || (priceCheck !== null && !priceCheck.ok)) return;
     startTransition(async () => {
-      const result = await savePlanAction(plan?.id ?? null, draft);
+      const result = await savePlanAction(
+        plan?.id ?? null,
+        draft,
+        translationsPatch(saved, texts) ?? null,
+      );
       if (result.ok !== true || result.plan === undefined) {
         const view = result.view ?? { kind: "unavailable" as const };
         setIssues(view.issues ?? []);
@@ -121,6 +145,17 @@ export function PlanEditor({
           <FormSection id="basics" title={t("basics.title")}>
             <PlanBasics draft={draft} onChange={setDraft} issues={issues} creating={creating} />
           </FormSection>
+          {languages.length < 2 ? null : (
+            <FormSection id="translations" title={words("title")} description={words("hint")}>
+              <TranslationsField
+                heading={false}
+                languages={languages}
+                value={texts}
+                onChange={setTexts}
+                original={{ name: draft.name, description: draft.description }}
+              />
+            </FormSection>
+          )}
           <FormSection id="limits" title={t("limits.title")} description={t("limits.body")}>
             <PlanLimits draft={draft} onChange={setDraft} issues={issues} />
           </FormSection>
@@ -137,6 +172,7 @@ export function PlanEditor({
               <PricesSection
                 plan={plan}
                 currency={currency}
+                seats={seats}
                 can={{ create: can.priceCreate, update: can.priceUpdate }}
               />
             </FormSection>
@@ -151,6 +187,8 @@ export function PlanEditor({
                 onChange={setFirstPrice}
                 issues={priceIssues}
                 currency={currency}
+                seats={seats}
+                agency={isAgencyPlan(preview.limits)}
                 idPrefix="first-price"
               />
             </FormSection>
@@ -169,6 +207,11 @@ export function PlanEditor({
             price={previewPrice}
             featured={false}
             trial={trialNote(previewPrice, trialMode, new Date())}
+            seats={
+              previewPrice?.perSeat === true ? (
+                <SeatPicker price={previewPrice} seats={people} onChange={setPeople} />
+              ) : null
+            }
             action={
               <Button variant="secondary" size="lg" className="w-full" disabled>
                 {previewPrice !== null && previewPrice.trialDays > 0

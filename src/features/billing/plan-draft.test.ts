@@ -4,7 +4,9 @@ import {
   draftIssues,
   EMPTY_DRAFT,
   EMPTY_PRICE,
+  isAgencyPlan,
   planBody,
+  priceDraftOf,
   type PlanDraft,
   type PriceDraft,
 } from "./plan-draft";
@@ -60,6 +62,13 @@ describe("planBody", () => {
   });
 });
 
+describe("isAgencyPlan", () => {
+  it("is a plan whose limits give client workspaces", () => {
+    expect(isAgencyPlan([{ metric: "members" }, { metric: "client_workspaces" }])).toBe(true);
+    expect(isAgencyPlan([{ metric: "members" }])).toBe(false);
+  });
+});
+
 describe("checkPrice", () => {
   it("converts the amount once and keeps only the fields of the type", () => {
     const result = checkPrice(price({ trialDays: "14" }), context);
@@ -69,6 +78,7 @@ describe("checkPrice", () => {
       plan_id: 7,
       type: "recurring",
       amount: 1999,
+      per_seat: false,
       currency: "USD",
       interval: "month",
       interval_count: 1,
@@ -80,6 +90,21 @@ describe("checkPrice", () => {
     const result = checkPrice(price({ type: "lifetime", trialDays: "30" }), context);
     expect(result.ok && result.body).toMatchObject({ type: "lifetime", trial_days: 0 });
     expect(result.ok && "interval" in result.body).toBe(false);
+  });
+
+  it("says whether it is per person, and never for a price paid once", () => {
+    const person = checkPrice(price({ amount: "7", perSeat: true }), context);
+    expect(person.ok && person.body).toMatchObject({ amount: 700, per_seat: true });
+    expect(person.ok && person.preview.perSeat).toBe(true);
+    // Whoever chose "per person" first and "paid once" after: the price is per company
+    const once = checkPrice(price({ type: "lifetime", perSeat: true }), context);
+    expect(once.ok && once.body.per_seat).toBe(false);
+    expect(once.ok && once.preview.perSeat).toBe(false);
+  });
+
+  it("keeps a price per person as it is when it is opened to be changed", () => {
+    const made = checkPrice(price({ amount: "7", perSeat: true }), context);
+    expect(made.ok && priceDraftOf(made.preview)).toMatchObject({ amount: "7.00", perSeat: true });
   });
 
   it("asks for the periods of a prepaid price", () => {

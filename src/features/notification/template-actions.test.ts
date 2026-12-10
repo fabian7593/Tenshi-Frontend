@@ -23,6 +23,7 @@ vi.mock("@/lib/session", async (original) => ({
 import { sendTestNotificationAction } from "./send-test";
 import {
   deleteVersionAction,
+  restoreVersionAction,
   saveTemplateSettingsAction,
   saveVersionAction,
 } from "./template-actions";
@@ -125,6 +126,53 @@ describe("saveTemplateSettingsAction", () => {
     await expect(saveTemplateSettingsAction("9", { type: "X" })).resolves.toMatchObject({
       view: { kind: "forbidden" },
     });
+  });
+});
+
+describe("a notice the platform sends by itself", () => {
+  it("sends only its three texts, and says which data of the text it does not have", async () => {
+    const three = { subject: "{plan}", email_message: "{plann}", notification_message: "" };
+    mocks.request.mockResolvedValue(
+      refused(400, {
+        errors: [
+          {
+            field: "email_message",
+            code: "invalid",
+            params: { reason: "unknown_variable", variable: "{plann}", allowed: "plan, title" },
+          },
+        ],
+      }),
+    );
+    await expect(
+      saveVersionAction({ id: "9", code: "SUBSCRIPTION_ACTIVATED", language: "es" }, three),
+    ).resolves.toMatchObject({
+      view: {
+        issues: [
+          {
+            field: "email_message",
+            params: { reason: "unknown_variable", variable: "{plann}" },
+          },
+        ],
+      },
+    });
+    expect(sent()[0]?.body).toEqual(three);
+  });
+
+  it("goes back to its original text, with the permission to edit", async () => {
+    await expect(restoreVersionAction("9")).resolves.toEqual({ ok: true });
+    expect(sent()[0]).toMatchObject({
+      method: "POST",
+      path: "/Notification/restore",
+      query: { id: "9" },
+    });
+    expect(mocks.revalidate).toHaveBeenCalledWith("/platform/notification", "layout");
+    await expect(restoreVersionAction("a/b")).resolves.toMatchObject({ view: { kind: "refused" } });
+    mocks.request.mockResolvedValue(refused(400, { reason: "no_original_text" }));
+    await expect(restoreVersionAction("9")).resolves.toMatchObject({
+      view: { reason: "no_original_text" },
+    });
+    mocks.context = { permissions: ["notification.create"] };
+    await expect(restoreVersionAction("9")).resolves.toMatchObject({ view: { kind: "forbidden" } });
   });
 });
 

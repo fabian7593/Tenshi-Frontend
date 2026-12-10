@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getLocale } from "next-intl/server";
 import type { ErrorView } from "@/lib/api-error";
+import { translationsPatchSchema } from "@/lib/i18n/translations";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { archivePlan, archivePrice, PLANS_TAG, savePlan, savePrice } from "../dal/plans";
@@ -32,15 +33,26 @@ function changed(): void {
 const isId = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 0;
 
-/** Creates a plan (`id` is `null`; needs `plan.create`) or edits one (`plan.update`; its code never changes). */
-export async function savePlanAction(id: number | null, draft: unknown): Promise<PlanState> {
+/**
+ * Creates a plan (`id` is `null`; needs `plan.create`) or edits one (`plan.update`; its code never changes). `translations` has
+ * only the texts that changed in other languages (`null`: none did), because the backend merges them with what it has.
+ */
+export async function savePlanAction(
+  id: number | null,
+  draft: unknown,
+  translations: unknown,
+): Promise<PlanState> {
   const { session, context } = await requireContext();
   if (!can(context, id === null ? "plan.create" : "plan.update")) return { view: FORBIDDEN };
   const parsed = planDraftSchema.safeParse(draft);
-  if (!parsed.success || (id !== null && !isId(id))) return { view: INVALID };
+  const texts = translationsPatchSchema.nullable().safeParse(translations);
+  if (!parsed.success || !texts.success || (id !== null && !isId(id))) return { view: INVALID };
   const issues = draftIssues(parsed.data, id === null);
   if (issues.length > 0) return { view: { kind: "refused", issues } };
-  const result = await savePlan(session, id, planBody(parsed.data, id === null));
+  const result = await savePlan(session, id, {
+    ...planBody(parsed.data, id === null),
+    ...(texts.data === null ? {} : { translations: texts.data }),
+  });
   if (!result.ok)
     return { view: planRefusal(id === null ? "createPlan" : "editPlan", result.error) };
   changed();

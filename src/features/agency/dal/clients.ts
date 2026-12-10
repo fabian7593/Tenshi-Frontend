@@ -9,6 +9,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import {
   assignmentWire,
@@ -21,14 +22,16 @@ import {
 
 /** The calls of the agency about its client spaces (`/organization/clients...`). */
 
-function call<S extends z.ZodType>(
+/** Every call says the language of the page: the plans of the spaces come named in it. */
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
   schema: S,
   options: { body?: unknown; query?: Record<string, string | number> } = {},
 ): Promise<Result<Output<S>, ApiError>> {
-  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+  const headers = await languageHeader();
+  return tenshi().request({ method, path, accessToken: session.at, schema, headers, ...options });
 }
 
 const overviewEnvelope = envelope(overviewWire).extend({

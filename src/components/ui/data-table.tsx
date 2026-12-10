@@ -69,7 +69,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const visible = columns.filter((column) => !state.hidden.includes(column.id));
   const sortable = columns.filter((column) => column.sortKey !== undefined);
   const filtering = hasActiveFilters(state);
-  const sortValue = state.sort === null ? NO_SORT : `${state.sort}:${state.order}`;
+  // The order a list starts with may be of a field with no column (newest first): the menu says "default" then
+  const sortValue = sortable.some((column) => column.sortKey === state.sort)
+    ? `${state.sort ?? ""}:${state.order}`
+    : NO_SORT;
 
   if (props.error === true) {
     return (

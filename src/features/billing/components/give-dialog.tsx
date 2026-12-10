@@ -6,12 +6,19 @@ import { Button, DatePicker, Dialog, Field, Input, RadioGroup } from "@/componen
 import { giveSubscriptionAction, searchTargetsAction } from "../actions/subscriptions-admin";
 import {
   GIFT_LENGTHS,
+  giftSeatsOf,
   isGiftLength,
   periodEndIssue,
   type GiftLength,
   type Target,
 } from "../admin-rules";
-import { Failure, PlanSelect, useAdminAction, type PlanChoice } from "./admin-dialog-parts";
+import {
+  Failure,
+  GiftSeats,
+  PlanSelect,
+  useAdminAction,
+  type PlanChoice,
+} from "./admin-dialog-parts";
 
 /** Who a gift goes to: type to search companies (or users, in a single-company app) and pick one of the results. */
 function TargetPicker({
@@ -75,31 +82,42 @@ function TargetPicker({
 
 /**
  * "Give a plan": a complimentary plan, never charged. In a list the person searches the company (or the user); from the
- * page of a company the target is fixed. Then the plan and how long it lasts: with no end, until a day (only then the day
- * is asked) or one period. What the backend refuses is written next to its field.
+ * page of a company the target is fixed. Then the plan, how many people fit (optional, only where the seats are counted)
+ * and how long it lasts: with no end, until a day (only then the day is asked) or one period. What the backend refuses is
+ * written next to its field.
  */
 export function GiveDialog({
   fixed,
   plans,
   single,
+  seatsOn,
   onClose,
 }: {
   fixed: Target | null;
   plans: readonly PlanChoice[];
   single: boolean;
+  /** The app counts the people of a company: a gift may say how many fit. */
+  seatsOn: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("billing.admin");
   const gift = useTranslations("billing.gift");
   const [target, setTarget] = useState<Target | null>(fixed);
   const [plan, setPlan] = useState("");
+  const [people, setPeople] = useState("");
   const [length, setLength] = useState<GiftLength>("forever");
   const [day, setDay] = useState("");
   const { run, pending, failure, issues } = useAdminAction(t("giveDialog.done"), onClose);
   const until = length === "until";
   const issue = !until || day === "" ? null : periodEndIssue(day, new Date());
+  const seats = giftSeatsOf(people);
   const ready =
-    target !== null && plan !== "" && issue === null && !(until && day === "") && !pending;
+    target !== null &&
+    plan !== "" &&
+    seats !== "invalid" &&
+    issue === null &&
+    !(until && day === "") &&
+    !pending;
   /** The code of what the backend refused of one field, as one of the two texts of a wrong day. */
   const refused = (field: string): string | undefined => {
     const code = issues.find((item) => item.field === field)?.code;
@@ -126,8 +144,8 @@ export function GiveDialog({
             loading={pending}
             disabled={!ready}
             onClick={() => {
-              if (target === null) return;
-              run(() => giveSubscriptionAction(target.kind, target.id, plan, length, day));
+              if (target === null || seats === "invalid") return;
+              run(() => giveSubscriptionAction(target.kind, target.id, plan, length, day, seats));
             }}
           >
             {t("giveDialog.confirm")}
@@ -147,6 +165,7 @@ export function GiveDialog({
         label={t("giveDialog.plan")}
         placeholder={t("giveDialog.planPlaceholder")}
       />
+      {seatsOn ? <GiftSeats value={people} onChange={setPeople} /> : null}
       <Field label={gift("length")} error={lengthError}>
         {(control) => (
           <RadioGroup

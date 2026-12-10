@@ -113,6 +113,45 @@ plan this screen blocks, because the person is choosing and can adjust first; no
 the industry standard (Slack, Atlassian and Vercel ask you to remove seats or projects before a smaller paid plan).
 Going back to the free plan is the one exception, below.
 
+## The seats
+
+Only in a plan that is [paid per person](plans-and-prices.md#charging-per-seat-per-person). **A seat is the place of one
+person**: members and pending invitations use one each. The **Plan** tab has one line, «Seats: 4 of 5 in use», and the button
+**Change seats**. It opens a dialog with a − / + control and one sentence that says what is paid, with the numbers of the
+backend.
+
+**More seats** are there at once. Only the new ones are paid, for the time that is left, and the billing date does not move.
+
+> Today you pay $7 for 2 more seats, until December 24, 2026. After that, $35 per month. Your billing date does not change.
+> [Continue to payment]
+
+**Fewer seats** wait for the end of the period, because the ones of today are already paid.
+
+> From December 24, 2026 you will have 4 seats and pay $28 per month. Nothing changes today. [Confirm]
+
+Until that day the Plan tab says it with an **Undo** button.
+
+| Example: Team, $7 per person a month, 3 seats since day 1 | What is paid                                       |
+| --------------------------------------------------------- | -------------------------------------------------- |
+| On day 16 it goes to 5 seats                              | 2 seats × $7, for half a month: **$7** today       |
+| The last day of the month it adds one more                | **No charge today**: a few cents are not charged   |
+| During the free trial it goes to 8                        | **No charge today**: it pays 8 when the trial ends |
+| It goes down to 4                                         | Nothing today; **$28** from the next billing date  |
+
+**The control does not go below the people there are now**, and says why. If someone came in while the dialog was open, the
+backend refuses it and the dialog says how many are over, with a link to Members. Nobody loses their place by surprise.
+
+**Inviting when all the seats are taken.** Members and Invitations show «All 3 seats are taken» with the price of one more and
+the button **Buy 1 more seat** (or **Buy several**): the person pays and comes back to the invitation. Who may not pay reads
+whom to ask. In a plan paid per company the same place offers **Change plan**, as always.
+
+**Which one do I choose? Raising the seats, or changing the plan.** More seats when the product is fine and the team grew;
+another plan when a limit or a feature is missing. Adding now for the time left, with the same billing date, and lowering at
+the end of the period is industry standard: Slack, GitHub, Linear and Notion do the same.
+
+A plan **paid in advance** does not change its seats halfway: they are chosen again when the next one is bought, and the line
+says so.
+
 ## Back to Free
 
 While a subscription runs, the card of the free plan (the plan marked as default) says **Back to Free** instead of being
@@ -198,7 +237,8 @@ says whom to ask.
 
 The same notice appears where an action fails because of a limit, and it tells two cases apart:
 
-- **The plan does not allow more** (the backend answers 402): a better plan exists, so it offers **Change plan**.
+- **The plan does not allow more** (the backend answers 402): a better plan exists, so it offers **Change plan**. When what
+  is missing is a seat of a plan paid per person, it offers **Buy 1 more seat** with its price.
 - **A count that starts again** (429 for a quota): no plan fixes it now, so it only says when the count starts again. The
   ordinary «too many requests» is not a quota and keeps its own text.
 
@@ -206,12 +246,14 @@ The same notice appears where an action fails because of a limit, and it tells t
 
 For whoever holds the permissions of the subscriptions (read: `subscription.get_all`; give: `subscription.create`;
 change: `subscription.update`). The list shows the company (or the user, in a single-company app), its owner, the plan,
-the state, the end of the period and how it renews. Search and filters (state, plan) are done by the backend.
+the state, the end of the period and how it renews; a plan paid per person also shows its seats. Search and filters (state,
+plan) are done by the backend.
 
 The menu of each row, and the card **Plan** of the page of a company, offer:
 
 - **Give a plan.** A **complimentary plan**: the company uses it and pays nothing. See the next section.
-- **Change plan.** Moves the subscription to another plan with no payment.
+- **Change plan.** Only for a complimentary plan: moves it to another plan, or changes how many people fit, with no payment.
+  Who pays changes their plan and their seats from their own account (`409 paid_subscription`), because it charges money.
 - **Extend the end.** Sets the last day of the period. It has to be a day after today. A complimentary plan with no end
   does not offer it: there is no day to move.
 - **Cancel at the end of the period.** Asks for confirmation; the company keeps the plan until then.
@@ -239,6 +281,9 @@ subscription; Stripe does it with a 100 % coupon), so it is industry standard:
 | **No end date**  | It renews by itself, free, until you end it. It is the one chosen at first | Your own company, a partner, an ally                   |
 | **Until a date** | It ends on the day you choose                                              | A pilot of three months, a prize, a goodwill extension |
 | **One period**   | It lasts one period of the plan, for example a month                       | Trying a bigger plan once                              |
+
+**People** is optional: how many fit with the gift, in any plan. With 10, ten people come in; empty, the limit of the plan
+counts. It appears only where the app counts the people of a company.
 
 When in doubt between a date and no end: choose a date. You can move it later with **Extend the end**, and nobody forgets a
 free plan that lasts for years.
@@ -280,6 +325,7 @@ who resumes it, and it cannot be entered.
 | A plan limit                                   | The notice of limits, with or without **Change plan**.                                 |
 | A smaller plan that does not fit               | The notice «Pro does not fit what you have now», one sentence per limit, with links.   |
 | Reactivate a member with no free seat          | «Your plan has no free seats (5 of 5 in use).» and **Change plan**.                    |
+| Fewer seats than people                        | «There is not a seat for everybody», how many are over, and a link to Members.         |
 | Change or cancel a plan that was a gift        | Your plan is free, so it is not renewed or changed. Buy another one in the plans page. |
 
 Each change that is sent carries an idempotency key, so pressing twice, or a retry after a network failure, never does it

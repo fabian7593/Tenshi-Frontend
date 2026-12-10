@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { envelope, listEnvelope, ok, paginationSchema, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import type { ActionPriceView, LedgerPage, LedgerRow, PackView, WalletView } from "../rules";
 
@@ -149,6 +150,7 @@ export async function getMyPrices(
   const result = await tenshi().request({
     path: "/me/credits/prices",
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: envelope(z.array(priceWire)),
   });
   return result.ok ? ok(result.value.data.map(toPrice)) : result;
@@ -159,6 +161,7 @@ export async function getMyPacks(session: SessionData): Promise<Result<PackView[
   const result = await tenshi().request({
     path: "/me/credits/packs",
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: listEnvelope(packWire),
   });
   return result.ok

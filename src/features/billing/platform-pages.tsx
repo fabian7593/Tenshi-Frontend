@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { InlineAlert, LoadError, PageHeader } from "@/components/ui";
+import { capabilityList } from "@/lib/capabilities";
 import { can, hasModule } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
-import { loadBilling, requireContext } from "@/features/auth/server";
+import { loadBilling, loadCapabilities, loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { SUBSCRIPTIONS_TABLE } from "./admin-rules";
 import { PlanEditor } from "./components/plan-editor";
@@ -72,10 +73,11 @@ export async function SubscriptionsAdminPage({
   const access = await openPage(SUBSCRIPTIONS_HREF);
   if (access === null) return <NoAccess />;
   const single = access.context.tenancy === "single";
-  const [t, state, plans] = await Promise.all([
+  const [t, state, plans, saas] = await Promise.all([
     getTranslations("billing.admin"),
     searchParams.then((params) => parseTableState(params, SUBSCRIPTIONS_TABLE)),
     loadPlanChoices(access.session, access.context),
+    loadSaas(),
   ]);
   const list = await listSubscriptions(access.session, toBackendQuery(state));
   return (
@@ -95,6 +97,7 @@ export async function SubscriptionsAdminPage({
         )}
         plans={plans}
         single={single}
+        seatsOn={saas.companies && saas.seats}
       />
     </>
   );
@@ -119,6 +122,7 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
     notFound();
   }
   const title = plan === null ? t("newTitle") : plan.name;
+  const [saas, capabilities] = await Promise.all([loadSaas(), loadCapabilities()]);
   return (
     <>
       <PageHeader
@@ -133,6 +137,8 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
         plan={plan}
         trialMode={billing.trialPaymentMethod}
         creditsOn={hasModule(context, "credits")}
+        seats={!saas.companies ? "none" : saas.seats ? "on" : "off"}
+        languages={capabilityList(capabilities, "languages")}
         can={{
           create: can(context, "plan.create"),
           update: can(context, "plan.update"),

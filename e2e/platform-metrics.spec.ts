@@ -61,6 +61,19 @@ test.describe("the business panel", () => {
     await expect(page).toHaveURL(/range=12m/);
   });
 
+  test("the paid seats have their card only when the app sells per person", async ({
+    page,
+    request,
+  }) => {
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/metrics");
+    await expect(value(page, "active")).toBeVisible();
+    await expect(value(page, "paid-seats")).toHaveCount(0);
+    await metrics(request, { paidSeats: 42 });
+    await open(page, "/platform/metrics");
+    await expect(value(page, "paid-seats")).toContainText("42");
+  });
+
   test("a custom range is validated and sent to the backend as whole days", async ({ page }) => {
     await signIn(page, PLATFORM);
     await open(page, "/platform/metrics?range=custom&from=2026-01-01&to=2026-01-31");

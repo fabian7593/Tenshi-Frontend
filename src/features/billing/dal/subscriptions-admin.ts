@@ -91,6 +91,8 @@ export interface GiftInput {
   forever: boolean;
   /** ISO date-time of its last day, or `null`. Never together with `forever`. */
   periodEnd: string | null;
+  /** How many people fit, on any plan; `null`: the limit of the plan applies. */
+  seats: number | null;
 }
 
 /** `POST /subscriptions`: gives a plan with no payment to a company (multi-tenant) or a user (single). */
@@ -99,25 +101,29 @@ export async function giveSubscription(
   target: Target,
   input: GiftInput,
 ): Promise<Result<SubscriptionRow, ApiError>> {
-  const body: Record<string, string | boolean> = { plan_code: input.planCode };
+  const body: Record<string, string | number | boolean> = { plan_code: input.planCode };
   if (target.kind === "company") body.organization_id = target.id;
   else body.user_id = target.id;
   if (input.forever) body.forever = true;
   else if (input.periodEnd !== null) body.current_period_end = input.periodEnd;
+  if (input.seats !== null) body.quantity = input.seats;
   const result = await call(session, "POST", "/subscriptions", envelope(rowWire), { body });
   return result.ok ? ok(toRow(result.value.data)) : result;
 }
 
-/** The fields of `PUT /subscriptions/{id}` the console changes: one at a time. */
+/** The fields of `PUT /subscriptions/{id}` the console changes. */
 export interface SubscriptionChange {
+  /** Only for a gift, as its seats: a paid subscription answers `409 paid_subscription`. */
   planCode?: string;
+  /** `null` takes the seats of the gift away: the limit of the plan applies again. */
+  seats?: number | null;
   periodEnd?: string;
   cancelAtPeriodEnd?: boolean;
   /** `canceled` or `expired` ends it now. */
   status?: "canceled" | "expired";
 }
 
-/** `PUT /subscriptions/{id}`: changes the plan, the end of the period, the cancel at the end, or ends it. */
+/** `PUT /subscriptions/{id}`: changes the plan and the seats of a gift, the end of the period, the cancel at the end, or ends it. */
 export async function changeSubscription(
   session: SessionData,
   id: number,
@@ -125,6 +131,7 @@ export async function changeSubscription(
 ): Promise<Result<SubscriptionRow, ApiError>> {
   const body: Record<string, unknown> = {};
   if (change.planCode !== undefined) body.plan_code = change.planCode;
+  if (change.seats !== undefined) body.quantity = change.seats;
   if (change.periodEnd !== undefined) body.current_period_end = change.periodEnd;
   if (change.cancelAtPeriodEnd !== undefined) body.cancel_at_period_end = change.cancelAtPeriodEnd;
   if (change.status !== undefined) body.status = change.status;

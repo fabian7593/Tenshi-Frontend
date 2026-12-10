@@ -104,6 +104,7 @@ test.describe("the terms at sign-up", () => {
     expect((await intents(request)).intents[USERS.client]).toEqual({
       plan_code: "agency",
       price_id: 3,
+      quantity: null,
     });
   });
 });

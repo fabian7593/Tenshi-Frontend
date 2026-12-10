@@ -8,6 +8,7 @@ import { useErrorText } from "@/lib/api-error/use-error-text";
 import { archivePriceAction, savePriceAction } from "../actions/plans";
 import { EMPTY_PRICE, priceDraftOf, type PriceDraft } from "../plan-draft";
 import type { PriceView } from "../plan-rules";
+import type { SeatPricing } from "./charge-field";
 import { PriceFields } from "./price-fields";
 
 /**
@@ -21,6 +22,8 @@ export function PriceDialog({
   currency,
   price,
   hasSubscribers,
+  seats,
+  agency,
   onSaved,
 }: {
   open: boolean;
@@ -31,6 +34,8 @@ export function PriceDialog({
   price: PriceView | null;
   /** Someone has this plan: a price they pay cannot be edited. */
   hasSubscribers: boolean;
+  seats: SeatPricing;
+  agency: boolean;
   onSaved: () => void;
 }) {
   const t = useTranslations("billing.price");
@@ -114,6 +119,8 @@ export function PriceDialog({
         }}
         issues={issues}
         currency={currency}
+        seats={seats}
+        agency={agency}
         idPrefix="dialog-price"
       />
     </Dialog>

@@ -220,6 +220,16 @@
       "size": "Rows per page",
       "perPage": "{count} per page"
     },
+    "translations": {
+      "title": "Translations",
+      "hint": "Optional. Where you leave one empty, people read the original text.",
+      "tabs": "Languages of the translations",
+      "missing": "not translated",
+      "original": "original text",
+      "name": "Name ({language})",
+      "description": "Description ({language})",
+      "uses": "Empty: people read the original, “{text}”."
+    },
     "stepper": {
       "label": "Steps"
     },
@@ -283,11 +293,6 @@
       "title": "Clients of {agency}",
       "current": "You are here",
       "pausedNote": "Paused. Nobody enters until the agency resumes it from Clients."
-    },
-    "roles": {
-      "owner": "Owner",
-      "admin": "Admin",
-      "member": "Member"
     },
     "company": {
       "name": "Company name",

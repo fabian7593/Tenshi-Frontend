@@ -38,6 +38,7 @@ beforeEach(() => {
         credits: 8,
         is_active: true,
         declared: true,
+        translations: {},
       },
     },
   });
@@ -45,7 +46,7 @@ beforeEach(() => {
 
 describe("saveActionPriceAction", () => {
   it("sends the price, the name, the text and whether it charges; never the code", async () => {
-    expect(await saveActionPriceAction(1, draft)).toEqual({ ok: true });
+    expect(await saveActionPriceAction(1, draft, null)).toEqual({ ok: true });
     expect(mocks.request).toHaveBeenCalledWith(
       expect.objectContaining({
         method: "PUT",
@@ -56,6 +57,26 @@ describe("saveActionPriceAction", () => {
     );
   });
 
+  it("sends the texts of other languages only when they changed, and refuses anything else", async () => {
+    const patch = { ja: { name: "PDFに書き出す" }, es: null };
+    expect(await saveActionPriceAction(1, draft, patch)).toEqual({ ok: true });
+    expect(mocks.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: {
+          name: "Export to PDF",
+          description: null,
+          credits: 8,
+          is_active: true,
+          translations: patch,
+        },
+      }),
+    );
+    mocks.request.mockClear();
+    for (const bad of [{ es: { credits: "1" } }, "es", { es: { name: "x".repeat(151) } }])
+      expect(await saveActionPriceAction(1, draft, bad)).toEqual({ view: { kind: "refused" } });
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+
   it("asks nothing of the backend without the permission or with a price that is not one", async () => {
     for (const bad of [
       { ...draft, credits: -1 },
@@ -63,10 +84,10 @@ describe("saveActionPriceAction", () => {
       { ...draft, name: "  " },
       null,
     ])
-      expect(await saveActionPriceAction(1, bad)).toEqual({ view: { kind: "refused" } });
-    expect(await saveActionPriceAction(0, draft)).toEqual({ view: { kind: "refused" } });
+      expect(await saveActionPriceAction(1, bad, null)).toEqual({ view: { kind: "refused" } });
+    expect(await saveActionPriceAction(0, draft, null)).toEqual({ view: { kind: "refused" } });
     mocks.context = { permissions: ["credit_action_price.get_all"] };
-    expect(await saveActionPriceAction(1, draft)).toEqual({ view: { kind: "forbidden" } });
+    expect(await saveActionPriceAction(1, draft, null)).toEqual({ view: { kind: "forbidden" } });
     expect(mocks.request).not.toHaveBeenCalled();
   });
 
@@ -75,7 +96,7 @@ describe("saveActionPriceAction", () => {
       ok: false,
       error: { kind: "http", status: 404, message: null, retryAfter: null, body: { data: null } },
     });
-    expect(await saveActionPriceAction(1, draft)).toEqual({
+    expect(await saveActionPriceAction(1, draft, null)).toEqual({
       view: expect.objectContaining({ kind: "notFound" }) as unknown,
     });
   });

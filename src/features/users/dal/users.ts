@@ -9,6 +9,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 
 export type { ApiError };
@@ -58,7 +59,11 @@ function call<S extends z.ZodType>(
   method: HttpMethod,
   path: string,
   schema: S,
-  options: { body?: unknown; query?: Record<string, string | number | boolean | undefined> } = {},
+  options: {
+    body?: unknown;
+    query?: Record<string, string | number | boolean | undefined>;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<Result<Output<S>, ApiError>> {
   return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
 }
@@ -213,7 +218,10 @@ export interface RoleOption {
 export async function listRoleOptions(
   session: SessionData,
 ): Promise<Result<RoleOption[], ApiError>> {
-  const result = await call(session, "GET", "/roles", roleOptionsWire, { query: { size: 200 } });
+  const result = await call(session, "GET", "/roles", roleOptionsWire, {
+    query: { size: 200 },
+    headers: await languageHeader(),
+  });
   return result.ok
     ? {
         ok: true,

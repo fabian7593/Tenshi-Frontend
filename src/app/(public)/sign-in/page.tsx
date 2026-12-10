@@ -26,6 +26,7 @@ export default async function SignInPage({
     access?: string;
     plan?: string;
     price?: string;
+    seats?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -59,7 +60,7 @@ export default async function SignInPage({
                 ? { kind: "retry" }
                 : undefined,
       }}
-      plan={planIntentFrom(query.plan, query.price)}
+      plan={planIntentFrom(query.plan, query.price, query.seats)}
       providers={features.oauthProviders}
       registration={features.REGISTRATION}
       passwordRecovery={features.PASSWORD_RECOVERY}

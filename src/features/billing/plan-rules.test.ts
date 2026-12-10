@@ -14,6 +14,7 @@ const price = (id: number, patch: Partial<PriceView> = {}): PriceView => ({
   id,
   type: "recurring",
   amount: 1900,
+  perSeat: false,
   currency: "USD",
   interval: "month",
   intervalCount: 1,

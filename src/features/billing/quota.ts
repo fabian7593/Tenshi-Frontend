@@ -7,6 +7,8 @@
 export type QuotaNotice =
   /** The limit of the plan was reached and another plan has more: offer "Change plan". */
   | { kind: "upgrade"; metric: string | null }
+  /** The plan is paid per person and every seat is taken: offer more seats, not another plan. */
+  | { kind: "seats" }
   /** The limit was reached and no better plan exists: wait for the count to start again. */
   | { kind: "wait"; metric: string | null };
 
@@ -43,6 +45,8 @@ export function quotaNoticeOf(error: QuotaFailure): QuotaNotice | null {
   const data = dataOf(error.body);
   const reason = typeof data.reason === "string" ? data.reason : null;
   if (reason !== null && NOT_A_QUOTA.has(reason)) return null;
+  if (error.status === 402 && reason === "seats_limit" && data.per_seat === true)
+    return { kind: "seats" };
   if (error.status === 402) return { kind: "upgrade", metric: metricOf(data) };
   if (error.status === 429 && (reason === "quota_exceeded" || metricOf(data) !== null))
     return { kind: "wait", metric: metricOf(data) };

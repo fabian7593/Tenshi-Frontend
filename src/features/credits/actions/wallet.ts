@@ -6,8 +6,7 @@ import { getMyCredits } from "../dal/wallet";
 
 /**
  * The balance of the chip of the top bar: the available credits, or `null` when the person has no wallet to show (the
- * module is off, no company is entered) or the backend cannot be read. The chip never blocks the page. The sheet of a 402
- * asks for it too, to say "This action costs 5 credits and you have 2".
+ * module is off, no company is entered) or the backend cannot be read. The chip never blocks the page.
  */
 export async function loadChipAction(): Promise<number | null> {
   const { session, context } = await requireContext();

@@ -133,6 +133,8 @@
       "waitUntil": "{name}の上限に達しました。{date}にリセットされます。",
       "waitAnyUntil": "現在の上限に達しました。{date}にリセットされます。",
       "change": "プランを変更",
+      "seatsTitle": "シートがすべて使用中です",
+      "seats": "1シートは1人分の席です。メンバーを増やすには、シートを追加購入してください。",
       "askOwner": "プランの変更は、会社のオーナーまたは管理者に依頼してください。"
     },
     "over": {
@@ -156,6 +158,51 @@
       "chooseMembers": "有効のままにする人を選ぶ",
       "chooseClients": "有効のままにするクライアントを選ぶ"
     },
+    "seats": {
+      "label": "シート",
+      "people": "人数",
+      "less": "1人減らす",
+      "more": "1人増やす",
+      "total": "{seats, plural, other {#人}} · {price}",
+      "min": "招待を含めて現在{min, plural, other {#人}}います。これより少ない人数は選べません。",
+      "count": "{seats, plural, other {#シート}}",
+      "each": "{seats, plural, other {#シート}} × {price}",
+      "have": "現在{seats, plural, other {#シート}}あります。",
+      "used": "{seats}シート中{used}シートを使用中",
+      "change": "シートを変更",
+      "fixed": "このプランは一定期間分の前払いです。シート数は次の期間を購入するときに選び直せます。",
+      "dateStays": "請求日は変わりません。",
+      "invite": "メンバーを招待",
+      "scheduled": "{date}から{seats, plural, other {#シート}}になります。",
+      "scheduledPlan": "{date}に{plan}（{seats, plural, other {#シート}}）へ変更されます。",
+      "undone": "完了しました。現在のシート数のままです。",
+      "paidAlready": "次の期間は新しいシート数で支払い済みのため、この変更は取り消せません。",
+      "dialog": {
+        "body": "1シートは1人分の席です。",
+        "now": "現在のシート数です。別の数を選ぶと、変更内容が表示されます。",
+        "loading": "お支払い額を計算しています…",
+        "moreNow": "本日、追加の{added, plural, other {#シート}}分として{amount}をお支払いいただきます（{date}まで）。その後は{price}です。請求日は変わりません。",
+        "moreFree": "本日の請求はありません。今から{seats, plural, other {#シート}}をご利用いただけます。{date}からのお支払いは{price}です。",
+        "lessLater": "{date}から{seats, plural, other {#シート}}になり、お支払いは{price}になります。本日は何も変わりません。",
+        "lessNow": "今から{seats, plural, other {#シート}}になります。{date}からのお支払いは{price}です。",
+        "overTitle": "全員分のシートがありません",
+        "over": "招待を含めて{used, plural, other {#人}}いますが、選択したのは{seats, plural, other {#シート}}です。先に{excess}人を外すか、シート数を増やしてください。",
+        "toPay": "支払いへ進む",
+        "confirm": "確定する",
+        "doneNow": "完了しました。現在{seats, plural, other {#シート}}あります。",
+        "doneLater": "完了しました。{date}から{seats, plural, other {#シート}}になります。"
+      },
+      "offer": {
+        "title": "{seats, plural, other {#シートがすべて使用中です}}",
+        "body": "もう1人を招くには、シートを1つ購入してください。",
+        "price": "本日のお支払いは{amount}です（{date}まで）。その後は{seats, plural, other {#シート}}で{price}です。",
+        "free": "本日の請求はありません。{date}からは{seats, plural, other {#シート}}で{price}です。",
+        "buy": "シートを1つ追加購入",
+        "several": "複数購入する",
+        "done": "完了しました。現在{seats, plural, other {#シート}}あり、すぐに招待できます。",
+        "ask": "シートの購入は、会社のオーナーまたは管理者に依頼してください。"
+      }
+    },
     "backTo": {
       "title": "{name}に戻りますか？",
       "when": "支払い済みの期間が終わる{date}まで、{current}をご利用いただけます。その日にアカウントは{name}に移行し、以後の請求はありません。",
@@ -171,6 +218,7 @@
         "change": "今すぐ新しいプランに移行し、差額のみをお支払いいただきます。",
         "renew": "プランの次の期間をお支払いください。",
         "trial": "カードを保存すると無料トライアルが始まります。本日の請求はありません。",
+        "seats": "本日のお支払いは、現在の期間の残り分のみです。",
         "pack": "パックを確認し、支払い方法を選んでください。お支払いの確認後にクレジットが追加されます。"
       },
       "back": "戻る",
@@ -193,6 +241,9 @@
         "trialNote": "無料トライアルは{days, plural, other {#日間}}です。終了前に解約すれば請求されません。",
         "discount": "クーポン割引",
         "creditRenew": "お持ちの残高",
+        "seatsAdded": "本日の追加分",
+        "seatsAddedUntil": "{seats, plural, other {#シート}}（{date}まで支払い済み）",
+        "seatsAfter": "{date}から",
         "downgradeNote": "この期間の後、{date}にプランが{plan}へ変更されます。"
       },
       "method": {
@@ -388,6 +439,11 @@
       "replaces": "プランを購入すると、このプランと置き換わります。",
       "seePlans": "プランを見る",
       "renews": "料金なし",
+      "people": {
+        "label": "人数",
+        "hint": "このプランで利用できる人数です。空欄にすると、プランの上限が使われます。",
+        "invalid": "1から{max}までの整数を入力してください。"
+      },
       "length": "有効期間",
       "lengths": {
         "forever": "終了日なし",
@@ -525,6 +581,18 @@
         "week": "{count, plural, other {#週間分}}",
         "month": "{count, plural, other {#か月分}}",
         "year": "{count, plural, other {#年分}}"
+      },
+      "perSeat": {
+        "day": "{count, plural, =1 {/人/日} other {/人/#日}}",
+        "week": "{count, plural, =1 {/人/週} other {/人/#週}}",
+        "month": "{count, plural, =1 {/人/月} other {/人/#か月}}",
+        "year": "{count, plural, =1 {/人/年} other {/人/#年}}"
+      },
+      "perSeatPrepaid": {
+        "day": "{count, plural, other {/人（#日分）}}",
+        "week": "{count, plural, other {/人（#週間分）}}",
+        "month": "{count, plural, other {/人（#か月分）}}",
+        "year": "{count, plural, other {/人（#年分）}}"
       },
       "trial": {
         "noCard": "{days, plural, other {#日間無料}}、カード不要",
@@ -702,6 +770,19 @@
       "amount": "金額",
       "amountHint": "{currency}で入力します。小数も使えます（例：9.99）。これが最終価格です。",
       "amountPreview": "{amount}として保存されます。",
+      "amountPerson": "1人あたりの金額",
+      "charge": {
+        "label": "請求の単位",
+        "company": "会社ごと",
+        "companyHint": "人数に関係なく、同じ価格です。",
+        "person": "1人ごと",
+        "personHint": "会社が人数を選び、人数分を支払います。",
+        "offLifetime": "買い切りの価格では選べません。次の請求がないため、後から人数を増やせません。",
+        "offSeats": "このアプリではシートがオフです。1人ごとに請求するには、バックエンド（TENANCY.SEATS）でオンにしてください。",
+        "exampleCompany": "{people}人でも100人でも、会社の支払いは{price}です。",
+        "examplePerson": "{people}人で{price}です。",
+        "agency": "エージェンシーの各クライアントも、同じ人数まで利用できるようになります。エージェンシーには、会社ごとの価格をおすすめします。"
+      },
       "interval": "期間",
       "intervals": {
         "day": "日",

@@ -53,18 +53,21 @@ there is no picker at all: neither in the header, nor on the public pages, nor i
 
 ## What is translated and what is not
 
-| Text                                                                         | Translated? | Where it lives                                                                                                 |
-| ---------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| Everything the web says: screens, buttons, errors, empty states, page titles | Yes         | `src/messages/<language>.json` and `src/features/<feature>/messages/<language>.json`                           |
-| Dates, numbers, percentages and amounts                                      | Yes         | The web standard (`Intl`) writes them: `Dec 29, 2026`, `29 dic 2026`, `2026/12/29`; nothing by hand            |
-| Emails, receipts, the notices of the bell, the names of the permissions      | Yes         | The **backend** writes them in the language of the account                                                     |
-| The notifications your platform writes                                       | You do it   | One version for each language, in the editor: see [Notifications](notifications.md)                            |
-| A refusal of the backend                                                     | Yes         | The backend sends a code, and the web has its text in the five languages                                       |
-| The names of your plans, companies, coupons and roles, what people write     | No          | They are your data: they show as you wrote them                                                                |
-| The name of your brand                                                       | No          | `BRAND` of the configuration                                                                                   |
-| The terms and the privacy policy                                             | No          | You write them: `content/legal/terms.<language>.md`. Without one, the page shows yours in the default language |
-| The example legal templates                                                  | en and es   | They are only there to be replaced                                                                             |
-| The documentation                                                            | en and es   | `docs/`                                                                                                        |
+| Text                                                                         | Translated? | Where it lives                                                                                                                                        |
+| ---------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Everything the web says: screens, buttons, errors, empty states, page titles | Yes         | `src/messages/<language>.json` and `src/features/<feature>/messages/<language>.json`                                                                  |
+| Dates, numbers, percentages and amounts                                      | Yes         | The web standard (`Intl`) writes them: `Dec 29, 2026`, `29 dic 2026`, `2026/12/29`; nothing by hand                                                   |
+| Emails, receipts, the notices of the bell, the names of the permissions      | Yes         | The **backend** writes them in the language of the account                                                                                            |
+| The notifications your platform writes                                       | You do it   | One version for each language, in the editor: see [Notifications](notifications.md)                                                                   |
+| A refusal of the backend                                                     | Yes         | The backend sends a code, and the web has its text in the five languages                                                                              |
+| The names and descriptions of your plans, credit packs and priced actions    | You do it   | A tab per language in their editor: see [Plans and prices](plans-and-prices.md#the-texts-in-other-languages). Where there is none, the original shows |
+| The notices the platform sends by itself («Your plan is active»)             | Yes         | The backend writes them; you can write your own text in each language: see [Notifications](notifications.md#the-notices-the-platform-sends-by-itself) |
+| The roles that come with the app (Owner, Administrator, Client)              | Yes         | The **backend** names them in the language of the page. A role you create or rename shows as you wrote it                                             |
+| The names of companies and coupons, what people write                        | No          | They are your data: they show as you wrote them                                                                                                       |
+| The name of your brand                                                       | No          | `BRAND` of the configuration                                                                                                                          |
+| The terms and the privacy policy                                             | No          | You write them: `content/legal/terms.<language>.md`. Without one, the page shows yours in the default language                                        |
+| The example legal templates                                                  | en and es   | They are only there to be replaced                                                                                                                    |
+| The documentation                                                            | en and es   | `docs/`                                                                                                                                               |
 
 **The language changes how an amount is written, never the amount.** A plan of 19 dollars is `$19` in English, `19 US$` in Spanish,
 `US$ 19` in Portuguese and `US$19` in Chinese. The web never converts currencies.

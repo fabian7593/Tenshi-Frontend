@@ -220,6 +220,16 @@
       "size": "每页行数",
       "perPage": "每页 {count} 项"
     },
+    "translations": {
+      "title": "翻译",
+      "hint": "选填。留空的地方，用户看到的是原文。",
+      "tabs": "翻译的语言",
+      "missing": "未翻译",
+      "original": "原文",
+      "name": "名称（{language}）",
+      "description": "说明（{language}）",
+      "uses": "留空：用户看到原文“{text}”。"
+    },
     "stepper": {
       "label": "步骤"
     },
@@ -283,11 +293,6 @@
       "title": "{agency}的客户",
       "current": "你在这里",
       "pausedNote": "已暂停。在代理机构从“客户”页面恢复之前，任何人都无法进入。"
-    },
-    "roles": {
-      "owner": "所有者",
-      "admin": "管理员",
-      "member": "成员"
     },
     "company": {
       "name": "公司名称",

@@ -64,6 +64,8 @@ Los mensajes nunca se reescriben: tus traducciones están a salvo. **¿Activaste
 
 ### Etiquetas
 
+En inglés el nombre de la pantalla (título, menú) es el `x-title-plural` del esquema de la fila en el contrato («Credit packs»); si no hay, su `title`; si no, el nombre técnico del módulo.
+
 En inglés la etiqueta de un campo (columnas, formularios, detalle) es el `x-label` del contrato; si no hay, el `title`; si no, una `description` corta (60 caracteres como máximo); si no, el nombre humanizado. Los demás idiomas parten de ese mismo texto.
 
 ### Ayuda en cada campo

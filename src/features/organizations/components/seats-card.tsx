@@ -3,7 +3,7 @@
 import { UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Button, Card, InlineAlert } from "@/components/ui";
 import { seatBar, seatLevel, type SeatUsage } from "../seat-meter";
 
@@ -18,14 +18,18 @@ const TONE: Record<string, string> = {
  * The seats of the company beside the "Invite" button (the approved sketch): "8 of 10 seats", what they are made of
  * (members and invitations waiting), the bar, and the button. With the last seat taken the button is off and says why;
  * a plan without a cap says so and the bar is not drawn. The numbers come from the backend (`/me/usage`); with none
- * (seats off) only the button stays. `invite` is where "Invite" leads (`null`: the person cannot invite).
+ * (seats off) only the button stays. `invite` is where "Invite" leads (`null`: the person cannot invite). A full plan that is
+ * paid per person says how to go on instead, with no "Invite" until then: `offer`, "Buy 1 more seat" with its price.
  */
 export function SeatsCard({
   usage,
   members,
   invited,
   invite,
+  offer = null,
 }: {
+  /** What billing draws when no seat is left in a plan paid per person. */
+  offer?: ReactNode;
   usage: SeatUsage | null;
   /** Active members, from the member list; `null` when the person cannot read it. */
   members: number | null;
@@ -39,7 +43,7 @@ export function SeatsCard({
   const full = level === "full";
   const bar = usage === null ? null : seatBar(usage, invited);
   const button =
-    invite === null ? null : full ? (
+    invite === null || (full && offer !== null) ? null : full ? (
       <Button variant="primary" disabled aria-describedby={reasonId} className="shrink-0">
         <UserPlus aria-hidden="true" />
         {t("invite")}
@@ -60,11 +64,13 @@ export function SeatsCard({
     <div className="flex flex-col gap-3" data-testid="seats">
       {full ? (
         <div id={reasonId}>
-          <InlineAlert tone="danger">
-            <strong>{t("fullTitle")}</strong> {t("fullBody", { limit: usage.limit ?? 0 })}
-          </InlineAlert>
+          {offer ?? (
+            <InlineAlert tone="danger">
+              <strong>{t("fullTitle")}</strong> {t("fullBody", { limit: usage.limit ?? 0 })}
+            </InlineAlert>
+          )}
         </div>
-      ) : level === "last" ? (
+      ) : level === "last" && usage.perSeat !== true ? (
         <InlineAlert tone="warning">{t("lastBody")}</InlineAlert>
       ) : null}
       <Card className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4">

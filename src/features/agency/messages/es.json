@@ -6,7 +6,7 @@
       "description": "Los espacios que llevas para tus clientes.",
       "new": "Nuevo cliente",
       "search": "Buscar clientes",
-      "table": "Espacios de clientes",
+      "table": "Espacios de cliente",
       "columns": {
         "name": "Cliente",
         "status": "Estado",
@@ -117,7 +117,7 @@
       "description": "Qué puede hacer cada rol de tu agencia dentro de los espacios de los clientes.",
       "table": "Reglas por rol de la agencia",
       "explain": "Un rol sin regla no entra a ningún cliente. Una regla le da al rol un rol dentro de los espacios y dice dónde: en todos, o solo en los que la persona tiene asignados.",
-      "warning": "Guardar o quitar una regla cierra al instante las sesiones abiertas de esas personas en los espacios de clientes.",
+      "warning": "Guardar o quitar una regla cierra al instante las sesiones abiertas de esas personas en los espacios de cliente.",
       "agencyRole": "Rol en la agencia",
       "clientRole": "Rol en los espacios",
       "scope": "Dónde",

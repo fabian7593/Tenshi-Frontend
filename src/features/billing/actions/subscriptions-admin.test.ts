@@ -19,7 +19,7 @@ vi.mock("@/lib/session", async (original) => ({
     context.permissions?.includes(key) === true,
 }));
 
-import { giveSubscriptionAction } from "./subscriptions-admin";
+import { changeGiftAction, giveSubscriptionAction } from "./subscriptions-admin";
 
 const body = (): unknown => (mocks.request.mock.calls[0]?.[0] as { body: unknown }).body;
 
@@ -66,6 +66,18 @@ describe("giveSubscriptionAction", () => {
     expect(body()).toEqual({ plan_code: "pro", organization_id: "org-1" });
   });
 
+  it("gives the seats with the plan only when somebody wrote them", async () => {
+    await giveSubscriptionAction("company", "org-1", "pro", "forever", "", 10);
+    expect(body()).toMatchObject({ plan_code: "pro", quantity: 10 });
+    mocks.request.mockClear();
+    const refused = { view: { kind: "refused" } };
+    for (const seats of [0, 2.5, 100_001])
+      expect(await giveSubscriptionAction("company", "org-1", "pro", "forever", "", seats)).toEqual(
+        refused,
+      );
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+
   it("gives to a user in a single-company app", async () => {
     mocks.context = { tenancy: "single", permissions: ["subscription.create"] };
     await giveSubscriptionAction("user", "u-1", "pro", "forever", "");
@@ -105,5 +117,38 @@ describe("giveSubscriptionAction", () => {
       field: "current_period_end",
       code: "out_of_range",
     });
+  });
+});
+
+describe("changeGiftAction", () => {
+  it("sends only what changed, and null takes the seats away", async () => {
+    mocks.context = { tenancy: "multi", permissions: ["subscription.update"] };
+    expect(await changeGiftAction(7, { seats: 15 })).toEqual({ ok: true });
+    expect(body()).toEqual({ quantity: 15 });
+    mocks.request.mockClear();
+    await changeGiftAction(7, { planCode: "team", seats: null });
+    expect(body()).toEqual({ plan_code: "team", quantity: null });
+    mocks.request.mockClear();
+    expect(await changeGiftAction(7, { seats: 0 })).toEqual({ view: { kind: "refused" } });
+    expect(await changeGiftAction(7, { planCode: "No good" })).toEqual({
+      view: { kind: "refused" },
+    });
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+
+  it("says that a paid plan is changed by who pays it", async () => {
+    mocks.context = { tenancy: "multi", permissions: ["subscription.update"] };
+    mocks.request.mockResolvedValue({
+      ok: false,
+      error: {
+        kind: "http",
+        status: 409,
+        message: null,
+        retryAfter: null,
+        body: { data: { reason: "paid_subscription", errors: [] } },
+      },
+    });
+    const result = await changeGiftAction(7, { planCode: "team" });
+    expect(result.view?.reason).toBe("paid_subscription");
   });
 });

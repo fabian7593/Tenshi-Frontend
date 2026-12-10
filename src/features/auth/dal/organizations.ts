@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { currentCompanySite } from "@/features/site/server";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData, Tokens } from "@/lib/session/payload";
 
@@ -36,7 +37,7 @@ export interface OrganizationChoice {
   name: string;
   /** Code of the role of the person in that company. */
   role: string;
-  /** The name of that role as the company sees it; `null` when the backend does not say (then the code is translated). */
+  /** The name of that role, in the language of the page; `null` when the role no longer exists. */
   roleName: string | null;
   current: boolean;
   /** The platform suspended the company: it is listed, but nobody enters it. */
@@ -86,6 +87,7 @@ async function readOrganizations(
     path,
     query,
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: organizationsSchema,
   });
   if (!result.ok) return result;

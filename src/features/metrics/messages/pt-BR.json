@@ -53,6 +53,10 @@
         "label": "Cortesias ativas",
         "help": "Planos grátis que a plataforma deu e que estão em vigor. Não pagam nada, então não contam no MRR, em ativas nem em novos clientes pagantes."
       },
+      "paidSeats": {
+        "label": "Assentos pagos",
+        "help": "Assentos que são pagos hoje, nos planos cobrados por pessoa. Não contam os de uma cortesia, de um teste ou de uma empresa pausada."
+      },
       "pastDue": {
         "label": "Pagamento vencido",
         "help": "Assinaturas cuja renovação falhou e que ainda estão nos dias de tolerância."
@@ -104,6 +108,7 @@
         "alt": "Barras horizontais com os assinantes de cada plano. A tabela abaixo tem os assinantes e o MRR de cada plano.",
         "plan": "Plano",
         "subscribers": "Assinantes",
+        "seats": "Assentos pagos",
         "mrr": "MRR",
         "empty": "Ainda não há assinantes.",
         "removed": "Plano removido"

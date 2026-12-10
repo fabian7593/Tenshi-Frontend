@@ -5,8 +5,8 @@ import { renderIntl } from "../../../../test/render";
 import { CompanyList } from "./company-list";
 
 const items = [
-  { id: "o1", name: "Acme", role: "owner", current: true },
-  { id: "o2", name: "Hooli", role: "member", current: false },
+  { id: "o1", name: "Acme", role: "owner", roleName: "Owner", current: true },
+  { id: "o2", name: "Hooli", role: "member", roleName: "Member", current: false },
 ];
 
 describe("CompanyList", () => {
@@ -35,8 +35,8 @@ describe("CompanyList", () => {
     expect(screen.getByText("Client")).toBeInTheDocument();
     expect(screen.getByText("Soporte")).toBeInTheDocument();
     expect(screen.queryByText("CUSTOMER")).toBeNull();
-    // Without a name (an older backend) the code is still shown, as before
-    expect(screen.getByText("org_owner")).toBeInTheDocument();
+    // The role no longer exists: nothing is better than its code
+    expect(screen.queryByText("org_owner")).toBeNull();
   });
 
   it("marks a suspended company, hides Enter and tells the owner the reason", () => {
@@ -127,7 +127,6 @@ describe("CompanyList", () => {
     renderIntl(<CompanyList items={items} enter={vi.fn(() => Promise.resolve())} />, {
       locale: "es",
     });
-    expect(screen.getByText("Propietario")).toBeInTheDocument();
     expect(screen.getByText("Actual")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Entrar a Hooli" })).toBeInTheDocument();
   });

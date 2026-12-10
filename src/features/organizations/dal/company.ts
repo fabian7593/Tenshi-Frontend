@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { envelope, tenshi, type ApiError, type HttpMethod, type Result } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 
 /** The calls of one company (backend 2.1j): create, rename, close (preview, schedule, undo) and leave. */
@@ -26,7 +27,7 @@ const closedSchema = envelope(
   }),
 );
 
-function call<S extends z.ZodType>(
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -37,6 +38,8 @@ function call<S extends z.ZodType>(
     method,
     path,
     accessToken: session.at,
+    // The role of an invitation comes named in the language of the page
+    headers: await languageHeader(),
     body: options.body,
     query: options.query,
     schema,

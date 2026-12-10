@@ -36,6 +36,7 @@ export function CheckoutResult({
 }) {
   const t = useTranslations("billing.checkout.result");
   const reasons = useTranslations("billing.checkout.failure");
+  const seatText = useTranslations("billing.seats");
   const errors = useErrorText();
   const format = useFormatter();
   const locale = useLocale();
@@ -84,6 +85,7 @@ export function CheckoutResult({
     );
   if (shown === "done" && outcome?.kind === "done") {
     const until = state.until ?? null;
+    const seats = state.seats ?? null;
     return (
       <div
         className="flex flex-col items-start gap-3 rounded-lg border border-border bg-surface p-5"
@@ -106,11 +108,26 @@ export function CheckoutResult({
             {t("reference", { reference: outcome.payment.reference })}
           </p>
         )}
-        <Button asChild variant="primary">
-          <Link href="/billing" data-testid="checkout-to-subscription">
-            {t("toSubscription")}
-          </Link>
-        </Button>
+        {seats === null ? null : (
+          <p className="m-0 font-semibold" data-testid="checkout-seats-now">
+            {seatText("have", { seats })}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {/* More seats are bought to bring somebody in: that is the next step */}
+          {kind === "seats" ? (
+            <Button asChild variant="primary">
+              <Link href="/org/invitations" data-testid="checkout-to-invite">
+                {seatText("invite")}
+              </Link>
+            </Button>
+          ) : null}
+          <Button asChild variant={kind === "seats" ? "secondary" : "primary"}>
+            <Link href="/billing" data-testid="checkout-to-subscription">
+              {t("toSubscription")}
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }

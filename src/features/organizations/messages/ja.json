@@ -207,14 +207,14 @@
     },
     "seats": {
       "invite": "招待",
-      "usedOf": "{limit}席中{used}席を使用中",
+      "usedOf": "{limit}シート中{used}シートを使用中",
       "split": "メンバー{members, number}人＋招待中{invited, number}人",
       "barLabel": "使用中のシート",
-      "noLimitTitle": "{used}席を使用中",
+      "noLimitTitle": "{used}シートを使用中",
       "noLimitBody": "ご利用のプランにシート数の上限はありません。",
       "fullTitle": "プランのシートがいっぱいです。",
-      "fullBody": "保留中の招待を含め、{limit}席すべてが使用中です。招待を取り消すかメンバーを外してシートを空けるか、プランを変更してください。",
-      "lastBody": "プランの残りシートは1席です。さらに招待するには、シートを空けるかプランを変更してください。"
+      "fullBody": "保留中の招待を含め、{limit}シートすべてが使用中です。招待を取り消すかメンバーを外してシートを空けるか、プランを変更してください。",
+      "lastBody": "プランの残りは1シートです。さらに招待するには、シートを空けるかプランを変更してください。"
     },
     "invitations": {
       "title": "招待",

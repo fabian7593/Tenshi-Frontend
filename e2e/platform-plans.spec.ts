@@ -33,7 +33,7 @@ test.describe("the plans of the platform", () => {
     for (const name of ["Free", "Pro", "Agency", "Partner"])
       await expect(planLink(page, name)).toBeVisible();
     await expect(visible(page, "link", "Plans").first()).toBeVisible();
-    await expect(page.getByText("Default").first()).toBeVisible();
+    await expect(page.getByText("Default", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("cell", { name: "4 (2 in trial)" })).toBeVisible();
 
     // Search by name or code, and filter by "shown on the price page"
@@ -52,7 +52,7 @@ test.describe("the plans of the platform", () => {
     await expect(page).toHaveURL(/\/platform\/plans\/new$/);
     await page.getByLabel("Name", { exact: true }).fill("Starter");
     await page.getByLabel("Code").fill("starter");
-    await page.getByLabel("Description").fill("A small plan to begin with.");
+    await page.getByLabel("Description", { exact: true }).fill("A small plan to begin with.");
     // The amount is typed in decimals; the screen shows what it will be stored as, and the card previews it
     await page.getByLabel("Amount").fill("5.50");
     await expect(page.getByText("It will be saved as $5.50.")).toBeVisible();
@@ -92,7 +92,7 @@ test.describe("the plans of the platform", () => {
     await expect(page).toHaveURL(/\/platform\/plans\/2$/);
     await expect(page.getByRole("heading", { name: "Pro", level: 1 })).toBeVisible();
     await expect(page.getByLabel("Code")).toBeDisabled();
-    await page.getByLabel("Description").fill("Everything a growing team needs.");
+    await page.getByLabel("Description", { exact: true }).fill("Everything a growing team needs.");
     await page.getByRole("button", { name: "Save plan" }).click();
     await expect(page).toHaveURL(/\/platform\/plans$/);
 
@@ -169,6 +169,45 @@ test.describe("the plans of the platform", () => {
 
     await open(page, "/pricing");
     await expect(priceCard(page, "agency")).toHaveCount(0);
+  });
+
+  test("a price per person shows what five people pay, and the price page sells it so", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans/3");
+    await page.getByRole("button", { name: "Add a price" }).click();
+    const dialog = page.getByRole("dialog");
+    const person = dialog.getByRole("radio", { name: /^Per person/ });
+    await expect(dialog.getByRole("radio", { name: /^Per company/ })).toBeChecked();
+    await dialog.getByLabel("Amount").fill("7");
+    await expect(dialog.getByTestId("charge-example")).toHaveText(
+      "5 people or 100: the company pays $7 per month.",
+    );
+    await person.check();
+    await expect(dialog.getByTestId("charge-example")).toHaveText("5 people pay $35 per month.");
+    // An agency gives each client that many people too: it is said before saving
+    await expect(dialog.getByTestId("charge-agency")).toBeVisible();
+
+    // A price paid once has no next charge: per person is off and says why
+    await dialog.getByLabel("Paid once").check();
+    await expect(person).toBeDisabled();
+    await expect(dialog).toContainText("Not for a price paid once");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+
+    await open(page, "/platform/plans/new");
+    await page.getByLabel("Name", { exact: true }).fill("Crew");
+    await page.getByLabel("Code").fill("crew");
+    await page.getByLabel("Amount").fill("7");
+    await page.getByRole("radio", { name: /^Per person/ }).check();
+    const preview = page.getByRole("complementary", { name: "Preview" });
+    await expect(preview.getByTestId("price-shape")).toHaveText("per person per month");
+    await page.getByRole("button", { name: "Create plan" }).click();
+    await expect(page).toHaveURL(/\/platform\/plans$/);
+    await open(page, "/pricing");
+    await expect(priceCard(page, "crew").getByTestId("seat-total")).toHaveText(
+      "1 person · $7 per month",
+    );
   });
 
   test("a company admin and a client do not see the plans of the platform", async ({ page }) => {

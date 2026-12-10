@@ -8,6 +8,14 @@ export const notificationWire = z.object({
   another_message: z.string().nullish(),
   code: z.string().nullish(),
   created_date: z.string().nullish(),
+  customized: z
+    .union([z.boolean(), z.literal(0), z.literal(1)])
+    .transform(Boolean)
+    .nullish(),
+  editable: z
+    .union([z.boolean(), z.literal(0), z.literal(1)])
+    .transform(Boolean)
+    .nullish(),
   email_message: z.string().nullish(),
   email_template: z.string().nullish(),
   id: z.number().nullish(),
@@ -27,6 +35,7 @@ export const notificationWire = z.object({
     .transform(Boolean)
     .nullish(),
   type: z.string().nullish(),
+  variables: z.unknown().optional(),
 });
 
 export type NotificationRow = z.infer<typeof notificationWire>;
@@ -47,6 +56,7 @@ export const notificationAddInput = z.object({
   email_message: z.string().trim().min(1, "required").max(800, "tooLong"),
   email_template: z.string().max(100, "tooLong").nullish(),
   is_deleted: z.boolean().nullish(),
+  language: z.string().max(10, "tooLong").nullish(),
   notification_message: z.string().max(800, "tooLong").nullish(),
   required_send_email: z.boolean().nullish(),
   subject: z.string().trim().min(1, "required").max(100, "tooLong"),

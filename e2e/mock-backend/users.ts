@@ -221,6 +221,7 @@ export const USERS: readonly MockUser[] = [
     name: "Carl Closer",
     role: ownerRole,
     tenancy: "multi",
+    modules: [...base.modules, "billing"],
     organizations: [{ id: "org-5", name: "Hooli", role: "owner" }],
     permissions: ownerPermissions,
   },

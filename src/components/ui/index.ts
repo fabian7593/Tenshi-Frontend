@@ -75,4 +75,8 @@ export { StatCard } from "./stat-card";
 export { DescriptionList } from "./description-list";
 export type { DescriptionItem } from "./description-list";
 export { NumberField, parseNumber } from "./number-field";
+export { QuantityField } from "./quantity-field";
+export type { QuantityFieldProps } from "./quantity-field";
+export { TranslationsField } from "./translations-field";
+export type { TranslationsFieldProps } from "./translations-field";
 export { Chips, ChipsInput } from "./chips";

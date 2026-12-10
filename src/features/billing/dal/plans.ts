@@ -1,4 +1,5 @@
 import "server-only";
+import { getLocale } from "next-intl/server";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { getConfig } from "@/lib/config/server";
@@ -50,9 +51,16 @@ export interface PublicCatalog {
   providers: ProviderView[];
 }
 
-/** Fails (throws) when the backend does not answer, so the failure is never kept in the cache. */
-async function readPublic(): Promise<PublicCatalog> {
-  const result = await tenshi().request({ path: "/plans", schema: publicListWire });
+/**
+ * The public list in one language: the backend answers the names and descriptions already translated (the original text
+ * where there is no translation). Fails (throws) when it does not answer, so the failure is never kept in the cache.
+ */
+async function readPublic(locale: string): Promise<PublicCatalog> {
+  const result = await tenshi().request({
+    path: "/plans",
+    schema: publicListWire,
+    headers: { "accept-language": locale },
+  });
   if (!result.ok) throw new Error(result.error.kind);
   return {
     plans: result.value.data.plans.map(toPlanView),
@@ -67,13 +75,14 @@ async function readPublic(): Promise<PublicCatalog> {
   };
 }
 
-let fetchPublic: (() => Promise<PublicCatalog>) | null = null;
+let fetchPublic: ((locale: string) => Promise<PublicCatalog>) | null = null;
 
 /**
- * The cached reader. Made on first use, not at load, because the time it is kept comes from the environment
- * (`TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`, 30 by default); a change in the platform marks it stale at once.
+ * The cached reader, one entry per LANGUAGE (the argument is part of the key), so nobody reads the prices in the language
+ * of the visitor before. Made on first use, not at load, because the time it is kept comes from the environment
+ * (`TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`, 30 by default); a change in the platform marks every language stale at once.
  */
-function cachedPublic(): () => Promise<PublicCatalog> {
+function cachedPublic(): (locale: string) => Promise<PublicCatalog> {
   fetchPublic ??= unstable_cache(readPublic, ["public-plans"], {
     revalidate: getConfig().plansRevalidateSeconds,
     tags: [PLANS_TAG],
@@ -81,10 +90,14 @@ function cachedPublic(): () => Promise<PublicCatalog> {
   return fetchPublic;
 }
 
-/** The plans anyone can see on the price page. The result is kept for a short time and refreshed after a change. */
+/**
+ * The plans anyone can see on the price page, in the language of the page. The result is kept for a short time and
+ * refreshed after a change.
+ */
 export async function loadPublicPlans(): Promise<Result<PublicCatalog, ApiError>> {
+  const locale = await getLocale();
   try {
-    return ok(await cachedPublic()());
+    return ok(await cachedPublic()(locale));
   } catch {
     return err({
       kind: "network",

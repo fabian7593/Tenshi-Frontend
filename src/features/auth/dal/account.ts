@@ -1,7 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
+import type { PlanIntent } from "@/lib/session/plan-intent";
 import { TOKEN_PATTERN } from "../schemas";
+import { planIntentBody } from "./plan-intent";
 
 const anyEnvelope = envelope(z.unknown());
 
@@ -21,7 +23,7 @@ export async function register(
     /** The consents accepted, each with the version the backend named (`required_consents`). */
     consents?: readonly { type: string; version: string }[];
     /** The plan chosen on the price page: the backend keeps it for the person (an invalid one is ignored there). */
-    planIntent?: { plan: string; price: number | null } | null;
+    planIntent?: PlanIntent | null;
   },
   clientIp: string | undefined,
 ): Promise<Result<unknown, ApiError>> {
@@ -39,7 +41,7 @@ export async function register(
         : {}),
       ...(input.planIntent === undefined || input.planIntent === null
         ? {}
-        : { plan_intent: { plan_code: input.planIntent.plan, price_id: input.planIntent.price } }),
+        : { plan_intent: planIntentBody(input.planIntent) }),
     },
     clientIp,
     schema: anyEnvelope,

@@ -54,10 +54,21 @@ export interface ThemeDetail {
 }
 
 const scalar = z.union([z.string().max(200), z.number(), z.boolean()]);
+
+/** The texts, numbers and flags of an object. Anything else in it is left out; it never makes the whole answer unreadable. */
+function scalarsOf(data: Record<string, unknown>): Record<string, string | number | boolean> {
+  return Object.fromEntries(
+    Object.entries(data).flatMap(([key, value]) => {
+      const parsed = scalar.safeParse(value);
+      return parsed.success ? [[key, parsed.data]] : [];
+    }),
+  );
+}
+
 const issueSchema = z.object({
   field: z.string().min(1).max(100),
   code: z.string().min(1).max(40),
-  params: z.record(z.string(), scalar).optional(),
+  params: z.record(z.string(), z.unknown()).transform(scalarsOf).optional(),
 });
 const dataSchema = z.object({
   reason: z.string().max(80).optional(),
@@ -80,12 +91,9 @@ const LEFT_OUT = new Set(["reason", "field", "errors", "rules", "details"]);
 
 /** The numbers and flags of `data`, minus the codes that have their own place (`seats_limit` brings `limit`, `used`). */
 function factsOf(data: Record<string, unknown>): IssueParams | undefined {
-  const facts: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(data)) {
-    if (LEFT_OUT.has(key)) continue;
-    const parsed = scalar.safeParse(value);
-    if (parsed.success) facts[key] = parsed.data;
-  }
+  const facts = scalarsOf(
+    Object.fromEntries(Object.entries(data).filter(([key]) => !LEFT_OUT.has(key))),
+  );
   return Object.keys(facts).length > 0 ? facts : undefined;
 }
 

@@ -18,6 +18,7 @@ import { loadPublicPlans } from "./dal/plans";
 import { billingTabs } from "./tabs";
 import { getMySubscription, getMyUsage, loadPlanFits } from "./dal/subscription";
 import type { PlanOver } from "./plan-fit-rules";
+import { minSeats, onlyPerSeat } from "./seat-rules";
 
 const HREF = "/billing";
 
@@ -76,7 +77,7 @@ async function pausePreviewFor(
   if (mine.value.subscription.complimentary) return null;
   const fallback = catalog.value.plans.find((plan) => plan.isDefault);
   if (fallback === undefined || fallback.code === mine.value.plan?.code) return null;
-  const fits = await loadPlanFits(access.session, [fallback.code]);
+  const fits = await loadPlanFits(access.session, [{ code: fallback.code }]);
   return { planName: fallback.name, over: [...(fits[fallback.code] ?? [])] };
 }
 
@@ -129,7 +130,11 @@ export async function UsagePage() {
     <Frame money={money}>
       <p className="m-0 text-sm text-muted">{t("description")}</p>
       {usage.ok ? (
-        <UsageBars metrics={usage.value} canChange={!covered && canManageBilling(access.context)} />
+        <UsageBars
+          metrics={usage.value}
+          canChange={!covered && canManageBilling(access.context)}
+          perSeat={mine.ok && mine.value.seats?.perSeat === true}
+        />
       ) : (
         <LoadError />
       )}
@@ -152,8 +157,10 @@ export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<P
   const [t, params] = await Promise.all([getTranslations("billing.choose"), searchParams]);
   const stored = access.context.planIntent;
   const intent =
-    planIntentFrom(first(params.plan), first(params.price)) ??
-    (stored === null ? null : { plan: stored.plan, price: stored.price }) ??
+    planIntentFrom(first(params.plan), first(params.price), first(params.seats)) ??
+    (stored === null
+      ? null
+      : { plan: stored.plan, price: stored.price, seats: stored.seats ?? undefined }) ??
     (await readPlanIntent());
   const [catalog, mine] = await Promise.all([loadPublicPlans(), getMySubscription(access.session)]);
   const canManage = canManageBilling(access.context);
@@ -163,8 +170,12 @@ export async function ChoosePlanPage({ searchParams }: { searchParams: Promise<P
       ? await loadPlanFits(
           access.session,
           catalog.value.plans
-            .map((plan) => plan.code)
-            .filter((code) => code !== mine.value.plan?.code),
+            .filter((plan) => plan.code !== mine.value.plan?.code)
+            // A plan sold only per person fits everybody who gets a seat: it is asked with a seat for each one
+            .map((plan) => ({
+              code: plan.code,
+              ...(onlyPerSeat(plan) ? { seats: minSeats(mine.value.seats) } : {}),
+            })),
         )
       : {};
   return (

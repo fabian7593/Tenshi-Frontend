@@ -15,15 +15,19 @@ import { useMetricName } from "./use-metric-name";
 export function OverNotice({
   planName,
   over,
+  seats = null,
   live = false,
   className,
 }: {
   planName: string;
   over: readonly PlanOver[];
+  /** What does not fit is a number of SEATS the person chose: the words speak of seats, not of another plan. */
+  seats?: number | null;
   live?: boolean;
   className?: string;
 }) {
   const t = useTranslations("billing.over");
+  const seatText = useTranslations("billing.seats.dialog");
   const metricName = useMetricName();
   const sentence = (item: PlanOver): string => {
     const values = {
@@ -32,6 +36,7 @@ export function OverNotice({
       limit: item.limit,
       excess: excessOf(item),
     };
+    if (item.metric === "members" && seats !== null) return seatText("over", { ...values, seats });
     if (item.metric === "members")
       return (item.invitations ?? 0) > 0
         ? t("membersInvited", { ...values, invitations: item.invitations ?? 0 })
@@ -50,7 +55,9 @@ export function OverNotice({
     >
       <AlertTriangle className="mt-0.5 size-[18px] shrink-0 text-warning" aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-2 text-text">
-        <p className="m-0 font-semibold">{t("title", { plan: planName })}</p>
+        <p className="m-0 font-semibold">
+          {seats === null ? t("title", { plan: planName }) : seatText("overTitle")}
+        </p>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {over.map((item) => {
             const href = fixHref(item.metric);

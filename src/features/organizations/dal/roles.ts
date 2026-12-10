@@ -8,6 +8,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import type { CatalogPermission, CompanyRole, Grant } from "../roles-rules";
 
@@ -51,14 +52,19 @@ const catalogWire = z.object({
 
 const anyData = envelope(z.unknown());
 
-function call<S extends z.ZodType>(
+/**
+ * Every call says the language of the page: the roles Tenshi ships come named in it, and an edit that sends that same
+ * name back changes nothing (the backend knows the text it showed).
+ */
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
   schema: S,
   options: { body?: unknown; query?: Record<string, string | number | boolean | undefined> } = {},
 ): Promise<Result<Output<S>, ApiError>> {
-  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+  const headers = await languageHeader();
+  return tenshi().request({ method, path, accessToken: session.at, schema, headers, ...options });
 }
 
 const toRole = (wire: z.infer<typeof roleWire>): CompanyRole => ({

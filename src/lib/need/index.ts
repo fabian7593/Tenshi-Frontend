@@ -6,14 +6,18 @@ import type { ApiError } from "../tenshi/types";
  * that is refused this way leaves the same small note for the browser, which opens the sheet.
  *
  * - `credits`: the owner has not enough credits (`402 insufficient_credits`): the sheet offers "Buy credits". When the
- *   refusal names an action with a price, the note carries what it costs, so the sheet can say "This action costs 5 credits".
+ *   refusal names an action with a price, the note carries what it costs and what there is, so the sheet says "This action
+ *   costs 5 credits and you have 2".
+ * - `seats`: one more person does not fit in a plan paid per person (`402 seats_limit` with `per_seat`): the sheet sells one
+ *   more seat, with its price.
  * - `upgrade`: a quota, a limit or a feature of the plan (any other `402`): the sheet offers "Change plan".
  * - `wait`: a quota that no plan raises (`429 quota_exceeded`): the sheet only says when the count starts again.
  *
  * Pure module (the server writes the note, the browser reads it).
  */
 export type Need =
-  | { kind: "credits"; cost: number | null }
+  | { kind: "credits"; cost: number | null; available: number | null }
+  | { kind: "seats" }
   | { kind: "upgrade"; metric: string | null }
   | { kind: "wait"; metric: string | null; resetsAt: string | null };
 
@@ -27,6 +31,7 @@ export const NEED_MAX_AGE_SECONDS = 120;
  */
 const REASON_NO_CREDITS = "insufficient_credits";
 const REASON_QUOTA = "quota_exceeded";
+const REASON_SEATS = "seats_limit";
 
 const METRIC = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
 
@@ -47,6 +52,12 @@ const costOf = (data: Record<string, unknown>): number | null =>
     ? data.credits
     : null;
 
+/** The credits there are (`data.available`), next to what the action costs. */
+const availableOf = (data: Record<string, unknown>): number | null =>
+  typeof data.available === "number" && Number.isSafeInteger(data.available) && data.available >= 0
+    ? data.available
+    : null;
+
 /** When the count starts again: `data.resets_at` of the backend, else the `Retry-After` header, else unknown. */
 const resetsAtOf = (
   data: Record<string, unknown>,
@@ -60,7 +71,8 @@ const resetsAtOf = (
 
 /**
  * The need of a failed call, or `null` when the failure is something else. It reads only the status and `data.reason`:
- *   402 `insufficient_credits` → credits; any other 402 (a quota a better plan raises, a feature or a limit of the plan) → upgrade;
+ *   402 `insufficient_credits` → credits; 402 `seats_limit` of a plan paid per person → seats; any other 402 (a quota a better
+ *   plan raises, a feature or a limit of the plan) → upgrade;
  *   429 `quota_exceeded` → wait. A plain rate limit (429 `rate_limited`, `provider_rate_limited`) is not a need.
  */
 export function needOf(error: ApiError, now: Date = new Date()): Need | null {
@@ -68,7 +80,9 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
   const data = dataOf(error.body);
   const reason = typeof data.reason === "string" ? data.reason : null;
   if (error.status === 402) {
-    if (reason === REASON_NO_CREDITS) return { kind: "credits", cost: costOf(data) };
+    if (reason === REASON_NO_CREDITS)
+      return { kind: "credits", cost: costOf(data), available: availableOf(data) };
+    if (reason === REASON_SEATS && data.per_seat === true) return { kind: "seats" };
     return { kind: "upgrade", metric: metricOf(data) };
   }
   if (error.status === 429 && reason === REASON_QUOTA) {
@@ -82,12 +96,13 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
 }
 
 /**
- * The note as text for the cookie: `credits` or `credits~<cost>`, `upgrade~<metric>` or `wait~<metric>~<date>` (empty parts
- * are kept).
+ * The note as text for the cookie: `credits~<cost>~<available>`, `seats`, `upgrade~<metric>` or `wait~<metric>~<date>`
+ * (empty parts are kept).
  */
 export function encodeNeed(need: Need): string {
   if (need.kind === "credits")
-    return need.cost === null ? "credits" : `credits~${String(need.cost)}`;
+    return `credits~${String(need.cost ?? "")}~${String(need.available ?? "")}`;
+  if (need.kind === "seats") return "seats";
   if (need.kind === "upgrade") return `upgrade~${need.metric ?? ""}`;
   return `wait~${need.metric ?? ""}~${need.resetsAt ?? ""}`;
 }
@@ -98,9 +113,15 @@ export function decodeNeed(value: string | null | undefined): Need | null {
   const [kind, metric = "", resetsAt = ""] = value.split("~");
   const safeMetric = METRIC.test(metric) ? metric : null;
   if (kind === "credits") {
-    const cost = /^\d{1,16}$/.test(metric) ? Number(metric) : 0;
-    return { kind: "credits", cost: isCost(cost) ? cost : null };
+    const whole = (text: string) => (/^\d{1,15}$/.test(text) ? Number(text) : null);
+    const cost = whole(metric);
+    return {
+      kind: "credits",
+      cost: cost !== null && isCost(cost) ? cost : null,
+      available: whole(resetsAt),
+    };
   }
+  if (kind === "seats") return { kind: "seats" };
   if (kind === "upgrade") return { kind: "upgrade", metric: safeMetric };
   if (kind === "wait") {
     const time = Date.parse(resetsAt);

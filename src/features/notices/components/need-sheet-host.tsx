@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { Button, Sheet } from "@/components/ui";
 import { joinSentences } from "@/lib/i18n/format";
 import { NEED_COOKIE, needFromCookies, type Need } from "@/lib/need";
@@ -23,40 +23,30 @@ function takeNeed(): Need | null {
  * cookie when a call is refused that way (see `lib/tenshi/need.ts`); this host reads it after each call that goes through
  * `fetch` (a Server Action) and when the page changes, empties it and opens the sheet. Who cannot buy or change a plan is told
  * to ask the owner or an admin. The text is the web's, never the `info` of the backend. When the refused call is an action
- * with a price, what the person has is read before the sheet opens: "This action costs 5 credits and you have 2".
+ * with a price, the refusal says what it costs and what there is: "This action costs 5 credits and you have 2". When one
+ * more person does not fit in a plan paid per person, the sheet holds the offer of one more seat (`seatOffer`, of billing).
  */
 export function NeedSheetHost({
   canBuyCredits,
   canChangePlan,
-  readAvailable,
+  seatOffer,
 }: {
   canBuyCredits: boolean;
   canChangePlan: boolean;
-  /** The credits the person can spend now (`null`: there is no wallet to read). */
-  readAvailable: () => Promise<number | null>;
+  /** "Buy 1 more seat", with its price, or whom to ask: it reads by itself what the person may do. */
+  seatOffer: ReactNode;
 }) {
   const t = useTranslations("notices.need");
   const format = useFormatter();
   const locale = useLocale();
   const pathname = usePathname();
-  const [need, setNeed] = useState<Need | null>(null);
-  const [available, setAvailable] = useState<number | null>(null);
+  const [found, setFound] = useState<{ need: Need; on: string } | null>(null);
   const own = useRef(false);
+  // It belongs to the page it opened on: going somewhere else (the checkout of the seat) closes it
+  const need = found !== null && found.on === pathname ? found.need : null;
 
-  const show = useEffectEvent((found: Need | null) => {
-    if (found === null || own.current) return;
-    if (found.kind !== "credits" || found.cost === null) {
-      setNeed(found);
-      return;
-    }
-    const openWith = (value: number | null) => {
-      setAvailable(value);
-      setNeed(found);
-    };
-    // A balance that cannot be read never keeps the sheet closed: it says only what the action costs
-    readAvailable().then(openWith, () => {
-      openWith(null);
-    });
+  const show = useEffectEvent((next: Need | null) => {
+    if (next !== null && !own.current) setFound({ need: next, on: pathname });
   });
 
   useEffect(() => {
@@ -92,7 +82,7 @@ export function NeedSheetHost({
 
   const open = need !== null;
   const close = () => {
-    setNeed(null);
+    setFound(null);
   };
   let title = "";
   let body = "";
@@ -104,12 +94,15 @@ export function NeedSheetHost({
     } else {
       title = t("action.title");
       body =
-        available === null
+        need.available === null
           ? t("action.bodyNoBalance", { cost: need.cost })
-          : t("action.body", { cost: need.cost, available });
+          : t("action.body", { cost: need.cost, available: need.available });
       if (!canBuyCredits) body = joinSentences([body, t("action.askOwner")], locale);
     }
     action = canBuyCredits ? { href: "/credits", label: t("credits.action") } : null;
+  } else if (need?.kind === "seats") {
+    title = t("seats.title");
+    body = t("seats.body");
   } else if (need?.kind === "upgrade") {
     title = t("upgrade.title");
     body = canChangePlan ? t("upgrade.body") : t("upgrade.askOwner");
@@ -136,6 +129,7 @@ export function NeedSheetHost({
       title={title}
       description={body}
     >
+      {need?.kind === "seats" ? <div className="pt-2">{seatOffer}</div> : null}
       <div
         className="flex flex-wrap items-center gap-3 pt-2"
         data-testid={`need-sheet-${need?.kind ?? "none"}`}

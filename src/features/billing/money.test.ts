@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { decimalSeparator, formatMoney, fromMinorUnits, minorDigits, toMinorUnits } from "./money";
+import {
+  decimalSeparator,
+  formatMoney,
+  fromMinorUnits,
+  minorDigits,
+  toMinorUnits,
+  withPeriod,
+} from "./money";
+
+describe("withPeriod", () => {
+  it("puts the period after the amount, with a space only where the language takes one", () => {
+    expect(withPeriod("$7", "per person per month")).toBe("$7 per person per month");
+    expect(withPeriod("$7", "/人/月")).toBe("$7/人/月");
+    expect(withPeriod("$7", "")).toBe("$7");
+  });
+});
 
 describe("toMinorUnits", () => {
   it("converts decimals once, with whole-number arithmetic", () => {

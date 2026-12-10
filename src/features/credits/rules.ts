@@ -58,7 +58,7 @@ export interface PackView {
 
 /** A pack as the platform sees it (`/credit_pack/*`): the inactive ones too. */
 export interface PackAdminView extends PackView {
-  /** The name in other languages (`{}`: none). Not drawn yet. */
+  /** The name in other languages (`{}`: none). */
   translations: Translations;
 }
 
@@ -165,7 +165,7 @@ export interface ActionPriceAdminView extends ActionPriceView {
   isActive: boolean;
   /** `false`: the code of the app no longer declares the action, so nothing charges it. */
   declared: boolean;
-  /** The name and the description in other languages (`{}`: none). Not drawn yet. */
+  /** The name and the description in other languages (`{}`: none). */
   translations: Translations;
 }
 

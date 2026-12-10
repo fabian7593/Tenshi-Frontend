@@ -34,7 +34,9 @@ test("the super admin makes a paid plan with a monthly and a yearly price, and i
   await open(page, "/platform/plans/new");
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByLabel("Code").fill(code);
-  await page.getByLabel("Description").fill("A paid plan made by the end-to-end tests.");
+  await page
+    .getByLabel("Description", { exact: true })
+    .fill("A paid plan made by the end-to-end tests.");
   // The monthly price, with seven days of free trial
   await page.getByLabel("Amount").fill("12.00");
   await expect(page.getByText(/It will be saved as \$12/)).toBeVisible();

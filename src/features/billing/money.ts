@@ -67,6 +67,10 @@ export function fromMinorUnits(minor: number, digits = 2): string {
   return digits === 0 ? String(whole) : `${whole}.${String(minor % factor).padStart(digits, "0")}`;
 }
 
+/** An amount and the words of its period: "$7 per month". What begins with a slash goes right after it: "$7/月". */
+export const withPeriod = (amount: string, words: string): string =>
+  words.startsWith("/") ? `${amount}${words}` : `${amount} ${words}`.trimEnd();
+
 /** An amount to show ("$7", "$7.50"): whole amounts lose the cents. Only for the screen; the integer is what counts. */
 export function formatMoney(minor: number, currency: string, locale: string): string {
   const digits = minorDigits(currency);

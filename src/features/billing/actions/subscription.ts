@@ -16,6 +16,7 @@ import {
   undoChange,
 } from "../dal/subscription";
 import { CANCEL_COMMENT_MAX, isCancelReason } from "../cancel-rules";
+import { isSeats } from "../seat-rules";
 import type { ChangeState, QuoteState, SubscriptionState, TrialState } from "../state";
 
 /**
@@ -51,12 +52,13 @@ export async function startTrialAction(
   planCode: string,
   priceId: number,
   idempotencyKey: string,
+  seats: number | null = null,
 ): Promise<TrialState> {
   const { session, ok } = await allowed();
   if (!ok) return { view: FORBIDDEN };
-  if (!PLAN_CODE.test(planCode) || !isId(priceId) || !KEY.test(idempotencyKey))
+  if (!PLAN_CODE.test(planCode) || !isId(priceId) || !KEY.test(idempotencyKey) || !isSeats(seats))
     return { view: INVALID };
-  const result = await startTrial(session, { planCode, priceId }, idempotencyKey);
+  const result = await startTrial(session, { planCode, priceId, seats }, idempotencyKey);
   if (!result.ok) return failureOf(result.error);
   // No subscription yet: a payment method has to be saved first (the card at the start), which is phase 2b.3
   if (result.value === null) return { view: PAYMENT_NEEDED };
@@ -67,12 +69,18 @@ export async function startTrialAction(
   return { ok: true, endsAt: result.value.trialEndsAt ?? result.value.currentPeriodEnd };
 }
 
-/** What a change would do (`GET /me/subscription/change/quote`): it writes nothing. */
-export async function quoteChangeAction(priceId: number): Promise<QuoteState> {
+/**
+ * What a change would do (`GET /me/subscription/change/quote`): it writes nothing. `seats`: how many people the new price
+ * is for, only when it is per person.
+ */
+export async function quoteChangeAction(
+  priceId: number,
+  seats: number | null = null,
+): Promise<QuoteState> {
   const { session, ok } = await allowed();
   if (!ok) return { view: FORBIDDEN };
-  if (!isId(priceId)) return { view: INVALID };
-  const result = await getChangeQuote(session, priceId);
+  if (!isId(priceId) || !isSeats(seats)) return { view: INVALID };
+  const result = await getChangeQuote(session, priceId, seats);
   return result.ok ? { quote: result.value } : failureOf(result.error);
 }
 
@@ -83,16 +91,17 @@ export async function quoteChangeAction(priceId: number): Promise<QuoteState> {
 export async function changePlanAction(
   priceId: number,
   idempotencyKey: string,
+  seats: number | null = null,
 ): Promise<ChangeState> {
   const { session, ok } = await allowed();
   if (!ok) return { view: FORBIDDEN };
-  if (!isId(priceId) || !KEY.test(idempotencyKey)) return { view: INVALID };
-  const quote = await getChangeQuote(session, priceId);
+  if (!isId(priceId) || !KEY.test(idempotencyKey) || !isSeats(seats)) return { view: INVALID };
+  const quote = await getChangeQuote(session, priceId, seats);
   if (!quote.ok) return failureOf(quote.error);
   // The plan does not fit what the company has: the backend would refuse it, so the screen says what to adjust
   if (quote.value.over.length > 0) return { view: OVER_LIMIT, over: [...quote.value.over] };
   if (quoteAction(quote.value) === "pay") return { view: PAYMENT_NEEDED };
-  const result = await changePlan(session, priceId, idempotencyKey);
+  const result = await changePlan(session, { priceId, seats }, idempotencyKey);
   if (!result.ok) return failureOf(result.error);
   changed();
   return {

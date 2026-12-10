@@ -9,8 +9,9 @@ import {
   LoadError,
   PageHeader,
 } from "@/components/ui";
+import { capabilityList } from "@/lib/capabilities";
 import { hasModule, can } from "@/lib/session";
-import { requireContext } from "@/features/auth/server";
+import { loadCapabilities, requireContext } from "@/features/auth/server";
 import { canManageBilling, formatMoney } from "@/features/billing/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { ActionPrices } from "./components/action-prices";
@@ -136,10 +137,11 @@ async function openPlatform(href: string, module: string = "credits") {
 export async function CreditPacksPage() {
   const access = await openPlatform("/platform/credit-packs");
   if (access === null) return <NoAccess />;
-  const [t, locale, list] = await Promise.all([
+  const [t, locale, list, capabilities] = await Promise.all([
     getTranslations("credits.platform.packs"),
     getLocale(),
     listPacks(access.session),
+    loadCapabilities(),
   ]);
   const permissions = Object.values(P).filter((key) => can(access.context, key));
   return (
@@ -155,6 +157,7 @@ export async function CreditPacksPage() {
             ...pack,
             priceText: formatMoney(pack.price, pack.currency, locale),
           }))}
+          languages={capabilityList(capabilities, "languages")}
           permissions={permissions}
         />
       ) : (
@@ -168,9 +171,10 @@ export async function CreditPacksPage() {
 export async function CreditPricesPage() {
   const access = await openPlatform("/platform/credit-prices");
   if (access === null) return <NoAccess />;
-  const [t, list] = await Promise.all([
+  const [t, list, capabilities] = await Promise.all([
     getTranslations("credits.platform.prices"),
     listActionPrices(access.session),
+    loadCapabilities(),
   ]);
   const permissions = Object.values(P).filter((key) => can(access.context, key));
   return (
@@ -180,7 +184,15 @@ export async function CreditPricesPage() {
         description={t("description")}
         crumbs={await pageCrumbs("/platform/credit-prices")}
       />
-      {list.ok ? <PricesAdmin prices={list.value} permissions={permissions} /> : <LoadError />}
+      {list.ok ? (
+        <PricesAdmin
+          prices={list.value}
+          languages={capabilityList(capabilities, "languages")}
+          permissions={permissions}
+        />
+      ) : (
+        <LoadError />
+      )}
     </>
   );
 }

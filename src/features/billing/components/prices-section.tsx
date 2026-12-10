@@ -7,9 +7,12 @@ import { useState, useTransition } from "react";
 import { Badge, Button, ConfirmDialog, InlineAlert, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { archivePriceAction } from "../actions/plans";
-import { formatMoney } from "../money";
-import { shapeOf, type PlanView, type PriceView } from "../plan-rules";
+import { formatMoney, withPeriod } from "../money";
+import { isAgencyPlan } from "../plan-draft";
+import type { PlanView, PriceView } from "../plan-rules";
+import type { SeatPricing } from "./charge-field";
 import { PriceDialog } from "./price-dialog";
+import { usePeriodText } from "./use-period-text";
 
 /** What the dialog is doing: nothing, adding a price, or changing the one it holds. */
 type Dialog = { kind: "new" } | { kind: "edit"; price: PriceView } | null;
@@ -21,14 +24,16 @@ type Dialog = { kind: "new" } | { kind: "edit"; price: PriceView } | null;
 export function PricesSection({
   plan,
   currency,
+  seats,
   can,
 }: {
   plan: PlanView;
   currency: string;
+  seats: SeatPricing;
   can: { create: boolean; update: boolean };
 }) {
   const t = useTranslations("billing.prices");
-  const card = useTranslations("billing.card");
+  const period = usePeriodText();
   const errors = useErrorText();
   const locale = useLocale();
   const router = useRouter();
@@ -39,15 +44,8 @@ export function PricesSection({
   const hasSubscribers = plan.activeSubscribers + plan.trialSubscribers > 0;
   const archived = plan.status === "archived";
 
-  const summary = (price: PriceView): string => {
-    const shape = shapeOf(price);
-    const amount = formatMoney(price.amount, price.currency, locale);
-    if (shape.kind === "every")
-      return `${amount} ${card(`every.${shape.interval}`, { count: shape.count })}`;
-    if (shape.kind === "prepaid")
-      return `${amount} ${card(`prepaid.${shape.interval}`, { count: shape.count * shape.periods })}`;
-    return `${amount} ${card("once")}`;
-  };
+  const summary = (price: PriceView): string =>
+    withPeriod(formatMoney(price.amount, price.currency, locale), period(price, price.perSeat));
 
   const archive = () => {
     if (archiving === null) return;
@@ -137,6 +135,8 @@ export function PricesSection({
           currency={currency}
           price={dialog.kind === "edit" ? dialog.price : null}
           hasSubscribers={hasSubscribers}
+          seats={seats}
+          agency={isAgencyPlan(plan.limits)}
           onSaved={() => {
             setDialog(null);
             toast({ title: t("saved"), tone: "success" });

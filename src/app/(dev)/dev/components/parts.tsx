@@ -86,6 +86,18 @@ export const GROUPS: readonly GalleryGroup[] = [
         "Numbers and amounts formatted for the language.",
       ),
       item(
+        "quantity",
+        "Quantity",
+        "QuantityField",
+        "How many of something: minus, the number and plus.",
+      ),
+      item(
+        "translations",
+        "Translations",
+        "TranslationsField",
+        "The same texts in each active language; an empty one shows the original.",
+      ),
+      item(
         "upload",
         "File upload",
         "FileUpload",

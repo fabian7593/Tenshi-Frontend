@@ -145,6 +145,36 @@ test.describe("the subscriptions of the platform", () => {
     await expect(card).toContainText(day(300));
   });
 
+  test("a gift can be for a number of people, and the plan of who pays is not changed here", async ({
+    page,
+  }) => {
+    await signIn(page, PLATFORM);
+    await open(page, "/platform/organizations/org-2");
+    const card = page.getByTestId("company-plan-card");
+    await card.getByRole("button", { name: "Give a plan" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("combobox", { name: "Plan" }).click();
+    await page.getByRole("option", { name: "Pro" }).click();
+    await dialog.getByLabel("People").fill("2.5");
+    await expect(dialog.getByText(/Write a whole number from 1/)).toBeVisible();
+    await dialog.getByLabel("People").fill("30");
+    await dialog.getByRole("button", { name: "Give plan" }).click();
+    await expect(page.getByText("Plan given.", { exact: true })).toBeVisible();
+    await expect(card).toContainText("30");
+    await open(page, "/platform/subscriptions");
+    await expect(row(page, "Globex")).toContainText("30 seats");
+
+    // Who pays changes the plan from their own account: the menu does not offer it
+    const items = async (company: string) => {
+      await page.getByRole("button", { name: `Actions for ${company}` }).click();
+      const names = await page.getByRole("menuitem").allInnerTexts();
+      await page.keyboard.press("Escape");
+      return names;
+    };
+    expect(await items("Globex")).toContain("Change plan");
+    expect(await items("Hooli")).not.toContain("Change plan");
+  });
+
   test("a company admin and a client do not see the subscriptions of the platform", async ({
     page,
   }) => {

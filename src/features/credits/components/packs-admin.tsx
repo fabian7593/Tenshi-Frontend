@@ -2,195 +2,21 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  ConfirmDialog,
-  Dialog,
-  EmptyState,
-  Field,
-  Input,
-  Switch,
-} from "@/components/ui";
-import { deletePackAction, savePackAction } from "../actions/platform";
+import { Badge, Button, Card, CardContent, ConfirmDialog, EmptyState } from "@/components/ui";
+import { deletePackAction } from "../actions/platform";
 import { CREDIT_PERMISSIONS as P } from "../state";
-import type { PackView } from "../rules";
+import { PackDialog, type PackRow } from "./pack-dialog";
 import { useCreditsAction } from "./use-credits-action";
-
-export type PackRow = PackView & { priceText: string };
-
-interface Draft {
-  name: string;
-  credits: string;
-  price: string;
-  currency: string;
-  isActive: boolean;
-  sortOrder: string;
-}
-
-const blank: Draft = {
-  name: "",
-  credits: "",
-  price: "",
-  currency: "USD",
-  isActive: true,
-  sortOrder: "0",
-};
-const draftOf = (pack: PackRow): Draft => ({
-  name: pack.name,
-  credits: String(pack.credits),
-  price: pack.priceText,
-  currency: pack.currency,
-  isActive: pack.isActive,
-  sortOrder: String(pack.sortOrder),
-});
-
-function PackDialog({
-  pack,
-  open,
-  onOpenChange,
-}: {
-  pack: PackRow | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const t = useTranslations("credits.platform.packs.form");
-  const { run, pending, failure, clear } = useCreditsAction();
-  const [draft, setDraft] = useState<Draft>(pack === null ? blank : draftOf(pack));
-  const editing = pack !== null;
-  const set = (patch: Partial<Draft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
-  const submit = () => {
-    run(
-      () =>
-        savePackAction(pack?.id ?? null, {
-          name: draft.name,
-          credits: Number(draft.credits) || 0,
-          price: editing ? "1" : draft.price,
-          currency: draft.currency,
-          isActive: draft.isActive,
-          sortOrder: Number(draft.sortOrder) || 0,
-        }),
-      t("saved"),
-      () => {
-        onOpenChange(false);
-      },
-    );
-  };
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next);
-        if (!next) clear();
-      }}
-      title={editing ? t("editTitle") : t("createTitle")}
-      description={editing ? t("fixed") : undefined}
-      footer={
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              onOpenChange(false);
-            }}
-          >
-            {t("cancel")}
-          </Button>
-          <Button variant="primary" loading={pending} onClick={submit} data-testid="pack-save">
-            {t("save")}
-          </Button>
-        </>
-      }
-    >
-      <Field label={t("name")}>
-        {(control) => (
-          <Input
-            {...control}
-            value={draft.name}
-            maxLength={150}
-            onChange={(event) => {
-              set({ name: event.target.value });
-            }}
-          />
-        )}
-      </Field>
-      {editing ? null : (
-        <>
-          <Field label={t("credits")}>
-            {(control) => (
-              <Input
-                {...control}
-                inputMode="numeric"
-                value={draft.credits}
-                onChange={(event) => {
-                  set({ credits: event.target.value });
-                }}
-              />
-            )}
-          </Field>
-          <Field label={t("price")} hint={t("priceHint")}>
-            {(control) => (
-              <Input
-                {...control}
-                inputMode="decimal"
-                value={draft.price}
-                onChange={(event) => {
-                  set({ price: event.target.value });
-                }}
-              />
-            )}
-          </Field>
-          <Field label={t("currency")} hint={t("currencyHint")}>
-            {(control) => (
-              <Input
-                {...control}
-                maxLength={3}
-                value={draft.currency}
-                onChange={(event) => {
-                  set({ currency: event.target.value.toUpperCase() });
-                }}
-              />
-            )}
-          </Field>
-        </>
-      )}
-      <Field label={t("sortOrder")} hint={t("sortOrderHint")}>
-        {(control) => (
-          <Input
-            {...control}
-            inputMode="numeric"
-            value={draft.sortOrder}
-            onChange={(event) => {
-              set({ sortOrder: event.target.value });
-            }}
-          />
-        )}
-      </Field>
-      <Switch
-        checked={draft.isActive}
-        onCheckedChange={(isActive) => {
-          set({ isActive });
-        }}
-        label={t("isActive")}
-      />
-      {failure === undefined ? null : (
-        <p role="alert" className="m-0 text-[13px] font-medium text-danger">
-          {failure}
-        </p>
-      )}
-    </Dialog>
-  );
-}
 
 /** The packs of the platform: cards with edit and delete, and "New pack". Each button follows the permission; the action asks again. */
 export function PacksAdmin({
   packs,
+  languages,
   permissions,
 }: {
   packs: readonly PackRow[];
+  /** The active languages of the platform: the name of a pack can be written in each one. */
+  languages: readonly string[];
   permissions: readonly string[];
 }) {
   const t = useTranslations("credits.platform.packs");
@@ -275,7 +101,13 @@ export function PacksAdmin({
         </ul>
       )}
       {open ? (
-        <PackDialog key={editing?.id ?? "new"} pack={editing} open={open} onOpenChange={setOpen} />
+        <PackDialog
+          key={editing?.id ?? "new"}
+          pack={editing}
+          languages={languages}
+          open={open}
+          onOpenChange={setOpen}
+        />
       ) : null}
       <ConfirmDialog
         open={removing !== null}

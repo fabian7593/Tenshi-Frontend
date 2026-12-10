@@ -20,10 +20,19 @@ export async function settlePlanIntent(
   const server: PlanIntent | null =
     context.planIntent === null
       ? null
-      : { plan: context.planIntent.plan, price: context.planIntent.price };
+      : {
+          plan: context.planIntent.plan,
+          price: context.planIntent.price,
+          ...(context.planIntent.seats == null ? {} : { seats: context.planIntent.seats }),
+        };
   if (cookie === null) return server;
-  // The same choice twice: nothing to say to the server
-  if (server !== null && server.plan === cookie.plan && server.price === cookie.price) {
+  // The same choice twice (the number of people too): nothing to say to the server
+  if (
+    server !== null &&
+    server.plan === cookie.plan &&
+    server.price === cookie.price &&
+    server.seats === cookie.seats
+  ) {
     await clearPlanIntent();
     return server;
   }

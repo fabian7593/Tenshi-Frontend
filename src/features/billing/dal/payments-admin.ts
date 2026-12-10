@@ -20,7 +20,7 @@ import type {
   EventView,
   RefundView,
 } from "../payments-admin-rules";
-import { paymentWire } from "./payments";
+import { paymentWire } from "./payment-wire";
 import { fullWire, toReceiptView, type ReceiptPdf } from "./receipts";
 
 /**

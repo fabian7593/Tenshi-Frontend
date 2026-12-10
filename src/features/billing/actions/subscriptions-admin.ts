@@ -12,6 +12,7 @@ import {
   searchUsers,
   type SubscriptionChange,
 } from "../dal/subscriptions-admin";
+import { isSeats } from "../seat-rules";
 import type { SubscriptionState, TargetsState } from "../state";
 
 /**
@@ -38,7 +39,8 @@ function changed(): void {
 
 /**
  * Gives a plan with no payment: to a company in a multi-tenant app, to a user in a single-company one. `length` is one of
- * the three shapes of a gift; `lastDay` is read only for "until a date".
+ * the three shapes of a gift; `lastDay` is read only for "until a date". `seats` is how many people fit with it (`null`:
+ * what the plan says).
  */
 export async function giveSubscriptionAction(
   kind: "company" | "user",
@@ -46,12 +48,14 @@ export async function giveSubscriptionAction(
   planCode: string,
   length: GiftLength,
   lastDay: string,
+  seats: number | null = null,
 ): Promise<SubscriptionState> {
   const { session, context } = await requireContext();
   if (!can(context, "subscription.create")) return { view: FORBIDDEN };
   const right = kind === (context.tenancy === "multi" ? "company" : "user");
   if (!right || !TARGET_ID.test(targetId) || !PLAN_CODE.test(planCode) || !isGiftLength(length))
     return { view: INVALID };
+  if (!isSeats(seats)) return { view: INVALID };
   if (length === "until" && periodEndIssue(lastDay, new Date()) !== null) return { view: INVALID };
   const result = await giveSubscription(
     session,
@@ -60,6 +64,7 @@ export async function giveSubscriptionAction(
       planCode,
       forever: length === "forever",
       periodEnd: length === "until" ? endOfDay(lastDay) : null,
+      seats,
     },
   );
   if (!result.ok) return { view: errorViewOf(result.error) };
@@ -77,13 +82,18 @@ async function update(id: number, change: SubscriptionChange): Promise<Subscript
   return { ok: true };
 }
 
-/** Moves the subscription to another plan, with no payment. */
-export async function changeSubscriptionPlanAction(
+/** Moves a gift to another plan, or changes how many people fit with it, with no payment. Only what changed is sent. */
+export async function changeGiftAction(
   id: number,
-  planCode: string,
+  change: { planCode?: string; seats?: number | null },
 ): Promise<SubscriptionState> {
-  if (!PLAN_CODE.test(planCode)) return { view: INVALID };
-  return update(id, { planCode });
+  const { planCode, seats } = change;
+  if (planCode !== undefined && !PLAN_CODE.test(planCode)) return { view: INVALID };
+  if (seats !== undefined && !isSeats(seats)) return { view: INVALID };
+  return update(id, {
+    ...(planCode === undefined ? {} : { planCode }),
+    ...(seats === undefined ? {} : { seats }),
+  });
 }
 
 /** Sets the last day of the period (a day in the future). */

@@ -16,6 +16,8 @@ export interface PriceSpec {
   amount: number;
   interval: "month" | "year";
   trialDays?: number;
+  /** The amount is for one person, and the company chooses how many. */
+  perSeat?: boolean;
 }
 
 /**
@@ -79,6 +81,7 @@ export async function createPlan(
         interval: price.interval,
         interval_count: 1,
         trial_days: price.trialDays ?? 0,
+        per_seat: price.perSeat ?? false,
       },
     });
     const priceId = dig(added.body, "data", "id");

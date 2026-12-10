@@ -1,11 +1,13 @@
 "use client";
 
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
-import { Field, Select, toast } from "@/components/ui";
+import { Field, Input, Select, toast } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
-import type { SubscriptionRow, Target } from "../admin-rules";
+import { giftSeatsOf, type SubscriptionRow, type Target } from "../admin-rules";
+import { MAX_SEATS } from "../seat-rules";
 import type { SubscriptionState } from "../state";
 
 export interface PlanChoice {
@@ -55,6 +57,40 @@ export function Failure({ text }: { text: string | undefined }): ReactNode {
     <p role="alert" className="m-0 text-[13px] font-medium text-danger">
       {text}
     </p>
+  );
+}
+
+/** "People": how many fit with the gift. It is optional, and its hint says what happens when it is empty. */
+export function GiftSeats({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const t = useTranslations("billing.gift.people");
+  const format = useFormatter();
+  const invalid = giftSeatsOf(value) === "invalid";
+  return (
+    <Field
+      label={t("label")}
+      hint={t("hint")}
+      error={invalid ? t("invalid", { max: format.number(MAX_SEATS) }) : undefined}
+    >
+      {(control) => (
+        <Input
+          {...control}
+          inputMode="numeric"
+          className="max-w-40"
+          autoComplete="off"
+          value={value}
+          invalid={invalid}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+        />
+      )}
+    </Field>
   );
 }
 

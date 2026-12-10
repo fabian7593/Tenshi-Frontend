@@ -89,7 +89,23 @@ describe("changePlanAction", () => {
       scheduled: true,
       effectiveAt: "2026-12-27T00:00:00Z",
     });
-    expect(mocks.changePlan).toHaveBeenCalledWith({ at: "token" }, 3, KEY);
+    expect(mocks.changePlan).toHaveBeenCalledWith(
+      { at: "token" },
+      { priceId: 3, seats: null },
+      KEY,
+    );
+  });
+
+  it("sends the seats of a price per person, and refuses a number that cannot be bought", async () => {
+    mocks.quote.mockResolvedValue(quote(0));
+    mocks.changePlan.mockResolvedValue({
+      ok: true,
+      value: { status: "scheduled", effectiveAt: "2026-12-27T00:00:00Z" },
+    });
+    await changePlanAction(3, KEY, 5);
+    expect(mocks.changePlan).toHaveBeenCalledWith({ at: "token" }, { priceId: 3, seats: 5 }, KEY);
+    expect((await changePlanAction(3, KEY, 0)).view).toEqual({ kind: "refused" });
+    expect(mocks.changePlan).toHaveBeenCalledTimes(1);
   });
 
   it("never charges: a change with a charge is refused as payment needed (phase 2b.3)", async () => {
@@ -140,7 +156,7 @@ describe("startTrialAction", () => {
     });
     expect(mocks.startTrial).toHaveBeenCalledWith(
       { at: "token" },
-      { planCode: "pro", priceId: 1 },
+      { planCode: "pro", priceId: 1, seats: null },
       KEY,
     );
     // The plan chosen before is used up: the server forgets it and so does the browser

@@ -11,6 +11,8 @@ export interface PlanMetrics {
   planCode: string;
   planName: string | null;
   subscribers: number;
+  /** 0 when nobody pays this plan per person. */
+  paidSeats: number;
   mrr: MoneyByCurrency;
 }
 
@@ -39,6 +41,8 @@ export interface MetricsView {
   };
   /** Plans the platform gave and that run now: they pay nothing, so they are in no other number. */
   complimentaryActive: number;
+  /** The seats paid now on the plans charged per person; 0 when there is none, and then the panel does not show it. */
+  paidSeats: number;
   plans: readonly PlanMetrics[];
   newSubscriptions: number;
   trialsStarted: number;
@@ -224,6 +228,7 @@ export function toCsv(view: MetricsView): string {
   plain("now", "cancel_scheduled", view.counts.cancelScheduled);
   plain("now", "paused", view.counts.paused);
   plain("now", "complimentary_active", view.complimentaryActive);
+  plain("now", "paid_seats", view.paidSeats);
   plain("range", "new_subscriptions", view.newSubscriptions);
   plain("range", "trials_started", view.trialsStarted);
   plain("range", "trials_converted", view.trialsConverted);
@@ -237,6 +242,7 @@ export function toCsv(view: MetricsView): string {
     plain("churned_by_reason", reason, view.churnedByReason[reason] ?? 0);
   for (const plan of view.plans) {
     plain("plan_subscribers", plan.planCode, plan.subscribers);
+    plain("plan_paid_seats", plan.planCode, plan.paidSeats);
     money("plan_mrr", plan.planCode, plan.mrr);
   }
   for (const month of view.series) {

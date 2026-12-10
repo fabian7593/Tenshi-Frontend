@@ -52,7 +52,7 @@ export async function signInAction(
   }
 
   // The plan chosen on the price page waits in a cookie for the screen that subscribes (phase 2b.2)
-  const intent = planIntentFrom(formData.get("plan"), formData.get("price"));
+  const intent = planIntentFrom(formData.get("plan"), formData.get("price"), formData.get("seats"));
   if (intent !== null) await writePlanIntent(intent);
   const returnTo = safeReturnTo(parsed.data.returnTo, "");
   if (result.value.step === "two_factor") {

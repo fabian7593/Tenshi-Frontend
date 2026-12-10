@@ -3,7 +3,8 @@ import type { createCompaniesMock } from "./companies";
 import type { createPaymentsMock } from "./payments";
 import type { createPlansMock, Plan, Price } from "./plans";
 import type { Call, Reply } from "./platform";
-import { overOf, type FitOver } from "./plan-fit";
+import { overOf, peopleOf, type FitOver } from "./plan-fit";
+import { addedSeatsCharge, seatsOf, totalOf } from "./seats";
 import { USERS, findUser, type MockUser } from "./users";
 
 /**
@@ -29,6 +30,8 @@ interface Sub {
   owner: string;
   planCode: string;
   priceId: number;
+  /** The seats bought with a price per person, or the ones given with a gift; `null` with any other price. */
+  seats: number | null;
   status: "trialing" | "active" | "past_due" | "canceled" | "expired";
   start: number;
   end: number;
@@ -39,7 +42,7 @@ interface Sub {
   graceEndsAt: number | null;
   auto: boolean;
   card: { brand: string; last4: string } | null;
-  scheduled: { priceId: number; appliesAt: number } | null;
+  scheduled: { priceId: number; seats: number | null; appliesAt: number } | null;
   /** The next period was paid while a downgrade waited: the change can no longer be undone. */
   nextPaid?: boolean;
   /** A plan the platform gave (2.1p.2): when it ends, or `null` for one with no end. Nothing is ever charged. */
@@ -63,7 +66,12 @@ export type Scenario =
   | "scheduled"
   | "scheduledManual"
   | "gift"
-  | "giftUntil";
+  | "giftUntil"
+  | "team"
+  | "teamManual"
+  | "teamScheduled"
+  | "teamTrial"
+  | "teamPrepaid";
 const SCENARIOS: readonly Scenario[] = [
   "seed",
   "none",
@@ -82,6 +90,11 @@ const SCENARIOS: readonly Scenario[] = [
   "scheduledManual",
   "gift",
   "giftUntil",
+  "team",
+  "teamManual",
+  "teamScheduled",
+  "teamTrial",
+  "teamPrepaid",
 ];
 type UsageLevel = "normal" | "warn" | "full";
 
@@ -121,8 +134,14 @@ const refuse = (status: number, reason: string | null): Reply => ({
 });
 
 const iso = (time: number): string => new Date(time).toISOString();
-const monthOf = (price: Price): number =>
-  price.interval === "year" ? price.amount / 12 : price.amount;
+const monthOf = (price: Price, seats: number | null): number =>
+  totalOf(price, seats) / (price.interval === "year" ? 12 : 1);
+const money = (minor: number): string => `$${(minor / 100).toFixed(2)}`;
+/** What a payment buys, as its receipt says it: `Team (monthly): 5 seats × $7.00`, or just the plan. */
+const chargeText = (plan: Plan, price: Price, seats: number | null): string =>
+  price.per_seat
+    ? `${plan.name} (${price.interval === "year" ? "yearly" : "monthly"}): ${String(seats ?? 1)} seats × ${money(price.amount)}`
+    : `${plan.name} plan`;
 const lengthOf = (price: Price): number => (price.interval === "year" ? 365 : 30) * DAY;
 
 export interface SubscriptionsWho {
@@ -147,8 +166,12 @@ export function createSubscriptionsMock(
     usage: "normal" as UsageLevel,
     lastCancel: null as { reason: string | null; comment: string | null } | null,
     lastChange: null as { priceId: number; status: string } | null,
+    /** The seats of the scenarios of a plan paid per person. */
+    seats: 5,
   };
   let nextId = 1;
+  /** The request being answered: what a customer reads (the name of a plan) comes in its language. */
+  let asked: Pick<Call, "headers"> = {};
 
   const ownerOf = (who: SubscriptionsWho): string => who.organizationId ?? who.user.email;
 
@@ -160,6 +183,7 @@ export function createSubscriptionsMock(
       owner,
       planCode: "pro",
       priceId: 1,
+      seats: null,
       status: "active",
       start: now - 10 * DAY,
       end: now + 20 * DAY,
@@ -173,6 +197,14 @@ export function createSubscriptionsMock(
       scheduled: null,
     };
   };
+
+  const team = (now: number) => ({
+    planCode: "team",
+    priceId: 5,
+    seats: state.seats,
+    start: now - 15 * DAY,
+    end: now + 15 * DAY,
+  });
 
   /** A subscription of the shape each scenario names, for `owner`. */
   const build = (owner: string, scenario: Scenario): Sub | null => {
@@ -245,7 +277,7 @@ export function createSubscriptionsMock(
           ...base,
           planCode: "agency",
           priceId: 3,
-          scheduled: { priceId: 1, appliesAt: base.end },
+          scheduled: { priceId: 1, seats: null, appliesAt: base.end },
         };
       // A downgrade that waits, paid by hand: the next period is the one of the plan it goes to
       case "scheduledManual":
@@ -256,8 +288,30 @@ export function createSubscriptionsMock(
           auto: false,
           card: null,
           end: now + 5 * DAY,
-          scheduled: { priceId: 1, appliesAt: now + 5 * DAY },
+          scheduled: { priceId: 1, seats: null, appliesAt: now + 5 * DAY },
         };
+      // The plan paid per person, in the middle of its month: $7 a month each, `seats` of them
+      case "team":
+        return { ...base, ...team(now) };
+      case "teamManual":
+        return { ...base, ...team(now), auto: false, card: null, end: now + 5 * DAY };
+      case "teamScheduled": {
+        const own = team(now);
+        const scheduled = { priceId: 5, seats: Math.max(1, state.seats - 1), appliesAt: own.end };
+        return { ...base, ...own, scheduled };
+      }
+      case "teamTrial":
+        return {
+          ...base,
+          ...team(now),
+          status: "trialing",
+          trialEndsAt: now + 15 * DAY,
+          auto: false,
+          card: null,
+        };
+      // Paid by periods and not by itself: its seats are the ones of the purchase
+      case "teamPrepaid":
+        return { ...base, ...team(now), priceId: 7, auto: false, card: null };
       // A plan the platform gave: with no end, and until a day two months ahead (its free period ends before)
       case "gift":
         return { ...base, auto: false, card: null, gift: { until: null } };
@@ -287,7 +341,8 @@ export function createSubscriptionsMock(
       sub.scheduled === null ? priceOf(sub) : plans.lookup.price(sub.scheduled.priceId);
     if (target === undefined || target.price.amount <= 0 || target.price.interval === null)
       return null;
-    const amount = target.price.amount;
+    const seats = sub.scheduled === null ? sub.seats : sub.scheduled.seats;
+    const amount = totalOf(target.price, seats);
     const discount = extras.discountFor(sub.owner, amount, code);
     const credit = Math.min(pay.credit(), amount - discount);
     const total = amount - discount - credit;
@@ -301,6 +356,7 @@ export function createSubscriptionsMock(
         credit,
         total,
         total_display: (total / 100).toFixed(2),
+        quantity: seats,
         currency: target.price.currency,
         interval: target.price.interval,
         interval_count: target.price.interval_count,
@@ -319,6 +375,7 @@ export function createSubscriptionsMock(
       id: sub.id,
       user_id: null,
       plan_code: sub.planCode,
+      quantity: sub.seats,
       status: sub.status,
       current_period_start: iso(sub.start),
       current_period_end: iso(sub.end),
@@ -338,14 +395,40 @@ export function createSubscriptionsMock(
           : {
               price_id: target.price.id,
               plan_code: target.plan.code,
-              plan_name: target.plan.name,
-              amount: target.price.amount,
+              plan_name: plans.lookup.nameIn(target.plan, asked),
+              amount: totalOf(target.price, sub.scheduled.seats),
+              quantity: sub.scheduled.seats,
               currency: target.price.currency,
               interval: target.price.interval,
               applies_at: iso(sub.scheduled.appliesAt),
             },
       payment_method: sub.auto ? sub.card : null,
       next_charge: nextChargeOf(sub)?.value ?? null,
+    };
+  };
+
+  /** The seats a company has by its subscription: bought (`perSeat`), given with a gift, or `null`: the plan says. */
+  const seatsHeld = (owner: string): { perSeat: boolean; quantity: number } | null => {
+    const sub = get(owner);
+    if (!live(sub) || sub.seats === null) return null;
+    return {
+      perSeat: sub.gift === undefined && priceOf(sub)?.price.per_seat === true,
+      quantity: sub.seats,
+    };
+  };
+  /** `seats` of `GET /me/subscription` and `/me/usage`: how many people fit and how many there are. */
+  const seatUse = (organizationId: string | null) => {
+    const company = organizationId === null ? undefined : companies.store.company(organizationId);
+    if (organizationId === null || company === undefined) return null;
+    const held = seatsHeld(organizationId);
+    const limit = held === null ? company.seatLimit : held.quantity;
+    const used = peopleOf(companies.store, organizationId).used;
+    return {
+      per_seat: held?.perSeat === true,
+      quantity: held?.quantity ?? null,
+      limit,
+      used,
+      available: limit === null ? null : Math.max(0, limit - used),
     };
   };
 
@@ -366,7 +449,7 @@ export function createSubscriptionsMock(
           ? null
           : {
               code: plan.code,
-              name: plan.name,
+              name: plans.lookup.nameIn(plan, asked),
               price: first?.amount ?? 0,
               currency: first?.currency ?? "USD",
               interval: first?.interval ?? null,
@@ -384,6 +467,9 @@ export function createSubscriptionsMock(
                       price_id: paid.id,
                       amount: paid.amount,
                       amount_display: (paid.amount / 100).toFixed(2),
+                      per_seat: paid.per_seat,
+                      total: totalOf(paid, sub.seats),
+                      total_display: (totalOf(paid, sub.seats) / 100).toFixed(2),
                       currency: paid.currency,
                       type: paid.type,
                       interval: paid.interval,
@@ -392,6 +478,7 @@ export function createSubscriptionsMock(
             },
       trial_available: !live(sub) && state.trialAvailable && !trialUsed.has(owner),
       complimentary: live(sub) && sub.gift !== undefined,
+      seats: seatUse(who.organizationId),
     });
   };
 
@@ -420,11 +507,14 @@ export function createSubscriptionsMock(
         remaining: null,
         resets_at: iso(Date.now() + 10 * DAY),
       });
-    return ok({ plan: plan.code, metrics });
+    return ok({ plan: plan.code, metrics, seats: seatUse(who.organizationId) });
   };
 
-  /** What a change to `priceId` would do, or the refusal. */
-  const quoteOf = (sub: Sub, priceId: unknown) => {
+  const companyOf = (sub: Sub): string | null =>
+    companies.store.company(sub.owner) === undefined ? null : sub.owner;
+
+  /** What a change to `priceId` would do, or the refusal. `quantity`: the seats, with a price per person. */
+  const quoteOf = (sub: Sub, priceId: unknown, quantity: unknown) => {
     const target = plans.lookup.price(priceId);
     const current = priceOf(sub);
     if (
@@ -436,16 +526,21 @@ export function createSubscriptionsMock(
       target.price.id === current.price.id
     )
       return refuse(400, "invalid_plan");
+    const seats = seatsOf(target.price, quantity);
+    if (seats === undefined) return refuse(400, "invalid_request");
+    const currentTotal = totalOf(current.price, sub.seats);
+    const newTotal = totalOf(target.price, seats);
     const now = Date.now();
     const trial = sub.status === "trialing";
-    const up = monthOf(target.price) > monthOf(current.price);
+    const up = monthOf(target.price, seats) > monthOf(current.price, sub.seats);
     const left = Math.max(0, sub.end - now) / lengthOf(current.price);
-    const credit = trial || !up ? 0 : Math.round(current.price.amount * left);
-    const chargeNow = trial || !up ? 0 : Math.max(0, target.price.amount - credit);
+    const credit = trial || !up ? 0 : Math.round(currentTotal * left);
+    const chargeNow = trial || !up ? 0 : Math.max(0, newTotal - credit);
     const now_ = trial || up;
     const effective = now_ ? now : sub.end;
     return {
       target,
+      seats,
       quote: {
         kind: up ? "upgrade" : "downgrade",
         applies: now_ ? "now" : "period_end",
@@ -453,9 +548,12 @@ export function createSubscriptionsMock(
         from_price_id: current.price.id,
         to_price_id: target.price.id,
         to_plan_code: target.plan.code,
+        from_quantity: sub.seats,
+        to_quantity: seats,
+        added_seats_until: null,
         currency: "USD",
-        current_amount: current.price.amount,
-        new_amount: target.price.amount,
+        current_amount: currentTotal,
+        new_amount: newTotal,
         credit,
         charge_now: chargeNow,
         leftover_credit: 0,
@@ -463,11 +561,55 @@ export function createSubscriptionsMock(
         new_period_start: iso(effective),
         new_period_end: iso(effective + lengthOf(target.price)),
         // 2.1p: what the company has over the limits of the new plan (empty: it fits)
-        over: overOf(
-          companies.store,
-          companies.store.company(sub.owner) ? sub.owner : null,
-          target.plan,
-        ),
+        over: overOf(companies.store, companyOf(sub), target.plan, seats),
+      },
+    };
+  };
+
+  /**
+   * What having `quantity` seats in TOTAL would do, or the refusal (backend 2.1r). More seats are there now and only the
+   * days left are charged; fewer wait for the end of the period; in both the dates of the subscription stay.
+   */
+  const seatsQuoteOf = (sub: Sub, quantity: unknown) => {
+    const current = priceOf(sub);
+    if (current === undefined || !current.price.per_seat || current.price.type !== "recurring")
+      return refuse(400, "invalid_request");
+    const seats = seatsOf(current.price, quantity);
+    const now_ = sub.seats ?? 1;
+    if (typeof seats !== "number" || quantity === undefined || quantity === null || seats === now_)
+      return refuse(400, "invalid_request");
+    const trial = sub.status === "trialing";
+    const up = seats > now_;
+    const left = Math.max(0, sub.end - Date.now());
+    const currentTotal = totalOf(current.price, now_);
+    const newTotal = totalOf(current.price, seats);
+    const applies = up || trial ? "now" : "period_end";
+    return {
+      current,
+      seats,
+      quote: {
+        kind: up ? "upgrade" : "downgrade",
+        applies,
+        in_trial: trial,
+        from_price_id: current.price.id,
+        to_price_id: current.price.id,
+        to_plan_code: current.plan.code,
+        from_quantity: now_,
+        to_quantity: seats,
+        added_seats_until: up && !trial ? iso(sub.end) : null,
+        currency: current.price.currency,
+        current_amount: currentTotal,
+        new_amount: newTotal,
+        credit: 0,
+        charge_now:
+          up && !trial
+            ? addedSeatsCharge({ currentTotal, newTotal, left, period: sub.end - sub.start })
+            : 0,
+        leftover_credit: 0,
+        effective_at: iso(applies === "now" ? Date.now() : sub.end),
+        new_period_start: iso(applies === "now" ? sub.start : sub.end),
+        new_period_end: iso(applies === "now" ? sub.end : sub.end + lengthOf(current.price)),
+        over: overOf(companies.store, companyOf(sub), current.plan, seats),
       },
     };
   };
@@ -514,7 +656,14 @@ export function createSubscriptionsMock(
       if (!plans.isOn()) return refuse(404, null);
       const denied = needsBilling(who);
       if (denied !== null) return denied;
-      return extras.route(call, ownerOf(who), (id) => plans.lookup.price(id)?.price);
+      return extras.route(call, ownerOf(who), (id, quantity) => {
+        const found = plans.lookup.price(id)?.price;
+        const seats = found === undefined ? undefined : seatsOf(found, quantity);
+        // The coupon comes off the total, once: never off the price of each person
+        return found === undefined || seats === undefined
+          ? undefined
+          : { amount: totalOf(found, seats), currency: found.currency };
+      });
     }
     if (!path.startsWith("/me/subscription") && path !== "/me/usage") return null;
     if (!plans.isOn()) return refuse(404, null);
@@ -532,7 +681,12 @@ export function createSubscriptionsMock(
       if (method === "GET" && path === "/me/subscription") {
         const covered = mine({ ...who, organizationId: agency });
         const body = covered.body as { data: Record<string, unknown> };
-        body.data = { ...body.data, subscription: null, covered_by_agency: true };
+        body.data = {
+          ...body.data,
+          subscription: null,
+          covered_by_agency: true,
+          seats: seatUse(who.organizationId),
+        };
         return covered;
       }
       if (method === "GET" && path === "/me/usage")
@@ -547,7 +701,14 @@ export function createSubscriptionsMock(
       if (denied !== null) return denied;
       if (!live(sub)) return refuse(404, "not_found");
       if (sub.gift !== undefined) return refuse(409, "complimentary");
-      const result = quoteOf(sub, Number(query.get("price_id")));
+      const result = quoteOf(sub, Number(query.get("price_id")), query.get("quantity"));
+      return "quote" in result ? ok(result.quote) : result;
+    }
+    if (method === "GET" && path === "/me/subscription/seats/quote") {
+      if (denied !== null) return denied;
+      if (!live(sub)) return refuse(404, "not_found");
+      if (sub.gift !== undefined) return refuse(409, "complimentary");
+      const result = seatsQuoteOf(sub, query.get("quantity"));
       return "quote" in result ? ok(result.quote) : result;
     }
     // 2.1p: whether what the company has fits a plan (only the limits that count what exists)
@@ -555,7 +716,10 @@ export function createSubscriptionsMock(
       if (denied !== null) return denied;
       const plan = plans.lookup.plan(query.get("plan_code"));
       if (plan === undefined || plan.status !== "active") return refuse(400, "invalid_plan");
-      const over = overOf(companies.store, who.organizationId, plan);
+      const quantity = query.get("quantity");
+      const seats = quantity === null ? null : seatsOf({ per_seat: true }, quantity);
+      if (seats === undefined) return refuse(400, "invalid_request");
+      const over = overOf(companies.store, who.organizationId, plan, seats);
       return ok({ plan_code: plan.code, fits: over.length === 0, over });
     }
     if (method !== "POST") return null;
@@ -567,7 +731,14 @@ export function createSubscriptionsMock(
           return refuse(400, "invalid_plan");
         // A plan the platform gave does not stop a purchase: what is bought takes its place
         if (live(sub) && sub.gift === undefined) return refuse(409, "invalid_request");
-        const over = overOf(companies.store, who.organizationId, target.plan);
+        // Without `quantity`, the seats in use now
+        const inUse = seatUse(who.organizationId)?.used ?? 1;
+        const seats = seatsOf(
+          target.price,
+          body.quantity ?? (target.price.per_seat ? inUse : undefined),
+        );
+        if (seats === undefined) return refuse(400, "invalid_request");
+        const over = overOf(companies.store, who.organizationId, target.plan, seats);
         if (over.length > 0) return overLimit(over);
         const free =
           target.price.trial_days > 0 &&
@@ -582,6 +753,7 @@ export function createSubscriptionsMock(
           ...active(owner),
           planCode: target.plan.code,
           priceId: target.price.id,
+          seats,
           status: "trialing",
           start: now,
           end: now + target.price.trial_days * DAY,
@@ -621,13 +793,15 @@ export function createSubscriptionsMock(
           });
         const refusedCoupon = extras.check(body.coupon_code);
         if (refusedCoupon !== null) return refusedCoupon;
-        const discount = extras.discountFor(owner, target.price.amount, body.coupon_code ?? "");
+        const total = totalOf(target.price, seats);
+        const discount = extras.discountFor(owner, total, body.coupon_code ?? "");
         return pay.start({
           owner,
-          amount: target.price.amount - discount,
+          amount: total - discount,
           currency: target.price.currency,
           purpose: "subscription",
-          description: `${target.plan.name} plan`,
+          description: chargeText(target.plan, target.price, seats),
+          seats,
           planCode: target.plan.code,
           discount,
           coupon: body.coupon_code,
@@ -640,6 +814,7 @@ export function createSubscriptionsMock(
               ...active(owner),
               planCode: target.plan.code,
               priceId: target.price.id,
+              seats,
               start: now,
               end: now + lengthOf(target.price),
               auto,
@@ -663,13 +838,14 @@ export function createSubscriptionsMock(
         // What the next period costs now (a downgrade that waits changes the price), with the coupon sent with this call
         const next = nextChargeOf({ ...sub, auto: false }, body.coupon_code ?? "");
         const price = next?.target.price ?? current.price;
-        const amount = next === null ? price.amount : next.value.total;
+        const amount = next === null ? totalOf(price, sub.seats) : next.value.total;
         return pay.start({
           owner,
           amount,
           currency: price.currency,
           purpose: "subscription_renewal",
-          description: `${(next?.target.plan ?? current.plan).name} plan, next period`,
+          description: `${chargeText(next?.target.plan ?? current.plan, price, next?.value.quantity ?? sub.seats)}, next period`,
+          seats: next?.value.quantity ?? null,
           planCode: (next?.target.plan ?? current.plan).code,
           discount: next?.value.discount ?? 0,
           credit: next?.value.credit ?? 0,
@@ -698,8 +874,9 @@ export function createSubscriptionsMock(
         // As the real backend: a whole number, never the text of one
         if (!Number.isInteger(body.price_id) || Number(body.price_id) <= 0)
           return refuse(400, "invalid_request");
-        const result = quoteOf(sub, Number(body.price_id));
+        const result = quoteOf(sub, Number(body.price_id), body.quantity);
         if (!("quote" in result)) return result;
+        const seats = result.seats;
         // A voluntary move to a plan that does not fit is refused (a cancel never is)
         if (result.quote.over.length > 0) return overLimit(result.quote.over);
         const target = result.target;
@@ -712,6 +889,9 @@ export function createSubscriptionsMock(
             amount: charge,
             currency: "USD",
             purpose: "subscription_change",
+            ...(seats === null
+              ? {}
+              : { seats, description: chargeText(target.plan, target.price, seats) }),
             provider: body.provider,
             flow: body.flow,
             token: body.payment_method_token,
@@ -719,6 +899,7 @@ export function createSubscriptionsMock(
             apply: () => {
               sub.planCode = target.plan.code;
               sub.priceId = target.price.id;
+              sub.seats = seats;
               sub.scheduled = null;
               state.lastChange = { priceId: target.price.id, status: "applied" };
               return wire(sub);
@@ -729,12 +910,65 @@ export function createSubscriptionsMock(
         if (status === "applied") {
           sub.planCode = result.target.plan.code;
           sub.priceId = result.target.price.id;
+          sub.seats = seats;
           sub.scheduled = null;
-        } else sub.scheduled = { priceId: result.target.price.id, appliesAt: sub.end };
+        } else sub.scheduled = { priceId: result.target.price.id, seats, appliesAt: sub.end };
         state.lastChange = { priceId: result.target.price.id, status };
         return ok({
           change: { status, effective_at: result.quote.effective_at },
           subscription: wire(sub),
+        });
+      });
+    }
+    if (path === "/me/subscription/seats") {
+      return once(call, owner, () => {
+        if (!live(sub)) return refuse(404, "not_found");
+        if (sub.gift !== undefined) return refuse(409, "complimentary");
+        if (!Number.isInteger(body.quantity)) return refuse(400, "invalid_request");
+        const result = seatsQuoteOf(sub, body.quantity);
+        if (!("quote" in result)) return result;
+        const { quote, seats, current } = result;
+        if (quote.over.length > 0) return overLimit(quote.over);
+        const change = (status: string) => ({
+          status,
+          effective_at: quote.effective_at,
+          from_quantity: quote.from_quantity,
+          to_quantity: quote.to_quantity,
+          charge: quote.charge_now,
+          added_seats_until: quote.added_seats_until,
+        });
+        if (quote.charge_now > 0) {
+          if (typeof body.provider !== "string" || !pay.offered())
+            return refuse(402, "payment_required");
+          const added = quote.to_quantity - quote.from_quantity;
+          return pay.start({
+            owner,
+            amount: quote.charge_now,
+            currency: quote.currency,
+            purpose: "subscription_change",
+            description: `${current.plan.name}: ${String(added)} added seats × ${money(current.price.amount)} (prorated)`,
+            seats: added,
+            planCode: current.plan.code,
+            provider: body.provider,
+            flow: body.flow,
+            token: body.payment_method_token,
+            key: call.idempotencyKey ?? "",
+            apply: () => {
+              sub.seats = seats;
+              sub.scheduled = null;
+              return wire(sub);
+            },
+          });
+        }
+        if (quote.applies === "now") {
+          sub.seats = seats;
+          sub.scheduled = null;
+        } else sub.scheduled = { priceId: sub.priceId, seats, appliesAt: sub.end };
+        return ok({
+          change: change(quote.applies === "now" ? "applied" : "scheduled"),
+          subscription: wire(sub),
+          payment: null,
+          next_action: { type: "none", url: null },
         });
       });
     }
@@ -870,10 +1104,17 @@ export function createSubscriptionsMock(
       if (Number.isNaN(until)) return wrong("current_period_end", "invalid");
       if (until <= now) return wrong("current_period_end", "out_of_range");
       const priceId = plan.prices.find((price) => price.status === "active")?.id ?? 0;
+      // 2.1r: how many people fit in the gift, with any plan; without it, the limit the plan has
+      const seats =
+        body.quantity === undefined || body.quantity === null
+          ? null
+          : seatsOf({ per_seat: true }, body.quantity);
+      if (seats === undefined) return wrong("quantity", "out_of_range");
       const gift: Sub = {
         ...active(owner),
         planCode: plan.code,
         priceId,
+        seats,
         start: now,
         // Like the backend: the period is a free one of the plan; the real end is `ends_at`
         end: Math.min(until, now + 30 * DAY),
@@ -891,6 +1132,14 @@ export function createSubscriptionsMock(
         .map((owner) => get(owner))
         .find((sub) => sub?.id === Number(one[1]));
       if (found === undefined || found === null) return refuse(404, "not_found");
+      // 2.1r: the plan and the people of a subscription somebody pays are changed by who pays it, never from here
+      if ((body.plan_code !== undefined || body.quantity !== undefined) && found.gift === undefined)
+        return refuse(409, "paid_subscription");
+      if (body.quantity !== undefined) {
+        const seats = body.quantity === null ? null : seatsOf({ per_seat: true }, body.quantity);
+        if (seats === undefined) return refuse(400, "invalid_request");
+        found.seats = seats;
+      }
       if (typeof body.plan_code === "string") {
         const plan = plans.lookup.plan(body.plan_code);
         if (plan === undefined || plan.status !== "active") return refuse(400, "invalid_plan");
@@ -924,13 +1173,18 @@ export function createSubscriptionsMock(
         usage: "normal",
         lastCancel: null,
         lastChange: null,
+        seats: 5,
       });
     },
+    /** The seats a company has by its subscription, for the routes that count its people. */
+    seatsHeld,
     /**
      * `/__billing`: `sub` puts every owner in one of the states of the screens (or `owner` just one), `trialAvailable`
-     * says whether the free trial is still there, and `usage` fills the usage bars (normal, warn at 85 %, full).
+     * says whether the free trial is still there, and `usage` fills the usage bars (normal, warn at 85 %, full). `seats`
+     * is how many the scenarios of the plan paid per person have (with `perSeat`, which puts that plan on sale).
      */
     control: (body: Record<string, unknown>) => {
+      if (typeof body.seats === "number") state.seats = body.seats;
       const scenario = SCENARIOS.find((item) => item === body.sub);
       if (scenario !== undefined) {
         if (typeof body.owner === "string") subs.set(body.owner, build(body.owner, scenario));
@@ -948,7 +1202,9 @@ export function createSubscriptionsMock(
       return { ...state };
     },
     /** The routes of the subscription of the person and of the platform; `null` when the call is not one of them. */
-    route: (call: Call, who: SubscriptionsWho): Reply | null =>
-      meRoute(call, who) ?? adminRoute(call, who),
+    route: (call: Call, who: SubscriptionsWho): Reply | null => {
+      asked = call;
+      return meRoute(call, who) ?? adminRoute(call, who);
+    },
   };
 }

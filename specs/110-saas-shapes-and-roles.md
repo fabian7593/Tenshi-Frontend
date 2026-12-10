@@ -126,6 +126,7 @@ today. Transfer makes the old owner an admin.
 - Over the limit, invite and add answer the same `402` as other limits, with "change plan". The screen shows a meter
   ("5 of 10 seats").
 - Switch `TENANCY.SEATS`. A plan without the limit has no cap.
+- A plan paid per person has no limit of its own: the limit is the seats the company bought (section 19).
 
 ## 6. Branding and white label (backend request B14, sub-phase 2.1l)
 
@@ -233,6 +234,7 @@ white label.
 | web 2b, 2c, 2d | plans and subscription, payments and checkout, credits and notices |
 | backend **2.1l** + web **2e** | branding, white label and the agency shape (section 7) |
 | backend **2.1q**, **2.1r.2** + web **2h** | the own domain of a company (section 18) |
+| backend **2.1r**, **2.1r.2** + web **2i** | seats paid per person, texts of what is sold per language, system notices (section 19) |
 
 ## 10. One account, many companies (owner answer to question 5, 2026-12-04)
 
@@ -601,3 +603,51 @@ The rules of security, which come first, are in [020-security.md, section 8](020
   `e2e/custom-domain.spec.ts` and `e2e/custom-domain-form.spec.ts`.
 - **Backend gaps noted.** `GET /me/invitations` does not say that an invitation to a client space opens at the domain of its agency,
   so the refusal of the sign-in tells the person to open the link of that email.
+
+## 19. Seats paid per person, texts per language and system notices (phase 2i; backend 2.1r and 2.1r.2)
+
+The owner's rule: **a seat is the place of one person, and anybody understands what they pay at first sight.** User docs:
+`docs/{en,es}/plans-and-prices.md` ("Charging per seat", "The texts in other languages"), `subscriptions.md` ("The seats") and
+`notifications.md` ("The notices the platform sends by itself").
+
+- **Who does the sums.** The backend. The web multiplies in one function, `totalFor` (`billing/seat-rules.ts`), and only for a
+  preview: the card of a price ("5 people · $35 per month"), the example of the price editor and the order of a FIRST purchase,
+  which the backend does not quote. Changing seats, changing plan and renewing write the numbers of a quote and nothing else.
+- **The number of people.** One control everywhere, `QuantityField` (− / number / +, a `spinbutton` of 44 px), used through
+  `PeopleField`. `/pricing` starts at 1. `/billing/plans` starts at the people there are now (members plus invitations), which is
+  also the least, and who already pays per person starts at the seats they have. One number for all the cards, so they compare.
+- **Before the account.** `?seats=` beside `?plan=&price=`, the same in the cookie `tenshi_plan` (`team:5:3`) and
+  `plan_intent.quantity` on the server. `seatsFrom` reads every one of them; what is not a whole number from 1 to 100,000 is
+  dropped, and the plan is kept.
+- **The dialog** (`seats-dialog.tsx`) shows one sentence from `GET /me/subscription/seats/quote`: more now, more at no charge, fewer
+  later, fewer now (trial). It never shows a number of an old quote for a new count. More with a charge goes to
+  `/billing/checkout?kind=seats&seats=5`; the rest is confirmed there (`POST /me/subscription/seats`) with one `Idempotency-Key` per count.
+  Fewer leaves `scheduled_change`, with the same Undo as a smaller plan. `409 plan_over_limit` draws `OverNotice`.
+- **Inviting with no place.** `SeatOffer` (the price of one more, from the same quote) is on Members, on Invitations and in the
+  sheet of the `402 seats_limit` when it brings `per_seat: true`. The form to invite is not drawn until there is a place (one
+  thing to do at a time), but what happened with the invitation that took the last seat stays: its link is shown only once. With no charge the seat is applied at once; with one it goes to
+  the checkout with `from=invitations` and comes back. Without `per_seat`, "Change plan" as before.
+- **The console.** "Charged: per company / per person" with a live example; per person is off, with its reason, for a lifetime
+  price and with the seats off; a plan with `client_workspaces` warns. An app with no companies is not asked. `per_seat` is
+  always sent, because editing a price writes the whole price again. "People" in a gift is optional; "Change plan" exists only
+  for a gift (`409 paid_subscription` has its own text). The metrics show the paid seats when there is at least one.
+- **Texts per language.** `lib/i18n/translations.ts` (pure) and `TranslationsField` (`components/ui`) serve plans, credit packs and
+  action prices. Saving sends only what changed (an empty text takes it away), so a language that is off is neither shown
+  nor lost. With one active language nothing is drawn. The tab of the default language goes last and says "original text",
+  because the backend does not say which language the original is written in. Every read of a name sends the language of the page (`languageHeader`), and
+  the cached price list has one copy per language.
+- **Roles.** The backend names the factory roles in the language of the page, so `shell.roles` is gone: the web shows
+  `role_name`, or nothing when the role no longer exists.
+- **System notices.** A version with `customized` other than `null` is a notice the platform sends by itself:
+  `NoticePanel` instead of the form of a template. It writes the three texts, offers the `variables` of the contract as buttons,
+  reads the result with their sample data and restores the original (`POST /Notification/restore`). `editable: false` has no form. Its
+  type, design and sending by email are never sent. A refused variable (`unknown_variable`) is said next to its field.
+- **The generator** names a screen with `title` / `x-title-plural` and the languages by their own name.
+- **The sheet of a priced action** reads `credits` and `available` of the `402`: the extra read of the balance (2g.3) is gone.
+- **Mock.** `e2e/mock-backend/seats.ts` (the math of the backend: 3 to 5 at the middle of the month is $7.00), `texts.ts` (language of the
+  request, merge of translations, names of the roles) and `system-notices.ts`. Switches: `/__billing {perSeat: true, sub: "team" |
+  "teamManual" | "teamScheduled" | "teamTrial" | "teamPrepaid", seats}`, `/__notices` and `/__metrics {paidSeats}`.
+- **Tests.** `e2e/seats.spec.ts`, `e2e/translations.spec.ts`, `e2e/system-notices.spec.ts` and the specs of each area, at 1366 and 390,
+  light and dark axe, a pass in pt-BR and another in ja; `e2e/real/seats.spec.ts` against the real backend.
+- **Backend gaps noted.** There is no quote of a first purchase per person. The console list of subscriptions names the plans with
+  their original text. There is no read of a payment by its reference.

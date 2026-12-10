@@ -1,4 +1,5 @@
 import type { Interval, PlanView, PriceView } from "./plan-rules";
+import type { SeatUse } from "./seat-rules";
 
 /**
  * The rules of the screen "My subscription" (specs/100-phase-2-saas.md, section 4.4). Pure: the page draws what these
@@ -35,17 +36,22 @@ export interface NextChargeView {
   credit: number;
   /** What `/renew` charges: never below 0. */
   total: number;
+  /** The seats of the next period, only for a price per person (`amount` is already what all of them cost). */
+  quantity: number | null;
   currency: string;
   interval: Interval | null;
   intervalCount: number;
 }
 
-/** A downgrade that waits for the end of the period (`scheduled_change` of the backend). */
+/** A downgrade, or fewer seats, that waits for the end of the period (`scheduled_change` of the backend). */
 export interface ScheduledChangeView {
   priceId: number;
   planCode: string;
   planName: string;
+  /** What one period will cost then: of all the seats, when the price is per person. */
   amount: number;
+  /** The seats it will have then, only for a price per person. */
+  quantity: number | null;
   currency: string;
   interval: Interval | null;
   appliesAt: string;
@@ -55,6 +61,8 @@ export interface SubscriptionView {
   id: number;
   status: SubscriptionStatus;
   planCode: string;
+  /** The seats it has now: the ones paid for, or the ones a gift gives; `null` when the plan is not per person. */
+  quantity: number | null;
   currentPeriodStart: string;
   /** The last day paid (for a prepaid price, the end of the periods paid). */
   currentPeriodEnd: string;
@@ -86,8 +94,14 @@ export interface SubscriptionView {
 
 export interface SubscriptionPriceView {
   priceId: number;
-  /** Minor units of one more period, before a coupon. */
+  /** Minor units of one more period, before a coupon; of ONE person when the price is per seat. */
   amount: number;
+  /** The price is paid for each person. */
+  perSeat: boolean;
+  /** It renews each period. Only then the seats change in the middle: a prepaid one is bought again when it ends. */
+  recurring: boolean;
+  /** What one more period costs, all the seats counted (the backend multiplies it); the same as `amount` otherwise. */
+  total: number;
   currency: string;
   /** `null` for a lifetime price. */
   interval: Interval | null;
@@ -113,6 +127,8 @@ export interface MySubscription {
   trialAvailable: boolean;
   /** The agency's subscription covers this space: no plan to buy, no payment, and the pay buttons are not drawn. */
   covered: boolean;
+  /** How many people there are and how many fit; `null` for one person (single mode) or with the seats off. */
+  seats: SeatUse | null;
 }
 
 /** The state shown as a badge. A subscription set to end says so before anything else. */
@@ -217,14 +233,19 @@ export function noticesOf(subscription: SubscriptionView | null, now: Date): Not
   return notices;
 }
 
-/** The price of the plan card that is the one the account pays now (same plan, same amount and interval). */
+/**
+ * The price of the plan card that is the one the account pays now: the price of the subscription when the answer carries
+ * it (`paid`), else the same plan with the same amount and interval.
+ */
 export function isCurrentPrice(
   plan: Pick<PlanView, "code">,
   price: PriceView | null,
   current: CurrentPlanView | null,
+  paid: Pick<SubscriptionPriceView, "priceId"> | null = null,
 ): boolean {
   if (current === null || plan.code !== current.code) return false;
   if (price === null) return current.amount === 0;
+  if (paid !== null) return price.id === paid.priceId;
   return price.amount === current.amount && price.interval === current.interval;
 }
 
@@ -266,7 +287,8 @@ export function offerFor(input: {
     if (plan.code === current?.code && (gift.until === null || !sold)) return { kind: "current" };
     return sold ? { kind: "buy", trialUsed: false } : { kind: "none" };
   }
-  if (isCurrentPrice(plan, price, current) && (subscription !== null || plan.isDefault))
+  const paid = subscription?.price ?? null;
+  if (isCurrentPrice(plan, price, current, paid) && (subscription !== null || plan.isDefault))
     return { kind: "current" };
   const over = subscription === null || isOver(subscription);
   // The free default plan is never "bought": while a subscription runs, its card is the way back (a cancel)

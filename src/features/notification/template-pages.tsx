@@ -1,18 +1,22 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Badge, LoadError, PageHeader } from "@/components/ui";
 import { capabilityList } from "@/lib/capabilities";
 import { can } from "@/lib/session";
+import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadCapabilities } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { NotificationTable } from "./components/notification-table.generated";
 import { TemplateEditor } from "./components/template-editor";
 import {
   NotificationDetailPage as RecordPage,
   NotificationEditPage as RecordEditPage,
 } from "./crud-pages.generated";
 import { getNotification } from "./dal/notification.generated";
-import { listVersions } from "./dal/versions";
-import { toTemplate } from "./versions";
+import { listNotices, listVersions } from "./dal/versions";
+import { sampleTitle, withSample } from "./notice-rules";
+import { NOTIFICATION_TABLE } from "./schemas.generated";
+import { toTemplate, type TemplateView } from "./versions";
 
 const LIST = "/platform/notification";
 const ID = /^[\w-]{1,100}$/;
@@ -23,38 +27,98 @@ async function activeLanguages(): Promise<string[]> {
 }
 
 /**
- * `/platform/notification/[id]/edit`: with one active language, the generated form of today; with more, the editor with one
- * tab per language, open on the language of the version in the address.
+ * `/platform/notification`: the generated list, where a notice of the system shows its subject as a person reads it ("Your
+ * Pro plan is active"), not the data it is made of (`{title}`).
  */
-export async function NotificationEditPage({ id }: { id: string }) {
-  const languages = await activeLanguages();
-  if (languages.length < 2) return <RecordEditPage id={id} />;
+export async function NotificationPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const access = await openPage(LIST);
-  if (access === null || !can(access.context, "notification.update")) return <NoAccess />;
-  if (!ID.test(id)) notFound();
-  const found = await getNotification(access.session, id);
-  if (!found.ok) {
-    if (found.error.kind === "http" && (found.error.status === 404 || found.error.status === 400))
-      notFound();
-    return <LoadError />;
-  }
-  const rows = await listVersions(access.session, found.value.code ?? "");
-  const template = rows.ok ? toTemplate(rows.value, languages) : null;
-  if (template === null) return <LoadError />;
-  const [t, capabilities] = await Promise.all([
-    getTranslations("notification"),
-    loadCapabilities(),
-  ]);
+  if (access === null) return <NoAccess />;
+  const t = await getTranslations("notification");
+  const state = parseTableState(await searchParams, NOTIFICATION_TABLE);
+  const list = await listNotices(access.session, toBackendQuery(state));
   return (
     <>
       <PageHeader
-        title={template.code}
-        description={t("versions.description")}
-        crumbs={await pageCrumbs(LIST, template.code)}
+        title={t("title")}
+        description={t("description")}
+        crumbs={await pageCrumbs(LIST)}
+      />
+      <NotificationTable
+        rows={
+          list.ok
+            ? list.value.rows.map((row) => ({
+                ...row,
+                subject: withSample(row.subject ?? "", row.variables ?? []),
+              }))
+            : []
+        }
+        total={list.ok ? list.value.total : 0}
+        state={state}
+        error={!list.ok}
+        can={{
+          create: can(access.context, "notification.create"),
+          update: can(access.context, "notification.update"),
+        }}
+      />
+    </>
+  );
+}
+
+/** The notification of a version with all its versions, or why it cannot be shown. */
+async function readTemplate(
+  session: Parameters<typeof getNotification>[0],
+  id: string,
+  languages: readonly string[],
+): Promise<TemplateView | "missing" | "failed"> {
+  if (!ID.test(id)) return "missing";
+  const found = await getNotification(session, id);
+  if (!found.ok)
+    return found.error.kind === "http" && (found.error.status === 404 || found.error.status === 400)
+      ? "missing"
+      : "failed";
+  const rows = await listVersions(session, found.value.code ?? "");
+  return (rows.ok ? toTemplate(rows.value, languages) : null) ?? "failed";
+}
+
+/**
+ * `/platform/notification/[id]/edit`: the editor with one tab per active language, open on the language of the version in
+ * the address. With one active language, a notification somebody wrote keeps the generated form; a notice of the system
+ * opens here all the same, because only three of its texts may change.
+ */
+export async function NotificationEditPage({ id }: { id: string }) {
+  const access = await openPage(LIST);
+  if (access === null || !can(access.context, "notification.update")) return <NoAccess />;
+  const languages = await activeLanguages();
+  const template = await readTemplate(access.session, id, languages);
+  if (template === "missing") notFound();
+  if (template === "failed") return <LoadError />;
+  if (languages.length < 2 && !template.isNotice) return <RecordEditPage id={id} />;
+  const [t, capabilities, locale] = await Promise.all([
+    getTranslations("notification"),
+    loadCapabilities(),
+    getLocale(),
+  ]);
+  const title = sampleTitle(template, locale) ?? template.code;
+  const fixed = template.versions.every((version) => version.notice?.editable === false);
+  return (
+    <>
+      <PageHeader
+        title={title}
+        description={t(
+          fixed
+            ? "notice.fixedDescription"
+            : template.isNotice
+              ? "notice.description"
+              : "versions.description",
+        )}
+        crumbs={await pageCrumbs(LIST, title)}
       />
       {template.isSystem ? (
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <Badge tone="accent">{t("protected")}</Badge>
+          {title === template.code ? null : (
+            <span className="font-mono text-[13px] text-muted">{template.code}</span>
+          )}
         </div>
       ) : null}
       <TemplateEditor

@@ -65,7 +65,13 @@ export interface SessionContext {
   /** Session policy of the platform: `maxPerUser` 0 means no limit. */
   sessions: { maxPerUser: number; onLimit: string };
   /** The plan the person chose before paying, kept by the server (the price page, any device); `null`: none. */
-  planIntent: { plan: string; price: number | null; name: string } | null;
+  planIntent: {
+    plan: string;
+    price: number | null;
+    name: string;
+    /** How many people they chose, only for a price per person; absent otherwise. */
+    seats?: number | null;
+  } | null;
   /** Consents the account must accept (again) before it uses the app; empty when it has them all. */
   consentsMissing: readonly { type: string; version: string }[];
   locale: string;
@@ -81,7 +87,7 @@ export const meContextSchema = z.object({
   user: z.object({ id: z.union([z.string(), z.number()]), email: z.string(), name: z.string() }),
   role: z.object({
     code: z.string(),
-    name: z.string(),
+    name: z.string().nullable(),
     level: z.number(),
     system_key: z.enum(["super_admin", "admin", "client", "owner"]).nullable(),
   }),
@@ -142,6 +148,8 @@ export const meContextSchema = z.object({
       plan_code: z.string(),
       price_id: z.number().int().nullable(),
       plan_name: z.string(),
+      /** Backend 2.1r: the seats chosen, only for a price per person. */
+      quantity: z.number().int().min(1).nullish(),
     })
     .nullish(),
   /** Backend 2.1k4: the required consents this account has not accepted at their current version. */
@@ -154,7 +162,7 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
     user: { id: String(wire.user.id), email: wire.user.email, name: wire.user.name },
     role: {
       code: wire.role.code,
-      name: wire.role.name,
+      name: wire.role.name ?? "",
       level: wire.role.level,
       systemKey: wire.role.system_key,
     },
@@ -215,6 +223,7 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
             plan: wire.plan_intent.plan_code,
             price: wire.plan_intent.price_id,
             name: wire.plan_intent.plan_name,
+            seats: wire.plan_intent.quantity ?? null,
           },
     consentsMissing: wire.consents_missing ?? [],
     locale: wire.preferences.locale,

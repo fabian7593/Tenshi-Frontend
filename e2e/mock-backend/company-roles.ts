@@ -1,5 +1,6 @@
 import { forbidden, invalid, ok, refuse } from "./companies";
 import type { Call, Reply } from "./platform";
+import { roleNameIn } from "./texts";
 import {
   CATALOG,
   customRolesOn,
@@ -120,8 +121,13 @@ export function routeRoles(call: Call, request: RoleRequest): Reply | null {
     const roles = rolesOf(organizationId)
       .filter((role) => sees(role, request))
       .sort((a, b) => b.level - a.level || a.code.localeCompare(b.code));
+    // The role the framework ships reads in the language of the person; the ones of the project, as they were written
+    const language = call.headers?.["accept-language"] ?? "en";
     return ok(
-      roles.map((role) => view(role, request, false)),
+      roles.map((role) => ({
+        ...view(role, request, false),
+        name: roleNameIn(role.name, language),
+      })),
       "The roles of the company",
     );
   }

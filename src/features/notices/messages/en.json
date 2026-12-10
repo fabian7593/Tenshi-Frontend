@@ -51,6 +51,10 @@
         "bodyNoBalance": "This action costs {cost, plural, one {# credit} other {# credits}} and you do not have enough.",
         "askOwner": "Ask the owner or an admin of the company to buy a pack."
       },
+      "seats": {
+        "title": "There is no free seat",
+        "body": "A seat is the place of one person, and all of them are taken."
+      },
       "upgrade": {
         "title": "Your plan does not include this",
         "body": "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",

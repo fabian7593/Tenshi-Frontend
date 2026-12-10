@@ -31,6 +31,7 @@ export function SubscriptionsTable({
   permissions,
   plans,
   single,
+  seatsOn,
 }: {
   rows: readonly SubscriptionRow[];
   total: number;
@@ -40,10 +41,13 @@ export function SubscriptionsTable({
   permissions: readonly string[];
   plans: readonly PlanChoice[];
   single: boolean;
+  /** The app counts the people of a company: a gift may say how many fit. */
+  seatsOn: boolean;
 }) {
   const t = useTranslations("billing.admin");
   const status = useTranslations("billing.subscription.state");
   const gift = useTranslations("billing.gift");
+  const seats = useTranslations("billing.seats");
   const format = useFormatter();
   const [dialog, setDialog] = useState<AdminDialog | null>(null);
   const has = (permission: string) => permissions.includes(permission);
@@ -83,9 +87,16 @@ export function SubscriptionsTable({
       header: t("columns.plan"),
       priority: 1,
       cell: (row) => (
-        <span className="flex flex-wrap items-center gap-2">
-          {row.planName}
-          {row.complimentary ? <ComplimentaryBadge /> : null}
+        <span className="block min-w-0">
+          <span className="inline-flex flex-wrap items-center gap-2">
+            {row.planName}
+            {row.complimentary ? <ComplimentaryBadge /> : null}
+          </span>
+          {row.quantity === null ? null : (
+            <span className="block text-xs text-muted">
+              {seats("count", { seats: row.quantity })}
+            </span>
+          )}
         </span>
       ),
     },
@@ -215,6 +226,7 @@ export function SubscriptionsTable({
         dialog={dialog}
         plans={plans}
         single={single}
+        seatsOn={seatsOn}
         onClose={() => {
           setDialog(null);
         }}

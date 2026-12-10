@@ -69,6 +69,8 @@ export interface CheckoutState {
   outcome?: CheckoutOutcome;
   /** When the plan paid runs to (ISO), for the success screen. */
   until?: string | null;
+  /** The seats of the plan paid, only for a price per person: the success screen says how many people fit. */
+  seats?: number | null;
   view?: ErrorView;
   lost?: true;
   blocked?: true;

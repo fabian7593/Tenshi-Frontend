@@ -106,6 +106,9 @@ export function RegisterForm({
         <>
           <input type="hidden" name="plan" value={choice.plan} />
           {choice.price === null ? null : <input type="hidden" name="price" value={choice.price} />}
+          {choice.seats === undefined ? null : (
+            <input type="hidden" name="seats" value={choice.seats} />
+          )}
           <InlineAlert tone="info">{t("register.plan", { name: choice.name })}</InlineAlert>
         </>
       )}

@@ -1,4 +1,5 @@
 import "server-only";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import { contextFromWire, meContextSchema, type SessionContext } from "@/lib/session/context";
 import type { SessionData } from "@/lib/session/payload";
@@ -13,6 +14,8 @@ export async function fetchSessionContext(
   const result = await tenshi().request({
     path: "/me/context",
     accessToken: session.at,
+    // The names of the role and of the chosen plan come in the language of the page
+    headers: await languageHeader(),
     schema: envelope(meContextSchema),
   });
   if (!result.ok) return result;

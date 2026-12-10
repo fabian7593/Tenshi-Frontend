@@ -4,6 +4,15 @@ import { envelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { PlanIntent } from "@/lib/session/plan-intent";
 import type { SessionData } from "@/lib/session/payload";
 
+/** The plan chosen as the backend reads it; `quantity` goes only with a price per person. */
+export const planIntentBody = (
+  intent: PlanIntent,
+): { plan_code: string; price_id: number | null; quantity?: number } => ({
+  plan_code: intent.plan,
+  price_id: intent.price,
+  ...(intent.seats === undefined ? {} : { quantity: intent.seats }),
+});
+
 const kept = envelope(z.object({ plan_code: z.string() }).loose());
 const removed = envelope(z.object({ removed: z.boolean() }));
 
@@ -19,7 +28,7 @@ export async function savePlanIntent(
     method: "PUT",
     path: "/me/plan_intent",
     accessToken: session.at,
-    body: { plan_code: intent.plan, price_id: intent.price },
+    body: planIntentBody(intent),
     schema: kept,
   });
   return result.ok ? { ok: true, value: true } : result;

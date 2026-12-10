@@ -36,6 +36,7 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   id: 1,
   status: "active",
   planCode: "pro",
+  quantity: null,
   currentPeriodStart: "2026-11-27T12:00:00Z",
   currentPeriodEnd: "2026-12-27T12:00:00Z",
   cancelAtPeriodEnd: false,
@@ -66,6 +67,7 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   subscription,
   trialAvailable: true,
   covered: false,
+  seats: null,
 });
 const summary = (data: MySubscription, canManage = true) =>
   show(
@@ -93,7 +95,16 @@ describe("SubscriptionSummary, the text of each state", () => {
     summary(
       mine(
         sub({
-          price: { priceId: 2, amount: 19000, currency: "USD", interval: "year", intervalCount: 1 },
+          price: {
+            priceId: 2,
+            amount: 19000,
+            perSeat: false,
+            recurring: true,
+            total: 19000,
+            currency: "USD",
+            interval: "year",
+            intervalCount: 1,
+          },
         }),
       ),
     );
@@ -198,6 +209,7 @@ describe("SubscriptionSummary, the text of each state", () => {
             priceId: 1,
             planCode: "basic",
             planName: "Basic",
+            quantity: null,
             amount: 900,
             currency: "USD",
             interval: "month",

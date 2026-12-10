@@ -33,6 +33,8 @@ export interface PaymentRecord {
   createdAt: number;
   planCode: string | null;
   description: string;
+  /** The seats this payment paid, with a price per person. */
+  seats: number | null;
   discount: number;
   credit: number;
   couponCode: string | null;
@@ -72,6 +74,7 @@ export interface StartPayment {
   apply: () => unknown;
   /** What the receipt says and what was taken off the price (the subscriptions mock works them out). */
   description?: string;
+  seats?: number | null;
   planCode?: string;
   discount?: number;
   credit?: number;
@@ -224,6 +227,7 @@ export function createPaymentsMock(extras: Extras) {
         : admin.refundedOf(record),
     created_date: new Date(record.createdAt).toISOString(),
     plan_code: record.planCode,
+    quantity: record.seats,
   });
 
   const settle = (record: PaymentRecord, status: string, failure: string | null = null) => {
@@ -244,6 +248,7 @@ export function createPaymentsMock(extras: Extras) {
         discount: record.discount,
         credit: record.credit,
         description: record.description,
+        seats: record.seats,
       });
     }
   };
@@ -463,6 +468,7 @@ export function createPaymentsMock(extras: Extras) {
               typeof item.createdAt === "string" ? new Date(item.createdAt).getTime() : Date.now(),
             planCode: typeof item.planCode === "string" ? item.planCode : "pro",
             description: "Pro plan",
+            seats: null,
             discount: 0,
             credit: 0,
             couponCode: null,
@@ -572,6 +578,7 @@ export function createPaymentsMock(extras: Extras) {
         createdAt: Date.now(),
         planCode: input.planCode ?? null,
         description: input.description ?? "Subscription",
+        seats: input.seats ?? null,
         discount: input.discount ?? 0,
         credit: input.credit ?? 0,
         couponCode: typeof input.coupon === "string" && input.coupon !== "" ? input.coupon : null,

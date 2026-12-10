@@ -4,6 +4,10 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import {
   Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
   Field,
   InlineAlert,
   Input,
@@ -20,17 +24,29 @@ import { DeliveryNotice } from "./delivery-notice";
 import { useSupportBlock } from "./support-mode";
 
 /**
- * Email, role and how to invite (by email, or copy a link): invites a person. The role list holds only the roles the company can give and that
- * are below the person. With no free seat the form is off and says why; if the last seat goes while the form is open,
- * the `402 seats_limit` of the backend shows the same text.
+ * The card to invite a person: email, role and how (by email, or copy a link). The role list holds only the roles the
+ * company can give and that are below the person. With no free seat the form is off and says why; if the last seat goes
+ * while the form is open, the `402 seats_limit` of the backend shows the same text.
+ *
+ * Where a seat can be bought on the same screen (`waiting`) there is no form until there is a place. The card stays to say
+ * what happened with the invitation that took the last seat: its link is shown only once.
  */
 export function InviteForm({
+  title,
+  description,
   roles,
   disabledReason,
+  waiting = false,
+  testId,
 }: {
+  title: string;
+  description?: string;
   roles: readonly RoleOption[];
   /** Set when inviting is not possible now (no free seat): the form is off and this is the reason. */
   disabledReason?: string;
+  /** No form now: the screen already says what to do to have a seat. */
+  waiting?: boolean;
+  testId?: string;
 }) {
   const t = useTranslations("organizations.invitations.form");
   const errors = useErrorText();
@@ -54,8 +70,9 @@ export function InviteForm({
     // A new invitation was made: the form is ready for the next one
     if (delivery !== undefined) formRef.current?.reset();
   }, [delivery]);
-  return (
-    <div className="flex flex-col gap-4" id="invite">
+  if (waiting && delivery === undefined) return null;
+  const form = (
+    <>
       {reason === undefined ? null : <InlineAlert tone="warning">{reason}</InlineAlert>}
       {roles.length === 0 ? <InlineAlert tone="info">{t("noRoles")}</InlineAlert> : null}
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
@@ -124,6 +141,17 @@ export function InviteForm({
           </Button>
         </div>
       </form>
-    </div>
+    </>
+  );
+  return (
+    <Card data-testid={testId}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        {description === undefined ? null : <p className="text-sm text-muted">{description}</p>}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4" id="invite">
+        {waiting && delivery !== undefined ? <DeliveryNotice delivery={delivery} /> : form}
+      </CardContent>
+    </Card>
   );
 }

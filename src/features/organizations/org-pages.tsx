@@ -2,19 +2,13 @@ import { Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  PageHeader,
-  TabNav,
-} from "@/components/ui";
+import { EmptyState, PageHeader, TabNav } from "@/components/ui";
 import { can, type SessionContext } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { clientsTabsShow } from "@/features/agency/server";
 import { loadSaas, requireContext } from "@/features/auth/server";
+import { SeatOffer } from "@/features/billing";
+import { loadSeatOffer } from "@/features/billing/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { InvitationsTable, type InvitationView } from "./components/invitations-table";
 import { InviteForm } from "./components/invite-form";
@@ -37,7 +31,7 @@ import {
   orgTabs,
   visibleRoleName,
 } from "./members-rules";
-import { canInviteMore, memberCount, seatLevel } from "./seat-meter";
+import { canInviteMore, memberCount, seatLevel, type SeatUsage } from "./seat-meter";
 
 /**
  * The frame of the company area: the name of the company, and the tabs the person may open (Members, Invitations, Roles
@@ -107,6 +101,18 @@ export async function openOrgPage(href: string, needsCustomRoles = false) {
   return { access: await openPage(href), seatsOn: saas.seats };
 }
 
+type Access = NonNullable<Awaited<ReturnType<typeof openPage>>>;
+
+/**
+ * In a plan paid per person with no seat left, "Buy 1 more seat" with its price (or whom to ask), right where the person
+ * wanted to invite. `null` in any other case: the card says what to do with its own text.
+ */
+async function seatOfferOf(access: Access, seats: SeatUsage | null): Promise<ReactNode> {
+  if (seats?.perSeat !== true || seatLevel(seats) !== "full") return null;
+  const offer = await loadSeatOffer(access.session, access.context);
+  return offer === null ? null : <SeatOffer offer={offer} />;
+}
+
 /**
  * `/org/members`: the seats meter with "Invite", and the table of the people of the company. Who sees what: reading
  * needs `organization.member_read`; the menu of a row only holds what `organization.member_manage` (and the level of
@@ -152,19 +158,16 @@ export async function MembersPage({ searchParams }: { searchParams: Promise<Sear
         members={memberCount(seats, waiting)}
         invited={waiting}
         invite={canInvite ? "/org/invitations#invite" : null}
+        offer={await seatOfferOf(access, seats)}
       />
-      {alone && canInvite && canInviteMore(seats) ? (
-        <Card data-testid="alone">
-          <CardHeader>
-            <CardTitle>{t("members.alone.title")}</CardTitle>
-            <p className="text-sm text-muted">
-              {t("members.alone.body", { name: organization.name })}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <InviteForm roles={offered} />
-          </CardContent>
-        </Card>
+      {alone && canInvite ? (
+        <InviteForm
+          title={t("members.alone.title")}
+          description={t("members.alone.body", { name: organization.name })}
+          roles={offered}
+          waiting={!canInviteMore(seats)}
+          testId="alone"
+        />
       ) : null}
       <MembersTable
         rows={views}
@@ -181,7 +184,8 @@ export async function MembersPage({ searchParams }: { searchParams: Promise<Sear
 
 /**
  * `/org/invitations`: the seats meter, the form to invite, and the invitations the company sent with their state.
- * Needs `organization.invite`.
+ * Needs `organization.invite`. With no seat left in a plan paid per person there is one thing to do, buying a seat, so the
+ * form waits until there is one.
  */
 export async function InvitationsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { access, seatsOn } = await openOrgPage("/org/invitations");
@@ -205,6 +209,7 @@ export async function InvitationsPage({ searchParams }: { searchParams: Promise<
     invitedBy: row.invitedByName ?? "",
     canResend: row.canResend,
   }));
+  const offer = await seatOfferOf(access, seats);
   return (
     <OrgFrame href="/org/invitations" context={context}>
       <SeatsCard
@@ -212,18 +217,14 @@ export async function InvitationsPage({ searchParams }: { searchParams: Promise<
         members={memberCount(seats, waiting)}
         invited={waiting}
         invite="/org/invitations#invite"
+        offer={offer}
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("invitations.inviteTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <InviteForm
-            roles={offeredRoles(known, context.role.level)}
-            disabledReason={seatLevel(seats) === "full" ? t("seats.fullTitle") : undefined}
-          />
-        </CardContent>
-      </Card>
+      <InviteForm
+        title={t("invitations.inviteTitle")}
+        roles={offeredRoles(known, context.role.level)}
+        disabledReason={seatLevel(seats) === "full" ? t("seats.fullTitle") : undefined}
+        waiting={offer !== null}
+      />
       {list.ok &&
       list.value.total === 0 &&
       state.q === "" &&

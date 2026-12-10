@@ -196,4 +196,18 @@ describe("DataTable", () => {
     await user.click(screen.getByRole("button", { name: /Load more \(2 of 60\)/ }));
     expect(lastUrl()).toBe("/platform/users?size=50");
   });
+
+  it("never leaves the sort menu empty: an order with no column is the default one", () => {
+    const newest: TableSpec = {
+      sorts: ["name", "created_date"],
+      filters: [],
+      defaultSort: { sort: "created_date", order: "desc" },
+    };
+    const { unmount } = setup({ spec: newest, state: parseTableState({}, newest) });
+    expect(screen.getByRole("combobox", { name: "Sort by" })).toHaveTextContent("Default order");
+    unmount();
+    const byName = parseTableState({ sort: "name", order: "desc" }, newest);
+    setup({ spec: newest, state: byName });
+    expect(screen.getByRole("combobox", { name: "Sort by" })).toHaveTextContent(/Name/);
+  });
 });

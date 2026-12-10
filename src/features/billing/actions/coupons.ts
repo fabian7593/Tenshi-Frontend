@@ -7,6 +7,7 @@ import { frontendConfig } from "../../../../tenshi-web.config";
 import { canManageBilling } from "../access";
 import { cleanCouponCode, couponProblemOf } from "../coupon-rules";
 import { quoteCoupon, redeemCoupon } from "../dal/coupons";
+import { isSeats } from "../seat-rules";
 import type { CouponState, RedeemState } from "../state";
 
 /**
@@ -20,13 +21,17 @@ const isId = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 0;
 
 /** `GET /me/coupons/quote`: what the code does to the first charge of this price. */
-export async function quoteCouponAction(priceId: number, code: string): Promise<CouponState> {
+export async function quoteCouponAction(
+  priceId: number,
+  code: string,
+  seats: number | null = null,
+): Promise<CouponState> {
   const { session, context } = await requireContext();
   if (!frontendConfig.PAYMENTS.COUPONS) return { problem: "unavailable" };
   if (!canManageBilling(context)) return { problem: "forbidden" };
   const clean = cleanCouponCode(code);
-  if (clean === null || !isId(priceId)) return { problem: "invalid" };
-  const result = await quoteCoupon(session, { code: clean, priceId });
+  if (clean === null || !isId(priceId) || !isSeats(seats)) return { problem: "invalid" };
+  const result = await quoteCoupon(session, { code: clean, priceId, seats });
   if (!result.ok) return { problem: couponProblemOf(errorViewOf(result.error)) };
   return { quote: result.value };
 }

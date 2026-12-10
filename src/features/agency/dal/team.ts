@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { envelope, listEnvelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import { loadClients } from "./clients";
 import type { ClientRow } from "../schemas";
@@ -66,6 +67,7 @@ export async function listTeamRoles(session: SessionData): Promise<Result<TeamRo
   const result = await tenshi().request({
     path: "/organization_role/get_all",
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: envelope(z.array(roleWire)),
   });
   return result.ok ? { ok: true, value: result.value.data } : result;

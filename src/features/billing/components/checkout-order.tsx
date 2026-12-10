@@ -26,6 +26,7 @@ export function CheckoutOrder({
   const t = useTranslations("billing.checkout.order");
   const card = useTranslations("billing.card");
   const gift = useTranslations("billing.gift");
+  const seats = useTranslations("billing.seats");
   const format = useFormatter();
   const locale = useLocale();
   const money = (minor: number) => formatMoney(minor, order.currency, locale);
@@ -40,11 +41,36 @@ export function CheckoutOrder({
       label: order.kind === "pack" ? t("pack") : t("plan"),
       value: <span className="font-semibold">{order.planName}</span>,
     },
+    ...(order.seats == null
+      ? []
+      : [
+          {
+            label: seats("label"),
+            value: (
+              <span data-testid="checkout-seats">
+                {order.seats.each === null
+                  ? seats("count", { seats: order.seats.count })
+                  : seats("each", { seats: order.seats.count, price: money(order.seats.each) })}
+              </span>
+            ),
+          },
+        ]),
     ...(every === null ? [] : [{ label: t("interval"), value: every }]),
   ];
   if (order.kind === "pack" && order.credits !== undefined)
     items.push({ label: t("credits"), value: format.number(order.credits) });
-  if (order.quote !== null) {
+  if (order.kind === "seats" && order.quote !== null) {
+    const { quote } = order;
+    const added = (quote.toQuantity ?? 0) - (quote.fromQuantity ?? 0);
+    const until = day(quote.addedSeatsUntil ?? quote.newPeriodEnd);
+    items.push(
+      { label: t("seatsAdded"), value: t("seatsAddedUntil", { seats: added, date: until }) },
+      {
+        label: t("seatsAfter", { date: until }),
+        value: `${money(quote.newAmount)} ${every ?? ""}`.trim(),
+      },
+    );
+  } else if (order.quote !== null) {
     items.push({ label: t("price"), value: money(order.amount) });
     if (order.quote.credit > 0)
       items.push({ label: t("credit"), value: money(order.quote.credit) });
@@ -86,6 +112,11 @@ export function CheckoutOrder({
           <span>{order.kind === "trial" ? t("dueToday") : t("total")}</span>
           <span>{order.dueNow === null ? t("totalUnknown") : money(order.dueNow)}</span>
         </p>
+        {order.kind === "seats" ? (
+          <p className="m-0 text-sm text-muted" data-testid="checkout-seats-note">
+            {seats("dateStays")}
+          </p>
+        ) : null}
         {order.renewal?.downgrade != null ? (
           <p className="m-0 text-sm text-muted" data-testid="checkout-downgrade-note">
             {t("downgradeNote", {

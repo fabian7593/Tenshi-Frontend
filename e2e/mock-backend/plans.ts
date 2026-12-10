@@ -1,4 +1,5 @@
 import type { Call, Reply } from "./platform";
+import { languageOf, mergeTranslations, textsIn, type Translations } from "./texts";
 import type { MockUser } from "./users";
 
 /**
@@ -12,7 +13,9 @@ type Status = "active" | "archived";
 export interface Price {
   id: number;
   type: "recurring" | "prepaid" | "lifetime";
+  /** With `per_seat`, the amount of one person. */
   amount: number;
+  per_seat: boolean;
   currency: string;
   interval: "day" | "week" | "month" | "year" | null;
   interval_count: number;
@@ -39,6 +42,8 @@ export interface Plan {
   trial_subscribers: number;
   sort_order: number;
   created_date: string;
+  /** The name and the description in other languages; the ones above are the original. */
+  translations: Translations;
 }
 
 const envelope = (
@@ -83,6 +88,7 @@ const price = (
   id,
   type: "recurring",
   amount,
+  per_seat: false,
   currency: "USD",
   interval,
   interval_count: 1,
@@ -93,18 +99,48 @@ const price = (
   ...extra,
 });
 
+const blank = () => ({
+  description: null,
+  currency: "USD",
+  is_default: false,
+  is_public: true,
+  status: "active" as Status,
+  credits: {},
+  active_subscribers: 0,
+  trial_subscribers: 0,
+  created_date: "2026-11-01T10:00:00Z",
+  translations: {},
+});
+
+/** The plan paid per person: $7 a month each. It is there only when a test asks for it (`perSeat` of `/__billing`). */
+const teamPlan = (): Plan => ({
+  ...blank(),
+  id: 5,
+  code: "team",
+  name: "Team",
+  description: "One price for each person.",
+  limits: { exports_per_month: 200 },
+  features: ["branding"],
+  prices: [
+    price(5, 700, "month", { per_seat: true }),
+    price(6, 7000, "year", { per_seat: true }),
+    // Nobody buys it any more; who has it paid for a month and does not change its seats
+    price(7, 700, "month", {
+      type: "prepaid",
+      period_count: 1,
+      per_seat: true,
+      status: "archived",
+    }),
+  ],
+  sort_order: 2,
+  translations: {
+    es: { name: "Equipo", description: "Un precio por cada persona." },
+    "pt-BR": { name: "Equipe", description: "Um preço por pessoa." },
+  },
+});
+
 function seed(): Plan[] {
-  const base = {
-    description: null,
-    currency: "USD",
-    is_default: false,
-    is_public: true,
-    status: "active" as Status,
-    credits: {},
-    active_subscribers: 0,
-    trial_subscribers: 0,
-    created_date: "2026-11-01T10:00:00Z",
-  };
+  const base = blank();
   return [
     // Neutral sample plans, the same as the backend's: people (`members`), exports a month and, for an agency, the
     // client workspaces it may run
@@ -173,6 +209,7 @@ const publicPrice = (price: Price) => ({
   id: price.id,
   type: price.type,
   amount: price.amount,
+  per_seat: price.per_seat,
   currency: price.currency,
   interval: price.interval,
   interval_count: price.interval_count,
@@ -203,7 +240,7 @@ const planWire = (plan: Plan, admin: boolean) => ({
         status: plan.status,
         active_subscribers: plan.active_subscribers,
         trial_subscribers: plan.trial_subscribers,
-        translations: {},
+        translations: plan.translations,
       }
     : {}),
 });
@@ -211,11 +248,21 @@ const planWire = (plan: Plan, admin: boolean) => ({
 const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
 const KEY = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
 
-export function createPlansMock(providers: () => unknown[] = () => []) {
+export function createPlansMock(
+  providers: () => unknown[] = () => [],
+  languages: () => string[] = () => ["en"],
+) {
   let plans = seed();
   let nextPlan = 10;
   let nextPrice = 100;
-  const billing = { on: true, trial: "end" as "end" | "start", empty: false, noYearly: false };
+  const billing = {
+    on: true,
+    trial: "end" as "end" | "start",
+    empty: false,
+    noYearly: false,
+    /** The plan paid per person is on sale. */
+    perSeat: false,
+  };
 
   const find = (id: unknown) => plans.find((plan) => plan.id === Number(id));
   const findPrice = (id: unknown) => {
@@ -284,9 +331,12 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
     const trial = typeof body.trial_days === "number" ? body.trial_days : 0;
     if (!Number.isInteger(trial) || trial < 0 || trial > 366)
       return bad("trial_days", "Invalid trial");
+    if (body.per_seat === true && type === "lifetime") return bad("per_seat", "Invalid per seat");
     return {
       type,
       amount: body.amount as number,
+      // Like the backend: the whole price is written again, and one that does not say it is for the whole company
+      per_seat: body.per_seat === true,
       currency: typeof body.currency === "string" ? body.currency : "USD",
       interval: type === "lifetime" ? null : (interval as Price["interval"]),
       interval_count: type === "lifetime" ? 1 : count,
@@ -321,10 +371,21 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
       billing.trial = "end";
       billing.empty = false;
       billing.noYearly = false;
+      billing.perSeat = false;
     },
     /** `/__billing`: turns the module off (`on: false`) or picks when a trial asks for a payment method. */
     control: (body: Record<string, unknown>) => {
       if (typeof body.on === "boolean") billing.on = body.on;
+      // `perSeat`: the plan Team, $7 a month per person, is on sale with the others
+      if (typeof body.perSeat === "boolean") {
+        billing.perSeat = body.perSeat;
+        plans = plans.filter((plan) => plan.code !== "team");
+        if (body.perSeat) {
+          const team = teamPlan();
+          // Between the plans it competes with
+          plans.splice(2, 0, team);
+        }
+      }
       if (body.trial === "end" || body.trial === "start") billing.trial = body.trial;
       // `empty`: no plan is on sale for the public (the price page shows its empty state)
       if (typeof body.empty === "boolean") billing.empty = body.empty;
@@ -354,6 +415,9 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
       plan: (code: unknown): Plan | undefined => plans.find((plan) => plan.code === code),
       price: (id: unknown): { plan: Plan; price: Price } | undefined => findPrice(id),
       defaultPlan: (): Plan | undefined => plans.find((plan) => plan.is_default),
+      /** The name of a plan in the language of the request, as every answer for a customer gives it. */
+      nameIn: (plan: Plan, call: Pick<Call, "headers">): string =>
+        textsIn(plan, languageOf(call, languages())).name,
       /** When a trial asks for the payment method: at the `start` or at the `end`. */
       trialMode: (): "end" | "start" => billing.trial,
     },
@@ -367,7 +431,7 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
       return ok(
         {
           plans: shown.map((plan) => {
-            const wire = planWire(plan, false);
+            const wire = planWire(textsIn(plan, languageOf(call, languages())), false);
             return billing.noYearly
               ? { ...wire, prices: wire.prices.filter((item) => item.interval !== "year") }
               : wire;
@@ -424,7 +488,15 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
         const data = read;
         if (plans.some((plan) => plan.code === data.code))
           return refuse(409, "The plan code is already taken");
+        const texts = mergeTranslations(
+          {},
+          body.translations,
+          ["name", "description"],
+          languages(),
+        );
+        if ("refused" in texts) return texts.refused;
         const plan: Plan = {
+          translations: texts.translations,
           id: nextPlan++,
           code: String(data.code),
           name: String(data.name),
@@ -453,7 +525,15 @@ export function createPlansMock(providers: () => unknown[] = () => []) {
         const read = readPlan(body, false);
         if ("status" in read && "body" in read) return read;
         const data = read;
+        const texts = mergeTranslations(
+          plan.translations,
+          body.translations,
+          ["name", "description"],
+          languages(),
+        );
+        if ("refused" in texts) return texts.refused;
         Object.assign(plan, {
+          translations: texts.translations,
           name: data.name,
           description: data.description,
           is_public: data.is_public,

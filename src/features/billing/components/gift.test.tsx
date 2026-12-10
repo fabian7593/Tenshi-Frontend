@@ -23,10 +23,13 @@ vi.mock("../actions/subscription", () => ({
 const give = vi.fn<(...args: unknown[]) => Promise<SubscriptionState>>(() =>
   Promise.resolve({ ok: true }),
 );
+const change = vi.fn<(...args: unknown[]) => Promise<SubscriptionState>>(() =>
+  Promise.resolve({ ok: true }),
+);
 vi.mock("../actions/subscriptions-admin", () => ({
   giveSubscriptionAction: (...args: unknown[]) => give(...args),
   searchTargetsAction: () => Promise.resolve({ targets: [] }),
-  changeSubscriptionPlanAction: vi.fn(),
+  changeGiftAction: (...args: unknown[]) => change(...args),
   extendSubscriptionAction: vi.fn(),
   cancelSubscriptionAtEndAction: vi.fn(),
   endSubscriptionNowAction: vi.fn(),
@@ -36,6 +39,7 @@ const gift = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   id: 7,
   status: "active",
   planCode: "pro",
+  quantity: null,
   currentPeriodStart: "2026-12-01T12:00:00Z",
   currentPeriodEnd: "2027-01-01T12:00:00Z",
   cancelAtPeriodEnd: false,
@@ -66,18 +70,26 @@ const mine = (subscription: SubscriptionView): MySubscription => ({
   subscription,
   trialAvailable: false,
   covered: false,
+  seats: null,
 });
 const company = { kind: "company", id: "org-1", label: "Acme Inc." } as const;
 const plans = [{ code: "pro", name: "Pro" }];
 
 beforeEach(() => {
   give.mockClear();
+  change.mockClear();
 });
 
 describe("GiveDialog", () => {
-  const open = async () => {
+  const open = async (seatsOn = true) => {
     const view = renderIntl(
-      <GiveDialog fixed={company} plans={plans} single={false} onClose={() => undefined} />,
+      <GiveDialog
+        fixed={company}
+        plans={plans}
+        single={false}
+        seatsOn={seatsOn}
+        onClose={() => undefined}
+      />,
     );
     await view.user.click(screen.getByRole("combobox", { name: "Plan" }));
     await view.user.click(screen.getByRole("option", { name: "Pro" }));
@@ -100,14 +112,30 @@ describe("GiveDialog", () => {
   it("gives a plan with no end, and for one period", async () => {
     const { user } = await open();
     await user.click(submit());
-    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "forever", "");
+    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "forever", "", null);
     await user.click(screen.getByRole("radio", { name: /One period/ }));
     // The button is off until the save before it ends
     await waitFor(() => {
       expect(submit()).toBeEnabled();
     });
     await user.click(submit());
-    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "period", "");
+    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "period", "", null);
+  });
+
+  it("may say how many people fit, and refuses what is not a whole number", async () => {
+    const { user, unmount } = await open();
+    const people = screen.getByLabelText("People");
+    await user.type(people, "2.5");
+    expect(screen.getByText("Write a whole number from 1 to 100,000.")).toBeInTheDocument();
+    expect(submit()).toBeDisabled();
+    await user.clear(people);
+    await user.type(people, "10");
+    await user.click(submit());
+    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "forever", "", 10);
+    unmount();
+    // Where nobody counts the people, there is nothing to ask
+    await open(false);
+    expect(screen.queryByLabelText("People")).toBeNull();
   });
 
   it("asks for a future day when it lasts until a date", async () => {
@@ -120,7 +148,7 @@ describe("GiveDialog", () => {
     expect(submit()).toBeDisabled();
     fireEvent.change(day, { target: { value: "2099-06-30" } });
     await user.click(submit());
-    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "until", "2099-06-30");
+    expect(give).toHaveBeenLastCalledWith("company", "org-1", "pro", "until", "2099-06-30", null);
   });
 
   it("writes what the backend refused next to the day, not as a general failure", async () => {
@@ -157,9 +185,29 @@ describe("the mark of a complimentary plan", () => {
         company={{ id: "org-1", name: "Acme Inc." }}
         row={subscription}
         plans={plans}
+        seatsOn
         permissions={["subscription.update"]}
       />,
     );
+
+  it("shows its seats, and changes only them when the plan stays", async () => {
+    const { user, unmount } = card(row({ quantity: 10 }));
+    const plan = screen.getByTestId("company-plan-card");
+    expect(plan).toHaveTextContent("Seats10");
+    await user.click(within(plan).getByRole("button", { name: "Change plan" }));
+    const dialog = screen.getByRole("dialog");
+    const save = within(dialog).getByRole("button", { name: "Change plan" });
+    const people = within(dialog).getByLabelText("People");
+    expect(people).toHaveValue("10");
+    expect(save).toBeDisabled();
+    await user.clear(people);
+    await user.type(people, "15");
+    await user.click(save);
+    expect(change).toHaveBeenLastCalledWith(7, { seats: 15 });
+    unmount();
+    card(row());
+    expect(screen.getByTestId("company-plan-card")).not.toHaveTextContent("Seats");
+  });
 
   it("is next to the plan in the page of the company, with no end date to move", () => {
     card(row());
@@ -246,6 +294,7 @@ describe("buying while on a gift", () => {
     id,
     type: "recurring",
     amount,
+    perSeat: false,
     currency: "USD",
     interval: "month",
     intervalCount: 1,

@@ -46,7 +46,7 @@ export async function registerAction(
     return { fields, values };
   }
 
-  const intent = planIntentFrom(formData.get("plan"), formData.get("price"));
+  const intent = planIntentFrom(formData.get("plan"), formData.get("price"), formData.get("seats"));
   const result = await register(
     { ...parsed.data, language: await getLocale(), consents: required, planIntent: intent },
     await visitorIp(),

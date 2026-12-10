@@ -31,6 +31,9 @@ export function useTemplateErrors(state: TemplateState | null, shown: readonly s
       return code === undefined ? undefined : codes(code);
     }
     const issue = failed.view.issues?.find((item) => item.field === name);
+    // A notice of the system says which data of the text it does not have: the list of the ones it has is on the screen
+    if (issue?.params?.reason === "unknown_variable")
+      return t("notice.unknownVariable", { variable: String(issue.params.variable) });
     if (issue !== undefined) return errors.issueText(issue, t(`fields.${name}`));
     return failed.view.field === name ? reason : undefined;
   };

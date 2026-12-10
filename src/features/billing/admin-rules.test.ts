@@ -4,6 +4,7 @@ import {
   confirmTextOf,
   dayOf,
   endOfDay,
+  giftSeatsOf,
   isGiftLength,
   lastDayOf,
   periodEndIssue,
@@ -86,6 +87,15 @@ describe("the last day", () => {
     expect(periodEndIssue("2026-12-07", now)).toBe("past");
     expect(periodEndIssue("2026-12-01", now)).toBe("past");
     expect(periodEndIssue("nope", now)).toBe("invalid");
+  });
+});
+
+describe("giftSeatsOf", () => {
+  it("reads how many people fit, and nothing is the limit of the plan", () => {
+    expect(giftSeatsOf(" 10 ")).toBe(10);
+    expect(giftSeatsOf("  ")).toBeNull();
+    for (const text of ["0", "2.5", "-3", "ten", "1e3", "100001"])
+      expect(giftSeatsOf(text)).toBe("invalid");
   });
 });
 

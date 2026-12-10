@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { listEnvelope, tenshi, type ApiError, type Result } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 
 /** The members of any company, as the platform console reads them (backend 2.1p). Never changed from here. */
@@ -68,6 +69,7 @@ export async function listConsoleMembers(
     method: "GET",
     path: `/organization/console/${encodeURIComponent(id)}/members`,
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: listEnvelope(consoleMemberWire),
     query,
   });

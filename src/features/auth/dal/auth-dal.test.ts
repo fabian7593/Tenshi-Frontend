@@ -12,6 +12,7 @@ import { logout, logoutAll } from "./sign-out";
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers({ host: "app.example.com" })),
 }));
+vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("es") }));
 
 const envelopeOf = (data: unknown, status = 200, info: string | null = null) =>
   Response.json({ status: { id: 1, message: "m", http_code: status }, data, info }, { status });

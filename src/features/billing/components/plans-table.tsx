@@ -19,8 +19,9 @@ import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { TableState } from "@/lib/table";
 import { archivePlanAction } from "../actions/plans";
 import { PLANS_TABLE, PLAN_STATUSES, cheapestPrice, planActions } from "../list-rules";
-import { formatMoney } from "../money";
-import { shapeOf, type PlanView } from "../plan-rules";
+import { formatMoney, withPeriod } from "../money";
+import type { PlanView } from "../plan-rules";
+import { usePeriodText } from "./use-period-text";
 
 /** The plans of the platform: search, filters, subscribers, and a row that opens the editor. */
 export function PlansTable({
@@ -39,6 +40,7 @@ export function PlansTable({
 }) {
   const t = useTranslations("billing.plans");
   const card = useTranslations("billing.card");
+  const period = usePeriodText();
   const errors = useErrorText();
   const format = useFormatter();
   const locale = useLocale();
@@ -63,14 +65,11 @@ export function PlansTable({
 
   const priceText = (plan: PlanView): string => {
     const price = cheapestPrice(plan);
-    const shape = shapeOf(price);
     if (price === null) return card("free");
-    const amount = formatMoney(price.amount, price.currency, locale);
-    if (shape.kind === "every")
-      return `${amount} ${card(`every.${shape.interval}`, { count: shape.count })}`;
-    if (shape.kind === "prepaid")
-      return `${amount} ${card(`prepaid.${shape.interval}`, { count: shape.count * shape.periods })}`;
-    return `${amount} ${card("once")}`;
+    return withPeriod(
+      formatMoney(price.amount, price.currency, locale),
+      period(price, price.perSeat),
+    );
   };
 
   const columns: DataColumn<PlanView>[] = [

@@ -11,19 +11,22 @@ has the modules **billing** and **payments** with at least one provider on. With
 
 ## The one screen: `/billing/checkout`
 
-Four things end up on the same screen, so the customer learns it once:
+Five things end up on the same screen, so the customer learns it once:
 
-| What the customer does                         | Address                                         | What the summary shows (all numbers come from the backend)                                                                                                                                                                                          |
-| ---------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Buys a plan                                    | `/billing/checkout?kind=buy&plan=pro&price=2`   | The plan, the period and the price                                                                                                                                                                                                                  |
-| Changes to a dearer plan (pays the difference) | `/billing/checkout?kind=change&price=3`         | The price, the credit for the unused time and the amount due today                                                                                                                                                                                  |
-| Pays the next period by hand, or a late one    | `/billing/checkout?kind=renew`                  | The plan and the price the subscription is on (`subscription.price`: a yearly subscription shows and charges the year, even if the plan lists the monthly price first). Without that price there is no amount, and the screen says the plan sets it |
-| Starts a free trial with the card at the start | `/billing/checkout?kind=trial&plan=pro&price=1` | «Nothing is charged today» and the day the first charge would happen                                                                                                                                                                                |
+| What the customer does                                 | Address                                                | What the summary shows (all numbers come from the backend)                                                                                                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buys a plan                                            | `/billing/checkout?kind=buy&plan=pro&price=2`          | The plan, the period and the price                                                                                                                                                                                                                  |
+| Buys a plan that is paid per person                    | `/billing/checkout?kind=buy&plan=team&price=5&seats=5` | The seats and what each one costs: «5 seats × $7», and the total                                                                                                                                                                                    |
+| Adds [seats](subscriptions.md#the-seats) to their plan | `/billing/checkout?kind=seats&seats=5`                 | How many are added and until when they are paid, what is charged today and what comes after                                                                                                                                                         |
+| Changes to a dearer plan (pays the difference)         | `/billing/checkout?kind=change&price=3`                | The price, the credit for the unused time and the amount due today                                                                                                                                                                                  |
+| Pays the next period by hand, or a late one            | `/billing/checkout?kind=renew`                         | The plan and the price the subscription is on (`subscription.price`: a yearly subscription shows and charges the year, even if the plan lists the monthly price first). Without that price there is no amount, and the screen says the plan sets it |
+| Starts a free trial with the card at the start         | `/billing/checkout?kind=trial&plan=pro&price=1`        | «Nothing is charged today» and the day the first charge would happen                                                                                                                                                                                |
 
 You never type these addresses: the buttons of **Choose a plan**, **Change plan**, **Pay now** and **Choose how to pay**
-lead there. The page never works money out. It shows the amounts the backend gives (the price of the plan, the quote of a
-change, the price now paid) and the backend takes the amount from the plan, never from the request, so a changed address
-cannot change what is charged.
+lead there. The page shows the amounts the backend gives (the price of the plan, the quote of a change, the price now paid) and
+the backend takes the amount from the plan, never from the request, so a changed address cannot change what is charged. There is
+one sum the web does: in the **first** purchase per person, the price times the number of people, because the backend does not
+quote a first purchase. It is the same multiplication it does when it charges.
 
 Who has a [complimentary plan](subscriptions.md#giving-a-plan-the-complimentary-plan) buys like a new customer, with one line more
 in the summary: «When you pay, this plan replaces the free one you have now».

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { listEnvelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import { methodBody, pay, type Method, type PaymentAnswer } from "./payments";
 
@@ -40,6 +41,7 @@ export async function findPackOnSale(
   const result = await tenshi().request({
     path: "/me/credits/packs",
     accessToken: session.at,
+    headers: await languageHeader(),
     schema: listEnvelope(packWire),
   });
   if (!result.ok) return result;

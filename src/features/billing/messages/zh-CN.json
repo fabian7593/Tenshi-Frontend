@@ -133,6 +133,8 @@
       "waitUntil": "你的{name}限额已用完。将于 {date} 重新计数。",
       "waitAnyUntil": "目前允许的额度已全部用完。将于 {date} 重新计数。",
       "change": "更换套餐",
+      "seatsTitle": "你的席位已全部占用",
+      "seats": "一个席位就是一个人的位置。购买更多席位即可加入更多人。",
       "askOwner": "请联系公司的所有者或管理员更换套餐。"
     },
     "over": {
@@ -156,6 +158,51 @@
       "chooseMembers": "选择谁保持有效",
       "chooseClients": "选择哪些客户保持有效"
     },
+    "seats": {
+      "label": "席位",
+      "people": "人数",
+      "less": "减少一人",
+      "more": "增加一人",
+      "total": "{seats, plural, other {# 人}} · {price}",
+      "min": "目前有 {min, plural, other {# 人}}（包括邀请），这是可选择的最少人数。",
+      "count": "{seats, plural, other {# 个席位}}",
+      "each": "{seats, plural, other {# 个席位}} × {price}",
+      "have": "你有 {seats, plural, other {# 个席位}}。",
+      "used": "已使用 {used} 个，共 {seats} 个",
+      "change": "更改席位",
+      "fixed": "此套餐按固定时长付款：购买下一期时可重新选择席位数。",
+      "dateStays": "你的扣款日期不变。",
+      "invite": "邀请成员",
+      "scheduled": "从 {date} 起，你将有 {seats, plural, other {# 个席位}}。",
+      "scheduledPlan": "将于 {date} 更换为 {plan}，包含 {seats, plural, other {# 个席位}}。",
+      "undone": "完成。你将保留现有的席位。",
+      "paidAlready": "下一个周期已按新的席位数付款，因此无法撤销此更改。",
+      "dialog": {
+        "body": "一个席位就是一个人的位置。",
+        "now": "这是你目前的席位数。选择其他数字即可查看变化。",
+        "loading": "正在计算你要支付的金额…",
+        "moreNow": "今天为增加的 {added, plural, other {# 个席位}}支付 {amount}，有效至 {date}。之后为 {price}。你的扣款日期不变。",
+        "moreFree": "今天不扣款：你现在有 {seats, plural, other {# 个席位}}。从 {date} 起支付 {price}。",
+        "lessLater": "从 {date} 起，你将有 {seats, plural, other {# 个席位}}，支付 {price}。今天没有任何变化。",
+        "lessNow": "你现在有 {seats, plural, other {# 个席位}}。从 {date} 起支付 {price}。",
+        "overTitle": "席位不够所有人使用",
+        "over": "你有 {used, plural, other {# 人}}（包括邀请），但选择了 {seats, plural, other {# 个席位}}。请先移除 {excess} 人，或选择更多席位。",
+        "toPay": "继续付款",
+        "confirm": "确认",
+        "doneNow": "完成。你有 {seats, plural, other {# 个席位}}。",
+        "doneLater": "完成。从 {date} 起，你将有 {seats, plural, other {# 个席位}}。"
+      },
+      "offer": {
+        "title": "{seats, plural, other {# 个席位已全部占用}}",
+        "body": "再购买一个席位即可加入另一个人。",
+        "price": "今天支付 {amount}，有效至 {date}。之后 {seats, plural, other {# 个席位}}为 {price}。",
+        "free": "今天不扣款。从 {date} 起，{seats, plural, other {# 个席位}}为 {price}。",
+        "buy": "再购买 1 个席位",
+        "several": "购买多个",
+        "done": "完成。你有 {seats, plural, other {# 个席位}}，现在可以邀请了。",
+        "ask": "请联系公司的所有者或管理员购买席位。"
+      }
+    },
     "backTo": {
       "title": "要返回 {name} 吗？",
       "when": "{current} 将保留至 {date}，即你已付费周期的结束日期。届时你的账户将转为 {name}，不再扣款。",
@@ -171,6 +218,7 @@
         "change": "立即更换为新套餐，只需支付差额。",
         "renew": "为你的套餐再支付一个周期。",
         "trial": "保存银行卡即可开始免费试用。今天不会扣款。",
+        "seats": "今天只需支付当前周期剩余时间的费用。",
         "pack": "核对积分包并选择付款方式。付款确认后积分即到账。"
       },
       "back": "返回",
@@ -193,6 +241,9 @@
         "trialNote": "你的免费试用为期 {days, plural, other {# 天}}。在结束前取消不会扣款。",
         "discount": "优惠券折扣",
         "creditRenew": "你的余额",
+        "seatsAdded": "今天增加",
+        "seatsAddedUntil": "{seats, plural, other {# 个席位}}，付至 {date}",
+        "seatsAfter": "从 {date} 起",
         "downgradeNote": "此周期结束后，你的套餐将于 {date} 更换为 {plan}。"
       },
       "method": {
@@ -388,6 +439,11 @@
       "replaces": "如果你购买套餐，它将取代当前的赠送套餐。",
       "seePlans": "查看套餐",
       "renews": "不收费",
+      "people": {
+        "label": "人数",
+        "hint": "此套餐可容纳的人数。留空则使用套餐本身的上限。",
+        "invalid": "请输入 1 到 {max} 之间的整数。"
+      },
       "length": "有效时长",
       "lengths": {
         "forever": "无结束日期",
@@ -525,6 +581,18 @@
         "week": "{count, plural, other {共 # 周}}",
         "month": "{count, plural, other {共 # 个月}}",
         "year": "{count, plural, other {共 # 年}}"
+      },
+      "perSeat": {
+        "day": "{count, plural, =1 {每人每天} other {每人每 # 天}}",
+        "week": "{count, plural, =1 {每人每周} other {每人每 # 周}}",
+        "month": "{count, plural, =1 {每人每月} other {每人每 # 个月}}",
+        "year": "{count, plural, =1 {每人每年} other {每人每 # 年}}"
+      },
+      "perSeatPrepaid": {
+        "day": "{count, plural, other {每人，共 # 天}}",
+        "week": "{count, plural, other {每人，共 # 周}}",
+        "month": "{count, plural, other {每人，共 # 个月}}",
+        "year": "{count, plural, other {每人，共 # 年}}"
       },
       "trial": {
         "noCard": "免费试用 {days, plural, other {# 天}}，无需银行卡",
@@ -702,6 +770,19 @@
       "amount": "金额",
       "amountHint": "以 {currency} 计，可带小数，例如 9.99。这是最终价格。",
       "amountPreview": "将保存为 {amount}。",
+      "amountPerson": "每人金额",
+      "charge": {
+        "label": "收费方式",
+        "company": "按公司",
+        "companyHint": "无论有多少人，价格都一样。",
+        "person": "按人",
+        "personHint": "公司选择人数，并为每个人付费。",
+        "offLifetime": "一次付清的价格不能按人收费：之后没有新的扣款，无法再加人。",
+        "offSeats": "此应用已关闭席位。要按人收费，请在后端开启（TENANCY.SEATS）。",
+        "exampleCompany": "无论是 {people} 人还是 100 人，公司都支付 {price}。",
+        "examplePerson": "{people} 人共支付 {price}。",
+        "agency": "代理机构的每个客户也可以拥有同样多的人。对代理机构来说，按公司收费更合适。"
+      },
       "interval": "周期",
       "intervals": {
         "day": "天",

@@ -31,6 +31,7 @@ const COUNTRIES = [
 ];
 
 import { PhoneShowcase } from "./sections-phone";
+import { QuantityShowcase, TranslationsShowcase } from "./sections-seats";
 
 export function FormsSection() {
   const [on, setOn] = useState(true);
@@ -244,6 +245,8 @@ export function FormsSection() {
           </Field>
         </Variant>
       </Showcase>
+      <QuantityShowcase />
+      <TranslationsShowcase />
       <Showcase id="upload">
         <Variant label="With progress and an error" narrow>
           <FileUpload

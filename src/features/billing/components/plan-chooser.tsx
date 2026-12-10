@@ -19,6 +19,7 @@ import {
 } from "../plan-rules";
 import type { FitMap, PlanOver } from "../plan-fit-rules";
 import type { QuotaNotice } from "../quota";
+import { minSeats, seatsFor, startingSeats } from "../seat-rules";
 import { giftOf, offerFor, type MySubscription } from "../subscription-rules";
 import { BackToDefaultDialog } from "./back-to-default";
 import { CardAction } from "./card-action";
@@ -27,6 +28,7 @@ import { IntervalSwitch } from "./interval-switch";
 import { LimitReached } from "./limit-reached";
 import { OverNotice } from "./over-notice";
 import { PriceCard } from "./price-card";
+import { SeatPicker } from "./seat-picker";
 
 /**
  * The screen that chooses or changes the plan: the same cards as the price page, the plan of the account marked, the
@@ -34,7 +36,8 @@ import { PriceCard } from "./price-card";
  * subscription a price with a free trial and no card at the start starts the trial (once); anything that pays goes to the
  * checkout; with a subscription, another recurring price opens the quote of the change and the default plan is the way
  * back ("Back to Free"). With a plan the platform gave, one line says that buying a plan takes its place, and no card
- * offers a trial. A plan that does not fit what the company has now keeps its button off and says what is over.
+ * offers a trial. A plan that does not fit what the company has now keeps its button off and says what is over. A price per
+ * person asks how many, starting at the people there are now.
  */
 export function PlanChooser({
   plans,
@@ -65,6 +68,7 @@ export function PlanChooser({
   const t = useTranslations("billing.choose");
   const pricing = useTranslations("billing.pricing");
   const gifts = useTranslations("billing.gift");
+  const seatText = useTranslations("billing.seats");
   const format = useFormatter();
   const errors = useErrorText();
   const router = useRouter();
@@ -76,7 +80,14 @@ export function PlanChooser({
   const [interval, chooseInterval] = useState<PageInterval>(
     chosenPrice?.interval === "year" && intervals.includes("year") ? "year" : "month",
   );
-  const [changing, setChanging] = useState<{ priceId: number; name: string } | null>(null);
+  // How many people a price per person is for: one number for every card, never below the people there are now
+  const least = minSeats(mine.seats);
+  const [seats, chooseSeats] = useState(() => startingSeats(arrived?.seats, mine.seats));
+  const [changing, setChanging] = useState<{
+    priceId: number;
+    name: string;
+    seats: number | null;
+  } | null>(null);
   const [backing, setBacking] = useState<{ name: string; code: string; on: string } | null>(null);
   const [started, setStarted] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | undefined>(undefined);
@@ -95,13 +106,13 @@ export function PlanChooser({
     if (hasIntent) void consumePlanIntentAction();
   }, [hasIntent]);
 
-  const startTrial = (planCode: string, priceId: number) => {
+  const startTrial = (planCode: string, priceId: number, people: number | null) => {
     setFailure(undefined);
     setOver(null);
     key.current ??= crypto.randomUUID();
     const attempt = key.current;
     startTransition(async () => {
-      const result = await startTrialAction(planCode, priceId, attempt);
+      const result = await startTrialAction(planCode, priceId, attempt, people);
       if (result.ok === true && result.endsAt !== undefined) {
         key.current = null;
         setStarted(format.dateTime(new Date(result.endsAt), { dateStyle: "long" }));
@@ -203,6 +214,15 @@ export function PlanChooser({
                 price={price}
                 featured={primary}
                 trial={trial}
+                seats={
+                  price?.perSeat !== true ? null : offer.kind === "current" ? (
+                    <p className="m-0 text-sm font-semibold" data-testid="seat-have">
+                      {seatText("have", { seats: mine.seats?.quantity ?? least })}
+                    </p>
+                  ) : (
+                    <SeatPicker price={price} seats={seats} min={least} onChange={chooseSeats} />
+                  )
+                }
                 action={
                   <CardAction
                     offer={offer}
@@ -213,9 +233,10 @@ export function PlanChooser({
                     payable={payable}
                     pending={pending}
                     over={fits[plan.code] ?? []}
+                    seats={seatsFor(price, seats)}
                     onStartTrial={startTrial}
                     onChange={(priceId, name) => {
-                      setChanging({ priceId, name });
+                      setChanging({ priceId, name, seats: seatsFor(price, seats) });
                     }}
                     onBackToDefault={() => {
                       if (offer.kind === "backToDefault")
@@ -233,6 +254,7 @@ export function PlanChooser({
         <ChangeDialog
           payable={payable}
           priceId={changing.priceId}
+          seats={changing.seats}
           planName={changing.name}
           onClose={() => {
             setChanging(null);

@@ -84,6 +84,8 @@ function valuesOfAdd(formData: FormData): Record<string, unknown> {
     code: textOf(formData.get("code")),
     subject: textOf(formData.get("subject")),
     email_message: textOf(formData.get("email_message")),
+    language:
+      textOf(formData.get("language")) === "" ? undefined : textOf(formData.get("language")),
     type: textOf(formData.get("type")) === "" ? undefined : textOf(formData.get("type")),
     notification_message:
       textOf(formData.get("notification_message")) === ""

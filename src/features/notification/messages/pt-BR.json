@@ -34,7 +34,9 @@
       "subject": "Assunto",
       "text_from_email_message_json": "Usar os textos de emailMessages.json",
       "type": "Tipo",
-      "is_system": "Do sistema"
+      "is_system": "Do sistema",
+      "customized": "Texto alterado por você",
+      "editable": "O texto pode ser alterado"
     },
     "helpMore": "Mais sobre {field}",
     "exampleWord": "Exemplo",
@@ -51,7 +53,9 @@
       "action_url": "Para onde a pessoa vai ao clicar na notificação ou no botão do e-mail.",
       "action_text": "O texto do botão do e-mail. Deixe vazio se o e-mail não tiver botão.",
       "language": "O idioma desta versão. Cada pessoa recebe a versão escrita no idioma dela.",
-      "is_system": "Sim = a plataforma precisa dela: você pode editar os textos, e sempre fica pelo menos uma versão."
+      "is_system": "Sim = a plataforma precisa dela: você pode editar os textos, e sempre fica pelo menos uma versão.",
+      "customized": "Sim = as pessoas recebem o texto que você escreveu. Não = recebem o texto original.",
+      "editable": "Não = o texto vem do código do seu projeto."
     },
     "examples": {
       "code": "boas_vindas_usuario",
@@ -126,6 +130,30 @@
       "sharedSave": "Salvar",
       "sharedSaved": "Salvo em todas as versões",
       "defaultDesign": "O design padrão"
+    },
+    "notice": {
+      "description": "A plataforma envia este aviso sozinha. Deixe o texto original ou escreva o seu.",
+      "fixedDescription": "A plataforma envia este aviso sozinha.",
+      "original": "As pessoas recebem o texto original. Altere e o seu será enviado.",
+      "customized": "Texto alterado por você",
+      "changedNote": "seu",
+      "fixed": "O texto deste aviso vem do código do seu projeto, por isso não pode ser alterado aqui.",
+      "dataTitle": "Dados que você pode usar",
+      "dataHint": "Toque em um para colocá-lo onde você está escrevendo. Cada pessoa lê os seus.",
+      "insert": "Colocar {name}",
+      "wholeTexts": "Estes são os textos originais para o que aconteceu: título, mensagem e texto curto. Mantenha-os se o aviso falar de valores ou datas: eles sempre dizem os corretos.",
+      "unknownVariable": "Este aviso não tem {variable}. Use só os dados da lista.",
+      "sampleTitle": "Como fica, com dados de exemplo",
+      "sample": {
+        "email": "No e-mail",
+        "app": "No app"
+      },
+      "test": "O teste usa dados de exemplo.",
+      "restore": "Voltar ao texto original",
+      "restoreTitle": "Voltar ao texto original? ({language})",
+      "restoreBody": "Seu texto neste idioma será perdido. Os outros idiomas não mudam.",
+      "restoreConfirm": "Usar o texto original",
+      "restored": "Texto original de volta: {language}"
     },
     "sendTest": {
       "action": "Enviar um teste para mim",

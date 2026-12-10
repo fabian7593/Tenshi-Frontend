@@ -22,20 +22,32 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
     expect(needOf(http(402, { reason: "insufficient_credits", available: 0 }))).toEqual({
       kind: "credits",
       cost: null,
+      available: 0,
     });
   });
 
-  it("keeps what the action costs when the refusal names one", () => {
+  it("keeps what the action costs, and what there is, when the refusal names one", () => {
     const refusal = (data: Record<string, unknown>) =>
       needOf(http(402, { reason: "insufficient_credits", ...data }));
-    expect(refusal({ action: "export_pdf", credits: 5 })).toEqual({ kind: "credits", cost: 5 });
-    // Without an action the sheet cannot say "This action costs": today's text stays
-    expect(refusal({ credits: 5 })).toEqual({ kind: "credits", cost: null });
-    expect(refusal({ action: "export_pdf" })).toEqual({ kind: "credits", cost: null });
-    expect(refusal({ action: "export_pdf", credits: 0 })).toEqual({ kind: "credits", cost: null });
-    expect(refusal({ action: "export_pdf", credits: "5" })).toEqual({
+    const none = { kind: "credits", cost: null, available: null };
+    expect(refusal({ action: "export_pdf", credits: 5, available: 2 })).toEqual({
       kind: "credits",
-      cost: null,
+      cost: 5,
+      available: 2,
+    });
+    // Without an action the sheet cannot say "This action costs": the general text stays
+    expect(refusal({ credits: 5 })).toEqual(none);
+    expect(refusal({ action: "export_pdf" })).toEqual(none);
+    expect(refusal({ action: "export_pdf", credits: 0, available: -1 })).toEqual(none);
+    expect(refusal({ action: "export_pdf", credits: "5", available: "2" })).toEqual(none);
+  });
+
+  it("a person who does not fit in a plan paid per person asks for a seat, and in any other plan for another plan", () => {
+    const refusal = { reason: "seats_limit", metric: "members", limit: 3, used: 3 };
+    expect(needOf(http(402, { ...refusal, per_seat: true }))).toEqual({ kind: "seats" });
+    expect(needOf(http(402, { ...refusal, per_seat: false }))).toEqual({
+      kind: "upgrade",
+      metric: "members",
     });
   });
 
@@ -105,8 +117,10 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
 
 describe("the note in the cookie", () => {
   const all: Need[] = [
-    { kind: "credits", cost: null },
-    { kind: "credits", cost: 5 },
+    { kind: "credits", cost: null, available: null },
+    { kind: "credits", cost: 5, available: 2 },
+    { kind: "credits", cost: 5, available: 0 },
+    { kind: "seats" },
     { kind: "upgrade", metric: "exports" },
     { kind: "upgrade", metric: null },
     { kind: "wait", metric: "exports", resetsAt: "2026-12-09T00:00:00.000Z" },
@@ -120,8 +134,8 @@ describe("the note in the cookie", () => {
   it("ignores what this module did not write", () => {
     for (const bad of [undefined, null, "", "other"]) expect(decodeNeed(bad)).toBeNull();
     expect(decodeNeed("wait~x~not-a-date")).toEqual({ kind: "wait", metric: "x", resetsAt: null });
-    for (const bad of ["credits~-5", "credits~1e9", "credits~0", "credits~<b>"])
-      expect(decodeNeed(bad)).toEqual({ kind: "credits", cost: null });
+    for (const bad of ["credits", "credits~-5~-1", "credits~1e9", "credits~0~x", "credits~<b>"])
+      expect(decodeNeed(bad)).toEqual({ kind: "credits", cost: null, available: null });
     expect(decodeNeed("upgrade~../etc")).toEqual({ kind: "upgrade", metric: null });
     expect(decodeNeed("wait~~garbage")).toEqual({ kind: "wait", metric: null, resetsAt: null });
   });

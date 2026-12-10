@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notificationWire, type NotificationRow } from "./schemas.generated";
+import { notificationWire } from "./schemas.generated";
 import {
   bodyOfTexts,
   canDeleteVersion,
@@ -9,18 +9,21 @@ import {
   toTemplate,
   trimmed,
   type TemplateVersion,
+  type VersionSource,
   type VersionTexts,
 } from "./versions";
 
-const row = (values: Record<string, unknown>): NotificationRow =>
-  notificationWire.parse({
+const row = (values: Record<string, unknown>): VersionSource => ({
+  ...notificationWire.parse({
     id: 1,
     code: "WELCOME",
     type: "GENERAL",
     subject: "Welcome",
     email_message: "Hello",
     ...values,
-  });
+  }),
+  variables: null,
+});
 
 const texts = (values: Partial<VersionTexts> = {}): VersionTexts => ({
   subject: "Welcome",
@@ -37,6 +40,7 @@ const version = (id: string, language: string): TemplateVersion => ({
   id,
   language,
   texts: texts(),
+  notice: null,
 });
 
 describe("toTemplate", () => {
@@ -63,6 +67,25 @@ describe("toTemplate", () => {
   it("takes a version without a language as the one of the default language", () => {
     expect(toTemplate([row({ language: null })], ["es", "en"])?.versions[0].language).toBe("es");
     expect(toTemplate([row({ language: null })], [])?.versions[0].language).toBe("en");
+  });
+
+  it("tells a notice the platform sends by itself from a notification somebody wrote", () => {
+    const variables = [{ name: "plan", example: "Pro" }];
+    const notice = toTemplate(
+      [
+        { ...row({ language: "en" }), customized: false, editable: true, variables },
+        { ...row({ id: 7, language: "es" }), customized: true, editable: true, variables },
+      ],
+      ["en", "es"],
+    );
+    expect(notice?.isNotice).toBe(true);
+    expect(notice?.versions.map((item) => item.notice)).toEqual([
+      { customized: false, editable: true, variables },
+      { customized: true, editable: true, variables },
+    ]);
+    const template = toTemplate([{ ...row({ language: "en" }), customized: null }], ["en"]);
+    expect(template?.isNotice).toBe(false);
+    expect(template?.versions[0].notice).toBeNull();
   });
 
   it("is null when there is no version, and system when the backend says so", () => {
@@ -100,9 +123,15 @@ describe("canDeleteVersion", () => {
   it("keeps the only version of a system notification", () => {
     const one = [version("1", "en")] as const;
     const two = [version("1", "en"), version("2", "es")] as const;
-    expect(canDeleteVersion({ isSystem: true, versions: one })).toBe(false);
-    expect(canDeleteVersion({ isSystem: true, versions: two })).toBe(true);
-    expect(canDeleteVersion({ isSystem: false, versions: one })).toBe(true);
+    const isNotice = false;
+    expect(canDeleteVersion({ isSystem: true, isNotice, versions: one })).toBe(false);
+    expect(canDeleteVersion({ isSystem: true, isNotice, versions: two })).toBe(true);
+    expect(canDeleteVersion({ isSystem: false, isNotice, versions: one })).toBe(true);
+  });
+
+  it("never deletes a notice the platform sends by itself: its original text comes back instead", () => {
+    const versions = [version("1", "en"), version("2", "es")] as const;
+    expect(canDeleteVersion({ isSystem: true, isNotice: true, versions })).toBe(false);
   });
 });
 

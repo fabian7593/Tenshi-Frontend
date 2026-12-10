@@ -1,14 +1,9 @@
 /**
- * What a list of companies (the switcher, the "Companies" tab) shows for the role of the person there: the name the
- * company gave the role (backend 2.1m.4 sends it), else the code translated, else the code itself. A code such as
- * `org_owner` or `CUSTOMER` is never the first choice: it means nothing to a person.
+ * What a list of companies (the switcher, the "Companies" tab) shows for the role of the person there: its name, which
+ * the backend already sends in the language of the page for the roles Tenshi ships, and as it was written when a company
+ * named the role. The web translates nothing here, and it never shows a code such as `org_owner`: it means nothing to a
+ * person, so a role that no longer exists (no name) shows no label.
  */
-export function roleLabelOf(
-  item: { role?: string; roleName?: string | null },
-  translate: (code: string) => string | null,
-): string | null {
-  const name = item.roleName?.trim();
-  if (name) return name;
-  if (item.role === undefined || item.role === "") return null;
-  return translate(item.role) ?? item.role;
+export function roleLabelOf(item: { roleName?: string | null }): string | null {
+  return item.roleName?.trim() || null;
 }

@@ -11,6 +11,8 @@ import type { Site } from "@/lib/site";
  * somebody else (90), and Dora belongs to both the agency and that other company.
  */
 
+vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("en") }));
+
 /** The address of the request and the session of its cookie. */
 const here = vi.hoisted((): { site: unknown; session: unknown } => ({ site: null, session: null }));
 const mocks = vi.hoisted(() => ({

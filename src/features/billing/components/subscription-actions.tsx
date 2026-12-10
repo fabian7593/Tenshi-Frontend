@@ -80,16 +80,17 @@ export function ResumeButton() {
   );
 }
 
-/** "Undo the change": takes back the downgrade that waits for the end of the period. */
-export function UndoChangeButton() {
+/** "Undo the change": takes back the downgrade, or the fewer `seats`, that waits for the end of the period. */
+export function UndoChangeButton({ seats = false }: { seats?: boolean }) {
   const t = useTranslations("billing.subscription");
+  const seatText = useTranslations("billing.seats");
   const { run, pending, failure, reason } = useSubscriptionAction();
   // `next_period_paid`: the next period was already paid at the price of the new plan, so the change cannot be undone: the
   // button goes and the text says why (it comes back with the page when the subscription changes)
   if (reason === "next_period_paid")
     return (
       <span role="status" className="text-[13px] text-muted" data-testid="undo-paid">
-        {t("scheduled.paidAlready")}
+        {seats ? seatText("paidAlready") : t("scheduled.paidAlready")}
       </span>
     );
   return (
@@ -99,7 +100,7 @@ export function UndoChangeButton() {
         variant="secondary"
         loading={pending}
         onClick={() => {
-          run(undoChangeAction, t("scheduled.undone"));
+          run(undoChangeAction, seats ? seatText("undone") : t("scheduled.undone"));
         }}
       >
         {t("scheduled.undo")}

@@ -147,8 +147,10 @@ export function planBody(draft: PlanDraft, creating: boolean): Record<string, un
 
 export interface PriceDraft {
   type: PriceType;
-  /** What the person typed, in decimals. */
+  /** What the person typed, in decimals. With `perSeat`, what ONE person costs. */
   amount: string;
+  /** Charged per person, not per company. A lifetime price never is, whatever was chosen before changing the type. */
+  perSeat: boolean;
   interval: Interval;
   intervalCount: string;
   periodCount: string;
@@ -158,6 +160,7 @@ export interface PriceDraft {
 export const EMPTY_PRICE: PriceDraft = {
   type: "recurring",
   amount: "",
+  perSeat: false,
   interval: "month",
   intervalCount: "1",
   periodCount: "12",
@@ -169,12 +172,24 @@ export function priceDraftOf(price: PriceView): PriceDraft {
   return {
     type: price.type,
     amount: fromMinorUnits(price.amount, minorDigits(price.currency)),
+    perSeat: price.perSeat,
     interval: price.interval ?? "month",
     intervalCount: String(price.intervalCount),
     periodCount: String(price.periodCount ?? 12),
     trialDays: String(price.trialDays),
   };
 }
+
+/** Whether the price a draft makes is charged per person: what was chosen, except for a lifetime price. */
+export const isPerSeat = (draft: Pick<PriceDraft, "type" | "perSeat">): boolean =>
+  draft.perSeat && draft.type !== "lifetime";
+
+/** The metric that makes a plan an agency plan: how many client workspaces the company may have. */
+export const AGENCY_METRIC = "client_workspaces";
+
+/** The limits say it is a plan for agencies: a price per person would apply to each of their clients too. */
+export const isAgencyPlan = (limits: readonly { metric: string }[]): boolean =>
+  limits.some((limit) => limit.metric === AGENCY_METRIC);
 
 export type PriceCheck =
   | { ok: true; body: Record<string, unknown>; preview: PriceView }
@@ -206,6 +221,8 @@ export function checkPrice(
     plan_id: context.planId,
     type: draft.type,
     amount,
+    // An edit writes the whole price again: without it, a price per person would become one per company
+    per_seat: isPerSeat(draft),
     currency: context.currency,
     ...(recurring ? { interval: draft.interval, interval_count: count } : {}),
     ...(draft.type === "prepaid" ? { period_count: periods } : {}),
@@ -218,6 +235,7 @@ export function checkPrice(
       id: 0,
       type: draft.type,
       amount,
+      perSeat: isPerSeat(draft),
       currency: context.currency,
       interval: recurring ? draft.interval : null,
       intervalCount: recurring ? (count ?? 1) : 1,

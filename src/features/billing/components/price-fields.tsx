@@ -5,12 +5,13 @@ import { Field, Input, RadioGroup, Select } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { decimalSeparator, formatMoney, minorDigits, toMinorUnits } from "../money";
-import type { PriceDraft } from "../plan-draft";
+import { isPerSeat, type PriceDraft } from "../plan-draft";
 import { INTERVALS, PRICE_TYPES, type PriceType } from "../plan-rules";
+import { ChargeField, type SeatPricing } from "./charge-field";
 
 /**
  * The fields of one price: its type (with a line that says what each one is), the amount in decimals, how often it
- * renews and the free trial. The same fields serve the first price of a new plan and the dialog of a plan that exists.
+ * renews, whether it is charged per company or per person, and the free trial. The same fields serve the first price of a new plan and the dialog of a plan that exists.
  * The amount shows what it will be stored as, so the person sees the conversion before it happens.
  */
 export function PriceFields({
@@ -18,12 +19,17 @@ export function PriceFields({
   onChange,
   issues,
   currency,
+  seats,
+  agency,
   idPrefix,
 }: {
   draft: PriceDraft;
   onChange: (next: PriceDraft) => void;
   issues: readonly ApiIssue[];
   currency: string;
+  seats: SeatPricing;
+  /** The limits of the plan say it is for agencies. */
+  agency: boolean;
   /** Keeps the fields of two forms on one page apart. */
   idPrefix: string;
 }) {
@@ -40,6 +46,7 @@ export function PriceFields({
   };
   const minor = toMinorUnits(draft.amount, decimalSeparator(locale), minorDigits(currency));
   const renews = draft.type !== "lifetime";
+  const amountLabel = isPerSeat(draft) ? t("amountPerson") : t("amount");
 
   return (
     <div className="flex flex-col gap-4" data-testid={`${idPrefix}-fields`}>
@@ -62,14 +69,14 @@ export function PriceFields({
         )}
       </Field>
       <Field
-        label={t("amount")}
+        label={amountLabel}
         required
         hint={
           minor !== null && minor > 0
             ? t("amountPreview", { amount: formatMoney(minor, currency, locale) })
             : t("amountHint", { currency })
         }
-        error={errorOf("amount", t("amount"))}
+        error={errorOf("amount", amountLabel)}
       >
         {(control) => (
           <Input
@@ -138,6 +145,20 @@ export function PriceFields({
           )}
         </Field>
       ) : null}
+      {seats === "none" ? null : (
+        <ChargeField
+          draft={draft}
+          onChange={(perSeat) => {
+            set("perSeat", perSeat);
+          }}
+          amount={minor}
+          currency={currency}
+          seats={seats}
+          agency={agency}
+          error={errorOf("per_seat", t("charge.label"))}
+          name={`${idPrefix}-charge`}
+        />
+      )}
       {draft.type === "recurring" ? (
         <Field label={t("trial")} hint={t("trialHint")} error={errorOf("trial_days", t("trial"))}>
           {(control) => (

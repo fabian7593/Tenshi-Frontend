@@ -9,12 +9,15 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/u
  */
 export function GiftCard({
   planName,
+  seats = null,
   until,
   canManage,
   payable,
   single,
 }: {
   planName: string;
+  /** The seats the platform gave with it, when it said how many people it is for. */
+  seats?: number | null;
   /** The last day (ISO), or `null` for a gift with no end. */
   until: string | null;
   canManage: boolean;
@@ -24,6 +27,7 @@ export function GiftCard({
   single: boolean;
 }) {
   const t = useTranslations("billing.gift");
+  const seatText = useTranslations("billing.seats");
   const subscription = useTranslations("billing.subscription");
   const format = useFormatter();
   return (
@@ -40,6 +44,11 @@ export function GiftCard({
             ? t("forever")
             : t("until", { date: format.dateTime(new Date(until), { dateStyle: "long" }) })}
         </p>
+        {seats === null ? null : (
+          <p className="m-0 text-sm" data-testid="subscription-gift-seats">
+            {seatText("have", { seats })}
+          </p>
+        )}
         {canManage ? (
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild variant="secondary">

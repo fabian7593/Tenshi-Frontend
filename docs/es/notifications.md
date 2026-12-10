@@ -84,6 +84,33 @@ así). Los idiomas activos se eligen en [Idiomas](languages.md).
 No hay pestañas: la notificación es un formulario normal, y una nueva se escribe en el idioma por defecto de la plataforma. Si
 después activas otro idioma, las pestañas salen solas y lo que tenías es la versión del idioma por defecto.
 
+### Los avisos que la plataforma manda sola
+
+«Tu plan Pro está activo», «Tu plan termina el 24 de diciembre»: los manda el backend, ya escritos en los cinco idiomas. No
+tienes que hacer nada. Si quieres decirlo a tu manera, abre el aviso en la misma lista: se llama por lo que dice, y una línea te
+cuenta que la gente recibe el texto original.
+
+1. Escribe el **asunto**, el **mensaje** y el **texto corto** de la campana, en la pestaña del idioma que quieres cambiar.
+2. **Datos que puedes usar** tiene lo que cambia en cada aviso (`{plan}`, una fecha): toca uno y va donde estabas escribiendo. Al
+   lado ves **cómo se lee, con datos de ejemplo**.
+3. Guarda. El aviso dice **Texto cambiado por ti**, y solo cambió ese idioma.
+
+**Volver al texto original** lo deshace, idioma por idioma. Un dato que el aviso no tiene (`{cliente}`) se rechaza junto a su
+campo. El tipo, el diseño y si también se envía por correo los decide el código.
+
+**¿Cuál elijo? Los textos originales con mi tono alrededor, o todo con mis palabras.**
+
+| Lo que dice el aviso                               | Escribe                                                                                             |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Un monto, una fecha o qué pasa después             | Tu saludo y luego `{details}`: es el mensaje original, y siempre dice el monto y la fecha correctos |
+| Algo general («Tu plan está activo. ¡Bienvenido!») | Tus propias palabras                                                                                |
+
+_Ejemplo._ Asunto: `Te damos la bienvenida a {plan}`. Mensaje: `Gracias por confiar en nosotros. {details}`. El cliente lee
+«Gracias por confiar en nosotros. Tu plan Pro está activo desde hoy…». Cambiar los textos de los avisos del sistema con datos
+entre llaves es estándar de la industria (Stripe, Auth0 y Shopify funcionan así).
+
+Un aviso cuyo texto escribe el código de tu proyecto lo dice y no tiene formulario: se cambia allí.
+
 ### Lo que puedes ver
 
 | Situación                                          | Qué dice la pantalla                                                                |
@@ -97,5 +124,6 @@ después activas otro idioma, las pestañas salen solas y lo que tenías es la v
 
 `src/features/notification` tiene las pantallas: la lista y el formulario se generan (ver el [generador](generator.md)) y el
 editor de versiones está escrito a mano (`components/template-editor.tsx`, las reglas en `versions.ts`, sus Server Actions en
-`template-actions.ts`). El mock es `e2e/mock-backend/notification-templates.ts` y las pruebas de navegador son
-`e2e/notification-templates.spec.ts` y `e2e/notifications.spec.ts`.
+`template-actions.ts`). Un aviso que la plataforma manda sola lo dibuja `components/notice-panel.tsx`, con sus reglas en
+`notice-rules.ts`. Los mocks son `e2e/mock-backend/notification-templates.ts` y `system-notices.ts`, y las pruebas de navegador
+son `e2e/notification-templates.spec.ts`, `e2e/system-notices.spec.ts` y `e2e/notifications.spec.ts`.

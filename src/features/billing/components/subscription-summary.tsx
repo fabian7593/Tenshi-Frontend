@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { joinSentences } from "@/lib/i18n/format";
 import { checkoutHref } from "../checkout-rules";
-import { formatMoney } from "../money";
+import { formatMoney, withPeriod } from "../money";
 import type { PlanOver } from "../plan-fit-rules";
 import {
   giftOf,
@@ -24,13 +24,17 @@ import {
   type RenewalLine,
 } from "../subscription-rules";
 import { GiftCard } from "./gift-card";
+import { NextCharge } from "./next-charge";
+import { ScheduledChange } from "./scheduled-change";
+import { SeatsLine } from "./seats-line";
 import { StateBadge } from "./state-badge";
-import { CancelButton, ResumeButton, UndoChangeButton } from "./subscription-actions";
+import { CancelButton, ResumeButton } from "./subscription-actions";
 
 /**
  * The plan tab of "My subscription": the notices that apply now, the plan with its price, state and dates, how the next
  * period is paid, a change of plan that waits for its day, and the actions. A person who may not change the billing
- * sees all of it and is told whom to ask. A plan the platform gave has its own, shorter card (`GiftCard`). `now` comes from the server, so the page and the tests agree on the day.
+ * sees all of it and is told whom to ask. A plan the platform gave has its own, shorter card (`GiftCard`). `now` comes
+ * from the server, so the page and the tests agree on the day.
  */
 export function SubscriptionSummary({
   data,
@@ -56,6 +60,7 @@ export function SubscriptionSummary({
 }) {
   const t = useTranslations("billing.subscription");
   const card = useTranslations("billing.card");
+  const seatText = useTranslations("billing.seats");
   const format = useFormatter();
   const locale = useLocale();
   const { plan, subscription } = data;
@@ -64,6 +69,7 @@ export function SubscriptionSummary({
     return (
       <GiftCard
         planName={plan?.name ?? subscription?.planCode ?? ""}
+        seats={subscription?.quantity ?? null}
         until={gift.until}
         canManage={canManage}
         payable={payable}
@@ -83,18 +89,27 @@ export function SubscriptionSummary({
           currency: paid.currency,
           interval: paid.interval,
           count: paid.intervalCount,
+          // "$7 per person per month": what one costs; the seats and the next charge have their own lines
+          words: paid.perSeat ? ("perSeat" as const) : ("every" as const),
         }
       : plan === null
         ? null
-        : { amount: plan.amount, currency: plan.currency, interval: plan.interval, count: 1 };
+        : {
+            amount: plan.amount,
+            currency: plan.currency,
+            interval: plan.interval,
+            count: 1,
+            words: "every" as const,
+          };
   const price =
     shown === null || shown.amount <= 0
       ? t("plan.noPrice")
-      : `${formatMoney(shown.amount, shown.currency, locale)}${
+      : withPeriod(
+          formatMoney(shown.amount, shown.currency, locale),
           shown.interval === null
             ? ""
-            : ` ${card(`every.${shown.interval}`, { count: shown.count })}`
-        }`;
+            : card(`${shown.words}.${shown.interval}`, { count: shown.count }),
+        );
 
   const renewalText = (line: RenewalLine): string => {
     switch (line.kind) {
@@ -146,11 +161,20 @@ export function SubscriptionSummary({
   };
 
   const renewal = subscription === null ? null : renewalOf(subscription);
-  // What the next period charges is the backend's own number (price, coupon and credit): the web never works it out
   const next = live && !subscription.cancelAtPeriodEnd ? subscription.nextCharge : null;
   const items: DescriptionItem[] = [
     { label: t("plan.title"), value: <span className="font-semibold">{plan?.name ?? ""}</span> },
     { label: t("plan.price"), value: price },
+    ...(paid?.perSeat === true && data.seats !== null
+      ? [
+          {
+            label: seatText("label"),
+            value: (
+              <SeatsLine use={data.seats} price={paid} canManage={canManage} payable={payable} />
+            ),
+          },
+        ]
+      : []),
     {
       label: t("plan.status"),
       value: <StateBadge state={state} />,
@@ -183,34 +207,7 @@ export function SubscriptionSummary({
       : [
           {
             label: t("plan.nextCharge"),
-            value: (
-              <span className="flex flex-col gap-0.5" data-testid="subscription-next-charge">
-                <span className="font-semibold">
-                  {formatMoney(next.total, next.currency, locale)}
-                </span>
-                {next.discount > 0 || next.credit > 0 ? (
-                  <span className="text-[13px] text-muted">
-                    {[
-                      t("nextCharge.price", {
-                        amount: formatMoney(next.amount, next.currency, locale),
-                      }),
-                      next.discount > 0
-                        ? t("nextCharge.discount", {
-                            amount: formatMoney(next.discount, next.currency, locale),
-                          })
-                        : null,
-                      next.credit > 0
-                        ? t("nextCharge.credit", {
-                            amount: formatMoney(next.credit, next.currency, locale),
-                          })
-                        : null,
-                    ]
-                      .filter((part): part is string => part !== null)
-                      .join(" · ")}
-                  </span>
-                ) : null}
-              </span>
-            ),
+            value: <NextCharge charge={next} />,
           },
         ]),
   ];
@@ -269,15 +266,12 @@ export function SubscriptionSummary({
             <DescriptionList items={items} />
           )}
           {scheduled === null ? null : (
-            <div
-              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2 px-3.5 py-3 text-sm"
-              data-testid="subscription-scheduled"
-            >
-              <span>
-                {t("scheduled.text", { plan: scheduled.planName, date: day(scheduled.appliesAt) })}
-              </span>
-              {canManage ? <UndoChangeButton /> : null}
-            </div>
+            <ScheduledChange
+              change={scheduled}
+              // Fewer seats of the same price: the words speak of seats, not of another plan
+              seatsOnly={scheduled.quantity !== null && scheduled.priceId === paid?.priceId}
+              canManage={canManage}
+            />
           )}
           {canManage ? (
             <div className="flex flex-wrap gap-2">

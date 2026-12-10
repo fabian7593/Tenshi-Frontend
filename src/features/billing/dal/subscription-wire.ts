@@ -3,6 +3,7 @@ import { INTERVALS, type Interval } from "../plan-rules";
 import { limitPeriodWire } from "./wire";
 import type { ChangeQuote } from "../change-rules";
 import { overWire, toOver } from "../plan-fit-rules";
+import type { SeatUse } from "../seat-rules";
 import {
   SUBSCRIPTION_STATUSES,
   type CurrentPlanView,
@@ -20,10 +21,17 @@ import type { UsageMetric } from "../usage-rules";
 const date = z.string().nullish();
 const interval = z.enum(INTERVALS).or(z.literal("")).nullish();
 
+/** The seats bought (backend 2.1r); `null` or absent when the price is not per person. */
+const quantity = z.number().int().nullish();
+
 const priceWire = z.object({
   price_id: z.number().int(),
+  /** What one seat costs when `per_seat`; `total` is what all of them cost. */
   amount: z.number().int(),
+  per_seat: z.boolean().optional(),
+  total: z.number().int().nullish(),
   currency: z.string(),
+  type: z.string().optional(),
   interval,
   interval_count: z.number().int(),
 });
@@ -33,6 +41,7 @@ const scheduledWire = z.object({
   plan_code: z.string(),
   plan_name: z.string(),
   amount: z.number().int(),
+  quantity,
   currency: z.string(),
   interval,
   applies_at: z.string(),
@@ -45,6 +54,7 @@ const nextChargeWire = z.object({
   discount: z.number().int(),
   credit: z.number().int(),
   total: z.number().int(),
+  quantity,
   currency: z.string(),
   interval,
   interval_count: z.number().int(),
@@ -55,6 +65,7 @@ export const subscriptionWire = z.object({
   id: z.number().int(),
   user_id: z.string().nullish(),
   plan_code: z.string(),
+  quantity,
   status: z.enum(SUBSCRIPTION_STATUSES),
   current_period_start: z.string(),
   current_period_end: z.string(),
@@ -89,6 +100,7 @@ function toScheduled(wire: z.infer<typeof scheduledWire>): ScheduledChangeView {
     planCode: wire.plan_code,
     planName: wire.plan_name,
     amount: wire.amount,
+    quantity: wire.quantity ?? null,
     currency: wire.currency,
     interval: asInterval(wire.interval),
     appliesAt: wire.applies_at,
@@ -100,6 +112,7 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
     id: wire.id,
     status: wire.status,
     planCode: wire.plan_code,
+    quantity: wire.quantity ?? null,
     currentPeriodStart: wire.current_period_start,
     currentPeriodEnd: wire.current_period_end,
     cancelAtPeriodEnd: wire.cancel_at_period_end,
@@ -127,6 +140,7 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
             discount: wire.next_charge.discount,
             credit: wire.next_charge.credit,
             total: wire.next_charge.total,
+            quantity: wire.next_charge.quantity ?? null,
             currency: wire.next_charge.currency,
             interval: asInterval(wire.next_charge.interval),
             intervalCount: wire.next_charge.interval_count,
@@ -137,12 +151,33 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
         : {
             priceId: wire.price.price_id,
             amount: wire.price.amount,
+            perSeat: wire.price.per_seat === true,
+            recurring: (wire.price.type ?? "recurring") === "recurring",
+            total: wire.price.total ?? wire.price.amount,
             currency: wire.price.currency,
             interval: asInterval(wire.price.interval),
             intervalCount: wire.price.interval_count,
           },
   };
 }
+
+/** `seats` of `GET /me/subscription` and `GET /me/usage`; `null` in single mode or with `TENANCY.SEATS` off. */
+export const seatUseWire = z.object({
+  per_seat: z.boolean(),
+  quantity: z.number().int().nullable(),
+  limit: z.number().int().nullable(),
+  used: z.number().int(),
+});
+
+export const toSeatUse = (wire: z.infer<typeof seatUseWire> | null | undefined): SeatUse | null =>
+  wire == null
+    ? null
+    : {
+        perSeat: wire.per_seat,
+        quantity: wire.quantity,
+        limit: wire.limit,
+        used: wire.used,
+      };
 
 /** `data` of `GET /me/subscription`. */
 export const mySubscriptionWire = z.object({
@@ -160,6 +195,7 @@ export const mySubscriptionWire = z.object({
   trial_available: z.boolean(),
   /** The subscription of the agency pays for this space (billing `parent`): there is nothing to buy or pay here. */
   covered_by_agency: z.boolean().optional(),
+  seats: seatUseWire.nullish(),
 });
 
 export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySubscription {
@@ -179,6 +215,7 @@ export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySu
     subscription: wire.subscription === null ? null : toSubscriptionView(wire.subscription),
     trialAvailable: wire.trial_available,
     covered: wire.covered_by_agency === true,
+    seats: toSeatUse(wire.seats),
   };
 }
 
@@ -222,6 +259,10 @@ export const quoteWire = z.object({
   credit: z.number().int(),
   charge_now: z.number().int(),
   leftover_credit: z.number().int(),
+  /** Backend 2.1r: only for a price per person. */
+  from_quantity: quantity,
+  to_quantity: quantity,
+  added_seats_until: date,
   effective_at: z.string(),
   new_period_start: z.string(),
   new_period_end: z.string(),
@@ -250,6 +291,9 @@ export function toQuote(wire: z.infer<typeof quoteWire>): ChangeQuote {
     credit: wire.credit,
     chargeNow: wire.charge_now,
     leftoverCredit: wire.leftover_credit,
+    fromQuantity: wire.from_quantity ?? null,
+    toQuantity: wire.to_quantity ?? null,
+    addedSeatsUntil: wire.added_seats_until ?? null,
     effectiveAt: wire.effective_at,
     newPeriodStart: wire.new_period_start,
     newPeriodEnd: wire.new_period_end,

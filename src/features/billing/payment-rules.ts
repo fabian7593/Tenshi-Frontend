@@ -33,6 +33,8 @@ export interface PaymentView {
   provider: string;
   /** `subscription`, `renewal`, `change`, `trial_setup`... */
   purpose: string;
+  /** The seats the plan has with this payment, only for a price per person. */
+  seats?: number | null;
   failureReason: string | null;
   succeededAt: string | null;
 }

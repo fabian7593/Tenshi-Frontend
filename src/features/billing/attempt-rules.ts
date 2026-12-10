@@ -44,13 +44,15 @@ export function attemptAfter(attempt: Attempt, answer: "answered" | "lost"): Att
   return answer === "lost" ? attempt : null;
 }
 
-/** Where the attempt of a checkout is kept in the tab: one place per checkout address. */
+/** Where the attempt of a checkout is kept in the tab: one place per checkout address (another number of seats is another). */
 export function attemptSlot(input: {
   kind: string;
   planCode: string | null;
   priceId: number | null;
+  seats?: number | null;
 }): string {
-  return `tenshi.attempt:${input.kind}:${input.planCode ?? ""}:${String(input.priceId ?? "")}`;
+  const seats = input.seats == null ? "" : `:${String(input.seats)}`;
+  return `tenshi.attempt:${input.kind}:${input.planCode ?? ""}:${String(input.priceId ?? "")}${seats}`;
 }
 
 const KEY_FORMAT = /^[A-Za-z0-9._-]{8,64}$/;

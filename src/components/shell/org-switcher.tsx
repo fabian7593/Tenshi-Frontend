@@ -66,8 +66,6 @@ export function OrgSwitcher({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const current = organizations.find((organization) => organization.current);
-  const roleLabel = (organization: ShellOrganization): string | null =>
-    roleLabelOf(organization, (code) => (t.has(`roles.${code}`) ? t(`roles.${code}`) : null));
   const choose = (id: string) => {
     if (id !== current?.id) startTransition(() => switchOrganization(id));
   };
@@ -126,7 +124,7 @@ export function OrgSwitcher({
             <OrgSheetList
               organizations={organizations}
               clientGroups={clientGroups}
-              roleLabel={roleLabel}
+              roleLabel={roleLabelOf}
               onChoose={(id) => {
                 setSheetOpen(false);
                 choose(id);
@@ -187,7 +185,7 @@ export function OrgSwitcher({
             <OrgMenuList
               organizations={organizations}
               clientGroups={clientGroups}
-              roleLabel={roleLabel}
+              roleLabel={roleLabelOf}
               onChoose={(id) => {
                 setMenuOpen(false);
                 choose(id);

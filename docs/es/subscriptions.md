@@ -99,7 +99,7 @@ enlace a la página donde se arregla:
 > Tienes 9 personas (contando 2 invitaciones pendientes) y Pro permite 8. Quita 1 o elige otro plan.
 > [Ir a Miembros] [Ir a Invitaciones]
 
-> Tienes 3 espacios de clientes activos y Pro permite 1. Pausa o entrega 2 o elige otro plan. [Ir a Clientes]
+> Tienes 3 espacios de cliente activos y Pro permite 1. Pausa o entrega 2 o elige otro plan. [Ir a Clientes]
 
 Las invitaciones pendientes cuentan como personas, porque cada una ocupa un asiento en cuanto se acepta. Cuando quitaste
 lo que sobra, vuelve a los planes: el botón funciona otra vez.
@@ -111,6 +111,45 @@ cambio con `409 plan_over_limit` y el diálogo muestra el mismo aviso en lugar d
 pantalla bloquea, porque la persona está eligiendo y puede ajustar antes; nada desaparece por sorpresa. Es el estándar de
 la industria (Slack, Atlassian y Vercel te piden quitar asientos o proyectos antes de un plan de pago más chico). Volver
 al plan gratis es la única excepción, abajo.
+
+## Los asientos
+
+Solo en un plan que se [paga por persona](plans-and-prices.md#cobro-por-asiento-por-persona). **Un asiento es el lugar de una
+persona**: cada miembro y cada invitación pendiente usa uno. La pestaña **Plan** tiene una línea, «Asientos: 4 de 5 en uso», y
+el botón **Cambiar asientos**. Abre un diálogo con un control − / + y una frase que dice lo que se paga, con los números del
+backend.
+
+**Más asientos** están al momento. Se pagan solo los nuevos, por el tiempo que queda, y la fecha de cobro no se mueve.
+
+> Hoy pagas $7 por 2 asientos más, hasta el 24 de diciembre de 2026. Después, $35 al mes. Tu fecha de cobro no cambia.
+> [Continuar al pago]
+
+**Menos asientos** esperan al fin del período, porque los de hoy ya están pagados.
+
+> Desde el 24 de diciembre de 2026 tendrás 4 asientos y pagarás $28 al mes. Hoy no cambia nada. [Confirmar]
+
+Hasta ese día la pestaña Plan lo dice con un botón **Deshacer**.
+
+| Ejemplo: Team, $7 por persona al mes, 3 asientos desde el día 1 | Qué se paga                                        |
+| --------------------------------------------------------------- | -------------------------------------------------- |
+| El día 16 pasa a 5 asientos                                     | 2 asientos × $7, por medio mes: **$7** hoy         |
+| El último día del mes agrega uno más                            | **Sin cobro hoy**: unos centavos no se cobran      |
+| Durante la prueba gratis pasa a 8                               | **Sin cobro hoy**: paga 8 cuando termine la prueba |
+| Baja a 4                                                        | Nada hoy; **$28** desde la próxima fecha de cobro  |
+
+**El control no baja de las personas que hay ahora**, y dice por qué. Si alguien entró mientras el diálogo estaba abierto, el
+backend lo rechaza y el diálogo dice cuántas personas sobran, con un enlace a Miembros. Nadie pierde su lugar por sorpresa.
+
+**Invitar cuando todos los asientos están ocupados.** Miembros e Invitaciones muestran «Los 3 asientos están ocupados» con el
+precio de uno más y el botón **Comprar 1 asiento más** (o **Comprar varios**): la persona paga y vuelve a la invitación. Quien
+no puede pagar lee a quién pedírselo. En un plan por empresa ese mismo lugar ofrece **Cambiar de plan**, como siempre.
+
+**¿Cuál elijo? Subir los asientos o cambiar de plan.** Más asientos cuando el producto va bien y el equipo creció; otro plan
+cuando falta un límite o una función. Agregar ya por el tiempo que queda, con la misma fecha de cobro, y bajar al final del
+período es estándar de la industria: Slack, GitHub, Linear y Notion hacen lo mismo.
+
+Un plan **pagado por adelantado** no cambia sus asientos a mitad de camino: se eligen de nuevo al comprar el próximo, y la
+línea lo dice.
 
 ## Volver a Free
 
@@ -138,7 +177,7 @@ Cuando termina el período, el backend hace que la empresa quepa en el plan grat
 1. Las **invitaciones pendientes**, de la más nueva a la más vieja, se cancelan.
 2. Los **miembros** que entraron de últimos quedan en pausa (nunca el dueño). En Miembros dicen «En pausa por el plan»,
    con una (i) que lo explica. No ocupan asiento y conservan todo lo que tenían.
-3. Los **espacios de clientes** de una agencia, del más nuevo al más viejo, quedan en pausa. Nadie entra; no se borra nada
+3. Los **espacios de cliente** de una agencia, del más nuevo al más viejo, quedan en pausa. Nadie entra; no se borra nada
    de adentro.
 
 Las personas afectadas reciben un aviso: el dueño lee qué no cupo (abre `/billing/plans`) y cada miembro en pausa lee que
@@ -199,7 +238,8 @@ los demás les dice a quién pedírselo.
 
 El mismo aviso sale donde una acción falla por un límite, y distingue dos casos:
 
-- **El plan no permite más** (el backend responde 402): existe un plan mejor, así que ofrece **Cambiar de plan**.
+- **El plan no permite más** (el backend responde 402): existe un plan mejor, así que ofrece **Cambiar de plan**. Cuando lo
+  que falta es un asiento de un plan que se paga por persona, ofrece **Comprar 1 asiento más** con su precio.
 - **Un conteo que vuelve a empezar** (429 por una cuota): ningún plan lo arregla ahora, así que solo dice cuándo vuelve a
   empezar el conteo. El «demasiadas solicitudes» común no es una cuota y conserva su propio texto.
 
@@ -207,12 +247,14 @@ El mismo aviso sale donde una acción falla por un límite, y distingue dos caso
 
 Para quien tiene los permisos de las suscripciones (leer: `subscription.get_all`; regalar: `subscription.create`;
 cambiar: `subscription.update`). La lista muestra la empresa (o el usuario, en una app de una sola empresa), su dueño, el
-plan, el estado, el fin del período y cómo se renueva. La búsqueda y los filtros (estado, plan) los hace el backend.
+plan, el estado, el fin del período y cómo se renueva; un plan que se paga por persona muestra también sus asientos. La
+búsqueda y los filtros (estado, plan) los hace el backend.
 
 El menú de cada fila, y la tarjeta **Plan** de la página de una empresa, ofrecen:
 
 - **Regalar un plan.** Un **plan de cortesía**: la empresa lo usa y no paga nada. Está en la sección siguiente.
-- **Cambiar de plan.** Mueve la suscripción a otro plan, sin pago.
+- **Cambiar de plan.** Solo para una cortesía: la mueve a otro plan, o cambia cuántas personas caben, sin pago. Quien paga
+  cambia su plan y sus asientos desde su propia cuenta (`409 paid_subscription`), porque eso cobra dinero.
 - **Alargar el final.** Fija el último día del período. Debe ser un día posterior a hoy. Una cortesía sin fecha de fin no lo
   ofrece: no hay día que mover.
 - **Cancelar al final del período.** Pide confirmación; la empresa conserva el plan hasta entonces.
@@ -240,6 +282,9 @@ hace con un cupón del 100 %), así que es estándar de la industria:
 | **Sin fecha de fin** | Se renueva solo, gratis, hasta que lo termines. Es la que viene elegida | Tu propia empresa, un socio, un aliado                     |
 | **Hasta una fecha**  | Termina el día que elijas                                               | Un piloto de tres meses, un premio, un gesto tras un fallo |
 | **Un periodo**       | Dura un periodo del plan, por ejemplo un mes                            | Probar una vez un plan más grande                          |
+
+**Personas** es opcional: cuántas caben con el regalo, en cualquier plan. Con 10 entran diez personas; vacío, vale el límite del
+plan. Sale solo donde la app cuenta las personas de una empresa.
 
 Si dudas entre una fecha y sin fin: elige una fecha. Después la puedes mover con **Alargar el final**, y nadie olvida un plan
 gratis que dura años.
@@ -280,6 +325,7 @@ dice quién lo reanuda, y no se puede entrar.
 | Un límite del plan                           | El aviso de límites, con o sin **Cambiar de plan**.                                           |
 | Un plan más chico que no alcanza             | El aviso «Pro no alcanza para lo que tienes ahora», una frase por límite.                     |
 | Reactivar a un miembro sin asiento libre     | «Tu plan no tiene asientos libres (5 de 5 en uso).» y **Cambiar de plan**.                    |
+| Menos asientos que personas                  | «No hay un asiento para todos», cuántas personas sobran y un enlace a Miembros.               |
 | Cambiar o cancelar un plan de regalo         | Tu plan es gratis, así que no se renueva ni se cambia. Otro se compra en la página de planes. |
 
 Cada cambio que se envía lleva una clave de idempotencia, así que pulsar dos veces, o reintentar tras una falla de red,

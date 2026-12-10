@@ -146,6 +146,8 @@ export interface Receipt {
   credit: number;
   issuedAt: number;
   description: string;
+  /** The seats of the line of a price per person; the amount is already the total. */
+  seats?: number | null;
   refunded: number;
 }
 
@@ -349,7 +351,7 @@ export function createBillingExtrasMock() {
       lines: [
         {
           description: receipt.description,
-          quantity: 1,
+          quantity: receipt.seats ?? 1,
           amount: receipt.amount + receipt.discount + receipt.credit,
         },
       ],
@@ -592,11 +594,15 @@ export function createBillingExtrasMock() {
     route: (
       call: Call,
       owner: string,
-      price: (id: number) => { amount: number; currency: string } | undefined,
+      // What a price costs for these many seats (`null`: the call said no number)
+      price: (id: number, seats: string | null) => { amount: number; currency: string } | undefined,
     ): Reply | null => {
       const { method, path, query, body } = call;
       if (method === "GET" && path === "/me/coupons/quote")
-        return quote(query.get("code"), price(Number(query.get("price_id"))));
+        return quote(
+          query.get("code"),
+          price(Number(query.get("price_id")), query.get("quantity")),
+        );
       if (method === "GET" && path === "/me/coupons") {
         if (!state.couponsOn) return refuse(404, null);
         return ok(redemptions.filter((item) => item.owner === owner).map(redemptionWire));

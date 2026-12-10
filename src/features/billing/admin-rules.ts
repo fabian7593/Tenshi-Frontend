@@ -1,4 +1,5 @@
 import type { TableSpec } from "@/lib/table";
+import { isSeats } from "./seat-rules";
 import type { SubscriptionView } from "./subscription-rules";
 
 /**
@@ -36,6 +37,17 @@ export const GIFT_LENGTHS = ["forever", "until", "period"] as const;
 export type GiftLength = (typeof GIFT_LENGTHS)[number];
 export const isGiftLength = (value: unknown): value is GiftLength =>
   (GIFT_LENGTHS as readonly unknown[]).includes(value);
+
+/**
+ * How many people a gift lets in, as the person typed it: `null` when the field is empty (the limit of the plan applies),
+ * `"invalid"` when it is not a whole number that can be given.
+ */
+export function giftSeatsOf(text: string): number | null | "invalid" {
+  const typed = text.trim();
+  if (typed === "") return null;
+  const seats = Number(typed);
+  return /^\d+$/.test(typed) && isSeats(seats) ? seats : "invalid";
+}
 
 /** When a subscription ends or its period does: the real end of a gift (`null`: it has none), else its period. */
 export const lastDayOf = (

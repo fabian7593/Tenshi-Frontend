@@ -16,6 +16,7 @@ vi.mock("../template-actions", () => ({
   saveVersionAction: mocks.save,
   saveTemplateSettingsAction: mocks.settings,
   deleteVersionAction: mocks.remove,
+  restoreVersionAction: vi.fn(),
 }));
 vi.mock("../send-test", () => ({ sendTestNotificationAction: mocks.test }));
 
@@ -31,16 +32,18 @@ const texts = (values: Partial<VersionTexts> = {}): VersionTexts => ({
   fromMessagesFile: false,
   ...values,
 });
-const english: TemplateVersion = { id: "1", language: "en", texts: texts() };
+const english: TemplateVersion = { id: "1", language: "en", texts: texts(), notice: null };
 const japanese: TemplateVersion = {
   id: "7",
   language: "ja",
   texts: texts({ subject: "ようこそ", emailMessage: "こんにちは" }),
+  notice: null,
 };
 
 const template = (values: Partial<TemplateView> = {}): TemplateView => ({
   code: "WELCOME",
   isSystem: false,
+  isNotice: false,
   settings: { type: "GENERAL", emailTemplate: null, sendEmail: true },
   versions: [english, japanese],
   ...values,

@@ -3,14 +3,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Badge, cn } from "@/components/ui";
 import { formatMoney } from "../money";
-import {
-  humanize,
-  metricBase,
-  shapeOf,
-  type PlanView,
-  type PriceView,
-  type TrialNote,
-} from "../plan-rules";
+import { humanize, metricBase, type PlanView, type PriceView, type TrialNote } from "../plan-rules";
+import { usePeriodText } from "./use-period-text";
 
 /**
  * One plan as a card of the price page. The public page and the live preview of the plan editor draw this same
@@ -22,19 +16,27 @@ export function PriceCard({
   price,
   featured,
   trial,
+  seats = null,
   action,
 }: {
   plan: PlanView;
   price: PriceView | null;
   featured: boolean;
   trial: TrialNote;
+  /** Only for a price per person: how many people, and what they cost together. */
+  seats?: ReactNode;
   /** The button (or link) at the bottom. */
   action: ReactNode;
 }) {
   const t = useTranslations("billing.card");
   const locale = useLocale();
   const format = useFormatter();
-  const shape = shapeOf(price);
+  const period = usePeriodText();
+  // In a price per person the seats bought say how many people fit: the limit written in the plan does not count
+  const limits =
+    price?.perSeat === true
+      ? plan.limits.filter((limit) => limit.metric !== "members")
+      : plan.limits;
   const amount = price === null ? "" : formatMoney(price.amount, price.currency, locale);
 
   const metricName = (metric: string, period: PlanView["limits"][number]["period"]): string => {
@@ -66,14 +68,10 @@ export function PriceCard({
       <div className="flex flex-col gap-1">
         <p className="m-0 flex flex-wrap items-baseline gap-x-1.5">
           <span className="font-display text-4xl font-bold tabular-nums" data-testid="price-amount">
-            {shape.kind === "free" ? t("free") : amount}
+            {price === null ? t("free") : amount}
           </span>
           <span className="text-sm text-muted" data-testid="price-shape">
-            {shape.kind === "every" ? t(`every.${shape.interval}`, { count: shape.count }) : null}
-            {shape.kind === "prepaid"
-              ? t(`prepaid.${shape.interval}`, { count: shape.count * shape.periods })
-              : null}
-            {shape.kind === "once" ? t("once") : null}
+            {period(price, price?.perSeat === true)}
           </span>
         </p>
         <p className="m-0 min-h-10 text-[13px] text-muted" data-testid="price-trial">
@@ -86,8 +84,9 @@ export function PriceCard({
             : null}
         </p>
       </div>
+      {seats}
       <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm" data-testid="price-includes">
-        {plan.limits.map((limit) => (
+        {limits.map((limit) => (
           <li key={limit.metric} className="flex items-start gap-2">
             <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
             <span>

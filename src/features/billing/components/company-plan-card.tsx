@@ -20,16 +20,20 @@ export function CompanyPlanCard({
   company,
   row,
   plans,
+  seatsOn,
   permissions,
 }: {
   company: { id: string; name: string };
   /** `null`: the company is on the default plan and has no subscription of its own. */
   row: SubscriptionRow | null;
   plans: readonly PlanChoice[];
+  /** The app counts the people of a company: a gift may say how many fit. */
+  seatsOn: boolean;
   permissions: readonly string[];
 }) {
   const t = useTranslations("billing.admin");
   const gift = useTranslations("billing.gift");
+  const seats = useTranslations("billing.seats");
   const format = useFormatter();
   const [dialog, setDialog] = useState<AdminDialog | null>(null);
   const has = (permission: string) => permissions.includes(permission);
@@ -59,6 +63,9 @@ export function CompanyPlanCard({
                   </span>
                 ),
               },
+              ...(row.quantity === null
+                ? []
+                : [{ label: seats("label"), value: format.number(row.quantity) }]),
               { label: t("companyCard.status"), value: <StateBadge state={stateOf(row)} /> },
               {
                 label: row.complimentary ? gift("length") : t("companyCard.periodEnd"),
@@ -112,6 +119,7 @@ export function CompanyPlanCard({
         dialog={dialog}
         plans={plans}
         single={false}
+        seatsOn={seatsOn}
         onClose={() => {
           setDialog(null);
         }}

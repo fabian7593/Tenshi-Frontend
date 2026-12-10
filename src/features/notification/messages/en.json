@@ -34,7 +34,9 @@
       "subject": "Subject",
       "text_from_email_message_json": "Texts from emailMessages.json",
       "type": "Type",
-      "is_system": "System"
+      "is_system": "System",
+      "customized": "Text changed by you",
+      "editable": "Its text can change"
     },
     "helpMore": "More about {field}",
     "exampleWord": "Example",
@@ -51,7 +53,9 @@
       "action_url": "Where the person goes when they click the notification or the button of the email.",
       "action_text": "The text of the button in the email. Leave empty if the email has no button.",
       "language": "The language of this version. Each person gets the version written in their language.",
-      "is_system": "Yes = the platform needs it: you can edit its texts, and at least one version always stays."
+      "is_system": "Yes = the platform needs it: you can edit its texts, and at least one version always stays.",
+      "customized": "Yes = people get the text you wrote. No = they get the original text.",
+      "editable": "No = its text comes from the code of your project."
     },
     "examples": {
       "code": "welcome_user",
@@ -126,6 +130,30 @@
       "sharedSave": "Save",
       "sharedSaved": "Saved in all the versions",
       "defaultDesign": "The default design"
+    },
+    "notice": {
+      "description": "The platform sends this notice by itself. Leave its original text, or write yours.",
+      "fixedDescription": "The platform sends this notice by itself.",
+      "original": "People get the original text. Change it and yours goes out instead.",
+      "customized": "Text changed by you",
+      "changedNote": "yours",
+      "fixed": "The text of this notice comes from the code of your project, so it cannot be changed here.",
+      "dataTitle": "Data you can use",
+      "dataHint": "Press one to add it where you are writing. Each person reads their own.",
+      "insert": "Add {name}",
+      "wholeTexts": "These are the original texts for what happened: title, message and short text. Keep them if the notice talks about amounts or dates: they always say the right ones.",
+      "unknownVariable": "This notice has no {variable}. Use only the data in the list.",
+      "sampleTitle": "How it reads, with sample data",
+      "sample": {
+        "email": "In the email",
+        "app": "In the app"
+      },
+      "test": "The test uses sample data.",
+      "restore": "Back to the original text",
+      "restoreTitle": "Go back to the original text? ({language})",
+      "restoreBody": "Your text in this language is lost. The other languages do not change.",
+      "restoreConfirm": "Use the original text",
+      "restored": "Original text restored: {language}"
     },
     "sendTest": {
       "action": "Send me a test",

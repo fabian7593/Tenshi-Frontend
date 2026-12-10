@@ -63,6 +63,7 @@ export function CheckoutForm({
   kind,
   planCode,
   priceId,
+  seats = null,
   methods,
   payLabel,
   legal,
@@ -73,6 +74,8 @@ export function CheckoutForm({
   kind: CheckoutKind;
   planCode: string | null;
   priceId: number | null;
+  /** The seats of the order, only for a price per person. */
+  seats?: number | null;
   methods: readonly MethodOption[];
   /** The text of the button, with the amount the backend says is due (the page wrote it). */
   payLabel: string;
@@ -96,7 +99,7 @@ export function CheckoutForm({
   // The attempt without a clear answer (its key and data), kept in the tab under the slot of this checkout. A reload or a
   // step back finds it there: it is repeated as it was, with the pickers locked. `memory` is the same attempt for a
   // browser that refuses the storage.
-  const slot = attemptSlot({ kind, planCode, priceId });
+  const slot = attemptSlot({ kind, planCode, priceId, seats });
   const stored = useSyncExternalStore(
     subscribeAttempts,
     () => attemptSnapshot(slot),
@@ -162,6 +165,7 @@ export function CheckoutForm({
             kind,
             planCode,
             priceId,
+            seats,
             provider: attempt.data.provider,
             flow: attempt.data.flow,
             token: attempt.data.token,
@@ -238,6 +242,7 @@ export function CheckoutForm({
           {couponAllowed ? (
             <CouponField
               priceId={couponPriceId}
+              seats={seats}
               applied={quote}
               onApplied={setQuote}
               disabled={pending}

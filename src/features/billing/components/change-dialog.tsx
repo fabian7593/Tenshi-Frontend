@@ -32,6 +32,7 @@ import { OverNotice } from "./over-notice";
  */
 export function ChangeDialog({
   priceId,
+  seats = null,
   planName,
   payable,
   onClose,
@@ -39,10 +40,13 @@ export function ChangeDialog({
   /** There is a way to pay here: the dialog leads to the checkout. */
   payable: boolean;
   priceId: number;
+  /** How many people the new price is for, only when it is per person. */
+  seats?: number | null;
   planName: string;
   onClose: () => void;
 }) {
   const t = useTranslations("billing.change");
+  const seatText = useTranslations("billing.seats");
   const format = useFormatter();
   const locale = useLocale();
   const router = useRouter();
@@ -57,13 +61,13 @@ export function ChangeDialog({
 
   useEffect(() => {
     let cancelled = false;
-    void quoteChangeAction(priceId).then((result) => {
+    void quoteChangeAction(priceId, seats).then((result) => {
       if (!cancelled) setState(result);
     });
     return () => {
       cancelled = true;
     };
-  }, [priceId]);
+  }, [priceId, seats]);
 
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
   const money = (amount: number, quote: ChangeQuote) => formatMoney(amount, quote.currency, locale);
@@ -73,7 +77,7 @@ export function ChangeDialog({
     key.current ??= crypto.randomUUID();
     const attempt = key.current;
     startTransition(async () => {
-      const result = await changePlanAction(priceId, attempt);
+      const result = await changePlanAction(priceId, attempt, seats);
       if (result.ok === true) {
         toast({
           title:
@@ -101,6 +105,17 @@ export function ChangeDialog({
     quote === undefined
       ? []
       : [
+          ...(quote.toQuantity === null
+            ? []
+            : [
+                {
+                  label: seatText("label"),
+                  value: seatText("total", {
+                    seats: quote.toQuantity,
+                    price: money(quote.newAmount, quote),
+                  }),
+                },
+              ]),
           { label: t("chargeNow"), value: money(quote.chargeNow, quote) },
           ...(quote.credit > 0 ? [{ label: t("credit"), value: money(quote.credit, quote) }] : []),
           {
@@ -141,7 +156,7 @@ export function ChangeDialog({
           {quote !== undefined && pay && payable && !blocked ? (
             <Button asChild variant="primary">
               <Link
-                href={checkoutHref({ kind: "change", planCode: null, priceId })}
+                href={checkoutHref({ kind: "change", planCode: null, priceId, seats })}
                 data-testid="change-pay"
               >
                 {t("pay")}

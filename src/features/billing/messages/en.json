@@ -133,6 +133,8 @@
       "waitUntil": "You used all of {name}. The count starts again on {date}.",
       "waitAnyUntil": "You used everything allowed for now. The count starts again on {date}.",
       "change": "Change plan",
+      "seatsTitle": "All your seats are taken",
+      "seats": "A seat is the place of one person. Buy more seats to bring in more people.",
       "askOwner": "Ask the owner or an admin of the company to change the plan."
     },
     "over": {
@@ -156,6 +158,51 @@
       "chooseMembers": "Choose who stays active",
       "chooseClients": "Choose which clients stay active"
     },
+    "seats": {
+      "label": "Seats",
+      "people": "Number of people",
+      "less": "One person less",
+      "more": "One person more",
+      "total": "{seats, plural, one {# person} other {# people}} · {price}",
+      "min": "{min, plural, one {# person is} other {# people are}} in now, counting invitations. That is the fewest you can choose.",
+      "count": "{seats, plural, one {# seat} other {# seats}}",
+      "each": "{seats, plural, one {# seat} other {# seats}} × {price}",
+      "have": "You have {seats, plural, one {# seat} other {# seats}}.",
+      "used": "{used} of {seats} in use",
+      "change": "Change seats",
+      "fixed": "This plan is paid for a fixed time: you choose the seats again when you buy the next one.",
+      "dateStays": "Your billing date does not change.",
+      "invite": "Invite people",
+      "scheduled": "From {date} you will have {seats, plural, one {# seat} other {# seats}}.",
+      "scheduledPlan": "Changes to {plan} with {seats, plural, one {# seat} other {# seats}} on {date}.",
+      "undone": "Done. You keep the seats you have.",
+      "paidAlready": "The next period is already paid with the new number of seats, so this change cannot be undone.",
+      "dialog": {
+        "body": "A seat is the place of one person.",
+        "now": "That is what you have today. Choose another number to see what changes.",
+        "loading": "Working out what you pay…",
+        "moreNow": "Today you pay {amount} for {added, plural, one {# more seat} other {# more seats}}, until {date}. After that, {price}. Your billing date does not change.",
+        "moreFree": "No charge today: you have {seats, plural, one {# seat} other {# seats}} from now on. From {date} you pay {price}.",
+        "lessLater": "From {date} you will have {seats, plural, one {# seat} other {# seats}} and pay {price}. Nothing changes today.",
+        "lessNow": "You have {seats, plural, one {# seat} other {# seats}} from now on. From {date} you pay {price}.",
+        "overTitle": "There is not a seat for everybody",
+        "over": "You have {used, plural, one {# person} other {# people}}, counting invitations, and chose {seats, plural, one {# seat} other {# seats}}. Remove {excess} first, or choose more seats.",
+        "toPay": "Continue to payment",
+        "confirm": "Confirm",
+        "doneNow": "Done. You have {seats, plural, one {# seat} other {# seats}}.",
+        "doneLater": "Done. From {date} you will have {seats, plural, one {# seat} other {# seats}}."
+      },
+      "offer": {
+        "title": "{seats, plural, one {Your only seat is taken} other {All # seats are taken}}",
+        "body": "Buy one more seat to bring in another person.",
+        "price": "Today you pay {amount}, until {date}. After that, {price} for {seats, plural, one {# seat} other {# seats}}.",
+        "free": "No charge today. From {date} you pay {price} for {seats, plural, one {# seat} other {# seats}}.",
+        "buy": "Buy 1 more seat",
+        "several": "Buy several",
+        "done": "Done. You have {seats, plural, one {# seat} other {# seats}} and can invite now.",
+        "ask": "Ask the owner or an admin of the company to buy a seat."
+      }
+    },
     "backTo": {
       "title": "Back to {name}?",
       "when": "You keep {current} until {date}, the end of the period you already paid. That day your account moves to {name} and nothing more is charged.",
@@ -171,6 +218,7 @@
         "change": "You move to the new plan now and pay only the difference.",
         "renew": "Pay one more period of your plan.",
         "trial": "Save your card to start the free trial. Nothing is charged today.",
+        "seats": "You pay today only for the time that is left of your period.",
         "pack": "Check your pack and choose how to pay. The credits arrive when the payment is confirmed."
       },
       "back": "Back",
@@ -193,6 +241,9 @@
         "trialNote": "Your free trial lasts {days, plural, one {# day} other {# days}}. You can cancel before it ends and nothing is charged.",
         "discount": "Coupon discount",
         "creditRenew": "Credit you have",
+        "seatsAdded": "Added today",
+        "seatsAddedUntil": "{seats, plural, one {# seat} other {# seats}}, paid until {date}",
+        "seatsAfter": "From {date}",
         "downgradeNote": "After this period your plan changes to {plan} on {date}."
       },
       "method": {
@@ -388,6 +439,11 @@
       "replaces": "If you buy a plan, it takes the place of this one.",
       "seePlans": "See plans",
       "renews": "No charge",
+      "people": {
+        "label": "People",
+        "hint": "How many people fit with this plan. Leave it empty to use the limit of the plan.",
+        "invalid": "Write a whole number from 1 to {max}."
+      },
       "length": "How long it lasts",
       "lengths": {
         "forever": "No end date",
@@ -525,6 +581,18 @@
         "week": "{count, plural, one {for 1 week} other {for # weeks}}",
         "month": "{count, plural, one {for 1 month} other {for # months}}",
         "year": "{count, plural, one {for 1 year} other {for # years}}"
+      },
+      "perSeat": {
+        "day": "{count, plural, one {per person per day} other {per person every # days}}",
+        "week": "{count, plural, one {per person per week} other {per person every # weeks}}",
+        "month": "{count, plural, one {per person per month} other {per person every # months}}",
+        "year": "{count, plural, one {per person per year} other {per person every # years}}"
+      },
+      "perSeatPrepaid": {
+        "day": "{count, plural, one {per person for 1 day} other {per person for # days}}",
+        "week": "{count, plural, one {per person for 1 week} other {per person for # weeks}}",
+        "month": "{count, plural, one {per person for 1 month} other {per person for # months}}",
+        "year": "{count, plural, one {per person for 1 year} other {per person for # years}}"
       },
       "trial": {
         "noCard": "{days, plural, one {# day free} other {# days free}}, no card needed",
@@ -702,6 +770,19 @@
       "amount": "Amount",
       "amountHint": "In {currency}, with decimals, for example 9.99. It is the final price.",
       "amountPreview": "It will be saved as {amount}.",
+      "amountPerson": "Amount per person",
+      "charge": {
+        "label": "Charged",
+        "company": "Per company",
+        "companyHint": "One price, however many people it has.",
+        "person": "Per person",
+        "personHint": "The company chooses how many people and pays for each one.",
+        "offLifetime": "Not for a price paid once: there is no next charge where people could be added.",
+        "offSeats": "Seats are off in this app. Turn them on in the backend (TENANCY.SEATS) to charge per person.",
+        "exampleCompany": "{people} people or 100: the company pays {price}.",
+        "examplePerson": "{people} people pay {price}.",
+        "agency": "Each client of the agency will also be able to have that many people. For agencies, a price per company works better."
+      },
       "interval": "Period",
       "intervals": {
         "day": "Day",

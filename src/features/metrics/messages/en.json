@@ -53,6 +53,10 @@
         "label": "Complimentary plans",
         "help": "Free plans given by the platform and running now. They pay nothing, so they are not in the MRR, in active nor in new paying customers."
       },
+      "paidSeats": {
+        "label": "Paid seats",
+        "help": "Seats being paid for today, on the plans charged per person. Seats of a gift, a trial or a paused company are not counted."
+      },
       "pastDue": {
         "label": "Past due",
         "help": "Subscriptions whose renewal failed and are still inside their grace days."
@@ -104,6 +108,7 @@
         "alt": "Horizontal bars with the subscribers of each plan. The table below has the subscribers and the MRR of each plan.",
         "plan": "Plan",
         "subscribers": "Subscribers",
+        "seats": "Paid seats",
         "mrr": "MRR",
         "empty": "There are no subscribers yet.",
         "removed": "Plan removed"

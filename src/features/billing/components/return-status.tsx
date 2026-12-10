@@ -40,6 +40,7 @@ export function ReturnStatus({
 }) {
   const t = useTranslations("billing.return");
   const reasons = useTranslations("billing.checkout.failure");
+  const seatText = useTranslations("billing.seats");
   const router = useRouter();
   const [current, setCurrent] = useState(payment);
   const [exhausted, setExhausted] = useState(false);
@@ -88,6 +89,7 @@ export function ReturnStatus({
   const trial = current.purpose === "trial_setup";
   // A pack of credits goes back to the wallet, not to the subscription
   const pack = current.purpose === "credit_pack";
+  const seats = current.seats ?? null;
   return (
     <div
       className="mx-auto flex w-full max-w-xl flex-col items-start gap-4 rounded-lg border border-border bg-surface p-6"
@@ -122,20 +124,41 @@ export function ReturnStatus({
       <p className="m-0 text-[13px] text-muted">
         {t("reference", { reference: current.reference })}
       </p>
-      <Button asChild variant={view === "failed" ? "primary" : "secondary"}>
-        <Link
-          href={pack ? "/credits" : view === "failed" ? "/billing/plans" : "/billing"}
-          data-testid="return-continue"
-        >
-          {pack
-            ? view === "failed"
-              ? t("tryAgainPack")
-              : t("toCredits")
-            : view === "failed"
-              ? t("tryAgain")
-              : t("toSubscription")}
-        </Link>
-      </Button>
+      {seats === null || view !== "success" ? null : (
+        <p className="m-0 font-semibold" data-testid="return-seats">
+          {seatText("have", { seats })}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {/* Seats are bought to bring people in: that is the next step */}
+        {seats === null || view !== "success" ? null : (
+          <Button asChild variant="primary">
+            <Link href="/org/invitations" data-testid="return-to-invite">
+              {seatText("invite")}
+            </Link>
+          </Button>
+        )}
+        <Button asChild variant={view === "failed" ? "primary" : "secondary"}>
+          <Link
+            href={
+              pack
+                ? "/credits"
+                : view === "failed" && !(seats !== null && current.purpose === "change")
+                  ? "/billing/plans"
+                  : "/billing"
+            }
+            data-testid="return-continue"
+          >
+            {pack
+              ? view === "failed"
+                ? t("tryAgainPack")
+                : t("toCredits")
+              : view === "failed"
+                ? t("tryAgain")
+                : t("toSubscription")}
+          </Link>
+        </Button>
+      </div>
       <p className="m-0 text-[13px] text-muted">{t("notAConfirmation")}</p>
     </div>
   );

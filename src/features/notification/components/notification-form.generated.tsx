@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { languageName } from "@/lib/i18n/languages";
 import {
   Button,
   Card,
@@ -26,14 +27,19 @@ import type { NotificationRow } from "../schemas.generated";
 
 const NONE = "__none";
 /** Options of a select that the backend offers; keeps a saved value that is no longer offered. */
-function optionsOf(list: readonly string[], current: string | null | undefined, empty: boolean) {
+function optionsOf(
+  list: readonly string[],
+  current: string | null | undefined,
+  empty: boolean,
+  labelOf: (value: string) => string = (value) => value,
+) {
   const values =
     current !== undefined && current !== null && current !== "" && !list.includes(current)
       ? [...list, current]
       : list;
   return [
     ...(empty ? [{ value: NONE, label: "—" }] : []),
-    ...values.map((value) => ({ value, label: value })),
+    ...values.map((value) => ({ value, label: labelOf(value) })),
   ];
 }
 
@@ -42,6 +48,7 @@ const FIELDS: readonly string[] = [
   "code",
   "subject",
   "email_message",
+  "language",
   "type",
   "notification_message",
   "another_message",
@@ -67,6 +74,7 @@ export function NotificationForm({
     row === undefined ? addNotificationFormAction : editNotificationFormAction,
     {},
   );
+  const [language, setLanguage] = useState(row?.language ?? NONE);
   const [type, setType] = useState(row?.type ?? "GENERAL");
   const [requiredSendEmail, setRequiredSendEmail] = useState(row?.required_send_email ?? false);
   const [emailTemplate, setEmailTemplate] = useState(row?.email_template ?? NONE);
@@ -156,6 +164,27 @@ export function NotificationForm({
                 defaultValue={row?.email_message ?? ""}
                 maxLength={800}
               />
+            )}
+          </Field>
+          <Field
+            label={t("fields.language")}
+            error={fieldError("language")}
+            help={t("help.language")}
+            example={t("examples.language")}
+            helpLabel={t("helpMore", { field: t("fields.language") })}
+            exampleLabel={t("exampleWord")}
+          >
+            {(control) => (
+              <>
+                <input type="hidden" name="language" value={language === NONE ? "" : language} />
+                <Select
+                  id={control.id}
+                  label={t("fields.language")}
+                  value={language}
+                  onValueChange={setLanguage}
+                  options={optionsOf(capOptions.language ?? [], row?.language, true, languageName)}
+                />
+              </>
             )}
           </Field>
           <Field

@@ -1,5 +1,6 @@
 import type { createPaymentsMock } from "./payments";
 import type { Call, Reply } from "./platform";
+import { languageOf, mergeTranslations, textsIn, type Translations } from "./texts";
 import type { MockUser } from "./users";
 
 /**
@@ -60,6 +61,8 @@ interface Pack {
   currency: string;
   is_active: boolean;
   sort_order: number;
+  /** The name in other languages (only the platform gets it); the one above is the original. */
+  translations?: Translations;
 }
 
 interface Rate {
@@ -79,7 +82,7 @@ interface ActionPrice {
   credits: number;
   is_active: boolean;
   declared: boolean;
-  translations: Record<string, { name?: string; description?: string }>;
+  translations: Translations;
   created_date: string;
   updated_date: string;
 }
@@ -194,7 +197,7 @@ export interface CreditsWho {
   organizationId: string | null;
 }
 
-export function createCreditsMock(pay: Payments) {
+export function createCreditsMock(pay: Payments, languages: () => string[] = () => ["en"]) {
   let on = true;
   let wallets = new Map<string, Wallet>();
   let packs = SEED_PACKS();
@@ -276,12 +279,21 @@ export function createCreditsMock(pay: Payments) {
     };
   };
   const packWire = (pack: Pack) => ({
-    ...pack,
+    id: pack.id,
+    name: pack.name,
+    credits: pack.credits,
+    price: pack.price,
+    currency: pack.currency,
+    is_active: pack.is_active,
+    sort_order: pack.sort_order,
     created_date: "2026-11-01T00:00:00.000Z",
     updated_date: "2026-11-01T00:00:00.000Z",
   });
-  /** Only the platform gets the texts in other languages (backend 2.1r.2); nothing is translated here. */
-  const packAdminWire = (pack: Pack) => ({ ...packWire(pack), translations: {} });
+  /** Only the platform gets the texts in other languages (backend 2.1r.2); a customer gets the one of its language. */
+  const packAdminWire = (pack: Pack) => ({
+    ...packWire(pack),
+    translations: pack.translations ?? {},
+  });
 
   /** `/credit_action_price/*`: the code declares the actions, so there is only reading and editing. */
   const priceRoute = (call: Call, holds: (permission: string) => boolean): Reply | null => {
@@ -299,6 +311,14 @@ export function createCreditsMock(pay: Payments) {
       return refuse(400, null, "credits");
     if (body.name !== undefined && (typeof body.name !== "string" || body.name.trim() === ""))
       return refuse(400, null, "name");
+    const texts = mergeTranslations(
+      found.translations,
+      body.translations,
+      ["name", "description"],
+      languages(),
+    );
+    if ("refused" in texts) return texts.refused;
+    found.translations = texts.translations;
     if (typeof body.credits === "number") found.credits = body.credits;
     if (typeof body.name === "string") found.name = body.name.trim();
     if (typeof body.description === "string" || body.description === null)
@@ -337,7 +357,10 @@ export function createCreditsMock(pay: Payments) {
           return refuse(400, null, "price");
         if (typeof body.currency !== "string" || !/^[A-Z]{3}$/.test(body.currency))
           return refuse(400, null, "currency");
+        const texts = mergeTranslations({}, body.translations, ["name"], languages());
+        if ("refused" in texts) return texts.refused;
         const created: Pack = {
+          translations: texts.translations,
           id: nextPack++,
           name: body.name.trim(),
           credits: Number(body.credits),
@@ -353,6 +376,14 @@ export function createCreditsMock(pay: Payments) {
       if (action === "edit" && method === "PUT") {
         if (["credits", "price", "currency"].some((key) => body[key] !== undefined))
           return refuse(409, "in_use");
+        const texts = mergeTranslations(
+          found.translations ?? {},
+          body.translations,
+          ["name"],
+          languages(),
+        );
+        if ("refused" in texts) return texts.refused;
+        found.translations = texts.translations;
         if (typeof body.name === "string" && body.name.trim() !== "") found.name = body.name.trim();
         if (typeof body.is_active === "boolean") found.is_active = body.is_active;
         if (Number.isInteger(body.sort_order)) found.sort_order = Number(body.sort_order);
@@ -464,14 +495,26 @@ export function createCreditsMock(pay: Payments) {
         packs
           .filter((item) => item.is_active)
           .sort((a, b) => a.sort_order - b.sort_order)
-          .map(packWire),
+          .map((item) => {
+            const { name } = textsIn(
+              { name: item.name, translations: item.translations ?? {} },
+              languageOf(call, languages()),
+            );
+            return packWire({ ...item, name });
+          }),
       );
     // Only the actions that are on: one that was turned off is free and is not listed
     if (method === "GET" && path === "/me/credits/prices")
       return ok(
         prices
           .filter((item) => item.is_active && item.credits > 0)
-          .map(({ code, name, description, credits }) => ({ code, name, description, credits })),
+          .map((item) => {
+            const { code, name, description, credits } = textsIn(
+              item,
+              languageOf(call, languages()),
+            );
+            return { code, name, description, credits };
+          }),
       );
     const buy = /^\/me\/credits\/packs\/(\d+)\/purchase$/.exec(path);
     if (method === "POST" && buy !== null) {

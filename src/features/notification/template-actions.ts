@@ -7,7 +7,7 @@ import { can } from "@/lib/session";
 import { fieldErrorsOf, type FieldErrors } from "@/lib/validation";
 import { requireContext } from "@/features/auth/server";
 import { deleteNotification, editNotification } from "./dal/notification.generated";
-import { addVersion } from "./dal/versions";
+import { addVersion, restoreVersion } from "./dal/versions";
 import { notificationAddInput, notificationEditInput } from "./schemas.generated";
 
 /**
@@ -76,6 +76,17 @@ export async function saveTemplateSettingsAction(
   const parsed = settingsInput.safeParse(settings);
   if (!parsed.success || !ID_PATTERN.test(id)) return REFUSED;
   const result = await editNotification(session, id, parsed.data);
+  if (!result.ok) return { ok: false, view: errorViewOf(result.error) };
+  changed();
+  return { ok: true };
+}
+
+/** A notice the platform sends by itself goes back to its original text in one language (`notification.update`). */
+export async function restoreVersionAction(id: string): Promise<TemplateState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "notification.update")) return FORBIDDEN;
+  if (!ID_PATTERN.test(id)) return REFUSED;
+  const result = await restoreVersion(session, id);
   if (!result.ok) return { ok: false, view: errorViewOf(result.error) };
   changed();
   return { ok: true };

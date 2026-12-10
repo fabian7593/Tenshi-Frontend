@@ -60,6 +60,9 @@ interface SchemaProp {
   readOnly?: boolean;
 }
 interface SchemaObject {
+  /** What one row is called ("Credit pack") and several are ("Credit packs"), when the contract says it. */
+  title?: string;
+  "x-title-plural"?: string;
   properties?: Record<string, SchemaProp>;
   required?: string[];
 }
@@ -173,6 +176,17 @@ function labelOf(name: string, prop: SchemaProp | undefined): string {
   return fromContract === undefined ? words(name) : fromContract.trim();
 }
 
+/**
+ * What the rows are called in English: the plural title of the contract ("Credit packs"), then its title, then the
+ * technical name of the module.
+ */
+function titleOf(module: string, row: SchemaObject | undefined): string {
+  const fromContract = [row?.["x-title-plural"], row?.title].find(
+    (text) => text !== undefined && text.trim() !== "",
+  );
+  return fromContract?.trim() ?? pascal(module);
+}
+
 type FormKind = "text" | "textarea" | "number" | "switch" | "select";
 interface FormField {
   name: string;
@@ -187,6 +201,10 @@ interface FormField {
   /** Path in `GET /app/capabilities` that gives the options (`notifications.languages`). */
   optionsFrom?: string;
 }
+
+/** A list of languages (`notifications.languages`): a person reads "Español", not "es". */
+const offersLanguages = (field: FormField): boolean =>
+  field.optionsFrom !== undefined && /(^|\.)languages$/.test(field.optionsFrom);
 
 /** One line unless the contract allows more than 255 characters; `*_url` is a URL, `email`/`*_email` an address. */
 export function stringControl(
@@ -247,7 +265,9 @@ function zodFor(prop: SchemaProp, required: boolean, fromBackend = false): strin
     boolean: fromBackend ? WIRE_BOOLEAN : "z.boolean()",
     unknown: "z.unknown()",
   }[scalar(prop)];
-  if (!required || nullable) return scalar(prop) === "unknown" ? base : `${base}.nullish()`;
+  // `z.unknown()` already takes a null, but the key has to be there: a field the contract does not require may be missing
+  if (scalar(prop) === "unknown") return required ? base : `${base}.optional()`;
+  if (!required || nullable) return `${base}.nullish()`;
   return base;
 }
 
@@ -484,7 +504,7 @@ export function planFeature(
 
   const contractTexts = {
     module: spec.module,
-    title: pascal(spec.module),
+    title: titleOf(spec.module, row),
     columns: Object.fromEntries(columns.map((c) => [c, labelOf(c, props[c])])),
     ...(hasPages
       ? {
@@ -657,7 +677,7 @@ export function planFeature(
           `            {(control) => (`,
           `              <>`,
           `                <input type="hidden" name="${f.name}" value={${camel(f.name)} === NONE ? "" : ${camel(f.name)}} />`,
-          `                <Select id={control.id} label={${label}} value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={optionsOf(capOptions.${f.name} ?? [], row?.${f.name}, ${f.required ? "false" : "true"})} />`,
+          `                <Select id={control.id} label={${label}} value={${camel(f.name)}} onValueChange={set${pascal(f.name)}} options={optionsOf(capOptions.${f.name} ?? [], row?.${f.name}, ${f.required ? "false" : "true"}${offersLanguages(f) ? ", languageName" : ""})} />`,
           `              </>`,
           `            )}`,
           `          </Field>`,
@@ -712,6 +732,9 @@ export function planFeature(
     'import Link from "next/link";',
     "import { useActionState" + (stateful.length > 0 ? ", useState" : "") + ' } from "react";',
     'import { useErrorText } from "@/lib/api-error/use-error-text";',
+    ...(capFields.some(offersLanguages)
+      ? ['import { languageName } from "@/lib/i18n/languages";']
+      : []),
     `import { Button, Card, CardContent, Field, InlineAlert, ${submitFields.some((f) => (f.kind === "text" && f.inputType !== "tel") || f.kind === "number") ? "Input, " : ""}${submitFields.some((f) => f.kind === "text" && f.inputType === "tel") ? "PhoneInput, " : ""}${submitFields.some((f) => f.kind === "select") ? "Select, " : ""}${switches.length > 0 ? "Switch, " : ""}${submitFields.some((f) => f.kind === "textarea") ? "Textarea, " : ""}submitKeeping } from "@/components/ui";`,
     `import { ${formActionImports} } from "../actions.generated";`,
     `import type { ${P}Row } from "../schemas.generated";`,
@@ -721,9 +744,9 @@ export function planFeature(
       : L(
           'const NONE = "__none";',
           "/** Options of a select that the backend offers; keeps a saved value that is no longer offered. */",
-          "function optionsOf(list: readonly string[], current: string | null | undefined, empty: boolean) {",
+          `function optionsOf(list: readonly string[], current: string | null | undefined, empty: boolean${capFields.some(offersLanguages) ? ", labelOf: (value: string) => string = (value) => value" : ""}) {`,
           '  const values = current !== undefined && current !== null && current !== "" && !list.includes(current) ? [...list, current] : list;',
-          '  return [...(empty ? [{ value: NONE, label: "—" }] : []), ...values.map((value) => ({ value, label: value }))];',
+          `  return [...(empty ? [{ value: NONE, label: "—" }] : []), ...values.map((value) => ({ value, label: ${capFields.some(offersLanguages) ? "labelOf(value)" : "value"} }))];`,
           "}",
           "",
         ),

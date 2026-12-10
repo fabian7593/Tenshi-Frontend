@@ -25,6 +25,7 @@ export const planDraftSchema: z.ZodType<PlanDraft> = z.object({
 export const priceDraftSchema: z.ZodType<PriceDraft> = z.object({
   type: z.enum(PRICE_TYPES),
   amount: text(40),
+  perSeat: z.boolean(),
   interval: z.enum(INTERVALS),
   intervalCount: text(10),
   periodCount: text(10),

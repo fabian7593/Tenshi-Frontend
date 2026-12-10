@@ -220,6 +220,16 @@
       "size": "Linhas por página",
       "perPage": "{count} por página"
     },
+    "translations": {
+      "title": "Traduções",
+      "hint": "Opcional. Onde você deixar uma vazia, as pessoas leem o texto original.",
+      "tabs": "Idiomas das traduções",
+      "missing": "sem tradução",
+      "original": "texto original",
+      "name": "Nome ({language})",
+      "description": "Descrição ({language})",
+      "uses": "Vazio: as pessoas leem o original, “{text}”."
+    },
     "stepper": {
       "label": "Etapas"
     },
@@ -283,11 +293,6 @@
       "title": "Clientes de {agency}",
       "current": "Você está aqui",
       "pausedNote": "Pausado. Ninguém entra até a agência reativá-lo em Clientes."
-    },
-    "roles": {
-      "owner": "Proprietário",
-      "admin": "Administrador",
-      "member": "Membro"
     },
     "company": {
       "name": "Nome da empresa",

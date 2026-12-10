@@ -28,11 +28,12 @@ not call the backend on every visit; a change made in the plan screens shows at 
 
 ### The plan travels through the sign-up
 
-The chosen plan rides in the address (`?plan=&price=`), in two hidden fields of the register form, and then in a small
-cookie of the web (`tenshi_plan`, httpOnly, 7 days, only two ids) so it survives the email confirmation, which may be
-opened later. The sign-in link after the confirmation carries it too. A plan that is not on the price page is dropped.
-Limits: opening the confirmation link on another device loses the cookie (the backend cannot carry the plan inside the
-email). A social sign-up carries it too, and after signing in the person lands on `/billing/plans` with the plan pointed out.
+The chosen plan rides in the address (`?plan=&price=`, and `&seats=5` when it is paid per person), in hidden fields of the
+register form and in a small cookie of the web (`tenshi_plan`, httpOnly, 7 days, only the plan, the price and the number of
+people) so it survives the email confirmation, which may be opened later. The sign-up also tells the backend, so the person
+finds it the same way if they confirm or sign in on another device. The sign-in link after the confirmation and a social
+sign-up carry it too, and after signing in the person lands on `/billing/plans` with the plan pointed out and their number of
+people set. A plan that is not on the price page is dropped.
 
 ## Creating a plan (platform, **Plans**)
 
@@ -67,6 +68,72 @@ decimals than the currency has are refused, never rounded.
 Industry standard: recurring prices (monthly and yearly) are the norm for SaaS; a yearly price a bit under twelve monthly
 ones is a common way to keep customers longer; lifetime deals are a known tactic but rarer, because they stop income.
 
+## Charging per seat (per person)
+
+**A seat is the place of one person. If a company buys 5 seats, 5 people come in.** When you create a price, the option
+**Charged** has two answers:
+
+- **Per company.** One price, however many people it has. How many fit is said by the limit of the plan.
+- **Per person.** The amount is what **one** person costs in each period. The company chooses how many and pays for each
+  one. In that plan the limit of people does not count: as many fit as seats were bought.
+
+Under it there is an example that changes while you type: with $7 a month it says "5 people pay $35 per month."
+
+**An example with numbers.** The plan Team costs $7 per person a month.
+
+| What happens                                                  | What is paid                                                            |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A company buys 3 seats on day 1                               | $7 × 3 = **$21**                                                        |
+| It wants to invite a fourth person                            | Nothing yet: the screen offers **Buy 1 more seat**                      |
+| On day 16, with half a month ahead, it goes from 3 to 5 seats | Only the 2 new ones, for the half month left: $7 × 2 ÷ 2 = **$7** today |
+| The next day 1, its usual date                                | $7 × 5 = **$35**                                                        |
+| It goes down to 4 seats                                       | Nothing today. From the next billing date, **$28**                      |
+
+What each person sees:
+
+- **On `/pricing`** the card says "$7 per person per month" and has a − / + control with the total beside it: "5 people ·
+  $35 per month". It starts at 1, and a visitor who chooses 5 arrives at the payment with 5 (the number travels with the
+  plan, see above).
+- **Inside the app** the control starts at the people there are (members and pending invitations) and does not go below
+  that, because all of them need a place; the screen says why.
+- **Adding, lowering and undoing** seats: [The subscription](subscriptions.md#the-seats).
+
+**Which one do I choose: per company with tiers, or per person?**
+
+| If…                                                                                                              | Choose                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Your customers are few, small and alike, and you want a price that is understood at a glance                     | **Per company**: Free, Pro and Business, each with its limit of people                                            |
+| Each customer has a team that grows and every person gets value from it (a CRM, a help desk, project management) | **Per person**                                                                                                    |
+| What costs you money is not the people but the files, the AI or the messages                                     | **Per company**, with limits or credits                                                                           |
+| You sell to agencies that have client workspaces                                                                 | **Per company**: per person, each client of the agency would have that many people too. The screen warns about it |
+| You do not know yet                                                                                              | **Per company**: it is easier to explain and to change                                                            |
+
+Both are industry standard: GitHub, Slack, Notion and Google Workspace charge per person; many small SaaS sell tiers. They
+can be mixed: Free with 2 people, and Team per person. What each one costs: per person, people share an account to save a
+seat; with tiers, a customer with 11 people pays a whole tier for one of them.
+
+**Per person** appears off, and says why, in two cases: with **Paid once** (there is no other charge where people could be
+added) and when the backend has the seats off (`TENANCY.SEATS`). In an app with no companies the question does not appear:
+each person pays for their own account.
+
+## The texts in other languages
+
+The name and the description are written once: that is the **original** text. In **Translations** there is a tab per active
+language; what you fill there is read by whoever uses that language on the price page, in their subscription, when they pay,
+in the emails and on the receipt. Where you leave a text empty, people read the original, and the tab says "not translated".
+The tab of your default language comes last and says "original text": you nearly always wrote the original in it, so you only
+fill it if you wrote the original in another language.
+
+_Example._ Plan **Team**, with **Equipo** in Spanish. A customer in Spanish sees "Equipo", one in Japanese sees "Team".
+
+**Which one do I choose: translate or not?** With one active language there is nothing to do (the section does not appear).
+With two or more, always translate the description, which is a sentence, and the name only when it is a word with a meaning
+("Team", "Business"); a brand name stays as it is. It is what Notion and Canva do.
+
+Saving one language does not touch the others. A language you
+[take off the platform](languages.md#leave-only-one-or-a-few) is no longer shown here, but its texts are not lost: they come
+back with it. The same works for the packs and the action prices of the [credits](credits.md).
+
 ## A price in use is archived, never edited
 
 Someone who subscribed paid a price. Changing it afterwards would change what they agreed to, so the backend refuses to
@@ -88,8 +155,3 @@ archived plan takes no new prices.
 
 The backend gives no stable code for these, so the web names the case from what you were doing and writes its own text
 (the message of the backend never reaches the screen).
-
-## What is not here yet
-
-A plan that needs a payment has no button on the screen that chooses a plan until the payment phase exists. The free trial,
-changes that charge nothing, canceling and resuming already work: see [The subscription](subscriptions.md).

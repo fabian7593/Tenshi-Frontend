@@ -43,14 +43,11 @@ export function CompanyList({
   enter: (organizationId: string) => Promise<void>;
 }) {
   const t = useTranslations("organizations.companiesTab");
-  const shell = useTranslations("shell");
   const [pending, startTransition] = useTransition();
   /** The company being entered: only its button spins. */
   const [entering, setEntering] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const roleLabel = (item: CompanyListItem): string | null =>
-    roleLabelOf(item, (code) => (shell.has(`roles.${code}`) ? shell(`roles.${code}`) : null));
   // The list arrives whole: search and pages happen here, from the same size as the switcher's search
   const searchable = items.length >= SWITCHER_SEARCH_MIN;
   const found = filterByName(items, searchable ? query : "");
@@ -80,7 +77,7 @@ export function CompanyList({
       ) : null}
       <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="my-companies">
         {shown.map((item) => {
-          const role = roleLabel(item);
+          const role = roleLabelOf(item);
           return (
             <li
               key={item.id}

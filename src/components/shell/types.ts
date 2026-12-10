@@ -29,7 +29,7 @@ export interface ShellOrganization {
   name: string;
   /** Code of the role of the person in that company (empty when the backend does not say). */
   role?: string;
-  /** The name of that role as the company sees it: shown before the code (`null` or missing: the code, translated). */
+  /** The name of that role, in the language of the page: what is shown (`null`: the role no longer exists). */
   roleName?: string | null;
   current: boolean;
   /** The platform suspended the company: it is listed with a mark and cannot be entered. */

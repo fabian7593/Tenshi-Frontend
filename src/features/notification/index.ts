@@ -1,5 +1,7 @@
-export { NotificationPage } from "./pages.generated";
 export { NotificationTabTitle, NotificationNewPage } from "./crud-pages.generated";
-/** Hand-written: one tab per active language; with only one language they are the generated pages. */
-export { NotificationDetailPage, NotificationEditPage } from "./template-pages";
+/**
+ * Hand-written: the list shows the notices of the system as a person reads them, and the editor has one tab per active
+ * language; with only one language a notification somebody wrote keeps the generated form.
+ */
+export { NotificationDetailPage, NotificationEditPage, NotificationPage } from "./template-pages";
 export { NotificationsInboxPage } from "./inbox-page";

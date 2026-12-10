@@ -11,19 +11,22 @@ comportan igual; solo cambia quién paga (el usuario, o el dueño o un admin de 
 
 ## La pantalla única: `/billing/checkout`
 
-Cuatro cosas terminan en la misma pantalla, así el cliente la aprende una sola vez:
+Cinco cosas terminan en la misma pantalla, así el cliente la aprende una sola vez:
 
-| Lo que hace el cliente                          | Dirección                                       | Lo que muestra el resumen (todas las cifras vienen del backend)                                                                                                                                                                         |
-| ----------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compra un plan                                  | `/billing/checkout?kind=buy&plan=pro&price=2`   | El plan, el período y el precio                                                                                                                                                                                                         |
-| Cambia a un plan más caro (paga la diferencia)  | `/billing/checkout?kind=change&price=3`         | El precio, el crédito del tiempo no usado y lo que se cobra hoy                                                                                                                                                                         |
-| Paga el próximo período a mano, o uno atrasado  | `/billing/checkout?kind=renew`                  | El plan y el precio en que está la suscripción (`subscription.price`: una suscripción anual muestra y cobra el año, aunque el plan liste primero el precio mensual). Sin ese precio no hay monto y la pantalla dice que lo fija el plan |
-| Empieza una prueba gratis con tarjeta al inicio | `/billing/checkout?kind=trial&plan=pro&price=1` | «Hoy no se cobra nada» y el día del primer cobro                                                                                                                                                                                        |
+| Lo que hace el cliente                                     | Dirección                                              | Lo que muestra el resumen (todas las cifras vienen del backend)                                                                                                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compra un plan                                             | `/billing/checkout?kind=buy&plan=pro&price=2`          | El plan, el período y el precio                                                                                                                                                                                                         |
+| Compra un plan que se paga por persona                     | `/billing/checkout?kind=buy&plan=team&price=5&seats=5` | Los asientos y lo que cuesta cada uno: «5 asientos × $7», y el total                                                                                                                                                                    |
+| Agrega [asientos](subscriptions.md#los-asientos) a su plan | `/billing/checkout?kind=seats&seats=5`                 | Cuántos agrega y hasta cuándo quedan pagados, lo que se cobra hoy y lo que pagará después                                                                                                                                               |
+| Cambia a un plan más caro (paga la diferencia)             | `/billing/checkout?kind=change&price=3`                | El precio, el crédito del tiempo no usado y lo que se cobra hoy                                                                                                                                                                         |
+| Paga el próximo período a mano, o uno atrasado             | `/billing/checkout?kind=renew`                         | El plan y el precio en que está la suscripción (`subscription.price`: una suscripción anual muestra y cobra el año, aunque el plan liste primero el precio mensual). Sin ese precio no hay monto y la pantalla dice que lo fija el plan |
+| Empieza una prueba gratis con tarjeta al inicio            | `/billing/checkout?kind=trial&plan=pro&price=1`        | «Hoy no se cobra nada» y el día del primer cobro                                                                                                                                                                                        |
 
 Nunca escribes estas direcciones: los botones **Elegir {plan}**, **Cambiar a {plan}**, **Pagar ahora** y **Elegir cómo pagar**
-llevan allí. La página nunca calcula dinero. Muestra las cifras que da el backend (el precio del plan, la cotización de un
-cambio, el precio que ya se paga) y el backend toma el monto del plan, nunca de la petición, así que cambiar la dirección
-no cambia lo que se cobra.
+llevan allí. La página muestra las cifras que da el backend (el precio del plan, la cotización de un cambio, el precio que ya se
+paga) y el backend toma el monto del plan, nunca de la petición, así que cambiar la dirección no cambia lo que se cobra. Hay una
+sola cuenta que hace la web: en la **primera** compra por persona, el precio por el número de personas, porque el backend no
+cotiza una primera compra. Es la misma multiplicación que hace él al cobrar.
 
 Quien tiene un [plan de cortesía](subscriptions.md#regalar-un-plan-el-plan-de-cortesía) compra como un cliente nuevo, con una línea
 más en el resumen: «Al pagar, este plan reemplaza al gratis que tienes ahora».

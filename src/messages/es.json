@@ -97,8 +97,8 @@
       "client_not_transferred": "Este espacio no se entregó, así que no hay nada que decidir.",
       "agency_member": "Esa persona trabaja en la agencia, así que no puede ser la dueña del cliente.",
       "not_a_member": "Esa persona todavía no es miembro de este espacio. Invítala primero.",
-      "sub_accounts_off": "Los espacios de clientes no están activados en esta app.",
-      "client_workspaces_limit": "Tu plan permite {limit} espacios de clientes y tienes {used}. Cambia de plan para agregar más.",
+      "sub_accounts_off": "Los espacios de cliente no están activados en esta app.",
+      "client_workspaces_limit": "Tu plan permite {limit} espacios de cliente y tienes {used}. Cambia de plan para agregar más.",
       "plan_over_limit": "Ese plan no alcanza para lo que tiene la empresa ahora. Quita lo que sobra o elige otro plan.",
       "paid_subscription": "Esta empresa paga su plan. Solo ella puede cambiarlo, en Suscripción.",
       "workspace_paused": "Este espacio de cliente está en pausa. Nadie puede entrar hasta que la agencia lo reanude.",
@@ -220,6 +220,16 @@
       "size": "Filas por página",
       "perPage": "{count} por página"
     },
+    "translations": {
+      "title": "Traducciones",
+      "hint": "Opcional. Donde dejes una vacía, la gente lee el texto original.",
+      "tabs": "Idiomas de las traducciones",
+      "missing": "sin traducir",
+      "original": "texto original",
+      "name": "Nombre ({language})",
+      "description": "Descripción ({language})",
+      "uses": "Vacío: la gente lee el original, «{text}»."
+    },
     "stepper": {
       "label": "Pasos"
     },
@@ -283,11 +293,6 @@
       "title": "Clientes de {agency}",
       "current": "Estás aquí",
       "pausedNote": "En pausa. Nadie entra hasta que la agencia lo reanude desde Clientes."
-    },
-    "roles": {
-      "owner": "Propietario",
-      "admin": "Administrador",
-      "member": "Miembro"
     },
     "company": {
       "name": "Nombre de la empresa",

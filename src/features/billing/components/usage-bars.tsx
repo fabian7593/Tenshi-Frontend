@@ -20,9 +20,12 @@ const TONE: Record<UsageLevel, "neutral" | "success" | "warning" | "danger"> = {
 export function UsageBars({
   metrics,
   canChange,
+  perSeat = false,
 }: {
   metrics: readonly UsageMetric[];
   canChange: boolean;
+  /** The plan is paid per person: the way out of "no more people" is another seat. */
+  perSeat?: boolean;
 }) {
   const t = useTranslations("billing.usage");
   const format = useFormatter();
@@ -35,7 +38,11 @@ export function UsageBars({
       {reached.map((metric) => (
         <LimitReached
           key={metric.metric}
-          notice={{ kind: "upgrade", metric: metric.metric }}
+          notice={
+            perSeat && metric.metric === "members"
+              ? { kind: "seats" }
+              : { kind: "upgrade", metric: metric.metric }
+          }
           resetsAt={metric.resetsAt}
           canChange={canChange}
         />

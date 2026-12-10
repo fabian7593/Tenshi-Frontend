@@ -95,6 +95,10 @@ la moneda de un paquete nunca cambian** (el backend solo deja editar el nombre, 
 precio, desactiva el paquete y crea otro, así los recibos viejos siguen diciendo lo que el cliente compró de verdad. Un paquete
 que se vendió no se puede borrar; desactívalo.
 
+**Su nombre en otros idiomas.** Con dos o más idiomas activos el formulario tiene una pestaña por idioma: «Starter» puede ser
+«Inicial» para quien lee en portugués. Donde lo dejes vacío, la gente lee el original. Las reglas, y cuándo vale la pena, son las
+de los [planes](plans-and-prices.md#los-textos-en-otros-idiomas).
+
 ### El precio de cada acción: `/platform/credit-prices`
 
 Menú: **Precios por acción**, junto a **Paquetes de créditos**. Necesita `credit_action_price.get_all` para ver y
@@ -106,8 +110,8 @@ Apollo o Midjourney: un saldo, y un precio a la vista para cada cosa que puedes 
 - **El código declara la acción.** El programador la escribe una vez en el backend (`declareCreditAction`, con un primer precio) y
   protege la ruta que hace el trabajo. Por eso aquí no hay botón «Nuevo»: una acción que ningún código cobra no significaría
   nada. La (i) de arriba de la pantalla lo dice.
-- **La plataforma cambia el precio**, el nombre y la línea que lee la gente, o la apaga. El precio nuevo lo usa el próximo cobro;
-  uno que ya está corriendo conserva el precio con el que empezó.
+- **La plataforma cambia el precio**, el nombre y la línea que lee la gente (también [en cada idioma](plans-and-prices.md#los-textos-en-otros-idiomas)),
+  o la apaga. El precio nuevo lo usa el próximo cobro; uno que ya está corriendo conserva el precio con el que empezó.
 - **El cliente ve** el precio en la billetera, en el historial y en el aviso cuando el saldo no alcanza.
 
 Una acción **apagada** o que cuesta **0** es **gratis**, y la tabla dice «Gratis». Una fila que dice «Ya no está en la
@@ -163,6 +167,7 @@ hoja, desde un solo lugar (el cliente de la API), no una por pantalla:
 | ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- |
 | `402` `insufficient_credits` de una **acción**              | Esta acción cuesta 5 créditos y tienes 2                    | **Comprar créditos** (a `/credits`)      |
 | `402` `insufficient_credits` de cualquier otra cosa         | Te quedaste sin créditos                                    | **Comprar créditos** (a `/credits`)      |
+| `402` `seats_limit` en un plan que se paga por persona      | No hay un asiento libre, y lo que cuesta uno más            | **Comprar 1 asiento más**                |
 | Cualquier otro `402` (una cuota, límite o función del plan) | Tu plan no incluye esto                                     | **Cambiar de plan** (a `/billing/plans`) |
 | `429` con `data.reason` `quota_exceeded`                    | Llegaste a un límite por ahora: vuelve a contar en la fecha | ninguno, solo **Cerrar**                 |
 
@@ -170,8 +175,8 @@ Detalles que importan:
 
 - La web decide solo por el estado y `data.reason`, nunca por el texto del mensaje (el texto puede cambiar o traducirse).
   Decidir por un código estable es el estándar de la industria para los errores de una API.
-- El rechazo de una acción trae su precio (`data.action` y `data.credits`), no lo que la persona tiene: la hoja lee el saldo al
-  abrirse. Si no se puede leer, dice «y no tienes suficientes» en vez de un número.
+- El rechazo de una acción trae su precio y lo que la persona tiene (`data.credits` y `data.available`), así que la hoja se abre
+  con los dos números. Si falta el segundo, dice «y no tienes suficientes» en vez de un número.
 - Un `429` **no** es una mejora de plan: ningún plan sube ese límite, así que la hoja solo dice cuándo vuelve a contar (por
   `data.resets_at`, si no por `Retry-After`; sin ninguno, «más tarde»). Un límite de frecuencia común (`429` `rate_limited` o
   `provider_rate_limited`) no abre la hoja: la pantalla muestra su propio error.

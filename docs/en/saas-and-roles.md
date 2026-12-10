@@ -291,7 +291,9 @@ ADR 0022.
 
 With `seats` on, the plan limit `members` counts active members **plus pending invitations**. Inviting past it answers
 `402` with `reason` `seats_limit` and the numbers (`limit`, `used`, `members`, `invitations`, `plan`,
-`upgrade_available`): the screen shows "5 of 10 seats" and offers a plan with more.
+`upgrade_available`): the screen shows "5 of 10 seats" and offers a plan with more. In a plan paid per person
+(`per_seat: true`) the limit is the seats the company bought, and the screen offers **Buy 1 more seat** with its price right
+there ([The seats](subscriptions.md#the-seats)).
 
 ## Errors a person reads
 

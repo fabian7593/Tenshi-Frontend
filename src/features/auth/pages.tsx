@@ -76,18 +76,19 @@ export async function ResetPasswordPage({ token }: { token: string }) {
 
 /**
  * `/register`: the form with the checklist of the password policy of the backend. A visitor who chose a plan on the
- * price page arrives with `?plan=&price=`: the plan must be one of the public plans, and the form carries it along.
+ * price page arrives with `?plan=&price=` (and `&seats=`): the plan must be one of the public plans, and the form carries it along.
  */
 export async function RegisterPage({
   oauth,
   plan,
   price,
-}: { oauth?: string; plan?: string; price?: string } = {}) {
+  seats,
+}: { oauth?: string; plan?: string; price?: string; seats?: string } = {}) {
   const features = await loadFeatures();
   if (!features.REGISTRATION) notFound();
   // Nobody buys a plan at the own domain of a company: its prices page is not there
   const site = await currentCompanySite();
-  const choice = site === null ? await chosenPlan(planIntentFrom(plan, price)) : null;
+  const choice = site === null ? await chosenPlan(planIntentFrom(plan, price, seats)) : null;
   const consents = resolveRequiredConsents(await loadCapabilities());
   return (
     <RegisterForm

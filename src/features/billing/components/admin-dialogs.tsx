@@ -5,19 +5,21 @@ import { useState } from "react";
 import { Button, ConfirmDialog, DatePicker, Dialog, Field } from "@/components/ui";
 import {
   cancelSubscriptionAtEndAction,
-  changeSubscriptionPlanAction,
+  changeGiftAction,
   endSubscriptionNowAction,
   extendSubscriptionAction,
 } from "../actions/subscriptions-admin";
 import {
   confirmTextOf,
   dayOf,
+  giftSeatsOf,
   lastDayOf,
   periodEndIssue,
   type SubscriptionRow,
 } from "../admin-rules";
 import {
   Failure,
+  GiftSeats,
   PlanSelect,
   useAdminAction,
   whoOf,
@@ -28,18 +30,25 @@ import { GiveDialog } from "./give-dialog";
 
 export type { AdminDialog, PlanChoice } from "./admin-dialog-parts";
 
+/** Another plan for a gift, or another number of people on the same one. Only what changed is sent. */
 function ChangePlanDialog({
   row,
   plans,
+  seatsOn,
   onClose,
 }: {
   row: SubscriptionRow;
   plans: readonly PlanChoice[];
+  seatsOn: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("billing.admin");
   const [plan, setPlan] = useState(row.planCode);
+  const [people, setPeople] = useState(row.quantity === null ? "" : String(row.quantity));
   const { run, pending, failure } = useAdminAction(t("changeDialog.done"), onClose);
+  const seats = giftSeatsOf(people);
+  const otherPlan = plan !== row.planCode;
+  const otherSeats = seats !== row.quantity;
   return (
     <Dialog
       open
@@ -56,9 +65,15 @@ function ChangePlanDialog({
           <Button
             variant="primary"
             loading={pending}
-            disabled={plan === row.planCode}
+            disabled={seats === "invalid" || (!otherPlan && !otherSeats)}
             onClick={() => {
-              run(() => changeSubscriptionPlanAction(row.id, plan));
+              if (seats === "invalid") return;
+              run(() =>
+                changeGiftAction(row.id, {
+                  ...(otherPlan ? { planCode: plan } : {}),
+                  ...(otherSeats ? { seats } : {}),
+                }),
+              );
             }}
           >
             {t("changeDialog.confirm")}
@@ -67,6 +82,7 @@ function ChangePlanDialog({
       }
     >
       <PlanSelect plans={plans} value={plan} onChange={setPlan} label={t("giveDialog.plan")} />
+      {seatsOn ? <GiftSeats value={people} onChange={setPeople} /> : null}
       <Failure text={failure} />
     </Dialog>
   );
@@ -163,19 +179,32 @@ export function AdminDialogs({
   dialog,
   plans,
   single,
+  seatsOn,
   onClose,
 }: {
   dialog: AdminDialog | null;
   plans: readonly PlanChoice[];
   single: boolean;
+  /** The app counts the people of a company: a gift may say how many fit. */
+  seatsOn: boolean;
   onClose: () => void;
 }) {
   if (dialog === null) return null;
   switch (dialog.kind) {
     case "give":
-      return <GiveDialog fixed={dialog.target} plans={plans} single={single} onClose={onClose} />;
+      return (
+        <GiveDialog
+          fixed={dialog.target}
+          plans={plans}
+          single={single}
+          seatsOn={seatsOn}
+          onClose={onClose}
+        />
+      );
     case "change":
-      return <ChangePlanDialog row={dialog.row} plans={plans} onClose={onClose} />;
+      return (
+        <ChangePlanDialog row={dialog.row} plans={plans} seatsOn={seatsOn} onClose={onClose} />
+      );
     case "extend":
       return <ExtendDialog row={dialog.row} onClose={onClose} />;
     case "cancel":

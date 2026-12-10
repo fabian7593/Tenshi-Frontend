@@ -1,18 +1,18 @@
-# Marca de la empresa y agencia con espacios de clientes
+# Marca de la empresa y agencia con espacios de cliente
 
 Cómo una empresa le pone su propia cara a la app (logo, color, nombre, dirección propia de inicio de sesión) y cómo una
 agencia maneja los espacios de sus clientes. Las dos cosas son **opcionales** y cada una es un interruptor del backend
 (`TENANCY`): una app que no las necesita no muestra nada de esto, sin menús vacíos ni direcciones muertas.
 
-| Interruptor (backend)                          | Qué enciende                                                                   | Menú y pantallas                                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `ORG_BRANDING` = `off`                         | nada: la app tiene una sola cara                                               | sin pestaña **Marca**, `/org/brand` es un 404                                          |
-| `ORG_BRANDING` = `basic`                       | logo, nombre visible y color de acento de cada empresa                         | pestaña **Marca** (área Empresa)                                                       |
-| `ORG_BRANDING` = `white_label`                 | lo anterior, más dirección propia de inicio de sesión y ocultar «powered by»   | **Marca** con la dirección, y `/o/{dirección}/sign-in`                                 |
-| `CUSTOM_DOMAINS` = `true`                      | con `white_label`, la app entera en un dominio de la empresa                   | tarjeta **Tu propio dominio** en **Marca**                                             |
-| `SUB_ACCOUNTS` = `true`                        | espacios de clientes bajo una agencia                                          | pestañas **Clientes** y **Acceso del equipo**, y una sección en el selector de empresa |
-| `SUB_ACCOUNT_BILLING` = `parent` (por defecto) | la agencia paga sus espacios de clientes (límite del plan `client_workspaces`) | «Cubierto por {agencia}» en la facturación de cada cliente                             |
-| `SUB_ACCOUNT_BILLING` = `each`                 | cada espacio de cliente tiene su plan y paga por sí mismo                      | sin «cubierto»; la hoja de límite se abre igual en el tope de la agencia               |
+| Interruptor (backend)                          | Qué enciende                                                                  | Menú y pantallas                                                                       |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ORG_BRANDING` = `off`                         | nada: la app tiene una sola cara                                              | sin pestaña **Marca**, `/org/brand` es un 404                                          |
+| `ORG_BRANDING` = `basic`                       | logo, nombre visible y color de acento de cada empresa                        | pestaña **Marca** (área Empresa)                                                       |
+| `ORG_BRANDING` = `white_label`                 | lo anterior, más dirección propia de inicio de sesión y ocultar «powered by»  | **Marca** con la dirección, y `/o/{dirección}/sign-in`                                 |
+| `CUSTOM_DOMAINS` = `true`                      | con `white_label`, la app entera en un dominio de la empresa                  | tarjeta **Tu propio dominio** en **Marca**                                             |
+| `SUB_ACCOUNTS` = `true`                        | espacios de cliente bajo una agencia                                          | pestañas **Clientes** y **Acceso del equipo**, y una sección en el selector de empresa |
+| `SUB_ACCOUNT_BILLING` = `parent` (por defecto) | la agencia paga sus espacios de cliente (límite del plan `client_workspaces`) | «Cubierto por {agencia}» en la facturación de cada cliente                             |
+| `SUB_ACCOUNT_BILLING` = `each`                 | cada espacio de cliente tiene su plan y paga por sí mismo                     | sin «cubierto»; la hoja de límite se abre igual en el tope de la agencia               |
 
 La web no lee esto de su propia configuración: pregunta a `GET /app/capabilities` y `GET /me/context`, y manda el backend.
 Además, el plan tiene que **incluir** la función (`branding`, `white_label`, `custom_domain`) para que una empresa la tenga: el interruptor
@@ -20,7 +20,7 @@ dice lo que ofrece la app y el plan dice lo que recibe cada empresa. Todo lo de 
 
 > **¿Es estándar?** Sí. Un logo y un color de acento por espacio de trabajo es lo que hacen Slack, Notion y Linear; una
 > dirección de inicio de sesión con la marca de cada cliente («white label») es el estándar de las herramientas B2B que se
-> venden a agencias (HubSpot, Zendesk, Intercom, Mailchimp). Los espacios de clientes bajo una cuenta de agencia, con el
+> venden a agencias (HubSpot, Zendesk, Intercom, Mailchimp). Los espacios de cliente bajo una cuenta de agencia, con el
 > equipo de la agencia entrando en ellos, es el modelo de los administradores de Google Ads y Meta Business, de los portales
 > de socios de HubSpot y de las cuentas Collaborator de Shopify.
 
@@ -169,7 +169,7 @@ pregunta nada a nadie.
 
 ## La agencia
 
-Una **agencia** es una empresa que maneja **espacios de clientes** (client workspaces): cada cliente es una empresa
+Una **agencia** es una empresa que maneja **espacios de cliente** (client workspaces): cada cliente es una empresa
 propia, con su gente, plan, datos y facturación, creada bajo la agencia. Úsala cuando tu cliente no es un equipo sino un
 negocio que atiende a muchos: una agencia de redes sociales con un espacio por marca, un contador con un espacio por cliente.
 
@@ -206,7 +206,7 @@ y la página del cliente ofrecen **Pausar** (y **Reanudar** cuando ya está en p
 - **Reanudar** necesita lugar en el plan. Con lugar funciona de una vez («Bella Bakery funciona de nuevo.»). Sin lugar
   (`402 client_workspaces_limit`) se abre la hoja de planes de la app con **Cambiar de plan**, la misma hoja de cuando un
   cliente nuevo no cabe. Pausar otro cliente primero también hace lugar.
-- El backend también pausa espacios solo cuando la agencia pasa a un plan con menos espacios de clientes (los más nuevos
+- El backend también pausa espacios solo cuando la agencia pasa a un plan con menos espacios de cliente (los más nuevos
   primero; ver [Volver a Free](subscriptions.md#volver-a-free)). Esos lo dicen en su (i) y vuelven solos con un plan más
   grande.
 - Un espacio en pausa todavía se puede **entregar** (la entrega lo reanuda para su nuevo dueño) o **cerrar**: su página
@@ -221,14 +221,14 @@ miembros, Vercel pausa proyectos, Atlassian suspende el acceso); los datos esper
 ### El tipo de una empresa: «Agencia» y «Cliente de {agencia}»
 
 El selector de empresas (y su hoja en el teléfono) y **Mi cuenta > Empresas** ponen una marca pequeña junto a cada nombre:
-**Agencia** para una empresa que maneja espacios de clientes, **Cliente de {agencia}** para un espacio de cliente. Una
+**Agencia** para una empresa que maneja espacios de cliente, **Cliente de {agencia}** para un espacio de cliente. Una
 empresa normal no lleva marca. El nombre de la agencia sale solo cuando el backend lo manda; sin él la marca dice solo
 **Cliente** (la web nunca adivina una agencia). Un espacio de cliente en pausa sale ahí en gris, dice **En pausa** con el
 motivo y no se puede entrar; quien lo intenta desde una página vieja llega a **Mi cuenta > Empresas** con un aviso.
 
 ### Acceso del equipo: `/org/team-access`
 
-Una fila por cada rol de la agencia: **qué rol recibe dentro de los espacios de clientes** y **dónde**.
+Una fila por cada rol de la agencia: **qué rol recibe dentro de los espacios de cliente** y **dónde**.
 
 - **Todos los clientes**: todos con ese rol de la agencia entran a cada cliente.
 - **Solo clientes asignados**: solo entran a un cliente las personas que le asignes (**Clientes > un cliente > Personas
@@ -266,7 +266,7 @@ La franja es el **único** lugar donde un espacio de cliente nombra a la agencia
 Con facturación `parent`, un espacio de cliente no tiene suscripción propia. Su página de facturación muestra **Cubierto por
 {agencia}** sin botones de comprar, cambiar ni cancelar (un intento responde `409 covered_by_agency`). La gente del cliente,
 que no debe saber que hay una agencia, lee en cambio «Cubierto por la cuenta que administra este espacio». En la página de
-uso de la **agencia**, la barra **espacios de clientes** muestra cuántos del límite se usan.
+uso de la **agencia**, la barra **espacios de cliente** muestra cuántos del límite se usan.
 
 Con facturación `each`, el cliente paga por sí mismo como cualquier empresa y nada dice «cubierto».
 
@@ -332,6 +332,6 @@ donde deciden), y Mia nunca ve Casa Cafe.
 - La lista de clientes filtra la página que ves, no todas las páginas (el backend aún no tiene búsqueda en
   `/organization/clients`). El filtro de estado tiene **En pausa** como opción propia, así que **Activo** significa
   activo y no en pausa.
-- Los roles que se ofrecen para una regla son los de la propia agencia; un rol que existe solo en los espacios de clientes
+- Los roles que se ofrecen para una regla son los de la propia agencia; un rol que existe solo en los espacios de cliente
   no se puede asignar desde aquí.
 - El logo pasa por la web en una sola petición (hasta unos cientos de KB), no como subida reanudable desde el navegador.

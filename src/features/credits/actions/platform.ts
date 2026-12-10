@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
+import { translationsPatchSchema } from "@/lib/i18n/translations";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { decimalSeparator, minorDigits, toMinorUnits } from "@/features/billing/server";
@@ -72,25 +73,36 @@ const actionPriceDraft = z.object({
   isActive: z.boolean(),
 });
 
+const translationsChange = translationsPatchSchema.nullable();
+
 function changed(): void {
   revalidatePath("/platform/credit-packs");
   revalidatePath("/platform/credit-rates");
   revalidatePath("/platform/credit-prices");
 }
 
-/** Makes a pack (`id` is `null`; `credit_pack.create`) or edits one (`credit_pack.update`: name, active and order only). */
-export async function savePackAction(id: number | null, draft: unknown): Promise<CreditsState> {
+/**
+ * Makes a pack (`id` is `null`; `credit_pack.create`) or edits one (`credit_pack.update`: name, active and order only).
+ * `translations` has only the names that changed in other languages (`null`: none did): the backend merges them.
+ */
+export async function savePackAction(
+  id: number | null,
+  draft: unknown,
+  translations: unknown,
+): Promise<CreditsState> {
   const { session, context } = await requireContext();
   const creating = id === null;
   if (!can(context, creating ? P.packCreate : P.packUpdate)) return { view: FORBIDDEN };
   const parsed = packDraft.safeParse(draft);
-  if (!parsed.success || (!creating && !isId(id))) return { view: INVALID };
+  const texts = translationsChange.safeParse(translations);
+  if (!parsed.success || !texts.success || (!creating && !isId(id))) return { view: INVALID };
   const data = parsed.data;
   const currency = data.currency.toUpperCase();
   let body: Record<string, unknown> = {
     name: data.name,
     is_active: data.isActive,
     sort_order: data.sortOrder,
+    ...(texts.data === null ? {} : { translations: texts.data }),
   };
   if (creating) {
     const price = toMinorUnits(
@@ -141,18 +153,25 @@ export async function saveRateAction(id: number | null, draft: unknown): Promise
 /**
  * Changes what an action costs, its name, its text or whether it charges (`credit_action_price.update`). The actions are
  * declared by the code of the app: there is nothing to create and nothing to delete. The next charge uses the new price.
+ * `translations`: only the texts that changed in other languages (`null`: none did).
  */
-export async function saveActionPriceAction(id: number, draft: unknown): Promise<CreditsState> {
+export async function saveActionPriceAction(
+  id: number,
+  draft: unknown,
+  translations: unknown,
+): Promise<CreditsState> {
   const { session, context } = await requireContext();
   if (!can(context, P.priceUpdate)) return { view: FORBIDDEN };
   const parsed = actionPriceDraft.safeParse(draft);
-  if (!parsed.success || !isId(id)) return { view: INVALID };
+  const texts = translationsChange.safeParse(translations);
+  if (!parsed.success || !texts.success || !isId(id)) return { view: INVALID };
   const { name, description, credits, isActive } = parsed.data;
   const result = await saveActionPrice(session, id, {
     name,
     description: description === "" ? null : description,
     credits,
     is_active: isActive,
+    ...(texts.data === null ? {} : { translations: texts.data }),
   });
   if (!result.ok) return { view: errorViewOf(result.error) };
   changed();

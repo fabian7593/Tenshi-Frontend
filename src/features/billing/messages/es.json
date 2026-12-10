@@ -133,13 +133,15 @@
       "waitUntil": "Usaste todo de {name}. El conteo se reinicia el {date}.",
       "waitAnyUntil": "Usaste todo lo permitido por ahora. El conteo se reinicia el {date}.",
       "change": "Cambiar de plan",
+      "seatsTitle": "Todos tus asientos están ocupados",
+      "seats": "Un asiento es el lugar de una persona. Compra más asientos para traer a más personas.",
       "askOwner": "Pide al dueño o a un admin de la empresa que cambie el plan."
     },
     "over": {
       "title": "{plan} no alcanza para lo que tienes ahora",
       "members": "Tienes {used, plural, one {# persona} other {# personas}} y {plan} permite {limit}. Quita {excess} o elige otro plan.",
       "membersInvited": "Tienes {used, plural, one {# persona} other {# personas}} (contando {invitations, plural, one {# invitación pendiente} other {# invitaciones pendientes}}) y {plan} permite {limit}. Quita {excess} o elige otro plan.",
-      "clientWorkspaces": "Tienes {used, plural, one {# espacio de cliente activo} other {# espacios de clientes activos}} y {plan} permite {limit}. Pausa o entrega {excess} o elige otro plan.",
+      "clientWorkspaces": "Tienes {used, plural, one {# espacio de cliente activo} other {# espacios de cliente activos}} y {plan} permite {limit}. Pausa o entrega {excess} o elige otro plan.",
       "other": "Usas {used} {name} y {plan} permite {limit}. Baja {excess} o elige otro plan.",
       "toMembers": "Ir a Miembros",
       "toInvitations": "Ir a Invitaciones",
@@ -148,13 +150,58 @@
     "pause": {
       "line": "Se {total, plural, one {pausará} other {pausarán}} {things}.",
       "people": "{count, plural, one {# persona} other {# personas}}",
-      "workspaces": "{count, plural, one {# espacio de cliente} other {# espacios de clientes}}",
+      "workspaces": "{count, plural, one {# espacio de cliente} other {# espacios de cliente}}",
       "both": "{people} y {workspaces}",
       "nothingDeleted": "No se borra nada; vuelven solos si subes de plan.",
       "invitations": "{count, plural, one {Se cancela # invitación pendiente.} other {Se cancelan # invitaciones pendientes.}} Puedes enviarlas de nuevo después.",
       "fits": "Todo lo que tienes cabe en {name}: no se pausará nada.",
       "chooseMembers": "Elegir quién sigue activo",
       "chooseClients": "Elegir qué clientes siguen activos"
+    },
+    "seats": {
+      "label": "Asientos",
+      "people": "Número de personas",
+      "less": "Una persona menos",
+      "more": "Una persona más",
+      "total": "{seats, plural, one {# persona} other {# personas}} · {price}",
+      "min": "Ahora {min, plural, one {hay # persona} other {hay # personas}}, contando las invitaciones. Es lo mínimo que puedes elegir.",
+      "count": "{seats, plural, one {# asiento} other {# asientos}}",
+      "each": "{seats, plural, one {# asiento} other {# asientos}} × {price}",
+      "have": "Tienes {seats, plural, one {# asiento} other {# asientos}}.",
+      "used": "{used} de {seats} en uso",
+      "change": "Cambiar asientos",
+      "fixed": "Este plan se paga por un tiempo fijo: eliges los asientos de nuevo cuando compres el próximo.",
+      "dateStays": "Tu fecha de cobro no cambia.",
+      "invite": "Invitar personas",
+      "scheduled": "Desde el {date} tendrás {seats, plural, one {# asiento} other {# asientos}}.",
+      "scheduledPlan": "Cambia a {plan} con {seats, plural, one {# asiento} other {# asientos}} el {date}.",
+      "undone": "Listo. Conservas los asientos que tienes.",
+      "paidAlready": "El próximo periodo ya está pagado con el nuevo número de asientos, así que este cambio no se puede deshacer.",
+      "dialog": {
+        "body": "Un asiento es el lugar de una persona.",
+        "now": "Es lo que tienes hoy. Elige otro número para ver qué cambia.",
+        "loading": "Calculando lo que pagas…",
+        "moreNow": "Hoy pagas {amount} por {added, plural, one {# asiento más} other {# asientos más}}, hasta el {date}. Después, {price}. Tu fecha de cobro no cambia.",
+        "moreFree": "Sin cobro hoy: tienes {seats, plural, one {# asiento} other {# asientos}} desde ahora. Desde el {date} pagas {price}.",
+        "lessLater": "Desde el {date} tendrás {seats, plural, one {# asiento} other {# asientos}} y pagarás {price}. Hoy no cambia nada.",
+        "lessNow": "Tienes {seats, plural, one {# asiento} other {# asientos}} desde ahora. Desde el {date} pagas {price}.",
+        "overTitle": "No hay un asiento para todos",
+        "over": "Tienes {used, plural, one {# persona} other {# personas}}, contando las invitaciones, y elegiste {seats, plural, one {# asiento} other {# asientos}}. Quita {excess} primero o elige más asientos.",
+        "toPay": "Continuar al pago",
+        "confirm": "Confirmar",
+        "doneNow": "Listo. Tienes {seats, plural, one {# asiento} other {# asientos}}.",
+        "doneLater": "Listo. Desde el {date} tendrás {seats, plural, one {# asiento} other {# asientos}}."
+      },
+      "offer": {
+        "title": "{seats, plural, one {Tu único asiento está ocupado} other {Los # asientos están ocupados}}",
+        "body": "Compra un asiento más para traer a otra persona.",
+        "price": "Hoy pagas {amount}, hasta el {date}. Después, {price} por {seats, plural, one {# asiento} other {# asientos}}.",
+        "free": "Sin cobro hoy. Desde el {date} pagas {price} por {seats, plural, one {# asiento} other {# asientos}}.",
+        "buy": "Comprar 1 asiento más",
+        "several": "Comprar varios",
+        "done": "Listo. Tienes {seats, plural, one {# asiento} other {# asientos}} y ya puedes invitar.",
+        "ask": "Pide al dueño o a un admin de la empresa que compre un asiento."
+      }
     },
     "backTo": {
       "title": "¿Volver a {name}?",
@@ -171,6 +218,7 @@
         "change": "Pasas al plan nuevo ahora y pagas solo la diferencia.",
         "renew": "Paga un periodo más de tu plan.",
         "trial": "Guarda tu tarjeta para empezar la prueba gratis. Hoy no se cobra nada.",
+        "seats": "Hoy pagas solo por el tiempo que queda de tu periodo.",
         "pack": "Revisa tu paquete y elige cómo pagar. Los créditos llegan cuando se confirma el pago."
       },
       "back": "Volver",
@@ -193,6 +241,9 @@
         "trialNote": "Tu prueba gratis dura {days, plural, one {# día} other {# días}}. Puedes cancelar antes de que termine y no se cobra nada.",
         "discount": "Descuento del cupón",
         "creditRenew": "Crédito que tienes",
+        "seatsAdded": "Agregas hoy",
+        "seatsAddedUntil": "{seats, plural, one {# asiento, pagado} other {# asientos, pagados}} hasta el {date}",
+        "seatsAfter": "Desde el {date}",
         "downgradeNote": "Después de este período tu plan cambia a {plan} el {date}."
       },
       "method": {
@@ -388,6 +439,11 @@
       "replaces": "Si compras un plan, ocupa el lugar de este.",
       "seePlans": "Ver planes",
       "renews": "Sin cobro",
+      "people": {
+        "label": "Personas",
+        "hint": "Cuántas personas caben con este plan. Déjalo vacío para usar el límite del plan.",
+        "invalid": "Escribe un número entero del 1 al {max}."
+      },
       "length": "Cuánto dura",
       "lengths": {
         "forever": "Sin fecha de fin",
@@ -526,6 +582,18 @@
         "month": "{count, plural, one {por 1 mes} other {por # meses}}",
         "year": "{count, plural, one {por 1 año} other {por # años}}"
       },
+      "perSeat": {
+        "day": "{count, plural, one {por persona al día} other {por persona cada # días}}",
+        "week": "{count, plural, one {por persona a la semana} other {por persona cada # semanas}}",
+        "month": "{count, plural, one {por persona al mes} other {por persona cada # meses}}",
+        "year": "{count, plural, one {por persona al año} other {por persona cada # años}}"
+      },
+      "perSeatPrepaid": {
+        "day": "{count, plural, one {por persona por 1 día} other {por persona por # días}}",
+        "week": "{count, plural, one {por persona por 1 semana} other {por persona por # semanas}}",
+        "month": "{count, plural, one {por persona por 1 mes} other {por persona por # meses}}",
+        "year": "{count, plural, one {por persona por 1 año} other {por persona por # años}}"
+      },
       "trial": {
         "noCard": "{days, plural, one {# día gratis} other {# días gratis}}, sin tarjeta",
         "card": "{days, plural, one {# día gratis} other {# días gratis}}. Te pedimos la tarjeta ahora y no se cobra nada hasta el {date}."
@@ -542,7 +610,7 @@
       },
       "metrics": {
         "members": "personas",
-        "client_workspaces": "espacios de clientes",
+        "client_workspaces": "espacios de cliente",
         "exports_per_month": "exportaciones"
       },
       "features": {
@@ -702,6 +770,19 @@
       "amount": "Monto",
       "amountHint": "En {currency}, con decimales, por ejemplo 9,99. Es el precio final.",
       "amountPreview": "Se guardará como {amount}.",
+      "amountPerson": "Monto por persona",
+      "charge": {
+        "label": "Se cobra",
+        "company": "Por empresa",
+        "companyHint": "Un solo precio, tenga las personas que tenga.",
+        "person": "Por persona",
+        "personHint": "La empresa elige cuántas personas y paga por cada una.",
+        "offLifetime": "No con un pago único: no hay otro cobro donde sumar personas.",
+        "offSeats": "Los asientos están apagados en esta app. Enciéndelos en el backend (TENANCY.SEATS) para cobrar por persona.",
+        "exampleCompany": "Con {people} personas o con 100, la empresa paga {price}.",
+        "examplePerson": "{people} personas pagan {price}.",
+        "agency": "Cada cliente de la agencia también podrá tener esa cantidad de personas. Para agencias conviene un precio por empresa."
+      },
       "interval": "Periodo",
       "intervals": {
         "day": "Día",

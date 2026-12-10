@@ -95,6 +95,9 @@ export function SignInForm({
           <>
             <input type="hidden" name="plan" value={plan.plan} />
             {plan.price === null ? null : <input type="hidden" name="price" value={plan.price} />}
+            {plan.seats === undefined ? null : (
+              <input type="hidden" name="seats" value={plan.seats} />
+            )}
           </>
         )}
         <Field label={t("signIn.email")}>

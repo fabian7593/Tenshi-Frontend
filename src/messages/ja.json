@@ -115,7 +115,7 @@
       "invitation_expired": "この招待は期限切れです。新しい招待を依頼してください。",
       "invitation_email": "この招待は別のメールアドレスに送られたものです。",
       "resend_limit": "この招待の送信回数が上限に達しました。",
-      "seats_limit": "プランに空きシートがありません（{limit}席中{used}席を使用中）。",
+      "seats_limit": "プランに空きシートがありません（{limit}シート中{used}シートを使用中）。",
       "forbidden_level": "自分と同じレベル以上の人にはこの操作を行えません。",
       "self_change": "自分のロールは変更できません。",
       "not_assignable": "このロールは会社では割り当てられません。",
@@ -220,6 +220,16 @@
       "size": "1ページの行数",
       "perPage": "1ページに{count}件"
     },
+    "translations": {
+      "title": "翻訳",
+      "hint": "任意です。空のままの項目は、元のテキストが表示されます。",
+      "tabs": "翻訳の言語",
+      "missing": "未翻訳",
+      "original": "元のテキスト",
+      "name": "名前（{language}）",
+      "description": "説明（{language}）",
+      "uses": "空の場合は元のテキスト「{text}」が表示されます。"
+    },
     "stepper": {
       "label": "手順"
     },
@@ -283,11 +293,6 @@
       "title": "{agency}のクライアント",
       "current": "現在ここにいます",
       "pausedNote": "一時停止中です。エージェンシーが「クライアント」から再開するまで誰も入れません。"
-    },
-    "roles": {
-      "owner": "オーナー",
-      "admin": "管理者",
-      "member": "メンバー"
     },
     "company": {
       "name": "会社名",

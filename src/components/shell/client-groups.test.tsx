@@ -39,13 +39,10 @@ describe("client spaces in the switcher", () => {
 });
 
 describe("roleLabelOf", () => {
-  const translate = (code: string) => ({ owner: "Owner" })[code] ?? null;
-
-  it("prefers the name the company gave the role, then the code translated, then the code", () => {
-    expect(roleLabelOf({ role: "CUSTOMER", roleName: "Client" }, translate)).toBe("Client");
-    expect(roleLabelOf({ role: "owner", roleName: null }, translate)).toBe("Owner");
-    expect(roleLabelOf({ role: "org_owner", roleName: "  " }, translate)).toBe("org_owner");
-    expect(roleLabelOf({ role: "" }, translate)).toBeNull();
-    expect(roleLabelOf({}, translate)).toBeNull();
+  it("shows the name as the backend sends it, and nothing for a role that no longer exists", () => {
+    expect(roleLabelOf({ roleName: " Propietario " })).toBe("Propietario");
+    expect(roleLabelOf({ roleName: "  " })).toBeNull();
+    expect(roleLabelOf({ roleName: null })).toBeNull();
+    expect(roleLabelOf({})).toBeNull();
   });
 });

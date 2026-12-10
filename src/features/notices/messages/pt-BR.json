@@ -51,6 +51,10 @@
         "bodyNoBalance": "Esta ação custa {cost, plural, one {# crédito} other {# créditos}} e você não tem o suficiente.",
         "askOwner": "Peça ao proprietário ou a um administrador da empresa para comprar um pacote."
       },
+      "seats": {
+        "title": "Não há assento livre",
+        "body": "Um assento é o lugar de uma pessoa, e todos estão ocupados."
+      },
       "upgrade": {
         "title": "Seu plano não inclui isto",
         "body": "Você atingiu um limite do seu plano, ou este recurso não faz parte dele. Mude de plano para continuar.",

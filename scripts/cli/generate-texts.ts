@@ -180,9 +180,14 @@ const fill = (text: string, values: Record<string, string>): string =>
 /** Text of a reason of the backend: English always; the other languages when the spec has them. */
 export type ReasonText = { en: string } & Partial<Record<Language, string>>;
 
+/** A title inside a sentence: "Credit packs" is "credit packs", and "AI credit rates" stays as it is. */
+const inSentence = (title: string): string =>
+  /^\p{Lu}\p{Lu}/u.test(title) ? title : title.charAt(0).toLowerCase() + title.slice(1);
+
 /** The texts of a feature that come from its contract: they are in English, whatever the language of the file. */
 export interface ContractTexts {
   module: string;
+  /** What the rows are called ("Credit packs"). */
   title: string;
   columns: Record<string, string>;
   /** Only for a feature with a detail page or a form. */
@@ -212,7 +217,7 @@ export function featureMessages(texts: ContractTexts, language: Language): Gener
   const tree = {
     nav: { title },
     title,
-    description: fill(phrases.description, { name: module }),
+    description: fill(phrases.description, { name: inSentence(title) }),
     search: phrases.search,
     yes: phrases.yes,
     no: phrases.no,

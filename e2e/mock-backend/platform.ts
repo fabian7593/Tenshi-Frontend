@@ -987,6 +987,8 @@ export function createPlatformMock(
     reset,
     publicRoute,
     actorRoute,
+    /** Test control: the notices the platform sends by itself are in the list too. */
+    addSystemNotices: templates.addSystemNotices,
     /** Test control: someone else writes a version of a template (`POST /Notification/add`). */
     addTemplate: (body: Record<string, unknown>) => {
       templates.route({

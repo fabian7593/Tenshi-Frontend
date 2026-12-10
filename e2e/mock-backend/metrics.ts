@@ -40,13 +40,16 @@ const day = (text: string | null): number | null => {
 };
 
 export function createMetricsMock() {
-  const state = { empty: false };
+  /** `paidSeats`: the seats of the subscriptions paid per person; with none, no screen speaks about seats. */
+  const state = { empty: false, paidSeats: 0 };
   return {
     reset: () => {
       state.empty = false;
+      state.paidSeats = 0;
     },
     control: (body: Record<string, unknown>) => {
       if (typeof body.empty === "boolean") state.empty = body.empty;
+      if (typeof body.paidSeats === "number") state.paidSeats = body.paidSeats;
       return { ...state };
     },
     route: (call: Call, holds: (permission: string) => boolean): Reply | null => {
@@ -111,6 +114,7 @@ export function createMetricsMock() {
             paused: count(1),
           },
           complimentary_active: count(2),
+          paid_seats: count(state.paidSeats),
           plans: empty
             ? []
             : [
@@ -118,10 +122,17 @@ export function createMetricsMock() {
                   plan_code: "pro",
                   plan_name: "Pro",
                   subscribers: 8,
+                  paid_seats: 0,
                   mrr: { USD: usd - 4500, CRC: 450_000 },
                 },
-                { plan_code: "agency", plan_name: "Agency", subscribers: 4, mrr: { USD: 4500 } },
-                { plan_code: "old", plan_name: null, subscribers: 1, mrr: {} },
+                {
+                  plan_code: "agency",
+                  plan_name: "Agency",
+                  subscribers: 4,
+                  paid_seats: state.paidSeats,
+                  mrr: { USD: 4500 },
+                },
+                { plan_code: "old", plan_name: null, subscribers: 1, paid_seats: 0, mrr: {} },
               ],
           new_subscriptions: count(Math.round(days / 6)),
           trials_started: trialsStarted,

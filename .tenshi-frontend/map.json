@@ -177,6 +177,8 @@
     "tests": [
       "billing/actions/checkout.test.ts",
       "billing/actions/money-actions.test.ts",
+      "billing/actions/plans.test.ts",
+      "billing/actions/seats.test.ts",
       "billing/actions/subscription.test.ts",
       "billing/actions/subscriptions-admin.test.ts",
       "billing/admin-rules.test.ts",
@@ -189,6 +191,7 @@
       "billing/components/gift.test.tsx",
       "billing/components/plan-fit.test.tsx",
       "billing/components/provider-panels.test.tsx",
+      "billing/components/seats.test.tsx",
       "billing/coupon-admin-rules.test.ts",
       "billing/coupon-rules.test.ts",
       "billing/dal/return-host.test.ts",
@@ -210,6 +213,7 @@
       "billing/return-rules.test.ts",
       "billing/route-handlers-admin.test.ts",
       "billing/route-handlers.test.ts",
+      "billing/seat-rules.test.ts",
       "billing/subscription-rules.test.ts",
       "billing/usage-rules.test.ts"
     ]
@@ -337,6 +341,7 @@
       "GET /usernotification/mine",
       "GET /usernotification/unread_count",
       "POST /Notification/add",
+      "POST /Notification/restore",
       "POST /Notification/send_test",
       "PUT /Notification/edit",
       "PUT /usernotification/mark_read",
@@ -344,8 +349,10 @@
     ],
     "tests": [
       "notification/bell-url.test.ts",
+      "notification/components/notice-panel.test.tsx",
       "notification/components/notification-row.test.tsx",
       "notification/components/template-editor.test.tsx",
+      "notification/notice-rules.test.ts",
       "notification/notification.generated.test.ts",
       "notification/template-actions.test.ts",
       "notification/versions.test.ts"

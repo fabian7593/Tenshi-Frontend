@@ -1,5 +1,6 @@
 import type { createPlansMock } from "./plans";
 import type { Call, Reply } from "./platform";
+import { seatsOf } from "./seats";
 import type { MockUser } from "./users";
 
 /**
@@ -17,6 +18,8 @@ interface Consent {
 interface Intent {
   plan_code: string;
   price_id: number | null;
+  /** The people of a price per person (backend 2.1r); `null` with any other price. */
+  quantity: number | null;
 }
 
 const envelope = (status: number, message: string, data: unknown, info: string | null) => ({
@@ -61,9 +64,11 @@ export function createIntentsMock(plans: Plans) {
     const plan = plans.lookup.plan(body.plan_code);
     if (plan === undefined || plan.status !== "active" || !plan.is_public) return null;
     const priceId = typeof body.price_id === "number" ? body.price_id : null;
-    if (priceId !== null && !plan.prices.some((p) => p.id === priceId && p.status === "active"))
-      return null;
-    return { plan_code: plan.code, price_id: priceId };
+    const price = plan.prices.find((p) => p.id === priceId && p.status === "active");
+    if (priceId !== null && price === undefined) return null;
+    const quantity = price === undefined ? null : seatsOf(price, body.quantity);
+    if (quantity === undefined) return null;
+    return { plan_code: plan.code, price_id: priceId, quantity };
   };
 
   return {

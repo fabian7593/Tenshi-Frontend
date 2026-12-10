@@ -182,6 +182,30 @@ describe("crud: forms, detail and delete confirmation", () => {
     expect(content("messages/ja.json")).toContain("このレコードを削除しますか？");
   });
 
+  it("names the screen with the titles of the contract, and only guesses when there is none", () => {
+    const titled = (title?: string, plural?: string) => {
+      const { Thing, ...others } = crudDoc.components.schemas;
+      const schemas = { ...others, Thing: { ...Thing, title, "x-title-plural": plural } };
+      const planned = planFeature({ ...crudDoc, components: { schemas } }, spec);
+      const file = planned.find((f) => f.path.endsWith("messages/en.json"));
+      const { thing } = JSON.parse(file?.content ?? "") as {
+        thing: { title: string; description: string; nav: { title: string } };
+      };
+      return [thing.nav.title, thing.title, thing.description];
+    };
+    expect(titled("Credit pack", "Credit packs")).toEqual([
+      "Credit packs",
+      "Credit packs",
+      "The credit packs of the platform.",
+    ]);
+    expect(titled("AI credit rate")).toEqual([
+      "AI credit rate",
+      "AI credit rate",
+      "The AI credit rate of the platform.",
+    ]);
+    expect(titled()).toEqual(["Thing", "Thing", "The thing of the platform."]);
+  });
+
   it("writes only the languages it is asked for", () => {
     const paths = planFeature(crudDoc, spec, ["en", "ja"])
       .map((f) => f.path)
@@ -492,6 +516,7 @@ describe("select options, system rows and reasons", () => {
             ...crudDoc.components.schemas.Thing.properties,
             is_system: { type: "boolean" },
             language: { type: ["string", "null"] },
+            parts: { type: ["array", "null"] },
           },
         },
         ThingInput: {
@@ -515,10 +540,17 @@ describe("select options, system rows and reasons", () => {
   const content = (suffix: string): string =>
     files.find((f) => f.path.endsWith(suffix))?.content ?? "";
 
+  it("lets a field with no simple type be missing when the contract does not require it", () => {
+    expect(content("schemas.generated.ts")).toContain("parts: z.unknown().optional(),");
+  });
+
   it("takes the options of a field from the capabilities, with an empty option when optional", () => {
     const form = content("thing-form.generated.tsx");
     expect(form).toContain("capOptions.language");
-    expect(form).toContain("optionsOf(capOptions.language ?? [], row?.language, true)");
+    // A language is read with its name ("Español"), not with its code
+    expect(form).toContain(
+      "optionsOf(capOptions.language ?? [], row?.language, true, languageName)",
+    );
     expect(content("crud-pages.generated.tsx")).toContain(
       'capabilityList(await loadCapabilities(), "notifications.languages")',
     );

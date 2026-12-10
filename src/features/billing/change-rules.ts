@@ -22,6 +22,11 @@ export interface ChangeQuote {
   /** What is charged at the moment of the change, in minor units (0 when nothing is). */
   chargeNow: number;
   leftoverCredit: number;
+  /** The seats before and after, only for a price per person (`null` otherwise). */
+  fromQuantity: number | null;
+  toQuantity: number | null;
+  /** Until when `chargeNow` pays the seats added (more seats on the same price); `null` in any other change. */
+  addedSeatsUntil: string | null;
   effectiveAt: string;
   newPeriodStart: string;
   newPeriodEnd: string;

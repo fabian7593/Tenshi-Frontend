@@ -41,6 +41,15 @@ describe("quotaNoticeOf", () => {
     expect(quotaNoticeOf(http(402, { reason: "insufficient_credits" }))).toBeNull();
   });
 
+  it("offers more seats, not another plan, when the plan is paid per person", () => {
+    const refusal = { reason: "seats_limit", metric: "members" };
+    expect(quotaNoticeOf(http(402, { ...refusal, per_seat: true }))).toEqual({ kind: "seats" });
+    expect(quotaNoticeOf(http(402, { ...refusal, per_seat: false }))).toEqual({
+      kind: "upgrade",
+      metric: "members",
+    });
+  });
+
   it("ignores a metric name that is not a plain key", () => {
     expect(quotaNoticeOf(http(402, { metric: "<script>" }))).toEqual({
       kind: "upgrade",
