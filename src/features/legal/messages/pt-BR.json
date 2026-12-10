@@ -1,0 +1,24 @@
+{
+  "legal": {
+    "terms": { "title": "Termos de serviço" },
+    "privacy": { "title": "Política de privacidade" },
+    "template": "Este é um texto de exemplo que vem com o modelo. Troque-o pelo seu antes de abrir ao público.",
+    "consents": {
+      "legend": "Termos e privacidade",
+      "accept": {
+        "terms": "Aceito os <link>termos de serviço</link>.",
+        "privacy": "Aceito a <link>política de privacidade</link>.",
+        "other": "Aceito: {type}."
+      },
+      "required": "Você precisa aceitar isto para continuar."
+    },
+    "gate": {
+      "metaTitle": "Aceite os termos",
+      "title": "Aceite os termos para continuar",
+      "description": "Atualizamos os textos abaixo. Aceite-os para continuar usando o app.",
+      "submit": "Aceitar e continuar",
+      "failed": "Não foi possível salvar sua resposta. Tente de novo.",
+      "account": "Ir para minha conta"
+    }
+  }
+}

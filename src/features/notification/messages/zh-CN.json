@@ -1,0 +1,133 @@
+{
+  "notification": {
+    "nav": {
+      "title": "通知"
+    },
+    "title": "通知",
+    "description": "平台的通知。",
+    "search": "搜索",
+    "yes": "是",
+    "no": "否",
+    "empty": {
+      "title": "这里还没有内容",
+      "body": "没有与这些筛选条件匹配的内容。"
+    },
+    "columns": {
+      "code": "代码",
+      "type": "类型",
+      "subject": "主题",
+      "email_message": "邮件内容",
+      "notification_message": "通知内容"
+    },
+    "fields": {
+      "action_text": "按钮文字",
+      "action_url": "操作链接",
+      "another_message": "其他内容",
+      "code": "代码",
+      "created_date": "创建日期",
+      "email_message": "邮件内容",
+      "email_template": "邮件模板",
+      "id": "ID",
+      "is_deleted": "已删除",
+      "language": "语言",
+      "notification_message": "通知内容",
+      "required_send_email": "同时发送邮件",
+      "subject": "主题",
+      "text_from_email_message_json": "使用 emailMessages.json 中的文字",
+      "type": "类型",
+      "is_system": "系统"
+    },
+    "helpMore": "关于“{field}”的更多信息",
+    "exampleWord": "示例",
+    "help": {
+      "code": "此通知的唯一名称。系统用它来查找通知，因此不能重复。",
+      "type": "此通知所属的分组。列表来自配置：默认为 GENERAL、SYSTEM、SECURITY 和 BILLING。",
+      "subject": "通知的标题和邮件的主题行。可以直接写文字，也可以写 emailMessages.json 中某条消息的名称。",
+      "email_message": "邮件的正文。可以直接写文字，也可以写 emailMessages.json 中某条消息的名称。",
+      "another_message": "供你自己的页面使用的额外文字。不会用于邮件。",
+      "notification_message": "在应用中显示的文字。不会用于邮件。",
+      "required_send_email": "开启后，此通知也会通过邮件发送。",
+      "text_from_email_message_json": "开启时，邮件的主题和内容不取自此记录，而是按照随通知发送的名称，以收件人的语言在 emailMessages.json 中查找。关闭时，直接使用此处填写的主题和内容。",
+      "email_template": "要使用的邮件模板，不带 .html 扩展名。留空则使用默认模板。",
+      "action_url": "点击通知或邮件中的按钮后前往的地址。",
+      "action_text": "邮件中按钮的文字。如果邮件没有按钮，请留空。",
+      "language": "通知的语言，例如 en 或 zh-CN。留空则使用配置中设置的语言。",
+      "is_system": "是 = 平台需要它：你可以编辑文字，但不能删除。"
+    },
+    "examples": {
+      "code": "welcome_user",
+      "type": "GENERAL",
+      "subject": "欢迎使用本平台",
+      "email_message": "你好，你的账户已准备就绪。",
+      "another_message": "欢迎！你的账户已准备就绪。",
+      "notification_message": "你的账户已准备就绪。",
+      "email_template": "notificationEmail",
+      "action_url": "https://example.com/start",
+      "action_text": "开始使用",
+      "language": "zh-CN"
+    },
+    "new": "新建记录",
+    "newDescription": "填写各项内容并保存。",
+    "requiredNote": "标有 * 的为必填项。",
+    "editTitle": "编辑记录",
+    "detailTitle": "记录",
+    "emptyValue": "空",
+    "protected": "系统",
+    "detailDescription": "此记录保存的所有内容。",
+    "actions": {
+      "open": "打开",
+      "edit": "编辑"
+    },
+    "form": {
+      "create": "创建",
+      "save": "保存更改",
+      "cancel": "取消"
+    },
+    "delete": {
+      "action": "删除",
+      "title": "要删除此记录吗？",
+      "body": "它将从列表中移除。无法在此处撤销。",
+      "cancel": "取消"
+    },
+    "errors": {
+      "forbidden": "你没有执行此操作的权限。",
+      "invalid": "未保存：请填写或修正突出显示的内容。",
+      "unavailable": "服务没有响应。请稍后重试。",
+      "backend": "服务器拒绝了此更改。",
+      "notFound": "此记录已不存在。",
+      "reasons": {
+        "invalid_type": "此类型不在服务器接受的列表中。请从列表中选择。",
+        "code_immutable": "通知创建后，其代码无法更改。",
+        "system_notification": "无法删除系统通知。"
+      }
+    },
+    "sendTest": {
+      "action": "给我发送测试",
+      "done": "测试已发送",
+      "via": "发送方式：{channels}",
+      "channel": {
+        "email": "邮件",
+        "app": "应用"
+      },
+      "error": {
+        "forbidden": "你没有发送测试的权限。",
+        "invalid": "无法发送此通知。",
+        "notFound": "此通知已不存在。",
+        "rateLimited": "测试次数过多。请等待一分钟后重试。",
+        "unavailable": "无法发送测试。请稍后重试。"
+      }
+    },
+    "bell": {
+      "read": "已读",
+      "unread": "未读",
+      "title": "通知",
+      "description": "发送给你的所有内容，最新的在前。",
+      "markAll": "全部标为已读",
+      "emptyTitle": "没有新通知",
+      "emptyBody": "新通知会显示在这里。",
+      "error": "无法加载通知。",
+      "retry": "重试",
+      "list": "你的通知"
+    }
+  }
+}

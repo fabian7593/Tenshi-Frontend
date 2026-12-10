@@ -41,6 +41,8 @@ Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=ha
 | [Despliegue](docs/es/deployment.md)                          | [Deployment](docs/en/deployment.md)                   |
 | [Pruebas](docs/es/testing.md)                                | [Testing](docs/en/testing.md)                         |
 | [Generador y skills](docs/es/generator.md)                   | [Generator and skills](docs/en/generator.md)          |
+| [Idiomas](docs/es/languages.md)                              | [Languages](docs/en/languages.md)                     |
+| [Glosario de traducción](docs/es/i18n-glossary.md)           | [Translation glossary](docs/en/i18n-glossary.md)      |
 
 ## Comandos
 

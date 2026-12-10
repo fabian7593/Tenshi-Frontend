@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   PROOF_MAX_BYTES,
   PROOF_TYPES,
-  formatSize,
   hasPreview,
   proofFailureOf,
   proofAcceptOf,
@@ -60,11 +59,5 @@ describe("the receipt of a transfer", () => {
     expect(proofFailureOf(404)).toBe("closed");
     expect(proofFailureOf(429)).toBe("tooMany");
     expect(proofFailureOf(500)).toBe("other");
-  });
-
-  it("writes sizes", () => {
-    expect(formatSize(500)).toBe("500 B");
-    expect(formatSize(2048)).toBe("2 KB");
-    expect(formatSize(5 * 1024 * 1024)).toBe("5.0 MB");
   });
 });

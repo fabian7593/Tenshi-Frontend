@@ -1,0 +1,133 @@
+{
+  "notification": {
+    "nav": {
+      "title": "Notificações"
+    },
+    "title": "Notificações",
+    "description": "As notificações da plataforma.",
+    "search": "Buscar",
+    "yes": "Sim",
+    "no": "Não",
+    "empty": {
+      "title": "Ainda não há nada aqui",
+      "body": "Nada corresponde a estes filtros."
+    },
+    "columns": {
+      "code": "Código",
+      "type": "Tipo",
+      "subject": "Assunto",
+      "email_message": "Mensagem do e-mail",
+      "notification_message": "Mensagem da notificação"
+    },
+    "fields": {
+      "action_text": "Texto do botão",
+      "action_url": "Link da ação",
+      "another_message": "Outra mensagem",
+      "code": "Código",
+      "created_date": "Criada em",
+      "email_message": "Mensagem do e-mail",
+      "email_template": "Modelo do e-mail",
+      "id": "Id",
+      "is_deleted": "Excluída",
+      "language": "Idioma",
+      "notification_message": "Mensagem da notificação",
+      "required_send_email": "Enviar também por e-mail",
+      "subject": "Assunto",
+      "text_from_email_message_json": "Usar os textos de emailMessages.json",
+      "type": "Tipo",
+      "is_system": "Do sistema"
+    },
+    "helpMore": "Mais sobre {field}",
+    "exampleWord": "Exemplo",
+    "help": {
+      "code": "Nome único desta notificação. O sistema usa esse nome para encontrá-la, por isso ele não pode se repetir.",
+      "type": "O grupo da notificação. A lista vem da configuração: GENERAL, SYSTEM, SECURITY e BILLING por padrão.",
+      "subject": "O título da notificação e o assunto do e-mail. Você pode escrever o texto ou o nome de uma mensagem de emailMessages.json.",
+      "email_message": "O corpo do e-mail. Você pode escrever o texto ou o nome de uma mensagem de emailMessages.json.",
+      "another_message": "Um texto extra para suas próprias telas. Não é usado no e-mail.",
+      "notification_message": "O texto que aparece no app. Não é usado no e-mail.",
+      "required_send_email": "Ative para enviar esta notificação também por e-mail.",
+      "text_from_email_message_json": "Quando ativado, o assunto e a mensagem do e-mail não vêm deste registro: são buscados em emailMessages.json pelo nome enviado com a notificação, no idioma de quem a recebe. Quando desativado, o assunto e a mensagem escritos aqui são usados como estão.",
+      "email_template": "O design do e-mail a ser usado, escrito sem a extensão .html. Deixe vazio para usar o design padrão.",
+      "action_url": "Para onde a pessoa vai ao clicar na notificação ou no botão do e-mail.",
+      "action_text": "O texto do botão do e-mail. Deixe vazio se o e-mail não tiver botão.",
+      "language": "O idioma da notificação, por exemplo en ou pt-BR. Deixe vazio para usar o idioma definido na configuração.",
+      "is_system": "Sim = a plataforma precisa dela: você pode editar os textos, mas não excluí-la."
+    },
+    "examples": {
+      "code": "boas_vindas_usuario",
+      "type": "GENERAL",
+      "subject": "Boas-vindas à plataforma",
+      "email_message": "Olá, sua conta está pronta.",
+      "another_message": "Boas-vindas! Sua conta está pronta.",
+      "notification_message": "Sua conta está pronta.",
+      "email_template": "notificationEmail",
+      "action_url": "https://example.com/start",
+      "action_text": "Começar",
+      "language": "pt-BR"
+    },
+    "new": "Novo registro",
+    "newDescription": "Preencha os campos e salve.",
+    "requiredNote": "Os campos marcados com * são obrigatórios.",
+    "editTitle": "Editar registro",
+    "detailTitle": "Registro",
+    "emptyValue": "Vazio",
+    "protected": "Do sistema",
+    "detailDescription": "Tudo o que está salvo sobre este registro.",
+    "actions": {
+      "open": "Abrir",
+      "edit": "Editar"
+    },
+    "form": {
+      "create": "Criar",
+      "save": "Salvar alterações",
+      "cancel": "Cancelar"
+    },
+    "delete": {
+      "action": "Excluir",
+      "title": "Excluir este registro?",
+      "body": "Ele será removido da lista. Isto não pode ser desfeito por aqui.",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "forbidden": "Você não tem permissão para fazer isto.",
+      "invalid": "Não foi salvo: preencha ou corrija os campos destacados.",
+      "unavailable": "O serviço não respondeu. Tente de novo em instantes.",
+      "backend": "O servidor recusou a mudança.",
+      "notFound": "Este registro não existe mais.",
+      "reasons": {
+        "invalid_type": "Este tipo não está na lista que o servidor aceita. Escolha um da lista.",
+        "code_immutable": "O código de uma notificação não pode ser alterado depois de criado.",
+        "system_notification": "As notificações do sistema não podem ser excluídas."
+      }
+    },
+    "sendTest": {
+      "action": "Enviar um teste para mim",
+      "done": "Teste enviado",
+      "via": "Enviado por {channels}",
+      "channel": {
+        "email": "e-mail",
+        "app": "app"
+      },
+      "error": {
+        "forbidden": "Você não tem permissão para enviar testes.",
+        "invalid": "Esta notificação não pode ser enviada.",
+        "notFound": "Esta notificação não existe mais.",
+        "rateLimited": "Muitos testes. Espere um minuto e tente de novo.",
+        "unavailable": "Não foi possível enviar o teste. Tente de novo em instantes."
+      }
+    },
+    "bell": {
+      "read": "lida",
+      "unread": "não lida",
+      "title": "Notificações",
+      "description": "Tudo o que foi enviado para você, do mais novo ao mais antigo.",
+      "markAll": "Marcar todas como lidas",
+      "emptyTitle": "Tudo em dia por aqui",
+      "emptyBody": "As novas notificações vão aparecer aqui.",
+      "error": "Não foi possível carregar as notificações.",
+      "retry": "Tentar de novo",
+      "list": "Suas notificações"
+    }
+  }
+}

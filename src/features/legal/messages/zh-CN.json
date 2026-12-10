@@ -1,0 +1,24 @@
+{
+  "legal": {
+    "terms": { "title": "服务条款" },
+    "privacy": { "title": "隐私政策" },
+    "template": "这是模板自带的示例文本。在向公众开放之前，请替换为你自己的文本。",
+    "consents": {
+      "legend": "条款与隐私",
+      "accept": {
+        "terms": "我接受<link>服务条款</link>。",
+        "privacy": "我接受<link>隐私政策</link>。",
+        "other": "我接受：{type}。"
+      },
+      "required": "你需要接受此项才能继续。"
+    },
+    "gate": {
+      "metaTitle": "接受条款",
+      "title": "接受条款以继续",
+      "description": "我们更新了以下文本。请接受它们以继续使用应用。",
+      "submit": "接受并继续",
+      "failed": "无法保存你的选择，请重试。",
+      "account": "前往我的账户"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import {
   capabilityWarnings,
   resolveBilling,
   resolveFeatures,
+  resolveLocales,
 } from "./index";
 
 const features = defaultConfig().FEATURES;
@@ -14,7 +15,23 @@ const all = capabilitiesWireSchema.parse({
   two_factor: true,
   oauth_providers: ["github", "google"],
   news_emails: true,
-  languages: ["en", "es"],
+  languages: ["en", "es", "pt-BR", "zh-CN", "ja"],
+});
+
+describe("resolveLocales", () => {
+  const mine = ["en", "es", "pt-BR", "ja"] as const;
+
+  it("offers the languages of the project that the backend also speaks, in the order of the project", () => {
+    expect(resolveLocales(mine, { languages: ["ja", "en", "fr"] })).toEqual(["en", "ja"]);
+    // A backend that writes the codes another way
+    expect(resolveLocales(mine, { languages: ["pt", "es-419"] })).toEqual(["es", "pt-BR"]);
+  });
+
+  it("offers all of the project when the backend did not say, or they have none in common", () => {
+    expect(resolveLocales(mine, null)).toEqual(mine);
+    expect(resolveLocales(mine, {})).toEqual(mine);
+    expect(resolveLocales(mine, { languages: ["fr"] })).toEqual(mine);
+  });
 });
 
 describe("resolveBilling", () => {

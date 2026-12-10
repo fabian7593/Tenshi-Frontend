@@ -10,8 +10,8 @@ export interface BrandPreviewLabels {
   heading: string;
   button: string;
   link: string;
+  /** The whole line, with the name of the app. */
   powered: string;
-  poweredName: string;
 }
 
 /**
@@ -77,8 +77,8 @@ export function BrandPreview({
         </div>
         <div className="px-2 py-1.5 opacity-80">{labels.menuOther}</div>
         {hidePoweredBy ? null : (
-          <div className="mt-auto truncate text-[11px] opacity-80">
-            {labels.powered} {labels.poweredName}
+          <div className="mt-auto text-[11px] leading-tight opacity-80 [overflow-wrap:anywhere]">
+            {labels.powered}
           </div>
         )}
       </div>

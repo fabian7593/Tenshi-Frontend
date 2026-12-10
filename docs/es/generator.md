@@ -26,7 +26,7 @@ En una terminal pregunta antes: para qué es la pantalla, qué operaciones, el �
 Desde el contrato escribe:
 
 - esquemas zod, la llamada DAL de la lista y (en `crud`) una por operación de escritura, y Server Actions que comprueban el permiso con `can`;
-- la página de lista con el `DataTable` estándar, la ruta, `nav.ts` con los permisos, mensajes en inglés y español, y pruebas;
+- la página de lista con el `DataTable` estándar, la ruta, `nav.ts` con los permisos, mensajes en cada idioma activo (mira [Textos en cada idioma](#textos-en-cada-idioma)), y pruebas;
 - el registro de las entradas del menú y de los mensajes.
 
 Solo se reescriben los archivos `*.generated.*`; el resto se escribe solo si no existe. El resultado es determinista. Un módulo (tag) con varios recursos da una pantalla por recurso: el de su `get_all`.
@@ -38,19 +38,39 @@ Solo se reescriben los archivos `*.generated.*`; el resto se escribe solo si no 
 - **Página de detalle** (`/[id]`) con la operación `GET .../get` por id: todos los campos de la fila, con Editar y Eliminar solo para quien puede.
 - **Confirmación de borrado** (`components/<módulo>-delete.generated.tsx`): el `ConfirmDialog` existente, texto claro, botón destructivo, estado cargando y mensaje si falla.
 - **Permisos**: cada Server Action comprueba `can(...)` y cada pieza (botón Nuevo, menú de la fila, Editar, Eliminar, cada ruta) se oculta si el usuario no tiene el permiso.
-- Mensajes en `en` y `es` (`fields`, `form`, `delete`, `errors`, `new`) y pruebas unitarias de los esquemas de entrada.
+- Mensajes (`fields`, `form`, `delete`, `errors`, `new`) en cada idioma activo y pruebas unitarias de los esquemas de entrada.
 
-`detail` genera solo la página de detalle; `crud` genera además los formularios cuando el contrato trae las operaciones de escritura (`POST .../add`, `PUT .../edit`, `DELETE .../delete`). El formulario de editar necesita la operación `get`. Los `messages/*.json` se escriben solo si no existen: para tener las claves nuevas en un feature generado antes, borra sus dos archivos de mensajes y genera de nuevo.
+`detail` genera solo la página de detalle; `crud` genera además los formularios cuando el contrato trae las operaciones de escritura (`POST .../add`, `PUT .../edit`, `DELETE .../delete`). El formulario de editar necesita la operación `get`. Los `messages/*.json` se escriben solo si no existen: para tener las claves nuevas en un feature generado antes, borra sus archivos de mensajes y genera de nuevo.
+
+### Textos en cada idioma
+
+El generador escribe un archivo de mensajes por idioma activo (`I18N.LOCALES`), más `en`, del que parten los demás:
+
+| Texto                                                                                                                     | Qué recibes                                                               |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Las frases que comparten todas las pantallas («Guardar cambios», «¿Eliminar este registro?», «No se guardó: completa o…») | Ya traducidas en en, es, pt-BR, zh-CN y ja, con las palabras del glosario |
+| Las palabras de **tu** módulo (título, etiquetas, ayuda, ejemplos, motivos sin traducción)                                | En inglés en todos los archivos, y anotadas como pendientes de traducir   |
+
+La lista vive en `.tenshi-frontend/untranslated.json` (súbela al repositorio). `npm run messages` imprime lo que falta, como un aviso que no falla:
+
+```
+WARNING  Texts still in English (listed in .tenshi-frontend/untranslated.json); translate them by hand:
+ - src/features/invoice/messages/ja.json: title, columns.number, fields.number, help.number
+```
+
+Abre el archivo de ese idioma, escribe el texto, y sale solo del aviso: un texto que ya no es igual al inglés cuenta como traducido. Si la palabra de verdad es la misma en los dos idiomas («Total», «Plan»), quita su clave de `untranslated.json`.
+
+Los mensajes nunca se reescriben: tus traducciones están a salvo. **¿Activaste un idioma después?** Corre otra vez el mismo `generate feature`: crea solo el archivo que falta y lo registra.
 
 ### Etiquetas
 
-En inglés la etiqueta de un campo (columnas, formularios, detalle) es el `x-label` del contrato; si no hay, el `title`; si no, una `description` corta (60 caracteres como máximo); si no, el nombre humanizado. En español el generador escribe el nombre humanizado y **no traduce**: abre `src/features/<módulo>/messages/es.json` y cambia a mano los textos de `columns` y `fields` (y `errors.reasons`). Nunca se reescriben.
+En inglés la etiqueta de un campo (columnas, formularios, detalle) es el `x-label` del contrato; si no hay, el `title`; si no, una `description` corta (60 caracteres como máximo); si no, el nombre humanizado. Los demás idiomas parten de ese mismo texto.
 
 ### Ayuda en cada campo
 
-Un campo cuya propiedad del contrato trae `description` lleva un botón ⓘ junto a su etiqueta (formularios y detalle). Se abre con el mouse, el teclado y un toque, y muestra la ayuda y el `example` de la propiedad (un marcador como `"<code>"` se ignora). Los textos van a `help.<campo>` y `examples.<campo>` en los mensajes; en español el generador copia el texto en inglés e imprime las claves por traducir.
+Un campo cuya propiedad del contrato trae `description` lleva un botón ⓘ junto a su etiqueta (formularios y detalle). Se abre con el mouse, el teclado y un toque, y muestra la ayuda y el `example` de la propiedad (un marcador como `"<code>"` se ignora). Los textos van a `help.<campo>` y `examples.<campo>` en los mensajes.
 
-Mientras el backend no describa sus campos, lístalos en el archivo de spec y escribe los textos a mano en los dos archivos de mensajes:
+Mientras el backend no describa sus campos, lístalos en el archivo de spec y escribe los textos a mano en los archivos de mensajes:
 
 ```json
 { "helpFields": ["code", "type"], "helpNoExample": ["type"] }
@@ -86,7 +106,7 @@ Todas viven en `.tenshi-frontend/specs/<módulo>.json`. Ejemplo (`notification.j
 
 - **`fieldOptions`**: `"<campo>": "capabilities:<ruta>"` convierte un campo de texto en un select cuyas opciones salen de `/app/capabilities` (la ruta lleva puntos, por ejemplo `notifications.languages`). Un campo opcional lleva una opción vacía; un valor guardado que ya no se ofrece se conserva.
 - **`protectedWhen`**: nombre de un campo booleano de la fila (por ejemplo `is_system`). Esas filas muestran la insignia «Sistema» en la tabla y el detalle, y no tienen Eliminar.
-- **`reasons`**: textos de los códigos `data.reason` que manda el backend (el contrato no los documenta). Van a `errors.reasons.<reason>` en los dos archivos de mensajes; el formulario los muestra bajo el campo y el diálogo de borrar también.
+- **`reasons`**: textos de los códigos `data.reason` que manda el backend (el contrato no los documenta). Pon un texto por idioma; solo `en` es obligatorio, y un idioma sin su texto empieza en inglés y queda anotado como pendiente. Van a `errors.reasons.<reason>` en los archivos de mensajes; el formulario los muestra bajo el campo y el diálogo de borrar también.
 - **`detailActions`**: botones escritos a mano que se colocan en el detalle. `component` es el nombre exportado, `file` el archivo en `components/` y `permission` la operación que debe estar permitida (`update` es el permiso de editar).
 
 ### Campos obligatorios y errores
@@ -108,7 +128,7 @@ Documentos no se puede generar: en el contrato `GET /Document/get_all` devuelve 
 npx tsx scripts/tf.ts generate screen <módulo>/<nombre> --kind=list|detail|form|wizard|dashboard [--dry-run]
 ```
 
-Crea la pantalla y su ruta dentro de un feature existente y añade su `title` y `description` a los dos archivos de mensajes.
+Crea la pantalla y su ruta dentro de un feature existente y añade su `title` y `description` a los archivos de mensajes de cada idioma activo. El título empieza en inglés y queda anotado como pendiente de traducir.
 
 ## Skills para agentes de IA
 

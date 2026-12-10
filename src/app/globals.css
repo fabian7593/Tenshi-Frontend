@@ -48,8 +48,8 @@
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
   --shadow-glow: var(--glow);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--sans-stack);
+  --font-display: var(--display-stack);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease-ui: var(--ease);
 }
@@ -57,12 +57,56 @@
 /* An element that can be pressed right now: hover and pressed styles apply only to it (specs/040, section 8) */
 @custom-variant live (&:not(:disabled, [aria-disabled='true'], [data-disabled]));
 
+/* The fonts of the project: Inter for the text and Unbounded for the titles (both self-hosted by next/font) */
+:root {
+  --sans-stack: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --display-stack: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Chinese and Japanese. Inter and Unbounded have none of their letters, and a font that has them weighs several MB, so the
+   letters come from the fonts of the device (Inter still draws the Latin words and the numbers). The titles use the same
+   fonts in bold: Unbounded next to a system font looks like two texts. Each language names its own fonts, because many
+   characters are drawn differently in China and in Japan. On Windows the Japanese font is the one of its interface
+   (Yu Gothic UI): the regular weight of plain Yu Gothic is too thin to read at the size of a menu. */
+:lang(zh) {
+  --cjk-stack: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+}
+:lang(ja) {
+  --cjk-stack:
+    "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+}
+:lang(zh),
+:lang(ja) {
+  --sans-stack: var(--font-inter), var(--cjk-stack);
+  --display-stack: var(--sans-stack);
+  /* No line starts with a closing mark or a small kana */
+  line-break: strict;
+  /* A little air between a Chinese or Japanese word and a Latin one or a number ("由 Acme 付费"), without typing spaces */
+  text-autospace: normal;
+}
+/* Letter spacing is for Latin capitals: it breaks a Chinese or Japanese word apart. The wordmark keeps its own look. */
+:is(:lang(zh), :lang(ja)):not([data-wordmark]) {
+  letter-spacing: normal !important;
+}
+[data-wordmark] {
+  --display-stack: var(--font-unbounded), var(--font-inter), var(--cjk-stack, sans-serif);
+}
+/* A title breaks between phrases, not in the middle of a word (the browsers that know how; the others ignore it) */
+:is(h1, h2, h3):lang(ja) {
+  word-break: auto-phrase;
+}
+
 @layer base {
   html {
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font-sans);
+    font-family: var(--sans-stack);
     -webkit-text-size-adjust: 100%;
+  }
+  /* A word in Chinese or Japanese inside a page in another language (the language picker) */
+  [lang]:lang(zh),
+  [lang]:lang(ja) {
+    font-family: var(--sans-stack);
   }
   body {
     margin: 0;

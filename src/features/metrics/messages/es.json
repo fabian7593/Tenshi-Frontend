@@ -21,7 +21,7 @@
       "mrrOn": "Incluidos",
       "mrrOff": "Excluidos",
       "export": "Descargar CSV",
-      "rangeText": "Rango: del {from} al {to}",
+      "rangeText": "Rango: del {from} al {to}.",
       "countedBy": {
         "organization": "Se cuenta por empresa.",
         "user": "Se cuenta por cuenta."

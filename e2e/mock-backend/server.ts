@@ -47,7 +47,16 @@ export interface MockConfig {
   down: boolean;
   /** `sessions.max_per_user` of `/me/context` (0: no limit). */
   maxSessions: number;
+  /** `languages` of `GET /app/capabilities`: the ones the emails and the receipts of the backend are written in. */
+  languages: string[];
 }
+const DEFAULT_CONFIG: MockConfig = {
+  accessTtl: 900,
+  rotate: true,
+  down: false,
+  maxSessions: 0,
+  languages: ["en", "es", "pt-BR", "zh-CN", "ja"],
+};
 
 export interface CallRecord {
   method: string;
@@ -56,6 +65,8 @@ export interface CallRecord {
   /** `x-forwarded-for` as the backend received it. */
   forwardedFor: string | null;
   hasBearer: boolean;
+  /** `accept-language` as the backend received it: the language of what it writes for people. */
+  language: string | null;
 }
 
 interface Session {
@@ -92,7 +103,7 @@ const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("ba
 
 /** A small stand-in for the Tenshi backend with the routes that phase 1a uses. Test-only. */
 export function createMockBackend(options: MockOptions) {
-  const config: MockConfig = { accessTtl: 900, rotate: true, down: false, maxSessions: 0 };
+  const config: MockConfig = { ...DEFAULT_CONFIG };
   const calls: CallRecord[] = [];
   const sessions = new Map<string, Session>(); // sid -> session
   const refreshTokens = new Map<string, { sid: string; used: boolean }>();
@@ -104,7 +115,7 @@ export function createMockBackend(options: MockOptions) {
   const metrics = createMetricsMock();
   const plans = createPlansMock(payments.providers);
   const intents = createIntentsMock(plans);
-  const platform = createPlatformMock(plans.capability);
+  const platform = createPlatformMock(plans.capability, () => config.languages);
   const companies = createCompaniesMock();
   const branding = createBrandingMock(companies);
   const agency = createAgencyMock(companies);
@@ -341,7 +352,7 @@ export function createMockBackend(options: MockOptions) {
       resetTenancyState();
       branding.reset();
       oauth.reset();
-      Object.assign(config, { accessTtl: 900, rotate: true, down: false, maxSessions: 0 });
+      Object.assign(config, DEFAULT_CONFIG);
       return send(response, 200, { ok: true });
     }
     // Sets the last paid day of a company, and schedules its closing for that day when `schedule` is true
@@ -568,6 +579,7 @@ export function createMockBackend(options: MockOptions) {
       status: 0,
       forwardedFor: (request.headers["x-forwarded-for"] as string | undefined) ?? null,
       hasBearer: request.headers.authorization?.startsWith("Bearer ") === true,
+      language: request.headers["accept-language"] ?? null,
     };
     calls.push(record);
 

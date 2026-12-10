@@ -51,7 +51,7 @@ tenshi-web/
 │  │  ├─ schemas/                zod schemas (generated from the contract, extended by hand when needed)
 │  │  ├─ errors.ts               Backend error → message key
 │  │  ├─ nav.ts                  Menu entries: area, icon, route, permissions, module
-│  │  ├─ messages/{en,es}.json   Texts of the feature
+│  │  ├─ messages/<language>.json   Texts of the feature, one file per language
 │  │  ├─ *.generated.ts          Written by the generator; never edited by hand
 │  │  └─ index.ts                The public surface of the feature
 │  ├─ components/

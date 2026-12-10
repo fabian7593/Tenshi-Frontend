@@ -1,0 +1,27 @@
+{
+  "audit": {
+    "nav": {
+      "title": "审计日志"
+    },
+    "title": "审计日志",
+    "description": "平台上发生了什么，以及是谁做的。",
+    "search": "搜索日志",
+    "from": "从",
+    "to": "到",
+    "security": "安全",
+    "yes": "是",
+    "no": "否",
+    "empty": {
+      "title": "日志中没有内容",
+      "body": "没有与这些筛选条件匹配的内容。"
+    },
+    "columns": {
+      "when": "时间",
+      "action": "操作",
+      "entity": "对象",
+      "actor": "操作人",
+      "security": "安全",
+      "ip": "IP"
+    }
+  }
+}

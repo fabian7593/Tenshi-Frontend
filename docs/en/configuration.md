@@ -83,7 +83,7 @@ The backend always decides what a person may do (creating a company, the limit o
 
 | Key       | Values                                                                         | Meaning                                                                                                                                                                                                |
 | --------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TERMS`   | `{ "SOURCE": "file" }` (default) or `{ "SOURCE": "link", "URL": "https://…" }` | Where the terms of service (`/terms`) come from: `content/legal/terms.<en or es>.md` of the project (an example template, marked as such, while there is none) or a page of your own site (https only) |
+| `TERMS`   | `{ "SOURCE": "file" }` (default) or `{ "SOURCE": "link", "URL": "https://…" }` | Where the terms of service (`/terms`) come from: `content/legal/terms.<language>.md` of the project (an example template, marked as such, while there is none) or a page of your own site (https only) |
 | `PRIVACY` | The same                                                                       | The same for the privacy policy (`/privacy`)                                                                                                                                                           |
 
 See [Paying](checkout.md#terms-and-privacy). The payment providers ask for the addresses of both pages.
@@ -99,10 +99,12 @@ See [Paying](checkout.md#coupons) and [bank transfer](checkout.md#paying-by-bank
 
 ### `I18N`
 
-| Key              | Values               | Meaning                                     |
-| ---------------- | -------------------- | ------------------------------------------- |
-| `DEFAULT_LOCALE` | `en` (default), `es` | Language when the person has not chosen     |
-| `LOCALES`        | list of `en`, `es`   | Languages offered; must include the default |
+| Key              | Values                                                         | Meaning                                                                |
+| ---------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `DEFAULT_LOCALE` | `en` (default), `es`, `pt-BR`, `zh-CN` or `ja`                 | Language when neither the account, the person nor the browser says one |
+| `LOCALES`        | list of `en`, `es`, `pt-BR`, `zh-CN`, `ja` (default: the five) | Languages of the web; must include the default. With one, no picker    |
+
+How each person gets theirs, how to leave only one and how to add another: [Languages](languages.md).
 
 ## Commands
 

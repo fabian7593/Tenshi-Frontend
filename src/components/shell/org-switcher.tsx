@@ -86,7 +86,7 @@ export function OrgSwitcher({
       aria-label={`${t("organization")}: ${name ?? t("noOrganization")}${pendingText === null ? "" : `. ${pendingText}`}`}
       aria-busy={pending || undefined}
       aria-haspopup="dialog"
-      className={cn("relative", filled && "bg-surface-2")}
+      className={cn("relative max-w-full max-sm:gap-1.5 max-sm:px-2.5", filled && "bg-surface-2")}
       {...(mode === "sheet"
         ? {
             onClick: () => {
@@ -96,7 +96,7 @@ export function OrgSwitcher({
         : {})}
     >
       <Building2 aria-hidden="true" className="max-sm:hidden" />
-      <span className="max-w-32 truncate sm:max-w-44">{name ?? t("noOrganization")}</span>
+      <span className="min-w-0 max-w-32 truncate sm:max-w-44">{name ?? t("noOrganization")}</span>
       <ChevronDown aria-hidden="true" className="!size-4" />
       {pendingText === null ? null : (
         <span

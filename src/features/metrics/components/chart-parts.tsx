@@ -246,7 +246,7 @@ export function BarRows({
             move(event, index);
           }}
         >
-          <span aria-hidden="true" className="truncate">
+          <span aria-hidden="true" className="leading-tight [overflow-wrap:anywhere]">
             {row.label}
           </span>
           <span aria-hidden="true" className="block h-3 w-full rounded-full bg-border">

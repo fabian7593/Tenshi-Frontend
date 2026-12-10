@@ -1,0 +1,86 @@
+{
+  "users": {
+    "nav": {
+      "title": "Usuários"
+    },
+    "title": "Usuários",
+    "description": "Todas as pessoas com conta na plataforma.",
+    "search": "Buscar por nome ou e-mail",
+    "new": "Novo usuário",
+    "newDescription": "Crie uma conta e escolha a função dela.",
+    "detailDescription": "Conta {email}",
+    "empty": {
+      "title": "Ainda não há usuários",
+      "body": "Crie o primeiro."
+    },
+    "columns": {
+      "name": "Usuário",
+      "role": "Função",
+      "status": "Status",
+      "language": "Idioma"
+    },
+    "status": {
+      "active": "Ativo",
+      "pending": "Pendente",
+      "suspended": "Desativado",
+      "closed": "Encerrado"
+    },
+    "actions": {
+      "open": "Abrir",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "delete": "Excluir"
+    },
+    "activated": "Ativado.",
+    "deactivated": "Desativado.",
+    "deleted": "Excluído.",
+    "failed": "A mudança foi recusada.",
+    "cancel": "Cancelar",
+    "delete": {
+      "title": "{count, plural, one {Excluir este usuário?} other {Excluir # usuários?}}",
+      "body": "As sessões terminam e a conta é removida. Digite a confirmação para continuar."
+    },
+    "form": {
+      "firstName": "Nome",
+      "lastName": "Sobrenome",
+      "email": "E-mail",
+      "role": "Função",
+      "password": "Senha",
+      "status": "Status",
+      "create": "Criar usuário",
+      "save": "Salvar alterações",
+      "back": "Voltar para usuários"
+    },
+    "saved": "Salvo.",
+    "role": {
+      "title": "Função",
+      "body": "Mudar a função encerra as sessões do usuário.",
+      "change": "Mudar a função",
+      "confirmTitle": "Dar a função {role}?",
+      "confirmBody": "O usuário recebe todas as permissões da função. Você só pode dar funções cujas permissões você tem por completo."
+    },
+    "roleChanged": "A função mudou.",
+    "errors": {
+      "invalid": "Confira o que você digitou e tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isto.",
+      "tooManyRequests": "Muitas tentativas. Espere um momento e tente de novo.",
+      "unavailable": "O serviço não está respondendo. Tente de novo em instantes.",
+      "backend": "A solicitação foi recusada.",
+      "notFound": "Esse usuário não existe."
+    },
+    "sessions": {
+      "title": "Sessões",
+      "none": "Nenhuma sessão aberta.",
+      "unknown": "Dispositivo desconhecido",
+      "close": "Encerrar",
+      "closeAll": "Encerrar todas as sessões",
+      "closeConfirm": "Encerrar sessão",
+      "closeTitle": "Encerrar esta sessão?",
+      "closeAllTitle": "Encerrar todas as sessões deste usuário?",
+      "body": "O usuário vai precisar entrar de novo.",
+      "cancel": "Cancelar",
+      "closed": "Sessões encerradas.",
+      "failed": "As sessões não foram encerradas."
+    }
+  }
+}

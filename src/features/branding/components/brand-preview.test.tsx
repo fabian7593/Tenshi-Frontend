@@ -12,8 +12,7 @@ const labels = {
   heading: "Welcome back",
   button: "Save",
   link: "See details",
-  powered: "Powered by",
-  poweredName: "Tenshi",
+  powered: "Powered by Tenshi",
 };
 
 const base = { name: "Bella Bakery", logo: null, hidePoweredBy: false, labels };

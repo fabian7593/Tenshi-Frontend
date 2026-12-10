@@ -1,0 +1,89 @@
+{
+  "roles": {
+    "nav": {
+      "title": "角色"
+    },
+    "title": "角色和权限",
+    "description": "每类用户可以执行的操作。",
+    "search": "按名称或代码搜索",
+    "new": "新建角色",
+    "newDescription": "创建角色，然后选择它的权限。",
+    "open": "打开",
+    "empty": {
+      "title": "没有角色",
+      "body": "没有匹配的内容。"
+    },
+    "columns": {
+      "name": "角色",
+      "level": "级别",
+      "permissions": "权限",
+      "flags": "类型"
+    },
+    "everything": "全部",
+    "public": "公开",
+    "default": "默认",
+    "system": "系统",
+    "yes": "是",
+    "no": "否",
+    "delete": {
+      "action": "删除",
+      "title": "要删除角色“{name}”吗？",
+      "body": "拥有此角色的用户将失去它。请输入其代码以确认。"
+    },
+    "cancel": "取消",
+    "deleted": "角色已删除。",
+    "failed": "更改被拒绝。",
+    "saved": "已保存。",
+    "errors": {
+      "invalid": "请检查你输入的内容，然后重试。",
+      "forbidden": "你没有执行此操作的权限。",
+      "tooManyRequests": "尝试次数过多。请稍等片刻再试。",
+      "unavailable": "服务没有响应。请稍后重试。",
+      "backend": "请求被拒绝。",
+      "notFound": "该角色不存在。"
+    },
+    "fields": {
+      "invalidCode": "最多 100 个字母、数字或 _ . : -",
+      "required": "此项为必填项。",
+      "tooLong": "内容太长。",
+      "invalidLevel": "1 到 99 之间的整数。"
+    },
+    "form": {
+      "code": "代码",
+      "codeHint": "字母、数字和 _ . : - 。之后无法更改。",
+      "name": "名称",
+      "description": "描述",
+      "level": "级别",
+      "levelHint": "角色可以管理级别低于自己的角色（100 为超级管理员）。",
+      "options": "选项",
+      "isPublic": "公开",
+      "isPublicHint": "人们注册时可以选择它。",
+      "isDefault": "默认",
+      "isDefaultHint": "新账户会获得此角色。",
+      "isOrgAssignable": "公司可以分配",
+      "isOrgAssignableHint": "公司的所有者可以把此角色分配给成员。",
+      "create": "创建角色",
+      "save": "保存更改",
+      "back": "返回角色列表"
+    },
+    "permissions": {
+      "title": "权限",
+      "body": "按模块分组。仅显示已启用的模块。你只能授予自己拥有的权限。",
+      "selectModule": "选择整个模块",
+      "scopeOf": "{key} 的范围",
+      "scope": {
+        "all": "全部",
+        "own": "仅自己的"
+      },
+      "save": "保存权限",
+      "saved": "权限已保存。",
+      "failed": "权限未能保存。"
+    },
+    "members": {
+      "title": "{count, number} 人拥有此角色",
+      "none": "还没有人拥有此角色。",
+      "list": "拥有此角色的人",
+      "seeAll": "在“用户”中查看全部"
+    }
+  }
+}

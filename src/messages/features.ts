@@ -1,12 +1,14 @@
+import type { Language } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages";
 
 /**
- * Texts of each feature: `features/<module>/messages/<locale>.json`. The generator (phase 1c) adds one line per
- * feature to each list. This file lives outside `lib/` and `features/` so that neither layer imports the other.
+ * Texts of each feature: `features/<module>/messages/<locale>.json`. The generator adds one line per feature to the list
+ * of each language of the project (`I18N.LOCALES`), and `npm run messages` says when a line is missing. This file lives
+ * outside `lib/` and `features/` so that neither layer imports the other.
  */
 type Loader = () => Promise<Messages>;
 
-export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
+export const featureMessageLoaders: Record<Language, readonly Loader[]> = {
   en: [
     async () => (await import("../features/auth/messages/en.json")).default,
     async () => (await import("../features/account/messages/en.json")).default,
@@ -38,5 +40,53 @@ export const featureMessageLoaders: Record<"en" | "es", readonly Loader[]> = {
     async () => (await import("../features/legal/messages/es.json")).default,
     async () => (await import("../features/branding/messages/es.json")).default,
     async () => (await import("../features/agency/messages/es.json")).default,
+  ],
+  "pt-BR": [
+    async () => (await import("../features/auth/messages/pt-BR.json")).default,
+    async () => (await import("../features/account/messages/pt-BR.json")).default,
+    async () => (await import("../features/users/messages/pt-BR.json")).default,
+    async () => (await import("../features/roles/messages/pt-BR.json")).default,
+    async () => (await import("../features/audit/messages/pt-BR.json")).default,
+    async () => (await import("../features/notification/messages/pt-BR.json")).default,
+    async () => (await import("../features/organizations/messages/pt-BR.json")).default,
+    async () => (await import("../features/billing/messages/pt-BR.json")).default,
+    async () => (await import("../features/credits/messages/pt-BR.json")).default,
+    async () => (await import("../features/metrics/messages/pt-BR.json")).default,
+    async () => (await import("../features/notices/messages/pt-BR.json")).default,
+    async () => (await import("../features/legal/messages/pt-BR.json")).default,
+    async () => (await import("../features/branding/messages/pt-BR.json")).default,
+    async () => (await import("../features/agency/messages/pt-BR.json")).default,
+  ],
+  "zh-CN": [
+    async () => (await import("../features/auth/messages/zh-CN.json")).default,
+    async () => (await import("../features/account/messages/zh-CN.json")).default,
+    async () => (await import("../features/users/messages/zh-CN.json")).default,
+    async () => (await import("../features/roles/messages/zh-CN.json")).default,
+    async () => (await import("../features/audit/messages/zh-CN.json")).default,
+    async () => (await import("../features/notification/messages/zh-CN.json")).default,
+    async () => (await import("../features/organizations/messages/zh-CN.json")).default,
+    async () => (await import("../features/billing/messages/zh-CN.json")).default,
+    async () => (await import("../features/credits/messages/zh-CN.json")).default,
+    async () => (await import("../features/metrics/messages/zh-CN.json")).default,
+    async () => (await import("../features/notices/messages/zh-CN.json")).default,
+    async () => (await import("../features/legal/messages/zh-CN.json")).default,
+    async () => (await import("../features/branding/messages/zh-CN.json")).default,
+    async () => (await import("../features/agency/messages/zh-CN.json")).default,
+  ],
+  ja: [
+    async () => (await import("../features/auth/messages/ja.json")).default,
+    async () => (await import("../features/account/messages/ja.json")).default,
+    async () => (await import("../features/users/messages/ja.json")).default,
+    async () => (await import("../features/roles/messages/ja.json")).default,
+    async () => (await import("../features/audit/messages/ja.json")).default,
+    async () => (await import("../features/notification/messages/ja.json")).default,
+    async () => (await import("../features/organizations/messages/ja.json")).default,
+    async () => (await import("../features/billing/messages/ja.json")).default,
+    async () => (await import("../features/credits/messages/ja.json")).default,
+    async () => (await import("../features/metrics/messages/ja.json")).default,
+    async () => (await import("../features/notices/messages/ja.json")).default,
+    async () => (await import("../features/legal/messages/ja.json")).default,
+    async () => (await import("../features/branding/messages/ja.json")).default,
+    async () => (await import("../features/agency/messages/ja.json")).default,
   ],
 };

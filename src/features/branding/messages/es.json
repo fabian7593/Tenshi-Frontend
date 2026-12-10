@@ -44,7 +44,7 @@
       "light": "En el tema claro",
       "dark": "En el tema oscuro",
       "text": "Texto sobre el color",
-      "ratio": "{ratio} de {min}",
+      "ratio": "{name}: {ratio} de {min}.",
       "ok": "Cumple",
       "fails": "Muy bajo",
       "tooLight": "demasiado claro para este tema",
@@ -62,7 +62,7 @@
       "heading": "Qué bueno verte",
       "button": "Guardar",
       "link": "Ver detalles",
-      "powered": "Con tecnología de"
+      "powered": "Con tecnología de {brand}"
     },
     "address": {
       "title": "Dirección de acceso",

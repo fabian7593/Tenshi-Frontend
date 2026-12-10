@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGUAGES } from "../i18n/languages";
 import { legalProblem, legalSchema } from "./legal";
 import { paymentsSchema } from "./payments";
 
@@ -151,14 +152,20 @@ export const frontendConfigSchema = z
     PAYMENTS: paymentsSchema,
     I18N: z
       .object({
-        DEFAULT_LOCALE: z.enum(["en", "es"]).default("en"),
+        DEFAULT_LOCALE: z
+          .enum(LANGUAGES)
+          .default("en")
+          .describe("The language when the person, their browser and their account ask for none"),
         LOCALES: z
-          .array(z.enum(["en", "es"]))
+          .array(z.enum(LANGUAGES))
           .min(1)
-          .default(["en", "es"]),
+          .default([...LANGUAGES])
+          .describe(
+            "The languages of the web, in the order the pickers show them. With only one there is no language picker",
+          ),
       })
       .strict()
-      .default({ DEFAULT_LOCALE: "en", LOCALES: ["en", "es"] }),
+      .default({ DEFAULT_LOCALE: "en", LOCALES: [...LANGUAGES] }),
   })
   .strict();
 

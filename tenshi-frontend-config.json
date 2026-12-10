@@ -7,5 +7,5 @@
   },
   "THEME": { "MODE": "system", "USER_CAN_CHANGE": true },
   "LAYOUT": { "MOBILE_NAVIGATION": "tabs" },
-  "I18N": { "DEFAULT_LOCALE": "en", "LOCALES": ["en", "es"] }
+  "I18N": { "DEFAULT_LOCALE": "en", "LOCALES": ["en", "es", "pt-BR", "zh-CN", "ja"] }
 }

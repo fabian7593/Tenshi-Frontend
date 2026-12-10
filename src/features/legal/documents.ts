@@ -13,6 +13,8 @@ export interface LegalText {
   markdown: string;
   /** The project has not written this text yet: the example template is shown, and the page says so. */
   isTemplate: boolean;
+  /** The language the text is written in: it may not be the one of the page (a screen reader needs to know). */
+  language: Locale;
 }
 
 async function readText(kind: LegalKind, locale: Locale): Promise<string | null> {
@@ -26,7 +28,8 @@ async function readText(kind: LegalKind, locale: Locale): Promise<string | null>
 
 /**
  * The text of a legal page in the language of the person: the project's own file for that language, else its file in the
- * default language, else the example template (marked as such). The language is one of the supported ones: it is never
+ * default language, else the example template (marked as such; it exists in English and Spanish only, because a legal text
+ * is written by the project and never translated by the template). The language is one of the supported ones: it is never
  * used as part of a path unless it is.
  */
 export async function loadLegalText(
@@ -35,7 +38,10 @@ export async function loadLegalText(
   defaultLocale: Locale = DEFAULT_LOCALE,
 ): Promise<LegalText> {
   const wanted = isSupportedLocale(locale) ? locale : defaultLocale;
-  const own = (await readText(kind, wanted)) ?? (await readText(kind, defaultLocale));
-  if (own !== null) return { markdown: own, isTemplate: false };
-  return { markdown: TEMPLATES[kind][wanted], isTemplate: true };
+  for (const language of [wanted, defaultLocale]) {
+    const own = await readText(kind, language);
+    if (own !== null) return { markdown: own, isTemplate: false, language };
+  }
+  const language = wanted === "es" ? "es" : "en";
+  return { markdown: TEMPLATES[kind][language], isTemplate: true, language };
 }

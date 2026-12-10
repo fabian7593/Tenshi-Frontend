@@ -4,6 +4,7 @@ import {
   capabilitiesWireSchema,
   resolveFeatures,
   resolveBilling,
+  resolveLocales,
   resolveOAuthProviders,
   resolveSaas,
   type BillingFlags,
@@ -12,6 +13,7 @@ import {
   type SaasFlags,
 } from "@/lib/capabilities";
 import { getConfig } from "@/lib/config/server";
+import { LOCALES, type Locale } from "@/lib/i18n/locale";
 import { envelope, tenshi } from "@/lib/tenshi";
 import { frontendConfig } from "../../../../tenshi-web.config";
 
@@ -36,6 +38,11 @@ export async function loadSaas(): Promise<SaasFlags> {
 /** Whether billing exists in this backend and how its free trial asks for the card (`billing` of the capabilities). */
 export async function loadBilling(): Promise<BillingFlags> {
   return resolveBilling(await loadCapabilities());
+}
+
+/** The languages the pickers offer: the ones of `I18N.LOCALES` that the backend also has (`languages`). */
+export async function loadLocales(): Promise<readonly Locale[]> {
+  return resolveLocales(LOCALES, await loadCapabilities());
 }
 
 /** What to show: the backend offers it and `FEATURES` of tenshi-frontend-config.json allows it. */

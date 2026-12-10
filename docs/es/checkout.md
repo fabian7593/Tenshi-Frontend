@@ -327,10 +327,10 @@ Las dos son públicas y configurables en `tenshi-frontend-config.json`:
 }
 ```
 
-| `SOURCE` | Qué pasa                                                                                                                                                                                     |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `file`   | El texto es `content/legal/<terms o privacy>.<en o es>.md` de tu proyecto. Sin el archivo se muestra una plantilla de **ejemplo**, marcada como ejemplo, para que no la publiques sin querer |
-| `link`   | La página de tu propio sitio (solo https). La web enlaza a ella (pestaña nueva) y no tiene página propia                                                                                     |
+| `SOURCE` | Qué pasa                                                                                                                                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`   | El texto es `content/legal/<terms o privacy>.<idioma>.md` de tu proyecto, uno por cada idioma que quieras (`terms.pt-BR.md`). Un idioma sin su archivo recibe el del idioma por defecto. Sin ninguno se muestra una plantilla de **ejemplo**, marcada como ejemplo, para que no la publiques sin querer |
+| `link`   | La página de tu propio sitio (solo https). La web enlaza a ella (pestaña nueva) y no tiene página propia                                                                                                                                                                                                |
 
 El markdown admite títulos (`#`, `##`, `###`), párrafos, listas, **negrita**, _cursiva_ y enlaces; nunca produce HTML, así
 que un texto no puede inyectar un script. El pie del checkout, las casillas del registro y la compuerta enlazan a estas

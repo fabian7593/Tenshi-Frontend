@@ -1,0 +1,83 @@
+{
+  "branding": {
+    "nav": { "title": "Marca" },
+    "page": {
+      "title": "Marca",
+      "description": "Como {name} aparece para sua equipe e na própria página de acesso."
+    },
+    "readOnly": "Você pode ver a marca, mas não alterá-la.",
+    "plan": {
+      "title": "Seu plano não inclui marca própria",
+      "body": "O plano {plan} não tem logo nem cor próprios. O que você salvou fica guardado e volta quando seu plano incluir isso.",
+      "bodyNoName": "Seu plano não tem logo nem cor próprios. O que você salvou fica guardado e volta quando seu plano incluir isso.",
+      "change": "Mudar de plano",
+      "whiteLabel": "O endereço próprio e ocultar a marca do app precisam de um plano com marca branca.",
+      "whiteLabelOff": "O endereço próprio de acesso e ocultar a marca do app não fazem parte deste app."
+    },
+    "name": {
+      "label": "Nome de exibição",
+      "hint": "Aparece na barra no lugar do nome da empresa. Deixe vazio para usar o nome da empresa ({name})."
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "PNG, JPEG ou WebP, até {size}, entre {min} e {max} pixels de cada lado.",
+      "none": "Ainda não há logo",
+      "alt": "Logo de {name}",
+      "choose": "Escolher um logo",
+      "change": "Trocar logo",
+      "remove": "Remover logo",
+      "uploading": "Enviando o logo",
+      "saved": "Logo salvo.",
+      "removed": "Logo removido.",
+      "tooBig": "Esse arquivo é maior que {size}.",
+      "wrongType": "Esse arquivo não é uma imagem PNG, JPEG ou WebP.",
+      "failed": "Não foi possível enviar o logo. Tente de novo.",
+      "uploadsOff": "O envio de logo não está disponível no momento."
+    },
+    "color": {
+      "title": "Cor",
+      "label": "Cor de destaque",
+      "hint": "Botões, links e o item ativo do menu. Deixe vazio para usar a cor do app.",
+      "picker": "Escolher uma cor",
+      "reset": "Usar a cor do app",
+      "checksTitle": "Dá para ler bem?",
+      "light": "No tema claro",
+      "dark": "No tema escuro",
+      "text": "Texto sobre a cor",
+      "ratio": "{name}: {ratio} de {min}.",
+      "ok": "Passa",
+      "fails": "Muito baixo",
+      "tooLight": "clara demais para este tema",
+      "tooDark": "escura demais para este tema",
+      "rule": "A cor precisa de um contraste de 3 para 1 em cada tema, e o texto sobre ela, de 4,5 para 1 (WCAG AA).",
+      "invalid": "Digite uma cor como #1a73e8."
+    },
+    "preview": {
+      "title": "Prévia",
+      "light": "Claro",
+      "dark": "Escuro",
+      "label": "Prévia do app no tema {theme}",
+      "menuItem": "Início",
+      "menuOther": "Relatórios",
+      "heading": "Que bom ter você de volta",
+      "button": "Salvar",
+      "link": "Ver detalhes",
+      "powered": "Desenvolvido com {brand}"
+    },
+    "address": {
+      "title": "Endereço de acesso",
+      "label": "Endereço",
+      "hint": "Sua equipe entra em {example}. Use de {min} a {max} letras, números e hifens.",
+      "warning": "Se você mudar o endereço, o link antigo deixa de funcionar. Avise sua equipe sobre o novo.",
+      "wait": "Um endereço que você deixa fica reservado por {days} dias antes que outra empresa possa usá-lo.",
+      "current": "Agora em {path}"
+    },
+    "powered": {
+      "label": "Ocultar “desenvolvido com”",
+      "hint": "Sua equipe não verá o nome deste app em nenhum lugar."
+    },
+    "save": "Salvar marca",
+    "saved": "Marca salva.",
+    "signIn": { "welcome": "Entrar em {name}" }
+  }
+}

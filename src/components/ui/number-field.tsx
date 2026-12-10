@@ -33,7 +33,9 @@ function separators(locale: string): { group: string; decimal: string } {
 /** Reads what a person typed in the format of the language; `null` when it is not a number. */
 export function parseNumber(text: string, locale: string): number | null {
   const { group, decimal } = separators(locale);
+  // A Japanese or Chinese keyboard writes full-width digits ("１２"): they are the same number
   const cleaned = text
+    .normalize("NFKC")
     .replaceAll(/\s/g, "")
     .replaceAll(group, "")
     .replace(decimal, ".")

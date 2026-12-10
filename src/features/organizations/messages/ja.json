@@ -1,0 +1,510 @@
+{
+  "organizations": {
+    "nav": {
+      "title": "会社",
+      "settings": "会社の設定",
+      "members": "メンバー",
+      "invitations": "招待",
+      "roles": "ロール"
+    },
+    "title": "会社",
+    "description": "プラットフォームのすべての会社と、そのプランとメンバーです。",
+    "search": "会社を検索",
+    "yes": "はい",
+    "no": "いいえ",
+    "empty": {
+      "title": "会社はまだありません",
+      "body": "フィルターに一致する会社がありません。"
+    },
+    "columns": {
+      "name": "会社",
+      "plan_name": "プラン",
+      "status": "ステータス",
+      "members_count": "メンバー",
+      "subscription_status": "サブスクリプション"
+    },
+    "values": {
+      "none": "なし",
+      "status": {
+        "active": "有効",
+        "closing_scheduled": "まもなく閉鎖",
+        "closed": "閉鎖済み"
+      },
+      "subscription_status": {
+        "active": "有効",
+        "trialing": "トライアル中",
+        "past_due": "支払い遅延",
+        "canceled": "解約済み",
+        "expired": "期限切れ"
+      }
+    },
+    "fields": {
+      "name": "会社名"
+    },
+    "welcome": {
+      "title": "会社を作成",
+      "subtitle": "名前を付けてください。チームは後から招待できます。",
+      "create": "会社を作成",
+      "signOut": "ログアウト",
+      "waitingTitle": "招待を待っています",
+      "waitingBody": "このアプリでは会社を作成できません。招待されると会社に参加できます。",
+      "limitBody": "作成できる会社の上限に達しました。",
+      "waitingEmptyTitle": "会社はまだありません",
+      "waitingEmptyBody": "会社のオーナーに招待を依頼し、届いたメールのリンクを開いてください。",
+      "waitingForYou": "参加を待っています",
+      "orStart": "または自分の会社を作成",
+      "suspendedTitle": "{name}は停止中です",
+      "suspendedBody": "プラットフォームが再開するまで誰も入れません。",
+      "suspendedReason": "理由：{reason}"
+    },
+    "invitation": {
+      "title": "招待が届いています",
+      "body": "会社への招待が届いています。参加するか、下で自分の会社を作成してください。",
+      "join": "参加",
+      "dismiss": "後で",
+      "asRole": "{role}として招待されています",
+      "invitedBy": "{name}さんから招待されています",
+      "invitedByAs": "{name}さんから{role}として招待されています",
+      "expires": "有効期限：{date}",
+      "joinCompany": "{name}に参加",
+      "signedOutBody": "招待が届いたメールアドレスでログインするか、アカウントを作成してください。その後、会社に参加できます。",
+      "signedOutSignIn": "ログイン",
+      "signedOutRegister": "アカウントを作成"
+    },
+    "companiesTab": {
+      "mineTitle": "所属する会社",
+      "search": "会社を検索",
+      "noMatch": "一致する会社がありません",
+      "current": "現在",
+      "enter": "入る",
+      "enterCompany": "{name}に入る",
+      "suspended": "停止中",
+      "suspendedReason": "理由：{reason}",
+      "paused": "一時停止中",
+      "pausedAbout": "{name}が一時停止中の理由",
+      "pausedHelp": "エージェンシーがこのクライアントスペースを一時停止しました。エージェンシーが再開するまで誰も入れません。何も削除されていません。",
+      "pausedHelpAgency": "{agency}がこのクライアントスペースを一時停止しました。{agency}が再開するまで誰も入れません。何も削除されていません。",
+      "pausedNotice": "このクライアントスペースはエージェンシーによって一時停止されているため、現在は入れません。何も削除されていません。エージェンシーに再開を依頼してください。",
+      "pendingTitle": "保留中の招待",
+      "none": "保留中の招待はありません。"
+    },
+    "settings": {
+      "title": "会社の設定",
+      "description": "{name}の設定です。",
+      "general": "一般",
+      "danger": "重要な操作",
+      "dangerBody": "ご注意ください。これらの操作は、あなたのアクセス権や会社全体に影響します。",
+      "save": "保存",
+      "saved": "保存しました。",
+      "readOnly": "会社名を変更できるのは、会社を管理している人だけです。"
+    },
+    "danger": {
+      "cancel": "キャンセル",
+      "leave": {
+        "title": "この会社から退出",
+        "body": "この会社にアクセスできなくなります。アカウントとほかの会社はそのまま残ります。",
+        "button": "会社から退出",
+        "confirmTitle": "{name}から退出しますか？",
+        "confirmBody": "ログアウトされます。もう一度招待されない限り、戻ることはできません。",
+        "confirm": "退出"
+      },
+      "close": {
+        "title": "{name}を閉鎖",
+        "previewFailed": "閉鎖による影響を確認できませんでした。しばらくしてからお試しください。",
+        "undo": "閉鎖を取り消す",
+        "effect": {
+          "later": "お支払い済みの最終日である{date}に閉鎖されます。",
+          "now": "今すぐ閉鎖されます。",
+          "charges": "請求は本日で停止します。今後請求されることはありません。",
+          "membersLater": "{date}に{count, number}人がアクセスできなくなります。",
+          "membersNow": "{count, number}人が今すぐアクセスできなくなります。",
+          "credits": "{count, number}クレジットが失われます。",
+          "data": "データは保持されますが、誰も入れなくなります。"
+        },
+        "now": "今すぐ閉鎖",
+        "badge": "閉鎖予定",
+        "scheduledTitle": "{name}は{date}に閉鎖されます",
+        "scheduledBody": "{count, plural, =0 {本日が最終日です。請求はすでに停止しています。それまでは通常どおり使えます。} other {残り#日です。請求はすでに停止しています。それまでは通常どおり使えます。}}",
+        "scheduledNoDays": "請求はすでに停止しています。それまでは通常どおり使えます。",
+        "scheduleFor": "{date}に閉鎖を予約",
+        "canUndo": "{date}まで取り消せます。",
+        "cannotUndo": "この操作は取り消せません。"
+      }
+    },
+    "area": {
+      "tabs": "会社のセクション",
+      "description": "{name}のメンバー、招待、ロール、設定",
+      "members": "メンバー",
+      "invitations": "招待",
+      "roles": "ロール",
+      "clients": "クライアント",
+      "teamAccess": "チームのアクセス",
+      "brand": "ブランド",
+      "settings": "設定"
+    },
+    "members": {
+      "title": "メンバー",
+      "search": "メンバーを検索",
+      "you": "あなた",
+      "suspended": "停止中",
+      "pausedByPlan": "プランにより一時停止",
+      "pausedByPlanAbout": "プランによる一時停止について",
+      "pausedByPlanHelp": "会社のプランが縮小されたため、このメンバーは一時停止されました。シートは使わず、データも削除されません。プランが拡大すると自動的に再開します。空きシートがあれば手動でも再開できます。",
+      "deletedAccount": "削除されたアカウント",
+      "higherRole": "上位のロール",
+      "cancel": "キャンセル",
+      "columns": {
+        "name": "メンバー",
+        "email": "メールアドレス",
+        "role": "ロール",
+        "since": "参加日"
+      },
+      "empty": { "title": "メンバーがいません", "body": "検索に一致する人がいません。" },
+      "alone": {
+        "title": "メンバーはあなただけです",
+        "body": "チームを招待しましょう。{name}に参加するためのリンクがメールで届きます。"
+      },
+      "actions": {
+        "changeRole": "ロールを変更",
+        "reactivate": "再開",
+        "transfer": "会社を譲渡",
+        "remove": "会社から外す"
+      },
+      "reactivate": {
+        "title": "{name}さんを再開しますか？",
+        "body": "もう一度会社に入れるようになり、プランのシートを1つ使います。",
+        "bodyPlan": "プランの縮小により一時停止されました。再開すると空きシートを1つ使います。空きがない場合は、先にプランを変更してください。",
+        "confirm": "再開",
+        "done": "メンバーを再開しました。"
+      },
+      "changeRole": {
+        "title": "{name}さんのロールを変更",
+        "body": "付与できるのは自分より下のロールだけです。変更はすぐに反映され、{name}さんはもう一度ログインする必要があります。",
+        "role": "ロール",
+        "pick": "ロールを選択",
+        "save": "ロールを保存",
+        "noRoles": "この会社には、あなたが付与できるロールがありません。",
+        "done": "ロールを変更しました。"
+      },
+      "remove": {
+        "title": "{name}さんを外しますか？",
+        "body": "{name}さんはすぐに{company}にアクセスできなくなります。アカウントはそのまま残り、もう一度招待できます。",
+        "confirm": "外す",
+        "done": "メンバーを外しました。"
+      }
+    },
+    "transfer": {
+      "title": "{company}を{name}さんに譲渡",
+      "body": "{name}さんが{company}のオーナーになります",
+      "effectOwner": "{name}さんは会社の閉鎖、請求の管理、再譲渡ができるようになります。",
+      "effectYou": "あなたは下で選んだロールで会社に残ります。{name}さんが譲渡しない限り、所有権を取り戻すことはできません。",
+      "effectSignIn": "この会社でのセッションは終了します。新しいロールでもう一度ログインしてください。",
+      "roleLabel": "譲渡後のあなたのロール",
+      "roleHint": "システムに任せると、会社に管理者ロールがある場合は管理者に、ない場合はメンバーになります。",
+      "roleDefault": "システムに任せる",
+      "confirm": "譲渡",
+      "done": "会社を譲渡しました。"
+    },
+    "seats": {
+      "invite": "招待",
+      "usedOf": "{limit}席中{used}席を使用中",
+      "split": "メンバー{members, number}人＋招待中{invited, number}人",
+      "barLabel": "使用中のシート",
+      "noLimitTitle": "{used}席を使用中",
+      "noLimitBody": "ご利用のプランにシート数の上限はありません。",
+      "fullTitle": "プランのシートがいっぱいです。",
+      "fullBody": "保留中の招待を含め、{limit}席すべてが使用中です。招待を取り消すかメンバーを外してシートを空けるか、プランを変更してください。",
+      "lastBody": "プランの残りシートは1席です。さらに招待するには、シートを空けるかプランを変更してください。"
+    },
+    "invitations": {
+      "title": "招待",
+      "search": "メールアドレスで検索",
+      "otherRole": "別のロール",
+      "inviteTitle": "メンバーを招待",
+      "columns": {
+        "email": "メールアドレス",
+        "status": "ステータス",
+        "role": "ロール",
+        "invitedBy": "招待した人",
+        "expires": "有効期限"
+      },
+      "status": {
+        "pending": "保留中",
+        "accepted": "承諾済み",
+        "expired": "期限切れ",
+        "canceled": "取り消し済み"
+      },
+      "actions": {
+        "resend": "メールを再送",
+        "newLink": "新しいリンク",
+        "revoke": "招待を取り消す"
+      },
+      "revoke": {
+        "title": "{email}への招待を取り消しますか？",
+        "body": "リンクが使えなくなり、シートが空きます。",
+        "confirm": "招待を取り消す",
+        "cancel": "そのままにする"
+      },
+      "empty": {
+        "title": "招待はまだありません",
+        "body": "招待した人とそのステータスがここに表示されます。"
+      },
+      "delivery": {
+        "sent": "{email}に招待を送りました。",
+        "created": "{email}用のリンクができました。",
+        "linkHint": "ご自身で共有してください。安全のため、表示されるのは今だけです。なくした場合は一覧から新しいリンクを作成してください。",
+        "preferLink": "リンクをコピーしますか？",
+        "copy": "リンクをコピー",
+        "copied": "コピーしました"
+      },
+      "form": {
+        "email": "メールアドレス",
+        "emailPlaceholder": "name@example.com",
+        "role": "ロール",
+        "roleHint": "自分より下のロールのみ選べます。",
+        "delivery": "招待の方法",
+        "byEmail": "メールで送る",
+        "byEmailHint": "招待メールを自動で送ります。",
+        "byLink": "リンクをコピー",
+        "byLinkHint": "ご自身で共有します。",
+        "submit": "招待を送信",
+        "submitLink": "リンクを作成",
+        "noRoles": "この会社には、あなたが付与できるロールがまだありません。"
+      }
+    },
+    "roles": {
+      "title": "ロール",
+      "tableLabel": "会社のロール",
+      "summaryLine": "ロール{roles, number}件 · {people, number}人",
+      "new": "新しいロール",
+      "hint": "新しいロールのレベルは{min}〜{max}です。会社に必要なものだけ作成してください。",
+      "you": "あなた",
+      "yourRole": "あなたのロール",
+      "fixed": "固定",
+      "edit": "編集",
+      "editRole": "ロール「{name}」を編集",
+      "people": "{count, number}人",
+      "summary": "レベル{level} · {people, number}人 · 権限{permissions, number}件",
+      "columns": {
+        "role": "ロール",
+        "level": "レベル",
+        "type": "種類",
+        "people": "人数",
+        "permissions": "権限",
+        "actions": "操作"
+      },
+      "empty": {
+        "title": "表示するロールがありません",
+        "body": "自分のロールと、それより下のロールがここに表示されます。"
+      },
+      "kind": {
+        "template": "テンプレート",
+        "customized": "カスタマイズ済み",
+        "own": "独自のロール",
+        "basedOn": "{name}がベース"
+      },
+      "permissions": {
+        "none": "会社で付与できる権限がありません。",
+        "count": "{on}/{total}",
+        "modules": { "organizations": "会社", "billing": "請求" },
+        "reason": {
+          "not_held": "自分が持っていない権限のため、付与できません。",
+          "remove_only": "自分が持っていない権限です。外すことはできますが、元に戻せません。"
+        },
+        "scopeOf": "{name}の範囲",
+        "scope": { "all": "すべて", "own": "自分のもののみ" }
+      },
+      "reset": {
+        "title": "{name}をテンプレートに戻しますか？",
+        "body": "{name}に対する会社独自の変更は失われます。このロールを持つ人はそのままで、権限はテンプレートの内容になります。",
+        "confirm": "テンプレートに戻す",
+        "cancel": "変更を残す"
+      },
+      "delete": {
+        "title": "ロール「{name}」を削除しますか？",
+        "body": "このロールを持つ人はいません。この操作は取り消せません。",
+        "confirm": "ロールを削除",
+        "cancel": "キャンセル"
+      },
+      "editor": {
+        "newTitle": "新しいロール",
+        "newBody": "名前、レベル、このロールでできることを選びます。",
+        "kind": {
+          "template": "プラットフォームのテンプレート",
+          "customized": "会社用にカスタマイズ済み",
+          "own": "独自のロール"
+        },
+        "templateNotice": "保存すると、このロールの会社専用コピーが作成されます。プラットフォームのテンプレートは変わらず、以後、会社ではコピーが使われます。",
+        "name": "名前",
+        "description": "説明",
+        "level": "レベル",
+        "levelHint": "{min}〜{max}の範囲で、必ず自分のレベルより下にします。レベルが高いほど上位で、表示と管理ができるのは自分より下のロールだけです。",
+        "levelFixed": "レベル{level}（テンプレートと同じ）。コピーのレベルはテンプレートのまま変わりません。",
+        "basedOn": "テンプレート「{name}」がベースです。{count, number}人がこのロールを持っています。",
+        "reset": "テンプレートに戻す",
+        "nobodyHasIt": "このロールを持つ人はいません。",
+        "peopleHaveIt": "{count, number}人がこのロールを持っています。",
+        "delete": "ロールを削除",
+        "inUse": "{count, plural, =0 {このロールを使っているメンバーまたは招待があります。先にロールを変更してください。} other {#人がこのロールを持っています。先に別のロールを割り当ててください。}}",
+        "cancel": "キャンセル",
+        "create": "ロールを作成",
+        "save": "変更を保存",
+        "created": "ロールを作成しました。",
+        "saved": "ロールを保存しました。",
+        "resetDone": "ロールをテンプレートに戻しました。",
+        "deleteDone": "ロールを削除しました。",
+        "catalogFailedTitle": "権限を読み込めませんでした",
+        "catalogFailedBody": "しばらくしてからお試しください。"
+      }
+    },
+    "console": {
+      "title": "会社",
+      "description": "プラットフォームのすべての会社です。開くと、内容の確認、名前の変更、停止、サポートとしての入室ができます。",
+      "search": "会社名またはオーナーのメールアドレスで検索",
+      "noPlan": "プランなし",
+      "noOwner": "オーナーなし",
+      "moreOwners": "ほか{count, number}人のオーナー",
+      "empty": {
+        "title": "会社が見つかりません",
+        "body": "検索条件やフィルターに一致する会社がありません。"
+      },
+      "columns": {
+        "name": "会社",
+        "owner": "オーナー",
+        "kind": "種類",
+        "plan": "プラン",
+        "status": "ステータス",
+        "members": "メンバー"
+      },
+      "kind": {
+        "standard": "標準",
+        "agency": "エージェンシー",
+        "client": "クライアント"
+      },
+      "status": {
+        "active": "有効",
+        "paused": "一時停止中",
+        "suspended": "停止中",
+        "closed": "閉鎖済み",
+        "closingOn": "{date}に閉鎖"
+      },
+      "members": {
+        "title": "メンバー",
+        "description": "この会社のメンバーを参加の古い順に表示します。閲覧のみで、ここからメンバーを変更することはできません。",
+        "search": "名前またはメールアドレスで検索",
+        "deletedAccount": "削除されたアカウント",
+        "pausedByPlan": "プランにより一時停止",
+        "columns": {
+          "name": "メンバー",
+          "email": "メールアドレス",
+          "role": "ロール",
+          "status": "ステータス",
+          "joined": "参加日"
+        },
+        "status": {
+          "active": "有効",
+          "suspended": "停止中",
+          "removed": "削除済み"
+        },
+        "empty": {
+          "title": "メンバーがいません",
+          "body": "検索条件やフィルターに一致するメンバーがいません。"
+        }
+      },
+      "subscription": {
+        "active": "有効",
+        "trialing": "トライアル中",
+        "past_due": "支払い遅延"
+      },
+      "actions": {
+        "open": "開く",
+        "support": "サポートとして入る",
+        "rename": "名前を変更",
+        "suspend": "停止",
+        "reactivate": "再開"
+      },
+      "detail": {
+        "tabTitle": "会社",
+        "description": "この会社の状態と、できる操作です。",
+        "status": "ステータス",
+        "plan": "プラン",
+        "subscription": "サブスクリプション",
+        "noSubscription": "なし",
+        "owner": "オーナー",
+        "kind": "種類",
+        "members": "メンバー",
+        "created": "作成日",
+        "suspended": "停止中です。",
+        "suspendedOn": "{date}に停止されました。",
+        "suspendedReason": "理由：{reason}",
+        "closing": "閉鎖"
+      },
+      "reasonLabel": "理由",
+      "reasonDialog": {
+        "cancel": "キャンセル"
+      },
+      "rename": {
+        "title": "会社名を変更",
+        "body": "新しい名前は会社の全メンバーに表示されます。",
+        "save": "名前を保存"
+      },
+      "suspend": {
+        "title": "{name}を停止",
+        "effects": "会社の全員が入れなくなり、セッションが終了し、請求が一時停止します。オーナーには理由を記載したメールが届きます。",
+        "hint": "3〜500文字。オーナーにメールで届きます。",
+        "confirm": "会社を停止"
+      },
+      "reactivate": {
+        "title": "{name}を再開しますか？",
+        "body": "会社が再び使えるようになり、請求も再開します。停止していた日数は支払い済みの期間に加算されます。",
+        "confirm": "再開"
+      },
+      "support": {
+        "title": "サポートとして{name}に入る",
+        "mode": {
+          "read": "閲覧のみ：すべてを見られますが、変更はできません。",
+          "write": "閲覧と操作：オーナーと同じように変更できます。ただし、会社の譲渡と閉鎖はできません。"
+        },
+        "rules": "訪問は{minutes}分後に自動的に終了し、監査ログに記録されます。会社のオーナーも確認できます。",
+        "reasonLabel": "訪問の理由",
+        "hint": "3〜500文字。オーナーも確認できます。",
+        "confirm": "会社に入る"
+      }
+    },
+    "support": {
+      "readOnly": "サポートモード：閲覧のみ",
+      "notAllowed": "サポートモード：会社の譲渡と閉鎖はできません",
+      "banner": {
+        "in": "サポートとして{name}に入っています",
+        "mode": {
+          "read": "閲覧のみ",
+          "write": "閲覧と操作"
+        },
+        "ends": "{time}に終了",
+        "reason": "理由：{reason}",
+        "leave": "サポートを終了"
+      },
+      "visits": {
+        "title": "サポート訪問",
+        "body": "ご質問にお答えするため、プラットフォームのチームが会社に入ることがあります。誰が、なぜ、どのくらいの時間入ったか、閲覧のみか操作も可能だったかを、すべてここで確認できます。",
+        "emptyTitle": "訪問はまだありません",
+        "emptyBody": "プラットフォームの担当者がこの会社に入ったことはありません。",
+        "failed": "訪問の記録を読み込めませんでした。しばらくしてからお試しください。",
+        "unnamed": "プラットフォームサポート",
+        "inProgress": "進行中",
+        "minutes": "{count, number}分",
+        "latest": "最近の訪問{count}件を表示しています。",
+        "mode": {
+          "read": "閲覧のみ",
+          "write": "閲覧と操作"
+        }
+      }
+    },
+    "closing": {
+      "on": "{name}は{date}に閉鎖されます。",
+      "undo": "閉鎖を取り消す",
+      "charges": "請求は停止しました。",
+      "hide": "お知らせを非表示"
+    }
+  }
+}

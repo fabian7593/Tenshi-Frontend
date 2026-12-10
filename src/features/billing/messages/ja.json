@@ -1,0 +1,1151 @@
+{
+  "billing": {
+    "nav": {
+      "plans": "プラン",
+      "subscription": "サブスクリプション",
+      "subscriptions": "サブスクリプション",
+      "payments": "支払い",
+      "coupons": "クーポン"
+    },
+    "subscription": {
+      "metaTitle": "サブスクリプション",
+      "title": "サブスクリプション",
+      "description": "プラン、支払い方法、使用量を確認できます。",
+      "tabs": {
+        "label": "サブスクリプションのセクション",
+        "plan": "プラン",
+        "usage": "使用量",
+        "payments": "支払い",
+        "receipts": "領収書",
+        "details": "請求先情報"
+      },
+      "state": {
+        "free": "無料プラン",
+        "trialing": "無料トライアル",
+        "active": "有効",
+        "pastDue": "支払い遅延",
+        "ending": "まもなく終了",
+        "canceled": "解約済み",
+        "expired": "期限切れ"
+      },
+      "plan": {
+        "title": "ご利用のプラン",
+        "price": "価格",
+        "status": "ステータス",
+        "paidUntil": "支払い済み期限",
+        "trialUntil": "無料トライアルの期限",
+        "renewal": "次の期間",
+        "free": "無料プランをご利用中です。",
+        "freeBody": "もっと使いたいときは、いつでもプランを選べます。",
+        "noPrice": "料金なし",
+        "choose": "プランを選ぶ",
+        "change": "プランを変更",
+        "nextCharge": "次回の請求"
+      },
+      "renewal": {
+        "autoCard": "{date}に{brand} •••• {last4}で自動更新されます。",
+        "auto": "{date}に自動更新されます。",
+        "manualNotice": "期間ごとにご自身でお支払いいただきます。{date}にお知らせします。",
+        "manual": "期間ごとにご自身でお支払いいただきます。",
+        "ends": "{date}に終了し、更新されません。",
+        "trialEnds": "無料トライアルは{date}に終了します。",
+        "autoWallet": "{date}に{brand}で自動更新されます。"
+      },
+      "scheduled": {
+        "text": "{date}に{plan}へ変更されます。",
+        "undo": "変更を取り消す",
+        "undone": "プランの変更を取り消しました。",
+        "paidAlready": "次の期間は新しいプランの価格で支払い済みのため、この変更は取り消せません。"
+      },
+      "notice": {
+        "pastDueAuto": "前回の請求が完了しませんでした。決済サービスが自動的に再試行します。",
+        "pastDueManual": "お支払いが遅れています。",
+        "retry": "次回の再試行：{date}。",
+        "grace": "{date}まで引き続きご利用いただけます。",
+        "ending": "サブスクリプションは{date}に終了します。それまではご利用いただけ、今後請求されることはありません。",
+        "trialSaved": "無料トライアルは{date}に終了します。その後、保存済みの支払い方法に請求されます。",
+        "trialNoCard": "無料トライアルは{date}に終了します。プランを継続するには、それまでに支払い方法を選んでください。",
+        "payDue": "お支払いの時期です。現在の期間は{date}に終了します。",
+        "payNow": "今すぐ支払う",
+        "chooseHow": "支払い方法を選ぶ"
+      },
+      "resume": {
+        "button": "サブスクリプションを再開",
+        "done": "サブスクリプションを再開しました。通常どおり更新されます。"
+      },
+      "cancel": {
+        "button": "サブスクリプションを解約",
+        "title": "サブスクリプションを解約しますか？",
+        "body": "{date}まで引き続きご利用いただけます。今後請求されることはなく、それまでなら再開できます。",
+        "bodyTrial": "無料トライアルは{date}に終了し、料金は請求されません。",
+        "reason": "解約の理由を教えてください（任意）",
+        "reasonNone": "回答しない",
+        "reasons": {
+          "too_expensive": "料金が高い",
+          "missing_features": "必要な機能がない",
+          "not_using": "使っていない",
+          "switching": "別のサービスに乗り換える",
+          "other": "その他の理由"
+        },
+        "comment": "ほかにご意見はありますか？（任意）",
+        "commentHint": "{max}文字以内。",
+        "confirm": "解約する",
+        "keep": "継続する",
+        "done": "サブスクリプションを解約しました。{date}まで引き続きご利用いただけます。"
+      },
+      "readOnly": "サブスクリプションの変更は、会社のオーナーまたは管理者に依頼してください。",
+      "readOnlySingle": "現在、サブスクリプションを変更できません。",
+      "nextCharge": {
+        "price": "価格 {amount}",
+        "discount": "クーポン −{amount}",
+        "credit": "残高 −{amount}"
+      }
+    },
+    "usage": {
+      "metaTitle": "使用量",
+      "title": "使用量",
+      "description": "プランに含まれる内容と、これまでの使用量です。",
+      "empty": {
+        "title": "計測する項目がありません",
+        "body": "ご利用のプランには計測対象の上限がありません。"
+      },
+      "level": {
+        "ok": "上限内",
+        "warning": "まもなく上限",
+        "danger": "上限に到達",
+        "unlimited": "無制限"
+      },
+      "used": "{limit}中{used}を使用",
+      "usedUnlimited": "{used}を使用",
+      "remaining": "残り{remaining}",
+      "unlimited": "無制限",
+      "resets": "{date}にリセット",
+      "neverResets": "リセットなし",
+      "bar": "{name}の使用量"
+    },
+    "limit": {
+      "upgradeTitle": "プランの上限に達しました",
+      "upgrade": "{name}の上限に達しました。続けるには、上限の大きいプランに変更してください。",
+      "upgradeAny": "このプランの上限に達しました。続けるには、上限の大きいプランに変更してください。",
+      "waitTitle": "上限に達しました",
+      "wait": "{name}の上限に達しました。リセットされるまでお待ちください。",
+      "waitAny": "現在の上限に達しました。リセットされるまでお待ちください。",
+      "waitUntil": "{name}の上限に達しました。{date}にリセットされます。",
+      "waitAnyUntil": "現在の上限に達しました。{date}にリセットされます。",
+      "change": "プランを変更",
+      "askOwner": "プランの変更は、会社のオーナーまたは管理者に依頼してください。"
+    },
+    "over": {
+      "title": "現在の利用状況が{plan}の上限を超えています",
+      "members": "現在{used, plural, other {#人}}ですが、{plan}の上限は{limit}人です。{excess}人を外すか、別のプランを選んでください。",
+      "membersInvited": "現在{used, plural, other {#人}}（保留中の招待{invitations, plural, other {#件}}を含む）ですが、{plan}の上限は{limit}人です。{excess}人を外すか、別のプランを選んでください。",
+      "clientWorkspaces": "有効なクライアントスペースが{used, plural, other {#件}}ありますが、{plan}の上限は{limit}件です。{excess}件を一時停止するか引き渡すか、別のプランを選んでください。",
+      "other": "{name}の使用量は{used}ですが、{plan}の上限は{limit}です。{excess}減らすか、別のプランを選んでください。",
+      "toMembers": "「メンバー」へ",
+      "toInvitations": "「招待」へ",
+      "toClients": "「クライアント」へ"
+    },
+    "pause": {
+      "line": "{total, plural, other {{things}が一時停止されます。}}",
+      "people": "{count, plural, other {#人}}",
+      "workspaces": "{count, plural, other {#件のクライアントスペース}}",
+      "both": "{people}と{workspaces}",
+      "nothingDeleted": "何も削除されません。再びアップグレードすると自動的に再開します。",
+      "invitations": "{count, plural, other {保留中の招待#件は取り消されます。}}後で送り直せます。",
+      "fits": "現在の利用状況は{name}の上限内です。一時停止されるものはありません。",
+      "chooseMembers": "有効のままにする人を選ぶ",
+      "chooseClients": "有効のままにするクライアントを選ぶ"
+    },
+    "backTo": {
+      "title": "{name}に戻りますか？",
+      "when": "支払い済みの期間が終わる{date}まで、{current}をご利用いただけます。その日にアカウントは{name}に移行し、以後の請求はありません。",
+      "confirm": "{name}に戻る",
+      "keep": "{current}を継続",
+      "done": "完了しました。アカウントは{date}に{name}へ移行します。"
+    },
+    "checkout": {
+      "metaTitle": "チェックアウト",
+      "title": "チェックアウト",
+      "description": {
+        "buy": "注文内容を確認し、支払い方法を選んでください。",
+        "change": "今すぐ新しいプランに移行し、差額のみをお支払いいただきます。",
+        "renew": "プランの次の期間をお支払いください。",
+        "trial": "カードを保存すると無料トライアルが始まります。本日の請求はありません。",
+        "pack": "パックを確認し、支払い方法を選んでください。お支払いの確認後にクレジットが追加されます。"
+      },
+      "back": "戻る",
+      "order": {
+        "title": "注文内容",
+        "plan": "プラン",
+        "pack": "クレジットパック",
+        "credits": "クレジット",
+        "interval": "請求期間",
+        "price": "新しいプランの価格",
+        "credit": "未使用期間分の差し引き",
+        "newPeriod": "新しい期間",
+        "newPeriodRange": "{start}〜{end}",
+        "afterTrial": "{date}に請求",
+        "nextPeriod": "お支払いの対象期間",
+        "renewNote": "現在のプランをもう1期間",
+        "total": "本日の合計",
+        "totalUnknown": "プランによって決まります",
+        "dueToday": "本日の請求",
+        "trialNote": "無料トライアルは{days, plural, other {#日間}}です。終了前に解約すれば請求されません。",
+        "discount": "クーポン割引",
+        "creditRenew": "お持ちの残高",
+        "downgradeNote": "この期間の後、{date}にプランが{plan}へ変更されます。"
+      },
+      "method": {
+        "label": "お支払い方法を選んでください",
+        "auto": "自動更新",
+        "manual": "期間ごとに自分で支払う"
+      },
+      "providers": {
+        "stripe": "カード（Stripe）",
+        "tilopay": "カード（Tilopay）",
+        "paypal": "PayPal",
+        "fake": "テスト決済",
+        "manual": "銀行振込"
+      },
+      "testCard": {
+        "label": "テストカード",
+        "hosted": "テスト決済サービスのページ",
+        "fake_tok_success": "成功するカード",
+        "fake_tok_decline": "拒否されるカード",
+        "fake_tok_timeout": "請求は成功するが応答が失われる",
+        "fake_tok_unreachable": "リクエストが届かない",
+        "note": "開発専用です。このテスト決済サービスでは請求されません。",
+        "embedded": "このページに埋め込まれたテストページ",
+        "fake_tok_3ds": "確認を求めるカード（3-Dセキュア）"
+      },
+      "pay": {
+        "now": "{amount}を支払う",
+        "renew": "今すぐ{amount}を支払う",
+        "renewNoAmount": "次の期間を支払う",
+        "trial": "カードを保存して無料トライアルを開始"
+      },
+      "retry": "再試行",
+      "readOnly": "お支払いは、会社のオーナーまたは管理者に依頼してください。",
+      "readOnlySingle": "このサブスクリプションのお支払いはできません。",
+      "noMethods": "ここで使える支払い方法はまだありません。",
+      "legal": "お支払いにより、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。",
+      "result": {
+        "doneTitle": "お支払いを確認しました",
+        "packTitle": "クレジットを追加しました",
+        "packBody": "お支払いを確認し、クレジットをウォレットに追加しました。",
+        "toCredits": "クレジットを見る",
+        "trialTitle": "無料トライアルを開始しました",
+        "doneBody": "プランが有効になりました。",
+        "doneUntil": "プランは{date}まで有効です。",
+        "trialUntil": "料金は請求されていません。無料トライアルは{date}に終了します。",
+        "reference": "支払いの参照番号：{reference}",
+        "toSubscription": "サブスクリプションを見る",
+        "redirecting": "決済サービスの安全なページに移動しています…",
+        "redirectLink": "今すぐ移動",
+        "unavailable": "この支払い方法はまだ利用できません。別の方法を選んでください。",
+        "failed": "お支払いが完了しませんでした。",
+        "unknown": "お支払いを確認しています。もう一度支払わないでください。",
+        "unknownBody": "銀行からまだ結果が届いていません。届き次第、プランを更新してお知らせします。",
+        "followPayment": "この支払いを確認",
+        "waiting": "お支払いを処理しています。確認ページに移動します。",
+        "trialUsed": "無料トライアルはすでに利用済みです。料金は請求されていません。",
+        "backToPlans": "プランに戻る",
+        "lost": "応答がありませんでした。前回のお支払いが完了している可能性があります。ボタンを押してもう一度確認してください。二重に請求されることはありません。",
+        "refunded": "この支払いは返金されました",
+        "refundedBody": "支払い{reference}の代金は返金されました。現在、請求はありません。"
+      },
+      "failure": {
+        "generic": "別のカードまたは別の支払い方法をお試しください。",
+        "card_declined": "カードが拒否されました。別のカードまたは別の支払い方法をお試しください。",
+        "insufficient_funds": "カードの残高が不足しています。",
+        "expired_card": "カードの有効期限が切れています。",
+        "authentication_failed": "銀行で本人確認ができませんでした。",
+        "rejected": "振込明細が承認されなかったため、お支払いは却下されました。もう一度お支払いいただけます。",
+        "processing_error": "決済サービスで処理できませんでした。もう一度お試しください。"
+      },
+      "coupon": {
+        "have": "クーポンをお持ちですか？",
+        "label": "クーポンコード",
+        "apply": "適用",
+        "remove": "削除",
+        "applied": "クーポン{code}",
+        "discount": "{duration, select, once {初回の請求から{amount}割引されます。} repeating {{charges, plural, other {#回}}の請求から{amount}ずつ割引されます。} other {毎回の請求から{amount}割引されます。}}",
+        "total": "初回の請求：{amount}",
+        "renewNote": "お持ちの残高を差し引いた最終金額は、お支払い時に確定します。",
+        "problem": {
+          "not_found": "このクーポンは存在しません。コードを確認してください。",
+          "not_redeemable": "このクーポンは期限切れか、無効になっています。",
+          "limit_reached": "このクーポンの利用回数が上限に達しました。",
+          "not_applicable": "このクーポンはこのプランには使えません。",
+          "invalid": "受け取ったとおりにコードを入力してください。",
+          "tooMany": "試行回数が多すぎます。しばらくしてからお試しください。",
+          "forbidden": "このアカウントではクーポンを使えません。",
+          "unavailable": "現在、クーポンは利用できません。"
+        }
+      },
+      "panel": {
+        "unavailable": "この支払い方法を開けませんでした。別の方法を選んでください。",
+        "other": "別の方法で支払う",
+        "secure": "カード情報は決済サービスの安全なフォームに入力されます。当サービスが見ることはありません。",
+        "loading": "安全なフォームを読み込み中…",
+        "elementLabel": "カード情報",
+        "failed": "お支払いが完了しませんでした。内容を確認して、もう一度お試しください。",
+        "pay": "今すぐ支払う",
+        "authenticating": "銀行がお支払いの確認を求めています…",
+        "authFailed": "銀行でお支払いを確認できませんでした。",
+        "retry": "再試行",
+        "frameTitle": "支払いページ"
+      }
+    },
+    "return": {
+      "metaTitle": "お支払い",
+      "waiting": {
+        "title": "お支払いを確認しています…",
+        "body": "決済サービスの応答を待っています。通常は数秒で完了します。"
+      },
+      "success": {
+        "title": "お支払いを確認しました",
+        "body": "プランが有効になりました。ありがとうございます。",
+        "trialBody": "カードを保存し、無料トライアルを開始しました。本日の請求はありません。",
+        "packBody": "パックのクレジットをウォレットに追加しました。ありがとうございます。"
+      },
+      "failed": {
+        "title": "お支払いが完了しませんでした"
+      },
+      "refunded": {
+        "title": "この支払いは返金されました",
+        "body": "この支払いの代金は返金されたため、支払い済みとは見なされません。"
+      },
+      "unknown": {
+        "title": "お支払いを確認しています",
+        "body": "もう一度支払わないでください。まだ結果が届いていません。届き次第、プランを更新してお知らせします。"
+      },
+      "stillConfirming": {
+        "title": "引き続き確認しています",
+        "body": "お支払いを引き続き確認しています。このページを離れても問題ありません。結果をお知らせします。"
+      },
+      "missing": {
+        "title": "この支払いは見つかりませんでした",
+        "body": "このアドレスに該当するお支払いはありません。サブスクリプションをご確認ください。"
+      },
+      "reference": "支払いの参照番号：{reference}",
+      "toSubscription": "サブスクリプションを見る",
+      "tryAgain": "もう一度プランを選ぶ",
+      "toCredits": "クレジットを見る",
+      "tryAgainPack": "クレジットに戻る",
+      "notAConfirmation": "支払いページから戻っただけでは確定しません。決済サービスからの通知を待っています。"
+    },
+    "choose": {
+      "metaTitle": "プランを選ぶ",
+      "title": "プランを選ぶ",
+      "description": "プランと期間を選んでください。",
+      "current": "ご利用のプラン",
+      "currentBadge": "現在のプラン",
+      "trialStart": "{days, plural, other {#日間}}の無料トライアルを開始",
+      "trialStarted": "無料トライアルを開始しました。{date}に終了します。",
+      "trialStartCard": "カードを登録して{days, plural, other {#日間}}無料で試す",
+      "trialUsed": "無料トライアルは利用済みです",
+      "buy": "{name}を選ぶ",
+      "change": "{name}に変更",
+      "backTo": "{name}に戻る",
+      "returning": "アカウントは{date}に{name}へ戻ります。",
+      "back": "サブスクリプションに戻る",
+      "readOnly": "プランの選択や変更は、会社のオーナーまたは管理者に依頼してください。",
+      "chosen": "料金ページで{name}を選択しました。",
+      "canceled": "お支払いをキャンセルしました。料金は請求されていません。準備ができたらプランを選んでください。",
+      "paySafe": "お支払いは決済サービスの安全なページで行われます。当サービスがカード情報を見ることはありません。"
+    },
+    "change": {
+      "title": "{name}に変更",
+      "loading": "変更による影響を計算しています…",
+      "upgradeNow": "今すぐアップグレードします。新しいプランは本日から始まり、差額のみをお支払いいただきます。",
+      "upgradeTrial": "無料トライアル中のため、変更はすぐに反映され、料金は請求されません。",
+      "downgradeAtEnd": "ダウングレードは、支払い済みの期間の終わりに反映されます。それまでは現在のプランをご利用いただけます。",
+      "downgradeNow": "今すぐダウングレードします。",
+      "chargeNow": "今回の請求",
+      "credit": "未使用期間分の差し引き",
+      "applies": "適用日",
+      "appliesNow": "今すぐ",
+      "appliesOn": "{date}",
+      "newPeriod": "新しい期間",
+      "newPeriodRange": "{start}〜{end}",
+      "nothingCharged": "請求はありません。",
+      "payUnavailable": "この変更にはお支払いが必要ですが、ここで使える支払い方法がまだありません。変更は行われていません。",
+      "payNext": "この変更にはお支払いが必要です。次に支払い方法を選びます。",
+      "pay": "支払う",
+      "confirm": "変更を確定",
+      "close": "閉じる",
+      "cancel": "キャンセル",
+      "doneNow": "プランを変更しました。",
+      "doneLater": "変更は{date}に反映されます。"
+    },
+    "admin": {
+      "title": "サブスクリプション",
+      "description": "各会社のサブスクリプションと、そのプランとステータスです。プランの付与、変更、終了ができます。",
+      "descriptionSingle": "各ユーザーのサブスクリプションと、そのプランとステータスです。プランの付与、変更、終了ができます。",
+      "search": "会社、オーナー、メールアドレスで検索",
+      "searchSingle": "ユーザーまたはメールアドレスで検索",
+      "columns": {
+        "company": "会社",
+        "user": "ユーザー",
+        "owner": "オーナー",
+        "plan": "プラン",
+        "status": "ステータス",
+        "periodEnd": "期間の終了日",
+        "renews": "自動更新"
+      },
+      "renews": {
+        "yes": "はい",
+        "no": "いいえ（手動払い）"
+      },
+      "empty": {
+        "title": "サブスクリプションがありません",
+        "body": "一致するサブスクリプションがありません。プランを付与すると開始できます。"
+      },
+      "give": "プランを付与",
+      "cancelLabel": "キャンセル",
+      "actions": {
+        "changePlan": "プランを変更",
+        "extend": "終了日を延長",
+        "cancelAtEnd": "期間の終わりに解約",
+        "endNow": "今すぐ終了",
+        "open": "会社を開く"
+      },
+      "giveDialog": {
+        "title": "プランを付与",
+        "body": "お支払いなしでプランを付与します。会社またはユーザーは、指定した終了日まで利用できます。",
+        "target": "会社",
+        "targetUser": "ユーザー",
+        "targetSearch": "名前で検索",
+        "targetEmpty": "一致するものがありません",
+        "targetHint": "2文字以上入力してください。",
+        "plan": "プラン",
+        "planPlaceholder": "プランを選択",
+        "end": "最終日（任意）",
+        "endHint": "空欄の場合、期間はプランに従います。",
+        "confirm": "プランを付与",
+        "done": "プランを付与しました。"
+      },
+      "changeDialog": {
+        "title": "プランを変更",
+        "body": "{who}のサブスクリプションを、お支払いなしで選択したプランに変更します。",
+        "confirm": "プランを変更",
+        "done": "プランを変更しました。"
+      },
+      "extendDialog": {
+        "title": "終了日を延長",
+        "body": "{who}の期間の最終日を設定します。将来の日付を指定してください。",
+        "day": "最終日",
+        "confirm": "日付を保存",
+        "done": "終了日を保存しました。"
+      },
+      "cancelDialog": {
+        "title": "期間の終わりに解約しますか？",
+        "body": "{who}は{date}までプランを利用でき、その後は更新されません。",
+        "confirm": "期間の終わりに解約",
+        "cancel": "継続する",
+        "done": "期間の終わりに終了します。"
+      },
+      "endDialog": {
+        "title": "サブスクリプションを今すぐ終了しますか？",
+        "body": "{who}はすぐにプランを利用できなくなり、返金はありません。この操作は取り消せません。",
+        "confirm": "今すぐ終了",
+        "cancel": "継続する",
+        "done": "サブスクリプションを終了しました。"
+      },
+      "errors": {
+        "invalid": "選択内容と日付を確認してください。将来の実在する日付が必要です。",
+        "past": "将来の日付を指定してください。"
+      },
+      "companyCard": {
+        "title": "プラン",
+        "none": "デフォルトのプランを利用中です。独自のサブスクリプションはありません。",
+        "manage": "サブスクリプション",
+        "plan": "プラン",
+        "status": "ステータス",
+        "periodEnd": "期間の終了日"
+      }
+    },
+    "pricing": {
+      "metaTitle": "プランと料金",
+      "title": "プランと料金",
+      "subtitle": "ぴったりのプランをお選びください。いつでも変更できます。",
+      "note": "価格は米ドルです。表示価格がお支払い金額です。",
+      "empty": {
+        "title": "料金はまだ公開されていません",
+        "body": "現在販売中のプランはありません。後ほどご確認ください。"
+      },
+      "interval": {
+        "label": "請求期間",
+        "month": "月払い",
+        "year": "年払い",
+        "saving": "年払いなら最大{percent}%お得"
+      },
+      "cta": {
+        "trial": "無料トライアルを開始",
+        "free": "無料で始める",
+        "choose": "{name}を選ぶ"
+      }
+    },
+    "card": {
+      "featured": "一番人気",
+      "everyone": "全員が利用可能",
+      "free": "無料",
+      "once": "買い切り",
+      "every": {
+        "day": "{count, plural, =1 {/日} other {/#日}}",
+        "week": "{count, plural, =1 {/週} other {/#週}}",
+        "month": "{count, plural, =1 {/月} other {/#か月}}",
+        "year": "{count, plural, =1 {/年} other {/#年}}"
+      },
+      "prepaid": {
+        "day": "{count, plural, other {#日分}}",
+        "week": "{count, plural, other {#週間分}}",
+        "month": "{count, plural, other {#か月分}}",
+        "year": "{count, plural, other {#年分}}"
+      },
+      "trial": {
+        "noCard": "{days, plural, other {#日間無料}}、カード不要",
+        "card": "{days, plural, other {#日間無料}}。今カードを登録しても、{date}まで請求されません。"
+      },
+      "limit": {
+        "day": "{name}：1日あたり{amount}",
+        "week": "{name}：1週間あたり{amount}",
+        "month": "{name}：1か月あたり{amount}",
+        "lifetime": "{name}：最大{amount}"
+      },
+      "credits": "期間ごとに{type}クレジット{amount}",
+      "creditTypes": {
+        "ai": "AI"
+      },
+      "metrics": {
+        "members": "人数",
+        "client_workspaces": "クライアントスペース",
+        "exports_per_month": "エクスポート"
+      },
+      "features": {
+        "branding": "独自のロゴとカラー",
+        "white_label": "ホワイトラベル（当社ブランドを非表示）"
+      }
+    },
+    "plans": {
+      "title": "プラン",
+      "description": "販売するプランと価格です。利用者がいるプランは削除されません。販売を停止してください。",
+      "search": "名前またはコードでプランを検索",
+      "new": "新しいプラン",
+      "columns": {
+        "name": "プラン",
+        "status": "ステータス",
+        "public": "料金ページに表示",
+        "price": "価格",
+        "subscribers": "契約者"
+      },
+      "status": {
+        "active": "販売中",
+        "archived": "アーカイブ済み"
+      },
+      "default": "デフォルト",
+      "public": {
+        "yes": "はい",
+        "no": "いいえ"
+      },
+      "subscribersWithTrial": "{count}（トライアル中{trial}）",
+      "empty": {
+        "title": "プランはまだありません",
+        "body": "上限と価格を設定して最初のプランを作成すると、料金ページに表示されます。"
+      },
+      "actions": {
+        "edit": "編集",
+        "open": "開く",
+        "archive": "アーカイブ"
+      },
+      "archived": "{name}をアーカイブしました",
+      "archive": {
+        "title": "{name}をアーカイブしますか？",
+        "body": "販売が停止され、料金ページから消えます。利用中の人はそのまま使い続けられ、料金も変わりません。",
+        "confirm": "プランをアーカイブ",
+        "cancel": "キャンセル"
+      }
+    },
+    "editor": {
+      "newTitle": "新しいプラン",
+      "newBody": "名前と含まれる内容を決め、必要なら最初の価格も設定します。カードは訪問者に見えるとおりに表示されます。",
+      "editBody": "コード：{code}",
+      "archivedBody": "このプランはアーカイブされています。販売は終了しており、新しい価格は追加できません。",
+      "readOnly": "このプランの閲覧はできますが、変更はできません。",
+      "created": "プランを作成しました",
+      "saved": "プランを保存しました",
+      "savedWithoutPrice": "プランは作成されましたが、価格は作成されませんでした。ここで価格を追加してください。",
+      "cancel": "キャンセル",
+      "create": "プランを作成",
+      "save": "プランを保存",
+      "basics": {
+        "title": "基本情報",
+        "name": "名前",
+        "code": "コード",
+        "codeHint": "半角の小文字、数字、-、_。プランの作成後は変更できません。",
+        "codeFixed": "サブスクリプションと支払いに記録されるため、コードは変更できません。",
+        "description": "説明",
+        "public": "料金ページに表示",
+        "publicHint": "表示しないプランも、手動での付与やコードでの利用は可能です。",
+        "default": "全員が最初に使うプラン",
+        "defaultHint": "サブスクリプションのない人に適用されます。デフォルトにできるプランは1つだけです。"
+      },
+      "limits": {
+        "title": "上限",
+        "body": "プランで使える項目ごとの数です。",
+        "empty": "上限なし：すべて無制限です。",
+        "name": "対象",
+        "amount": "上限",
+        "period": "期間",
+        "periods": {
+          "day": "日",
+          "week": "週",
+          "month": "月",
+          "lifetime": "合計"
+        },
+        "remove": "上限を削除",
+        "add": "上限を追加"
+      },
+      "features": {
+        "title": "機能",
+        "body": "プランで使えるようになる機能です。それぞれ、アプリが確認する名前を指定します。",
+        "hint": "名前を入力してEnterを押します（例：priority_matching）。",
+        "placeholder": "機能を追加",
+        "remove": "{name}を削除"
+      },
+      "credits": {
+        "title": "クレジット",
+        "body": "各期間の開始時に付与されるクレジットです。",
+        "empty": "このプランではクレジットは付与されません。",
+        "type": "クレジットの種類",
+        "amount": "クレジット",
+        "remove": "クレジットを削除",
+        "add": "クレジットを追加"
+      },
+      "prices": {
+        "title": "価格",
+        "firstTitle": "最初の価格",
+        "firstBody": "任意です。金額を空欄にすると無料プランになります。価格は後から追加できます。"
+      },
+      "preview": {
+        "title": "プレビュー",
+        "hint": "料金ページで訪問者に見えるカードです。",
+        "cta": {
+          "trial": "無料トライアルを開始",
+          "choose": "プランを選ぶ"
+        }
+      }
+    },
+    "prices": {
+      "rule": "利用者のいる価格は変更できません。アーカイブして、新しい価格を追加してください。利用中の人は購入時の内容を維持できます。",
+      "archivedPlan": "このプランはアーカイブされているため、新しい価格を追加できません。",
+      "empty": "このプランには価格がありません（無料です）。",
+      "types": {
+        "recurring": "自動更新",
+        "prepaid": "前払い",
+        "lifetime": "買い切り"
+      },
+      "trialDays": "{days, plural, other {#日間無料}}",
+      "status": {
+        "active": "販売中",
+        "archived": "アーカイブ済み"
+      },
+      "edit": "編集",
+      "archive": "アーカイブ",
+      "add": "価格を追加",
+      "saved": "価格を保存しました",
+      "archived": "価格をアーカイブしました",
+      "archiveTitle": "この価格をアーカイブしますか？",
+      "archiveBody": "販売が停止されます。利用中の人はこの価格のまま支払いを続け、新しい人にはほかの価格が表示されます。",
+      "archiveConfirm": "価格をアーカイブ",
+      "cancel": "キャンセル"
+    },
+    "price": {
+      "type": "価格の種類",
+      "types": {
+        "recurring": {
+          "name": "自動更新",
+          "hint": "解約するまで期間ごとに請求されます。一般的な月額・年額プランです。"
+        },
+        "prepaid": {
+          "name": "前払い",
+          "hint": "1回の支払いで複数の期間（例：12か月）をカバーし、その後終了します。"
+        },
+        "lifetime": {
+          "name": "買い切り",
+          "hint": "1回の支払いで無期限に使えます。追加の請求はありません。"
+        }
+      },
+      "amount": "金額",
+      "amountHint": "{currency}で入力します。小数も使えます（例：9.99）。これが最終価格です。",
+      "amountPreview": "{amount}として保存されます。",
+      "interval": "期間",
+      "intervals": {
+        "day": "日",
+        "week": "週",
+        "month": "月",
+        "year": "年"
+      },
+      "every": "何期間ごとに請求するか",
+      "periods": "一度に支払う期間数",
+      "periodsHint": "1回の支払いでカバーする期間の数です。",
+      "trial": "無料トライアル（日数）",
+      "trialHint": "0にするとトライアルなしになります。カードの入力を求めるタイミングは、アプリ全体の設定によります。",
+      "newTitle": "価格を追加",
+      "newBody": "最終価格を入力してください。この金額がそのまま請求されます。",
+      "editTitle": "この価格を変更",
+      "editBody": "変更できるのは、まだ誰も使っていない価格だけです。",
+      "cancel": "キャンセル",
+      "add": "価格を追加",
+      "save": "価格を保存",
+      "subscribersNote": "このプランには契約者がいます。すでに使われている価格は変更できず、代わりにアーカイブをご案内します。",
+      "inUse": "この価格は使用中のため変更できません。アーカイブして新しい価格を追加してください。利用中の人は購入時の内容を維持できます。",
+      "archiveInstead": "この価格をアーカイブ"
+    },
+    "manual": {
+      "intro": "以下の情報で振込を行い、振込明細をアップロードしてください。承認されるとプランが始まります。",
+      "amount": "お支払い金額",
+      "reference": "参照番号",
+      "referenceHint": "お支払いを確認できるよう、振込の備考欄に記入してください。",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "fields": {
+        "bank": "銀行",
+        "account": "口座",
+        "account_number": "口座番号",
+        "iban": "IBAN",
+        "holder": "口座名義",
+        "account_name": "口座名義",
+        "phone": "電話番号",
+        "sinpe": "SINPE Móvil",
+        "id": "ID番号",
+        "swift": "SWIFT"
+      },
+      "previewAlt": "{name}のプレビュー",
+      "problem": {
+        "empty": "ファイルが空です。",
+        "type": "PNG、JPG、WEBP、PDFのいずれかをアップロードしてください。",
+        "size": "ファイルが大きすぎます。上限は5 MBです。"
+      },
+      "upload": {
+        "title": "振込明細をアップロード",
+        "prompt": "振込明細をここにドロップするか、ファイルを選択してください",
+        "rules": "PNG、JPG、WEBP、PDF（最大{size}）",
+        "remove": "{name}を削除",
+        "send": "振込明細を送信",
+        "retry": "再試行",
+        "type": "ファイルを受け付けられませんでした。PNG、JPG、WEBP、PDFのいずれかをアップロードしてください。",
+        "size": "ファイルが大きすぎます。",
+        "closed": "この支払いはすでに振込明細を受け付けていません。",
+        "forbidden": "この支払いの振込明細はアップロードできません。",
+        "tooMany": "試行回数が多すぎます。しばらくしてからお試しください。",
+        "network": "接続に失敗しました。同じファイルでもう一度お試しください。",
+        "other": "振込明細を送信できませんでした。もう一度お試しください。"
+      },
+      "review": {
+        "title": "振込明細を確認しています",
+        "within": "{hours, plural, other {#時間}}以内に確認し、承認され次第お知らせします。",
+        "body": "できるだけ早く確認し、承認されたらお知らせします。",
+        "file": "{name}（{size}）、{date}に送信",
+        "rejected": "前回の振込明細は承認されませんでした。新しいものをアップロードしてください。"
+      },
+      "cancel": "この支払いをキャンセル",
+      "cancelFailed": "支払いをキャンセルできませんでした。もう一度お試しください。"
+    },
+    "platformPayments": {
+      "title": "支払い",
+      "description": "すべての会社の支払いです。請求額、支払い方法、返金額を確認できます。",
+      "descriptionSingle": "アプリのすべての支払いです。請求額、支払い方法、返金額を確認できます。",
+      "search": "参照番号で検索",
+      "columns": {
+        "reference": "参照番号",
+        "date": "日付",
+        "amount": "金額",
+        "status": "ステータス",
+        "provider": "方法",
+        "flow": "経路",
+        "purpose": "用途",
+        "account": "アカウント",
+        "user": "ユーザー",
+        "refunded": "返金額"
+      },
+      "filters": {
+        "from": "開始日",
+        "to": "終了日",
+        "account": "アカウント",
+        "accountPlaceholder": "アカウントID"
+      },
+      "flows": {
+        "direct": "アプリ内",
+        "redirect": "決済サービスのページ",
+        "embedded": "埋め込みフォーム",
+        "manual": "振込"
+      },
+      "empty": {
+        "title": "支払いが見つかりません",
+        "body": "フィルターを変更するか、最初の支払いをお待ちください。"
+      },
+      "detail": {
+        "title": "支払い{reference}",
+        "refunded": "返金額",
+        "left": "残り{amount}",
+        "plan": "プラン",
+        "paidOn": "支払い日",
+        "rejected": "振込明細は却下されました。",
+        "rejectedWith": "振込明細は却下されました：{reason}",
+        "manualOff": "このアプリでは振込が無効になっているため、この支払いは閲覧のみ可能で、承認や却下はできません。"
+      },
+      "approve": {
+        "open": "承認",
+        "title": "この支払いを承認しますか？",
+        "body": "支払い{reference}。入金を確認済みであることが前提です。",
+        "effect": "サブスクリプションがすぐに始まり、顧客に領収書が届きます。この操作は取り消せません。",
+        "note": "記録用のメモ（任意）",
+        "noteHint": "プラットフォームだけに表示されます。",
+        "tooLong": "{max}文字以内で入力してください。",
+        "confirm": "支払いを承認",
+        "cancel": "キャンセル",
+        "done": "支払いを承認しました。"
+      },
+      "reject": {
+        "open": "却下",
+        "title": "この支払いを却下しますか？",
+        "body": "支払い{reference}。",
+        "effect": "顧客には理由が表示され、もう一度支払うことができます。請求は発生しません。",
+        "reason": "顧客に伝える理由",
+        "reasonHint": "例：金額が一致しない、振込明細が読み取れない。",
+        "required": "理由を入力してください。顧客に表示されます。",
+        "tooLong": "{max}文字以内で入力してください。",
+        "confirm": "支払いを却下",
+        "cancel": "キャンセル",
+        "done": "支払いを却下しました。"
+      },
+      "refund": {
+        "open": "返金",
+        "title": "返金",
+        "body": "支払い{reference}。あと{left}返金できます。",
+        "mode": "返金額",
+        "full": "残額すべて（{amount}）",
+        "partial": "一部",
+        "partialHint": "一部返金の場合、支払いは有効なままです。",
+        "amount": "返金する金額",
+        "amountHint": "最大{max}。",
+        "invalidAmount": "0より大きい金額を入力してください。",
+        "tooMuch": "返金できるのは最大{max}です。",
+        "reason": "理由（任意）",
+        "reasonHint": "記録に残り、決済サービスに表示される場合があります。",
+        "tooLong": "{max}文字以内で入力してください。",
+        "typeToConfirm": "確認のため{amount}と入力してください",
+        "confirm": "{amount}を返金",
+        "confirmNone": "返金",
+        "cancel": "キャンセル",
+        "done": "返金しました。",
+        "pendingDone": "決済サービスからまだ応答がありません。応答があるまで、返金は未完了のままです。",
+        "providerNote": "決済サービスが顧客のカードまたは口座に返金します。",
+        "manualNote": "振込による支払いのため、アプリには返金の記録だけが残ります。返金は手動で行ってください。"
+      },
+      "resolve": {
+        "title": "未完了の返金を完了させる",
+        "body": "支払い{reference}の{amount}の返金について、決済サービスから応答がありません。",
+        "what": "実際の結果を選んでください",
+        "check": "選ぶ前に、決済サービスの管理画面で確認してください。",
+        "succeeded": "返金された",
+        "succeededHint": "返金は完了として扱われます。",
+        "failed": "返金されなかった",
+        "failedHint": "この金額はもう一度返金できます。",
+        "note": "メモ（任意）",
+        "noteHint": "プラットフォームだけに表示されます。",
+        "tooLong": "{max}文字以内で入力してください。",
+        "confirm": "返金を完了させる",
+        "cancel": "キャンセル",
+        "done": "返金を完了しました。"
+      },
+      "proofs": {
+        "title": "顧客の振込明細",
+        "none": "顧客はまだ振込明細をアップロードしていません。",
+        "meta": "{size} · {date}",
+        "alt": "振込明細{name}",
+        "open": "ファイルを開く",
+        "note": "確認メモ：{note}",
+        "status": {
+          "submitted": "確認待ち",
+          "pending": "確認待ち",
+          "approved": "承認済み",
+          "rejected": "却下"
+        }
+      },
+      "refunds": {
+        "title": "返金",
+        "none": "この支払いの返金はありません。",
+        "pendingHelp": "決済サービスから応答がありません。管理画面で確認してから、ここで完了させてください。",
+        "unknownHelp": "応答が失われました。決済サービスの管理画面で確認してから、ここで完了させてください。",
+        "failedHelp": "決済サービスで返金できませんでした。この金額はもう一度返金できます。",
+        "resolve": "返金を完了させる"
+      },
+      "refundStatus": {
+        "pending": "処理待ち",
+        "unknown": "不明",
+        "succeeded": "返金済み",
+        "failed": "失敗"
+      },
+      "receipt": {
+        "title": "領収書",
+        "line": "領収書{number}、{total}、{date}発行。",
+        "refund": "{date}に{amount}を返金しました。",
+        "download": "PDFをダウンロード"
+      },
+      "events": {
+        "title": "決済サービスのイベント",
+        "none": "この支払いについて、決済サービスからの通知はありません。"
+      }
+    },
+    "platformCoupons": {
+      "title": "クーポン",
+      "description": "顧客が支払い時に入力する割引コードです。使用済みのクーポンは削除されず、アーカイブされます。",
+      "search": "コードまたは名前で検索",
+      "new": "新しいクーポン",
+      "noEnd": "期限なし",
+      "columns": {
+        "code": "コード",
+        "name": "名前",
+        "discount": "割引",
+        "duration": "適用回数",
+        "used": "使用回数",
+        "expires": "最終日",
+        "status": "ステータス",
+        "created": "作成日"
+      },
+      "state": {
+        "active": "有効",
+        "expired": "期限切れ",
+        "usedUp": "残り回数なし",
+        "archived": "アーカイブ済み"
+      },
+      "types": {
+        "percent": "割合",
+        "amount": "固定額"
+      },
+      "durations": {
+        "once": "初回の請求",
+        "repeating": "一定回数の請求",
+        "forever": "毎回の請求"
+      },
+      "discount": {
+        "percent": "{percent}%割引",
+        "amount": "{amount}割引"
+      },
+      "duration": {
+        "once": "初回の請求",
+        "forever": "毎回の請求",
+        "repeating": "{count, plural, other {#回の請求}}"
+      },
+      "usage": {
+        "unlimited": "{count}",
+        "limited": "{count}/{max}"
+      },
+      "empty": {
+        "title": "クーポンはまだありません",
+        "body": "最初のクーポンを作成して割引を提供しましょう。"
+      },
+      "actions": {
+        "open": "開く",
+        "edit": "編集",
+        "archive": "アーカイブ",
+        "delete": "削除"
+      },
+      "archiveDialog": {
+        "title": "このクーポンをアーカイブしますか？",
+        "body": "{code}は誰も使えなくなります。すでに適用された割引は変わりません。",
+        "confirm": "アーカイブ",
+        "cancel": "キャンセル",
+        "done": "クーポン{code}をアーカイブしました。"
+      },
+      "deleteDialog": {
+        "title": "このクーポンを削除しますか？",
+        "body": "{code}は一度も使われていないため、完全に削除されます。この操作は取り消せません。",
+        "confirm": "削除",
+        "cancel": "キャンセル",
+        "done": "クーポン{code}を削除しました。"
+      },
+      "editor": {
+        "newTitle": "新しいクーポン",
+        "newBody": "コード、割引内容、上限を設定します。",
+        "editBody": "クーポン{code}。",
+        "archivedBody": "このクーポンはアーカイブされています。使用も変更もできません。",
+        "usedBody": "使用回数：{used}。割引内容は変更できません。そのため、使用済みのクーポンは削除ではなくアーカイブされます。",
+        "readOnly": "このクーポンの閲覧はできますが、変更はできません。",
+        "basics": {
+          "title": "基本情報",
+          "code": "コード",
+          "codeHint": "英字、数字、ハイフン、アンダースコアが使えます。大文字と小文字は区別されません。",
+          "codeFixed": "クーポンの作成後、コードは変更できません。",
+          "name": "名前"
+        },
+        "discount": {
+          "title": "割引",
+          "body": "割引の内容です。クーポンの作成後は変更できません。",
+          "fixed": "この部分は変更できません。",
+          "type": "種類",
+          "percent": "割引率",
+          "percentHint": "1〜100の数字。",
+          "amount": "割引額",
+          "currency": "通貨",
+          "currencyHint": "アルファベット3文字（例：JPY）。",
+          "duration": "適用期間",
+          "durationHint": "サブスクリプションの何回分の請求に適用するかを決めます。",
+          "periods": "請求の回数"
+        },
+        "limits": {
+          "title": "上限",
+          "body": "空欄にすると無制限になります。",
+          "max": "合計使用回数",
+          "maxHint": "全体で使える回数です。",
+          "perOwner": "顧客ごとの使用回数",
+          "perOwnerHint": "同じアカウントで使える回数です。",
+          "expires": "最終日",
+          "expiresHint": "この日の終わりまで使えます。"
+        },
+        "plans": {
+          "title": "プラン",
+          "body": "対象のプランを選びます。選ばない場合はすべてのプランに適用されます。",
+          "none": "選べるプランがありません。",
+          "prices": "{count, plural, other {特定の価格#件も選択されており、そのまま維持されます。}}"
+        },
+        "create": "クーポンを作成",
+        "created": "クーポンを作成しました。",
+        "save": "変更を保存",
+        "saved": "変更を保存しました。",
+        "cancel": "クーポン一覧に戻る",
+        "archive": "アーカイブ",
+        "delete": "削除"
+      }
+    },
+    "payments": {
+      "metaTitle": "支払い履歴",
+      "crumb": "支払い",
+      "title": "支払い履歴",
+      "description": "サブスクリプションのすべての支払いとステータスです。",
+      "search": "参照番号で検索",
+      "columns": {
+        "reference": "参照番号",
+        "date": "日付",
+        "amount": "金額",
+        "status": "ステータス",
+        "purpose": "用途",
+        "provider": "方法"
+      },
+      "status": {
+        "pending": "処理待ち",
+        "requires_action": "操作が必要",
+        "processing": "処理中",
+        "succeeded": "支払い済み",
+        "failed": "失敗",
+        "canceled": "キャンセル済み",
+        "expired": "期限切れ",
+        "partially_refunded": "一部返金済み",
+        "refunded": "返金済み",
+        "unknown": "確認中"
+      },
+      "purpose": {
+        "subscription": "サブスクリプション",
+        "renewal": "更新",
+        "change": "プランの変更",
+        "trial_setup": "無料トライアル用のカード",
+        "credit_pack": "クレジットパック"
+      },
+      "empty": {
+        "title": "支払いはまだありません",
+        "body": "お支払いをすると、ここに表示されます。"
+      },
+      "detail": {
+        "title": "支払い{reference}",
+        "refunded": "返金額",
+        "paidOn": "支払い日",
+        "rejected": "振込明細が承認されなかったため、この支払いは却下されました。",
+        "rejectedWith": "振込明細が承認されませんでした：{reason}",
+        "payAgain": "もう一度支払う",
+        "refundNote": "この支払いのうち{amount}が返金されました。カードや口座に反映されるまで数日かかる場合があります。",
+        "continue": "支払いページへ進む",
+        "cancel": "この支払いをキャンセル",
+        "cancelFailed": "支払いをキャンセルできませんでした。もう一度お試しください。"
+      }
+    },
+    "coupons": {
+      "title": "クーポン",
+      "description": "クーポンを使うと、サブスクリプションの次回以降の請求が割引されます。",
+      "empty": "使用したクーポンはありません。",
+      "label": "クーポンコード",
+      "hint": "受け取ったコードです。大文字と小文字は区別されません。",
+      "redeem": "使う",
+      "done": "クーポンを使用しました。",
+      "off": {
+        "percent": "{percent}%割引",
+        "amount": "{amount}割引",
+        "unknown": "割引"
+      },
+      "status": {
+        "active": "有効",
+        "used": "使用済み"
+      }
+    },
+    "receipts": {
+      "metaTitle": "領収書",
+      "crumb": "領収書",
+      "title": "領収書",
+      "description": "内容",
+      "empty": {
+        "title": "領収書はまだありません",
+        "body": "お支払いが確認されると、ここに領収書が表示されます。"
+      },
+      "refunded": "{amount}返金済み",
+      "number": "領収書{number}",
+      "download": "PDFをダウンロード",
+      "issued": "発行日：{date}",
+      "seller": "発行元",
+      "buyer": "宛先",
+      "noParty": "情報なし",
+      "taxId": "税務番号{id}",
+      "lines": "領収書の明細",
+      "amount": "金額",
+      "discount": "クーポン割引",
+      "credit": "適用された残高",
+      "total": "合計",
+      "paymentRef": "支払い{reference}",
+      "methodCard": "{brand} •••• {last4}で支払い",
+      "methodWallet": "{brand}で支払い",
+      "refundLine": "{date}に{amount}を返金"
+    },
+    "details": {
+      "metaTitle": "請求先情報",
+      "crumb": "請求先情報",
+      "title": "請求先情報",
+      "description": "領収書に記載される名前と住所です。",
+      "explain": "この情報は、今後発行される領収書に記載されます。発行済みの領収書は変わりません。",
+      "fields": {
+        "legal_name": "正式名称",
+        "tax_id": "税務番号",
+        "address_line1": "住所",
+        "address_line2": "住所（2行目）",
+        "city": "市区町村",
+        "state": "都道府県・州",
+        "postal_code": "郵便番号",
+        "country": "国（アルファベット2文字）",
+        "email": "領収書の送付先メールアドレス"
+      },
+      "hints": {
+        "country": "例：JP、US。",
+        "tax_id": "会社または個人の税務番号です（例：登録番号）。"
+      },
+      "problem": {
+        "too_long": "{max}文字以内で入力してください。",
+        "format": "入力内容を確認してください。",
+        "unavailable": "情報を保存できませんでした。もう一度お試しください。"
+      },
+      "save": "情報を保存",
+      "saved": "請求先情報を保存しました。",
+      "note": "空欄にすると削除されます。",
+      "readOnly": "この情報を変更できるのは、会社のオーナーまたは管理者だけです。"
+    }
+  }
+}

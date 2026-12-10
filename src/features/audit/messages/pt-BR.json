@@ -1,0 +1,27 @@
+{
+  "audit": {
+    "nav": {
+      "title": "Registro de auditoria"
+    },
+    "title": "Registro de auditoria",
+    "description": "O que aconteceu na plataforma e quem fez.",
+    "search": "Buscar no registro",
+    "from": "De",
+    "to": "Até",
+    "security": "Segurança",
+    "yes": "Sim",
+    "no": "Não",
+    "empty": {
+      "title": "Nada no registro",
+      "body": "Nada corresponde a estes filtros."
+    },
+    "columns": {
+      "when": "Quando",
+      "action": "Ação",
+      "entity": "Entidade",
+      "actor": "Quem",
+      "security": "Segurança",
+      "ip": "IP"
+    }
+  }
+}

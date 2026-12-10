@@ -8,7 +8,7 @@ import { createSessionData, type Tokens } from "@/lib/session/payload";
 import { hasModule, landingPath, needsCompany } from "@/lib/session/context";
 import { settlePlanIntent } from "../plan-landing";
 import { writeLocaleCookie, writeSessionCookie, writeThemeCookie } from "@/lib/session/write";
-import { isSupportedLocale } from "@/lib/i18n/locale";
+import { resolveLocale } from "@/lib/i18n/locale";
 import { loadSessionContext } from "../dal/context";
 import type { ApiError } from "../dal/sign-in";
 import type { AuthFormState } from "../schemas";
@@ -40,9 +40,10 @@ export async function startSession(
   const session = createSessionData(tokens, Date.now());
   const context = await loadSessionContext(session);
   if (context.ok) {
-    if (isSupportedLocale(context.value.locale)) {
-      session.locale = context.value.locale;
-      await writeLocaleCookie(context.value.locale);
+    const locale = resolveLocale(context.value.locale);
+    if (locale !== null) {
+      session.locale = locale;
+      await writeLocaleCookie(locale);
     }
     await writeThemeCookie(context.value.theme);
   }

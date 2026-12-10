@@ -1,0 +1,122 @@
+{
+  "metrics": {
+    "nav": "Métricas do negócio",
+    "metaTitle": "Métricas do negócio",
+    "title": "Métricas do negócio",
+    "description": "Como vai o negócio: receita recorrente de agora, quem paga, quem sai e por quê. Os valores aparecem por moeda e nunca são somados entre si.",
+    "loadError": "Não foi possível carregar as métricas.",
+    "controls": {
+      "rangeLabel": "Período",
+      "preset": {
+        "30d": "30 dias",
+        "90d": "90 dias",
+        "12m": "12 meses",
+        "custom": "Personalizado"
+      },
+      "from": "De",
+      "to": "Até",
+      "apply": "Aplicar",
+      "invalidCustom": "Esse período não pode ser usado (o fim não pode ser antes do início, e o máximo é de 366 dias). Mostramos os últimos 30 dias.",
+      "mrrToggle": "Contar no MRR os clientes nos dias de tolerância",
+      "mrrOn": "Incluídos",
+      "mrrOff": "Excluídos",
+      "export": "Baixar CSV",
+      "rangeText": "Período: {from} a {to}.",
+      "countedBy": {
+        "organization": "Contagem por empresa.",
+        "user": "Contagem por conta."
+      },
+      "generated": "Calculado em {date}."
+    },
+    "cards": {
+      "title": "Resumo",
+      "noData": "Sem dados",
+      "noMoney": "Sem valores",
+      "helpLabel": "O que é {name}?",
+      "mrr": {
+        "label": "MRR",
+        "help": "Receita recorrente mensal de agora, por moeda. É o que a próxima renovação de cada assinatura ativa cobra, por mês (um ano é dividido por 12), já com o desconto recorrente do cupom e nunca com o crédito. Uma assinatura com pagamento vencido, dentro dos dias de tolerância, conta, a menos que você a exclua. Testes grátis, empresas pausadas e preços pré-pagos ou vitalícios não contam."
+      },
+      "arr": {
+        "label": "ARR",
+        "help": "Receita recorrente anual: o MRR vezes 12, por moeda."
+      },
+      "active": {
+        "label": "Ativas",
+        "help": "Assinaturas pagantes de agora. Uma pausada (com a empresa suspensa) não conta aqui."
+      },
+      "trialing": {
+        "label": "Em teste grátis",
+        "help": "Assinaturas em teste grátis agora."
+      },
+      "pastDue": {
+        "label": "Pagamento vencido",
+        "help": "Assinaturas cuja renovação falhou e que ainda estão nos dias de tolerância."
+      },
+      "cancelScheduled": {
+        "label": "Cancelamento agendado",
+        "help": "Assinaturas que terminam no fim do período. Elas também contam em ativas, em teste grátis ou com pagamento vencido, porque continuam até lá."
+      },
+      "newPaying": {
+        "label": "Novos clientes pagantes",
+        "help": "Novos clientes que pagam no período: novas assinaturas pagas mais testes grátis que viraram pagos. Uma compra que substitui outro plano do mesmo dono não é nova."
+      },
+      "revenue": {
+        "label": "Receita do período",
+        "help": "O que foi cobrado com sucesso no período menos o que foi reembolsado nele, por moeda. Planos e pacotes de créditos. Fica vazio quando o módulo de pagamentos está desativado."
+      },
+      "churn": {
+        "label": "Churn",
+        "help": "Assinaturas que terminaram (canceladas ou expiradas) no período e a taxa de churn: as que terminaram divididas pelas pagantes no início do período. Um teste grátis que nunca pagou e um plano trocado por outro do mesmo dono não são churn.",
+        "rate": "{count} terminaram, de {base} pagantes no início",
+        "count": "{count} terminaram"
+      },
+      "conversion": {
+        "label": "Conversão de testes",
+        "help": "Testes grátis cujo primeiro período pago começou no período, divididos pelos testes que começaram nele. É uma proporção do período, não de uma coorte: em um período curto pode passar de 100%.",
+        "detail": "{converted} de {started} testes"
+      }
+    },
+    "charts": {
+      "title": "Gráficos",
+      "showTable": "Mostrar como tabela",
+      "months": {
+        "title": "Últimos 12 meses",
+        "alt": "Gráfico de barras com as assinaturas novas e encerradas em cada um dos últimos 12 meses. A tabela abaixo tem os mesmos números.",
+        "new": "Novas",
+        "churned": "Encerradas",
+        "month": "Mês",
+        "revenue": "Receita"
+      },
+      "reasons": {
+        "title": "Por que as assinaturas terminaram",
+        "alt": "Barras horizontais com as assinaturas que terminaram no período, por motivo. A tabela abaixo tem os mesmos números.",
+        "reason": "Motivo",
+        "count": "Assinaturas",
+        "empty": "Nenhuma assinatura terminou neste período."
+      },
+      "plans": {
+        "title": "Assinantes e MRR por plano",
+        "alt": "Barras horizontais com os assinantes de cada plano. A tabela abaixo tem os assinantes e o MRR de cada plano.",
+        "plan": "Plano",
+        "subscribers": "Assinantes",
+        "mrr": "MRR",
+        "empty": "Ainda não há assinantes.",
+        "removed": "Plano removido"
+      }
+    },
+    "reasons": {
+      "too_expensive": "Caro demais",
+      "missing_features": "Faltam recursos",
+      "not_using": "Não usa",
+      "switching": "Mudou para outro produto",
+      "other": "Outro motivo",
+      "organization_closed": "Empresa encerrada",
+      "admin": "Encerrada por um administrador",
+      "provider_canceled": "Cancelada pelo provedor de pagamento",
+      "unknown": "Motivo não informado",
+      "expired_unpaid": "Expirou após uma renovação que falhou",
+      "expired": "O período pré-pago terminou"
+    }
+  }
+}

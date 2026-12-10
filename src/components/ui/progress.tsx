@@ -1,6 +1,7 @@
 "use client";
 
 import * as ProgressPrimitive from "@radix-ui/react-progress";
+import { useFormatter } from "next-intl";
 import { cn } from "./cn";
 
 export interface ProgressProps {
@@ -29,6 +30,7 @@ export function Progress({
   showValue = false,
   className,
 }: ProgressProps) {
+  const format = useFormatter();
   const clamped = value === null ? null : Math.min(100, Math.max(0, value));
   return (
     <div className={cn("flex items-center gap-3", className)}>
@@ -49,7 +51,7 @@ export function Progress({
       </ProgressPrimitive.Root>
       {showValue && clamped !== null ? (
         <span className="w-10 shrink-0 text-end text-[13px] tabular-nums text-muted">
-          {Math.round(clamped)}%
+          {format.number(Math.round(clamped) / 100, { style: "percent" })}
         </span>
       ) : null}
     </div>

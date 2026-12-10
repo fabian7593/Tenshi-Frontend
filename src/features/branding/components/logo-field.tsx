@@ -1,12 +1,13 @@
 "use client";
 
 import { ImagePlus, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Button, InlineAlert, Progress } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { formatBytes } from "@/lib/i18n/format";
 import { isUploadsOff, logoProblemOf } from "../rules";
 import type { BrandState, BrandingView } from "../schemas";
 
@@ -66,7 +67,7 @@ export function LogoField({
   const [progress, setProgress] = useState<number | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [pending, startTransition] = useTransition();
-  const size = `${String(Math.round(view.limits.logoMaxBytes / 1024))} KB`;
+  const size = formatBytes(view.limits.logoMaxBytes, useLocale());
   const busy = progress !== null || pending;
 
   const choose = async (file: File | undefined) => {

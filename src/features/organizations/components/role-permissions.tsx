@@ -108,7 +108,7 @@ function PermissionRow({
           }}
         />
         {state.on && state.scope !== null ? (
-          <div className="w-44">
+          <div className="min-w-44">
             <Select
               label={t("scopeOf", { name: item.name })}
               value={state.scope}

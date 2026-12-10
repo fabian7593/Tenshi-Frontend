@@ -53,7 +53,7 @@ looks like a secret. Validated with zod at build and at start, from the same sch
     "SESSIONS_PAGE": true,
     "PRIVACY_PAGE": true
   },
-  "I18N": { "DEFAULT_LOCALE": "en", "LOCALES": ["en", "es"] }
+  "I18N": { "DEFAULT_LOCALE": "en", "LOCALES": ["en", "es", "pt-BR", "zh-CN", "ja"] }
 }
 ```
 
@@ -69,6 +69,8 @@ looks like a secret. Validated with zod at build and at start, from the same sch
 | `THEME.USER_CAN_CHANGE` | `true` shows the theme switcher and saves the choice of each person; `false` fixes `THEME.MODE` for everybody: no switcher, and the saved preference is ignored |
 | `LAYOUT.MOBILE_NAVIGATION` | `"tabs"` (bottom tab bar) or `"drawer"` (left hamburger menu) |
 | `FEATURES.*` | `"auto"` follows the backend; `false` hides it even if the backend offers it; `true` only where the web alone decides (pages that need nothing from the backend) |
+| `I18N.LOCALES` | The languages of the web, out of `en`, `es`, `pt-BR`, `zh-CN`, `ja` (section 8). With one, there is no picker anywhere |
+| `I18N.DEFAULT_LOCALE` | One of `I18N.LOCALES`: what a person sees when neither the account, the cookie nor the browser says one of them |
 
 Every key has a default, so a small file is enough (like the backend's small config).
 
@@ -164,3 +166,48 @@ backend offers, and `config check` warns about a difference.
   - `README.md` / `README.es.md`: what it is, the relation with Tenshi Backend, a quick start in three steps;
   - `docs/en|es`: getting started, configuration (this file explained for users), templates and theming,
     architecture, security, deployment, testing, the generator.
+
+## 8. Languages (phase 2j)
+
+**Five languages**, with the BCP 47 codes of the backend: `en` (default), `es`, `pt-BR`, `zh-CN`, `ja`. The address never
+carries the language.
+
+- **Which one a person gets**, the first that exists: the preference of the account (it comes with the session), the cookie
+  `tenshi_locale` (one year, written on the first visit), `Accept-Language`, `I18N.DEFAULT_LOCALE`.
+- **Tags** (`src/lib/i18n/languages.ts`, the only place with the rule): `pt`, `pt-PT` → `pt-BR`; `zh`, `zh-Hans`, `zh-SG` →
+  `zh-CN`; `es-419` → `es`; `ja-JP` → `ja`. **Traditional Chinese is not supported and never falls to Simplified**: `zh-TW`,
+  `zh-HK`, `zh-MO` and `zh-Hant` get the next language of the browser or the default. A bare `zh` that comes with one of them
+  is not Simplified either.
+- **The picker** (header, public pages, Preferences) names each language in its own language and offers `I18N.LOCALES` ∩
+  `languages` of `GET /app/capabilities`; without an answer, `I18N.LOCALES`. With one language it does not exist.
+  `LAYOUT.LANGUAGE_SWITCHER: false` leaves only the one of Preferences.
+- **A change of language** applies at once without losing the page, is saved in the account, and shows no "saved" notice: the
+  page in the new language is the notice.
+- **What the web tells the backend**: the language of the page at sign-up (`language`), so the account and its emails are born
+  in it; and `Accept-Language` in the calls where the backend writes for people (send an invitation, the descriptions of
+  the permissions). Everywhere else the account decides.
+
+**Texts.**
+
+- `src/messages/<language>.json` and `src/features/<feature>/messages/<language>.json`, loaded one language at a time.
+- The words come from the glossary (`docs/en|es/i18n-glossary.md`): one word for each thing, informal and respectful tone
+  (`tú`, `você`, `你`, です・ます).
+- `npm run messages` checks every language of `I18N.LOCALES`: same keys, same variables, same tags, no empty text,
+  every file registered. The unit tests format every text in every language and check `src/app/global-error-texts.json`.
+- The generator writes a new module in every active language. Its own sentences are translated; the words of the module (the
+  labels of the contract) start in English and are listed as a warning until somebody translates them. A warning, not
+  an error: a module can be tried before it is translated, and a phase cannot end with one.
+- **Every phase, from this one on, writes its texts in the five languages in the same change.**
+- Not translated: the names that each company types (plans, roles, coupons), the brand, the legal texts. `/terms` and
+  `/privacy` look for `content/legal/<document>.<language>.md`, then the one of the default language, then the example
+  template (English and Spanish only, marked as an example).
+- The translations were made with AI: a native person reads them before a launch.
+
+**Look.**
+
+- Chinese and Japanese use the fonts of the device and never download one. Latin letters and digits keep Inter; the big titles
+  use the same stack, because Unbounded has no such letters; the wordmark keeps its own.
+- `line-break: strict`, `text-autospace: normal`, no letter spacing.
+- A label never depends on its length in English: a button, a tab and a filter grow with their text, and a closed select
+  shows one line. In Portuguese the closed picker of a phone says "Português"; its menu says "Português (Brasil)".
+- Screens are looked at in the five languages, at 1366 and 390, in light and dark, before the owner sees them.

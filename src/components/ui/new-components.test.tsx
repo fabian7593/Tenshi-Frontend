@@ -131,15 +131,20 @@ describe("Accordion", () => {
 
 describe("Progress", () => {
   it("exposes its value, clamps it and shows the percentage", () => {
-    render(<Progress label="Upload" value={140} showValue />);
+    renderIntl(<Progress label="Upload" value={140} showValue />);
     expect(screen.getByRole("progressbar", { name: "Upload" })).toHaveAttribute(
       "aria-valuenow",
       "100",
     );
     expect(screen.getByText("100%")).toBeInTheDocument();
   });
+  it("writes the percentage like the language does", () => {
+    // Spanish puts a (narrow) space before the sign
+    renderIntl(<Progress label="Subida" value={40} showValue />, { locale: "es" });
+    expect(screen.getByText(/^40\s%$/)).toBeInTheDocument();
+  });
   it("has no value while it is indeterminate", () => {
-    render(<Progress label="Working" value={null} />);
+    renderIntl(<Progress label="Working" value={null} />);
     expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
   });
 });
@@ -170,7 +175,7 @@ describe("FileUpload", () => {
   });
   it("lists items with progress and error, and removes", async () => {
     const onRemove = vi.fn();
-    render(
+    renderIntl(
       <FileUpload
         {...props}
         onFiles={vi.fn()}
@@ -249,6 +254,7 @@ describe("NumberField", () => {
   it("parses in the format of each language", () => {
     expect(parseNumber("1,234.5", "en")).toBe(1234.5);
     expect(parseNumber("1.234,5", "es-ES")).toBe(1234.5);
+    expect(parseNumber("１，２３４", "ja")).toBe(1234);
     expect(parseNumber("abc", "en")).toBeNull();
   });
   it("formats money on blur and keeps a real number", async () => {

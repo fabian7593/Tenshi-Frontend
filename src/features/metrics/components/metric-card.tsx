@@ -38,10 +38,12 @@ export function MetricCard({
           lines.map((line) => (
             <p
               key={line}
-              className="m-0 font-display text-xl font-bold tabular-nums [overflow-wrap:anywhere]"
+              className="m-0 font-display text-xl font-bold tabular-nums [overflow-wrap:anywhere] xl:text-lg 2xl:text-xl"
               data-testid={`metric-${id}-value`}
             >
-              {line}
+              {/* `Intl` joins the currency and the number with a fixed space: in a narrow card the line breaks there,
+                  never in the middle of the number */}
+              {line.replaceAll(" ", " ")}
             </p>
           ))
         )}

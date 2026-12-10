@@ -30,7 +30,8 @@
       "account/actions/account-actions.test.ts",
       "account/components/account-1b2.test.tsx",
       "account/components/account-layout.test.tsx",
-      "account/components/account.test.tsx"
+      "account/components/account.test.tsx",
+      "account/components/language.test.tsx"
     ]
   },
   {

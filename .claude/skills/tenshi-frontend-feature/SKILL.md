@@ -15,4 +15,4 @@ Every step is a command that also works by hand.
 6. `crud` also generates the create and edit forms, the detail page (`/[id]`, needs the contract `GET .../get`), the delete confirmation, and hides each piece without its permission; `detail` generates the detail page. English labels come from the contract `x-label`/`title`; translate the Spanish ones by hand in `messages/es.json` (never rewritten). Only `*.generated.*` files are rewritten. Put business rules and hand-written UI in other files; never edit generated ones.
 7. Run `npm run tf -- map`, then `npm run tf -- check`. Show the screen to the owner (visual approval) before moving on.
 
-Never: text in code (messages in `en.json` and `es.json`), role ids, secrets in the browser.
+Never: text in code (messages in the files of every active language), role ids, secrets in the browser.

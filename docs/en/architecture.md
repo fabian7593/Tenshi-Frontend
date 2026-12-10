@@ -41,9 +41,10 @@ Browser  ──►  Next.js server (this project)  ──►  Tenshi backend
 - Layers: route → feature → `dal` → client. ESLint enforces the imports.
 - Components use tokens, never a raw color.
 - A page never calls the backend from the browser; Server Actions and Server Components do.
-- Texts live in `messages/{en,es}.json`; `npm run messages` fails when a language lacks one.
+- Texts live in `messages/<language>.json` (en, es, pt-BR, zh-CN, ja); `npm run messages` fails when a language lacks one.
+  The language is never in the address: it comes from the account, the cookie or the browser. See [Languages](languages.md).
 - **Errors are codes, the words are ours.** The backend's `info` is English text for developers: the web reads
-  `data.reason` and `data.errors[{ field, code, params? }]` and shows its own text from `messages/{en,es}.json`, under
+  `data.reason` and `data.errors[{ field, code, params? }]` and shows its own text from its messages, under
   the field when there is one. It never shows `info` nor the name of a field or a column. An unknown code gets the
   generic error with a way to try again. See [SaaS shapes, companies and roles](saas-and-roles.md#errors-a-person-reads).
   _Known gap, closed in phase 2a:_ a few phase 1 screens still read `info` (the account forms, the 2FA step, sign-up

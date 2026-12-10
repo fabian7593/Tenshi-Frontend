@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";
 import { Banner, Button } from "@/components/ui";
+import { joinSentences } from "@/lib/i18n/format";
 import { hiddenOn, visibleNotice, type AppNotice, type NoticeKind } from "../rules";
 
 const KEY = "tenshi.notices.dismissed";
@@ -68,6 +69,7 @@ export function NoticeBanner({
 }) {
   const t = useTranslations("notices");
   const format = useFormatter();
+  const locale = useLocale();
   const pathname = usePathname();
   const stored = useSyncExternalStore(subscribe, read, () => "");
   const dismissed = new Set(stored.split("\n"));
@@ -104,8 +106,10 @@ export function NoticeBanner({
         <div className="min-w-0 flex-1">
           <p className="m-0 font-semibold">{t(`${shown.kind}.title`)}</p>
           <p className="m-0 text-sm">
-            {t(`${shown.kind}.body`, { date })}
-            {offer ? "" : ` ${t("askOwner")}`}
+            {joinSentences(
+              [t(`${shown.kind}.body`, { date }), ...(offer ? [] : [t("askOwner")])],
+              locale,
+            )}
           </p>
         </div>
         {offer ? (

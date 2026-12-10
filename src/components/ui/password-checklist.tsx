@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, Circle, Info } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { joinSentences } from "@/lib/i18n/format";
 import {
   DEFAULT_PASSWORD_POLICY,
   liveRulesOf,
@@ -16,7 +17,14 @@ export function useRuleMessages(): (
   rules: readonly PolicyRuleCode[] | undefined,
 ) => string | undefined {
   const t = useTranslations("ui.password.rule");
-  return (rules) => (rules === undefined ? undefined : rules.map((rule) => t(rule)).join(" "));
+  const locale = useLocale();
+  return (rules) =>
+    rules === undefined
+      ? undefined
+      : joinSentences(
+          rules.map((rule) => t(rule)),
+          locale,
+        );
 }
 
 /**

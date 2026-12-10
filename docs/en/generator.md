@@ -26,7 +26,7 @@ On a terminal it asks first: what the screen is for, which operations, the area 
 It writes, from the contract:
 
 - zod schemas, the DAL call of the list and (for `crud`) one call per write operation, and Server Actions that check the permission with `can`;
-- the list page with the standard `DataTable`, the route, `nav.ts` with the permissions, messages in English and Spanish, and tests;
+- the list page with the standard `DataTable`, the route, `nav.ts` with the permissions, messages in every active language (see [Texts in every language](#texts-in-every-language)), and tests;
 - the registration of the menu entries and messages.
 
 Only `*.generated.*` files are rewritten; the rest are written only when they do not exist. The result is deterministic. A module (tag) with several resources gives one screen per resource: the one of its `get_all`.
@@ -38,19 +38,39 @@ Only `*.generated.*` files are rewritten; the rest are written only when they do
 - **Detail page** (`/[id]`) with the `GET .../get` operation by id: every field of the row, with Edit and Delete only for who can.
 - **Delete confirmation** (`components/<module>-delete.generated.tsx`): the existing `ConfirmDialog`, clear text, destructive button, loading state, and an error message if it fails.
 - **Permissions**: every Server Action checks `can(...)`, and every piece (New button, row menu, Edit, Delete, each route) is hidden when the user lacks the permission.
-- Messages in `en` and `es` (`fields`, `form`, `delete`, `errors`, `new`) and unit tests of the generated input schemas.
+- Messages (`fields`, `form`, `delete`, `errors`, `new`) in every active language and unit tests of the generated input schemas.
 
-`detail` generates only the detail page; `crud` also generates the forms when the contract has the write operations (`POST .../add`, `PUT .../edit`, `DELETE .../delete`). The edit form needs the `get` operation. `messages/*.json` are written only when they do not exist: to get new keys in a feature generated before, delete its two message files and generate again.
+`detail` generates only the detail page; `crud` also generates the forms when the contract has the write operations (`POST .../add`, `PUT .../edit`, `DELETE .../delete`). The edit form needs the `get` operation. `messages/*.json` are written only when they do not exist: to get new keys in a feature generated before, delete its message files and generate again.
+
+### Texts in every language
+
+The generator writes one message file per active language (`I18N.LOCALES`), plus `en`, the one the others start from:
+
+| Text                                                                                                    | What you get                                                                      |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| The sentences every screen shares ("Save changes", "Delete this record?", "Not saved: fill in or fix…") | Already translated in en, es, pt-BR, zh-CN and ja, with the words of the glossary |
+| The words of **your** module (title, labels, help, examples, reasons without a translation)             | In English in every file, and listed as untranslated                              |
+
+The list lives in `.tenshi-frontend/untranslated.json` (commit it). `npm run messages` prints what is left, as a warning that does not fail:
+
+```
+WARNING  Texts still in English (listed in .tenshi-frontend/untranslated.json); translate them by hand:
+ - src/features/invoice/messages/ja.json: title, columns.number, fields.number, help.number
+```
+
+Open the file of that language, write the text, and it leaves the warning by itself: a text that is no longer the same as the English one counts as translated. If the word is really the same in both languages ("Total", "Plan"), remove its key from `untranslated.json`.
+
+Messages are never rewritten, so your translations are safe. **You turned a language on later?** Run the same `generate feature` command again: it creates only the file that is missing and registers it.
 
 ### Labels
 
-In English the label of a field (columns, forms, detail) is the contract `x-label`, else `title`, else a short `description` (60 characters at most), else the humanized name. In Spanish the generator writes the humanized name and does **not** translate: open `src/features/<module>/messages/es.json` and change the texts under `columns` and `fields` (and `errors.reasons`) by hand. They are never rewritten.
+In English the label of a field (columns, forms, detail) is the contract `x-label`, else `title`, else a short `description` (60 characters at most), else the humanized name. The other languages start from that same text.
 
 ### Help on each field
 
-A field whose contract property has a `description` gets an ⓘ button next to its label (forms and detail). It opens with the mouse, the keyboard and a tap, and shows the help and the `example` of the property (a placeholder such as `"<code>"` is ignored). The texts go to `help.<field>` and `examples.<field>` in the messages; in Spanish the generator copies the English text and prints the keys to translate.
+A field whose contract property has a `description` gets an ⓘ button next to its label (forms and detail). It opens with the mouse, the keyboard and a tap, and shows the help and the `example` of the property (a placeholder such as `"<code>"` is ignored). The texts go to `help.<field>` and `examples.<field>` in the messages.
 
-While the backend does not describe its fields, list them in the spec file and write the texts by hand in both message files:
+While the backend does not describe its fields, list them in the spec file and write the texts by hand in the message files:
 
 ```json
 { "helpFields": ["code", "type"], "helpNoExample": ["type"] }
@@ -86,7 +106,7 @@ All of them live in `.tenshi-frontend/specs/<module>.json`. Example (`notificati
 
 - **`fieldOptions`**: `"<field>": "capabilities:<path>"` turns a text field into a select whose options come from `/app/capabilities` (the path is dotted, for example `notifications.languages`). An optional field gets an empty option; a saved value that is no longer offered is kept.
 - **`protectedWhen`**: name of a boolean field of the row (for example `is_system`). Those rows show a "System" badge in the table and the detail, and have no Delete.
-- **`reasons`**: texts for the `data.reason` codes the backend sends (the contract does not document them). They go to `errors.reasons.<reason>` in both message files; the form shows them under the field and the delete dialog shows them too.
+- **`reasons`**: texts for the `data.reason` codes the backend sends (the contract does not document them). Give one text per language; only `en` is required, and a language without its text starts in English and is listed as untranslated. They go to `errors.reasons.<reason>` in the message files; the form shows them under the field and the delete dialog shows them too.
 - **`detailActions`**: hand-written buttons placed in the detail page. `component` is the exported name, `file` the file in `components/`, and `permission` the operation that must be allowed (`update` is the edit permission).
 
 ### Required fields and errors
@@ -108,7 +128,7 @@ Documents cannot be generated: in the contract `GET /Document/get_all` answers `
 npx tsx scripts/tf.ts generate screen <module>/<name> --kind=list|detail|form|wizard|dashboard [--dry-run]
 ```
 
-Creates the screen and its route in an existing feature and adds its `title` and `description` to both message files.
+Creates the screen and its route in an existing feature and adds its `title` and `description` to the message files of every active language. The title starts in English and is listed as untranslated.
 
 ## Skills for AI agents
 

@@ -1,0 +1,27 @@
+{
+  "en": {
+    "title": "We could not load this page",
+    "body": "The service is not answering or something went wrong. Your session is safe: try again.",
+    "tryAgain": "Try again"
+  },
+  "es": {
+    "title": "No pudimos cargar esta página",
+    "body": "El servicio no responde o algo salió mal. Tu sesión está a salvo: inténtalo de nuevo.",
+    "tryAgain": "Intentar de nuevo"
+  },
+  "pt-BR": {
+    "title": "Não foi possível carregar esta página",
+    "body": "O serviço não está respondendo ou algo deu errado. Sua sessão está segura: tente de novo.",
+    "tryAgain": "Tentar de novo"
+  },
+  "zh-CN": {
+    "title": "无法加载此页面",
+    "body": "服务没有响应或出了点问题。你的登录状态不受影响，请重试。",
+    "tryAgain": "重试"
+  },
+  "ja": {
+    "title": "このページを読み込めませんでした",
+    "body": "サービスが応答していないか、問題が発生しました。ログイン状態は保たれています。もう一度お試しください。",
+    "tryAgain": "再試行"
+  }
+}

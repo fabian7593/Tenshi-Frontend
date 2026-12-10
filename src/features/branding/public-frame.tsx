@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DiamondMark, Logo, PublicControls } from "@/components/shell";
 import { setPreferenceAction } from "@/features/auth";
+import { loadLocales } from "@/features/auth/server";
 import { brandCss } from "@/lib/design/brand";
-import { LOCALES } from "@/lib/i18n/locale";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { THEME_COOKIE } from "@/lib/session/cookies";
 import { publicConfig } from "../../../tenshi-web.config";
@@ -22,10 +22,11 @@ export async function PublicFrame({
   brand: PublicBrand | null;
   children: ReactNode;
 }) {
-  const [t, shell, locale, cookieStore, requestHeaders] = await Promise.all([
+  const [t, shell, locale, locales, cookieStore, requestHeaders] = await Promise.all([
     getTranslations("auth.brand"),
     getTranslations("shell"),
     getLocale(),
+    loadLocales(),
     cookies(),
     headers(),
   ]);
@@ -63,7 +64,10 @@ export async function PublicFrame({
             />
           )}
           <div className="flex flex-col gap-1.5">
-            <span className="font-display text-[44px] font-extrabold tracking-[0.1em] [text-shadow:0_0_18px_rgb(255_255_255/0.35)]">
+            <span
+              data-wordmark
+              className="font-display text-[44px] font-extrabold tracking-[0.1em] [text-shadow:0_0_18px_rgb(255_255_255/0.35)]"
+            >
               {name}
             </span>
             {brand === null ? (
@@ -96,7 +100,7 @@ export async function PublicFrame({
           <PublicControls
             theme={theme}
             locale={locale}
-            locales={LOCALES}
+            locales={locales}
             setPreference={setPreferenceAction}
           />
         </div>

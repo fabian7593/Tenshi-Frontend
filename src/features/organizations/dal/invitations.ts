@@ -9,6 +9,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import {
   INVITATION_STATUSES,
@@ -45,7 +46,11 @@ function call<S extends z.ZodType>(
   method: HttpMethod,
   path: string,
   schema: S,
-  options: { body?: unknown; query?: Record<string, string | number | boolean | undefined> } = {},
+  options: {
+    body?: unknown;
+    query?: Record<string, string | number | boolean | undefined>;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<Result<Output<S>, ApiError>> {
   return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
 }
@@ -96,7 +101,10 @@ export async function countPending(session: SessionData): Promise<number | null>
   return result.ok ? result.value.total : null;
 }
 
-/** `POST /organization_invitation/add`: the answer carries the link, shown only now. */
+/**
+ * `POST /organization_invitation/add`: the answer carries the link, shown only now. The email goes in the language of who
+ * invites, because the invited person may have no account yet.
+ */
 export async function addInvitation(
   session: SessionData,
   input: { email: string; roleCode: string; sendEmail: boolean },
@@ -106,7 +114,10 @@ export async function addInvitation(
     "POST",
     "/organization_invitation/add",
     envelope(deliveryWire),
-    { body: { email: input.email, role_code: input.roleCode, send_email: input.sendEmail } },
+    {
+      body: { email: input.email, role_code: input.roleCode, send_email: input.sendEmail },
+      headers: await languageHeader(),
+    },
   );
   return result.ok ? { ok: true, value: toDelivery(result.value.data) } : result;
 }
@@ -122,7 +133,7 @@ export async function resendInvitation(
     "POST",
     `/organization_invitation/${encodeURIComponent(invitationId)}/resend`,
     envelope(deliveryWire),
-    { body: { send_email: sendEmail } },
+    { body: { send_email: sendEmail }, headers: await languageHeader() },
   );
   return result.ok ? { ok: true, value: toDelivery(result.value.data) } : result;
 }

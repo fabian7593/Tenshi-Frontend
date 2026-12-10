@@ -1,0 +1,180 @@
+{
+  "account": {
+    "nav": {
+      "account": "Conta"
+    },
+    "title": "Sua conta",
+    "description": "Seu perfil, sua segurança e suas preferências.",
+    "tabs": {
+      "label": "Seções da conta",
+      "profile": "Perfil",
+      "security": "Segurança",
+      "sessions": "Sessões",
+      "connected": "Contas conectadas",
+      "companies": "Empresas",
+      "companiesPending": "Empresas ({count, plural, one {# convite pendente} other {# convites pendentes}})",
+      "preferences": "Preferências",
+      "privacy": "Privacidade",
+      "notifications": "Notificações"
+    },
+    "status": {
+      "invalid": "Confira o que você digitou e tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isto.",
+      "tooManyRequests": "Muitas tentativas. Espere um momento e tente de novo.",
+      "unavailable": "O serviço não está respondendo. Tente de novo em instantes.",
+      "backend": "A solicitação foi recusada.",
+      "notAllowed": "Sua função não permite esta mudança.",
+      "saved": "Salvo."
+    },
+    "profile": {
+      "title": "Perfil",
+      "description": "Como você aparece para os outros.",
+      "firstName": "Nome",
+      "lastName": "Sobrenome",
+      "userName": "Nome de usuário",
+      "phone": "Telefone",
+      "save": "Salvar alterações",
+      "email": "E-mail",
+      "emailHint": "Para mudar, fale com o suporte.",
+      "userNameHint": "Não pode ser mudado aqui.",
+      "language": "Idioma",
+      "avatarUrl": "Link da foto",
+      "avatarUrlHint": "Um link que começa com https:// ou um caminho que começa com /. Deixe vazio para remover a foto."
+    },
+    "email": {
+      "title": "Mudar seu e-mail",
+      "description": "Enviamos um link para o novo endereço. A mudança acontece quando você o abre.",
+      "newEmail": "Novo e-mail",
+      "currentPassword": "Senha atual",
+      "submit": "Enviar o link",
+      "sent": "Enviamos um link para o novo endereço. Abra-o para concluir a mudança.",
+      "pending": "Falta você confirmar {email}. Abra o link que enviamos para lá."
+    },
+    "news": {
+      "title": "Novidades",
+      "description": "Novidades do produto e ofertas. Os e-mails sobre sua conta e segurança chegam sempre.",
+      "label": "Receber novidades",
+      "on": "Você vai receber novidades.",
+      "off": "Você não vai receber novidades.",
+      "failed": "Não foi possível salvar. Tente de novo.",
+      "blocked": "Não conseguimos enviar e-mails para este endereço. Atualize seu e-mail para receber novidades."
+    },
+    "password": {
+      "title": "Senha",
+      "description": "Escolha uma senha forte que você não use em nenhum outro lugar.",
+      "new": "Nova senha",
+      "save": "Mudar a senha",
+      "saved": "Sua senha foi alterada. Suas outras sessões foram encerradas.",
+      "current": "Senha atual"
+    },
+    "twoFactor": {
+      "title": "Verificação em duas etapas",
+      "description": "Um código de um app no seu celular, pedido depois da senha.",
+      "statusOn": "Ativada",
+      "statusOff": "Desativada",
+      "recoveryLeft": "{count, plural, one {Resta # código de recuperação} other {Restam # códigos de recuperação}}",
+      "requiredByRole": "Sua função exige a verificação em duas etapas.",
+      "turnOn": "Ativar",
+      "turnOff": "Desativar",
+      "stepsLabel": "Etapas da configuração",
+      "steps": {
+        "scan": "Escanear",
+        "confirm": "Confirmar",
+        "save": "Guardar"
+      },
+      "startBody": "Você vai precisar de um app autenticador, como Google Authenticator, Authy ou Microsoft Authenticator.",
+      "start": "Continuar",
+      "cancel": "Cancelar",
+      "scanBody": "Escaneie o código com seu app ou digite a chave manualmente. Depois digite o código de 6 dígitos que o app mostra.",
+      "qrAlt": "Código QR para adicionar a conta ao seu app autenticador",
+      "manualKey": "Chave para digitar manualmente",
+      "copy": "Copiar a chave",
+      "copied": "Copiado.",
+      "copyAll": "Copiar os códigos",
+      "codeLabel": "Código de verificação",
+      "confirm": "Ativar",
+      "saveBody": "Guarde estes códigos de recuperação agora. Cada um funciona uma vez se você perder o celular. Eles não serão mostrados de novo.",
+      "download": "Baixar",
+      "savedCheck": "Guardei meus códigos de recuperação",
+      "done": "Pronto",
+      "disableTitle": "Desativar a verificação em duas etapas?",
+      "disableBody": "Digite sua senha e um código do seu app ou um código de recuperação.",
+      "password": "Senha",
+      "disableConfirm": "Desativar"
+    },
+    "sessions": {
+      "limitOne": "Esta plataforma permite só uma sessão: quando você entra em outro lugar, esta é encerrada.",
+      "limitMany": "Esta plataforma permite até {count} sessões: quando você passa disso, a mais antiga é encerrada.",
+      "title": "Suas sessões",
+      "description": "Onde sua conta está conectada. Encerre as que você não reconhece.",
+      "none": "Nenhuma sessão",
+      "current": "Esta sessão",
+      "unknownDevice": "Dispositivo desconhecido",
+      "lastActivity": "Última atividade: {when}",
+      "close": "Encerrar",
+      "closeOthers": "Encerrar todas as outras",
+      "closed": "Sessão encerrada.",
+      "closeTitle": "Encerrar esta sessão?",
+      "closeBody": "O dispositivo vai precisar entrar de novo.",
+      "closeOthersTitle": "Encerrar todas as outras sessões?",
+      "closeOthersBody": "Todos os dispositivos, menos este, vão precisar entrar de novo.",
+      "closeConfirm": "Encerrar sessão",
+      "cancel": "Cancelar"
+    },
+    "connected": {
+      "title": "Contas conectadas",
+      "description": "Contas de outros serviços que você pode usar para entrar.",
+      "none": "Nenhuma conta conectada",
+      "link": "Conectar {provider}",
+      "linked": "Você conectou {provider}.",
+      "unlink": "Desconectar",
+      "unlinkTitle": "Desconectar {provider}?",
+      "unlinkBody": "Você não poderá entrar com essa conta, a menos que a conecte de novo.",
+      "cancel": "Cancelar"
+    },
+    "preferences": {
+      "title": "Preferências",
+      "description": "Valem na hora e acompanham você em todos os dispositivos.",
+      "language": "Idioma",
+      "theme": "Tema",
+      "saved": "Preferência salva."
+    },
+    "privacy": {
+      "export": {
+        "title": "Exportar meus dados",
+        "body": "Baixe tudo o que o aplicativo guarda sobre você, em um arquivo JSON.",
+        "action": "Baixar meus dados"
+      },
+      "consents": {
+        "title": "Consentimentos",
+        "body": "O que você aceitou. Você pode mudar de ideia quando quiser.",
+        "terms": {
+          "title": "Termos de uso",
+          "body": "Regras para usar o serviço."
+        },
+        "privacy": {
+          "title": "Política de privacidade",
+          "body": "Como seus dados são tratados."
+        },
+        "marketing": {
+          "title": "Novidades e ofertas",
+          "body": "E-mails sobre novidades. Opcional."
+        }
+      },
+      "delete": {
+        "sectionTitle": "Excluir minha conta",
+        "sectionBody": "Encerre a conta e apague seus dados pessoais.",
+        "warning": "Isto não pode ser desfeito. Seus dados pessoais são apagados e todas as sessões terminam.",
+        "action": "Excluir minha conta",
+        "title": "Excluir sua conta?",
+        "body": "Digite seu e-mail exatamente como é para confirmar, e sua senha ou um código para provar que é você.",
+        "confirm": "Excluir para sempre",
+        "cancel": "Cancelar",
+        "password": "Senha",
+        "code": "Código do seu app",
+        "codeHint": "Só se você não digitar sua senha.",
+        "failed": "A conta não foi excluída."
+      }
+    }
+  }
+}

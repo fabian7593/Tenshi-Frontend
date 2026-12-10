@@ -43,7 +43,7 @@ export function Pagination({
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {options.length > 1 ? (
-          <div className="w-36">
+          <div className="min-w-36">
             <Select
               label={t("size")}
               value={String(size)}

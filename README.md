@@ -49,6 +49,8 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [Deployment](docs/en/deployment.md)                                           | [Despliegue](docs/es/deployment.md)                                                    |
 | [Testing](docs/en/testing.md)                                                 | [Pruebas](docs/es/testing.md)                                                          |
 | [Generator and skills](docs/en/generator.md)                                  | [Generador y skills](docs/es/generator.md)                                             |
+| [Languages](docs/en/languages.md)                                             | [Idiomas](docs/es/languages.md)                                                        |
+| [Translation glossary](docs/en/i18n-glossary.md)                              | [Glosario de traducción](docs/es/i18n-glossary.md)                                     |
 
 ## Commands
 

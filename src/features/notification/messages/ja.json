@@ -1,0 +1,133 @@
+{
+  "notification": {
+    "nav": {
+      "title": "通知"
+    },
+    "title": "通知",
+    "description": "プラットフォームの通知です。",
+    "search": "検索",
+    "yes": "はい",
+    "no": "いいえ",
+    "empty": {
+      "title": "まだ何もありません",
+      "body": "フィルターに一致するものがありません。"
+    },
+    "columns": {
+      "code": "コード",
+      "type": "種類",
+      "subject": "件名",
+      "email_message": "メール本文",
+      "notification_message": "通知の本文"
+    },
+    "fields": {
+      "action_text": "ボタンの文字",
+      "action_url": "リンク先",
+      "another_message": "その他の本文",
+      "code": "コード",
+      "created_date": "作成日",
+      "email_message": "メール本文",
+      "email_template": "メールのテンプレート",
+      "id": "ID",
+      "is_deleted": "削除済み",
+      "language": "言語",
+      "notification_message": "通知の本文",
+      "required_send_email": "メールでも送信",
+      "subject": "件名",
+      "text_from_email_message_json": "emailMessages.jsonの文章を使用",
+      "type": "種類",
+      "is_system": "システム"
+    },
+    "helpMore": "{field}の詳細",
+    "exampleWord": "例",
+    "help": {
+      "code": "この通知の一意の名前です。システムが通知を見つけるために使うため、重複できません。",
+      "type": "この通知が属するグループです。一覧は設定から取得され、初期値はGENERAL、SYSTEM、SECURITY、BILLINGです。",
+      "subject": "通知のタイトルとメールの件名です。文章を直接書くか、emailMessages.jsonのメッセージ名を指定できます。",
+      "email_message": "メールの本文です。文章を直接書くか、emailMessages.jsonのメッセージ名を指定できます。",
+      "another_message": "独自の画面で使える追加の文章です。メールには使われません。",
+      "notification_message": "アプリに表示する文章です。メールには使われません。",
+      "required_send_email": "オンにすると、この通知をメールでも送信します。",
+      "text_from_email_message_json": "オンの場合、件名とメール本文はこのレコードからではなく、通知と一緒に送られる名前をもとに、受信者の言語でemailMessages.jsonから取得されます。オフの場合は、ここに書いた件名と本文がそのまま使われます。",
+      "email_template": "使用するメールのデザインです。拡張子.htmlを付けずに入力します。空欄にすると標準のデザインが使われます。",
+      "action_url": "通知またはメールのボタンをクリックしたときの移動先です。",
+      "action_text": "メールのボタンの文字です。ボタンがない場合は空欄にしてください。",
+      "language": "通知の言語です（例：en、ja）。空欄にすると設定の言語が使われます。",
+      "is_system": "はい＝プラットフォームに必要な通知です。文章は編集できますが、削除はできません。"
+    },
+    "examples": {
+      "code": "welcome_user",
+      "type": "GENERAL",
+      "subject": "プラットフォームへようこそ",
+      "email_message": "こんにちは。アカウントの準備ができました。",
+      "another_message": "ようこそ！アカウントの準備ができました。",
+      "notification_message": "アカウントの準備ができました。",
+      "email_template": "notificationEmail",
+      "action_url": "https://example.com/start",
+      "action_text": "始める",
+      "language": "ja"
+    },
+    "new": "新しいレコード",
+    "newDescription": "項目を入力して保存してください。",
+    "requiredNote": "*の付いた項目は必須です。",
+    "editTitle": "レコードを編集",
+    "detailTitle": "レコード",
+    "emptyValue": "空欄",
+    "protected": "システム",
+    "detailDescription": "このレコードに保存されているすべての情報です。",
+    "actions": {
+      "open": "開く",
+      "edit": "編集"
+    },
+    "form": {
+      "create": "作成",
+      "save": "変更を保存",
+      "cancel": "キャンセル"
+    },
+    "delete": {
+      "action": "削除",
+      "title": "このレコードを削除しますか？",
+      "body": "一覧から削除されます。ここから元に戻すことはできません。",
+      "cancel": "キャンセル"
+    },
+    "errors": {
+      "forbidden": "この操作を行う権限がありません。",
+      "invalid": "保存されませんでした。強調表示された項目を入力または修正してください。",
+      "unavailable": "サービスが応答しませんでした。しばらくしてからお試しください。",
+      "backend": "サーバーが変更を拒否しました。",
+      "notFound": "このレコードはすでに存在しません。",
+      "reasons": {
+        "invalid_type": "この種類はサーバーが受け付ける一覧にありません。一覧から選んでください。",
+        "code_immutable": "通知のコードは作成後に変更できません。",
+        "system_notification": "システム通知は削除できません。"
+      }
+    },
+    "sendTest": {
+      "action": "自分にテスト送信",
+      "done": "テストを送信しました",
+      "via": "送信方法：{channels}",
+      "channel": {
+        "email": "メール",
+        "app": "アプリ"
+      },
+      "error": {
+        "forbidden": "テストを送信する権限がありません。",
+        "invalid": "この通知は送信できません。",
+        "notFound": "この通知はすでに存在しません。",
+        "rateLimited": "テストが多すぎます。1分待ってからもう一度お試しください。",
+        "unavailable": "テストを送信できませんでした。しばらくしてからお試しください。"
+      }
+    },
+    "bell": {
+      "read": "既読",
+      "unread": "未読",
+      "title": "通知",
+      "description": "あなたに届いたすべての通知です。新しいものから表示します。",
+      "markAll": "すべて既読にする",
+      "emptyTitle": "新しい通知はありません",
+      "emptyBody": "新しい通知はここに表示されます。",
+      "error": "通知を読み込めませんでした。",
+      "retry": "再試行",
+      "list": "あなたの通知"
+    }
+  }
+}

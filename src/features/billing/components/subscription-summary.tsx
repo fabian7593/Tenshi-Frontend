@@ -10,6 +10,7 @@ import {
   InlineAlert,
   type DescriptionItem,
 } from "@/components/ui";
+import { joinSentences } from "@/lib/i18n/format";
 import { checkoutHref } from "../checkout-rules";
 import { formatMoney } from "../money";
 import type { PlanOver } from "../plan-fit-rules";
@@ -108,15 +109,18 @@ export function SubscriptionSummary({
   const noticeText = (notice: Notice): string => {
     switch (notice.kind) {
       case "pastDue":
-        return [
-          notice.byItself ? t("notice.pastDueAuto") : t("notice.pastDueManual"),
-          notice.byItself && notice.nextRetryAt !== null
-            ? t("notice.retry", { date: day(notice.nextRetryAt) })
-            : null,
-          notice.graceEndsAt === null ? null : t("notice.grace", { date: day(notice.graceEndsAt) }),
-        ]
-          .filter((part): part is string => part !== null)
-          .join(" ");
+        return joinSentences(
+          [
+            notice.byItself ? t("notice.pastDueAuto") : t("notice.pastDueManual"),
+            notice.byItself && notice.nextRetryAt !== null
+              ? t("notice.retry", { date: day(notice.nextRetryAt) })
+              : null,
+            notice.graceEndsAt === null
+              ? null
+              : t("notice.grace", { date: day(notice.graceEndsAt) }),
+          ].filter((part) => part !== null),
+          locale,
+        );
       case "ending":
         return t("notice.ending", { date: day(notice.on) });
       case "trialEnding":

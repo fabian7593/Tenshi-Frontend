@@ -1,0 +1,505 @@
+{
+  "organizations": {
+    "nav": {
+      "title": "Empresas",
+      "settings": "Configurações da empresa",
+      "members": "Membros",
+      "invitations": "Convites",
+      "roles": "Funções"
+    },
+    "title": "Empresas",
+    "description": "Todas as empresas da plataforma, com seu plano e seus membros.",
+    "search": "Buscar empresas",
+    "yes": "Sim",
+    "no": "Não",
+    "empty": {
+      "title": "Ainda não há empresas",
+      "body": "Nenhuma empresa corresponde a estes filtros."
+    },
+    "columns": {
+      "name": "Empresa",
+      "plan_name": "Plano",
+      "status": "Status",
+      "members_count": "Membros",
+      "subscription_status": "Assinatura"
+    },
+    "values": {
+      "none": "Nenhuma",
+      "status": {
+        "active": "Ativa",
+        "closing_scheduled": "Encerra em breve",
+        "closed": "Encerrada"
+      },
+      "subscription_status": {
+        "active": "Ativa",
+        "trialing": "Teste grátis",
+        "past_due": "Pagamento vencido",
+        "canceled": "Cancelada",
+        "expired": "Expirada"
+      }
+    },
+    "fields": {
+      "name": "Nome da empresa"
+    },
+    "welcome": {
+      "title": "Crie sua empresa",
+      "subtitle": "Dê um nome a ela. Depois você pode convidar sua equipe.",
+      "create": "Criar empresa",
+      "signOut": "Sair",
+      "waitingTitle": "Aguardando um convite",
+      "waitingBody": "Este app não permite que você crie uma empresa. Você pode entrar em uma se alguém convidar você.",
+      "limitBody": "Você atingiu o limite de empresas que pode criar.",
+      "waitingEmptyTitle": "Ainda sem empresa",
+      "waitingEmptyBody": "Peça ao proprietário da sua empresa para convidar você e depois abra o link do e-mail.",
+      "waitingForYou": "Esperando por você",
+      "orStart": "ou crie a sua",
+      "suspendedTitle": "{name} está suspensa",
+      "suspendedBody": "Ninguém pode entrar até a plataforma reativá-la.",
+      "suspendedReason": "Motivo: {reason}"
+    },
+    "invitation": {
+      "title": "Você tem um convite",
+      "body": "Alguém convidou você para a empresa dele. Entre nela ou crie a sua abaixo.",
+      "join": "Entrar",
+      "dismiss": "Agora não",
+      "asRole": "Convidou você como {role}",
+      "invitedBy": "{name} convidou você",
+      "invitedByAs": "{name} convidou você como {role}",
+      "expires": "Expira em {date}",
+      "joinCompany": "Entrar em {name}",
+      "signedOutBody": "Entre ou crie uma conta com o e-mail que recebeu o convite. Depois você poderá entrar na empresa.",
+      "signedOutSignIn": "Entrar",
+      "signedOutRegister": "Criar uma conta"
+    },
+    "companiesTab": {
+      "mineTitle": "Suas empresas",
+      "search": "Buscar empresa",
+      "noMatch": "Nenhuma empresa encontrada",
+      "current": "Atual",
+      "enter": "Entrar",
+      "enterCompany": "Entrar em {name}",
+      "suspended": "Suspensa",
+      "suspendedReason": "Motivo: {reason}",
+      "paused": "Pausado",
+      "pausedAbout": "Por que {name} está pausado",
+      "pausedHelp": "A agência pausou este espaço do cliente. Ninguém pode entrar até ela reativá-lo. Nada foi apagado.",
+      "pausedHelpAgency": "{agency} pausou este espaço do cliente. Ninguém pode entrar até {agency} reativá-lo. Nada foi apagado.",
+      "pausedNotice": "Esse espaço do cliente foi pausado pela agência, então você não pode entrar agora. Nada foi apagado: peça à agência para reativá-lo.",
+      "pendingTitle": "Convites pendentes",
+      "none": "Você não tem convites pendentes."
+    },
+    "settings": {
+      "title": "Configurações da empresa",
+      "description": "Configurações de {name}.",
+      "general": "Geral",
+      "danger": "Zona de perigo",
+      "dangerBody": "Cuidado: estas ações mudam seu acesso ou a empresa inteira.",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "readOnly": "Só quem administra a empresa pode mudar o nome dela."
+    },
+    "danger": {
+      "cancel": "Cancelar",
+      "leave": {
+        "title": "Sair desta empresa",
+        "body": "Você perde o acesso a ela. Sua conta e suas outras empresas continuam como estão.",
+        "button": "Sair da empresa",
+        "confirmTitle": "Sair de {name}?",
+        "confirmBody": "Sua sessão será encerrada e você só poderá voltar se alguém convidar você de novo.",
+        "confirm": "Sair da empresa"
+      },
+      "close": {
+        "title": "Encerrar {name}",
+        "previewFailed": "Não foi possível verificar o que o encerramento faria. Tente de novo em instantes.",
+        "undo": "Desfazer o encerramento",
+        "effect": {
+          "later": "Ela encerra em {date}, o último dia que você pagou.",
+          "now": "Ela encerra agora.",
+          "charges": "As cobranças param hoje. Você não será cobrado de novo.",
+          "membersLater": "{count, plural, one {# pessoa perde o acesso em {date}.} other {# pessoas perdem o acesso em {date}.}}",
+          "membersNow": "{count, plural, one {# pessoa perde o acesso agora.} other {# pessoas perdem o acesso agora.}}",
+          "credits": "{count, plural, one {# crédito é perdido.} other {# créditos são perdidos.}}",
+          "data": "Os dados são mantidos, mas ninguém pode entrar."
+        },
+        "now": "Encerrar agora",
+        "badge": "Encerramento agendado",
+        "scheduledTitle": "{name} encerra em {date}",
+        "scheduledBody": "{count, plural, =0 {Último dia. As cobranças já pararam. Até lá tudo funciona normalmente.} one {Falta # dia. As cobranças já pararam. Até lá tudo funciona normalmente.} other {Faltam # dias. As cobranças já pararam. Até lá tudo funciona normalmente.}}",
+        "scheduledNoDays": "As cobranças já pararam. Até lá tudo funciona normalmente.",
+        "scheduleFor": "Agendar o encerramento para {date}",
+        "canUndo": "Você pode desfazer até {date}.",
+        "cannotUndo": "Isto não pode ser desfeito."
+      }
+    },
+    "area": {
+      "tabs": "Seções da empresa",
+      "description": "Pessoas, convites, funções e configurações de {name}",
+      "members": "Membros",
+      "invitations": "Convites",
+      "roles": "Funções",
+      "clients": "Clientes",
+      "teamAccess": "Acesso da equipe",
+      "brand": "Marca",
+      "settings": "Configurações"
+    },
+    "members": {
+      "title": "Membros",
+      "search": "Buscar membros",
+      "you": "Você",
+      "suspended": "Suspenso",
+      "pausedByPlan": "Pausado pelo plano",
+      "pausedByPlanAbout": "Sobre pausado pelo plano",
+      "pausedByPlanHelp": "O plano da empresa diminuiu, então esta pessoa foi pausada. Ela não ocupa assento e nada dela é apagado. Ela volta sozinha quando o plano crescer, ou reative-a se houver um assento livre.",
+      "deletedAccount": "Conta excluída",
+      "higherRole": "Função superior",
+      "cancel": "Cancelar",
+      "columns": { "name": "Membro", "email": "E-mail", "role": "Função", "since": "Membro desde" },
+      "empty": { "title": "Nenhum membro", "body": "Ninguém corresponde a esta busca." },
+      "alone": {
+        "title": "Só você está aqui",
+        "body": "Convide sua equipe: cada pessoa recebe um e-mail com um link para entrar em {name}."
+      },
+      "actions": {
+        "changeRole": "Mudar função",
+        "reactivate": "Reativar",
+        "transfer": "Transferir a empresa",
+        "remove": "Remover da empresa"
+      },
+      "reactivate": {
+        "title": "Reativar {name}?",
+        "body": "A pessoa pode entrar na empresa de novo e ocupa um assento do plano.",
+        "bodyPlan": "A pessoa foi pausada quando o plano diminuiu. Reativá-la ocupa um assento livre do plano; se não houver, mude de plano primeiro.",
+        "confirm": "Reativar",
+        "done": "Membro reativado."
+      },
+      "changeRole": {
+        "title": "Mudar a função de {name}",
+        "body": "Você só pode dar funções abaixo da sua. A mudança vale na hora e {name} entra de novo.",
+        "role": "Função",
+        "pick": "Escolha uma função",
+        "save": "Salvar função",
+        "noRoles": "Esta empresa não tem nenhuma função que você possa dar.",
+        "done": "Função alterada."
+      },
+      "remove": {
+        "title": "Remover {name}?",
+        "body": "{name} perde o acesso a {company} na hora. A conta continua como está e a pessoa pode ser convidada de novo.",
+        "confirm": "Remover",
+        "done": "Membro removido."
+      }
+    },
+    "transfer": {
+      "title": "Transferir {company} para {name}",
+      "body": "{name} passa a ser o proprietário de {company}",
+      "effectOwner": "{name} pode encerrar a empresa, gerenciar a cobrança e transferi-la de novo.",
+      "effectYou": "Você continua na empresa com a função que escolher abaixo. Você não pode recuperar a propriedade, a menos que {name} a transfira.",
+      "effectSignIn": "Sua sessão nesta empresa termina: você entra de novo com sua nova função.",
+      "roleLabel": "Sua função depois",
+      "roleHint": "Se você deixar o sistema escolher, vira administrador quando a empresa tem essa função, e membro quando não tem.",
+      "roleDefault": "Deixar o sistema escolher",
+      "confirm": "Transferir",
+      "done": "Empresa transferida."
+    },
+    "seats": {
+      "invite": "Convidar",
+      "usedOf": "{used} de {limit} assentos",
+      "split": "{members, plural, one {# membro} other {# membros}} + {invited, plural, one {# convidado} other {# convidados}}",
+      "barLabel": "Assentos em uso",
+      "noLimitTitle": "{used} em uso",
+      "noLimitBody": "Seu plano não tem limite de assentos.",
+      "fullTitle": "Seu plano está cheio.",
+      "fullBody": "Todos os {limit} assentos estão em uso, contando os convites pendentes. Cancele um convite ou remova um membro para liberar um assento, ou mude de plano.",
+      "lastBody": "Resta um assento no seu plano. Depois dele, libere um assento ou mude de plano para convidar mais pessoas."
+    },
+    "invitations": {
+      "title": "Convites",
+      "search": "Buscar por e-mail",
+      "otherRole": "Outra função",
+      "inviteTitle": "Convidar alguém",
+      "columns": {
+        "email": "E-mail",
+        "status": "Status",
+        "role": "Função",
+        "invitedBy": "Convidado por",
+        "expires": "Expira"
+      },
+      "status": {
+        "pending": "Pendente",
+        "accepted": "Aceito",
+        "expired": "Expirado",
+        "canceled": "Cancelado"
+      },
+      "actions": {
+        "resend": "Reenviar e-mail",
+        "newLink": "Novo link",
+        "revoke": "Cancelar convite"
+      },
+      "revoke": {
+        "title": "Cancelar o convite para {email}?",
+        "body": "O link deixa de funcionar e o assento fica livre de novo.",
+        "confirm": "Cancelar convite",
+        "cancel": "Manter"
+      },
+      "empty": {
+        "title": "Ainda não há convites",
+        "body": "As pessoas que você convidar aparecem aqui com o status delas."
+      },
+      "delivery": {
+        "sent": "Convite enviado para {email}.",
+        "created": "O link para {email} está pronto.",
+        "linkHint": "Compartilhe você mesmo. Por segurança, ele só aparece agora; se você o perder, crie um novo na lista.",
+        "preferLink": "Prefere copiar o link?",
+        "copy": "Copiar link",
+        "copied": "Copiado"
+      },
+      "form": {
+        "email": "E-mail",
+        "emailPlaceholder": "nome@exemplo.com",
+        "role": "Função",
+        "roleHint": "Só funções abaixo da sua.",
+        "delivery": "Como convidar",
+        "byEmail": "Por e-mail",
+        "byEmailHint": "Enviamos o convite por você.",
+        "byLink": "Copiar um link",
+        "byLinkHint": "Você mesmo compartilha.",
+        "submit": "Enviar convite",
+        "submitLink": "Criar link",
+        "noRoles": "Esta empresa ainda não tem nenhuma função que você possa dar."
+      }
+    },
+    "roles": {
+      "title": "Funções",
+      "tableLabel": "Funções da empresa",
+      "summaryLine": "{roles, plural, one {# função} other {# funções}} · {people, plural, one {# pessoa} other {# pessoas}}",
+      "new": "Nova função",
+      "hint": "As funções novas ficam entre os níveis {min} e {max}. Crie só as que sua empresa precisa.",
+      "you": "Você",
+      "yourRole": "Sua função",
+      "fixed": "Fixa",
+      "edit": "Editar",
+      "editRole": "Editar a função {name}",
+      "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "summary": "Nível {level} · {people, plural, one {# pessoa} other {# pessoas}} · {permissions, plural, one {# permissão} other {# permissões}}",
+      "columns": {
+        "role": "Função",
+        "level": "Nível",
+        "type": "Tipo",
+        "people": "Pessoas",
+        "permissions": "Permissões",
+        "actions": "Ações"
+      },
+      "empty": {
+        "title": "Nenhuma função para mostrar",
+        "body": "As funções abaixo da sua e a sua própria aparecem aqui."
+      },
+      "kind": {
+        "template": "Modelo",
+        "customized": "Personalizada",
+        "own": "Função própria",
+        "basedOn": "Baseada em {name}"
+      },
+      "permissions": {
+        "none": "Nenhuma permissão pode ser dada em uma empresa.",
+        "count": "{on} de {total}",
+        "modules": { "organizations": "Empresa", "billing": "Cobrança" },
+        "reason": {
+          "not_held": "Você não a tem, então não pode dá-la.",
+          "remove_only": "Você não a tem: pode retirá-la, mas não devolvê-la."
+        },
+        "scopeOf": "Alcance de {name}",
+        "scope": { "all": "Tudo", "own": "Só o próprio" }
+      },
+      "reset": {
+        "title": "Voltar {name} para o modelo?",
+        "body": "As mudanças da sua empresa em {name} são perdidas. Quem tem a função continua com ela, com o que o modelo dá.",
+        "confirm": "Voltar para o modelo",
+        "cancel": "Manter minhas mudanças"
+      },
+      "delete": {
+        "title": "Excluir a função {name}?",
+        "body": "Ninguém a tem. Isto não pode ser desfeito.",
+        "confirm": "Excluir função",
+        "cancel": "Cancelar"
+      },
+      "editor": {
+        "newTitle": "Nova função",
+        "newBody": "Escolha um nome, um nível e o que esta função pode fazer.",
+        "kind": {
+          "template": "Modelo da plataforma",
+          "customized": "Personalizada para sua empresa",
+          "own": "Função própria"
+        },
+        "templateNotice": "Ao salvar, criamos uma cópia desta função só para sua empresa. O modelo da plataforma não muda e, a partir daí, sua empresa usa a cópia.",
+        "name": "Nome",
+        "description": "Descrição",
+        "level": "Nível",
+        "levelHint": "De {min} a {max}: sempre abaixo do seu próprio nível. Um nível maior é mais sênior, e as pessoas só veem e gerenciam as funções abaixo da delas.",
+        "levelFixed": "Nível {level}, como o modelo. Uma cópia mantém o nível do modelo.",
+        "basedOn": "Baseada no modelo {name}. {count, plural, one {# pessoa a tem.} other {# pessoas a têm.}}",
+        "reset": "Voltar para o modelo",
+        "nobodyHasIt": "Ninguém tem esta função.",
+        "peopleHaveIt": "{count, plural, one {# pessoa tem esta função.} other {# pessoas têm esta função.}}",
+        "delete": "Excluir função",
+        "inUse": "{count, plural, =0 {Ainda há pessoas ou convites com esta função. Mude a função deles primeiro.} one {# pessoa tem esta função. Dê outra função a ela primeiro.} other {# pessoas têm esta função. Dê outra função a elas primeiro.}}",
+        "cancel": "Cancelar",
+        "create": "Criar função",
+        "save": "Salvar alterações",
+        "created": "Função criada.",
+        "saved": "Função salva.",
+        "resetDone": "A função voltou para o modelo.",
+        "deleteDone": "Função excluída.",
+        "catalogFailedTitle": "Não foi possível carregar as permissões",
+        "catalogFailedBody": "Tente de novo em instantes."
+      }
+    },
+    "console": {
+      "title": "Empresas",
+      "description": "Todas as empresas da plataforma. Abra uma para vê-la, renomeá-la, suspendê-la ou entrar como suporte.",
+      "search": "Buscar por nome da empresa ou e-mail do proprietário",
+      "noPlan": "Sem plano",
+      "noOwner": "Sem proprietário",
+      "moreOwners": "{count, plural, one {mais # proprietário} other {mais # proprietários}}",
+      "empty": {
+        "title": "Nenhuma empresa encontrada",
+        "body": "Nenhuma empresa corresponde a esta busca ou filtro."
+      },
+      "columns": {
+        "name": "Empresa",
+        "owner": "Proprietário",
+        "kind": "Tipo",
+        "plan": "Plano",
+        "status": "Status",
+        "members": "Membros"
+      },
+      "kind": {
+        "standard": "Padrão",
+        "agency": "Agência",
+        "client": "Cliente"
+      },
+      "status": {
+        "active": "Ativa",
+        "paused": "Pausada",
+        "suspended": "Suspensa",
+        "closed": "Encerrada",
+        "closingOn": "Encerra em {date}"
+      },
+      "members": {
+        "title": "Membros",
+        "description": "As pessoas desta empresa, da mais antiga à mais nova. Somente leitura: a plataforma não muda membros por aqui.",
+        "search": "Buscar nome ou e-mail",
+        "deletedAccount": "Conta excluída",
+        "pausedByPlan": "Pausado pelo plano",
+        "columns": {
+          "name": "Membro",
+          "email": "E-mail",
+          "role": "Função",
+          "status": "Status",
+          "joined": "Entrou em"
+        },
+        "status": {
+          "active": "Ativo",
+          "suspended": "Suspenso",
+          "removed": "Removido"
+        },
+        "empty": {
+          "title": "Nenhum membro",
+          "body": "Nenhum membro corresponde a esta busca ou filtro."
+        }
+      },
+      "subscription": {
+        "active": "Ativa",
+        "trialing": "Teste grátis",
+        "past_due": "Pagamento vencido"
+      },
+      "actions": {
+        "open": "Abrir",
+        "support": "Entrar como suporte",
+        "rename": "Renomear",
+        "suspend": "Suspender",
+        "reactivate": "Reativar"
+      },
+      "detail": {
+        "tabTitle": "Empresa",
+        "description": "O estado desta empresa e o que você pode fazer com ela.",
+        "status": "Status",
+        "plan": "Plano",
+        "subscription": "Assinatura",
+        "noSubscription": "Nenhuma",
+        "owner": "Proprietário",
+        "kind": "Tipo",
+        "members": "Membros",
+        "created": "Criada em",
+        "suspended": "Suspensa.",
+        "suspendedOn": "Suspensa em {date}.",
+        "suspendedReason": "Motivo: {reason}",
+        "closing": "Encerramento"
+      },
+      "reasonLabel": "Motivo",
+      "reasonDialog": {
+        "cancel": "Cancelar"
+      },
+      "rename": {
+        "title": "Renomear empresa",
+        "body": "O novo nome aparece para todos os membros da empresa.",
+        "save": "Salvar nome"
+      },
+      "suspend": {
+        "title": "Suspender {name}",
+        "effects": "Ninguém da empresa pode entrar, as sessões são encerradas, a cobrança é pausada e o proprietário recebe um e-mail com o motivo.",
+        "hint": "De 3 a 500 caracteres. O proprietário o recebe por e-mail.",
+        "confirm": "Suspender empresa"
+      },
+      "reactivate": {
+        "title": "Reativar {name}?",
+        "body": "A empresa volta a funcionar e a cobrança é retomada. Os dias em que ficou suspensa são devolvidos ao período pago.",
+        "confirm": "Reativar"
+      },
+      "support": {
+        "title": "Entrar em {name} como suporte",
+        "mode": {
+          "read": "Somente ver: você pode olhar tudo, mas nada pode ser alterado.",
+          "write": "Ver e agir: você pode alterar coisas como o proprietário, menos transferir a empresa ou encerrá-la."
+        },
+        "rules": "A visita termina sozinha após {minutes} minutos, fica registrada na auditoria e o proprietário da empresa pode vê-la.",
+        "reasonLabel": "Motivo da visita",
+        "hint": "De 3 a 500 caracteres. O proprietário pode lê-lo.",
+        "confirm": "Entrar na empresa"
+      }
+    },
+    "support": {
+      "readOnly": "Modo suporte: somente ver",
+      "notAllowed": "Modo suporte: não é permitido transferir nem encerrar a empresa",
+      "banner": {
+        "in": "Você está em {name} como suporte",
+        "mode": {
+          "read": "somente ver",
+          "write": "ver e agir"
+        },
+        "ends": "termina às {time}",
+        "reason": "Motivo: {reason}",
+        "leave": "Sair do suporte"
+      },
+      "visits": {
+        "title": "Visitas de suporte",
+        "body": "Às vezes a equipe da plataforma entra na sua empresa para responder a uma dúvida. Todas as visitas aparecem aqui: quem entrou, por quê, por quanto tempo e se podia só ver ou também agir.",
+        "emptyTitle": "Ainda não há visitas",
+        "emptyBody": "Ninguém da plataforma entrou nesta empresa.",
+        "failed": "Não foi possível carregar as visitas. Tente de novo em instantes.",
+        "unnamed": "Suporte da plataforma",
+        "inProgress": "em andamento",
+        "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+        "latest": "Mostrando as últimas {count} visitas.",
+        "mode": {
+          "read": "Somente ver",
+          "write": "Ver e agir"
+        }
+      }
+    },
+    "closing": {
+      "on": "{name} encerra em {date}.",
+      "undo": "Desfazer o encerramento",
+      "charges": "As cobranças pararam.",
+      "hide": "Ocultar aviso"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { resolveLocale } from "@/lib/i18n/locale";
+import { writeLocaleCookie, writeSessionCookie } from "@/lib/session/write";
 import { failedRulesOf, fieldErrorsOf, reasonOf } from "@/lib/validation";
 import { changePassword, requestEmailChange, saveProfile, setNewsEmails } from "../dal/profile";
 import {
@@ -31,6 +33,13 @@ export async function saveProfileAction(
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error) };
   const result = await saveProfile(access.session, parsed.data);
   if (!result.ok) return stateOf(result.error);
+  // The backend keeps one language per account (the profile and the preferences are the same one): the page follows it
+  const locale = resolveLocale(parsed.data.language);
+  if (locale !== null && locale !== access.session.locale) {
+    await writeLocaleCookie(locale);
+    await writeSessionCookie({ ...access.session, locale });
+    revalidatePath("/", "layout");
+  }
   revalidatePath("/account");
   return { ok: true };
 }

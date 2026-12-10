@@ -138,6 +138,10 @@ async function takeCombination(
       for (const screen of SCREENS.filter((item) => item.signedIn)) {
         await page.goto(screen.path);
         await page.getByRole("heading", { level: 1 }).first().waitFor();
+        // The credits and the count of the bell arrive after the page: without them a slow machine draws another header
+        for (const id of ["credits-chip", "bell-count"]) {
+          await page.getByTestId(id).and(page.locator(":visible")).waitFor();
+        }
         await shoot(page, `${stem}-${screen.name}`);
       }
       if (device === "phone" && navigation === "drawer") {

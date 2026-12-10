@@ -1,12 +1,13 @@
 "use client";
 
 import { CheckCircle2, ShieldAlert } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, InlineAlert } from "@/components/ui";
 import { cancelPaymentAction } from "../actions/payments";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { joinSentences } from "@/lib/i18n/format";
 import type { CheckoutKind } from "../checkout-rules";
 import { resultKindOf } from "../checkout-result-rules";
 import type { CheckoutState } from "../state";
@@ -37,6 +38,7 @@ export function CheckoutResult({
   const reasons = useTranslations("billing.checkout.failure");
   const errors = useErrorText();
   const format = useFormatter();
+  const locale = useLocale();
   const shown = resultKindOf(state);
   const outcome = state.outcome;
 
@@ -168,8 +170,13 @@ export function CheckoutResult({
     return (
       <InlineAlert tone="danger">
         <p className="m-0" role="alert" data-testid="checkout-failed">
-          {t("failed")}{" "}
-          {reason !== null && reasons.has(reason) ? reasons(reason) : reasons("generic")}
+          {joinSentences(
+            [
+              t("failed"),
+              reason !== null && reasons.has(reason) ? reasons(reason) : reasons("generic"),
+            ],
+            locale,
+          )}
         </p>
       </InlineAlert>
     );

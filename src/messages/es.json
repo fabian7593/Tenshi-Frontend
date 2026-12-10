@@ -269,10 +269,6 @@
       "dark": "Oscuro"
     },
     "language": "Idioma",
-    "languages": {
-      "en": "English",
-      "es": "Español"
-    },
     "notifications": "Notificaciones",
     "notificationsEmpty": "Estás al día.",
     "organization": "Empresa",

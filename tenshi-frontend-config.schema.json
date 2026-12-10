@@ -489,31 +489,45 @@
         "DEFAULT_LOCALE": "en",
         "LOCALES": [
           "en",
-          "es"
+          "es",
+          "pt-BR",
+          "zh-CN",
+          "ja"
         ]
       },
       "type": "object",
       "properties": {
         "DEFAULT_LOCALE": {
           "default": "en",
+          "description": "The language when the person, their browser and their account ask for none",
           "type": "string",
           "enum": [
             "en",
-            "es"
+            "es",
+            "pt-BR",
+            "zh-CN",
+            "ja"
           ]
         },
         "LOCALES": {
           "default": [
             "en",
-            "es"
+            "es",
+            "pt-BR",
+            "zh-CN",
+            "ja"
           ],
+          "description": "The languages of the web, in the order the pickers show them. With only one there is no language picker",
           "minItems": 1,
           "type": "array",
           "items": {
             "type": "string",
             "enum": [
               "en",
-              "es"
+              "es",
+              "pt-BR",
+              "zh-CN",
+              "ja"
             ]
           }
         }

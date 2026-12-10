@@ -10,6 +10,7 @@ import {
   flatten,
   messageFolders,
   placeholders,
+  untranslatedTexts,
 } from "./messages";
 import {
   findLeaks,
@@ -40,6 +41,65 @@ describe("messages", () => {
     expect(problems).toContain('es: empty text for "a"');
     expect(problems).toContain('es: "b" uses different arguments than the other languages');
     expect(problems).toContain('es: missing key "c"');
+    expect(
+      compareLocales({
+        en: { a: "Read the <terms>terms</terms>", b: "<x>1</x>" },
+        ja: { a: "<terms>規約</terms>を読む", b: "1" },
+      }),
+    ).toEqual(['ja: "b" uses different tags than the other languages']);
+  });
+
+  it("looks only at the languages that are on, and at what the app loads", () => {
+    const root = mkdtempSync(join(tmpdir(), "tw-msg-"));
+    try {
+      const folder = join(root, "src", "features", "users", "messages");
+      mkdirSync(folder, { recursive: true });
+      mkdirSync(join(root, "src", "messages"), { recursive: true });
+      for (const locale of ["en", "pt-BR"])
+        writeFileSync(join(folder, `${locale}.json`), '{"users":{"t":"x"}}');
+      // A language that is off may be behind
+      writeFileSync(join(folder, "ja.json"), "{}");
+      const loaders = join(root, "src", "messages", "features.ts");
+      for (const locale of ["en", "pt-BR"])
+        writeFileSync(join(root, "src", "messages", `${locale}.json`), "{}");
+      writeFileSync(loaders, 'import("../features/users/messages/en.json")');
+      expect(checkMessages(root, ["en", "pt-BR"])).toEqual([
+        "src/messages/features.ts: does not load src/features/users/messages/pt-BR.json",
+      ]);
+      writeFileSync(loaders, "features/users/messages/en.json features/users/messages/pt-BR.json");
+      expect(checkMessages(root, ["en", "pt-BR"])).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("lists what the generator left in English until it is translated", () => {
+    const root = mkdtempSync(join(tmpdir(), "tw-msg-"));
+    try {
+      expect(untranslatedTexts(root, ["en", "es"])).toEqual([]);
+      const folder = join(root, "src", "features", "thing", "messages");
+      mkdirSync(folder, { recursive: true });
+      mkdirSync(join(root, ".tenshi-frontend"));
+      const keys = ["title", "columns.name", "gone"];
+      writeFileSync(
+        join(root, ".tenshi-frontend", "untranslated.json"),
+        JSON.stringify({ thing: { es: keys, ja: keys, "zh-CN": keys }, removed: { es: keys } }),
+      );
+      const text = JSON.stringify({ thing: { title: "Thing", columns: { name: "Name" } } });
+      writeFileSync(join(folder, "en.json"), text);
+      writeFileSync(join(folder, "ja.json"), text);
+      writeFileSync(join(folder, "es.json"), text.replace('"Thing"', '"Cosa"'));
+      expect(untranslatedTexts(root, ["en", "es", "zh-CN"])).toEqual([
+        "src/features/thing/messages/es.json: columns.name",
+      ]);
+      writeFileSync(
+        join(folder, "es.json"),
+        text.replace('"Thing"', '"Cosa"').replace('"Name"', '"Nombre"'),
+      );
+      expect(untranslatedTexts(root, ["en", "es"])).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("checks the folders of a project", () => {

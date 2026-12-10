@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Button, toast } from "@/components/ui";
 import { sendTestNotificationAction } from "../send-test";
@@ -8,6 +8,7 @@ import { sendTestNotificationAction } from "../send-test";
 /** "Send me a test": sends this notification to the person who is signed in and says by which channels it went. */
 export function SendTestButton({ id }: { id: string }) {
   const t = useTranslations("notification.sendTest");
+  const format = useFormatter();
   const [pending, start] = useTransition();
   const channelName = (channel: string): string => {
     const key = /mail/i.test(channel) ? "email" : /app|notif|in_?app/i.test(channel) ? "app" : null;
@@ -26,9 +27,7 @@ export function SendTestButton({ id }: { id: string }) {
               tone: "success",
               title: t("done"),
               description:
-                names.length === 0
-                  ? undefined
-                  : t("via", { channels: names.join(` ${t("and")} `) }),
+                names.length === 0 ? undefined : t("via", { channels: format.list(names) }),
             });
             return;
           }

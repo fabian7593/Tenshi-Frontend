@@ -1,0 +1,178 @@
+{
+  "agency": {
+    "nav": { "clients": "客户", "teamAccess": "团队访问" },
+    "clients": {
+      "title": "客户",
+      "description": "你为客户管理的空间。",
+      "new": "新建客户",
+      "search": "搜索客户",
+      "table": "客户空间",
+      "columns": {
+        "name": "客户",
+        "status": "状态",
+        "plan": "套餐",
+        "members": "人员",
+        "billing": "账单"
+      },
+      "status": { "active": "有效", "suspended": "已停用", "closed": "已关闭" },
+      "filters": {
+        "status": "状态",
+        "transferred": "移交",
+        "yes": "已移交",
+        "no": "未移交"
+      },
+      "covered": "由{agency}付费",
+      "own": "自行付费",
+      "transferred": "已移交",
+      "membersOf": "{used}/{limit}",
+      "membersNoLimit": "{used}",
+      "enter": "进入",
+      "open": "打开{name}",
+      "pageNote": "搜索和筛选仅适用于本页的客户。",
+      "empty": {
+        "title": "还没有客户",
+        "body": "为你的第一位客户创建空间。它有自己的人员、套餐和数据。"
+      }
+    },
+    "overview": {
+      "title": "概览",
+      "clients": "客户",
+      "active": "有效",
+      "paused": "已暂停",
+      "suspended": "已停用",
+      "members": "所有空间的人员",
+      "byPlan": "按套餐",
+      "noPlan": "无套餐"
+    },
+    "create": {
+      "title": "新建客户",
+      "body": "只需要一个名称。之后你可以邀请人员并分配你的团队。",
+      "name": "客户名称",
+      "submit": "创建客户",
+      "cancel": "取消",
+      "done": "客户已创建。"
+    },
+    "detail": {
+      "title": "客户",
+      "back": "返回客户列表",
+      "notFound": "该客户不存在。",
+      "enter": "进入此客户空间",
+      "handedOver": "此客户已移交。你不再拥有其空间的访问权限。",
+      "paused": "此空间已暂停：在你恢复之前，任何人都无法进入。没有删除任何内容。你也可以将其移交（移交会恢复空间）或关闭。",
+      "pausedPlan": "由于你的代理机构套餐降级，此空间已暂停。套餐升级后会自动恢复。没有删除任何内容。如果还有名额，你也可以恢复它，或将其移交、关闭。",
+      "assignments": {
+        "title": "已分配的人员",
+        "body": "代理机构中规则为“已分配”的人员，只能进入分配给他们的客户。",
+        "empty": "还没有人被分配到此客户。",
+        "add": "分配",
+        "pick": "要分配的人员",
+        "pickPlaceholder": "选择人员",
+        "none": "你团队中的所有人都已分配。",
+        "remove": "移除{name}",
+        "removeBody": "对方对此客户的访问权限将立即终止，在其中打开的会话也会关闭。",
+        "added": "人员已分配。",
+        "removed": "分配已移除。",
+        "assignedBy": "由{name}分配"
+      }
+    },
+    "transfer": {
+      "title": "移交给客户",
+      "body": "客户将成为此空间的所有者，你的代理机构将不再拥有访问权限。只有代理机构的所有者可以执行此操作。",
+      "steps": "请先进入此空间，在“邀请”中邀请对方，并等待对方接受。之后再在此输入对方的邮箱。",
+      "stepsPaused": "对方已经是此空间的成员了吗？请在此输入对方的邮箱：移交会同时恢复空间。如果还不是，请先恢复空间并邀请对方。",
+      "email": "新所有者的邮箱",
+      "emailHint": "对方必须已是此空间的成员，且不在你的代理机构工作。",
+      "open": "移交…",
+      "dialogTitle": "移交{name}",
+      "explain": "你将失去对{name}及其人员、数据和账单的访问权限。代理机构无法撤销此操作；客户可以将你保留为协作方。",
+      "typeName": "输入空间名称以确认：{name}",
+      "confirm": "移交",
+      "cancel": "取消",
+      "done": "{name}已移交。"
+    },
+    "pause": {
+      "badge": "已暂停",
+      "about": "关于已暂停的空间",
+      "helpPlan": "你的代理机构套餐降级，因此此空间已暂停。任何人都无法进入，它不计入你的套餐，也没有删除任何内容。套餐升级后会自动恢复；如果还有名额，你也可以手动恢复。",
+      "helpManual": "你的代理机构中有人暂停了此空间。任何人都无法进入，它不计入你的套餐，也没有删除任何内容。你的代理机构可以随时恢复它。",
+      "pause": "暂停",
+      "resume": "恢复",
+      "cancel": "取消",
+      "confirmTitle": "要暂停{name}吗？",
+      "confirmBody": "在你恢复之前，任何人都无法进入。不会删除任何内容。",
+      "paused": "{name}已暂停。",
+      "resumed": "{name}已恢复使用。"
+    },
+    "closeClient": {
+      "title": "关闭此空间",
+      "body": "已暂停的空间可以在此关闭。之后任何人都无法再进入，也不会删除任何内容。",
+      "open": "关闭…",
+      "dialogTitle": "关闭{name}",
+      "explain": "{name}将永久关闭：其中的人员会失去访问权限。不会删除任何内容。",
+      "confirm": "关闭空间",
+      "cancel": "取消"
+    },
+    "rules": {
+      "title": "团队访问",
+      "description": "代理机构的每个角色在客户空间内可以执行的操作。",
+      "table": "按代理机构角色的规则",
+      "explain": "没有规则的角色无法进入任何客户空间。规则会为角色指定在空间内的角色，并说明适用范围：所有空间，或仅限分配给该人员的空间。",
+      "warning": "保存或移除规则会立即关闭这些人员在客户空间中打开的会话。",
+      "agencyRole": "代理机构角色",
+      "clientRole": "空间内的角色",
+      "scope": "范围",
+      "scopeAll": "所有客户",
+      "scopeAssigned": "仅已分配的客户",
+      "none": "无访问权限",
+      "save": "保存",
+      "remove": "移除规则",
+      "saved": "规则已保存。",
+      "removed": "规则已移除。",
+      "empty": "没有可设置规则的角色。",
+      "readOnly": "你可以查看这些规则，但不能更改。"
+    },
+    "switcher": {
+      "title": "{agency}的客户",
+      "empty": "没有客户",
+      "suspended": "已停用"
+    },
+    "strip": {
+      "text": "你正在{agency}的客户空间：{client}",
+      "back": "返回代理机构"
+    },
+    "enter": {
+      "notAssigned": "此客户没有分配给你。",
+      "failed": "无法进入此客户空间。"
+    },
+    "decision": {
+      "title": "你的代理机构",
+      "pending": "{agency}已将此空间移交给你。在你做出决定之前，它没有访问权限。",
+      "collaborator": "{agency}继续作为协作方，角色为{role}。",
+      "keepTitle": "保留为协作方",
+      "keepBody": "代理机构以你选择的角色继续在此工作，但永远不会成为所有者。",
+      "role": "角色",
+      "keep": "保留代理机构",
+      "kept": "代理机构将继续作为协作方。",
+      "removeTitle": "移除代理机构",
+      "removeBody": "代理机构及其人员将永久失去访问权限。此操作无法撤销。",
+      "remove": "移除代理机构…",
+      "removeDialog": "移除{agency}",
+      "typeName": "输入代理机构名称以确认：{agency}",
+      "confirm": "移除代理机构",
+      "cancel": "取消",
+      "removed": "代理机构已移除。"
+    },
+    "covered": {
+      "title": "由{agency}付费",
+      "body": "{agency}的订阅为此空间付费，因此这里无需支付任何费用。",
+      "generic": "由管理账户付费",
+      "genericBody": "管理此空间的账户的订阅为其付费，因此这里无需支付任何费用。"
+    },
+    "inviteHelp": {
+      "label": "在哪里邀请谁？",
+      "tipLabel": "关于在哪里邀请谁的更多信息",
+      "team": "你的团队：邀请他们加入代理机构。他们按照“团队访问”中的规则进入客户空间。",
+      "clients": "客户的人员：在客户的空间内邀请他们（进入客户空间，然后前往“成员”）。"
+    }
+  }
+}

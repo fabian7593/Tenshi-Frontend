@@ -297,7 +297,7 @@ With `seats` on, the plan limit `members` counts active members **plus pending i
 The backend speaks English for developers (`info`). **The web never shows `info`, nor the name of a field or a
 column, to a person.** It reads the stable codes and writes its own text in each language:
 
-- `data.reason` for a rule (`seats_limit`, `last_owner`, `custom_roles_disabled`...): a text of `messages/{en,es}.json`;
+- `data.reason` for a rule (`seats_limit`, `last_owner`, `custom_roles_disabled`...): a text of `messages/<language>.json`;
 - `data.errors: [{ field, code, params? }]` for a form: the text of the code (`required`, `too_long` with
   `params.max`...) under the field, with the label of the field;
 - an unknown code: the generic, friendly error with a way to try again.

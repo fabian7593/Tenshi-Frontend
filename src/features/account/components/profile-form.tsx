@@ -4,6 +4,7 @@ import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { Button, Field, Input, PhoneInput, Select } from "@/components/ui";
+import { languageName } from "@/lib/i18n/languages";
 import type { Profile } from "../dal/profile";
 import { saveProfileAction } from "../actions/profile";
 import type { AccountState } from "../schemas";
@@ -19,7 +20,6 @@ export function ProfileForm({
   locales: readonly string[];
 }) {
   const t = useTranslations("account");
-  const shell = useTranslations("shell");
   const fields = useTranslations("auth.fields");
   const [state, action, pending] = useActionState<AccountState, FormData>(saveProfileAction, {});
   const [language, setLanguage] = useState(profile.language);
@@ -27,7 +27,7 @@ export function ProfileForm({
     const code = state.fields?.[name];
     return code === undefined ? undefined : fields(code);
   };
-  // A language the interface does not translate (for example "pt") stays selectable so saving does not change it
+  // A language the interface does not have (for example "fr") stays selectable so saving does not change it
   const values =
     profile.language === "" || locales.includes(profile.language)
       ? locales
@@ -73,21 +73,27 @@ export function ProfileForm({
               />
             )}
           </Field>
-          <Field label={t("profile.language")} error={message("language")}>
-            {(control) => (
-              <Select
-                id={control.id}
-                name="language"
-                label={t("profile.language")}
-                value={language}
-                options={values.map((value) => ({
-                  value,
-                  label: locales.includes(value) ? shell(`languages.${value}`) : value,
-                }))}
-                onValueChange={setLanguage}
-              />
-            )}
-          </Field>
+          {locales.length < 2 ? (
+            // One language: there is nothing to choose, and saving keeps the one the account has
+            <input type="hidden" name="language" value={language} />
+          ) : (
+            <Field label={t("profile.language")} error={message("language")}>
+              {(control) => (
+                <Select
+                  id={control.id}
+                  name="language"
+                  label={t("profile.language")}
+                  value={language}
+                  options={values.map((value) => ({
+                    value,
+                    label: languageName(value),
+                    lang: value,
+                  }))}
+                  onValueChange={setLanguage}
+                />
+              )}
+            </Field>
+          )}
         </div>
         <Field
           label={t("profile.avatarUrl")}

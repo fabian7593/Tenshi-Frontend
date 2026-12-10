@@ -4,12 +4,16 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Field, Select, toast } from "@/components/ui";
+import { languageName } from "@/lib/i18n/languages";
 import { SectionCard } from "./section-card";
 
 type Theme = "light" | "dark" | "system";
 type Save = (input: { language?: string; theme?: Theme }) => Promise<{ ok: boolean }>;
 
-/** Language and theme. They change the page at once and are saved for the next sign-in. */
+/**
+ * Language and theme. They change the page at once and are saved for the next sign-in. The language is of each person, on
+ * every device; a project with one language shows only the theme.
+ */
 export function PreferencesForm({
   locale,
   locales,
@@ -31,31 +35,35 @@ export function PreferencesForm({
   const save = (change: { language?: string; theme?: Theme }) => {
     startTransition(async () => {
       const result = await setPreference(change);
-      toast(
-        result.ok
-          ? { title: t("saved"), tone: "success" }
-          : { title: shell("preferenceNotSaved"), tone: "danger" },
-      );
+      if (!result.ok) toast({ title: shell("preferenceNotSaved"), tone: "danger" });
+      // A new language needs no message: the whole page says it, and the message would come in the old one
+      else if (change.language === undefined) toast({ title: t("saved"), tone: "success" });
       if (change.language !== undefined) router.refresh();
     });
   };
   return (
     <SectionCard title={t("title")} description={t("description")}>
       <div className="grid max-w-xl gap-5 md:grid-cols-2">
-        <Field label={t("language")}>
-          {(control) => (
-            <Select
-              id={control.id}
-              label={t("language")}
-              value={language}
-              options={locales.map((value) => ({ value, label: shell(`languages.${value}`) }))}
-              onValueChange={(value) => {
-                setLanguage(value);
-                save({ language: value });
-              }}
-            />
-          )}
-        </Field>
+        {locales.length < 2 ? null : (
+          <Field label={t("language")}>
+            {(control) => (
+              <Select
+                id={control.id}
+                label={t("language")}
+                value={language}
+                options={locales.map((value) => ({
+                  value,
+                  label: languageName(value),
+                  lang: value,
+                }))}
+                onValueChange={(value) => {
+                  setLanguage(value);
+                  save({ language: value });
+                }}
+              />
+            )}
+          </Field>
+        )}
         <Field label={t("theme")}>
           {(control) => (
             <Select

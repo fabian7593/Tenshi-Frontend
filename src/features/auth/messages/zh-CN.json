@@ -1,0 +1,111 @@
+{
+  "auth": {
+    "signIn": {
+      "emailChanged": "你的邮箱已更改。请使用新地址登录。",
+      "left": "你已不在该公司中。请登录以继续。",
+      "support": {
+        "ended": "你的支持访问已结束。请重新登录以返回公司列表。",
+        "suspended": "你所在的公司已被停用，你已退出登录。",
+        "closed": "你所在的公司已关闭，你已退出登录。",
+        "paused": "你所在的客户空间已被其代理机构暂停，目前任何人都无法进入。没有删除任何内容。请重新登录以继续使用你的其他公司。"
+      },
+      "transferred": "该公司现在属于其他人。请重新登录，以新角色继续。",
+      "resetDone": "你的密码已更改。请使用新密码登录。"
+    },
+    "errors": {
+      "accountNotConfirmed": "请先确认你的邮箱再登录。注册时我们已向你发送了链接。",
+      "accountLocked": "由于尝试次数过多，此账户已被暂时锁定。请稍后再试。",
+      "accountLockedWait": "由于尝试次数过多，此账户已被锁定。请在 {time} 后重试。",
+      "accountLockedDone": "你现在可以重新尝试登录。",
+      "accountSuspended": "此账户已停用。请联系平台管理人员。"
+    },
+    "oauthErrors": {
+      "generic": "无法通过该服务登录。请重试，或使用你的邮箱。",
+      "access_denied": "你取消了通过该服务登录。你可以随时重试。",
+      "email_missing": "该服务没有提供邮箱地址，而我们需要一个。请使用其他方式登录。",
+      "email_not_verified": "该服务尚未验证你的邮箱。请先在那里验证，然后重试。",
+      "signup_disabled": "此处无法通过第三方服务创建新账户。请索取邀请，或使用邮箱登录。",
+      "identity_in_use": "该服务的这个账户已属于其他用户。",
+      "provider_already_linked": "你的账户已关联该服务的一个账户。请先取消关联，再关联其他账户。",
+      "account_disabled": "此账户已停用或关闭。请联系平台管理人员。",
+      "link_session_mismatch": "该关联是从另一个会话开始的。请在当前会话中重新开始。",
+      "invalid_code": "链接已过期或已被使用。请重试。",
+      "not_configured": "目前无法通过该服务登录。",
+      "disabled": "目前无法通过该服务登录。",
+      "unknown_provider": "目前无法通过该服务登录。"
+    },
+    "fields": {
+      "emailInUse": "该邮箱已被使用。",
+      "sameEmail": "这已经是你的邮箱。",
+      "required": "此项为必填项。",
+      "invalidEmail": "请输入有效的邮箱，例如 you@company.com。",
+      "weakPassword": "密码没有满足下面的所有规则。",
+      "tooLong": "内容太长。",
+      "mismatch": "两次输入不一致。",
+      "invalidUrl": "请输入以 https:// 开头的链接，或以 / 开头的路径。",
+      "wrongPassword": "当前密码不正确。",
+      "confirmFailed": "密码或验证码不正确。",
+      "samePassword": "新密码不能与当前密码相同。"
+    },
+    "confirmEmail": {
+      "successTitle": "你的邮箱已更改",
+      "successBody": "请使用新地址重新登录。",
+      "expiredTitle": "此链接无效",
+      "expiredBody": "链接已过期或已被使用。请在你的账户中重新申请更改。",
+      "expiredAction": "前往你的账户"
+    },
+    "subscription": {
+      "expiredTitle": "此链接无效",
+      "expiredBody": "链接已失效。请登录，在你的账户中管理邮件。",
+      "expiredAction": "登录",
+      "onTitle": "你会收到我们的动态",
+      "onBody": "有关账户和安全的邮件始终会发送。",
+      "offTitle": "你将不再收到动态",
+      "offBody": "我们已停止发送动态邮件。有关账户和安全的邮件仍会发送。",
+      "unsubscribe": "退订",
+      "resubscribe": "重新订阅",
+      "failed": "无法保存，请重试。"
+    },
+    "resend": {
+      "button": "重新发送确认邮件",
+      "sent": "如果该账户正在等待确认，我们已发送新链接。请查看你的收件箱。"
+    },
+    "register": {
+      "title": "注册账户",
+      "subtitle": "只需一分钟。我们会通过邮件发送确认链接。",
+      "firstName": "名字",
+      "lastName": "姓氏",
+      "submit": "注册",
+      "haveAccount": "已有账户？",
+      "plan": "你选择了{name}套餐。注册账户即可继续。",
+      "doneTitle": "请查看你的邮箱",
+      "doneBody": "如果 {email} 可以注册，我们已发送确认账户的链接。打开它即可完成。",
+      "toSignIn": "前往登录"
+    },
+    "confirm": {
+      "title": "确认你的账户",
+      "successTitle": "你的账户已确认",
+      "successBody": "现在可以登录了。",
+      "expiredTitle": "此链接无效",
+      "expiredBody": "链接已过期或已被使用。请重新注册以获取新链接。",
+      "expiredAction": "注册账户"
+    },
+    "forgot": {
+      "title": "忘记密码？",
+      "subtitle": "输入你的邮箱，我们会发送链接让你设置新密码。",
+      "submit": "发送链接",
+      "back": "返回登录",
+      "doneTitle": "请查看你的邮箱",
+      "doneBody": "如果该邮箱有对应的账户，我们已发送重置密码的链接。链接仅在短时间内有效。"
+    },
+    "reset": {
+      "title": "设置新密码",
+      "subtitle": "你将在所有地方退出登录，并需要重新登录。",
+      "password": "新密码",
+      "submit": "更改密码",
+      "expiredTitle": "此链接无效",
+      "expiredBody": "链接已过期或已被使用。请重新申请。",
+      "expiredAction": "申请新链接"
+    }
+  }
+}

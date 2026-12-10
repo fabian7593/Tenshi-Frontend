@@ -105,7 +105,6 @@
       "action": "Send me a test",
       "done": "Test sent",
       "via": "Sent by {channels}",
-      "and": "and",
       "channel": {
         "email": "email",
         "app": "the app"

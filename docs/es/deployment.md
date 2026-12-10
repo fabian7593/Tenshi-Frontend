@@ -100,8 +100,8 @@ npm run tf -- config check --backend
 
 También antes de abrir al público:
 
-- Escribe tus propios términos y política de privacidad en `content/legal/` (`terms.en.md`, `terms.es.md`,
-  `privacy.en.md`, `privacy.es.md`), o apunta `LEGAL` a las páginas de tu sitio. Mientras tanto `/terms` y `/privacy`
+- Escribe tus propios términos y política de privacidad en `content/legal/` (`terms.es.md`, `privacy.es.md` y uno más de
+  cada uno por idioma: `terms.pt-BR.md`), o apunta `LEGAL` a las páginas de tu sitio. Mientras tanto `/terms` y `/privacy`
   muestran un texto de ejemplo marcado como ejemplo. La imagen de Docker copia la carpeta `content/` del proyecto; con una
   imagen de solo lectura puedes montarla (`content/legal` junto a `server.js`).
 - En el backend pon `PAYMENTS.RETURN_URL` en `<origen de la web>/billing/return` y `PAYMENTS.CANCEL_URL` en

@@ -11,7 +11,8 @@ export interface ColorCheckLabels {
   fails: string;
   tooLight: string;
   tooDark: string;
-  ratio: (ratio: number, min: number) => string;
+  /** The whole sentence of a line: what is checked, its contrast and the least it needs. */
+  ratio: (name: string, ratio: number, min: number) => string;
   rule: string;
 }
 
@@ -64,7 +65,7 @@ export function ColorChecks({
               <XCircle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
             )}
             <span>
-              {row.label}: {labels.ratio(row.ratio, row.required)}.{" "}
+              {labels.ratio(row.label, row.ratio, row.required)}{" "}
               <strong>{row.ok ? labels.ok : labels.fails}</strong>
               {row.why === null || row.ok ? "" : ` (${row.why})`}
             </span>

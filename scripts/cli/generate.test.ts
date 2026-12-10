@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  planFeature,
-  registerMessages,
-  stringControl,
-  registerNav,
-  roleReport,
-  untranslatedKeys,
-} from "./generate";
+import { planFeature, registerMessages, stringControl, registerNav, roleReport } from "./generate";
 
 const doc = {
   paths: {
@@ -173,7 +166,7 @@ describe("crud: forms, detail and delete confirmation", () => {
     expect(dialog).toContain("deleteThingAction(id)");
   });
 
-  it("uses the contract title for the English label and the humanized name in Spanish", () => {
+  it("takes the labels of the contract in English, and writes our own sentences in each language", () => {
     const en = JSON.parse(content("messages/en.json")) as {
       thing: { fields: Record<string, string>; delete: { title: string } };
     };
@@ -181,9 +174,22 @@ describe("crud: forms, detail and delete confirmation", () => {
       thing: { fields: Record<string, string>; delete: { title: string } };
     };
     expect(en.thing.fields.name).toBe("Thing name");
-    expect(es.thing.fields.name).toBe("Name");
+    expect(es.thing.fields.name).toBe("Thing name");
     expect(en.thing.delete.title).toBe("Delete this record?");
     expect(es.thing.delete.title).toBe("¿Eliminar este registro?");
+    expect(content("messages/pt-BR.json")).toContain("Excluir este registro?");
+    expect(content("messages/zh-CN.json")).toContain("要删除此记录吗？");
+    expect(content("messages/ja.json")).toContain("このレコードを削除しますか？");
+  });
+
+  it("writes only the languages it is asked for", () => {
+    const paths = planFeature(crudDoc, spec, ["en", "ja"])
+      .map((f) => f.path)
+      .filter((path) => path.includes("/messages/"));
+    expect(paths).toEqual([
+      "src/features/thing/messages/en.json",
+      "src/features/thing/messages/ja.json",
+    ]);
   });
 
   it("tests the generated input schemas", () => {
@@ -285,6 +291,18 @@ describe("generated files", () => {
     expect(done).toContain("thing/messages/en.json");
     expect(done).toContain("thing/messages/es.json");
     expect(registerMessages(done, "thing")).toBe(done);
+  });
+
+  it("registers the texts in every language, also in one that was turned on later", () => {
+    const loaders = '  en: [\n    x,\n  ],\n  "pt-BR": [\n    y,\n  ],\n  ja: [\n    z,\n  ],\n';
+    const some = registerMessages(loaders, "thing", ["en", "pt-BR"]);
+    expect(some).toContain(
+      '    y,\n    async () => (await import("../features/thing/messages/pt-BR.json")).default,\n  ],',
+    );
+    expect(some).not.toContain("ja.json");
+    const all = registerMessages(some, "thing");
+    expect(all).toContain("z,\n    async () => (await import");
+    expect(all.match(/pt-BR\.json/g)).toHaveLength(1);
   });
 
   it("registers in an array that prettier wrapped, and refuses an untyped list", () => {
@@ -404,7 +422,7 @@ describe("field help and read-only fields when editing", () => {
   const content = (suffix: string): string =>
     files.find((f) => f.path.endsWith(suffix))?.content ?? "";
 
-  it("writes help and examples (not markers) to the messages, and copies them to Spanish", () => {
+  it("writes help and examples (not markers) to the messages, and copies them to the other languages as untranslated", () => {
     const en = JSON.parse(content("messages/en.json")) as {
       thing: Record<string, Record<string, string>>;
     };
@@ -419,8 +437,15 @@ describe("field help and read-only fields when editing", () => {
     expect(es.thing.help?.code).toBe(en.thing.help?.code);
     expect(en.thing.helpMore).toBe("More about {field}");
     expect(es.thing.exampleWord).toBe("Ejemplo");
-    expect(untranslatedKeys(content("messages/es.json"))).toContain("help.code");
-    expect(untranslatedKeys(content("messages/es.json"))).toContain("examples.code");
+    const texts = (locale: string) =>
+      files.find((f) => f.path.endsWith(`messages/${locale}.json`))?.texts;
+    expect(texts("en")).toEqual({ language: "en", untranslated: [] });
+    for (const locale of ["es", "pt-BR", "zh-CN", "ja"]) {
+      expect(texts(locale)?.untranslated).toEqual(
+        expect.arrayContaining(["title", "nav.title", "help.code", "examples.code"]),
+      );
+      expect(texts(locale)?.untranslated).not.toContain("exampleWord");
+    }
   });
 
   it("shows the info-tip in the form and the detail", () => {
@@ -517,6 +542,15 @@ describe("select options, system rows and reasons", () => {
       thing: { errors: { reasons: Record<string, string> } };
     };
     expect(en.thing.errors.reasons).toEqual({ invalid_type: "Bad type." });
+    // The spec has the reason in English and Spanish: the other languages start in English, and it is marked
+    expect(content("messages/es.json")).toContain('"invalid_type": "Tipo malo."');
+    expect(content("messages/ja.json")).toContain('"invalid_type": "Bad type."');
+    const marked = (locale: string) =>
+      files
+        .find((f) => f.path.endsWith(`messages/${locale}.json`))
+        ?.texts?.untranslated.includes("errors.reasons.invalid_type");
+    expect(marked("es")).toBe(false);
+    expect(marked("ja")).toBe(true);
     expect(content("thing-delete.generated.tsx")).toContain("reasons[result.reason]");
     expect(content("thing-form.generated.tsx")).toContain("reasons[state.reason]");
   });

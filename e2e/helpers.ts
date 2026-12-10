@@ -69,20 +69,17 @@ export async function useTheme(page: Page, theme: (typeof THEMES)[number]): Prom
 export const alerts = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)');
 
 /** The links of the emails that the mock "sent" (the last registration and the last recovery). */
-export async function emailTokens(request: APIRequestContext): Promise<{
+export async function emailTokens(request: APIRequestContext): Promise<EmailTokens> {
+  return (await request.get(`${E2E.mockUrl}/__tokens`)).json() as Promise<EmailTokens>;
+}
+interface EmailTokens {
   register: string | null;
+  /** The language the last sign-up asked its emails in. */
+  registerLanguage: string | null;
   forgot: string | null;
   emailChange: string | null;
   unsubscribe: string;
   resends: string[];
-}> {
-  return (await request.get(`${E2E.mockUrl}/__tokens`)).json() as Promise<{
-    register: string | null;
-    forgot: string | null;
-    emailChange: string | null;
-    unsubscribe: string;
-    resends: string[];
-  }>;
 }
 
 /** What the fake provider of the mock does next: an error code, the account it signs in, or a foreign code. */

@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { joinSentences } from "../i18n/format";
 import { FIELD_ERROR_CODES, type ApiIssue, type ErrorView, type FieldErrorCode } from "./read";
 
 const NEEDS: Partial<Record<FieldErrorCode, readonly string[]>> = {
@@ -22,6 +23,8 @@ const hasNumbers = (issue: ApiIssue, names: readonly string[]): boolean =>
  */
 export function useErrorText() {
   const t = useTranslations("errors");
+  const format = useFormatter();
+  const locale = useLocale();
 
   /** Text under a field for one issue. `label` overrides the shared label of the field. */
   const issueText = (issue: ApiIssue, label?: string): string => {
@@ -39,7 +42,12 @@ export function useErrorText() {
 
   const reasonText = (view: ErrorView): string | null => {
     if (view.reason === undefined || !t.has(`reason.${view.reason}`)) return null;
-    return t(`reason.${view.reason}`, { limit: 0, used: 0, available_at: "", ...view.facts });
+    // The backend sends a moment as an ISO date: the person reads it as a day in their language
+    const free = new Date(String(view.facts?.available_at));
+    const available_at = Number.isNaN(free.getTime())
+      ? ""
+      : format.dateTime(free, { dateStyle: "long" });
+    return t(`reason.${view.reason}`, { limit: 0, used: 0, ...view.facts, available_at });
   };
 
   /** The text of a whole failed call: the reason, else the wrong fields, else what the kind of failure says. */
@@ -48,7 +56,10 @@ export function useErrorText() {
     const byReason = reasonText(view);
     if (byReason !== null) return byReason;
     if (view.issues !== undefined && view.issues.length > 0)
-      return view.issues.map((issue) => issueText(issue)).join(" ");
+      return joinSentences(
+        view.issues.map((issue) => issueText(issue)),
+        locale,
+      );
     if (view.kind === "tooMany") return t("tooManyRequests");
     if (view.kind === "unavailable") return t("backendUnavailable");
     if (view.kind === "forbidden") return t("noPermission");

@@ -13,9 +13,13 @@ import {
   DropdownMenuTrigger,
   toast,
 } from "@/components/ui";
+import { languageName } from "@/lib/i18n/languages";
 import type { ShellActions } from "./types";
 
-/** Language menu. The page renders again in the new language without a full reload. */
+/**
+ * Language menu: each language by its name in its own language. The page renders again in the new language without a full
+ * reload. With one language there is nothing to choose, so there is no menu.
+ */
 export function LanguageMenu({
   locale,
   locales,
@@ -30,6 +34,8 @@ export function LanguageMenu({
   const t = useTranslations("shell");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  if (locales.length < 2) return null;
+  const [name, region] = languageName(locale).split(" (");
 
   const choose = (value: string) => {
     if (value === locale) return;
@@ -45,18 +51,24 @@ export function LanguageMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="secondary"
-          aria-label={`${t("language")}: ${t(`languages.${locale}`)}`}
+          aria-label={`${t("language")}: ${languageName(locale)}`}
           aria-busy={pending || undefined}
         >
           <Languages aria-hidden="true" />
-          {compact ? null : <span aria-hidden="true">{t(`languages.${locale}`)}</span>}
+          {compact ? null : (
+            <span aria-hidden="true">
+              {name}
+              {/* "Português (Brasil)": the region does not fit next to the logo of a phone; the menu says it */}
+              {region === undefined ? null : <span className="max-sm:hidden"> ({region}</span>}
+            </span>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-44">
         <DropdownMenuRadioGroup value={locale} onValueChange={choose}>
           {locales.map((value) => (
             <DropdownMenuRadioItem key={value} value={value} lang={value}>
-              {t(`languages.${value}`)}
+              {languageName(value)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

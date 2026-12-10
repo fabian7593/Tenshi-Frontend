@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { joinSentences } from "@/lib/i18n/format";
 import { pausePreviewOf, pausesNothing, type PlanOver } from "../plan-fit-rules";
 
 /**
@@ -18,6 +19,7 @@ export function PausePreviewNote({
   over: readonly PlanOver[];
 }) {
   const t = useTranslations("billing.pause");
+  const locale = useLocale();
   const preview = pausePreviewOf(over);
   if (pausesNothing(preview))
     return (
@@ -38,8 +40,8 @@ export function PausePreviewNote({
     <div className="flex flex-col gap-2 text-sm" data-testid="pause-preview" data-pauses="some">
       {paused > 0 ? (
         <p className="m-0">
-          <strong className="font-semibold">{t("line", { total: paused, things })}</strong>{" "}
-          {t("nothingDeleted")}
+          <strong className="font-semibold">{t("line", { total: paused, things })}</strong>
+          {joinSentences(["", t("nothingDeleted")], locale)}
         </p>
       ) : null}
       {preview.invitations > 0 ? (

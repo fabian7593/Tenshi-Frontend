@@ -49,8 +49,9 @@ backend).
 
 1. Every acceptance criterion passes its test; `npm run tf -- check` is green.
 2. Coverage of `lib/` and `features/*/actions` and `dal` at least 90 %.
-3. Screens checked at all widths and in both themes; axe without violations.
-4. Docs updated (English and Spanish) and the map regenerated.
+3. Screens checked at all widths, in both themes and in the five languages; axe without violations.
+4. Texts written in the five languages (`npm run messages` without warnings), docs updated (English and Spanish) and the map
+   regenerated.
 5. Independent review against the specs and the constitution: no open finding.
 6. **Owner gate** for visual or relevant behavior changes: a short summary, how it works, and the app running locally
    (`compose` or `npm run dev` with the backend) for the owner to try. The next phase starts only after the owner's

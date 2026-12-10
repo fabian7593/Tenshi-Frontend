@@ -23,6 +23,11 @@ export function placeholders(text: string): string[] {
   return [...names].sort();
 }
 
+/** Names of the tags of a message: "Read the <terms>terms</terms>" -> ["terms"]. */
+export function tagNames(text: string): string[] {
+  return [...new Set([...text.matchAll(/<\/?(\w+)\/?>/g)].map((match) => match[1] ?? ""))].sort();
+}
+
 /** Problems between the same message file in several languages (key names only). */
 export function compareLocales(sources: Record<string, MessageTree>): string[] {
   const problems: string[] = [];
@@ -40,6 +45,8 @@ export function compareLocales(sources: Record<string, MessageTree>): string[] {
       else if (text.trim() === "") problems.push(`${locale}: empty text for "${key}"`);
       else if (placeholders(text).join() !== placeholders(reference).join()) {
         problems.push(`${locale}: "${key}" uses different arguments than the other languages`);
+      } else if (tagNames(text).join() !== tagNames(reference).join()) {
+        problems.push(`${locale}: "${key}" uses different tags than the other languages`);
       }
     }
   }
@@ -131,14 +138,63 @@ export function checkCalls(root: string, locale: string): string[] {
   );
 }
 
-/** Locales every folder must have, and the calls that leave out the values of their text. */
+/** Where the message files of the features are loaded: a file that is not here is never read by the app. */
+const LOADERS = "src/messages/features.ts";
+
+/** Texts the generator left in English: `{ "<module>": { "<locale>": ["columns.name", ...] } }`. */
+export const UNTRANSLATED_FILE = ".tenshi-frontend/untranslated.json";
+export type UntranslatedMarks = Record<string, Record<string, string[]>>;
+
+export function parseMarks(text: string | null): UntranslatedMarks {
+  return text === null ? {} : (JSON.parse(text) as UntranslatedMarks);
+}
+
+/** The marked texts that are still the English ones, as `<file>: <keys>`. Translating one is enough to clear it. */
+export function untranslatedTexts(root: string, locales: readonly string[]): string[] {
+  const file = join(root, UNTRANSLATED_FILE);
+  const marks = parseMarks(existsSync(file) ? readFileSync(file, "utf8") : null);
+  return Object.entries(marks).flatMap(([module, byLocale]) => {
+    const folder = join(root, "src", "features", module, "messages");
+    if (!existsSync(folder)) return [];
+    const sources = readLocales(folder);
+    const english = flatten(sources.en ?? {});
+    return Object.entries(byLocale).flatMap(([locale, keys]) => {
+      const tree = sources[locale];
+      if (tree === undefined || !locales.includes(locale)) return [];
+      const texts = flatten(tree);
+      const left = keys.filter((key) => {
+        const text = texts.get(`${module}.${key}`);
+        return text !== undefined && text === english.get(`${module}.${key}`);
+      });
+      return left.length === 0
+        ? []
+        : [`src/features/${module}/messages/${locale}.json: ${left.join(", ")}`];
+    });
+  });
+}
+
+/**
+ * The languages of `required` in every folder: same keys, same arguments, no empty text, loaded by the app; and the
+ * calls that leave out the values of their text. A file of a language that is not active is not looked at.
+ */
 export function checkMessages(root: string, required: readonly string[]): string[] {
   const problems: string[] = [];
+  const loadersFile = join(root, LOADERS);
+  const loaders = existsSync(loadersFile) ? readFileSync(loadersFile, "utf8") : null;
   for (const folder of messageFolders(root)) {
-    const sources = readLocales(folder);
+    const files = readLocales(folder);
+    const sources = Object.fromEntries(
+      Object.entries(files).filter(([locale]) => required.includes(locale)),
+    );
     const label = folder.slice(root.length + 1).replaceAll("\\", "/");
     for (const locale of required) {
       if (!(locale in sources)) problems.push(`${label}: missing ${locale}.json`);
+      else if (
+        loaders !== null &&
+        label !== "src/messages" &&
+        !loaders.includes(`${label.slice("src/".length)}/${locale}.json`)
+      )
+        problems.push(`${LOADERS}: does not load ${label}/${locale}.json`);
     }
     for (const problem of compareLocales(sources)) problems.push(`${label}: ${problem}`);
   }

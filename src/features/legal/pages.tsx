@@ -25,7 +25,12 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
   const { title, rest } = splitTitle(parseMarkdown(text.markdown));
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6" data-testid="legal-page">
-      <h1 className="font-display text-3xl font-bold md:text-4xl">{title ?? t(`${kind}.title`)}</h1>
+      <h1
+        className="font-display text-3xl font-bold md:text-4xl"
+        lang={title === null ? undefined : text.language}
+      >
+        {title ?? t(`${kind}.title`)}
+      </h1>
       {text.isTemplate ? (
         <InlineAlert tone="info">
           <p className="m-0" data-testid="legal-template">
@@ -33,7 +38,10 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
           </p>
         </InlineAlert>
       ) : null}
-      <MarkdownView blocks={rest} />
+      {/* The text keeps its own language: a project may have written it in fewer languages than the web speaks */}
+      <div lang={text.language}>
+        <MarkdownView blocks={rest} />
+      </div>
     </article>
   );
 }

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { WebConfig } from "../config/schema";
-import { resolveLocale } from "../i18n/locale";
+import { chooseLocale } from "../i18n/locale";
 import { clientIpFrom } from "../security/client-ip";
 import { buildSecurityHeaders } from "../security/headers";
 import { isCheckoutPath, sourcesFor, type OfferedProvider } from "../security/provider-sources";
@@ -145,7 +145,7 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
   for (const write of session.writes) response.cookies.set(write.name, write.value, write.options);
 
   const currentLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = resolveLocale({
+  const locale = chooseLocale({
     preference: session.data?.locale,
     cookie: currentLocale,
     acceptLanguage: request.headers.get("accept-language"),

@@ -8,6 +8,8 @@ import { cn } from "./cn";
 export interface SelectOption {
   value: string;
   label: string;
+  /** The language of the label when it is not the one of the page (the names of a language picker). */
+  lang?: string;
 }
 
 export interface SelectProps {
@@ -51,8 +53,11 @@ export function Select({
           className,
         )}
       >
-        <SelectPrimitive.Value placeholder={placeholder} />
-        <SelectPrimitive.Icon>
+        {/* One line always: a longer language makes the control wider, never two lines high */}
+        <span className="min-w-0 truncate text-start">
+          <SelectPrimitive.Value placeholder={placeholder} />
+        </span>
+        <SelectPrimitive.Icon className="shrink-0">
           <ChevronDown className="size-4 text-muted" aria-hidden="true" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
@@ -75,7 +80,13 @@ export function Select({
                     <Check className="size-4 text-accent" aria-hidden="true" />
                   </SelectPrimitive.ItemIndicator>
                 </span>
-                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>
+                  {option.lang === undefined ? (
+                    option.label
+                  ) : (
+                    <span lang={option.lang}>{option.label}</span>
+                  )}
+                </SelectPrimitive.ItemText>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>

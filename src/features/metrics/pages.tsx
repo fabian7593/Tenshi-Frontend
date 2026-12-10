@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button, InlineAlert, LoadError, PageHeader } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { joinSentences } from "@/lib/i18n/format";
 import { hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
@@ -247,17 +248,22 @@ export async function MetricsPage({ searchParams }: { searchParams: Promise<Para
         {result.ok ? (
           <>
             <p className="m-0 text-[13px] text-muted" data-testid="metrics-range">
-              {t("controls.rangeText", {
-                from: day(result.value.range.from),
-                to: day(new Date(Date.parse(result.value.range.to) - 1).toISOString()),
-              })}{" "}
-              {t(`controls.countedBy.${result.value.countedBy}`)}{" "}
-              {t("controls.generated", {
-                date: format.dateTime(new Date(result.value.generatedAt), {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }),
-              })}
+              {joinSentences(
+                [
+                  t("controls.rangeText", {
+                    from: day(result.value.range.from),
+                    to: day(new Date(Date.parse(result.value.range.to) - 1).toISOString()),
+                  }),
+                  t(`controls.countedBy.${result.value.countedBy}`),
+                  t("controls.generated", {
+                    date: format.dateTime(new Date(result.value.generatedAt), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  }),
+                ],
+                locale,
+              )}
             </p>
             {cards(result.value)}
             <div className="grid gap-4 lg:grid-cols-2">

@@ -3,6 +3,7 @@
 import { Download, ExternalLink } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { formatBytes } from "@/lib/i18n/format";
 import { formatMoney } from "../money";
 import type { ReceiptView } from "../payment-list-rules";
 import { hasPreview } from "../proof-rules";
@@ -45,6 +46,7 @@ export function ProofsSection({
   const t = useTranslations("billing.platformPayments.proofs");
   const status = useTranslations("billing.platformPayments.proofs.status");
   const format = useFormatter();
+  const locale = useLocale();
   return (
     <Section title={t("title")} testId="admin-proofs">
       {proofs.length === 0 ? <p className="m-0 text-sm text-muted">{t("none")}</p> : null}
@@ -60,7 +62,7 @@ export function ProofsSection({
             </div>
             <p className="m-0 text-[13px] text-muted">
               {t("meta", {
-                size: `${(proof.size / 1024).toFixed(0)} KB`,
+                size: formatBytes(proof.size, locale),
                 date:
                   proof.createdAt === null
                     ? "-"

@@ -1,0 +1,178 @@
+{
+  "agency": {
+    "nav": { "clients": "Clientes", "teamAccess": "Acesso da equipe" },
+    "clients": {
+      "title": "Clientes",
+      "description": "Os espaços que você administra para seus clientes.",
+      "new": "Novo cliente",
+      "search": "Buscar clientes",
+      "table": "Espaços de clientes",
+      "columns": {
+        "name": "Cliente",
+        "status": "Status",
+        "plan": "Plano",
+        "members": "Pessoas",
+        "billing": "Cobrança"
+      },
+      "status": { "active": "Ativo", "suspended": "Suspenso", "closed": "Encerrado" },
+      "filters": {
+        "status": "Status",
+        "transferred": "Entregue",
+        "yes": "Entregue",
+        "no": "Não entregue"
+      },
+      "covered": "Coberto por {agency}",
+      "own": "Paga por conta própria",
+      "transferred": "Entregue",
+      "membersOf": "{used} de {limit}",
+      "membersNoLimit": "{used}",
+      "enter": "Entrar",
+      "open": "Abrir {name}",
+      "pageNote": "A busca e os filtros valem para os clientes desta página.",
+      "empty": {
+        "title": "Ainda não há clientes",
+        "body": "Crie um espaço para seu primeiro cliente. Ele tem suas próprias pessoas, plano e dados."
+      }
+    },
+    "overview": {
+      "title": "Visão geral",
+      "clients": "Clientes",
+      "active": "Ativos",
+      "paused": "Pausados",
+      "suspended": "Suspensos",
+      "members": "Pessoas em todos os espaços",
+      "byPlan": "Por plano",
+      "noPlan": "Sem plano"
+    },
+    "create": {
+      "title": "Novo cliente",
+      "body": "Só é preciso um nome. Depois você pode convidar pessoas e atribuir sua equipe.",
+      "name": "Nome do cliente",
+      "submit": "Criar cliente",
+      "cancel": "Cancelar",
+      "done": "Cliente criado."
+    },
+    "detail": {
+      "title": "Cliente",
+      "back": "Voltar para clientes",
+      "notFound": "Esse cliente não existe.",
+      "enter": "Entrar neste cliente",
+      "handedOver": "Este cliente foi entregue. Você não tem mais acesso ao espaço dele.",
+      "paused": "Este espaço está pausado: ninguém pode entrar até você reativá-lo. Nada é apagado. Você também pode entregá-lo (isso o reativa) ou encerrá-lo.",
+      "pausedPlan": "Este espaço foi pausado porque o plano da sua agência diminuiu. Ele volta sozinho quando o plano crescer. Nada é apagado. Você também pode reativá-lo se houver lugar, entregá-lo ou encerrá-lo.",
+      "assignments": {
+        "title": "Pessoas atribuídas",
+        "body": "As pessoas da sua agência cuja regra diz “atribuídos” entram só nos clientes atribuídos a elas.",
+        "empty": "Ninguém está atribuído a este cliente ainda.",
+        "add": "Atribuir",
+        "pick": "Pessoa a atribuir",
+        "pickPlaceholder": "Escolha uma pessoa",
+        "none": "Todas as pessoas da sua equipe já estão atribuídas.",
+        "remove": "Remover {name}",
+        "removeBody": "O acesso a este cliente termina na hora e as sessões abertas nele são encerradas.",
+        "added": "Pessoa atribuída.",
+        "removed": "Atribuição removida.",
+        "assignedBy": "Atribuído por {name}"
+      }
+    },
+    "transfer": {
+      "title": "Entregar ao cliente",
+      "body": "O cliente vira o proprietário deste espaço e sua agência deixa de ter acesso a ele. Só o proprietário da agência pode fazer isto.",
+      "steps": "Primeiro entre neste espaço, convide a pessoa em Convites e espere ela aceitar. Só depois digite o e-mail dela aqui.",
+      "stepsPaused": "A pessoa já é membro deste espaço? Digite o e-mail dela aqui: entregar também reativa o espaço. Se não for, primeiro reative o espaço e convide-a.",
+      "email": "E-mail do novo proprietário",
+      "emailHint": "A pessoa já deve ser membro do espaço e não trabalhar na sua agência.",
+      "open": "Entregar…",
+      "dialogTitle": "Entregar {name}",
+      "explain": "Você vai perder o acesso a {name} e às suas pessoas, dados e cobrança. Isto não pode ser desfeito pela agência; o cliente pode manter você como colaborador.",
+      "typeName": "Digite o nome do espaço para confirmar: {name}",
+      "confirm": "Entregar",
+      "cancel": "Cancelar",
+      "done": "{name} foi entregue."
+    },
+    "pause": {
+      "badge": "Pausado",
+      "about": "Sobre os espaços pausados",
+      "helpPlan": "O plano da sua agência diminuiu, então este espaço foi pausado. Ninguém pode entrar, ele não conta no seu plano e nada é apagado. Ele volta sozinho quando o plano crescer, ou reative-o se houver lugar.",
+      "helpManual": "Alguém da sua agência pausou este espaço. Ninguém pode entrar, ele não conta no seu plano e nada é apagado. Sua agência o reativa quando quiser.",
+      "pause": "Pausar",
+      "resume": "Reativar",
+      "cancel": "Cancelar",
+      "confirmTitle": "Pausar {name}?",
+      "confirmBody": "Ninguém poderá entrar até você reativá-lo. Nada é apagado.",
+      "paused": "{name} está pausado.",
+      "resumed": "{name} voltou a funcionar."
+    },
+    "closeClient": {
+      "title": "Encerrar este espaço",
+      "body": "Um espaço pausado pode ser encerrado aqui. Ninguém vai entrar nele de novo e nada é apagado.",
+      "open": "Encerrar…",
+      "dialogTitle": "Encerrar {name}",
+      "explain": "{name} é encerrado de vez: as pessoas perdem o acesso. Nada é apagado.",
+      "confirm": "Encerrar o espaço",
+      "cancel": "Cancelar"
+    },
+    "rules": {
+      "title": "Acesso da equipe",
+      "description": "O que cada função da sua agência pode fazer dentro dos espaços de clientes.",
+      "table": "Regras por função da agência",
+      "explain": "Uma função sem regra não entra em nenhum cliente. Uma regra dá à função um papel dentro dos espaços e diz onde: em todos ou só nos que foram atribuídos à pessoa.",
+      "warning": "Salvar ou remover uma regra encerra na hora as sessões abertas dessas pessoas nos espaços de clientes.",
+      "agencyRole": "Função na agência",
+      "clientRole": "Função nos espaços",
+      "scope": "Onde",
+      "scopeAll": "Todos os clientes",
+      "scopeAssigned": "Só os clientes atribuídos",
+      "none": "Sem acesso",
+      "save": "Salvar",
+      "remove": "Remover regra",
+      "saved": "Regra salva.",
+      "removed": "Regra removida.",
+      "empty": "Não há funções para definir uma regra.",
+      "readOnly": "Você pode ver estas regras, mas não alterá-las."
+    },
+    "switcher": {
+      "title": "Clientes de {agency}",
+      "empty": "Nenhum cliente",
+      "suspended": "Suspenso"
+    },
+    "strip": {
+      "text": "Você está em {client}, de {agency}",
+      "back": "Voltar para a agência"
+    },
+    "enter": {
+      "notAssigned": "Este cliente não está atribuído a você.",
+      "failed": "Não foi possível entrar neste cliente."
+    },
+    "decision": {
+      "title": "Sua agência",
+      "pending": "{agency} entregou este espaço a você. Ela não tem acesso até você decidir.",
+      "collaborator": "{agency} continua como colaboradora com a função {role}.",
+      "keepTitle": "Manter como colaboradora",
+      "keepBody": "A agência continua trabalhando aqui com uma função que você escolhe. Ela nunca é a proprietária.",
+      "role": "Função",
+      "keep": "Manter a agência",
+      "kept": "A agência continua como colaboradora.",
+      "removeTitle": "Remover a agência",
+      "removeBody": "A agência e suas pessoas perdem o acesso de vez. Isto não pode ser desfeito.",
+      "remove": "Remover agência…",
+      "removeDialog": "Remover {agency}",
+      "typeName": "Digite o nome da agência para confirmar: {agency}",
+      "confirm": "Remover agência",
+      "cancel": "Cancelar",
+      "removed": "A agência foi removida."
+    },
+    "covered": {
+      "title": "Coberto por {agency}",
+      "body": "A assinatura de {agency} paga por este espaço, então não há nada a pagar aqui.",
+      "generic": "Coberto pela conta que o administra",
+      "genericBody": "A assinatura da conta que administra este espaço paga por ele, então não há nada a pagar aqui."
+    },
+    "inviteHelp": {
+      "label": "Quem eu convido e onde?",
+      "tipLabel": "Mais sobre quem convidar e onde",
+      "team": "Sua equipe: convide-a para a agência. Ela chega aos clientes pelas regras de Acesso da equipe.",
+      "clients": "As pessoas do seu cliente: convide-as dentro do espaço dele (entre no cliente e vá para Membros)."
+    }
+  }
+}

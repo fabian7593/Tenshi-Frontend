@@ -9,6 +9,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 
 export type { ApiError };
@@ -74,7 +75,11 @@ function call<S extends z.ZodType>(
   method: HttpMethod,
   path: string,
   schema: S,
-  options: { body?: unknown; query?: Record<string, string | number | boolean | undefined> } = {},
+  options: {
+    body?: unknown;
+    query?: Record<string, string | number | boolean | undefined>;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<Result<Output<S>, ApiError>> {
   return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
 }
@@ -109,11 +114,16 @@ export async function getRole(
     : result;
 }
 
-/** `GET /permissions`: every permission, with its module (the editor shows only the modules that are on). */
+/**
+ * `GET /permissions`: every permission, with its module (the editor shows only the modules that are on) and its description
+ * in the language of the page.
+ */
 export async function listPermissionCatalog(
   session: SessionData,
 ): Promise<Result<PermissionInfo[], ApiError>> {
-  const result = await call(session, "GET", "/permissions", envelope(z.array(catalogWire)));
+  const result = await call(session, "GET", "/permissions", envelope(z.array(catalogWire)), {
+    headers: await languageHeader(),
+  });
   return result.ok
     ? {
         ok: true,

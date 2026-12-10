@@ -5,6 +5,7 @@ export {
   loadBilling,
   loadCapabilities,
   loadFeatures,
+  loadLocales,
   loadOAuthProviders,
   loadSaas,
 } from "./dal/features";

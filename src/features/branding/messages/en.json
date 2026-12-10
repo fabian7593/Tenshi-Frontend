@@ -44,7 +44,7 @@
       "light": "On the light theme",
       "dark": "On the dark theme",
       "text": "Text on the color",
-      "ratio": "{ratio} of {min}",
+      "ratio": "{name}: {ratio} of {min}.",
       "ok": "Passes",
       "fails": "Too low",
       "tooLight": "too light for this theme",
@@ -62,7 +62,7 @@
       "heading": "Welcome back",
       "button": "Save",
       "link": "See details",
-      "powered": "Powered by"
+      "powered": "Powered by {brand}"
     },
     "address": {
       "title": "Sign-in address",

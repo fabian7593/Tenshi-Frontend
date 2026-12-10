@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { Button, Checkbox, Field, InlineAlert, Input, submitKeeping } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
@@ -33,6 +33,7 @@ export function BrandForm({
   removeLogo: () => Promise<BrandState>;
 }) {
   const t = useTranslations("branding");
+  const format = useFormatter();
   const errors = useErrorText();
   const [state, formAction, pending] = useActionState<BrandState, FormData>(action, {});
   const [name, setName] = useState(view.displayName);
@@ -76,8 +77,7 @@ export function BrandForm({
     heading: t("preview.heading"),
     button: t("preview.button"),
     link: t("preview.link"),
-    powered: t("preview.powered"),
-    poweredName: appName,
+    powered: t("preview.powered", { brand: appName }),
   });
   const logo = view.logo === null || view.logo.src === "" ? null : view.logo.src;
   const min = view.limits.slugMin;
@@ -179,8 +179,12 @@ export function BrandForm({
                 fails: t("color.fails"),
                 tooLight: t("color.tooLight"),
                 tooDark: t("color.tooDark"),
-                ratio: (ratio, required) =>
-                  t("color.ratio", { ratio: ratio.toFixed(2), min: required }),
+                ratio: (name, ratio, required) =>
+                  t("color.ratio", {
+                    name,
+                    ratio: format.number(ratio, { maximumFractionDigits: 2 }),
+                    min: format.number(required),
+                  }),
                 rule: t("color.rule"),
               }}
             />

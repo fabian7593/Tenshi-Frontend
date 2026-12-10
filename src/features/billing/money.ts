@@ -29,7 +29,8 @@ export function minorDigits(currency: string): number {
  * not the separator of the language ("1,000" in English is 1000, "1.000" in Spanish too). No sign, no exponent.
  */
 export function toMinorUnits(text: string, decimal: "." | "," = ".", digits = 2): number | null {
-  const compact = text.replaceAll(/[\s  ']/g, "");
+  // A Japanese or Chinese keyboard writes full-width digits ("１９.９９"): they are the same amount
+  const compact = text.normalize("NFKC").replaceAll(/[\s  ']/g, "");
   if (compact === "" || !/^[\d.,]+$/.test(compact)) return null;
   const last = Math.max(compact.lastIndexOf("."), compact.lastIndexOf(","));
   let whole = compact;

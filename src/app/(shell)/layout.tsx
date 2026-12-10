@@ -15,7 +15,12 @@ import {
   signOutEverywhereAction,
   switchOrganizationAction,
 } from "@/features/auth";
-import { listOrganizations, loadSaas, requireFrameContext } from "@/features/auth/server";
+import {
+  listOrganizations,
+  loadLocales,
+  loadSaas,
+  requireFrameContext,
+} from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
 import {
   ClosingNotice,
@@ -30,7 +35,6 @@ import { AgencyStrip, agencyStrip, enterClientAction } from "@/features/agency";
 import { clientsTabsShow, listEnterable } from "@/features/agency/server";
 import { brandCss } from "@/lib/design/brand";
 import { NONCE_HEADER } from "@/lib/security/nonce";
-import { LOCALES } from "@/lib/i18n/locale";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
@@ -50,8 +54,9 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const { session, context } = await requireFrameContext();
   // An account that works in no company yet creates one or joins one before anything else
   if (needsCompany(context)) return redirect("/welcome");
-  const [locale, cookieStore, saas, requestHeaders] = await Promise.all([
+  const [locale, locales, cookieStore, saas, requestHeaders] = await Promise.all([
     getLocale(),
+    loadLocales(),
     cookies(),
     loadSaas(),
     headers(),
@@ -171,7 +176,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         tabs: tabs.map(toShell),
         theme,
         locale,
-        locales: LOCALES.filter((item) => publicConfig.locales.includes(item)),
+        locales,
         actions,
         // The cookie is the person's last choice; without one, the project's default applies
         sidebarCollapsed:

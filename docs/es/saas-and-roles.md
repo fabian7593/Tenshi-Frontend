@@ -299,7 +299,7 @@ El backend habla inglés para los desarrolladores (`info`). **La web nunca muest
 de una columna, a una persona.** Lee los códigos estables y escribe su propio texto en cada idioma:
 
 - `data.reason` para una regla (`seats_limit`, `last_owner`, `custom_roles_disabled`...): un texto de
-  `messages/{en,es}.json`;
+  `messages/<idioma>.json`;
 - `data.errors: [{ field, code, params? }]` para un formulario: el texto del código (`required`, `too_long` con
   `params.max`...) debajo del campo, con la etiqueta del campo;
 - un código desconocido: el error genérico y amable, con una forma de intentar otra vez.

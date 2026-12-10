@@ -1,0 +1,83 @@
+{
+  "branding": {
+    "nav": { "title": "品牌" },
+    "page": {
+      "title": "品牌",
+      "description": "{name}在成员面前以及自己的登录页面上的样子。"
+    },
+    "readOnly": "你可以查看品牌，但不能更改。",
+    "plan": {
+      "title": "你的套餐不包含自有品牌",
+      "body": "{plan}套餐不包含自己的 Logo 和颜色。你保存的内容会保留，等套餐包含此功能时即可恢复。",
+      "bodyNoName": "你的套餐不包含自己的 Logo 和颜色。你保存的内容会保留，等套餐包含此功能时即可恢复。",
+      "change": "更换套餐",
+      "whiteLabel": "自定义登录地址和隐藏应用品牌需要包含白标的套餐。",
+      "whiteLabelOff": "此应用不提供自定义登录地址和隐藏应用品牌的功能。"
+    },
+    "name": {
+      "label": "显示名称",
+      "hint": "在顶部栏中代替公司名称显示。留空则使用公司名称（{name}）。"
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "PNG、JPEG 或 WebP，最大 {size}，每边 {min} 到 {max} 像素。",
+      "none": "还没有 Logo",
+      "alt": "{name}的 Logo",
+      "choose": "选择 Logo",
+      "change": "更换 Logo",
+      "remove": "移除 Logo",
+      "uploading": "正在上传 Logo",
+      "saved": "Logo 已保存。",
+      "removed": "Logo 已移除。",
+      "tooBig": "该文件超过了 {size}。",
+      "wrongType": "该文件不是 PNG、JPEG 或 WebP 图片。",
+      "failed": "无法上传 Logo，请重试。",
+      "uploadsOff": "目前无法上传 Logo。"
+    },
+    "color": {
+      "title": "颜色",
+      "label": "强调色",
+      "hint": "用于按钮、链接和菜单中的当前项。留空则使用应用的颜色。",
+      "picker": "选择颜色",
+      "reset": "使用应用的颜色",
+      "checksTitle": "是否清晰可读？",
+      "light": "浅色主题下",
+      "dark": "深色主题下",
+      "text": "该颜色上的文字",
+      "ratio": "{name}：{ratio}，至少需要 {min}。",
+      "ok": "通过",
+      "fails": "过低",
+      "tooLight": "在此主题下太浅",
+      "tooDark": "在此主题下太深",
+      "rule": "颜色在每个主题下需要 3:1 的对比度，其上的文字需要 4.5:1（WCAG AA）。",
+      "invalid": "请输入类似 #1a73e8 的颜色值。"
+    },
+    "preview": {
+      "title": "预览",
+      "light": "浅色",
+      "dark": "深色",
+      "label": "应用在{theme}主题下的预览",
+      "menuItem": "首页",
+      "menuOther": "报表",
+      "heading": "欢迎回来",
+      "button": "保存",
+      "link": "查看详情",
+      "powered": "由 {brand} 提供支持"
+    },
+    "address": {
+      "title": "登录地址",
+      "label": "地址",
+      "hint": "你的成员在 {example} 登录。请使用 {min} 到 {max} 个字母、数字和连字符。",
+      "warning": "更改地址后，旧链接将失效。请把新地址告诉你的成员。",
+      "wait": "你放弃的地址会保留 {days} 天，之后其他公司才能使用。",
+      "current": "当前为 {path}"
+    },
+    "powered": {
+      "label": "隐藏“由……提供支持”标识",
+      "hint": "你的成员不会在任何地方看到此应用的名称。"
+    },
+    "save": "保存品牌",
+    "saved": "品牌已保存。",
+    "signIn": { "welcome": "登录 {name}" }
+  }
+}

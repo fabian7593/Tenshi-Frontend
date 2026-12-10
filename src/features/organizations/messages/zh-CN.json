@@ -1,0 +1,501 @@
+{
+  "organizations": {
+    "nav": {
+      "title": "公司",
+      "settings": "公司设置",
+      "members": "成员",
+      "invitations": "邀请",
+      "roles": "角色"
+    },
+    "title": "公司",
+    "description": "平台上的所有公司及其套餐和成员。",
+    "search": "搜索公司",
+    "yes": "是",
+    "no": "否",
+    "empty": {
+      "title": "还没有公司",
+      "body": "没有与这些筛选条件匹配的公司。"
+    },
+    "columns": {
+      "name": "公司",
+      "plan_name": "套餐",
+      "status": "状态",
+      "members_count": "成员",
+      "subscription_status": "订阅"
+    },
+    "values": {
+      "none": "无",
+      "status": {
+        "active": "有效",
+        "closing_scheduled": "即将关闭",
+        "closed": "已关闭"
+      },
+      "subscription_status": {
+        "active": "有效",
+        "trialing": "试用中",
+        "past_due": "付款逾期",
+        "canceled": "已取消",
+        "expired": "已过期"
+      }
+    },
+    "fields": {
+      "name": "公司名称"
+    },
+    "welcome": {
+      "title": "创建你的公司",
+      "subtitle": "为它取个名称。之后你可以邀请你的团队。",
+      "create": "创建公司",
+      "signOut": "退出登录",
+      "waitingTitle": "正在等待邀请",
+      "waitingBody": "此应用不允许你创建公司。如果有人邀请你，你就可以加入。",
+      "limitBody": "你可以创建的公司数量已达上限。",
+      "waitingEmptyTitle": "还没有公司",
+      "waitingEmptyBody": "请让你公司的所有者邀请你，然后打开邮件中的链接。",
+      "waitingForYou": "等待你加入",
+      "orStart": "或创建自己的公司",
+      "suspendedTitle": "{name}已停用",
+      "suspendedBody": "在平台重新启用之前，任何人都无法进入。",
+      "suspendedReason": "原因：{reason}"
+    },
+    "invitation": {
+      "title": "你收到一个邀请",
+      "body": "有人邀请你加入他们的公司。你可以加入，或在下方创建自己的公司。",
+      "join": "加入",
+      "dismiss": "暂不",
+      "asRole": "邀请你担任{role}",
+      "invitedBy": "{name}邀请了你",
+      "invitedByAs": "{name}邀请你担任{role}",
+      "expires": "{date} 到期",
+      "joinCompany": "加入{name}",
+      "signedOutBody": "请使用收到邀请的邮箱登录或注册。之后即可加入公司。",
+      "signedOutSignIn": "登录",
+      "signedOutRegister": "注册"
+    },
+    "companiesTab": {
+      "mineTitle": "你的公司",
+      "search": "搜索公司",
+      "noMatch": "没有匹配的公司",
+      "current": "当前",
+      "enter": "进入",
+      "enterCompany": "进入{name}",
+      "suspended": "已停用",
+      "suspendedReason": "原因：{reason}",
+      "paused": "已暂停",
+      "pausedAbout": "{name}为何暂停",
+      "pausedHelp": "代理机构暂停了此客户空间。在代理机构恢复之前，任何人都无法进入。没有删除任何内容。",
+      "pausedHelpAgency": "{agency}暂停了此客户空间。在{agency}恢复之前，任何人都无法进入。没有删除任何内容。",
+      "pausedNotice": "该客户空间已被代理机构暂停，因此你现在无法进入。没有删除任何内容：请联系代理机构恢复。",
+      "pendingTitle": "待处理的邀请",
+      "none": "你没有待处理的邀请。"
+    },
+    "settings": {
+      "title": "公司设置",
+      "description": "{name}的设置。",
+      "general": "常规",
+      "danger": "危险操作",
+      "dangerBody": "请注意：这些操作会改变你的访问权限或整个公司。",
+      "save": "保存",
+      "saved": "已保存。",
+      "readOnly": "只有管理公司的人可以更改公司名称。"
+    },
+    "danger": {
+      "cancel": "取消",
+      "leave": {
+        "title": "退出此公司",
+        "body": "你将失去对它的访问权限。你的账户和其他公司不受影响。",
+        "button": "退出公司",
+        "confirmTitle": "要退出{name}吗？",
+        "confirmBody": "你将退出登录，并且除非有人再次邀请你，否则无法返回。",
+        "confirm": "退出"
+      },
+      "close": {
+        "title": "关闭{name}",
+        "previewFailed": "无法检查关闭后的影响。请稍后重试。",
+        "undo": "撤销关闭",
+        "effect": {
+          "later": "将于 {date} 关闭，即你已付费的最后一天。",
+          "now": "将立即关闭。",
+          "charges": "从今天起停止扣款。你不会再被扣款。",
+          "membersLater": "{count, number} 人将于 {date} 失去访问权限。",
+          "membersNow": "{count, number} 人将立即失去访问权限。",
+          "credits": "将失去 {count, number} 积分。",
+          "data": "数据会保留，但任何人都无法进入。"
+        },
+        "now": "立即关闭",
+        "badge": "已安排关闭",
+        "scheduledTitle": "{name}将于 {date} 关闭",
+        "scheduledBody": "{count, plural, =0 {最后一天。已停止扣款，在此之前一切照常。} other {剩余 # 天。已停止扣款，在此之前一切照常。}}",
+        "scheduledNoDays": "已停止扣款。在此之前一切照常。",
+        "scheduleFor": "安排在 {date} 关闭",
+        "canUndo": "你可以在 {date} 之前撤销。",
+        "cannotUndo": "此操作无法撤销。"
+      }
+    },
+    "area": {
+      "tabs": "公司分区",
+      "description": "{name}的人员、邀请、角色和设置",
+      "members": "成员",
+      "invitations": "邀请",
+      "roles": "角色",
+      "clients": "客户",
+      "teamAccess": "团队访问",
+      "brand": "品牌",
+      "settings": "设置"
+    },
+    "members": {
+      "title": "成员",
+      "search": "搜索成员",
+      "you": "你",
+      "suspended": "已停用",
+      "pausedByPlan": "因套餐暂停",
+      "pausedByPlanAbout": "关于因套餐暂停",
+      "pausedByPlanHelp": "公司的套餐降级，因此此人已被暂停。其不占用席位，相关内容也不会被删除。套餐升级后会自动恢复；如果有空余席位，你也可以重新启用。",
+      "deletedAccount": "已删除的账户",
+      "higherRole": "更高级别的角色",
+      "cancel": "取消",
+      "columns": { "name": "成员", "email": "邮箱", "role": "角色", "since": "加入时间" },
+      "empty": { "title": "没有成员", "body": "没有与搜索匹配的人。" },
+      "alone": {
+        "title": "这里只有你",
+        "body": "邀请你的团队：他们会收到一封包含加入{name}链接的邮件。"
+      },
+      "actions": {
+        "changeRole": "更改角色",
+        "reactivate": "重新启用",
+        "transfer": "转让公司",
+        "remove": "从公司移除"
+      },
+      "reactivate": {
+        "title": "要重新启用{name}吗？",
+        "body": "对方可以再次进入公司，并占用套餐的一个席位。",
+        "bodyPlan": "对方因套餐降级而被暂停。重新启用会占用套餐的一个空余席位；如果没有空余席位，请先更换套餐。",
+        "confirm": "重新启用",
+        "done": "成员已重新启用。"
+      },
+      "changeRole": {
+        "title": "更改{name}的角色",
+        "body": "你只能授予级别低于自己的角色。更改立即生效，{name}需要重新登录。",
+        "role": "角色",
+        "pick": "选择角色",
+        "save": "保存角色",
+        "noRoles": "此公司没有你可以授予的角色。",
+        "done": "角色已更改。"
+      },
+      "remove": {
+        "title": "要移除{name}吗？",
+        "body": "{name}将立即失去对{company}的访问权限。其账户不受影响，之后可以再次邀请。",
+        "confirm": "移除",
+        "done": "成员已移除。"
+      }
+    },
+    "transfer": {
+      "title": "将{company}转让给{name}",
+      "body": "{name}将成为{company}的所有者",
+      "effectOwner": "{name}可以关闭公司、管理账单并再次转让公司。",
+      "effectYou": "你将以下方选择的角色留在公司。除非{name}转让给你，否则你无法收回所有权。",
+      "effectSignIn": "你在此公司的会话将结束：你需要以新角色重新登录。",
+      "roleLabel": "转让后你的角色",
+      "roleHint": "如果由系统选择，当公司有管理员角色时你将成为管理员，否则成为成员。",
+      "roleDefault": "由系统选择",
+      "confirm": "转让",
+      "done": "公司已转让。"
+    },
+    "seats": {
+      "invite": "邀请",
+      "usedOf": "已使用 {used}/{limit} 个席位",
+      "split": "{members, number} 名成员 + {invited, number} 个邀请",
+      "barLabel": "已使用的席位",
+      "noLimitTitle": "已使用 {used} 个",
+      "noLimitBody": "你的套餐没有席位限制。",
+      "fullTitle": "你的套餐席位已满。",
+      "fullBody": "全部 {limit} 个席位均已使用（包括待接受的邀请）。取消邀请或移除成员即可释放席位，也可以更换套餐。",
+      "lastBody": "你的套餐还剩一个席位。用完后，请释放席位或更换套餐以邀请更多人。"
+    },
+    "invitations": {
+      "title": "邀请",
+      "search": "按邮箱搜索",
+      "otherRole": "其他角色",
+      "inviteTitle": "邀请他人",
+      "columns": {
+        "email": "邮箱",
+        "status": "状态",
+        "role": "角色",
+        "invitedBy": "邀请人",
+        "expires": "到期时间"
+      },
+      "status": {
+        "pending": "待接受",
+        "accepted": "已接受",
+        "expired": "已过期",
+        "canceled": "已取消"
+      },
+      "actions": { "resend": "重新发送邮件", "newLink": "新链接", "revoke": "取消邀请" },
+      "revoke": {
+        "title": "要取消发给 {email} 的邀请吗？",
+        "body": "邀请链接将失效，席位会重新空出。",
+        "confirm": "取消邀请",
+        "cancel": "保留"
+      },
+      "empty": {
+        "title": "还没有邀请",
+        "body": "你邀请的人及其状态会显示在这里。"
+      },
+      "delivery": {
+        "sent": "邀请已发送至 {email}。",
+        "created": "发给 {email} 的链接已准备好。",
+        "linkHint": "请自行分享。出于安全考虑，链接只在此时显示；如果丢失，请在列表中创建新链接。",
+        "preferLink": "想直接复制链接？",
+        "copy": "复制链接",
+        "copied": "已复制"
+      },
+      "form": {
+        "email": "邮箱",
+        "emailPlaceholder": "name@example.com",
+        "role": "角色",
+        "roleHint": "仅限级别低于你的角色。",
+        "delivery": "邀请方式",
+        "byEmail": "通过邮件",
+        "byEmailHint": "我们替你发送邀请。",
+        "byLink": "复制链接",
+        "byLinkHint": "由你自行分享。",
+        "submit": "发送邀请",
+        "submitLink": "创建链接",
+        "noRoles": "此公司还没有你可以授予的角色。"
+      }
+    },
+    "roles": {
+      "title": "角色",
+      "tableLabel": "公司的角色",
+      "summaryLine": "{roles, number} 个角色 · {people, number} 人",
+      "new": "新建角色",
+      "hint": "新角色的级别在 {min} 到 {max} 之间。只创建公司需要的角色即可。",
+      "you": "你",
+      "yourRole": "你的角色",
+      "fixed": "固定",
+      "edit": "编辑",
+      "editRole": "编辑角色{name}",
+      "people": "{count, number} 人",
+      "summary": "级别 {level} · {people, number} 人 · {permissions, number} 项权限",
+      "columns": {
+        "role": "角色",
+        "level": "级别",
+        "type": "类型",
+        "people": "人数",
+        "permissions": "权限",
+        "actions": "操作"
+      },
+      "empty": {
+        "title": "没有可显示的角色",
+        "body": "级别低于你的角色和你自己的角色会显示在这里。"
+      },
+      "kind": {
+        "template": "模板",
+        "customized": "已自定义",
+        "own": "自有角色",
+        "basedOn": "基于{name}"
+      },
+      "permissions": {
+        "none": "没有可以在公司中授予的权限。",
+        "count": "{on}/{total}",
+        "modules": { "organizations": "公司", "billing": "账单" },
+        "reason": {
+          "not_held": "你没有此权限，因此无法授予。",
+          "remove_only": "你没有此权限：可以移除，但无法再次授予。"
+        },
+        "scopeOf": "{name}的范围",
+        "scope": { "all": "全部", "own": "仅自己的" }
+      },
+      "reset": {
+        "title": "要将{name}恢复为模板吗？",
+        "body": "你的公司对{name}所做的更改将丢失。拥有此角色的人会保留角色，权限以模板为准。",
+        "confirm": "恢复为模板",
+        "cancel": "保留我的更改"
+      },
+      "delete": {
+        "title": "要删除角色{name}吗？",
+        "body": "没有人拥有此角色。此操作无法撤销。",
+        "confirm": "删除角色",
+        "cancel": "取消"
+      },
+      "editor": {
+        "newTitle": "新建角色",
+        "newBody": "选择名称、级别以及此角色可以执行的操作。",
+        "kind": {
+          "template": "平台模板",
+          "customized": "为你的公司自定义",
+          "own": "自有角色"
+        },
+        "templateNotice": "保存时会为你的公司创建此角色的副本。平台模板不会改变，此后你的公司将使用该副本。",
+        "name": "名称",
+        "description": "描述",
+        "level": "级别",
+        "levelHint": "从 {min} 到 {max}：始终低于你自己的级别。级别越高职权越大，每个人只能查看和管理级别低于自己的角色。",
+        "levelFixed": "级别 {level}，与模板相同。副本保留模板的级别。",
+        "basedOn": "基于模板{name}。{count, number} 人拥有此角色。",
+        "reset": "恢复为模板",
+        "nobodyHasIt": "没有人拥有此角色。",
+        "peopleHaveIt": "{count, number} 人拥有此角色。",
+        "delete": "删除角色",
+        "inUse": "{count, plural, =0 {仍有人员或邀请在使用此角色。请先更改他们的角色。} other {# 人拥有此角色。请先为他们分配其他角色。}}",
+        "cancel": "取消",
+        "create": "创建角色",
+        "save": "保存更改",
+        "created": "角色已创建。",
+        "saved": "角色已保存。",
+        "resetDone": "角色已恢复为模板。",
+        "deleteDone": "角色已删除。",
+        "catalogFailedTitle": "无法加载权限",
+        "catalogFailedBody": "请稍后重试。"
+      }
+    },
+    "console": {
+      "title": "公司",
+      "description": "平台上的所有公司。打开一家公司即可查看、重命名、停用或以支持身份进入。",
+      "search": "按公司名称或所有者邮箱搜索",
+      "noPlan": "无套餐",
+      "noOwner": "无所有者",
+      "moreOwners": "另有 {count, number} 位所有者",
+      "empty": {
+        "title": "找不到公司",
+        "body": "没有与搜索或筛选条件匹配的公司。"
+      },
+      "columns": {
+        "name": "公司",
+        "owner": "所有者",
+        "kind": "类型",
+        "plan": "套餐",
+        "status": "状态",
+        "members": "成员"
+      },
+      "kind": {
+        "standard": "标准",
+        "agency": "代理机构",
+        "client": "客户"
+      },
+      "status": {
+        "active": "有效",
+        "paused": "已暂停",
+        "suspended": "已停用",
+        "closed": "已关闭",
+        "closingOn": "将于 {date} 关闭"
+      },
+      "members": {
+        "title": "成员",
+        "description": "此公司的人员，按加入时间从早到晚排列。仅供查看：平台不在此处更改成员。",
+        "search": "搜索姓名或邮箱",
+        "deletedAccount": "已删除的账户",
+        "pausedByPlan": "因套餐暂停",
+        "columns": {
+          "name": "成员",
+          "email": "邮箱",
+          "role": "角色",
+          "status": "状态",
+          "joined": "加入时间"
+        },
+        "status": {
+          "active": "有效",
+          "suspended": "已停用",
+          "removed": "已移除"
+        },
+        "empty": {
+          "title": "没有成员",
+          "body": "没有与搜索或筛选条件匹配的成员。"
+        }
+      },
+      "subscription": {
+        "active": "有效",
+        "trialing": "试用中",
+        "past_due": "付款逾期"
+      },
+      "actions": {
+        "open": "打开",
+        "support": "以支持身份进入",
+        "rename": "重命名",
+        "suspend": "停用",
+        "reactivate": "重新启用"
+      },
+      "detail": {
+        "tabTitle": "公司",
+        "description": "此公司的状态以及你可以执行的操作。",
+        "status": "状态",
+        "plan": "套餐",
+        "subscription": "订阅",
+        "noSubscription": "无",
+        "owner": "所有者",
+        "kind": "类型",
+        "members": "成员",
+        "created": "创建时间",
+        "suspended": "已停用。",
+        "suspendedOn": "已于 {date} 停用。",
+        "suspendedReason": "原因：{reason}",
+        "closing": "关闭"
+      },
+      "reasonLabel": "原因",
+      "reasonDialog": {
+        "cancel": "取消"
+      },
+      "rename": {
+        "title": "重命名公司",
+        "body": "新名称会显示给公司的所有成员。",
+        "save": "保存名称"
+      },
+      "suspend": {
+        "title": "停用{name}",
+        "effects": "公司中的任何人都无法进入，会话会关闭，账单会暂停，所有者会收到一封说明原因的邮件。",
+        "hint": "3 到 500 个字符。所有者会通过邮件收到。",
+        "confirm": "停用公司"
+      },
+      "reactivate": {
+        "title": "要重新启用{name}吗？",
+        "body": "公司将恢复使用，账单也会恢复。停用的天数会补回到已付费周期。",
+        "confirm": "重新启用"
+      },
+      "support": {
+        "title": "以支持身份进入{name}",
+        "mode": {
+          "read": "仅查看：你可以查看所有内容，但无法更改任何内容。",
+          "write": "查看并操作：你可以像所有者一样进行更改，但不能转让或关闭公司。"
+        },
+        "rules": "访问会在 {minutes} 分钟后自动结束，并记录在审计日志中，公司所有者可以看到。",
+        "reasonLabel": "访问原因",
+        "hint": "3 到 500 个字符。所有者可以看到。",
+        "confirm": "进入公司"
+      }
+    },
+    "support": {
+      "readOnly": "支持模式：仅查看",
+      "notAllowed": "支持模式：不允许转让或关闭公司",
+      "banner": {
+        "in": "你正以支持身份访问{name}",
+        "mode": {
+          "read": "仅查看",
+          "write": "查看并操作"
+        },
+        "ends": "{time} 结束",
+        "reason": "原因：{reason}",
+        "leave": "退出支持"
+      },
+      "visits": {
+        "title": "支持访问",
+        "body": "平台团队有时会进入你的公司以解答问题。每次访问都会列在这里：谁进入、原因、时长，以及是仅能查看还是也能操作。",
+        "emptyTitle": "还没有访问",
+        "emptyBody": "平台上没有人进入过此公司。",
+        "failed": "无法加载访问记录。请稍后重试。",
+        "unnamed": "平台支持",
+        "inProgress": "进行中",
+        "minutes": "{count, number} 分钟",
+        "latest": "显示最近 {count} 次访问。",
+        "mode": {
+          "read": "仅查看",
+          "write": "查看并操作"
+        }
+      }
+    },
+    "closing": {
+      "on": "{name}将于 {date} 关闭。",
+      "undo": "撤销关闭",
+      "charges": "已停止扣款。",
+      "hide": "隐藏提示"
+    }
+  }
+}

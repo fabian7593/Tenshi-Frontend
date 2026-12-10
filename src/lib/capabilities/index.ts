@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { resolveOAuthProviders } from "../config/oauth";
 import type { FrontendConfig } from "../frontend-config/schema";
+import { resolveLanguage } from "../i18n/languages";
 
 export { resolveOAuthProviders };
 
@@ -218,6 +219,20 @@ export interface RequiredConsent {
  */
 export function resolveRequiredConsents(capabilities: Capabilities | null): RequiredConsent[] {
   return capabilities?.required_consents ?? [];
+}
+
+/**
+ * The languages a picker offers: the ones of the project (`I18N.LOCALES`) that the backend also speaks (`languages` of
+ * the capabilities), so the emails and the receipts of a person come in the language they chose. When the backend did not
+ * say, or the two lists have nothing in common (a mistake that `config check` reports), the ones of the project.
+ */
+export function resolveLocales<T extends string>(
+  locales: readonly T[],
+  capabilities: Capabilities | null,
+): readonly T[] {
+  const offered = capabilities?.languages?.map((code) => resolveLanguage(code) ?? code);
+  const both = locales.filter((locale) => offered?.includes(locale) === true);
+  return both.length > 0 ? both : locales;
 }
 
 export interface CapabilityWarning {

@@ -105,7 +105,6 @@
       "action": "Enviarme una de prueba",
       "done": "Prueba enviada",
       "via": "Enviada por {channels}",
-      "and": "y en",
       "channel": {
         "email": "correo",
         "app": "la app"

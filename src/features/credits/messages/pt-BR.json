@@ -1,0 +1,176 @@
+{
+  "credits": {
+    "nav": {
+      "wallet": "Créditos",
+      "packs": "Pacotes de créditos",
+      "rates": "Tarifas de créditos"
+    },
+    "chip": {
+      "label": "Créditos: {count}",
+      "title": "Créditos disponíveis"
+    },
+    "wallet": {
+      "metaTitle": "Créditos",
+      "title": "Créditos",
+      "description": "Seus créditos pré-pagos: o que você pode usar agora, o que está reservado para trabalhos em andamento e o que vence em breve.",
+      "ring": {
+        "label": "Créditos: {free} livres, {expiring} vencem em breve, {reserved} reservados",
+        "available": "Disponíveis",
+        "free": "Livres para usar",
+        "expiring": "Vencem em breve",
+        "reserved": "Reservados",
+        "empty": "Ainda sem créditos"
+      },
+      "legend": {
+        "free": "Livres para usar: créditos que você pode gastar agora.",
+        "expiring": "Vencem em breve: parte do que está disponível e vence nos próximos dias. Use-os primeiro.",
+        "reserved": "Reservados: separados enquanto uma chamada de IA está em andamento. O que não for usado volta."
+      },
+      "expiresOn": "{credits} vencem em {date}",
+      "emptyTitle": "Você ainda não tem créditos",
+      "emptyBody": "Compre um pacote para começar. Os créditos são pré-pagos: você só gasta o que usa.",
+      "packs": {
+        "title": "Comprar créditos",
+        "description": "Escolha um pacote. Você paga uma vez e os créditos chegam quando o pagamento é confirmado.",
+        "credits": "{count} créditos",
+        "buy": "Comprar",
+        "none": "Não há pacotes à venda no momento.",
+        "readOnly": "Só o proprietário ou um administrador pode comprar créditos. Peça a eles.",
+        "readOnlySingle": "Você não pode comprar créditos com esta conta.",
+        "noBilling": "A compra de créditos não está disponível neste app."
+      },
+      "history": {
+        "title": "Histórico",
+        "filterLabel": "Filtrar o histórico por tipo",
+        "all": "Todos",
+        "empty": "Ainda não há movimentos deste tipo.",
+        "date": "Data",
+        "type": "Tipo",
+        "amount": "Quantidade",
+        "balance": "Saldo depois",
+        "reason": "Detalhe",
+        "explainTitle": "O que cada tipo significa",
+        "page": "Página {page} de {pages}",
+        "previous": "Anterior",
+        "next": "Próxima",
+        "pagination": "Páginas do histórico"
+      },
+      "types": {
+        "grant": "Concessão",
+        "purchase": "Compra",
+        "reserve": "Reserva",
+        "release": "Liberação",
+        "consume": "Uso",
+        "expire": "Vencimento",
+        "refund": "Reembolso",
+        "adjust": "Ajuste"
+      },
+      "typeHelp": {
+        "grant": "Créditos que vieram com seu plano ou foram dados de presente.",
+        "purchase": "Créditos que você comprou em um pacote.",
+        "reserve": "Créditos separados enquanto uma chamada de IA está em andamento, para não serem gastos duas vezes.",
+        "release": "Créditos reservados que não foram usados e voltaram.",
+        "consume": "Créditos gastos em uma chamada de IA.",
+        "expire": "Créditos que chegaram à data de vencimento.",
+        "refund": "Créditos devolvidos, por exemplo após o reembolso de um pagamento.",
+        "adjust": "Uma correção manual feita pela plataforma, sempre com um motivo."
+      },
+      "loadError": "Não foi possível carregar os créditos."
+    },
+    "platform": {
+      "packs": {
+        "metaTitle": "Pacotes de créditos",
+        "title": "Pacotes de créditos",
+        "description": "Os pacotes que os clientes podem comprar. Os créditos e o preço de um pacote nunca mudam depois de criado: desative-o e crie outro.",
+        "new": "Novo pacote",
+        "empty": "Ainda não há pacotes.",
+        "inactive": "Inativo",
+        "active": "À venda",
+        "credits": "{count} créditos",
+        "order": "Ordem {order}",
+        "edit": "Editar",
+        "delete": "Excluir",
+        "deleteTitle": "Excluir este pacote?",
+        "deleteBody": "{name} deixa de existir. Se já foi vendido, desative-o em vez de excluir.",
+        "form": {
+          "createTitle": "Novo pacote",
+          "editTitle": "Editar pacote",
+          "name": "Nome",
+          "credits": "Créditos",
+          "price": "Preço",
+          "priceHint": "Unidades da moeda com decimais, por exemplo 7,00.",
+          "currency": "Moeda",
+          "currencyHint": "Três letras, por exemplo BRL.",
+          "isActive": "À venda",
+          "sortOrder": "Ordem",
+          "sortOrderHint": "Os números menores vêm primeiro.",
+          "fixed": "Os créditos, o preço e a moeda de um pacote não podem mudar.",
+          "save": "Salvar",
+          "cancel": "Cancelar",
+          "saved": "Pacote salvo",
+          "deleted": "Pacote excluído"
+        }
+      },
+      "rates": {
+        "metaTitle": "Tarifas de créditos",
+        "title": "Tarifas de créditos",
+        "description": "Quantos créditos custa cada milhão de tokens, por provedor e modelo. A fase 3 (chamadas de IA) usa estas tarifas; hoje elas só ficam salvas e aparecem aqui.",
+        "notice": "Estas tarifas são usadas pelas chamadas de IA que chegam na fase 3. Mudá-las agora não mexe em nenhum saldo.",
+        "new": "Nova tarifa",
+        "empty": "Ainda não há tarifas.",
+        "provider": "Provedor",
+        "model": "Modelo",
+        "input": "Entrada",
+        "output": "Saída",
+        "cached": "Entrada em cache",
+        "cachedSame": "Igual à entrada",
+        "perMillion": "créditos por milhão de tokens",
+        "any": "Qualquer um",
+        "default": "Padrão",
+        "edit": "Editar",
+        "actionsColumn": "Ações",
+        "delete": "Excluir",
+        "deleteTitle": "Excluir esta tarifa?",
+        "deleteBody": "As chamadas de {model} voltam para a tarifa padrão.",
+        "form": {
+          "createTitle": "Nova tarifa",
+          "editTitle": "Editar tarifa",
+          "provider": "Provedor",
+          "providerHint": "Use * para qualquer provedor.",
+          "model": "Modelo",
+          "modelHint": "Use * para qualquer modelo.",
+          "input": "Créditos de entrada por milhão de tokens",
+          "output": "Créditos de saída por milhão de tokens",
+          "cached": "Créditos de entrada em cache por milhão de tokens",
+          "cachedHint": "Deixe vazio para cobrar a entrada em cache como entrada.",
+          "fixed": "O provedor e o modelo de uma tarifa não podem mudar.",
+          "save": "Salvar",
+          "cancel": "Cancelar",
+          "saved": "Tarifa salva",
+          "deleted": "Tarifa excluída"
+        }
+      },
+      "adjust": {
+        "title": "Créditos",
+        "description": "A carteira desta conta. Um ajuste adiciona ou retira créditos e fica no histórico e na auditoria com o motivo.",
+        "balance": "Saldo",
+        "reserved": "Reservados",
+        "available": "Disponíveis",
+        "button": "Ajustar créditos",
+        "dialogTitle": "Ajustar créditos",
+        "dialogBody": "Um número positivo adiciona créditos, um negativo retira. O motivo é obrigatório e fica no histórico.",
+        "amount": "Quantidade",
+        "amountHint": "Um número inteiro diferente de 0, por exemplo 500 ou -200.",
+        "reason": "Motivo",
+        "reasonHint": "Por que você está ajustando. Fica no histórico e na auditoria.",
+        "confirm": "Ajustar",
+        "cancel": "Cancelar",
+        "invalidAmount": "Digite um número inteiro diferente de 0.",
+        "invalidReason": "Escreva o motivo (até 250 caracteres).",
+        "done": "O ajuste foi feito. O novo saldo é de {balance} créditos ({available} disponíveis).",
+        "loadError": "Não foi possível carregar a carteira.",
+        "retryNote": "Se a conexão falhar, pressione Ajustar de novo: a mesma tentativa nunca é aplicada duas vezes."
+      }
+    }
+  }
+}

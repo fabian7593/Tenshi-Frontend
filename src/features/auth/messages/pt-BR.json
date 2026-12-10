@@ -1,0 +1,111 @@
+{
+  "auth": {
+    "signIn": {
+      "emailChanged": "Seu e-mail mudou. Entre com o novo endereço.",
+      "left": "Você não está mais nessa empresa. Entre para continuar.",
+      "support": {
+        "ended": "Sua visita de suporte terminou. Entre de novo para voltar às empresas.",
+        "suspended": "A empresa em que você estava foi suspensa. Sua sessão foi encerrada.",
+        "closed": "A empresa em que você estava foi encerrada. Sua sessão também.",
+        "paused": "O espaço do cliente em que você estava foi pausado pela agência, então ninguém pode entrar nele por enquanto. Nada foi apagado. Entre de novo para continuar com suas outras empresas."
+      },
+      "transferred": "A empresa agora pertence a outra pessoa. Entre de novo para continuar com sua nova função.",
+      "resetDone": "Sua senha foi alterada. Entre com a nova."
+    },
+    "errors": {
+      "accountNotConfirmed": "Confirme seu e-mail para entrar. Enviamos um link quando você criou a conta.",
+      "accountLocked": "Esta conta está bloqueada por um tempo após muitas tentativas. Tente mais tarde.",
+      "accountLockedWait": "Esta conta está bloqueada após muitas tentativas. Tente de novo em {time}.",
+      "accountLockedDone": "Você já pode tentar entrar de novo.",
+      "accountSuspended": "Esta conta está suspensa. Fale com quem administra a plataforma."
+    },
+    "oauthErrors": {
+      "generic": "Não foi possível entrar com esse provedor. Tente de novo ou use seu e-mail.",
+      "access_denied": "Você cancelou o acesso com esse provedor. Tente de novo quando quiser.",
+      "email_missing": "Esse provedor não compartilhou um e-mail, e precisamos de um. Entre de outra forma.",
+      "email_not_verified": "Esse provedor ainda não verificou seu e-mail. Verifique-o lá e tente de novo.",
+      "signup_disabled": "Aqui não é possível criar contas com um provedor. Peça um convite ou entre com seu e-mail.",
+      "identity_in_use": "Essa conta do provedor já pertence a outro usuário.",
+      "provider_already_linked": "Sua conta já tem uma conta desse provedor. Desconecte-a primeiro para conectar outra.",
+      "account_disabled": "Esta conta está suspensa ou encerrada. Fale com quem administra a plataforma.",
+      "link_session_mismatch": "Essa conexão foi iniciada em outra sessão. Comece de novo nesta.",
+      "invalid_code": "O link expirou ou já foi usado. Tente de novo.",
+      "not_configured": "Entrar com esse provedor não está disponível no momento.",
+      "disabled": "Entrar com esse provedor não está disponível no momento.",
+      "unknown_provider": "Entrar com esse provedor não está disponível no momento."
+    },
+    "fields": {
+      "emailInUse": "Esse e-mail já está em uso.",
+      "sameEmail": "Esse já é o seu e-mail.",
+      "required": "Este campo é obrigatório.",
+      "invalidEmail": "Digite um e-mail válido, como voce@empresa.com.",
+      "weakPassword": "A senha não cumpre todas as regras abaixo.",
+      "tooLong": "Isso é longo demais.",
+      "mismatch": "Os dois não são iguais.",
+      "invalidUrl": "Digite um link que comece com https:// ou um caminho que comece com /.",
+      "wrongPassword": "A senha atual não está correta.",
+      "confirmFailed": "Essa senha ou esse código não está correto.",
+      "samePassword": "A nova senha deve ser diferente da atual."
+    },
+    "confirmEmail": {
+      "successTitle": "Seu e-mail mudou",
+      "successBody": "Entre de novo com o novo endereço.",
+      "expiredTitle": "Este link não funciona",
+      "expiredBody": "Ele expirou ou já foi usado. Peça a mudança de novo na sua conta.",
+      "expiredAction": "Ir para sua conta"
+    },
+    "subscription": {
+      "expiredTitle": "Este link não funciona",
+      "expiredBody": "Ele não é mais válido. Entre para gerenciar seus e-mails na sua conta.",
+      "expiredAction": "Entrar",
+      "onTitle": "Você recebe nossas novidades",
+      "onBody": "Os e-mails sobre sua conta e segurança chegam sempre.",
+      "offTitle": "Você não vai receber novidades",
+      "offBody": "Paramos os e-mails de novidades. Os de conta e segurança continuam chegando.",
+      "unsubscribe": "Cancelar inscrição",
+      "resubscribe": "Assinar de novo",
+      "failed": "Não foi possível salvar. Tente de novo."
+    },
+    "resend": {
+      "button": "Reenviar o e-mail de confirmação",
+      "sent": "Se essa conta está aguardando confirmação, enviamos um novo link. Confira sua caixa de entrada."
+    },
+    "register": {
+      "title": "Crie sua conta",
+      "subtitle": "Leva um minuto. Vamos enviar um link por e-mail para confirmá-la.",
+      "firstName": "Nome",
+      "lastName": "Sobrenome",
+      "submit": "Criar conta",
+      "haveAccount": "Já tem uma conta?",
+      "plan": "Você escolheu o plano {name}. Crie sua conta para continuar.",
+      "doneTitle": "Confira seu e-mail",
+      "doneBody": "Se {email} puder ser registrado, enviamos um link para confirmar a conta. Abra-o para concluir.",
+      "toSignIn": "Ir para a página de acesso"
+    },
+    "confirm": {
+      "title": "Confirme sua conta",
+      "successTitle": "Sua conta está confirmada",
+      "successBody": "Você já pode entrar.",
+      "expiredTitle": "Este link não funciona",
+      "expiredBody": "Ele expirou ou já foi usado. Crie a conta de novo para receber um novo link.",
+      "expiredAction": "Criar uma conta"
+    },
+    "forgot": {
+      "title": "Esqueceu a senha?",
+      "subtitle": "Digite seu e-mail e enviaremos um link para você escolher uma nova.",
+      "submit": "Enviar o link",
+      "back": "Voltar para a página de acesso",
+      "doneTitle": "Confira seu e-mail",
+      "doneBody": "Se existe uma conta com esse e-mail, enviamos um link para redefinir a senha. Ele vale por pouco tempo."
+    },
+    "reset": {
+      "title": "Escolha uma nova senha",
+      "subtitle": "Suas sessões serão encerradas em todos os lugares e você vai precisar entrar de novo.",
+      "password": "Nova senha",
+      "submit": "Mudar a senha",
+      "expiredTitle": "Este link não funciona",
+      "expiredBody": "Ele expirou ou já foi usado. Peça um novo.",
+      "expiredAction": "Pedir um novo link"
+    }
+  }
+}

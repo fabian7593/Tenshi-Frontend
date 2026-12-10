@@ -77,7 +77,7 @@ export function FilterBar({
     <HScroll label={t("filters")}>
       <div className="flex w-max items-center gap-2 py-0.5">
         {filters.map((filter) => (
-          <div key={filter.id} className="w-44 shrink-0">
+          <div key={filter.id} className="min-w-44 max-w-72 shrink-0">
             <Select
               label={filter.label}
               value={active[filter.id] ?? ALL}

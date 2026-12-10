@@ -1,0 +1,86 @@
+{
+  "users": {
+    "nav": {
+      "title": "ユーザー"
+    },
+    "title": "ユーザー",
+    "description": "プラットフォームにアカウントを持つすべての人です。",
+    "search": "名前またはメールアドレスで検索",
+    "new": "新しいユーザー",
+    "newDescription": "アカウントを作成し、ロールを選びます。",
+    "detailDescription": "アカウント：{email}",
+    "empty": {
+      "title": "ユーザーはまだいません",
+      "body": "最初のユーザーを作成してください。"
+    },
+    "columns": {
+      "name": "ユーザー",
+      "role": "ロール",
+      "status": "ステータス",
+      "language": "言語"
+    },
+    "status": {
+      "active": "有効",
+      "pending": "確認待ち",
+      "suspended": "無効",
+      "closed": "閉鎖済み"
+    },
+    "actions": {
+      "open": "開く",
+      "activate": "有効にする",
+      "deactivate": "無効にする",
+      "delete": "削除"
+    },
+    "activated": "有効にしました。",
+    "deactivated": "無効にしました。",
+    "deleted": "削除しました。",
+    "failed": "変更が拒否されました。",
+    "cancel": "キャンセル",
+    "delete": {
+      "title": "{count, plural, =1 {このユーザーを削除しますか？} other {#人のユーザーを削除しますか？}}",
+      "body": "セッションが終了し、アカウントが削除されます。続けるには確認の文字を入力してください。"
+    },
+    "form": {
+      "firstName": "名",
+      "lastName": "姓",
+      "email": "メールアドレス",
+      "role": "ロール",
+      "password": "パスワード",
+      "status": "ステータス",
+      "create": "ユーザーを作成",
+      "save": "変更を保存",
+      "back": "ユーザー一覧に戻る"
+    },
+    "saved": "保存しました。",
+    "role": {
+      "title": "ロール",
+      "body": "ロールを変更すると、ユーザーのセッションが終了します。",
+      "change": "ロールを変更",
+      "confirmTitle": "{role}ロールを付与しますか？",
+      "confirmBody": "ユーザーにはこのロールのすべての権限が付与されます。付与できるのは、自分がすべての権限を持っているロールだけです。"
+    },
+    "roleChanged": "ロールを変更しました。",
+    "errors": {
+      "invalid": "入力内容を確認して、もう一度お試しください。",
+      "forbidden": "この操作を行う権限がありません。",
+      "tooManyRequests": "試行回数が多すぎます。しばらくしてからお試しください。",
+      "unavailable": "サービスが応答していません。しばらくしてからお試しください。",
+      "backend": "リクエストが拒否されました。",
+      "notFound": "このユーザーは存在しません。"
+    },
+    "sessions": {
+      "title": "セッション",
+      "none": "開いているセッションはありません。",
+      "unknown": "不明なデバイス",
+      "close": "終了",
+      "closeAll": "すべてのセッションを終了",
+      "closeConfirm": "セッションを終了",
+      "closeTitle": "このセッションを終了しますか？",
+      "closeAllTitle": "このユーザーのすべてのセッションを終了しますか？",
+      "body": "ユーザーはもう一度ログインする必要があります。",
+      "cancel": "キャンセル",
+      "closed": "セッションを終了しました。",
+      "failed": "セッションを終了できませんでした。"
+    }
+  }
+}

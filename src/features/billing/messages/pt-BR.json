@@ -1,0 +1,1151 @@
+{
+  "billing": {
+    "nav": {
+      "plans": "Planos",
+      "subscription": "Assinatura",
+      "subscriptions": "Assinaturas",
+      "payments": "Pagamentos",
+      "coupons": "Cupons"
+    },
+    "subscription": {
+      "metaTitle": "Assinatura",
+      "title": "Assinatura",
+      "description": "Seu plano, como ele é pago e quanto dele você já usou.",
+      "tabs": {
+        "label": "Seções da assinatura",
+        "plan": "Plano",
+        "usage": "Uso",
+        "payments": "Pagamentos",
+        "receipts": "Recibos",
+        "details": "Dados de cobrança"
+      },
+      "state": {
+        "free": "Plano grátis",
+        "trialing": "Teste grátis",
+        "active": "Ativa",
+        "pastDue": "Pagamento vencido",
+        "ending": "Termina em breve",
+        "canceled": "Cancelada",
+        "expired": "Expirada"
+      },
+      "plan": {
+        "title": "Seu plano",
+        "price": "Preço",
+        "status": "Status",
+        "paidUntil": "Pago até",
+        "trialUntil": "Teste grátis até",
+        "renewal": "Próximo período",
+        "free": "Você está no plano grátis.",
+        "freeBody": "Escolha um plano quando quiser ter mais espaço.",
+        "noPrice": "Sem cobrança",
+        "choose": "Escolher um plano",
+        "change": "Mudar de plano",
+        "nextCharge": "Próxima cobrança"
+      },
+      "renewal": {
+        "autoCard": "Renova sozinha em {date} com {brand} •••• {last4}.",
+        "auto": "Renova sozinha em {date}.",
+        "manualNotice": "Você mesmo paga cada período. Lembramos você em {date}.",
+        "manual": "Você mesmo paga cada período.",
+        "ends": "Termina em {date} e não é renovada.",
+        "trialEnds": "O teste grátis termina em {date}.",
+        "autoWallet": "Renova sozinha em {date} com {brand}."
+      },
+      "scheduled": {
+        "text": "Muda para {plan} em {date}.",
+        "undo": "Desfazer a mudança",
+        "undone": "A mudança de plano foi desfeita.",
+        "paidAlready": "O próximo período já foi pago pelo preço do novo plano, então esta mudança não pode ser desfeita."
+      },
+      "notice": {
+        "pastDueAuto": "A última cobrança não foi concluída. O provedor de pagamento tenta de novo sozinho.",
+        "pastDueManual": "Seu pagamento está vencido.",
+        "retry": "Próxima tentativa: {date}.",
+        "grace": "Você mantém o acesso até {date}.",
+        "ending": "Sua assinatura termina em {date}. Você mantém o acesso até lá e não há nova cobrança.",
+        "trialSaved": "Seu teste grátis termina em {date}. Depois, a forma de pagamento salva é cobrada.",
+        "trialNoCard": "Seu teste grátis termina em {date}. Antes disso, escolha como vai pagar para manter o plano.",
+        "payDue": "É hora de pagar: este período termina em {date}.",
+        "payNow": "Pagar agora",
+        "chooseHow": "Escolher como pagar"
+      },
+      "resume": {
+        "button": "Retomar assinatura",
+        "done": "Assinatura retomada. Ela renova normalmente."
+      },
+      "cancel": {
+        "button": "Cancelar assinatura",
+        "title": "Cancelar sua assinatura?",
+        "body": "Você mantém o acesso até {date}. Não há nova cobrança, e você pode retomá-la antes disso.",
+        "bodyTrial": "O teste grátis termina em {date} e nada é cobrado.",
+        "reason": "Por que você está saindo? (opcional)",
+        "reasonNone": "Prefiro não dizer",
+        "reasons": {
+          "too_expensive": "É caro demais",
+          "missing_features": "Falta algo de que preciso",
+          "not_using": "Não estou usando",
+          "switching": "Vou mudar para outra opção",
+          "other": "Outro motivo"
+        },
+        "comment": "Algo mais? (opcional)",
+        "commentHint": "Até {max} caracteres.",
+        "confirm": "Cancelar assinatura",
+        "keep": "Manter",
+        "done": "Assinatura cancelada. Você mantém o acesso até {date}."
+      },
+      "readOnly": "Peça ao proprietário ou a um administrador da empresa para mudar a assinatura.",
+      "readOnlySingle": "Você não pode mudar a assinatura agora.",
+      "nextCharge": {
+        "price": "Preço {amount}",
+        "discount": "cupom −{amount}",
+        "credit": "crédito −{amount}"
+      }
+    },
+    "usage": {
+      "metaTitle": "Uso",
+      "title": "Uso",
+      "description": "O que seu plano inclui e quanto você já usou.",
+      "empty": {
+        "title": "Nada para medir",
+        "body": "Seu plano não tem limites para contar."
+      },
+      "level": {
+        "ok": "Dentro do limite",
+        "warning": "Perto do limite",
+        "danger": "Limite atingido",
+        "unlimited": "Sem limite"
+      },
+      "used": "{used} de {limit} em uso",
+      "usedUnlimited": "{used} em uso",
+      "remaining": "Restam {remaining}",
+      "unlimited": "Sem limite",
+      "resets": "Recomeça em {date}",
+      "neverResets": "Não recomeça",
+      "bar": "Uso de {name}"
+    },
+    "limit": {
+      "upgradeTitle": "Você atingiu um limite do seu plano",
+      "upgrade": "Você usou todo o limite de {name}. Mude para um plano com mais espaço para continuar.",
+      "upgradeAny": "Você usou tudo o que este plano permite. Mude para um plano com mais espaço para continuar.",
+      "waitTitle": "Você atingiu um limite",
+      "wait": "Você usou todo o limite de {name}. Espere a contagem recomeçar.",
+      "waitAny": "Você usou tudo o que é permitido por enquanto. Espere a contagem recomeçar.",
+      "waitUntil": "Você usou todo o limite de {name}. A contagem recomeça em {date}.",
+      "waitAnyUntil": "Você usou tudo o que é permitido por enquanto. A contagem recomeça em {date}.",
+      "change": "Mudar de plano",
+      "askOwner": "Peça ao proprietário ou a um administrador da empresa para mudar o plano."
+    },
+    "over": {
+      "title": "{plan} não comporta o que você tem agora",
+      "members": "Você tem {used, plural, one {# pessoa} other {# pessoas}} e {plan} permite {limit}. Remova {excess} ou escolha outro plano.",
+      "membersInvited": "Você tem {used, plural, one {# pessoa} other {# pessoas}} (contando {invitations, plural, one {# convite pendente} other {# convites pendentes}}) e {plan} permite {limit}. Remova {excess} ou escolha outro plano.",
+      "clientWorkspaces": "Você tem {used, plural, one {# espaço de cliente ativo} other {# espaços de clientes ativos}} e {plan} permite {limit}. Pause ou entregue {excess} ou escolha outro plano.",
+      "other": "Você usa {used} {name} e {plan} permite {limit}. Reduza {excess} ou escolha outro plano.",
+      "toMembers": "Ir para Membros",
+      "toInvitations": "Ir para Convites",
+      "toClients": "Ir para Clientes"
+    },
+    "pause": {
+      "line": "{total, plural, one {Será pausado: {things}.} other {Serão pausados: {things}.}}",
+      "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "workspaces": "{count, plural, one {# espaço de cliente} other {# espaços de clientes}}",
+      "both": "{people} e {workspaces}",
+      "nothingDeleted": "Nada é apagado; tudo volta sozinho se você voltar a um plano maior.",
+      "invitations": "{count, plural, one {# convite pendente é cancelado.} other {# convites pendentes são cancelados.}} Você pode enviá-los de novo depois.",
+      "fits": "Tudo o que você tem cabe em {name}: nada será pausado.",
+      "chooseMembers": "Escolher quem continua ativo",
+      "chooseClients": "Escolher quais clientes continuam ativos"
+    },
+    "backTo": {
+      "title": "Voltar para {name}?",
+      "when": "Você mantém {current} até {date}, o fim do período que já pagou. Nesse dia sua conta passa para {name} e nada mais é cobrado.",
+      "confirm": "Voltar para {name}",
+      "keep": "Manter {current}",
+      "done": "Pronto. Sua conta passa para {name} em {date}."
+    },
+    "checkout": {
+      "metaTitle": "Checkout",
+      "title": "Checkout",
+      "description": {
+        "buy": "Confira seu pedido e escolha como pagar.",
+        "change": "Você passa para o novo plano agora e paga só a diferença.",
+        "renew": "Pague mais um período do seu plano.",
+        "trial": "Salve seu cartão para começar o teste grátis. Nada é cobrado hoje.",
+        "pack": "Confira seu pacote e escolha como pagar. Os créditos chegam quando o pagamento é confirmado."
+      },
+      "back": "Voltar",
+      "order": {
+        "title": "Seu pedido",
+        "plan": "Plano",
+        "pack": "Pacote de créditos",
+        "credits": "Créditos",
+        "interval": "Cobrança",
+        "price": "Preço do novo plano",
+        "credit": "Crédito pelo tempo que você não usou",
+        "newPeriod": "Novo período",
+        "newPeriodRange": "{start} a {end}",
+        "afterTrial": "Cobrado em {date}",
+        "nextPeriod": "Período a pagar",
+        "renewNote": "Mais um período do seu plano atual",
+        "total": "Total hoje",
+        "totalUnknown": "Definido pelo seu plano",
+        "dueToday": "Cobrado hoje",
+        "trialNote": "Seu teste grátis dura {days, plural, one {# dia} other {# dias}}. Você pode cancelar antes do fim e nada é cobrado.",
+        "discount": "Desconto do cupom",
+        "creditRenew": "Crédito que você tem",
+        "downgradeNote": "Depois deste período, seu plano muda para {plan} em {date}."
+      },
+      "method": {
+        "label": "Como você quer pagar?",
+        "auto": "Renova sozinha",
+        "manual": "Você mesmo paga cada período"
+      },
+      "providers": {
+        "stripe": "Cartão (Stripe)",
+        "tilopay": "Cartão (Tilopay)",
+        "paypal": "PayPal",
+        "fake": "Pagamento de teste",
+        "manual": "Transferência bancária"
+      },
+      "testCard": {
+        "label": "Cartão de teste",
+        "hosted": "Página hospedada do provedor de teste",
+        "fake_tok_success": "Cartão que funciona",
+        "fake_tok_decline": "Cartão recusado",
+        "fake_tok_timeout": "Cobrado, mas a resposta se perde",
+        "fake_tok_unreachable": "A solicitação nunca chega",
+        "note": "Só para desenvolvimento: este provedor de teste não cobra nada.",
+        "embedded": "Página de teste dentro desta página",
+        "fake_tok_3ds": "Cartão que pede confirmação (3-D Secure)"
+      },
+      "pay": {
+        "now": "Pagar {amount}",
+        "renew": "Pagar {amount} agora",
+        "renewNoAmount": "Pagar o próximo período",
+        "trial": "Salvar cartão e começar o teste grátis"
+      },
+      "retry": "Tentar de novo",
+      "readOnly": "Peça ao proprietário ou a um administrador da empresa para pagar.",
+      "readOnlySingle": "Você não pode pagar esta assinatura.",
+      "noMethods": "Ainda não há como pagar por aqui.",
+      "legal": "Ao pagar, você aceita os <terms>termos de serviço</terms> e a <privacy>política de privacidade</privacy>.",
+      "result": {
+        "doneTitle": "Pagamento confirmado",
+        "packTitle": "Créditos adicionados",
+        "packBody": "O pagamento foi confirmado e os créditos estão na sua carteira.",
+        "toCredits": "Ir para meus créditos",
+        "trialTitle": "Seu teste grátis começou",
+        "doneBody": "Seu plano está ativo.",
+        "doneUntil": "Seu plano está ativo até {date}.",
+        "trialUntil": "Nada foi cobrado. Seu teste grátis termina em {date}.",
+        "reference": "Referência do pagamento: {reference}",
+        "toSubscription": "Ir para minha assinatura",
+        "redirecting": "Levando você para a página segura do provedor de pagamento…",
+        "redirectLink": "Ir para lá agora",
+        "unavailable": "Esta forma de pagamento ainda não está disponível aqui. Escolha outra.",
+        "failed": "O pagamento não foi concluído.",
+        "unknown": "Estamos confirmando seu pagamento. Não pague de novo.",
+        "unknownBody": "Seu banco ainda não nos informou o resultado. Quando informar, seu plano será atualizado e avisaremos você.",
+        "followPayment": "Acompanhar este pagamento",
+        "waiting": "Seu pagamento está a caminho. Estamos levando você para a página que o acompanha.",
+        "trialUsed": "Você já usou seu teste grátis. Nada foi cobrado.",
+        "backToPlans": "Voltar para os planos",
+        "lost": "Não recebemos resposta, e o pagamento anterior pode ter sido concluído. Pressione o botão para perguntar de novo: não haverá cobrança em dobro.",
+        "refunded": "Este pagamento foi reembolsado",
+        "refundedBody": "O dinheiro do pagamento {reference} voltou para você. Nada é cobrado agora."
+      },
+      "failure": {
+        "generic": "Tente outro cartão ou outra forma de pagamento.",
+        "card_declined": "O cartão foi recusado. Tente outro cartão ou outra forma de pagamento.",
+        "insufficient_funds": "O cartão não tem saldo para este pagamento.",
+        "expired_card": "O cartão está vencido.",
+        "authentication_failed": "O banco não conseguiu confirmar que é você.",
+        "rejected": "O comprovante não foi aceito, então o pagamento foi recusado. Você pode pagar de novo.",
+        "processing_error": "O provedor não conseguiu processar o pagamento. Tente de novo."
+      },
+      "coupon": {
+        "have": "Tem um cupom?",
+        "label": "Código do cupom",
+        "apply": "Aplicar",
+        "remove": "Remover",
+        "applied": "Cupom {code}",
+        "discount": "{duration, select, once {Desconta {amount} da primeira cobrança.} repeating {Desconta {amount}, em {charges, plural, one {# cobrança} other {# cobranças}}.} other {Desconta {amount} de cada cobrança.}}",
+        "total": "Primeira cobrança: {amount}",
+        "renewNote": "O valor final, com o crédito que você tem, é confirmado quando você paga.",
+        "problem": {
+          "not_found": "Esse cupom não existe. Confira o código.",
+          "not_redeemable": "Esse cupom expirou ou não é mais válido.",
+          "limit_reached": "Esse cupom não tem mais usos.",
+          "not_applicable": "Esse cupom não vale para este plano.",
+          "invalid": "Digite o código como ele foi dado a você.",
+          "tooMany": "Muitas tentativas. Espere um momento e tente de novo.",
+          "forbidden": "Você não pode usar cupons nesta conta.",
+          "unavailable": "Os cupons não estão disponíveis no momento."
+        }
+      },
+      "panel": {
+        "unavailable": "Não foi possível abrir esta forma de pagamento. Escolha outra.",
+        "other": "Pagar de outra forma",
+        "secure": "Seu cartão é digitado em um formulário seguro do provedor de pagamento. Nós nunca o vemos.",
+        "loading": "Carregando o formulário seguro…",
+        "elementLabel": "Dados do cartão",
+        "failed": "O pagamento não foi concluído. Confira seus dados e tente de novo.",
+        "pay": "Pagar agora",
+        "authenticating": "Seu banco está pedindo que você confirme o pagamento…",
+        "authFailed": "O banco não conseguiu confirmar o pagamento.",
+        "retry": "Tentar de novo",
+        "frameTitle": "Página de pagamento"
+      }
+    },
+    "return": {
+      "metaTitle": "Seu pagamento",
+      "waiting": {
+        "title": "Confirmando seu pagamento…",
+        "body": "Estamos esperando a resposta do provedor de pagamento. Normalmente leva alguns segundos."
+      },
+      "success": {
+        "title": "Pagamento confirmado",
+        "body": "Seu plano está ativo. Obrigado!",
+        "trialBody": "Seu cartão foi salvo e seu teste grátis começou. Nada foi cobrado hoje.",
+        "packBody": "Os créditos do seu pacote estão na sua carteira. Obrigado!"
+      },
+      "failed": {
+        "title": "O pagamento não foi concluído"
+      },
+      "refunded": {
+        "title": "Este pagamento foi reembolsado",
+        "body": "O dinheiro deste pagamento voltou para você, então ele não conta como pago."
+      },
+      "unknown": {
+        "title": "Estamos confirmando seu pagamento",
+        "body": "Não pague de novo. Ainda não temos o resultado; quando tivermos, seu plano será atualizado e avisaremos você."
+      },
+      "stillConfirming": {
+        "title": "Continuamos confirmando",
+        "body": "Continuamos confirmando seu pagamento. Você pode sair desta página, avisaremos você."
+      },
+      "missing": {
+        "title": "Não encontramos esse pagamento",
+        "body": "O endereço não tem nenhum pagamento seu. Confira sua assinatura."
+      },
+      "reference": "Referência do pagamento: {reference}",
+      "toSubscription": "Ir para minha assinatura",
+      "tryAgain": "Escolher um plano de novo",
+      "toCredits": "Ir para meus créditos",
+      "tryAgainPack": "Voltar para meus créditos",
+      "notAConfirmation": "Voltar da página de pagamento não confirma nada por si só: esperamos o provedor nos informar."
+    },
+    "choose": {
+      "metaTitle": "Escolha um plano",
+      "title": "Escolha um plano",
+      "description": "Escolha o plano e o período.",
+      "current": "Seu plano",
+      "currentBadge": "Plano atual",
+      "trialStart": "Começar teste grátis de {days, plural, one {# dia} other {# dias}}",
+      "trialStarted": "Seu teste grátis começou. Ele termina em {date}.",
+      "trialStartCard": "Começar {days, plural, one {# dia grátis} other {# dias grátis}} com um cartão",
+      "trialUsed": "Você já usou seu teste grátis",
+      "buy": "Escolher {name}",
+      "change": "Mudar para {name}",
+      "backTo": "Voltar para {name}",
+      "returning": "Sua conta volta para {name} em {date}.",
+      "back": "Voltar para a assinatura",
+      "readOnly": "Peça ao proprietário ou a um administrador da empresa para escolher ou mudar o plano.",
+      "chosen": "Você escolheu {name} na página de preços.",
+      "canceled": "Você cancelou o pagamento. Nada foi cobrado. Escolha um plano quando quiser.",
+      "paySafe": "Você paga na página segura do provedor de pagamento. Nós nunca vemos seu cartão."
+    },
+    "change": {
+      "title": "Mudar para {name}",
+      "loading": "Calculando o que a mudança faz…",
+      "upgradeNow": "O upgrade é feito agora. O novo plano começa hoje e você paga só a diferença.",
+      "upgradeTrial": "Você está no teste grátis, então a mudança é feita agora e nada é cobrado.",
+      "downgradeAtEnd": "O downgrade acontece no fim do período que você já pagou. Até lá você mantém seu plano atual.",
+      "downgradeNow": "O downgrade é feito agora.",
+      "chargeNow": "Cobrado agora",
+      "credit": "Crédito pelo tempo que você não usou",
+      "applies": "Vale a partir de",
+      "appliesNow": "Agora",
+      "appliesOn": "{date}",
+      "newPeriod": "Novo período",
+      "newPeriodRange": "{start} a {end}",
+      "nothingCharged": "Nada é cobrado.",
+      "payUnavailable": "Esta mudança tem um custo e ainda não há como pagar por aqui. Nada foi alterado.",
+      "payNext": "Esta mudança tem um custo. A próxima etapa é escolher como pagar.",
+      "pay": "Pagar",
+      "confirm": "Confirmar mudança",
+      "close": "Fechar",
+      "cancel": "Cancelar",
+      "doneNow": "Plano alterado.",
+      "doneLater": "A mudança está marcada para {date}."
+    },
+    "admin": {
+      "title": "Assinaturas",
+      "description": "A assinatura de cada empresa, com seu plano e seu status. Você pode dar um plano, mudá-lo ou encerrá-lo.",
+      "descriptionSingle": "A assinatura de cada usuário, com seu plano e seu status. Você pode dar um plano, mudá-lo ou encerrá-lo.",
+      "search": "Buscar por empresa, proprietário ou e-mail",
+      "searchSingle": "Buscar por usuário ou e-mail",
+      "columns": {
+        "company": "Empresa",
+        "user": "Usuário",
+        "owner": "Proprietário",
+        "plan": "Plano",
+        "status": "Status",
+        "periodEnd": "Fim do período",
+        "renews": "Renova sozinha"
+      },
+      "renews": {
+        "yes": "Sim",
+        "no": "Não, paga manualmente"
+      },
+      "empty": {
+        "title": "Nenhuma assinatura aqui",
+        "body": "Ninguém tem uma assinatura que corresponda. Dê um plano para começar uma."
+      },
+      "give": "Dar um plano",
+      "cancelLabel": "Cancelar",
+      "actions": {
+        "changePlan": "Mudar plano",
+        "extend": "Estender o fim",
+        "cancelAtEnd": "Cancelar no fim do período",
+        "endNow": "Encerrar agora",
+        "open": "Abrir empresa"
+      },
+      "giveDialog": {
+        "title": "Dar um plano",
+        "body": "O plano é dado sem pagamento. A empresa ou o usuário o tem até o fim que você escolher.",
+        "target": "Empresa",
+        "targetUser": "Usuário",
+        "targetSearch": "Buscar por nome",
+        "targetEmpty": "Ninguém corresponde",
+        "targetHint": "Digite pelo menos duas letras.",
+        "plan": "Plano",
+        "planPlaceholder": "Escolha um plano",
+        "end": "Último dia (opcional)",
+        "endHint": "Vazio: o plano decide quanto dura.",
+        "confirm": "Dar plano",
+        "done": "Plano dado."
+      },
+      "changeDialog": {
+        "title": "Mudar plano",
+        "body": "A assinatura de {who} passa para o plano que você escolher, sem pagamento.",
+        "confirm": "Mudar plano",
+        "done": "Plano alterado."
+      },
+      "extendDialog": {
+        "title": "Estender o fim",
+        "body": "Defina o último dia do período de {who}. Deve ser um dia no futuro.",
+        "day": "Último dia",
+        "confirm": "Salvar o dia",
+        "done": "Data final salva."
+      },
+      "cancelDialog": {
+        "title": "Cancelar no fim do período?",
+        "body": "{who} mantém o plano até {date} e ele não é renovado.",
+        "confirm": "Cancelar no fim",
+        "cancel": "Manter",
+        "done": "Ela terminará no fim do período."
+      },
+      "endDialog": {
+        "title": "Encerrar a assinatura agora?",
+        "body": "{who} perde o plano agora mesmo e nada é reembolsado. Isto não pode ser desfeito.",
+        "confirm": "Encerrar agora",
+        "cancel": "Manter",
+        "done": "Assinatura encerrada."
+      },
+      "errors": {
+        "invalid": "Confira a escolha e o dia: deve ser um dia real no futuro.",
+        "past": "O dia deve estar no futuro."
+      },
+      "companyCard": {
+        "title": "Plano",
+        "none": "No plano padrão: não tem assinatura própria.",
+        "manage": "Assinaturas",
+        "plan": "Plano",
+        "status": "Status",
+        "periodEnd": "Fim do período"
+      }
+    },
+    "pricing": {
+      "metaTitle": "Planos e preços",
+      "title": "Planos e preços",
+      "subtitle": "Escolha o plano ideal para você. Você pode mudá-lo quando precisar.",
+      "note": "Os preços são em dólares americanos. O preço que você vê é o preço que você paga.",
+      "empty": {
+        "title": "Os preços ainda não foram publicados",
+        "body": "Não há planos à venda no momento. Volte em breve."
+      },
+      "interval": {
+        "label": "Período de cobrança",
+        "month": "Mensal",
+        "year": "Anual",
+        "saving": "Economize até {percent}% com o preço anual"
+      },
+      "cta": {
+        "trial": "Começar teste grátis",
+        "free": "Começar grátis",
+        "choose": "Escolher {name}"
+      }
+    },
+    "card": {
+      "featured": "Mais escolhido",
+      "everyone": "Incluído para todos",
+      "free": "Grátis",
+      "once": "pagamento único",
+      "every": {
+        "day": "{count, plural, one {por dia} other {a cada # dias}}",
+        "week": "{count, plural, one {por semana} other {a cada # semanas}}",
+        "month": "{count, plural, one {por mês} other {a cada # meses}}",
+        "year": "{count, plural, one {por ano} other {a cada # anos}}"
+      },
+      "prepaid": {
+        "day": "{count, plural, one {por 1 dia} other {por # dias}}",
+        "week": "{count, plural, one {por 1 semana} other {por # semanas}}",
+        "month": "{count, plural, one {por 1 mês} other {por # meses}}",
+        "year": "{count, plural, one {por 1 ano} other {por # anos}}"
+      },
+      "trial": {
+        "noCard": "{days, plural, one {# dia grátis} other {# dias grátis}}, sem cartão",
+        "card": "{days, plural, one {# dia grátis} other {# dias grátis}}. Pedimos seu cartão agora e não cobramos nada até {date}."
+      },
+      "limit": {
+        "day": "{amount} {name} por dia",
+        "week": "{amount} {name} por semana",
+        "month": "{amount} {name} por mês",
+        "lifetime": "Até {amount} {name}"
+      },
+      "credits": "{amount} créditos de {type} por período",
+      "creditTypes": {
+        "ai": "IA"
+      },
+      "metrics": {
+        "members": "pessoas",
+        "client_workspaces": "espaços de clientes",
+        "exports_per_month": "exportações"
+      },
+      "features": {
+        "branding": "Seu logo e suas cores",
+        "white_label": "Marca branca: oculta nossa marca"
+      }
+    },
+    "plans": {
+      "title": "Planos",
+      "description": "Os planos e preços que você vende. Um plano que alguém tem nunca é excluído: você para de vendê-lo.",
+      "search": "Buscar planos por nome ou código",
+      "new": "Novo plano",
+      "columns": {
+        "name": "Plano",
+        "status": "Status",
+        "public": "Aparece na página de preços",
+        "price": "Preço",
+        "subscribers": "Assinantes"
+      },
+      "status": {
+        "active": "À venda",
+        "archived": "Arquivado"
+      },
+      "default": "Padrão",
+      "public": {
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "subscribersWithTrial": "{count} ({trial} em teste)",
+      "empty": {
+        "title": "Ainda não há planos",
+        "body": "Crie o primeiro plano, com seus limites e seu preço, e ele aparecerá na página de preços."
+      },
+      "actions": {
+        "edit": "Editar",
+        "open": "Abrir",
+        "archive": "Arquivar"
+      },
+      "archived": "{name} arquivado",
+      "archive": {
+        "title": "Arquivar {name}?",
+        "body": "Ele deixa de ser vendido e sai da página de preços. Quem o tem continua com ele e paga o que paga hoje.",
+        "confirm": "Arquivar plano",
+        "cancel": "Cancelar"
+      }
+    },
+    "editor": {
+      "newTitle": "Novo plano",
+      "newBody": "Dê um nome, defina o que ele inclui e, se quiser, o primeiro preço. Você vê o cartão como os visitantes verão.",
+      "editBody": "Código: {code}",
+      "archivedBody": "Este plano está arquivado: não é mais vendido e não aceita novos preços.",
+      "readOnly": "Você pode ver este plano, mas não alterá-lo.",
+      "created": "Plano criado",
+      "saved": "Plano salvo",
+      "savedWithoutPrice": "O plano foi criado, mas o preço não. Adicione o preço aqui.",
+      "cancel": "Cancelar",
+      "create": "Criar plano",
+      "save": "Salvar plano",
+      "basics": {
+        "title": "Informações básicas",
+        "name": "Nome",
+        "code": "Código",
+        "codeHint": "Letras minúsculas, dígitos, - ou _. Nunca muda depois que o plano é criado.",
+        "codeFixed": "O código nunca muda: assinaturas e pagamentos o guardam.",
+        "description": "Descrição",
+        "public": "Aparece na página de preços",
+        "publicHint": "Um plano que não aparece ainda pode ser dado manualmente ou acessado pelo código.",
+        "default": "O plano com que todos começam",
+        "defaultHint": "Quem não tem assinatura usa este plano. Só um plano é o padrão."
+      },
+      "limits": {
+        "title": "Limites",
+        "body": "Quanto de cada coisa o plano permite.",
+        "empty": "Sem limites: o plano permite tudo.",
+        "name": "O que é limitado",
+        "amount": "Limite",
+        "period": "Por",
+        "periods": {
+          "day": "Dia",
+          "week": "Semana",
+          "month": "Mês",
+          "lifetime": "No total"
+        },
+        "remove": "Remover limite",
+        "add": "Adicionar um limite"
+      },
+      "features": {
+        "title": "Recursos",
+        "body": "O que o plano libera. Cada um é um nome que seu app verifica.",
+        "hint": "Digite um nome e pressione Enter, por exemplo priority_matching.",
+        "placeholder": "Adicionar um recurso",
+        "remove": "Remover {name}"
+      },
+      "credits": {
+        "title": "Créditos",
+        "body": "Créditos que o plano dá no início de cada período.",
+        "empty": "Este plano não dá créditos.",
+        "type": "Tipo de crédito",
+        "amount": "Créditos",
+        "remove": "Remover créditos",
+        "add": "Adicionar créditos"
+      },
+      "prices": {
+        "title": "Preços",
+        "firstTitle": "Primeiro preço",
+        "firstBody": "Opcional. Deixe o valor vazio para criar um plano grátis; você pode adicionar preços depois."
+      },
+      "preview": {
+        "title": "Prévia",
+        "hint": "O cartão como os visitantes o veem na página de preços.",
+        "cta": {
+          "trial": "Começar teste grátis",
+          "choose": "Escolher plano"
+        }
+      }
+    },
+    "prices": {
+      "rule": "Um preço que alguém já usa nunca muda: arquive-o e adicione um novo ao lado. Quem o tem mantém o que comprou.",
+      "archivedPlan": "Este plano está arquivado, então não aceita novos preços.",
+      "empty": "Este plano não tem preço: é grátis.",
+      "types": {
+        "recurring": "Renova",
+        "prepaid": "Pago adiantado",
+        "lifetime": "Pago uma vez"
+      },
+      "trialDays": "{days, plural, one {# dia grátis} other {# dias grátis}}",
+      "status": {
+        "active": "À venda",
+        "archived": "Arquivado"
+      },
+      "edit": "Editar",
+      "archive": "Arquivar",
+      "add": "Adicionar um preço",
+      "saved": "Preço salvo",
+      "archived": "Preço arquivado",
+      "archiveTitle": "Arquivar este preço?",
+      "archiveBody": "Ele deixa de ser vendido. Quem o tem continua com ele e continua pagando; as pessoas novas veem os outros preços.",
+      "archiveConfirm": "Arquivar preço",
+      "cancel": "Cancelar"
+    },
+    "price": {
+      "type": "Tipo de preço",
+      "types": {
+        "recurring": {
+          "name": "Renova",
+          "hint": "Cobrado de novo a cada período até a pessoa cancelar. O plano mensal ou anual de sempre."
+        },
+        "prepaid": {
+          "name": "Pago adiantado",
+          "hint": "Um pagamento cobre vários períodos, por exemplo 12 meses, e depois termina."
+        },
+        "lifetime": {
+          "name": "Pago uma vez",
+          "hint": "Um pagamento e nunca expira. Nada é cobrado de novo."
+        }
+      },
+      "amount": "Valor",
+      "amountHint": "Em {currency}, com decimais, por exemplo 9,99. É o preço final.",
+      "amountPreview": "Será salvo como {amount}.",
+      "interval": "Período",
+      "intervals": {
+        "day": "Dia",
+        "week": "Semana",
+        "month": "Mês",
+        "year": "Ano"
+      },
+      "every": "A cada quantos períodos",
+      "periods": "Períodos pagos de uma vez",
+      "periodsHint": "Quantos períodos um pagamento cobre.",
+      "trial": "Teste grátis (dias)",
+      "trialHint": "0 significa sem teste. Quando o cartão é pedido depende da configuração geral do app.",
+      "newTitle": "Adicionar um preço",
+      "newBody": "O preço é final: é o valor que a pessoa paga.",
+      "editTitle": "Mudar este preço",
+      "editBody": "Só um preço que ninguém usou ainda pode mudar.",
+      "cancel": "Cancelar",
+      "add": "Adicionar preço",
+      "save": "Salvar preço",
+      "subscribersNote": "Este plano tem assinantes. Se alguém já usa este preço, ele não pode mudar: ofereceremos arquivá-lo.",
+      "inUse": "Alguém já usa este preço, então ele não pode mudar. Arquive-o e adicione um novo: quem o tem mantém o que comprou.",
+      "archiveInstead": "Arquivar este preço"
+    },
+    "manual": {
+      "intro": "Faça a transferência com estes dados e depois envie o comprovante. Seu plano começa quando nós a aprovarmos.",
+      "amount": "Valor a pagar",
+      "reference": "Referência",
+      "referenceHint": "Escreva-a na descrição da transferência para encontrarmos seu pagamento.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "fields": {
+        "bank": "Banco",
+        "account": "Conta",
+        "account_number": "Número da conta",
+        "iban": "IBAN",
+        "holder": "Titular da conta",
+        "account_name": "Titular da conta",
+        "phone": "Telefone",
+        "sinpe": "SINPE Móvil",
+        "id": "Documento",
+        "swift": "SWIFT"
+      },
+      "previewAlt": "Prévia de {name}",
+      "problem": {
+        "empty": "Esse arquivo está vazio.",
+        "type": "Envie um PNG, JPG, WEBP ou PDF.",
+        "size": "O arquivo é grande demais. O máximo é 5 MB."
+      },
+      "upload": {
+        "title": "Envie seu comprovante",
+        "prompt": "Solte o comprovante aqui ou escolha um arquivo",
+        "rules": "PNG, JPG, WEBP ou PDF, até {size}",
+        "remove": "Remover {name}",
+        "send": "Enviar o comprovante",
+        "retry": "Tentar de novo",
+        "type": "O arquivo não foi aceito. Envie um PNG, JPG, WEBP ou PDF.",
+        "size": "O arquivo é grande demais.",
+        "closed": "Este pagamento não está mais esperando um comprovante.",
+        "forbidden": "Você não pode enviar um comprovante para este pagamento.",
+        "tooMany": "Muitas tentativas. Espere um momento e tente de novo.",
+        "network": "A conexão falhou. Tente de novo com o mesmo arquivo.",
+        "other": "Não foi possível enviar o comprovante. Tente de novo."
+      },
+      "review": {
+        "title": "Seu comprovante está em análise",
+        "within": "Nós o analisamos em até {hours, plural, one {# hora} other {# horas}}. Avisamos você assim que for aprovado.",
+        "body": "Nós o analisamos assim que possível e avisamos você quando for aprovado.",
+        "file": "{name} ({size}) enviado em {date}",
+        "rejected": "O último comprovante não foi aceito. Envie um novo."
+      },
+      "cancel": "Cancelar este pagamento",
+      "cancelFailed": "Não foi possível cancelar o pagamento. Tente de novo."
+    },
+    "platformPayments": {
+      "title": "Pagamentos",
+      "description": "Todos os pagamentos de todas as empresas: o que foi cobrado, como foi pago e o que foi reembolsado.",
+      "descriptionSingle": "Todos os pagamentos do app: o que foi cobrado, como foi pago e o que foi reembolsado.",
+      "search": "Buscar por referência",
+      "columns": {
+        "reference": "Referência",
+        "date": "Data",
+        "amount": "Valor",
+        "status": "Status",
+        "provider": "Forma",
+        "flow": "Como",
+        "purpose": "Para",
+        "account": "Conta",
+        "user": "Usuário",
+        "refunded": "Reembolsado"
+      },
+      "filters": {
+        "from": "De",
+        "to": "Até",
+        "account": "Conta",
+        "accountPlaceholder": "Id da conta"
+      },
+      "flows": {
+        "direct": "No app",
+        "redirect": "Página do provedor",
+        "embedded": "Formulário embutido",
+        "manual": "Transferência"
+      },
+      "empty": {
+        "title": "Nenhum pagamento encontrado",
+        "body": "Mude os filtros ou espere o primeiro pagamento."
+      },
+      "detail": {
+        "title": "Pagamento {reference}",
+        "refunded": "Reembolsado",
+        "left": "Restam {amount}",
+        "plan": "Plano",
+        "paidOn": "Pago em",
+        "rejected": "O comprovante foi recusado.",
+        "rejectedWith": "O comprovante foi recusado: {reason}",
+        "manualOff": "As transferências estão desativadas neste app, então este pagamento pode ser lido, mas não aprovado nem recusado."
+      },
+      "approve": {
+        "open": "Aprovar",
+        "title": "Aprovar este pagamento?",
+        "body": "Pagamento {reference}. Você conferiu que o dinheiro chegou.",
+        "effect": "A assinatura começa na hora e o cliente recebe um recibo. Isto não pode ser desfeito.",
+        "note": "Nota para o registro (opcional)",
+        "noteHint": "Só a plataforma a vê.",
+        "tooLong": "Use no máximo {max} caracteres.",
+        "confirm": "Aprovar pagamento",
+        "cancel": "Cancelar",
+        "done": "Pagamento aprovado."
+      },
+      "reject": {
+        "open": "Recusar",
+        "title": "Recusar este pagamento?",
+        "body": "Pagamento {reference}.",
+        "effect": "O cliente vê seu motivo e pode pagar de novo. Nada é cobrado.",
+        "reason": "Motivo para o cliente",
+        "reasonHint": "Por exemplo: o valor não confere ou o comprovante não está legível.",
+        "required": "Escreva o motivo: o cliente vai lê-lo.",
+        "tooLong": "Use no máximo {max} caracteres.",
+        "confirm": "Recusar pagamento",
+        "cancel": "Cancelar",
+        "done": "Pagamento recusado."
+      },
+      "refund": {
+        "open": "Reembolsar",
+        "title": "Reembolsar",
+        "body": "Pagamento {reference}. Você ainda pode reembolsar {left}.",
+        "mode": "Quanto",
+        "full": "Tudo o que resta ({amount})",
+        "partial": "Uma parte",
+        "partialHint": "Em um reembolso parcial, o pagamento continua válido.",
+        "amount": "Valor a reembolsar",
+        "amountHint": "Até {max}.",
+        "invalidAmount": "Digite um valor maior que zero.",
+        "tooMuch": "Você pode reembolsar no máximo {max}.",
+        "reason": "Motivo (opcional)",
+        "reasonHint": "Fica no registro e o provedor pode mostrá-lo.",
+        "tooLong": "Use no máximo {max} caracteres.",
+        "typeToConfirm": "Para confirmar, digite {amount}",
+        "confirm": "Reembolsar {amount}",
+        "confirmNone": "Reembolsar",
+        "cancel": "Cancelar",
+        "done": "Reembolso feito.",
+        "pendingDone": "O provedor ainda não respondeu. O reembolso fica aberto até que responda.",
+        "providerNote": "O provedor devolve o dinheiro ao cartão ou à conta do cliente.",
+        "manualNote": "Foi uma transferência: o app só registra o reembolso. Devolva o dinheiro manualmente."
+      },
+      "resolve": {
+        "title": "Encerrar o reembolso aberto",
+        "body": "O reembolso de {amount} do pagamento {reference} não tem resposta do provedor.",
+        "what": "O que aconteceu?",
+        "check": "Confira no painel do provedor antes de escolher.",
+        "succeeded": "O dinheiro foi devolvido",
+        "succeededHint": "O reembolso conta como feito.",
+        "failed": "O dinheiro não foi devolvido",
+        "failedHint": "O valor pode ser reembolsado de novo.",
+        "note": "Nota (opcional)",
+        "noteHint": "Só a plataforma a vê.",
+        "tooLong": "Use no máximo {max} caracteres.",
+        "confirm": "Encerrar reembolso",
+        "cancel": "Cancelar",
+        "done": "Reembolso encerrado."
+      },
+      "proofs": {
+        "title": "Comprovantes do cliente",
+        "none": "O cliente não enviou nenhum comprovante.",
+        "meta": "{size} · {date}",
+        "alt": "Comprovante {name}",
+        "open": "Abrir arquivo",
+        "note": "Nota da análise: {note}",
+        "status": {
+          "submitted": "A analisar",
+          "pending": "A analisar",
+          "approved": "Aprovado",
+          "rejected": "Recusado"
+        }
+      },
+      "refunds": {
+        "title": "Reembolsos",
+        "none": "Nada foi reembolsado deste pagamento.",
+        "pendingHelp": "O provedor não respondeu. Confira lá e depois encerre aqui.",
+        "unknownHelp": "A resposta se perdeu. Confira no painel do provedor e depois encerre aqui.",
+        "failedHelp": "O provedor não conseguiu devolver o dinheiro. O valor pode ser reembolsado de novo.",
+        "resolve": "Encerrar reembolso"
+      },
+      "refundStatus": {
+        "pending": "Aguardando",
+        "unknown": "Desconhecido",
+        "succeeded": "Reembolsado",
+        "failed": "Falhou"
+      },
+      "receipt": {
+        "title": "Recibo",
+        "line": "Recibo {number} de {total}, emitido em {date}.",
+        "refund": "{amount} reembolsados em {date}.",
+        "download": "Baixar PDF"
+      },
+      "events": {
+        "title": "Eventos do provedor",
+        "none": "O provedor não enviou nada sobre este pagamento."
+      }
+    },
+    "platformCoupons": {
+      "title": "Cupons",
+      "description": "Códigos de desconto que os clientes digitam ao pagar. Um cupom já usado é arquivado, nunca excluído.",
+      "search": "Buscar por código ou nome",
+      "new": "Novo cupom",
+      "noEnd": "Sem fim",
+      "columns": {
+        "code": "Código",
+        "name": "Nome",
+        "discount": "Desconto",
+        "duration": "Duração",
+        "used": "Usado",
+        "expires": "Último dia",
+        "status": "Status",
+        "created": "Criado em"
+      },
+      "state": {
+        "active": "Ativo",
+        "expired": "Expirado",
+        "usedUp": "Sem usos restantes",
+        "archived": "Arquivado"
+      },
+      "types": {
+        "percent": "Porcentagem",
+        "amount": "Valor fixo"
+      },
+      "durations": {
+        "once": "Primeira cobrança",
+        "repeating": "Algumas cobranças",
+        "forever": "Todas as cobranças"
+      },
+      "discount": {
+        "percent": "{percent}% de desconto",
+        "amount": "{amount} de desconto"
+      },
+      "duration": {
+        "once": "Primeira cobrança",
+        "forever": "Todas as cobranças",
+        "repeating": "{count, plural, one {# cobrança} other {# cobranças}}"
+      },
+      "usage": {
+        "unlimited": "{count}",
+        "limited": "{count} de {max}"
+      },
+      "empty": {
+        "title": "Ainda não há cupons",
+        "body": "Crie o primeiro para oferecer um desconto."
+      },
+      "actions": {
+        "open": "Abrir",
+        "edit": "Editar",
+        "archive": "Arquivar",
+        "delete": "Excluir"
+      },
+      "archiveDialog": {
+        "title": "Arquivar este cupom?",
+        "body": "Ninguém mais poderá usar {code}. Os descontos que ele já deu continuam como estavam.",
+        "confirm": "Arquivar",
+        "cancel": "Cancelar",
+        "done": "Cupom {code} arquivado."
+      },
+      "deleteDialog": {
+        "title": "Excluir este cupom?",
+        "body": "{code} nunca foi usado, então é removido de vez. Isto não pode ser desfeito.",
+        "confirm": "Excluir",
+        "cancel": "Cancelar",
+        "done": "Cupom {code} excluído."
+      },
+      "editor": {
+        "newTitle": "Novo cupom",
+        "newBody": "Escolha o código, quanto ele desconta e seus limites.",
+        "editBody": "Cupom {code}.",
+        "archivedBody": "Este cupom está arquivado. Ninguém pode usá-lo e ele não pode ser alterado.",
+        "usedBody": "Usado {used}. O desconto não pode mais mudar, por isso um cupom usado é arquivado em vez de excluído.",
+        "readOnly": "Você pode ver este cupom, mas não alterá-lo.",
+        "basics": {
+          "title": "Informações básicas",
+          "code": "Código",
+          "codeHint": "Letras, números, hifens e sublinhados. Os clientes o digitam sem se preocupar com maiúsculas.",
+          "codeFixed": "O código não pode mudar depois que o cupom é criado.",
+          "name": "Nome"
+        },
+        "discount": {
+          "title": "Desconto",
+          "body": "Quanto ele desconta. Fica fixo quando o cupom é criado.",
+          "fixed": "Esta parte não pode mais mudar.",
+          "type": "Tipo",
+          "percent": "Porcentagem de desconto",
+          "percentHint": "Um número de 1 a 100.",
+          "amount": "Valor do desconto",
+          "currency": "Moeda",
+          "currencyHint": "Três letras, como BRL.",
+          "duration": "Por quanto tempo",
+          "durationHint": "Em quantas cobranças de uma assinatura ele se aplica.",
+          "periods": "Número de cobranças"
+        },
+        "limits": {
+          "title": "Limites",
+          "body": "Deixe um campo vazio para não ter limite.",
+          "max": "Total de usos",
+          "maxHint": "Quantas vezes ele pode ser usado no total.",
+          "perOwner": "Usos por cliente",
+          "perOwnerHint": "Quantas vezes a mesma conta pode usá-lo.",
+          "expires": "Último dia",
+          "expiresHint": "Funciona até o fim deste dia."
+        },
+        "plans": {
+          "title": "Planos",
+          "body": "Escolha os planos a que ele se aplica. Sem nenhum escolhido, ele vale para todos.",
+          "none": "Não há planos para escolher.",
+          "prices": "{count, plural, one {# preço específico também está escolhido e continua como está.} other {# preços específicos também estão escolhidos e continuam como estão.}}"
+        },
+        "create": "Criar cupom",
+        "created": "Cupom criado.",
+        "save": "Salvar alterações",
+        "saved": "Alterações salvas.",
+        "cancel": "Voltar para cupons",
+        "archive": "Arquivar",
+        "delete": "Excluir"
+      }
+    },
+    "payments": {
+      "metaTitle": "Meus pagamentos",
+      "crumb": "Pagamentos",
+      "title": "Meus pagamentos",
+      "description": "Todos os pagamentos da sua assinatura, com seu status.",
+      "search": "Buscar por referência",
+      "columns": {
+        "reference": "Referência",
+        "date": "Data",
+        "amount": "Valor",
+        "status": "Status",
+        "purpose": "Para",
+        "provider": "Forma"
+      },
+      "status": {
+        "pending": "Aguardando",
+        "requires_action": "Precisa da sua ação",
+        "processing": "Processando",
+        "succeeded": "Pago",
+        "failed": "Falhou",
+        "canceled": "Cancelado",
+        "expired": "Expirado",
+        "partially_refunded": "Reembolsado em parte",
+        "refunded": "Reembolsado",
+        "unknown": "Confirmando"
+      },
+      "purpose": {
+        "subscription": "Assinatura",
+        "renewal": "Renovação",
+        "change": "Mudança de plano",
+        "trial_setup": "Cartão para o teste grátis",
+        "credit_pack": "Pacote de créditos"
+      },
+      "empty": {
+        "title": "Ainda não há pagamentos",
+        "body": "Quando você pagar, o pagamento aparece aqui."
+      },
+      "detail": {
+        "title": "Pagamento {reference}",
+        "refunded": "Reembolsado",
+        "paidOn": "Pago em",
+        "rejected": "Seu comprovante não foi aceito, então este pagamento foi recusado.",
+        "rejectedWith": "Seu comprovante não foi aceito: {reason}",
+        "payAgain": "Pagar de novo",
+        "refundNote": "{amount} deste pagamento foram reembolsados. Cartões e contas podem levar alguns dias para mostrar.",
+        "continue": "Continuar para a página de pagamento",
+        "cancel": "Cancelar este pagamento",
+        "cancelFailed": "Não foi possível cancelar o pagamento. Tente de novo."
+      }
+    },
+    "coupons": {
+      "title": "Cupons",
+      "description": "Resgate um cupom para ter desconto nas próximas cobranças da sua assinatura.",
+      "empty": "Você não resgatou nenhum cupom.",
+      "label": "Código do cupom",
+      "hint": "O código que você recebeu, com ou sem maiúsculas.",
+      "redeem": "Resgatar",
+      "done": "Cupom resgatado.",
+      "off": {
+        "percent": "{percent}% de desconto",
+        "amount": "{amount} de desconto",
+        "unknown": "Desconto"
+      },
+      "status": {
+        "active": "Ativo",
+        "used": "Usado"
+      }
+    },
+    "receipts": {
+      "metaTitle": "Recibos",
+      "crumb": "Recibos",
+      "title": "Recibos",
+      "description": "Descrição",
+      "empty": {
+        "title": "Ainda não há recibos",
+        "body": "Seus recibos aparecem aqui quando um pagamento é confirmado."
+      },
+      "refunded": "{amount} reembolsados",
+      "number": "Recibo {number}",
+      "download": "Baixar PDF",
+      "issued": "Emitido em {date}",
+      "seller": "De",
+      "buyer": "Para",
+      "noParty": "Sem dados",
+      "taxId": "Documento fiscal {id}",
+      "lines": "Itens do recibo",
+      "amount": "Valor",
+      "discount": "Desconto do cupom",
+      "credit": "Crédito aplicado",
+      "total": "Total",
+      "paymentRef": "Pagamento {reference}",
+      "methodCard": "Pago com {brand} •••• {last4}",
+      "methodWallet": "Pago com {brand}",
+      "refundLine": "{amount} reembolsados em {date}"
+    },
+    "details": {
+      "metaTitle": "Dados de cobrança",
+      "crumb": "Dados de cobrança",
+      "title": "Dados de cobrança",
+      "description": "O nome e o endereço que aparecem nos seus recibos.",
+      "explain": "Estes dados vão nos recibos que você receber a partir de agora. Um recibo já emitido não muda.",
+      "fields": {
+        "legal_name": "Razão social ou nome completo",
+        "tax_id": "Documento fiscal",
+        "address_line1": "Endereço",
+        "address_line2": "Complemento",
+        "city": "Cidade",
+        "state": "Estado",
+        "postal_code": "CEP",
+        "country": "País (2 letras)",
+        "email": "E-mail para os recibos"
+      },
+      "hints": {
+        "country": "Por exemplo BR, PT ou US.",
+        "tax_id": "O CNPJ da empresa ou o seu CPF."
+      },
+      "problem": {
+        "too_long": "Use até {max} caracteres.",
+        "format": "Confira este valor.",
+        "unavailable": "Não foi possível salvar os dados. Tente de novo."
+      },
+      "save": "Salvar dados",
+      "saved": "Dados de cobrança salvos.",
+      "note": "Deixe um campo vazio para removê-lo.",
+      "readOnly": "Só o proprietário ou um administrador da empresa pode mudar estes dados."
+    }
+  }
+}

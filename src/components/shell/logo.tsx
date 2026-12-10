@@ -37,7 +37,10 @@ export function Logo({
         />
       )}
       {withWordmark ? (
-        <span className="truncate font-display text-[17px] font-extrabold tracking-[0.08em] text-text">
+        <span
+          data-wordmark
+          className="truncate font-display text-[17px] font-extrabold tracking-[0.08em] text-text"
+        >
           {brand}
         </span>
       ) : null}

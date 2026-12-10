@@ -16,6 +16,7 @@ import {
   type DataFilter,
 } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
+import { languageName } from "@/lib/i18n/languages";
 import type { TableState } from "@/lib/table";
 import { deleteUsersAction, setStatusAction } from "../actions/users";
 import type { RoleOption, UserRow } from "../dal/users";
@@ -107,7 +108,7 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
       id: "language",
       header: t("columns.language"),
       priority: 3,
-      cell: (row) => row.language.toUpperCase(),
+      cell: (row) => <span lang={row.language || undefined}>{languageName(row.language)}</span>,
     },
   ];
   const filters: DataFilter[] = [

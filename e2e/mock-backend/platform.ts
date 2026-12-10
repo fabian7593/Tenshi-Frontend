@@ -90,11 +90,9 @@ const CAPABILITIES = {
   },
   sessions: { max_per_user: 0, on_limit: "close_oldest" },
   news_emails: true,
-  languages: ["en", "es"],
   notifications: {
     types: ["GENERAL", "SYSTEM", "SECURITY", "BILLING"],
     email_templates: ["activeAccountPage", "confirmAccount"],
-    languages: ["en", "es"],
   },
 };
 /** Types a notification accepts (`NOTIFICATIONS.TYPES`) and how many test sends a minute the backend allows. */
@@ -228,7 +226,8 @@ const CATALOG = [
 const names = ["Ana", "Beto", "Carla", "Diego", "Elena", "Fabio", "Gina", "Hugo"];
 
 export function createPlatformMock(
-  billing: () => { trial_payment_method: string } | null = () => null,
+  billing: () => { trial_payment_method: string } | null,
+  languages: () => string[],
 ) {
   let rows: Row[] = [];
   /** Rows of the generated `notification` feature (phase 1d); `reset` fills them again. */
@@ -269,10 +268,13 @@ export function createPlatformMock(
   let selfExtras = new Map<string, { phone: string | null; picture: string | null }>();
   let passwords = new Map<string, string>();
   let failedCurrent = new Map<string, number>();
+  /** The `language` of the last sign-up: the one of its emails and of the new account. */
+  let registerLanguage: string | null = null;
   let counter = 0;
 
   const reset = () => {
     counter = 0;
+    registerLanguage = null;
     tokens = { register: [], forgot: [], emailChange: [] };
     pendingEmail = new Map();
     emailStatus = new Map();
@@ -442,6 +444,8 @@ export function createPlatformMock(
       return ok(
         {
           ...CAPABILITIES,
+          languages: languages(),
+          notifications: { ...CAPABILITIES.notifications, languages: languages() },
           saas: {
             ...CAPABILITIES.saas,
             org_custom_roles: customRolesOn(),
@@ -467,6 +471,7 @@ export function createPlatformMock(
       if (rules.length > 0) return policyRefusal(rules);
       if (!EMAIL_REGEX.test(email)) return refuse(400, "Message Missed : email is not valid");
       tokens.register.push({ token: nextToken("reg"), email, used: false });
+      registerLanguage = typeof body.language === "string" ? body.language : null;
       return ok({ email }, "Check your email to activate the account");
     }
     if (method === "POST" && path === "/auth/resend_confirmation") {
@@ -1061,6 +1066,7 @@ export function createPlatformMock(
     },
     tokens: () => ({
       register: tokens.register.at(-1)?.token ?? null,
+      registerLanguage,
       forgot: tokens.forgot.at(-1)?.token ?? null,
       emailChange: tokens.emailChange.at(-1)?.token ?? null,
       unsubscribe: UNSUBSCRIBE_TOKEN,

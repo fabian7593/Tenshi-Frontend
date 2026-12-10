@@ -1,10 +1,11 @@
 "use client";
 
 import { Clock, FileCheck2 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Button, CopyField, FileUpload, InlineAlert } from "@/components/ui";
+import { formatBytes } from "@/lib/i18n/format";
 import { cancelPaymentAction } from "../actions/payments";
 import type { ProofView } from "../payment-list-rules";
 import type { ManualInstructions } from "../payment-rules";
@@ -12,7 +13,6 @@ import {
   DEFAULT_PROOF_LIMITS,
   proofAcceptOf,
   type ProofLimits,
-  formatSize,
   hasPreview,
   proofProblemOf,
 } from "../proof-rules";
@@ -79,6 +79,8 @@ export function ManualPayment({
   const t = useTranslations("billing.manual");
   const base = useId();
   const format = useFormatter();
+  const locale = useLocale();
+  const sizeText = (bytes: number) => formatBytes(bytes, locale);
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [phase, setPhase] = useState<Phase>("choose");
@@ -215,7 +217,7 @@ export function ManualPayment({
                 <FileCheck2 aria-hidden="true" className="size-4" />
                 {t("review.file", {
                   name: latest.fileName,
-                  size: formatSize(latest.size),
+                  size: sizeText(latest.size),
                   date:
                     latest.createdAt === null
                       ? ""
@@ -238,7 +240,7 @@ export function ManualPayment({
           ) : null}
           <FileUpload
             prompt={t("upload.prompt")}
-            rules={t("upload.rules", { size: formatSize(proofLimits.maxBytes) })}
+            rules={t("upload.rules", { size: sizeText(proofLimits.maxBytes) })}
             accept={proofAcceptOf(proofLimits)}
             maxBytes={proofLimits.maxBytes}
             multiple={false}
@@ -264,7 +266,7 @@ export function ManualPayment({
             removeLabel={(name) => t("upload.remove", { name })}
             tooBigText={() => t("problem.size")}
             wrongTypeText={() => t("problem.type")}
-            formatSize={formatSize}
+            formatSize={sizeText}
             disabled={phase === "sending"}
           />
           {file === null ? null : (

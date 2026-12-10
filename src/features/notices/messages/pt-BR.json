@@ -1,0 +1,61 @@
+{
+  "notices": {
+    "close": "Dispensar este aviso",
+    "askOwner": "Fale com o proprietário ou um administrador da empresa.",
+    "actions": {
+      "payNow": "Pagar agora",
+      "keepPlan": "Manter meu plano",
+      "seePlan": "Ver meu plano",
+      "buyCredits": "Comprar créditos",
+      "seePayment": "Ver meus pagamentos"
+    },
+    "pastDue": {
+      "title": "Seu último pagamento falhou",
+      "body": "Pague antes de {date} para manter seu plano. Depois dessa data o plano pode ser suspenso."
+    },
+    "payDue": {
+      "title": "Seu plano precisa de um pagamento",
+      "body": "Seu período atual termina em {date}. Pague o próximo período para manter seu plano."
+    },
+    "ending": {
+      "title": "Sua assinatura termina em breve",
+      "body": "Sua assinatura termina em {date}. Retome-a antes disso se quiser manter seu plano."
+    },
+    "trialEnding": {
+      "title": "Seu teste grátis termina em breve",
+      "body": "Seu teste termina em {date}. Confira seu plano para não perder o acesso."
+    },
+    "lowCredits": {
+      "title": "Seus créditos estão acabando",
+      "body": "Resta menos de 10% do seu último pacote. Compre mais para não interromper seu trabalho."
+    },
+    "paymentApproved": {
+      "title": "Seu pagamento foi aprovado",
+      "body": "Conferimos sua transferência e a aprovamos. Obrigado."
+    },
+    "paymentRejected": {
+      "title": "Seu pagamento foi recusado",
+      "body": "Não foi possível aprovar sua transferência. Abra seus pagamentos para ver o motivo e tentar de novo."
+    },
+    "need": {
+      "close": "Fechar",
+      "credits": {
+        "title": "Seus créditos acabaram",
+        "body": "Esta ação precisa de créditos e seu saldo está zerado. Compre um pacote para continuar.",
+        "askOwner": "Esta ação precisa de créditos e seu saldo está zerado. Peça ao proprietário ou a um administrador da empresa para comprar um pacote.",
+        "action": "Comprar créditos"
+      },
+      "upgrade": {
+        "title": "Seu plano não inclui isto",
+        "body": "Você atingiu um limite do seu plano, ou este recurso não faz parte dele. Mude de plano para continuar.",
+        "askOwner": "Você atingiu um limite do seu plano, ou este recurso não faz parte dele. Peça ao proprietário ou a um administrador da empresa para mudar o plano.",
+        "action": "Mudar de plano"
+      },
+      "wait": {
+        "title": "Você atingiu um limite por enquanto",
+        "body": "Este limite recomeça em {date}. Nenhum plano o aumenta: você poderá tentar de novo nessa data.",
+        "bodyNoDate": "Este limite recomeça mais tarde. Nenhum plano o aumenta: tente de novo daqui a pouco."
+      }
+    }
+  }
+}

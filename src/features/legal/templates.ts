@@ -2,7 +2,8 @@ import type { LegalKind } from "./links";
 
 /**
  * The example texts shown while a project has not written its own (`content/legal/<name>.<language>.md`). They are a
- * starting point to be replaced, not legal advice, and the page says so. English and Spanish, like the rest of the web.
+ * starting point to be replaced, not legal advice, and the page says so. English and Spanish only, like the docs: a legal
+ * text is written by each project, so the template never translates it (specs/090, section 8).
  */
 export const TEMPLATES: Record<LegalKind, Record<"en" | "es", string>> = {
   terms: {

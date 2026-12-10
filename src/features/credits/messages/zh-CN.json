@@ -1,0 +1,176 @@
+{
+  "credits": {
+    "nav": {
+      "wallet": "积分",
+      "packs": "积分包",
+      "rates": "积分费率"
+    },
+    "chip": {
+      "label": "积分：{count}",
+      "title": "可用积分"
+    },
+    "wallet": {
+      "metaTitle": "积分",
+      "title": "积分",
+      "description": "你的预付积分：现在可用的、为进行中的任务预留的，以及即将过期的。",
+      "ring": {
+        "label": "积分：{free} 可自由使用，{expiring} 即将过期，{reserved} 已预留",
+        "available": "可用",
+        "free": "可自由使用",
+        "expiring": "即将过期",
+        "reserved": "已预留",
+        "empty": "还没有积分"
+      },
+      "legend": {
+        "free": "可自由使用：你现在可以使用的积分。",
+        "expiring": "即将过期：可用积分中将在未来几天内过期的部分。请优先使用。",
+        "reserved": "已预留：AI 调用进行期间预留的积分。未使用的部分会退回。"
+      },
+      "expiresOn": "{credits} 将于 {date} 过期",
+      "emptyTitle": "你还没有积分",
+      "emptyBody": "购买积分包即可开始。积分为预付制：用多少扣多少。",
+      "packs": {
+        "title": "购买积分",
+        "description": "选择一个积分包。一次性付款，付款确认后积分即到账。",
+        "credits": "{count} 积分",
+        "buy": "购买",
+        "none": "目前没有在售的积分包。",
+        "readOnly": "只有所有者或管理员可以购买积分。请联系他们。",
+        "readOnlySingle": "此账户无法购买积分。",
+        "noBilling": "此应用不提供购买积分的功能。"
+      },
+      "history": {
+        "title": "历史记录",
+        "filterLabel": "按类型筛选历史记录",
+        "all": "全部",
+        "empty": "还没有此类型的记录。",
+        "date": "日期",
+        "type": "类型",
+        "amount": "数量",
+        "balance": "变动后余额",
+        "reason": "详情",
+        "explainTitle": "各类型的含义",
+        "page": "第 {page} 页，共 {pages} 页",
+        "previous": "上一页",
+        "next": "下一页",
+        "pagination": "历史记录分页"
+      },
+      "types": {
+        "grant": "发放",
+        "purchase": "购买",
+        "reserve": "预留",
+        "release": "释放",
+        "consume": "使用",
+        "expire": "过期",
+        "refund": "退回",
+        "adjust": "调整"
+      },
+      "typeHelp": {
+        "grant": "随套餐附带或作为礼物赠送的积分。",
+        "purchase": "你通过积分包购买的积分。",
+        "reserve": "AI 调用进行期间预留的积分，避免重复使用。",
+        "release": "预留后未使用并退回的积分。",
+        "consume": "AI 调用消耗的积分。",
+        "expire": "到达有效期的积分。",
+        "refund": "退回的积分，例如付款退款之后。",
+        "adjust": "平台进行的手动更正，始终附有原因。"
+      },
+      "loadError": "无法加载积分。"
+    },
+    "platform": {
+      "packs": {
+        "metaTitle": "积分包",
+        "title": "积分包",
+        "description": "客户可以购买的积分包。积分包创建后，其积分和价格不会改变：请停用它并创建新的积分包。",
+        "new": "新建积分包",
+        "empty": "还没有积分包。",
+        "inactive": "已停售",
+        "active": "在售",
+        "credits": "{count} 积分",
+        "order": "顺序 {order}",
+        "edit": "编辑",
+        "delete": "删除",
+        "deleteTitle": "要删除此积分包吗？",
+        "deleteBody": "{name}将不复存在。如果已经售出过，请改为停售。",
+        "form": {
+          "createTitle": "新建积分包",
+          "editTitle": "编辑积分包",
+          "name": "名称",
+          "credits": "积分",
+          "price": "价格",
+          "priceHint": "以货币单位填写，可带小数，例如 7.00。",
+          "currency": "货币",
+          "currencyHint": "三个字母，例如 CNY。",
+          "isActive": "在售",
+          "sortOrder": "顺序",
+          "sortOrderHint": "数字小的排在前面。",
+          "fixed": "积分包的积分、价格和货币无法更改。",
+          "save": "保存",
+          "cancel": "取消",
+          "saved": "积分包已保存",
+          "deleted": "积分包已删除"
+        }
+      },
+      "rates": {
+        "metaTitle": "积分费率",
+        "title": "积分费率",
+        "description": "按服务商和模型，每百万 token 消耗多少积分。第 3 阶段（AI 调用）会使用这些费率；目前仅在此保存和显示。",
+        "notice": "这些费率用于第 3 阶段推出的 AI 调用。现在更改不会影响任何余额。",
+        "new": "新建费率",
+        "empty": "还没有费率。",
+        "provider": "服务商",
+        "model": "模型",
+        "input": "输入",
+        "output": "输出",
+        "cached": "缓存输入",
+        "cachedSame": "与输入相同",
+        "perMillion": "积分/百万 token",
+        "any": "任意",
+        "default": "默认",
+        "edit": "编辑",
+        "actionsColumn": "操作",
+        "delete": "删除",
+        "deleteTitle": "要删除此费率吗？",
+        "deleteBody": "{model} 的调用将恢复使用默认费率。",
+        "form": {
+          "createTitle": "新建费率",
+          "editTitle": "编辑费率",
+          "provider": "服务商",
+          "providerHint": "使用 * 表示任意服务商。",
+          "model": "模型",
+          "modelHint": "使用 * 表示任意模型。",
+          "input": "每百万 token 的输入积分",
+          "output": "每百万 token 的输出积分",
+          "cached": "每百万 token 的缓存输入积分",
+          "cachedHint": "留空则按输入费率计算缓存输入。",
+          "fixed": "费率的服务商和模型无法更改。",
+          "save": "保存",
+          "cancel": "取消",
+          "saved": "费率已保存",
+          "deleted": "费率已删除"
+        }
+      },
+      "adjust": {
+        "title": "积分",
+        "description": "此账户的积分余额。调整会增加或扣除积分，并连同原因记录在历史记录和审计日志中。",
+        "balance": "余额",
+        "reserved": "已预留",
+        "available": "可用",
+        "button": "调整积分",
+        "dialogTitle": "调整积分",
+        "dialogBody": "正数增加积分，负数扣除积分。原因为必填项，并会保留在历史记录中。",
+        "amount": "数量",
+        "amountHint": "不为 0 的整数，例如 500 或 -200。",
+        "reason": "原因",
+        "reasonHint": "你进行调整的原因。会写入历史记录和审计日志。",
+        "confirm": "调整",
+        "cancel": "取消",
+        "invalidAmount": "请输入不为 0 的整数。",
+        "invalidReason": "请填写原因（最多 250 个字符）。",
+        "done": "调整已完成。新余额为 {balance} 积分（可用 {available}）。",
+        "loadError": "无法加载积分余额。",
+        "retryNote": "如果连接失败，请再次点击“调整”：同一次尝试绝不会应用两次。"
+      }
+    }
+  }
+}

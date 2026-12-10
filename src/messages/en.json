@@ -269,10 +269,6 @@
       "dark": "Dark"
     },
     "language": "Language",
-    "languages": {
-      "en": "English",
-      "es": "Español"
-    },
     "notifications": "Notifications",
     "notificationsEmpty": "You are all caught up.",
     "organization": "Company",

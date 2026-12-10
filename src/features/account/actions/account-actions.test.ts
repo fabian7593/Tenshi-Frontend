@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   closeSession: vi.fn(),
   listSessions: vi.fn(),
   clearSessionCookie: vi.fn(),
+  writeLocaleCookie: vi.fn(),
+  writeSessionCookie: vi.fn(),
   setConsent: vi.fn(),
   confirmTwoFactor: vi.fn(),
   disableTwoFactor: vi.fn(),
@@ -21,7 +23,11 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/features/auth/server", () => ({ requireContext: mocks.requireContext }));
-vi.mock("@/lib/session/write", () => ({ clearSessionCookie: mocks.clearSessionCookie }));
+vi.mock("@/lib/session/write", () => ({
+  clearSessionCookie: mocks.clearSessionCookie,
+  writeLocaleCookie: mocks.writeLocaleCookie,
+  writeSessionCookie: mocks.writeSessionCookie,
+}));
 vi.mock("../dal/profile", () => ({
   saveProfile: mocks.saveProfile,
   changePassword: mocks.changePassword,
@@ -132,6 +138,26 @@ describe("profile and password", () => {
     expect((await saveProfileAction({}, form({ firstName: "Ana", lastName: "Rojas" }))).error).toBe(
       "unavailable",
     );
+  });
+
+  it("turns the page to the language of the profile, only when it changed and it was saved", async () => {
+    const save = (language: string) =>
+      saveProfileAction({}, form({ firstName: "Ana", lastName: "Rojas", language }));
+    mocks.requireContext.mockResolvedValue({
+      session: { at: "token", locale: "en" },
+      context: makeContext(),
+    });
+    mocks.saveProfile.mockResolvedValue({ ok: true, value: null });
+    await save("pt-BR");
+    expect(mocks.writeLocaleCookie).toHaveBeenCalledWith("pt-BR");
+    expect(mocks.writeSessionCookie).toHaveBeenCalledWith({ at: "token", locale: "pt-BR" });
+    mocks.writeLocaleCookie.mockClear();
+    await save("en");
+    // A language this web has no texts for is saved in the account and the page stays as it is
+    await save("fr");
+    mocks.saveProfile.mockResolvedValue(http(429));
+    await save("ja");
+    expect(mocks.writeLocaleCookie).not.toHaveBeenCalled();
   });
 
   it("changes the password with the current one and maps each refusal", async () => {

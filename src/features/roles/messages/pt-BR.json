@@ -1,0 +1,89 @@
+{
+  "roles": {
+    "nav": {
+      "title": "Funções"
+    },
+    "title": "Funções e permissões",
+    "description": "O que cada tipo de usuário pode fazer.",
+    "search": "Buscar por nome ou código",
+    "new": "Nova função",
+    "newDescription": "Crie uma função e depois escolha as permissões dela.",
+    "open": "Abrir",
+    "empty": {
+      "title": "Nenhuma função",
+      "body": "Nada corresponde à busca."
+    },
+    "columns": {
+      "name": "Função",
+      "level": "Nível",
+      "permissions": "Permissões",
+      "flags": "Tipo"
+    },
+    "everything": "Tudo",
+    "public": "Pública",
+    "default": "Padrão",
+    "system": "Do sistema",
+    "yes": "Sim",
+    "no": "Não",
+    "delete": {
+      "action": "Excluir",
+      "title": "Excluir a função {name}?",
+      "body": "Os usuários com esta função a perdem. Digite o código dela para confirmar."
+    },
+    "cancel": "Cancelar",
+    "deleted": "Função excluída.",
+    "failed": "A mudança foi recusada.",
+    "saved": "Salvo.",
+    "errors": {
+      "invalid": "Confira o que você digitou e tente de novo.",
+      "forbidden": "Você não tem permissão para fazer isto.",
+      "tooManyRequests": "Muitas tentativas. Espere um momento e tente de novo.",
+      "unavailable": "O serviço não está respondendo. Tente de novo em instantes.",
+      "backend": "A solicitação foi recusada.",
+      "notFound": "Essa função não existe."
+    },
+    "fields": {
+      "invalidCode": "Até 100 letras, dígitos ou _ . : -",
+      "required": "Este campo é obrigatório.",
+      "tooLong": "Isso é longo demais.",
+      "invalidLevel": "Um número inteiro de 1 a 99."
+    },
+    "form": {
+      "code": "Código",
+      "codeHint": "Letras, dígitos e _ . : - . Não pode mudar depois.",
+      "name": "Nome",
+      "description": "Descrição",
+      "level": "Nível",
+      "levelHint": "Uma função pode gerenciar funções abaixo do nível dela (100 é o superadministrador).",
+      "options": "Opções",
+      "isPublic": "Pública",
+      "isPublicHint": "As pessoas podem escolhê-la ao se cadastrar.",
+      "isDefault": "Padrão",
+      "isDefaultHint": "As contas novas recebem esta função.",
+      "isOrgAssignable": "As empresas podem atribuí-la",
+      "isOrgAssignableHint": "Os proprietários das empresas podem dar esta função aos seus membros.",
+      "create": "Criar função",
+      "save": "Salvar alterações",
+      "back": "Voltar para funções"
+    },
+    "permissions": {
+      "title": "Permissões",
+      "body": "Agrupadas por módulo. Só aparecem os módulos ativados. Você só pode dar permissões que tem.",
+      "selectModule": "Selecionar o módulo",
+      "scopeOf": "Alcance de {key}",
+      "scope": {
+        "all": "Tudo",
+        "own": "Só o próprio"
+      },
+      "save": "Salvar permissões",
+      "saved": "Permissões salvas.",
+      "failed": "As permissões não foram salvas."
+    },
+    "members": {
+      "title": "{count, plural, one {# pessoa tem esta função} other {# pessoas têm esta função}}",
+      "none": "Ninguém tem esta função ainda.",
+      "list": "Pessoas com esta função",
+      "seeAll": "Ver todas em Usuários"
+    }
+  }
+}

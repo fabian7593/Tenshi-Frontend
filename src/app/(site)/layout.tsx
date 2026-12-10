@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { setPreferenceAction } from "@/features/auth";
+import { loadLocales } from "@/features/auth/server";
 import { Logo, PublicControls } from "@/components/shell";
-import { LOCALES } from "@/lib/i18n/locale";
 import { THEME_COOKIE } from "@/lib/session/cookies";
 import { publicConfig } from "../../../tenshi-web.config";
 
 /** Public pages that need the whole width (the price page): the logo and the language and theme controls on top. */
 export default async function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
+  const [locale, locales, cookieStore] = await Promise.all([getLocale(), loadLocales(), cookies()]);
   const saved = cookieStore.get(THEME_COOKIE)?.value;
   const theme = saved === "light" || saved === "dark" ? saved : "system";
   return (
@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
           <PublicControls
             theme={theme}
             locale={locale}
-            locales={LOCALES}
+            locales={locales}
             setPreference={setPreferenceAction}
           />
         </header>

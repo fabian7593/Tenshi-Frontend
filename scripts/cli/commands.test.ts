@@ -180,7 +180,13 @@ describe("generate feature (command)", () => {
     const text = first.out.join("\n");
     expect(text).toContain("create  src/features/thing/schemas.generated.ts");
     expect(text).toContain("register  src/features/navigation.ts");
-    expect(text).toContain("translate by hand in src/features/thing/messages/es.json");
+    expect(text).toContain("translate by hand");
+    expect(text).toContain("es.json, pt-BR.json, zh-CN.json, ja.json");
+    const marks = JSON.parse(get(root, ".tenshi-frontend/untranslated.json")) as {
+      thing: Record<string, string[]>;
+    };
+    expect(Object.keys(marks.thing)).toEqual(["es", "pt-BR", "zh-CN", "ja"]);
+    expect(marks.thing.ja).toContain("title");
 
     // Hand-written files are never overwritten; generated ones are.
     writeFileSync(join(root, "src/features/thing/index.ts"), "// mine\n");
@@ -192,6 +198,34 @@ describe("generate feature (command)", () => {
     expect(again).not.toContain("register");
     expect(again).not.toContain("translate by hand");
     expect(get(root, "src/features/thing/index.ts")).toBe("// mine\n");
+  });
+
+  it("writes the texts only in the languages of the project, and English", async () => {
+    const root = project();
+    put(
+      root,
+      "tenshi-frontend-config.json",
+      JSON.stringify({ I18N: { DEFAULT_LOCALE: "es", LOCALES: ["es", "ja"] } }),
+    );
+    expect(await runGenerate(["feature", "thing", "--defaults"], diskIo(root).io)).toBe(0);
+    const written = ["en", "es", "pt-BR", "zh-CN", "ja"].filter((locale) =>
+      existsSync(join(root, `src/features/thing/messages/${locale}.json`)),
+    );
+    expect(written).toEqual(["en", "es", "ja"]);
+    // Another language later: the same command writes what is missing and leaves the rest as it is
+    put(
+      root,
+      "tenshi-frontend-config.json",
+      JSON.stringify({ I18N: { LOCALES: ["en", "es", "zh-CN", "ja"] } }),
+    );
+    put(root, "src/features/thing/messages/es.json", '{"thing":{"title":"Cosas"}}');
+    expect(await runGenerate(["feature", "thing", "--defaults"], diskIo(root).io)).toBe(0);
+    expect(existsSync(join(root, "src/features/thing/messages/zh-CN.json"))).toBe(true);
+    expect(get(root, "src/features/thing/messages/es.json")).toContain("Cosas");
+    const marks = JSON.parse(get(root, ".tenshi-frontend/untranslated.json")) as {
+      thing: Record<string, string[]>;
+    };
+    expect(Object.keys(marks.thing).sort()).toEqual(["es", "ja", "zh-CN"]);
   });
 
   it("with --dry-run only prints", async () => {
@@ -329,6 +363,10 @@ describe("generate screen (command)", () => {
       thing: { report: { description: "The report of thing." } },
     });
     expect(out.join("\n")).toContain("add messages  src/features/thing/messages/en.json");
+    // The name of the screen is in English in the other languages until somebody translates it
+    expect(JSON.parse(store.get("/project/.tenshi-frontend/untranslated.json") ?? "{}")).toEqual({
+      thing: { es: ["report.title"] },
+    });
   });
 
   it("takes a --kind without value as the default list screen", () => {

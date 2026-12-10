@@ -1,0 +1,86 @@
+{
+  "users": {
+    "nav": {
+      "title": "用户"
+    },
+    "title": "用户",
+    "description": "平台上拥有账户的所有人。",
+    "search": "按姓名或邮箱搜索",
+    "new": "新建用户",
+    "newDescription": "创建账户并选择角色。",
+    "detailDescription": "账户 {email}",
+    "empty": {
+      "title": "还没有用户",
+      "body": "创建第一个用户。"
+    },
+    "columns": {
+      "name": "用户",
+      "role": "角色",
+      "status": "状态",
+      "language": "语言"
+    },
+    "status": {
+      "active": "有效",
+      "pending": "待确认",
+      "suspended": "已停用",
+      "closed": "已关闭"
+    },
+    "actions": {
+      "open": "打开",
+      "activate": "启用",
+      "deactivate": "停用",
+      "delete": "删除"
+    },
+    "activated": "已启用。",
+    "deactivated": "已停用。",
+    "deleted": "已删除。",
+    "failed": "更改被拒绝。",
+    "cancel": "取消",
+    "delete": {
+      "title": "{count, plural, =1 {要删除此用户吗？} other {要删除 # 个用户吗？}}",
+      "body": "他们的会话将结束，账户将被移除。请输入确认内容以继续。"
+    },
+    "form": {
+      "firstName": "名字",
+      "lastName": "姓氏",
+      "email": "邮箱",
+      "role": "角色",
+      "password": "密码",
+      "status": "状态",
+      "create": "创建用户",
+      "save": "保存更改",
+      "back": "返回用户列表"
+    },
+    "saved": "已保存。",
+    "role": {
+      "title": "角色",
+      "body": "更改角色会结束该用户的会话。",
+      "change": "更改角色",
+      "confirmTitle": "要授予{role}角色吗？",
+      "confirmBody": "该用户将获得此角色的所有权限。你只能授予自己完全拥有其权限的角色。"
+    },
+    "roleChanged": "角色已更改。",
+    "errors": {
+      "invalid": "请检查你输入的内容，然后重试。",
+      "forbidden": "你没有执行此操作的权限。",
+      "tooManyRequests": "尝试次数过多。请稍等片刻再试。",
+      "unavailable": "服务没有响应。请稍后重试。",
+      "backend": "请求被拒绝。",
+      "notFound": "该用户不存在。"
+    },
+    "sessions": {
+      "title": "会话",
+      "none": "没有打开的会话。",
+      "unknown": "未知设备",
+      "close": "关闭",
+      "closeAll": "关闭所有会话",
+      "closeConfirm": "关闭会话",
+      "closeTitle": "要关闭此会话吗？",
+      "closeAllTitle": "要关闭该用户的所有会话吗？",
+      "body": "该用户需要重新登录。",
+      "cancel": "取消",
+      "closed": "会话已关闭。",
+      "failed": "会话未能关闭。"
+    }
+  }
+}

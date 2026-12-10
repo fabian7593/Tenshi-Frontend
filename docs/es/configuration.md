@@ -81,10 +81,10 @@ El backend siempre decide lo que una persona puede hacer (crear una empresa, el 
 
 ### `LEGAL`
 
-| Clave     | Valores                                                                           | Significado                                                                                                                                                                                                                        |
-| --------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TERMS`   | `{ "SOURCE": "file" }` (por defecto) o `{ "SOURCE": "link", "URL": "https://…" }` | De dónde sale el texto de los términos de servicio (`/terms`): `content/legal/terms.<en o es>.md` del proyecto (una plantilla de ejemplo, marcada como tal, mientras no haya archivo) o una página de tu propio sitio (solo https) |
-| `PRIVACY` | Lo mismo                                                                          | Lo mismo para la política de privacidad (`/privacy`)                                                                                                                                                                               |
+| Clave     | Valores                                                                           | Significado                                                                                                                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TERMS`   | `{ "SOURCE": "file" }` (por defecto) o `{ "SOURCE": "link", "URL": "https://…" }` | De dónde sale el texto de los términos de servicio (`/terms`): `content/legal/terms.<idioma>.md` del proyecto (una plantilla de ejemplo, marcada como tal, mientras no haya archivo) o una página de tu propio sitio (solo https) |
+| `PRIVACY` | Lo mismo                                                                          | Lo mismo para la política de privacidad (`/privacy`)                                                                                                                                                                              |
 
 Ver [Pagar](checkout.md#términos-y-privacidad). Los proveedores de pago piden las direcciones de ambas páginas.
 
@@ -99,10 +99,12 @@ Ver [Pagar](checkout.md#cupones) y [transferencia](checkout.md#pagar-por-transfe
 
 ### `I18N`
 
-| Clave            | Valores                  | Significado                                       |
-| ---------------- | ------------------------ | ------------------------------------------------- |
-| `DEFAULT_LOCALE` | `en` (por defecto), `es` | Idioma cuando la persona no eligió                |
-| `LOCALES`        | lista de `en`, `es`      | Idiomas ofrecidos; debe incluir el de por defecto |
+| Clave            | Valores                                                              | Significado                                                              |
+| ---------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `DEFAULT_LOCALE` | `en` (por defecto), `es`, `pt-BR`, `zh-CN` o `ja`                    | Idioma cuando ni la cuenta, ni la persona, ni el navegador dicen uno     |
+| `LOCALES`        | lista de `en`, `es`, `pt-BR`, `zh-CN`, `ja` (por defecto: los cinco) | Idiomas de la web; debe incluir el de por defecto. Con uno, sin selector |
+
+Cómo recibe cada persona el suyo, cómo dejar solo uno y cómo agregar otro: [Idiomas](languages.md).
 
 ## Comandos
 

@@ -325,10 +325,10 @@ Both are public and configurable in `tenshi-frontend-config.json`:
 }
 ```
 
-| `SOURCE` | What happens                                                                                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `file`   | The text is `content/legal/<terms or privacy>.<en or es>.md` of your project. Without the file, an **example** template is shown, marked as an example, so you never publish it by mistake |
-| `link`   | The page of your own site (https only). The web links to it (new tab) and has no page of its own                                                                                           |
+| `SOURCE` | What happens                                                                                                                                                                                                                                                                                          |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`   | The text is `content/legal/<terms or privacy>.<language>.md` of your project, one per language you want (`terms.pt-BR.md`). A language without its file gets the one of the default language. Without any, an **example** template is shown, marked as an example, so you never publish it by mistake |
+| `link`   | The page of your own site (https only). The web links to it (new tab) and has no page of its own                                                                                                                                                                                                      |
 
 The markdown allows headings (`#`, `##`, `###`), paragraphs, lists, **bold**, _italic_ and links; it never produces
 HTML, so a text cannot inject a script. The checkout footer, the sign-up boxes and the gate link to these pages. Payment

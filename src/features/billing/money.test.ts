@@ -12,6 +12,7 @@ describe("toMinorUnits", () => {
 
   it("accepts zero", () => {
     expect(toMinorUnits("0")).toBe(0);
+    expect(toMinorUnits("１９．９９")).toBe(1999);
     expect(toMinorUnits("0.00")).toBe(0);
     expect(toMinorUnits(".5")).toBe(50);
   });

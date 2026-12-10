@@ -1,5 +1,7 @@
+import type { Language } from "../../src/lib/i18n/languages";
 import { parseArgs } from "./args";
 import type { Area, FeatureSpec, PlannedFile } from "./generate";
+import { languagesToWrite, markUntranslated, screenMessages } from "./generate-texts";
 import type { CliIo } from "./io";
 
 export const SCREEN_KINDS = ["list", "detail", "form", "wizard", "dashboard"] as const;
@@ -51,15 +53,12 @@ export function addScreenMessages(
   text: string,
   feature: string,
   name: string,
-  lang: "en" | "es",
+  language: Language,
 ): string {
   const json = JSON.parse(text) as Record<string, Record<string, unknown>>;
   const block = json[feature];
   if (block === undefined || name in block) return text;
-  block[name] = {
-    title: words(name),
-    description: lang === "en" ? `The ${name} of ${feature}.` : `Lo de ${name} en ${feature}.`,
-  };
+  block[name] = screenMessages(feature, name, words(name), language);
   return JSON.stringify(json, null, 2) + "\n";
 }
 
@@ -95,15 +94,18 @@ export function runGenerateScreen(argv: readonly string[], io: CliIo): number {
     io.out(`${dry ? "[dry-run] " : ""}${exists ? "skip (exists)" : "create"}  ${file.path}`);
     if (!dry && !exists) io.files.write(full, file.content);
   }
-  for (const lang of ["en", "es"] as const) {
-    const path = `src/features/${feature}/messages/${lang}.json`;
+  const marks: { language: Language; keys: string[] }[] = [];
+  for (const language of languagesToWrite(io)) {
+    const path = `src/features/${feature}/messages/${language}.json`;
     const full = io.files.join(io.cwd, path);
     const before = io.files.read(full);
     if (before === null) continue;
-    const after = addScreenMessages(before, feature, name, lang);
+    const after = addScreenMessages(before, feature, name, language);
     if (after === before) continue;
     io.out(`${dry ? "[dry-run] " : ""}add messages  ${path}`);
     if (!dry) io.files.write(full, after);
+    if (language !== "en") marks.push({ language, keys: [`${name}.title`] });
   }
+  if (!dry) markUntranslated(io, feature, marks);
   return 0;
 }

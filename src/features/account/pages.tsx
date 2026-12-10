@@ -1,15 +1,16 @@
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { LoadError } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { hasModule } from "@/lib/session";
 import { setPreferenceAction } from "@/features/auth";
 import {
   loadFeatures,
+  loadLocales,
   loadOAuthProviders,
   loadPasswordPolicy,
   requireContext,
 } from "@/features/auth/server";
-import { LOCALES } from "@/lib/i18n/locale";
 import { listConsents, listIdentities } from "./dal/privacy";
 import { loadProfile } from "./dal/profile";
 import { listSessions, twoFactorStatus } from "./dal/security";
@@ -26,11 +27,11 @@ import { TwoFactorPanel } from "./components/two-factor-panel";
 /** `/account`: the profile. */
 export async function ProfilePage() {
   const { session } = await requireContext();
-  const profile = await loadProfile(session);
+  const [profile, locales] = await Promise.all([loadProfile(session), loadLocales()]);
   if (!profile.ok) return <LoadError />;
   return (
     <>
-      <ProfileForm profile={profile.value} locales={LOCALES} />
+      <ProfileForm profile={profile.value} locales={locales} />
       <EmailChangeForm profile={profile.value} />
     </>
   );
@@ -94,12 +95,17 @@ export async function ConnectedPage({
 /** `/account/preferences`: language and theme. */
 export async function PreferencesPage() {
   const { session, context } = await requireContext();
-  const [profile, features] = await Promise.all([loadProfile(session), loadFeatures()]);
+  const [profile, features, locale, locales] = await Promise.all([
+    loadProfile(session),
+    loadFeatures(),
+    getLocale(),
+    loadLocales(),
+  ]);
   return (
     <>
       <PreferencesForm
-        locale={context.locale}
-        locales={LOCALES}
+        locale={locale}
+        locales={locales}
         theme={context.theme}
         setPreference={setPreferenceAction}
       />

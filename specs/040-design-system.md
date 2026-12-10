@@ -18,7 +18,7 @@
 
 Tokens are CSS variables consumed by Tailwind 4 (`@theme`). Names are semantic, never raw colors in components.
 Fonts: **Inter** for the interface, **Unbounded** (600, 800) for the logo, page titles and big numbers, both
-self-hosted with `next/font`.
+self-hosted with `next/font`. Chinese and Japanese use the fonts of the device (spec 090, section 8).
 
 | Token                                   | Dark (default)                    | Light                             |
 | --------------------------------------- | --------------------------------- | --------------------------------- |

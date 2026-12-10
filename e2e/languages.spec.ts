@@ -1,0 +1,136 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  configureMock,
+  emailTokens,
+  mockCalls,
+  open,
+  resetMock,
+  signIn,
+  USERS,
+  visible,
+} from "./helpers";
+import { TEST_PASSWORD } from "./mock-backend/users";
+
+/** The five languages: which one a person sees, how they change it and what the backend is told. */
+test.beforeEach(async ({ request }) => {
+  await resetMock(request);
+});
+
+/** The languages a menu offers, in order. */
+async function offered(page: Page, button: string): Promise<string[]> {
+  await visible(page, "button", button).click();
+  const names = await page.getByRole("menuitemradio").allTextContents();
+  await page.keyboard.press("Escape");
+  return names;
+}
+
+test.describe("a browser in Japanese", () => {
+  test.use({ locale: "ja-JP" });
+
+  test("sees the public pages in Japanese, with the names of the languages in their own language", async ({
+    page,
+  }) => {
+    await open(page, "/sign-in");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+    await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "ログイン", exact: true })).toBeVisible();
+    expect(await offered(page, "言語")).toEqual([
+      "English",
+      "Español",
+      "Português (Brasil)",
+      "简体中文",
+      "日本語",
+    ]);
+    await page.goto("/pricing");
+    await expect(page.getByRole("heading", { level: 1, name: "プランと料金" })).toBeVisible();
+    await expect(page).toHaveTitle(/プランと料金/);
+  });
+});
+
+test.describe("a browser in Simplified Chinese", () => {
+  test.use({ locale: "zh-CN" });
+
+  test("signs up with the language of the page, so the emails come in it", async ({
+    page,
+    request,
+  }) => {
+    await open(page, "/register");
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await page.getByLabel("名字").fill("Wei");
+    await page.getByLabel("姓氏").fill("Zhang");
+    await page.getByLabel("邮箱").fill("wei@example.com");
+    await page.getByLabel("密码", { exact: true }).fill(TEST_PASSWORD);
+    await page.getByRole("button", { name: "注册", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "请查看你的邮箱" })).toBeVisible();
+    expect((await emailTokens(request)).registerLanguage).toBe("zh-CN");
+  });
+});
+
+test.describe("a browser in Traditional Chinese", () => {
+  // What Chrome sends in Taiwan: the bare `zh` means the same script
+  test.use({ extraHTTPHeaders: { "accept-language": "zh-TW,zh;q=0.9" } });
+
+  test("sees the default language: Simplified Chinese is never guessed for it", async ({
+    page,
+  }) => {
+    await open(page, "/sign-in");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  });
+});
+
+test("the language of Preferences applies at once and follows the person to the next sign-in", async ({
+  page,
+}) => {
+  await signIn(page, USERS.client);
+  await open(page, "/account/preferences");
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Português (Brasil)" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.getByRole("combobox", { name: "Idioma" })).toHaveText("Português (Brasil)");
+
+  // Another device: no cookies, a browser in English. The page before the sign-in is in the language of the browser
+  await page.context().clearCookies();
+  await signIn(page, USERS.client);
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.getByRole("heading", { name: "Seu espaço de trabalho" })).toBeVisible();
+});
+
+test("an invitation goes in the language of who invites: the invited person may have no account", async ({
+  page,
+  request,
+}) => {
+  await signIn(page, USERS.owner);
+  await visible(page, "button", "Language: English").click();
+  await page.getByRole("menuitemradio", { name: "日本語" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await open(page, "/org/invitations");
+  await page.getByLabel("メールアドレス", { exact: true }).fill("yui@example.com");
+  await page.getByRole("button", { name: "招待を送信" }).click();
+  await expect
+    .poll(async () =>
+      (await mockCalls(request))
+        .filter((call) => call.path === "/organization_invitation/add")
+        .map((call) => call.language),
+    )
+    .toEqual(["ja"]);
+});
+
+test("the picker offers only the languages the backend also speaks, and none when there is one", async ({
+  page,
+  request,
+}) => {
+  await configureMock(request, { languages: ["en", "pt-BR"] });
+  await open(page, "/sign-in");
+  expect(await offered(page, "Language")).toEqual(["English", "Português (Brasil)"]);
+
+  await configureMock(request, { languages: ["en"] });
+  await open(page, "/sign-in");
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Language/ })).toHaveCount(0);
+  await signIn(page, USERS.client);
+  await expect(page.getByRole("button", { name: /^Language/ })).toHaveCount(0);
+  await open(page, "/account/preferences");
+  await expect(page.getByRole("combobox", { name: "Theme" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Language" })).toHaveCount(0);
+});
