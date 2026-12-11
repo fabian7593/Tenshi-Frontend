@@ -76,7 +76,9 @@ test("the super admin makes a paid plan with a monthly and a yearly price, and i
   state.monthlyId = made?.prices.find((price) => price.interval === "month")?.id ?? 0;
   state.yearlyId = made?.prices.find((price) => price.interval === "year")?.id ?? 0;
 
-  // It shows on /pricing once the list is read again
+  // It shows on /pricing once the list is read again, as a visitor sees it: the free days are offered to visitors and to
+  // customers who did not use them, never to the super admin
+  await page.context().clearCookies();
   await refreshPrices(page);
   await open(page, "/pricing");
   await expect(card(page, code)).toBeVisible();

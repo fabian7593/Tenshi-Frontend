@@ -97,6 +97,9 @@ el primer resultado en vez de cobrar otra vez. La regla de la web:
 - Cuando el backend **sí respondió** (pagó, rechazó, falló, desconocido, `409`), el intento terminó y la clave se olvida. El
   siguiente usa una clave **nueva**, porque un nuevo intento tras un fallo es un pago nuevo. Otro plan tiene su propio
   lugar, así que elegir otro plan a propósito nunca reutiliza la clave del primero.
+- Cuando la web **rechaza la llamada en su puerta** porque otra pestaña cambió de empresa (la ventana «Esta página quedó
+  desactualizada»), la llamada no llegó a nada y no se cobró nada: el intento también terminó y el siguiente usa una clave
+  nueva.
 - Las llamadas que cobran tienen su propio plazo, `TENSHI_API_PAYMENT_TIMEOUT_MS` (30 segundos por defecto): mayor que los
   15 segundos que el backend espera al proveedor (`PAYMENTS.TIMEOUT_MS`), para que la web nunca se rinda antes de que el
   backend responda.

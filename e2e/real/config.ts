@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * Settings of the end-to-end run against the real backend (`playwright.real.config.ts`).
@@ -144,12 +145,22 @@ export function loadRealSetup(source: Record<string, string | undefined> = proce
   // These win over what the file says:
   // - the backend sends the browser back to the web of the run after a payment;
   // - the limit of requests per IP is raised: the web calls the backend from one address (and so do the tests), and every
-  //   page of the web makes several calls, so the limit of a real deployment would stop a run of tests.
+  //   page of the web makes several calls, so the limit of a real deployment would stop a run of tests;
+  // - the job of the renewals runs every minute (every hour in a real deployment), so a test can wait for it;
+  // - the records of the domains under `example.com` come from a file that a test writes (`dns-preload.cjs`).
+  const outboxDir = path.resolve(backendDir, fromFile.TENSHI__EMAIL__OUTBOX_DIR ?? "");
+  const preload = fileURLToPath(new URL("./dns-preload.cjs", import.meta.url)).replaceAll(
+    "\\",
+    "/",
+  );
   const backendEnv: Record<string, string> = {
     ...fromFile,
     TENSHI__PAYMENTS__RETURN_URL: `${webOrigin}/billing/return`,
     TENSHI__PAYMENTS__CANCEL_URL: `${webOrigin}/billing/plans?canceled=1`,
     TENSHI__SERVER__RATE_LIMIT__MAX_REQUESTS: "100000",
+    TENSHI__PLANS__MAINTENANCE_INTERVAL_MINUTES: "1",
+    E2E_DNS_RECORDS: path.join(outboxDir, "dns-records.json"),
+    NODE_OPTIONS: `--require "${preload}"`,
   };
   const trustedProxyKey =
     (fromFile.TENSHI_TRUSTED_PROXY_KEY ?? "") === ""
@@ -185,7 +196,7 @@ export function loadRealSetup(source: Record<string, string | undefined> = proce
     secondWebOrigin: `http://localhost:${secondWebPort}`,
     secondWebPort,
     secondWebEnv: { ...webEnv, TENSHI_FRONTEND_ORIGIN: `http://localhost:${secondWebPort}` },
-    outboxDir: path.resolve(backendDir, fromFile.TENSHI__EMAIL__OUTBOX_DIR ?? ""),
+    outboxDir,
     trustedProxyKey,
     superAdmin: {
       email: fromFile.TENSHI_SUPER_ADMIN_EMAIL ?? "",

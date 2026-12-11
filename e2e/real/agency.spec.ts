@@ -43,17 +43,15 @@ test("an agency creates a client, enters it, hands it over to an invited person 
   await expect(page.getByRole("link", { name: "Real Client" }).first()).toBeVisible();
   await expect(page.getByText("Covered by Agency Co").first()).toBeVisible();
 
-  // The owner of the agency needs a rule to enter: the first role below the owner that the select offers
+  // The first client gives the owner of the agency a rule by itself (backend 2.1p): administrator in all the clients. It
+  // is already saved, so there is nothing to save
   await open(page, "/org/team-access");
   const row = page.getByTestId("rule-org_owner");
-  await row.getByRole("combobox", { name: /Role in the spaces/ }).click();
-  const options = page.getByRole("option");
-  await expect(options.nth(1)).toBeVisible();
-  await options.nth(1).click();
-  await row.getByRole("combobox", { name: /Where/ }).click();
-  await page.getByRole("option", { name: "All clients" }).click();
-  await row.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Rule saved.").first()).toBeVisible();
+  await expect(row.getByRole("combobox", { name: /Role in the spaces/ })).toContainText(
+    "Administrator",
+  );
+  await expect(row.getByRole("combobox", { name: /Where/ })).toContainText("All clients");
+  await expect(row.getByRole("button", { name: "Save" })).toBeDisabled();
 
   // Enter the client
   await open(page, "/org/clients");

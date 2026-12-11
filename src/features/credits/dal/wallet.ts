@@ -127,7 +127,8 @@ export async function getMyHistory(
     query: {
       page: query.page,
       size: query.size,
-      sort: "created_date",
+      // By id: a purchase and the spend right after it often share the same second, and only the id keeps their order
+      sort: "id",
       order: "desc",
       ...(query.type === undefined ? {} : { type: query.type }),
     },

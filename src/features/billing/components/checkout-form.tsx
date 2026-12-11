@@ -9,7 +9,13 @@ import type { AppliedCoupon, CouponProblem } from "../coupon-rules";
 import type { LegalKind, LegalLink } from "@/features/legal";
 import { usePageMark } from "@/lib/drawn-for/use-file-address";
 import { checkoutAction } from "../actions/checkout";
-import { attemptSnapshot, clearAttempt, subscribeAttempts, writeAttempt } from "../attempt-store";
+import {
+  attemptSnapshot,
+  clearAttempt,
+  forgetIfRefused,
+  subscribeAttempts,
+  writeAttempt,
+} from "../attempt-store";
 import { formStays, resultKindOf } from "../checkout-result-rules";
 import type { CheckoutKind } from "../checkout-rules";
 import {
@@ -173,6 +179,7 @@ export function CheckoutForm({
     // Kept BEFORE the call: a reload in the middle of it must find the same key and the same data
     writeAttempt(slot, attempt);
     setMemory(attempt);
+    const unwatch = forgetIfRefused(slot, attempt.key);
     startTransition(async () => {
       try {
         let result: CheckoutState;
@@ -205,6 +212,7 @@ export function CheckoutForm({
         else if (outcome?.kind === "waiting")
           router.push(`/billing/return?payment=${encodeURIComponent(outcome.reference)}`);
       } finally {
+        unwatch();
         busy.current = false;
       }
     });

@@ -70,6 +70,18 @@ async function readChange(): Promise<void> {
   set({ ...state, change: change ?? (state.refused ? { kind: "unknown" } : state.change) });
 }
 
+/**
+ * Who wants the body of a request the server refused at the door (`409`, `CHANGED`): that request reached nothing, so
+ * what it was about (a payment and its `Idempotency-Key`) is over. The checkout uses it to forget its attempt.
+ */
+const refusedBodies = new Set<(body: string) => void>();
+export function onRefusedRequest(listener: (body: string) => void): () => void {
+  refusedBodies.add(listener);
+  return () => {
+    refusedBodies.delete(listener);
+  };
+}
+
 /** The server refused a request of this page: it is of another company or account. */
 function refused(): void {
   // A page without the window (the welcome page, a public one) is drawn again: it has nothing of a company to lose
@@ -105,6 +117,8 @@ function markFetch(): void {
     const answer = await send(input, { ...init, headers });
     // A redirect means that this very request changed the company on its way: Next.js loads the new address by itself
     if (answer.headers.get(DRAWN_FOR_HEADER) !== CHANGED || answer.redirected) return answer;
+    const body = init?.body;
+    if (typeof body === "string") for (const listener of refusedBodies) listener(body);
     refused();
     // Nobody can use the answer: the page stays still under the window until the person chooses
     return new Promise<Response>(() => undefined);

@@ -132,20 +132,37 @@ export function sharedPlans(real: Real): Promise<SharedPlans> {
   return shared;
 }
 
-/** Stops selling every plan the tests made (they all start with `e2e-`). Archived, never deleted. Returns how many. */
+/**
+ * Stops selling every plan the tests made (they all start with `e2e-`). Archived, never deleted. Returns how many. Only the
+ * plans on sale are read, page after page: the archived ones of earlier runs pile up and must not hide the new ones.
+ */
 export async function archiveTestPlans(real: Real): Promise<number> {
   const token = await adminToken(real);
-  const list = await real.api.call("/plan/get_all?size=200", { token });
-  const rows = dig(list.body, "data");
   let archived = 0;
-  for (const row of Array.isArray(rows) ? (rows as unknown[]) : []) {
-    const code = dig(row, "code");
-    const id = dig(row, "id");
-    const status = dig(row, "status");
-    if (typeof code !== "string" || !code.startsWith("e2e-") || typeof id !== "number") continue;
-    if (status === "archived") continue;
-    const done = await real.api.call(`/plan/archive?id=${id}`, { method: "POST", token, body: {} });
-    if (done.status === 200) archived += 1;
+  for (let page = 1; page <= 50; page++) {
+    const list = await real.api.call(`/plan/get_all?size=100&page=${page}&status=active&q=e2e-`, {
+      token,
+    });
+    const rows = dig(list.body, "data");
+    const found = Array.isArray(rows) ? (rows as unknown[]) : [];
+    let done = 0;
+    for (const row of found) {
+      const code = dig(row, "code");
+      const id = dig(row, "id");
+      if (typeof code !== "string" || !code.startsWith("e2e-") || typeof id !== "number") continue;
+      if (dig(row, "status") === "archived") continue;
+      const answer = await real.api.call(`/plan/archive?id=${id}`, {
+        method: "POST",
+        token,
+        body: {},
+      });
+      if (answer.status === 200) done += 1;
+    }
+    archived += done;
+    // An archived plan leaves the list, so the same page is read again until nothing more is archived
+    if (found.length === 0) break;
+    if (done > 0) page -= 1;
+    else if (found.length < 100) break;
   }
   return archived;
 }

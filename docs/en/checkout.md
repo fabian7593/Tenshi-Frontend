@@ -96,6 +96,8 @@ result instead of charging again. The rule of the web:
 - When the backend **did answer** (paid, refused, failed, unknown, `409`), the attempt is over and the key is forgotten.
   The next try uses a **new** key, because a new try after a failure is a new payment. Another plan has its own place, so
   choosing another plan on purpose never reuses the key of the first one.
+- When the web **refuses the call at its door** because another tab changed the company (the window «This page is out of
+  date»), the call reached nothing and nothing was charged: the attempt is over too, and the next try uses a new key.
 - The calls that pay have their own deadline, `TENSHI_API_PAYMENT_TIMEOUT_MS` (30 seconds by default): longer than the 15
   seconds the backend waits for the provider (`PAYMENTS.TIMEOUT_MS`), so the web never gives up before the backend answers.
 - Another request with an old key is refused by the backend with `422`.

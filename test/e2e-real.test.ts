@@ -143,6 +143,12 @@ describe("the settings of the real end-to-end run", () => {
           "http://localhost:3999/billing/plans?canceled=1",
         );
         expect(setup.backendEnv.TENSHI__SERVER__RATE_LIMIT__MAX_REQUESTS).toBe("100000");
+        // The renewals run every minute, and the records of the test domains come from a file next to the outbox
+        expect(setup.backendEnv.TENSHI__PLANS__MAINTENANCE_INTERVAL_MINUTES).toBe("1");
+        expect(setup.backendEnv.E2E_DNS_RECORDS).toBe(
+          path.join(path.resolve(dir), "outbox", "dns-records.json"),
+        );
+        expect(setup.backendEnv.NODE_OPTIONS).toMatch(/^--require ".*\/dns-preload\.cjs"$/);
         expect(setup.outboxDir).toBe(path.join(path.resolve(dir), "outbox"));
         expect(setup.webEnv.TENSHI_API_URL).toBe("http://localhost:4999");
         // The key of the file goes to the web under the name the web reads

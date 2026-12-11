@@ -308,7 +308,8 @@ mensaje del backend.
 
 Úsalo cuando alguien deba tener un plan sin pagar: tu propia empresa, un aliado, un cliente al que quieres compensar, alguien
 que prueba. El diálogo pide tres cosas: **a quién**, **qué plan** y **cuánto dura**. Una línea dice el resto: «No se cobra nada.
-Si la empresa compra un plan, la cortesía termina».
+Si la empresa compra un plan, la cortesía termina». La lista de planes tiene todos los que están a la venta, públicos o
+privados; un plan archivado nunca aparece, aunque haya muchos.
 
 **¿Cuál elijo?** Las tres formas son las que usan los productos de cobro (Chargebee la llama suscripción de cortesía; Stripe la
 hace con un cupón del 100 %), así que es estándar de la industria:

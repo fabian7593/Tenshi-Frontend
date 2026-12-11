@@ -184,6 +184,7 @@
       "billing/actions/subscription.test.ts",
       "billing/actions/subscriptions-admin.test.ts",
       "billing/admin-rules.test.ts",
+      "billing/attempt-store.test.ts",
       "billing/billing-details-rules.test.ts",
       "billing/change-rules.test.ts",
       "billing/checkout-purchase.test.ts",
@@ -219,6 +220,7 @@
       "billing/payment-list-rules.test.ts",
       "billing/payment-rules.test.ts",
       "billing/payments-admin-rules.test.ts",
+      "billing/plan-choices.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
       "billing/plan-fit-rules.test.ts",
@@ -279,6 +281,7 @@
     "tests": [
       "credits/actions/platform.test.ts",
       "credits/components/action-prices.test.tsx",
+      "credits/dal/wallet.test.ts",
       "credits/rules.test.ts"
     ]
   },

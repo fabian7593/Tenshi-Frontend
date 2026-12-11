@@ -1,3 +1,4 @@
+import { onRefusedRequest } from "@/lib/drawn-for/browser";
 import { serializeAttempt, type Attempt } from "./attempt-rules";
 
 /**
@@ -59,6 +60,17 @@ export function clearAttempt(slot: string): void {
     // Nothing to forget
   }
   changed();
+}
+
+/**
+ * While the call of an attempt runs: when the web refuses that very call at the door because another tab changed the
+ * company (`409`, the window «This page is out of date»), nothing reached the backend, so the attempt is over like after
+ * any clear answer and the next try gets a new key. Returns the end of the watch.
+ */
+export function forgetIfRefused(slot: string, key: string): () => void {
+  return onRefusedRequest((body) => {
+    if (body.includes(key)) clearAttempt(slot);
+  });
 }
 
 const arrivalSlot = (reference: string): string => `tenshi.arrival:${reference}`;

@@ -308,7 +308,8 @@ of the backend.
 
 Use it when someone should have a plan without paying: your own company, a partner, a customer you want to make it up to, a
 tester. The dialog asks for three things: **who**, **which plan** and **how long**. One line says the rest: «Nothing is
-charged. If the company buys a plan, the complimentary one ends».
+charged. If the company buys a plan, the complimentary one ends». The list of plans has every plan on sale, public or
+private; an archived plan is never offered, however many there are.
 
 **Which one do I choose?** The three shapes are the ones billing products use (Chargebee calls it a complimentary
 subscription; Stripe does it with a 100 % coupon), so it is industry standard:

@@ -114,6 +114,22 @@ describe("a refused request", () => {
     expect(asked).not.toHaveBeenCalled();
   });
 
+  it("hands its body to who listens: that request reached nothing", async () => {
+    tab.subscribeTab(vi.fn());
+    const bodies = vi.fn();
+    const stop = tab.onRefusedRequest(bodies);
+    await fetch("/billing/checkout", { method: "POST", body: '[{"key":"k-1"}]' });
+    expect(bodies).not.toHaveBeenCalled();
+    answer = refusal;
+    void fetch("/billing/checkout", { method: "POST", body: '[{"key":"k-2"}]' });
+    await settle();
+    expect(bodies).toHaveBeenCalledExactlyOnceWith('[{"key":"k-2"}]');
+    stop();
+    void fetch("/org", { method: "POST", body: "[]" });
+    await vi.waitFor(() => expect(sent).toHaveLength(4));
+    expect(bodies).toHaveBeenCalledTimes(1);
+  });
+
   it("says that the page is out of date when nobody can say what changed", async () => {
     tab.subscribeTab(vi.fn());
     answer = refusal;

@@ -55,7 +55,8 @@ list, and when no action charges the card does not appear. So nobody has to pres
 
 ### 4. The history
 
-Every movement of the wallet, newest first (`GET /me/credits/history`), ten rows a page with **Previous** and **Next**; the page
+Every movement of the wallet, newest first (`GET /me/credits/history`, by id, so a purchase and the spend of the same second
+keep their order), ten rows a page with **Previous** and **Next**; the page
 and the filter live in the address (`?page=2&type=consume`), so a link or the back button works. The chips filter by type, and
 the line under the chips explains the type that is chosen:
 

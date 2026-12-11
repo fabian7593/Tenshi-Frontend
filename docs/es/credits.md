@@ -55,7 +55,8 @@ y, si ninguna acción cobra, la tarjeta no aparece. Así nadie tiene que pulsar 
 
 ### 4. El historial
 
-Cada movimiento de la billetera, el más nuevo primero (`GET /me/credits/history`), diez filas por página con **Anterior** y
+Cada movimiento de la billetera, el más nuevo primero (`GET /me/credits/history`, por id, así una compra y el gasto del
+mismo segundo mantienen su orden), diez filas por página con **Anterior** y
 **Siguiente**; la página y el filtro viven en la dirección (`?page=2&type=consume`), así que un enlace o el botón de atrás
 funcionan. Los chips filtran por tipo y la línea bajo los chips explica el tipo elegido:
 
