@@ -33,9 +33,13 @@ four numbers, and with no credits it says so instead of drawing an empty circle.
 ### 2. The packs
 
 The packs on sale (`GET /me/credits/packs`, only the active ones, in the order of the platform). Pressing **Buy** opens the
-same checkout as a plan (`/billing/checkout?kind=pack&price=<id of the pack>`): the order shows the pack and its credits, the
-customer picks the way to pay and presses one button. Who may buy: the owner and anyone with `organization.billing` (in a
+same checkout as a plan (`/billing/checkout?kind=pack&price=<id of the pack>`): the order shows the pack, its credits and what is
+charged (`GET /me/credits/packs/:id/quote`), and the customer picks the way to pay and presses one button. Who may buy: the owner and anyone with `organization.billing` (in a
 single-company app, the user); the others see a line that says whom to ask.
+
+Example: Olga redeemed a coupon of 20 %. The pack of $5 says «Price $5 · Coupon SUMMER20 − $1 · Total today $4», and $4 is what she pays. A
+coupon that is only for some plans takes nothing off a pack, and neither does the [balance](subscriptions.md#the-balance), which is for the
+plan.
 
 **The credits count only when the payment is `succeeded`.** A declined card, a payment that is still pending (a bank transfer
 waiting for approval) or a refunded one add nothing, and the screen never says «bought» before the backend does. The success

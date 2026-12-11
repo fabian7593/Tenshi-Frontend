@@ -651,3 +651,179 @@ The owner's rule: **a seat is the place of one person, and anybody understands w
   light and dark axe, a pass in pt-BR and another in ja; `e2e/real/seats.spec.ts` against the real backend.
 - **Backend gaps noted.** There is no quote of a first purchase per person. The console list of subscriptions names the plans with
   their original text. There is no read of a payment by its reference.
+
+## 20. One tab, one company, and exact money (phase 2l)
+
+The independent review of phase 2 found screens that were not telling the truth: a tab that showed Acme and charged Globex, amounts
+a hundred times too big, a form of payment that stayed blank. The rule of this phase: **the screen says on which company you act, how
+much is charged and what is going to happen**, and the server holds it.
+
+### 20.1 One document, one holder
+
+**The problem.** One cookie holds the session of the whole browser. Olga has Acme in a tab, goes to Globex in another one, returns to the
+first and presses Pay: the page said Acme and Globex paid. The same happened with an invitation, a new name or a cancellation.
+
+**The mechanism.** Every document is drawn for somebody and says for whom: `<html data-drawn-for="account/company[/support]">` (`-`
+for a visitor). `watchTab()` (`instrumentation-client.ts`) adds that mark to every request of the page to this web, with the header
+`x-tenshi-drawn-for`. The proxy compares it with the session (`doorFor`, `src/lib/drawn-for/mark.ts`, pure) and decides:
+
+| The request                                           | The mark is the one of the session | It is another one, or there is none                                                              |
+| ----------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A Server Action, a form, any write                    | goes on                            | **409 and nothing runs**. The page opens the window that says what changed                         |
+| A page asked by the router (RSC)                      | goes on                            | 409: never the frame of one company with the data of another                                     |
+| A whole document (typing the address, F5)             | goes on                            | goes on: it draws itself for whoever is signed in now                                            |
+| A file to download (the mark is in `?drawn_for=`)     | goes on                            | a page that says why there is no file                                                            |
+| The session changed between a visitor and an account  | goes on                            | 409 without the window: Next.js loads the whole page, and it is the right one                     |
+
+**Why here.** The alternatives were: (a) each action sends the company of its screen: it protects only the ones that remember it, and
+the generator writes new ones; (b) a check in `requireContext`: some actions and routes read the session without it, and they run
+some code before; (c) the company in the address (`/acme/billing`): it moves every route, link and return address of the product; (d) a
+cookie with the company of the tab: cookies belong to all the tabs. The proxy sees everything before any code runs, so an action nobody has written yet is
+already behind the door. The company is compared, and not the id of the session: a session that was renewed is the same person in the
+same company.
+
+**What keeps it.** `src/lib/proxy/drawn-for.test.ts` walks the file system: every file of actions and every route handler has to be
+refused with the mark of another company, and the few GET routes that belong to nobody are a closed list. A file to download outside
+`FILE_ROUTES` fails there.
+
+**The comfort.** The tabs tell each other (`BroadcastChannel`) and ask when they come back to the front (`GET /api/drawn-for`), so the window
+(`OtherTabDialog`) almost always shows before anything is pressed: «You switched to Globex in another tab», **Continue in Globex** and
+**Back to Acme**. The way back keeps the page with what was typed, and is offered only when the person can still enter. It also says
+a closed session, another account, and a support visit that started or ended. It cannot be dismissed: under it there is a page of
+another company. At the own domain of a company it works the same (each address has its own cookie and its own tabs). An account
+with one company, or an app without companies, never meets it.
+
+**The trap.** The web read `org_id` of the token, a name only the mock wrote; the backend writes `id`, `org`, `org_role` and
+`sup`. The mark is made of the real ones, and the mock signs them now. The names live in one constant (`CLAIM`, `src/lib/session/claims.ts`)
+whose type the mock and the tests sign with, so a name the backend does not have does not compile.
+
+**Without a page.** A file opened from outside (the link of an email, a bookmark, the address bar: the browser says so in `Sec-Fetch-Site`)
+has no mark and is served for the session, as any document: no screen promised another thing. A write with no mark is always refused.
+
+**What the page asks by itself** (the count of the bell and the balance of the top bar, once a minute) uses `peekContext`, which never takes
+the person anywhere. A question that left a moment before the session changed in another tab comes back with the old token refused; going
+to sign in there lost what the person was typing, with their session alive. `requireContext`, which does go to sign in, is for what
+the person does.
+
+**The key of a payment** belongs to one purchase of one company: the slot that remembers an attempt (`attemptSlot`) includes the mark.
+
+### 20.2 The decimals of a currency
+
+One table, `src/lib/i18n/currency.ts`, equal to `Money.ts` of the backend: none for BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV
+XAF XOF XPF, three for BHD IQD JOD KWD LYD OMR TND, two for the rest. `Intl` follows another list (it gives COP, IDR and HUF none), so it
+only writes the symbol and the separators, with the decimals it is told. Everything that converts or writes an amount goes through
+`currencyDecimals` and `formatMinorUnits`. A typed separator that is not the one of the language, followed by three digits, is always of thousands.
+
+### 20.3 Every way to the checkout is a new document
+
+The policy that lets the form of the provider draw belongs to the document that was loaded. From the plans, the credits or a notice the
+router changed the page without a new document, and the form stayed blank until F5. Two layers: `CheckoutLink` is the only way to
+write that address (a test looks for any other), and the proxy answers 409 to the router when it asks for a checkout page from a document
+without the policy (`data-pays`), which makes Next.js load it whole. The second one covers back, forward and the redirects of an
+action. No other page opens the sources of a provider.
+
+### 20.4 The rest
+
+- **Free days** are written where the button gives them (`givesTrial`), in `/billing/plans` and in `/pricing` with a session.
+- **The first screen** proposes one thing with a button (`features/home/first-step.ts`): the first of the list of its area the person can
+  open. The text about replacing this page is in the docs, not on the screen.
+- **The tab title** of the session is signed with the name of the brand of the company.
+- **Buttons** never cut their words: `button.tsx` lets a long label take two lines and the button never be narrower than its longest word.
+- **An unknown name** spends the budget of its IP address, and the page of `unavailable` answers 503 ([spec 020, section 8](020-security.md)).
+- **A credit or a discount** is written with its sign by one function (`lowered`), in the order, the dialog and the receipt.
+- **Search engines** may show `/pricing`, `/terms`, `/privacy`, `/register` and `/sign-in` of the main address (`publicPage`, a closed list in a
+  test). The rest stays `noindex`.
+- **Clients of an agency:** to search or filter, the web reads all of them (200 at a time) and pages the result itself. The contract has
+  no search there; when it does, `loadEveryClient` goes away.
+- **The cards of the plans** line up by how many there are (`planColumns`): none alone in the last row. They count the width of their place
+  (container queries), not the one of the screen.
+- **The editor of a notice** opens in the language of the reader; a translation opened from its row, in its own (`openingLanguage`).
+- `/platform/*` for who is not of the platform stays as spec 030 says: 200 with "no access", and no data.
+
+## 21. The screen says the money first (phase 2l, part 2; backend 2.1v)
+
+The rule of section 20 applied to every amount: **what is charged is asked to the backend before anybody presses, and written as it
+comes.** The web has no sum of money left in the checkout.
+
+### 21.1 A purchase is quoted
+
+`loadPurchase` (`features/billing/checkout-purchase.ts`) asks `GET /me/subscription/quote` with the seats and the coupon of the address, and
+`orderOfPurchase` writes it: price, coupon with its code, balance, period, total, and in a trial the day and the amount of the first
+charge. The provisional total of the plans («5 people · $35») is still the web's: there is nobody to quote for.
+
+- **The coupon of a purchase lives in the address** (`&coupon=`). Applying it checks the code (`GET /me/coupons/quote`, for the reasons) and
+  asks the page again, so the order, the total and the button cannot disagree. Discarded: keeping it in the form and correcting the total
+  there, which is how two numbers of the same screen came apart.
+- **One coupon per charge**, the ones of the account first: with one that already lowers the order there is no field. On a renewal the code is
+  redeemed when it is applied (`POST /me/coupons/redeem`); `renew` sends no code any more.
+- A coupon the backend refuses, or that takes nothing off, is dropped and said; the order is drawn without it.
+- A trial that is not there any more is never turned into a payment: back to the plans.
+- The quote needs the right to pay, so who does not have it sees whom to ask and no order.
+- **A pack of credits** has its own quote (`GET /me/credits/packs/{id}/quote`, in `dal/pack-order.ts`): price, coupon already redeemed and
+  total. The balance never pays a pack. Its name comes from the packs on sale, so both are asked at once. There is no field to type a
+  coupon: it is redeemed in My payments, whose list says for which plans each one is (`limited_to_plans`).
+- **With a live subscription, what does not renew is bought** (`isBoughtAnew`): the backend changes only between recurring prices, so a
+  prepaid or lifetime price on either side goes through the purchase, and takes the place of the plan there was. The order says it
+  (`takesPlace`), and what is left of that plan: balance, nothing (it was for life) or nothing to speak of (a trial, a late payment). The
+  quote does not say how much the balance will be, so no number is written. `renews_current: true` replaces nothing.
+- **The day a plan is paid until has one rule** (`paidUntilOf`): `ends_at`, else nothing for a plan for life, else the end of the period.
+  The backend counts months inside a plan paid once, and the answer of a purchase carries no price, so the order says it (`paidOnce`):
+  no «until» after paying, and no «renews by itself» beside a way of paying.
+- **A plan paid for life is the current one in every card** (`isForLife`). Bought in another tab a moment ago, the backend answers
+  `409 lifetime_plan` and the checkout says it in one sentence.
+
+### 21.2 Nothing to pay, nothing to ask
+
+`dueNow` of an order has three values, and the screen follows them: an amount (ways to pay and the button with it), `0` (no way of paying;
+the attempt goes with `provider: null`) and `null` (nothing to pay here: bought a moment ago, or charged by itself; no button). The backend
+answers `payment: null` when nothing was charged, and the success says «Nothing was charged». If it was not free after all it answers `400`,
+and the page says that nothing was charged and leads to the subscription.
+
+### 21.3 The next charge
+
+`nextPaymentOf` (`subscription-rules.ts`) turns `next_charge` and its `charged_by` into one sentence: by itself (with the card), on its way, tried
+again, by hand, late, or nothing to pay. After **resuming**, the subscription is read again: a provider that had already ended it does not
+charge any more, and then `/billing?resumed=1` offers to pay the next period at once instead of on the day of the notice. The `502` of a
+provider that did not answer says that nothing changed. `renews_automatically` is no longer read for the button to pay: `mayPayNow` draws it, here and at the
+checkout, and only for what nobody else charges:
+
+| `charged_by`   | Not late                          | Late (`past_due`)                                                                                         |
+| -------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `customer`     | Pay now, when the notice arrives  | Pay now                                                                                                   |
+| `saved_method` | No button: charged on its day     | Pay now, with any way but the transfer while a retry is left (`atOnce`), and the day the card is tried     |
+| `provider`     | No button                         | No button: `/renew` refuses it, and the provider would charge the same period again                       |
+| `none` | No button: the coupon or the balance covers it all, and it renews by itself | Nothing is asked: no notice |
+
+Paying by hand clears the late state (`active`, `past_due_since: null`) and moves the end of the period; the job claims a retry only while the
+subscription is `past_due`, and the charge reads it again and stops when its period has not ended, so the card is not charged too. A payment that
+still **waits** does not stop a retry: that is why the transfer is left out. The banner of the app leads to the subscription, and offers to pay
+by itself (`toPay`) only when no retry of the card is left. The contract has no call to change the card: paying with a new one is how it changes.
+
+**The balance** (`owner_credit`) is said in the subscription with what it is for. It promises to come off the next payment only when the backend
+already took it off in `next_charge.credit`: a provider that charges by itself charges its full price.
+
+### 21.4 A payment that is not decided
+
+- `pending` or `requires_action` with a `failure_reason` is a refused **try**, not an end: the return page has the view `retry`, and the detail of
+  the payment says it beside the way to go on.
+- `cancelPaymentAction` answers how the payment **ended**: `canceled`, `charged` or `unknown` (a 409 is read from the payment). Only the first
+  one brings the form back; the others open the page that follows that payment.
+
+- A payment that went through **too late** to change the plan becomes balance. The contract does not mark the payment, so the return page
+  says the balance (`OwnerBalance`) with the good news whenever there is one.
+
+### 21.5 Every price on sale can be found
+
+`waysOf` (`plan-rules.ts`) gives the options of the selector of `/pricing`, of **Choose a plan** and of the preview of the editor: every way of
+paying of the active prices above 0 (`wayOf` is its key: type, period and how many), only when one plan has two or more. Order: monthly, yearly,
+other recurring, prepaid, for life; the shortest first. `priceFor` gives the price of a card for that key, else the first one of the plan in the
+same order (before, a price that does not renew went first, because nothing else led to it). Up to three options are buttons; more are a list, at
+every width. What a card says (trial, seats, button, address) comes from that price. The backend lets a plan have two active prices with the same
+way of paying: they are one option and the first is shown.
+
+### 21.6 One time zone
+
+`src/messages/request.ts` gives next-intl the `billing.timezone` of the capabilities, once per request, so every date of the web, on the
+server and in the browser, is the one of the emails and the receipts. A day typed by the platform (the end of a gift, a filter, the life of a
+coupon) starts and ends in that zone too (`src/lib/i18n/day.ts`). Without it, or with a name this server does not know: the zone of the
+server. The file left `src/lib` because it joins the texts and the capabilities of the features, and `lib` does not import them.

@@ -6,5 +6,6 @@ export { createCompanyAction } from "./actions/company";
 export { endSupportAction } from "./actions/console";
 export { InvitationsPage, MembersPage, OrgFrame, OrgHomePage } from "./org-pages";
 export { RoleEditorPage, RolesPage } from "./roles-pages";
+export { OtherTabDialog } from "./components/other-tab-dialog";
 export { SupportBanner } from "./components/support-banner";
 export { SupportModeProvider } from "./components/support-mode";

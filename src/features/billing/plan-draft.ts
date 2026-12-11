@@ -168,10 +168,10 @@ export const EMPTY_PRICE: PriceDraft = {
 };
 
 /** The draft of a price that exists, to change it (the amount comes back as a decimal text). */
-export function priceDraftOf(price: PriceView): PriceDraft {
+export function priceDraftOf(price: PriceView, decimal: "." | ","): PriceDraft {
   return {
     type: price.type,
-    amount: fromMinorUnits(price.amount, minorDigits(price.currency)),
+    amount: fromMinorUnits(price.amount, minorDigits(price.currency), decimal),
     perSeat: price.perSeat,
     interval: price.interval ?? "month",
     intervalCount: String(price.intervalCount),

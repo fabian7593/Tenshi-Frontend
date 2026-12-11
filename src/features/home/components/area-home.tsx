@@ -2,6 +2,7 @@ import { Compass, ShieldOff } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button, EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { FIRST_STEPS, type FirstStep } from "../first-step";
 
 /** The area exists but this person's role does not include it (the menu should not have shown it). */
 export async function NoAccess() {
@@ -21,8 +22,16 @@ export async function NoAccess() {
   );
 }
 
-/** Start page of an area: an elegant empty state until the modules bring their screens. */
-export async function AreaHome({ area, name }: { area: string; name: string }) {
+/** Start page of an area: it says the first thing to do, with its button (`firstStepOf`). */
+export async function AreaHome({
+  area,
+  name,
+  first,
+}: {
+  area: string;
+  name: string;
+  first: FirstStep;
+}) {
   const t = await getTranslations("home");
   return (
     <>
@@ -32,9 +41,16 @@ export async function AreaHome({ area, name }: { area: string; name: string }) {
       />
       <EmptyState
         icon={Compass}
-        title={t("empty.title")}
-        description={t("empty.description")}
+        title={t(`first.${first}.title`)}
+        description={t(`first.${first}.body`)}
         className="md:mt-1"
+        action={
+          <Button asChild variant="primary">
+            <Link href={FIRST_STEPS[first]} data-testid="first-step">
+              {t(`first.${first}.action`)}
+            </Link>
+          </Button>
+        }
       />
     </>
   );

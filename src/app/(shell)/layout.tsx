@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -20,6 +21,7 @@ import {
   listOrganizations,
   loadLocales,
   loadSaas,
+  peekContext,
   requireFrameContext,
 } from "@/features/auth/server";
 import { allNav } from "@/features/navigation";
@@ -28,6 +30,7 @@ import {
   createCompanyAction,
   endSupportAction,
   navFor,
+  OtherTabDialog,
   SupportBanner,
   SupportModeProvider,
 } from "@/features/organizations";
@@ -36,8 +39,10 @@ import { AgencyStrip, agencyStrip, enterClientAction } from "@/features/agency";
 import { clientsTabsShow, listEnterable } from "@/features/agency/server";
 import { currentCompanySite } from "@/features/site/server";
 import { brandCss } from "@/lib/design/brand";
+import { markOf } from "@/lib/drawn-for";
+import { PageMarkProvider } from "@/lib/drawn-for/use-file-address";
 import { NONCE_HEADER } from "@/lib/security/nonce";
-import { clientsAt, existsAtCompany } from "@/lib/site";
+import { clientsAt, existsAtCompany, signedTitle } from "@/lib/site";
 import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
@@ -50,6 +55,15 @@ const actions: ShellActions = {
   createCompany: createCompanyAction,
   enterClient: enterClientAction,
 };
+
+/**
+ * The company's brand signs the tab too: the same name as in the menu. Without one it is the name of the site, also when
+ * the backend does not answer: a title that fails would leave the error page with none.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = (await peekContext())?.context.branding ?? null;
+  return branding === null ? {} : { title: signedTitle(branding.displayName) };
+}
 
 /** Every signed-in page: the session and its context are required here, once per request. */
 export default async function ShellLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -216,7 +230,8 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
         <NeedSheet />
         {/* A consent the backend says is missing (a social sign-up, a new version of the terms) stops the app pages:
             each page calls `requireContext`, which sends the person to `/accept-terms` before it runs, on the server */}
-        {children}
+        <PageMarkProvider value={markOf(session)}>{children}</PageMarkProvider>
+        <OtherTabDialog companyName={context.organization?.name ?? null} />
       </SupportModeProvider>
     </AppShell>
   );

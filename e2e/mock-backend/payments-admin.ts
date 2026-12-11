@@ -65,6 +65,17 @@ const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
   "base64",
 );
+const COMPANIES: Record<string, string> = { "org-1": "Acme Inc.", "org-2": "Globex" };
+
+/** 2.1w: who paid, with names. A payment of a company also names the company; the payment of a person does not. */
+const payerOf = (owner: string) =>
+  owner.startsWith("org-")
+    ? {
+        organization: { id: owner, name: COMPANIES[owner] ?? owner },
+        payer: { id: "user-olga", name: "Olga Owner", email: "olga@example.com" },
+      }
+    : { organization: null, payer: { id: owner, name: "", email: owner } };
+
 const PDF = Buffer.from("%PDF-1.4\n%%EOF\n", "latin1");
 
 export function createPaymentsAdminMock(context: {
@@ -89,6 +100,7 @@ export function createPaymentsAdminMock(context: {
   const row = (record: PaymentRecord) => ({
     ...context.wire(record),
     user_id: record.owner,
+    ...payerOf(record.owner),
     subscription_id: null,
   });
   const refundWire = (record: PaymentRecord, item: RefundRecord) => ({

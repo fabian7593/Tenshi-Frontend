@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
-import { formatMoney } from "../money";
+import { formatMoney, lowered } from "../money";
 import { methodLabel, type Party, type ReceiptView } from "../payment-list-rules";
 
 /** The seller or the buyer of a receipt, as the backend wrote them when it was issued (a snapshot). */
@@ -33,7 +33,7 @@ function PartyBlock({ title, party }: { title: string; party: Party }) {
  * One receipt in full. Every figure and line is the backend's (it is a snapshot made when the payment succeeded, in the
  * language of that day); the page works nothing out. The PDF goes through the web, so the token stays on the server.
  */
-export function ReceiptDetail({ receipt }: { receipt: ReceiptView }) {
+export function ReceiptDetail({ receipt, pdfHref }: { receipt: ReceiptView; pdfHref: string }) {
   const t = useTranslations("billing.receipts");
   const format = useFormatter();
   const locale = useLocale();
@@ -44,11 +44,7 @@ export function ReceiptDetail({ receipt }: { receipt: ReceiptView }) {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <CardTitle>{t("number", { number: receipt.number })}</CardTitle>
         <Button asChild variant="secondary" size="sm">
-          <a
-            href={`/billing/receipts/${String(receipt.id)}/pdf`}
-            download
-            data-testid="receipt-pdf"
-          >
+          <a href={pdfHref} data-testid="receipt-pdf">
             <Download aria-hidden="true" />
             {t("download")}
           </a>
@@ -87,13 +83,13 @@ export function ReceiptDetail({ receipt }: { receipt: ReceiptView }) {
             {receipt.discount > 0 ? (
               <tr className="border-b border-border">
                 <td className="py-2">{t("discount")}</td>
-                <td className="py-2 text-end">{`− ${money(receipt.discount)}`}</td>
+                <td className="py-2 text-end">{lowered(money(receipt.discount))}</td>
               </tr>
             ) : null}
             {receipt.creditApplied > 0 ? (
               <tr className="border-b border-border">
                 <td className="py-2">{t("credit")}</td>
-                <td className="py-2 text-end">{`− ${money(receipt.creditApplied)}`}</td>
+                <td className="py-2 text-end">{lowered(money(receipt.creditApplied))}</td>
               </tr>
             ) : null}
             <tr>

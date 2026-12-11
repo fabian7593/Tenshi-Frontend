@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeJwt, productionEnv } from "../../../test/helpers";
-import { parseEnvironment } from "../config/schema";
-import { resetConfigForTests } from "../config/server";
+import { fakeJwt, productionEnv } from "../../test/helpers";
+import { parseEnvironment } from "@/lib/config/schema";
+import { resetConfigForTests } from "@/lib/config/server";
 
 const jar = new Map<string, string>();
 const incoming = new Map<string, string>();
@@ -13,14 +13,16 @@ vi.mock("next/headers", () => ({
     }),
   headers: () => Promise.resolve({ get: (name: string) => incoming.get(name) ?? null }),
 }));
+const zone = vi.hoisted(() => vi.fn(() => Promise.resolve<string | undefined>(undefined)));
+vi.mock("@/features/auth/server", () => ({ loadTimeZone: zone }));
 vi.mock("next-intl/server", () => ({
   getRequestConfig: (factory: () => Promise<unknown>) => factory,
 }));
 
 const { default: requestConfig } = await import("./request");
-const { createSessionData, sealSession } = await import("../session/payload");
+const { createSessionData, sealSession } = await import("@/lib/session/payload");
 
-type Resolved = { locale: string; messages: { common: { signIn: string } } };
+type Resolved = { locale: string; timeZone?: string; messages: { common: { signIn: string } } };
 const resolve = async () => await (requestConfig as unknown as () => Promise<Resolved>)();
 
 beforeEach(() => {
@@ -39,6 +41,12 @@ describe("request configuration", () => {
     expect((await resolve()).locale).toBe("es");
     jar.set("tenshi_locale", "en");
     expect((await resolve()).locale).toBe("en");
+  });
+
+  it("writes every date in the zone of the billing dates, or in the one of the server when nobody says", async () => {
+    expect(await resolve()).not.toHaveProperty("timeZone");
+    zone.mockResolvedValueOnce("Asia/Tokyo");
+    expect((await resolve()).timeZone).toBe("Asia/Tokyo");
   });
 
   it("falls back to English", async () => {

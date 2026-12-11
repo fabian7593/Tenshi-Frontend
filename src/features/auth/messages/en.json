@@ -11,7 +11,8 @@
         "paused": "The client space you were in was paused by its agency, so nobody can enter it for now. Nothing was deleted. Sign in again to go on with your other companies."
       },
       "transferred": "The company now belongs to someone else. Sign in again to continue with your new role.",
-      "resetDone": "Your password was changed. Sign in with the new one."
+      "resetDone": "Your password was changed. Sign in with the new one.",
+      "metaDescription": "Sign in to your account."
     },
     "errors": {
       "accountNotConfirmed": "Confirm your email to sign in. We sent you a link when you registered.",

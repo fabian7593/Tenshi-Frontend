@@ -40,16 +40,8 @@
         "noPrice": "No charge",
         "choose": "Choose a plan",
         "change": "Change plan",
-        "nextCharge": "Next charge"
-      },
-      "renewal": {
-        "autoCard": "Renews by itself on {date} with {brand} •••• {last4}.",
-        "auto": "Renews by itself on {date}.",
-        "manualNotice": "You pay each period yourself. We remind you on {date}.",
-        "manual": "You pay each period yourself.",
-        "ends": "Ends on {date} and is not renewed.",
-        "trialEnds": "The free trial ends on {date}.",
-        "autoWallet": "Renews by itself on {date} with {brand}."
+        "nextCharge": "Next charge",
+        "noEnd": "No end date"
       },
       "scheduled": {
         "text": "Changes to {plan} on {date}.",
@@ -67,11 +59,15 @@
         "trialNoCard": "Your free trial ends on {date}. Before then, choose how you will pay to keep the plan.",
         "payDue": "It is time to pay: this period ends on {date}.",
         "payNow": "Pay now",
-        "chooseHow": "Choose how to pay"
+        "chooseHow": "Choose how to pay",
+        "resumed": "Your plan goes on, but it is not charged by itself any more. Pay the next period before {date}.",
+        "pastDueSaved": "Your saved card could not be charged. You can pay now another way.",
+        "retrySaved": "Meanwhile, we try it again on {date}."
       },
       "resume": {
         "button": "Resume subscription",
-        "done": "Subscription resumed. It renews as usual."
+        "done": "Subscription resumed. It renews as usual.",
+        "doneByHand": "Subscription resumed. You pay the next period yourself: we remind you before."
       },
       "cancel": {
         "button": "Cancel subscription",
@@ -98,7 +94,23 @@
       "nextCharge": {
         "price": "Price {amount}",
         "discount": "coupon −{amount}",
-        "credit": "credit −{amount}"
+        "credit": "balance −{amount}",
+        "auto": "Charged by itself: {amount} on {date}.",
+        "autoCard": "Charged by itself: {amount} on {date} with {brand} •••• {last4}.",
+        "autoWallet": "Charged by itself: {amount} on {date} with {brand}.",
+        "autoNothing": "Renews by itself on {date} and you pay nothing.",
+        "onItsWay": "The charge of {amount} is on its way.",
+        "retry": "{amount}. The charge is tried again by itself.",
+        "you": "{amount}. You pay it before {date}.",
+        "youLate": "{amount}. You still have to pay it.",
+        "notice": "We remind you on {date}."
+      },
+      "ends": "Ends on {date} and is not renewed.",
+      "balance": {
+        "have": "You have {amount} in your balance.",
+        "next": "It comes off your next payment of the plan by itself.",
+        "buying": "It comes off by itself when you pay for a plan.",
+        "kept": "It is kept for the payments of your plan."
       }
     },
     "usage": {
@@ -219,7 +231,10 @@
         "renew": "Pay one more period of your plan.",
         "trial": "Save your card to start the free trial. Nothing is charged today.",
         "seats": "You pay today only for the time that is left of your period.",
-        "pack": "Check your pack and choose how to pay. The credits arrive when the payment is confirmed."
+        "pack": "Check your pack and choose how to pay. The credits arrive when the payment is confirmed.",
+        "free": "Check your order and press the button: there is nothing to pay today.",
+        "trialFree": "Check your order and start the free trial. We do not ask for a card.",
+        "owned": "This is the plan you have."
       },
       "back": "Back",
       "order": {
@@ -233,18 +248,26 @@
         "newPeriod": "New period",
         "newPeriodRange": "{start} to {end}",
         "afterTrial": "Charged on {date}",
-        "nextPeriod": "Period to pay",
-        "renewNote": "One more period of your current plan",
         "total": "Total today",
-        "totalUnknown": "Set by your plan",
         "dueToday": "Charged today",
         "trialNote": "Your free trial lasts {days, plural, one {# day} other {# days}}. You can cancel before it ends and nothing is charged.",
         "discount": "Coupon discount",
-        "creditRenew": "Credit you have",
         "seatsAdded": "Added today",
         "seatsAddedUntil": "{seats, plural, one {# seat} other {# seats}}, paid until {date}",
         "seatsAfter": "From {date}",
-        "downgradeNote": "After this period your plan changes to {plan} on {date}."
+        "downgradeNote": "After this period your plan changes to {plan} on {date}.",
+        "listPrice": "Price",
+        "coupon": "Coupon {code}",
+        "balance": "Your balance",
+        "period": "Period",
+        "forLife": "One payment, with no end",
+        "trialNoteFree": "Your free trial lasts {days, plural, one {# day} other {# days}}. Nothing is charged by itself: when it ends you decide whether to pay.",
+        "afterTrialFree": "To pay from {date}",
+        "takesPlace": {
+          "paid": "It starts today and takes the place of your current plan. What you have not used of it stays in your balance.",
+          "forLife": "It starts today and takes the place of the plan you have for life. That payment is not given back.",
+          "unpaid": "It starts today and takes the place of your current plan."
+        }
       },
       "method": {
         "label": "How do you want to pay?",
@@ -272,14 +295,15 @@
       "pay": {
         "now": "Pay {amount}",
         "renew": "Pay {amount} now",
-        "renewNoAmount": "Pay the next period",
-        "trial": "Save card and start the free trial"
+        "trial": "Save card and start the free trial",
+        "free": "Activate my plan",
+        "trialFree": "Start the free trial"
       },
       "retry": "Try again",
       "readOnly": "Ask the owner or an admin of the company to pay.",
       "readOnlySingle": "You cannot pay this subscription.",
       "noMethods": "There is no way to pay here yet.",
-      "legal": "By paying you accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
+      "legal": "By continuing you accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
       "result": {
         "doneTitle": "Payment confirmed",
         "packTitle": "Credits added",
@@ -303,7 +327,10 @@
         "backToPlans": "Back to the plans",
         "lost": "We got no answer, and the previous payment may have gone through. Press the button to ask again: it will not be charged twice.",
         "refunded": "This payment was refunded",
-        "refundedBody": "The money of payment {reference} went back to you. Nothing is charged now."
+        "refundedBody": "The money of payment {reference} went back to you. Nothing is charged now.",
+        "freeTitle": "Your plan is active",
+        "freeUntil": "Nothing was charged. Your plan is active until {date}.",
+        "nothingCharged": "Nothing was charged: the amount changed, or it was already done in another tab. Check your subscription."
       },
       "failure": {
         "generic": "Try another card or another way of paying.",
@@ -321,8 +348,6 @@
         "remove": "Remove",
         "applied": "Coupon {code}",
         "discount": "{duration, select, once {Takes {amount} off the first charge.} repeating {Takes {amount} off, for {charges, plural, one {# charge} other {# charges}}.} other {Takes {amount} off every charge.}}",
-        "total": "First charge: {amount}",
-        "renewNote": "The final amount, with the credit you have, is confirmed when you pay.",
         "problem": {
           "not_found": "That coupon does not exist. Check the code.",
           "not_redeemable": "That coupon has expired or is no longer valid.",
@@ -332,7 +357,8 @@
           "tooMany": "Too many tries. Wait a moment and try again.",
           "forbidden": "You cannot use coupons in this account.",
           "unavailable": "Coupons are not available right now."
-        }
+        },
+        "redeemNote": "It stays in your account and lowers this payment."
       },
       "panel": {
         "unavailable": "This way of paying could not be opened. Choose another one.",
@@ -346,7 +372,10 @@
         "authFailed": "The bank could not confirm the payment.",
         "retry": "Try again",
         "frameTitle": "Payment page"
-      }
+      },
+      "free": "There is nothing to pay today, so we do not ask how to pay.",
+      "owned": "You already have this plan. There is nothing to pay.",
+      "ownedRenew": "There is nothing to pay now: your plan renews by itself."
     },
     "return": {
       "metaTitle": "Your payment",
@@ -384,7 +413,11 @@
       "tryAgain": "Choose a plan again",
       "toCredits": "Go to my credits",
       "tryAgainPack": "Back to my credits",
-      "notAConfirmation": "Coming back from the payment page does not confirm anything by itself: we wait for the provider to tell us."
+      "notAConfirmation": "Coming back from the payment page does not confirm anything by itself: we wait for the provider to tell us.",
+      "retry": {
+        "title": "The last try did not go through",
+        "button": "Try again"
+      }
     },
     "choose": {
       "metaTitle": "Choose a plan",
@@ -538,6 +571,7 @@
       "companyCard": {
         "title": "Plan",
         "none": "On the default plan: it has no subscription of its own.",
+        "covered": "Its agency, {agency}, pays for it: it has no subscription of its own.",
         "manage": "Subscriptions",
         "plan": "Plan",
         "status": "Status",
@@ -553,16 +587,33 @@
         "title": "Prices are not published yet",
         "body": "There are no plans on sale right now. Come back soon."
       },
-      "interval": {
-        "label": "Billing period",
-        "month": "Monthly",
-        "year": "Yearly",
-        "saving": "Save up to {percent}% with the yearly price"
-      },
       "cta": {
         "trial": "Start free trial",
         "free": "Start free",
         "choose": "Choose {name}"
+      },
+      "way": {
+        "label": "Billing period",
+        "every": {
+          "day": "Every {count} days",
+          "week": "Every {count} weeks",
+          "month": "Every {count} months",
+          "year": "Every {count} years"
+        },
+        "prepaid": {
+          "day": "{count, plural, one {1 day at once} other {# days at once}}",
+          "week": "{count, plural, one {1 week at once} other {# weeks at once}}",
+          "month": "{count, plural, one {1 month at once} other {# months at once}}",
+          "year": "{count, plural, one {1 year at once} other {# years at once}}"
+        },
+        "once": "One-time payment",
+        "saving": "Save up to {percent}% with the yearly price",
+        "each": {
+          "day": "Daily",
+          "week": "Weekly",
+          "month": "Monthly",
+          "year": "Yearly"
+        }
       }
     },
     "card": {
@@ -615,7 +666,8 @@
       },
       "features": {
         "branding": "Your logo and colors",
-        "white_label": "White label: hide our brand"
+        "white_label": "White label: hide our brand",
+        "custom_domain": "The app on your own domain"
       }
     },
     "plans": {
@@ -869,6 +921,7 @@
         "provider": "Method",
         "flow": "How",
         "purpose": "For",
+        "company": "Company",
         "account": "Account",
         "user": "User",
         "refunded": "Given back"
@@ -1171,12 +1224,15 @@
         "refundNote": "{amount} of this payment was given back. Cards and accounts can take a few days to show it.",
         "continue": "Continue to the payment page",
         "cancel": "Cancel this payment",
-        "cancelFailed": "The payment could not be canceled. Try again."
+        "cancelFailed": "The payment could not be canceled. Try again.",
+        "lastTry": "The last try did not go through, and this payment is still open: you can try again.",
+        "wasCharged": "It could not be canceled: it was already charged. Do not pay again.",
+        "beingVerified": "It was not canceled: we are still checking with your bank whether it was charged. Do not pay again."
       }
     },
     "coupons": {
       "title": "Coupons",
-      "description": "Redeem a coupon to discount the next charges of your subscription.",
+      "description": "Redeem a coupon to pay less in your next payments. It is used by itself, one per payment.",
       "empty": "You have not redeemed any coupon.",
       "label": "Coupon code",
       "hint": "The code you were given, with or without capitals.",
@@ -1190,7 +1246,10 @@
       "status": {
         "active": "Active",
         "used": "Used"
-      }
+      },
+      "byProvider": "Your plan is charged by itself. With a coupon you pay the next period yourself, with the discount: we tell you when.",
+      "limited": "Only for {plans}.",
+      "limitedToSome": "Only for some plans."
     },
     "receipts": {
       "metaTitle": "Receipts",

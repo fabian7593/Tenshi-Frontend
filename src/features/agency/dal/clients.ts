@@ -40,8 +40,8 @@ const overviewEnvelope = envelope(overviewWire).extend({
 
 /**
  * `GET /organization/clients/overview`: the numbers over every space (cards by status and plan) and one page of the
- * spaces with their members, plan and whether the agency covers them. The backend has no search yet, so the page the
- * screen shows is filtered by name, status and "handed over" in the web (note in the docs).
+ * spaces with their members, plan and whether the agency covers them. The backend has no search: to look for a space the
+ * web reads them all (`loadEveryClient`).
  */
 export async function loadClients(
   session: SessionData,
@@ -81,6 +81,23 @@ export async function loadClients(
       total: result.value.pagination?.total ?? items.length,
     },
   };
+}
+
+/** The spaces the backend sends in one answer, at most. */
+const PAGE = 200;
+
+/** Every space of the agency, for a search or a filter: the one that is looked for may be in any page of the list. */
+export async function loadEveryClient(session: SessionData): ReturnType<typeof loadClients> {
+  const first = await loadClients(session, { page: 1, size: PAGE });
+  if (!first.ok) return first;
+  const pages = Math.ceil(first.value.total / PAGE);
+  const rows = [...first.value.rows];
+  for (let page = 2; page <= pages; page += 1) {
+    const next = await loadClients(session, { page, size: PAGE });
+    if (!next.ok) return next;
+    rows.push(...next.value.rows);
+  }
+  return { ok: true, value: { ...first.value, rows } };
 }
 
 /** `POST /organization/clients`: a new space, with its name only. Answers `402 client_workspaces_limit` at the limit. */

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { InlineAlert, LoadError, PageHeader, TabNav } from "@/components/ui";
+import { fileAddress, markOf } from "@/lib/drawn-for";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadBilling } from "@/features/auth/server";
 import { pageCrumbs } from "@/features/home";
@@ -16,6 +17,7 @@ import { ReceiptsList } from "./components/receipts-list";
 import { getBillingDetails } from "./dal/billing-details";
 import { listMyCoupons } from "./dal/coupons";
 import { getPaymentDetail, listMyPayments } from "./dal/payments";
+import { getMySubscription } from "./dal/subscription";
 import { getReceipt, listReceipts } from "./dal/receipts";
 import { loadPublicPlans } from "./dal/plans";
 import { PAYMENTS_TABLE } from "./payment-list-rules";
@@ -39,7 +41,8 @@ async function openMoneyPage() {
   const payable =
     !catalog.ok || methodsOf(catalog.value.providers, { savesCard: false }).length > 0;
   if (!payable) notFound();
-  return { denied: false as const, access };
+  const plans = catalog.ok ? catalog.value.plans : [];
+  return { denied: false as const, access, plans };
 }
 
 async function MoneyFrame({
@@ -71,15 +74,17 @@ async function MoneyFrame({
 export async function PaymentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const opened = await openMoneyPage();
   if (opened.denied) return notFound();
-  const { access } = opened;
+  const { access, plans } = opened;
   const [t, state] = await Promise.all([
     getTranslations("billing.payments"),
     searchParams.then((params) => parseTableState(params, PAYMENTS_TABLE)),
   ]);
-  const [list, coupons] = await Promise.all([
+  const [list, coupons, mine] = await Promise.all([
     listMyPayments(access.session, toBackendQuery(state)),
     frontendConfig.PAYMENTS.COUPONS ? listMyCoupons(access.session) : null,
+    frontendConfig.PAYMENTS.COUPONS ? getMySubscription(access.session) : null,
   ]);
+  const charge = mine?.ok === true ? (mine.value.subscription?.nextCharge ?? null) : null;
   return (
     <MoneyFrame title={t("title")} description={t("description")} crumb={t("crumb")}>
       <PaymentsTable
@@ -88,7 +93,13 @@ export async function PaymentsPage({ searchParams }: { searchParams: Promise<Sea
         state={state}
         error={!list.ok}
       />
-      {coupons?.ok === true ? <CouponsCard coupons={coupons.value} /> : null}
+      {coupons?.ok === true ? (
+        <CouponsCard
+          coupons={coupons.value}
+          planNames={Object.fromEntries(plans.map((plan) => [plan.code, plan.name]))}
+          byProvider={charge?.chargedBy === "provider"}
+        />
+      ) : null}
     </MoneyFrame>
   );
 }
@@ -155,7 +166,13 @@ export async function ReceiptDetailPage({ params }: { params: Promise<{ id: stri
   }
   return (
     <MoneyFrame title={t("title")} crumb={receipt.value.number}>
-      <ReceiptDetail receipt={receipt.value} />
+      <ReceiptDetail
+        receipt={receipt.value}
+        pdfHref={fileAddress(
+          `/billing/receipts/${String(receipt.value.id)}/pdf`,
+          markOf(opened.access.session),
+        )}
+      />
     </MoneyFrame>
   );
 }

@@ -2,42 +2,55 @@
 
 import { Tag, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Field, Input } from "@/components/ui";
-import { quoteCouponAction } from "../actions/coupons";
-import { cleanCouponCode, type CouponProblem, type CouponQuote } from "../coupon-rules";
+import { quoteCouponAction, redeemCouponAction } from "../actions/coupons";
+import { cleanCouponCode, type AppliedCoupon, type CouponProblem } from "../coupon-rules";
 import { formatMoney } from "../money";
+import type { CouponState } from "../state";
 
 /**
- * "Have a coupon?" at the checkout. It asks the backend what the code does (`GET /me/coupons/quote`) and writes what the
- * backend answers: the discount and the first charge. The web never works a discount out. The coupon is not redeemed here:
- * it goes with the payment (`coupon_code`), and the backend redeems it once, with the key of the attempt.
+ * "Have a coupon?" at the checkout. The backend says whether the code is good, and then the PAGE is asked again, so the
+ * order, its total and the button always say the same. On a purchase the code stays in the address and goes with the
+ * payment (the backend redeems it there, once). On the next period it is redeemed at once, as the page of coupons does:
+ * it is then a coupon of the account, and the total of the backend already has it.
  */
 export function CouponField({
   priceId,
   seats = null,
   applied,
-  onApplied,
+  found = null,
+  redeems = false,
   disabled,
-  showTotal,
 }: {
   priceId: number;
   /** The seats of the order, only for a price per person. */
   seats?: number | null;
-  /** The quote in force, or `null`. */
-  applied: CouponQuote | null;
-  onApplied: (quote: CouponQuote | null) => void;
+  /** The coupon the order already has, or `null`. */
+  applied: AppliedCoupon | null;
+  /** What was wrong with the coupon of the address. */
+  found?: CouponProblem | null;
+  /** The next period: the coupon is redeemed when it is applied. */
+  redeems?: boolean;
   disabled: boolean;
-  /** The quote says the first charge: the next period of a renewal also has a credit the quote does not know. */
-  showTotal: boolean;
 }) {
   const t = useTranslations("billing.checkout.coupon");
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const address = useSearchParams();
+  const [open, setOpen] = useState(found !== null);
   const [text, setText] = useState("");
-  const [problem, setProblem] = useState<CouponProblem | null>(null);
+  const [problem, setProblem] = useState<CouponProblem | null>(found);
   const [pending, startTransition] = useTransition();
-  const money = (minor: number, currency: string) => formatMoney(minor, currency, locale);
+
+  /** The same address with this coupon, or with none: the server quotes the order again. */
+  const goWith = (code: string | null) => {
+    const next = new URLSearchParams(address);
+    if (code === null) next.delete("coupon");
+    else next.set("coupon", code);
+    router.replace(`?${next.toString()}`, { scroll: false });
+  };
 
   const apply = () => {
     if (pending) return;
@@ -47,14 +60,25 @@ export function CouponField({
     }
     setProblem(null);
     startTransition(async () => {
-      let answer: Awaited<ReturnType<typeof quoteCouponAction>>;
+      let answer: CouponState;
       try {
         answer = await quoteCouponAction(priceId, text, seats);
+        if (answer.code !== undefined && redeems) {
+          const redeemed = await redeemCouponAction(answer.code, crypto.randomUUID());
+          if (redeemed.ok !== true) answer = { problem: redeemed.problem ?? "unavailable" };
+        }
       } catch {
         answer = { problem: "unavailable" };
+        // The answer was lost, not necessarily the coupon: the page says what the account has now
+        if (redeems) router.refresh();
       }
-      if (answer.quote !== undefined) onApplied(answer.quote);
-      else setProblem(answer.problem ?? "unavailable");
+      const { code } = answer;
+      if (code === undefined) setProblem(answer.problem ?? "unavailable");
+      // A redeemed coupon already drew the page again
+      else if (!redeems)
+        startTransition(() => {
+          goWith(code);
+        });
     });
   };
 
@@ -72,10 +96,13 @@ export function CouponField({
           <Button
             variant="ghost"
             size="sm"
+            loading={pending}
             disabled={disabled}
             onClick={() => {
-              onApplied(null);
               setText("");
+              startTransition(() => {
+                goWith(null);
+              });
             }}
             data-testid="coupon-remove"
           >
@@ -83,19 +110,14 @@ export function CouponField({
             {t("remove")}
           </Button>
         </div>
-        <p className="m-0 text-muted" data-testid="coupon-discount">
-          {t("discount", {
-            amount: money(applied.discountAmount, applied.currency),
-            charges: applied.discount.charges ?? 0,
-            duration: applied.discount.duration,
-          })}
-        </p>
-        {showTotal ? (
-          <p className="m-0 font-semibold" data-testid="coupon-total">
-            {t("total", { amount: money(applied.total, applied.currency) })}
+        {applied.quote === null ? null : (
+          <p className="m-0 text-muted" data-testid="coupon-discount">
+            {t("discount", {
+              amount: formatMoney(applied.quote.discountAmount, applied.quote.currency, locale),
+              charges: applied.quote.discount.charges ?? 0,
+              duration: applied.quote.discount.duration,
+            })}
           </p>
-        ) : (
-          <p className="m-0 text-muted">{t("renewNote")}</p>
         )}
       </div>
     );
@@ -121,7 +143,11 @@ export function CouponField({
 
   return (
     <div className="flex flex-col gap-2" data-testid="coupon-form">
-      <Field label={t("label")} error={problem === null ? undefined : t(`problem.${problem}`)}>
+      <Field
+        label={t("label")}
+        hint={redeems ? t("redeemNote") : undefined}
+        error={problem === null ? undefined : t(`problem.${problem}`)}
+      >
         {(control) => (
           <div className="flex items-stretch gap-2">
             <Input

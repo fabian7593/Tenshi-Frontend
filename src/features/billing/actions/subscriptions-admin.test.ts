@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   context: ((): Record<string, unknown> => ({}))(),
   request: vi.fn(),
+  zone: vi.fn(() => Promise.resolve("UTC")),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
+vi.mock("next-intl/server", () => ({ getTimeZone: mocks.zone }));
 vi.mock("@/features/auth/server", () => ({
   requireContext: () => Promise.resolve({ session: { at: "token" }, context: mocks.context }),
 }));
@@ -64,6 +66,12 @@ describe("giveSubscriptionAction", () => {
     // A day left over from another choice is not sent
     await giveSubscriptionAction("company", "org-1", "pro", "period", "2099-06-30");
     expect(body()).toEqual({ plan_code: "pro", organization_id: "org-1" });
+  });
+
+  it("ends on the day that was typed, as the customer reads it", async () => {
+    mocks.zone.mockResolvedValueOnce("America/Costa_Rica");
+    await giveSubscriptionAction("company", "org-1", "pro", "until", "2099-06-30");
+    expect(body()).toMatchObject({ current_period_end: "2099-07-01T05:59:59.000Z" });
   });
 
   it("gives the seats with the plan only when somebody wrote them", async () => {

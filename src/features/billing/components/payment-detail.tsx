@@ -7,16 +7,19 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, DescriptionList, InlineAlert } from "@/components/ui";
 import { cancelPaymentAction } from "../actions/payments";
+import { joinSentences } from "@/lib/i18n/format";
 import { formatMoney } from "../money";
-import { actionsOf, rejectionOf, type PaymentDetailView } from "../payment-list-rules";
+import { actionsOf, isOpen, rejectionOf, type PaymentDetailView } from "../payment-list-rules";
 import type { ProofLimits } from "../proof-rules";
+import type { CancelEnd } from "../state";
 import { ManualPayment } from "./manual-payment";
 import { PaymentBadge } from "./payments-table";
 
 /**
  * One payment: its state, amount, date and reference, and what the person may still do with it while it waits: go on to
  * the page of the provider, pay by hand (the instructions, the receipt upload and the state "in review") or cancel it.
- * A payment that was decided offers nothing. The page reads it again after every action; the backend decides.
+ * A payment that was decided offers nothing. A try the provider refused is not an end while the payment still waits: it
+ * says so and the person may try again. The page reads it again after every action; the backend decides.
  */
 export function PaymentDetail({
   payment,
@@ -40,23 +43,29 @@ export function PaymentDetail({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  /** Canceling found out that there was nothing to cancel: it was charged, or its provider does not say yet. */
+  const [tooLate, setTooLate] = useState<Exclude<CancelEnd, "canceled"> | null>(null);
   const rejection = rejectionOf(payment.failureReason);
-  const actions = actionsOf(payment, canManage);
+  // Once it is known that it was charged (or may have been), nothing beside it offers to pay or to try again
+  const actions = actionsOf(payment, canManage && tooLate === null);
   const instructions = actions.manual ? payment.nextAction.manual : null;
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
 
+  const afterCancel = (end: CancelEnd) => {
+    setTooLate(end === "canceled" ? null : end);
+    router.refresh();
+  };
   const cancel = () => {
     setFailed(false);
     startTransition(async () => {
-      let done = false;
+      let end: CancelEnd | undefined;
       try {
-        const answer = await cancelPaymentAction(payment.id);
-        done = answer.ok === true || answer.closed === true;
+        ({ end } = await cancelPaymentAction(payment.id));
       } catch {
-        done = false;
+        end = undefined;
       }
-      if (done) router.refresh();
-      else setFailed(true);
+      if (end === undefined) setFailed(true);
+      else afterCancel(end);
     });
   };
 
@@ -99,7 +108,25 @@ export function PaymentDetail({
             : [{ label: t("detail.paidOn"), value: day(payment.succeededAt) }]),
         ]}
       />
-      {payment.failureReason !== null ? (
+      {tooLate === null ? null : (
+        <InlineAlert tone="warning">
+          <p className="m-0" data-testid="payment-too-late">
+            {t(`detail.${tooLate === "charged" ? "wasCharged" : "beingVerified"}`)}
+          </p>
+        </InlineAlert>
+      )}
+      {payment.failureReason === null ? null : isOpen(payment.status) ? (
+        tooLate !== null ? null : (
+          <InlineAlert tone="warning">
+            <p className="m-0" data-testid="payment-last-try">
+              {joinSentences(
+                [t("detail.lastTry"), reasons(failureKey(payment.failureReason))],
+                locale,
+              )}
+            </p>
+          </InlineAlert>
+        )
+      ) : (
         <InlineAlert tone="danger">
           <p className="m-0" data-testid="payment-failure">
             {rejection.rejected
@@ -119,7 +146,7 @@ export function PaymentDetail({
             </Button>
           ) : null}
         </InlineAlert>
-      ) : null}
+      )}
       {payment.amountRefunded > 0 ? (
         <InlineAlert tone="info">
           <p className="m-0" data-testid="payment-refund-note">
@@ -136,9 +163,7 @@ export function PaymentDetail({
           proofs={payment.proofs}
           reviewHours={reviewHours}
           proofLimits={proofLimits}
-          onCanceled={() => {
-            router.refresh();
-          }}
+          onCanceled={afterCancel}
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">

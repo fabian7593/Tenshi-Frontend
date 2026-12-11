@@ -193,7 +193,8 @@ describe("PrivacyPanel", () => {
     );
     expect(screen.getByRole("link", { name: "Download my data" })).toHaveAttribute(
       "href",
-      "/account/privacy/export",
+      // It says who the page was drawn for: another person in another tab does not get this file
+      expect.stringMatching(/^\/account\/privacy\/export\?drawn_for=/),
     );
     expect(screen.getByRole("switch", { name: "News and offers" })).toHaveAttribute(
       "aria-checked",

@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { PlanView, PriceView } from "./plan-rules";
 import {
+  endOf,
   giftOf,
   isCurrentPrice,
+  nextPaymentOf,
+  mayPayNow,
   noticesOf,
   offerFor,
-  renewalOf,
   stateOf,
+  type ChargedBy,
   type CurrentPlanView,
+  type NextChargeView,
+  type SubscriptionPriceView,
   type SubscriptionView,
 } from "./subscription-rules";
 
@@ -34,6 +39,32 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   paymentMethod: { brand: "Visa", last4: "4242" },
   price: null,
   nextCharge: null,
+  ...patch,
+});
+
+const PAID: SubscriptionPriceView = {
+  priceId: 1,
+  amount: 1900,
+  perSeat: false,
+  recurring: true,
+  total: 1900,
+  currency: "USD",
+  interval: "month",
+  intervalCount: 1,
+};
+
+const next = (chargedBy: ChargedBy, patch: Partial<NextChargeView> = {}): NextChargeView => ({
+  chargedBy,
+  priceId: 1,
+  planCode: "pro",
+  amount: 3500,
+  discount: 0,
+  credit: 0,
+  total: 3500,
+  quantity: null,
+  currency: "USD",
+  interval: "month",
+  intervalCount: 1,
   ...patch,
 });
 
@@ -94,43 +125,72 @@ describe("stateOf", () => {
   });
 });
 
-describe("renewalOf", () => {
-  it("says it renews by itself with the card the provider told", () => {
-    expect(renewalOf(sub())).toEqual({
-      kind: "auto",
-      on: "2026-12-27T00:00:00Z",
-      card: { brand: "Visa", last4: "4242" },
-    });
+describe("endOf", () => {
+  it("is the last day of a subscription that was canceled, and only of it", () => {
+    expect(endOf(sub({ cancelAtPeriodEnd: true }))).toBe("2026-12-27T00:00:00Z");
+    expect(endOf(sub())).toBeNull();
+    expect(endOf(null)).toBeNull();
+    expect(endOf(sub({ cancelAtPeriodEnd: true, status: "expired" }))).toBeNull();
+    expect(endOf(sub({ cancelAtPeriodEnd: true, complimentary: true }))).toBeNull();
   });
-  it("invents no card when the payment method is unknown", () => {
-    expect(renewalOf(sub({ paymentMethod: null }))).toEqual({
-      kind: "auto",
-      on: "2026-12-27T00:00:00Z",
+});
+
+describe("nextPaymentOf", () => {
+  const words = (patch: Partial<SubscriptionView>, at = NOW) =>
+    nextPaymentOf(sub(patch), at)?.words;
+  const LATE = new Date("2026-12-27T03:00:00Z");
+
+  it("charged by itself: the amount, the day and the card the provider told", () => {
+    for (const by of ["provider", "saved_method"] as const)
+      expect(nextPaymentOf(sub({ nextCharge: next(by) }), NOW)).toMatchObject({
+        words: "auto",
+        on: "2026-12-27T00:00:00Z",
+        card: { brand: "Visa", last4: "4242" },
+        charge: { total: 3500 },
+        noticeAt: null,
+      });
+  });
+
+  it("the coupon or the balance covers it all: it renews by itself, with no card and no notice to pay", () => {
+    const covered = { renewsAutomatically: false, nextCharge: next("none", { total: 0 }) };
+    expect(nextPaymentOf(sub(covered), NOW)).toMatchObject({
+      words: "autoNothing",
       card: null,
+      noticeAt: null,
     });
+    expect(mayPayNow(sub(covered))).toBe(false);
+    // Nothing is asked for it: not when it is late, not when the trial ends
+    const late = { ...covered, status: "past_due", pastDueSince: "2026-12-05T00:00:00Z" } as const;
+    expect(words(late, LATE)).toBe("autoNothing");
+    expect(noticesOf(sub(late), NOW)).toEqual([]);
+    const trial = { status: "trialing", trialEndsAt: "2026-12-17T00:00:00Z" } as const;
+    expect(noticesOf(sub({ ...covered, ...trial }), NOW)).toEqual([]);
   });
-  it("tells the date of the notice to whoever pays by hand", () => {
+
+  it("its day passed and the provider has not told yet: it is on its way, not to be paid by hand", () => {
+    expect(words({ nextCharge: next("provider") }, LATE)).toBe("onItsWay");
+    expect(words({ nextCharge: next("saved_method"), status: "past_due" }, LATE)).toBe("retry");
+  });
+
+  it("paid by hand: says so, never names a card, and says when the notice comes while it has not come", () => {
+    const hand = { nextCharge: next("customer"), renewalNoticeAt: "2026-12-20T00:00:00Z" };
+    expect(nextPaymentOf(sub(hand), NOW)).toMatchObject({
+      words: "you",
+      card: null,
+      noticeAt: "2026-12-20T00:00:00Z",
+    });
+    expect(nextPaymentOf(sub(hand), new Date("2026-12-21T00:00:00Z"))?.noticeAt).toBeNull();
+    expect(words(hand, LATE)).toBe("youLate");
+    expect(words({ ...hand, status: "past_due" }, LATE)).toBe("youLate");
+  });
+
+  it("is nothing when there is no next charge", () => {
+    expect(nextPaymentOf(null, NOW)).toBeNull();
+    expect(nextPaymentOf(sub(), NOW)).toBeNull();
     expect(
-      renewalOf(
-        sub({
-          renewsAutomatically: false,
-          paymentMethod: null,
-          renewalNoticeAt: "2026-12-20T00:00:00Z",
-        }),
-      ),
-    ).toEqual({ kind: "manual", on: "2026-12-27T00:00:00Z", noticeAt: "2026-12-20T00:00:00Z" });
-  });
-  it("says it ends when it is set to end, and when the trial ends", () => {
-    expect(renewalOf(sub({ cancelAtPeriodEnd: true }))?.kind).toBe("ends");
-    expect(renewalOf(sub({ status: "trialing", trialEndsAt: "2026-12-17T00:00:00Z" }))).toEqual({
-      kind: "trialEnds",
-      on: "2026-12-17T00:00:00Z",
-    });
-  });
-  it("says nothing without a subscription or when it is over", () => {
-    expect(renewalOf(null)).toBeNull();
-    expect(renewalOf(sub({ status: "canceled" }))).toBeNull();
-    expect(renewalOf(sub({ status: "expired" }))).toBeNull();
+      nextPaymentOf(sub({ nextCharge: next("provider"), cancelAtPeriodEnd: true }), NOW),
+    ).toBeNull();
+    expect(nextPaymentOf(sub({ nextCharge: next("customer"), status: "expired" }), NOW)).toBeNull();
   });
 });
 
@@ -150,13 +210,27 @@ describe("noticesOf", () => {
     expect(noticesOf(sub(late), NOW)).toEqual([
       {
         kind: "pastDue",
-        byItself: true,
+        by: "provider",
         nextRetryAt: "2026-12-08T00:00:00Z",
         graceEndsAt: "2026-12-12T00:00:00Z",
       },
     ]);
-    const [manual] = noticesOf(sub({ ...late, renewsAutomatically: false }), NOW);
-    expect(manual).toMatchObject({ kind: "pastDue", byItself: false });
+    const [manual] = noticesOf(sub({ ...late, nextCharge: next("customer") }), NOW);
+    expect(manual).toMatchObject({ kind: "pastDue", by: "customer" });
+    const [card] = noticesOf(sub({ ...late, nextCharge: next("saved_method") }), NOW);
+    expect(card).toMatchObject({ by: "saved_method", nextRetryAt: "2026-12-08T00:00:00Z" });
+  });
+
+  it("only what nobody else charges is paid here: by hand, or late because the saved card failed", () => {
+    const may = (chargedBy: ChargedBy, status: SubscriptionView["status"]) =>
+      mayPayNow(sub({ status, nextCharge: next(chargedBy) }));
+    expect(may("customer", "active")).toBe(true);
+    expect(may("customer", "past_due")).toBe(true);
+    expect(may("saved_method", "past_due")).toBe(true);
+    // Not late: the card is charged on its day. And a provider that renews by itself would charge the same period again
+    expect(may("saved_method", "active")).toBe(false);
+    expect(may("provider", "past_due")).toBe(false);
+    expect(mayPayNow(sub({ status: "past_due", nextCharge: null }))).toBe(false);
   });
 
   it("warns that the subscription ends soon, and nothing else after it", () => {
@@ -188,11 +262,15 @@ describe("noticesOf", () => {
   });
 
   it("asks to pay only when the day of the notice came, for whoever pays by hand", () => {
-    const manual = { renewsAutomatically: false, paymentMethod: null } as const;
+    const manual = { nextCharge: next("customer"), paymentMethod: null } as const;
     expect(noticesOf(sub({ ...manual, renewalNoticeAt: "2026-12-20T00:00:00Z" }), NOW)).toEqual([]);
     expect(noticesOf(sub({ ...manual, renewalNoticeAt: "2026-12-06T00:00:00Z" }), NOW)).toEqual([
       { kind: "payDue", on: "2026-12-27T00:00:00Z" },
     ]);
+    // They resumed it a moment ago and nobody charges it any more: the way to pay is there before that day
+    const early = sub({ ...manual, renewalNoticeAt: "2026-12-20T00:00:00Z" });
+    expect(noticesOf(early, NOW, true)).toEqual([{ kind: "resumed", on: "2026-12-27T00:00:00Z" }]);
+    expect(noticesOf(sub(), NOW, true)).toEqual([]);
     // By itself: no notice to pay even if a date came
     expect(noticesOf(sub({ renewalNoticeAt: "2026-12-06T00:00:00Z" }), NOW)).toEqual([]);
   });
@@ -235,7 +313,7 @@ describe("giftOf", () => {
       cancelAtPeriodEnd: true,
       renewalNoticeAt: "2026-12-01T00:00:00Z",
     });
-    expect(renewalOf(gift)).toBeNull();
+    expect(endOf(gift)).toBeNull();
     expect(noticesOf(gift, NOW)).toEqual([]);
   });
 });
@@ -308,16 +386,25 @@ describe("offerFor", () => {
       kind: "buy",
       trialUsed: false,
     });
-    const lifetime = plan("life", [price(9, { type: "lifetime", interval: null })]);
-    expect(
+  });
+
+  it("buys what does not renew, and from what does not renew: the backend changes only recurring prices", () => {
+    const life = plan("life", [price(9, { type: "lifetime", interval: null })]);
+    const of = (item: PlanView, paid: Partial<SubscriptionPriceView>, code = "pro") =>
       offerFor({
         ...base,
-        plan: lifetime,
-        price: lifetime.prices[0] ?? null,
-        current,
-        subscription: sub(),
-      }),
-    ).toEqual({ kind: "none" });
+        plan: item,
+        price: item.prices[0] ?? null,
+        current: { ...current, code },
+        subscription: sub({ planCode: code, price: { ...PAID, ...paid } }),
+      });
+    const buy = { kind: "buy", trialUsed: false };
+    expect(of(life, {})).toEqual(buy);
+    expect(of(team, {})).toEqual({ kind: "change" });
+    expect(of(team, { recurring: false })).toEqual(buy);
+    // Another way to pay the plan they have: prepaid it is bought; for life there is nothing left to buy
+    expect(of(pro, { priceId: 8, recurring: false })).toEqual(buy);
+    expect(of(pro, { priceId: 8, recurring: false, interval: null })).toEqual({ kind: "current" });
   });
 
   it("shows the free plan as current when the account is on it and has no subscription", () => {

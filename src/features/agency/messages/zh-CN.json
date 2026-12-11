@@ -28,7 +28,6 @@
       "membersNoLimit": "{used}",
       "enter": "进入",
       "open": "打开{name}",
-      "pageNote": "搜索和筛选仅适用于本页的客户。",
       "empty": {
         "title": "还没有客户",
         "body": "为你的第一位客户创建空间。它有自己的人员、套餐和数据。"

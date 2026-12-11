@@ -43,6 +43,10 @@ export async function signIn(page: Page, email: string, path = "/sign-in"): Prom
   const chosen = (await page.context().cookies(E2E.webOrigin)).find(
     (cookie) => cookie.name === "tenshi_theme",
   )?.value;
+  // A page left open notices by itself that its session is gone and leaves, which would cut the step of the test
+  await expect(async () => {
+    await page.goto("about:blank");
+  }).toPass();
   await page.goto(path);
   await submitSignIn(page, email);
   await expect(page).not.toHaveURL(/\/sign-in/);
@@ -105,8 +109,15 @@ export async function openOtherSession(request: APIRequestContext, email: string
  */
 export async function refreshPrices(page: Page): Promise<void> {
   await page.waitForTimeout(1100);
-  await page.request.get("/pricing");
+  // A connection that was kept open may be closed by the server just when it is used again: only that is repeated
+  await page.request.get("/pricing", { maxRetries: 2 });
   await page.waitForTimeout(400);
+}
+
+/** The address of a file as the links of this page write it: with the mark of whom the page was drawn for. */
+export async function fileOf(page: Page, path: string): Promise<string> {
+  const mark = (await page.locator("html").getAttribute("data-drawn-for")) ?? "";
+  return `${path}${path.includes("?") ? "&" : "?"}drawn_for=${encodeURIComponent(mark)}`;
 }
 
 /** Pixels the page is wider than the screen (0: nothing scrolls sideways). */
@@ -119,6 +130,31 @@ export async function inLanguage(page: Page, name: string, code: string): Promis
   await page.getByRole("menuitemradio", { name }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", code);
   await page.waitForLoadState("networkidle");
+}
+
+export const LANGUAGES = ["en", "es", "pt-BR", "zh-CN", "ja"] as const;
+const OWN_NAME: Record<string, string> = {
+  en: "English",
+  es: "Español",
+  "pt-BR": "Português (Brasil)",
+  "zh-CN": "简体中文",
+  ja: "日本語",
+};
+
+/** Changes the language of the person who is signed in, from any language (`inLanguage` starts from the English page). */
+export async function speak(page: Page, code: (typeof LANGUAGES)[number]): Promise<void> {
+  const html = page.locator("html");
+  const now = (await html.getAttribute("lang")) ?? "";
+  if (now === code) return;
+  // On a phone the menu is inside another one: it is used at the size of a computer, and the size comes back after it
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 1366, height: 900 });
+  // The button says the language of now with its own name («Idioma: Español»), so it is found in any of them
+  await visible(page, "button", `: ${OWN_NAME[now] ?? now}`).click();
+  await page.locator(`[role="menuitemradio"][lang="${code}"]`).click();
+  await expect(html).toHaveAttribute("lang", code);
+  await page.waitForLoadState("networkidle");
+  if (size !== null) await page.setViewportSize(size);
 }
 
 /** Opens a page and waits until the browser finished loading it, so the first click already finds React awake. */

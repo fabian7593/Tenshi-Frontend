@@ -20,7 +20,7 @@ const KEY = /^[A-Za-z0-9._-]{8,64}$/;
 const isId = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 0;
 
-/** `GET /me/coupons/quote`: what the code does to the first charge of this price. */
+/** `GET /me/coupons/quote`: whether the code is good for this price. What it takes off is in the quote of the purchase. */
 export async function quoteCouponAction(
   priceId: number,
   code: string,
@@ -33,7 +33,7 @@ export async function quoteCouponAction(
   if (clean === null || !isId(priceId) || !isSeats(seats)) return { problem: "invalid" };
   const result = await quoteCoupon(session, { code: clean, priceId, seats });
   if (!result.ok) return { problem: couponProblemOf(errorViewOf(result.error)) };
-  return { quote: result.value };
+  return { code: result.value.code };
 }
 
 /** `POST /me/coupons/redeem`: the coupon is kept for the next charges. The same key twice redeems once. */

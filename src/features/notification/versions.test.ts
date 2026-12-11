@@ -4,11 +4,13 @@ import {
   bodyOfTexts,
   canDeleteVersion,
   fallbackVersion,
+  openingLanguage,
   sameTexts,
   tabLanguages,
   toTemplate,
   trimmed,
   type TemplateVersion,
+  type TemplateView,
   type VersionSource,
   type VersionTexts,
 } from "./versions";
@@ -102,6 +104,25 @@ describe("the tabs", () => {
       "ja",
       "pt-BR",
     ]);
+  });
+});
+
+describe("openingLanguage", () => {
+  const versions: TemplateView["versions"] = [
+    version("5", "en"),
+    version("6", "es"),
+    version("7", "ja"),
+  ];
+
+  it("is the one of the person who reads, when the address is the notice itself", () => {
+    expect(openingLanguage(versions, "5", "es")).toBe("es");
+    // Nobody wrote it in that language: the first version
+    expect(openingLanguage(versions, "5", "pt-BR")).toBe("en");
+  });
+
+  it("is the one of the translation the address asks for", () => {
+    expect(openingLanguage(versions, "7", "es")).toBe("ja");
+    expect(openingLanguage(versions, "99", "es")).toBe("es");
   });
 });
 

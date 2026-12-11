@@ -69,6 +69,7 @@ const mine = (subscription: SubscriptionView): MySubscription => ({
   },
   subscription,
   trialAvailable: false,
+  ownerCredit: [],
   covered: false,
   seats: null,
 });
@@ -182,7 +183,7 @@ describe("the mark of a complimentary plan", () => {
   const card = (subscription: SubscriptionRow) =>
     renderIntl(
       <CompanyPlanCard
-        company={{ id: "org-1", name: "Acme Inc." }}
+        company={{ id: "org-1", name: "Acme Inc.", coveredBy: null }}
         row={subscription}
         plans={plans}
         seatsOn

@@ -32,27 +32,48 @@ acciones que corresponden al estado. El estado es una etiqueta:
 | --------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Plan gratis**             | No hay suscripción: la cuenta tiene el plan por defecto.                  | «Estás en el plan gratis». Botón **Elegir un plan**.                                       |
 | **Prueba gratis**           | La prueba está corriendo.                                                 | Cuándo termina y qué pasa entonces (ver «La prueba gratis»). **Cancelar suscripción**.     |
-| **Activa**                  | El plan está pagado y corriendo.                                          | Cuánto, hasta cuándo y cómo se renueva. **Cambiar de plan**, **Cancelar suscripción**.     |
+| **Activa**                  | El plan está pagado y corriendo.                                          | Cuánto, hasta cuándo y el próximo cobro. **Cambiar de plan**, **Cancelar suscripción**.    |
 | **Pago atrasado**           | El último cobro falló, o el pago de un plan manual se atrasó.             | Hasta cuándo conserva el acceso y (solo si se cobra sola) el día del próximo intento.      |
 | **Termina pronto**          | Se canceló para el final del período.                                     | «Tu suscripción termina el… Conservas el acceso hasta entonces». **Reanudar suscripción**. |
 | **Cancelada** / **Vencida** | Ya terminó.                                                               | La cuenta vuelve al plan por defecto. **Elegir un plan**.                                  |
 | **Un regalo**               | La plataforma dio el plan ([cómo](#regalar-un-plan-el-plan-de-cortesía)). | «Tienes el plan Pro gratis» y hasta cuándo. **Ver planes**.                                |
 
-### Renovación sola o a mano
+### El próximo cobro, solo o a mano
 
-Cada suscripción se renueva de una de dos maneras, y la pantalla nunca las mezcla:
+Una frase dice cuánto, cuándo y quién lo paga. La pantalla nunca mezcla las dos maneras:
 
-- **Sola.** Hay un método de pago guardado y se cobra el día en que termina el período. El texto dice: «Se renueva sola
-  el 27 de diciembre de 2026 con Visa •••• 4242». La tarjeta aparece solo cuando el proveedor de pagos la informó; si
-  no se conoce el método, el texto dice solo «Se renueva sola el 27 de diciembre de 2026» (la web nunca inventa una
-  tarjeta).
-- **A mano.** No se cobra nada solo; el cliente paga cada período. El texto dice «Pagas cada período tú mismo. Te
-  avisamos el 20 de diciembre de 2026». Cuando llega ese día la pantalla muestra «Es hora de pagar» y, si el pago se
-  atrasa, «Tu pago está atrasado. Conservas el acceso hasta…», sin prometer un nuevo intento, porque no lo hay.
+| Quién cobra                                            | Qué dice la pantalla                                                                                   | ¿Hay botón de pagar?                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| **Se cobra solo**: el proveedor, o la tarjeta guardada | «Se cobra solo: $35 el 9 de enero con Visa •••• 4242»                                                  | No: no hay nada que hacer                    |
+| Solo, y su día pasó hace unas horas                    | «El cobro de $35 está en camino»                                                                       | No                                           |
+| Por el proveedor (Stripe, PayPal), y falló             | «$35. El cobro se intenta de nuevo solo», con el día del próximo intento                               | No: se cobraría dos veces                    |
+| Con la tarjeta que guarda Tenshi, y falló              | «No se pudo cobrar tu tarjeta guardada. Puedes pagar ahora de otra forma», y cuándo se prueba otra vez | **Pagar ahora**                              |
+| **A mano**: el cliente paga cada periodo               | «$35. Lo pagas tú antes del 9 de enero. Te avisamos el 2 de enero»                                     | **Pagar ahora**, al llegar el aviso          |
+| A mano, y atrasado                                     | «$35. Te falta pagarlo», y hasta cuándo conserva el acceso                                             | **Pagar ahora**                              |
+| El cupón o el saldo lo cubre todo                      | «Se renueva solo el 9 de enero y no pagas nada»                                                        | No: no hay nada que pagar ni se pide tarjeta |
 
-¿Cuál elijo? (para quien construye la app): la renovación sola es lo que los clientes esperan y pierde menos gente por
-olvido; la manual sirve para facturas, transferencias o mercados donde casi no hay tarjetas. Ambas son estándar de la
+**La tarjeta guardada falló. ¿Qué hace Olga?** Pulsa **Pagar ahora** y paga con otra tarjeta o de otra forma. Su plan deja de estar atrasado y la
+tarjeta vieja no se prueba más para ese periodo. Los próximos periodos siguen la forma con que pagó: una tarjeta que su proveedor guarda se cobra sola; cualquier otra forma se paga a mano. Si no hace nada, la tarjeta guardada se prueba otra vez el día que dice la página. La transferencia no se
+ofrece mientras quede un intento: tarda días y se cobrarían las dos.
+
+La tarjeta aparece solo cuando el proveedor de pagos la informó: la web nunca inventa una. Si algo se descuenta del precio, las partes van
+debajo de la frase: «Precio $40 · cupón −$4 · saldo a favor −$1».
+
+¿Cuál elijo? (para quien construye la app): el cobro solo es lo que los clientes esperan y pierde menos gente por
+olvido; a mano sirve para facturas, transferencias o mercados donde casi no hay tarjetas. Ambas son estándar de la
 industria. No se elige por pantalla: sigue el método de pago de la suscripción.
+
+**Las fechas son las de tu facturación.** Todas las fechas de la web se escriben en la zona horaria del backend (`billing.timezone`), la
+misma de sus correos y recibos: un periodo nunca termina el 8 en la pantalla y el 9 en el correo.
+
+### El saldo a favor
+
+Una empresa puede tener dinero a favor: el tiempo de un plan que pagó y no usó. **Suscripción** lo dice cuando lo hay: «Tienes $5 a favor. Se
+descuenta solo de tu próximo pago del plan». Paga planes, no paquetes de créditos, y nadie tiene que hacer nada: es una línea del pedido y
+del próximo cobro. Cada moneda tiene su propio saldo.
+
+Ejemplo: Olga pagó $49 por Agency y pasó a un plan menor que se paga por adelantado. Los $12 que no usó son su saldo, y el próximo pago
+dice «Saldo a favor − $12».
 
 ## Subir y bajar (la regla)
 
@@ -82,6 +103,20 @@ es una decisión de negocio que esta versión no ofrece.
 Subir: se muestra la cotización con lo que cobra ahora y el diálogo lleva al checkout (**Pagar**), donde solo se paga la
 diferencia y el cambio se aplica cuando el backend dice que el pago salió bien. Donde no hay forma de pagar, el diálogo lo
 dice y solo tiene **Cerrar**; nunca cambia nada sin pagar.
+
+### Un plan por adelantado, o pagado una vez para siempre
+
+Solo un precio que se renueva se cambia por otro que se renueva. Las otras dos formas se **compran**: la tarjeta dice **Elegir Agency**, se
+abre el [checkout](checkout.md#lo-que-dice-el-pedido-antes-de-pagar) y el plan comprado reemplaza al que había.
+
+| Qué tiene Olga                | Qué compra       | Qué dice el pedido                                                                        |
+| ----------------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
+| Pro por mes, o por adelantado | Pro para siempre | «Empieza hoy y reemplaza tu plan actual. Lo que no usaste de él queda como saldo a favor» |
+| Basic para siempre            | Pro              | «Empieza hoy y reemplaza el plan que tienes para siempre. Ese pago no se devuelve»        |
+| Pro para siempre              | Pro              | Nada que comprar: toda tarjeta de Pro dice **Plan actual**                                |
+
+Un plan para siempre muestra **Pagado hasta: Sin fecha de fin**, y uno por adelantado el día en que termina todo lo pagado. A ninguno se le
+vuelve a cobrar, así que el checkout no dice quién lo renueva (tampoco en un [paquete de créditos](credits.md)).
 
 ### Deshacer una baja
 
@@ -202,7 +237,8 @@ se puede omitir.
 Cancelar nunca corta el acceso: la suscripción **termina al final del período**. La pantalla lo dice: «Suscripción
 cancelada. Conservas el acceso hasta el 27 de diciembre de 2026». Hasta entonces el estado es **Termina pronto** y el
 botón es **Reanudar suscripción**. Reanudar borra la cancelación y el plan se renueva como siempre; reanudar no cobra
-nada. La suscripción de una empresa que está por cerrarse no se puede reanudar (la empresa debe cancelar antes el
+nada. Si el proveedor ya la había terminado y no puede volver a cobrar, la página lo dice: «Tu plan sigue, pero ya no se cobra solo»,
+con **Pagar ahora**. Si el proveedor no contesta, nada cambia y la página dice que lo intentes de nuevo. La suscripción de una empresa que está por cerrarse no se puede reanudar (la empresa debe cancelar antes el
 cierre).
 
 ¿Cuál elijo? Cancelar al final del período (lo que hace esta pantalla) es el estándar de la industria porque el cliente
@@ -306,7 +342,9 @@ con fecha termina sola ese día. En cualquier caso la empresa vuelve al plan gra
 
 Cuando la plataforma suspende o cierra una empresa, quienes estaban dentro pierden la sesión en la siguiente petición.
 Llegan a la página de inicio de sesión con un aviso: «La empresa en la que estabas fue suspendida. Se cerró tu sesión» (o
-«cerrada»). El aviso sale una vez, e iniciar sesión de nuevo sirve para sus otras empresas.
+«cerrada»). El aviso sale una vez, e iniciar sesión de nuevo sirve para sus otras empresas. Si la campana o la billetera se enteran
+primero (consultan al backend solas), la sesión termina ahí y la siguiente página de inicio de sesión igual dice por qué:
+la web guarda el motivo cinco minutos en una cookie pequeña (`tenshi_ended`, httpOnly, solo la palabra).
 
 Lo mismo pasa dentro de un espacio de cliente que su agencia pausó: la siguiente página lleva al inicio de sesión con «Su
 agencia pausó el espacio de cliente en el que estabas, así que por ahora nadie puede entrar». Quien intenta cambiarse a un espacio en pausa desde una página

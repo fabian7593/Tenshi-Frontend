@@ -108,7 +108,7 @@ test("a coupon of the super admin takes its discount off, the receipt says it an
   await page.getByTestId("coupon-input").fill(code);
   await page.getByTestId("coupon-apply").click();
   await expect(page.getByTestId("coupon-applied")).toBeVisible();
-  await expect(page.getByTestId("coupon-total")).toContainText("$40");
+  await expect(page.getByTestId("checkout-total")).toContainText("$40");
   await pickCard(page, "Card that works");
   await page.getByTestId("checkout-pay").click();
   await expect(page.getByTestId("checkout-success")).toContainText("Payment confirmed");

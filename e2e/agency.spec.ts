@@ -67,7 +67,7 @@ test.describe("the clients of an agency", () => {
     await expect(page.getByTestId("clients-overview")).toContainText("Pro: 2");
     await expect(page.getByTestId("clients-overview")).not.toContainText("pro: 2");
 
-    // The search works on the page of clients
+    // The search looks in every client, not only in the ones of this page
     await page.getByRole("searchbox", { name: "Search clients" }).fill("Bella");
     await expect(page.getByRole("link", { name: "Casa Cafe" })).toHaveCount(0);
     await page.getByRole("searchbox", { name: "Search clients" }).fill("");

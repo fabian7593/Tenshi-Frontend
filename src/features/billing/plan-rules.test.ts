@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  availableIntervals,
   featuredCode,
   priceFor,
   shapeOf,
   trialNote,
+  wayOf,
+  waysOf,
   yearlySavingPercent,
   type PlanView,
   type PriceView,
@@ -41,52 +42,81 @@ const plan = (code: string, prices: PriceView[] = [], patch: Partial<PlanView> =
   ...patch,
 });
 
-describe("availableIntervals", () => {
-  it("offers the selector only when some plan sells both a monthly and a yearly price", () => {
-    const both = [plan("pro", [price(1), price(2, { interval: "year", amount: 19000 })])];
-    expect(availableIntervals(both)).toEqual(["month", "year"]);
-    expect(availableIntervals([plan("pro", [price(1)])])).toEqual([]);
-    expect(availableIntervals([plan("pro", [price(2, { interval: "year" })])])).toEqual([]);
-  });
-
-  it("splits monthly and yearly across different plans", () => {
-    const split = [plan("a", [price(1)]), plan("b", [price(2, { interval: "year" })])];
-    expect(availableIntervals(split)).toEqual(["month", "year"]);
-  });
-
-  it("ignores archived prices and every-3-months prices", () => {
-    const year = price(2, { interval: "year", status: "archived" });
-    expect(availableIntervals([plan("a", [price(1), year])])).toEqual([]);
-    const quarterly = price(3, { intervalCount: 3 });
-    expect(availableIntervals([plan("a", [quarterly, price(4, { interval: "year" })])])).toEqual(
-      [],
-    );
-  });
-
-  it("is empty without plans", () => {
-    expect(availableIntervals([])).toEqual([]);
-  });
-});
-
-describe("priceFor", () => {
+describe("the ways of paying", () => {
   const month = price(1);
   const year = price(2, { interval: "year", amount: 19000 });
-  const lifetime = price(3, { type: "lifetime", interval: null });
+  const quarter = price(3, { intervalCount: 3, amount: 5100 });
+  const prepaid = price(4, { type: "prepaid", periodCount: 3, amount: 4800 });
+  const forLife = price(5, { type: "lifetime", interval: null, amount: 39900 });
+  const shapes = (...plans: PlanView[]) => waysOf(plans).map((way) => way.shape);
+  const monthly = { kind: "every", interval: "month", count: 1 };
+  const yearly = { kind: "every", interval: "year", count: 1 };
 
-  it("gives the price of the chosen interval", () => {
-    const pro = plan("pro", [month, year]);
-    expect(priceFor(pro, "month")?.id).toBe(1);
-    expect(priceFor(pro, "year")?.id).toBe(2);
+  it("monthly and yearly, the usual two", () => {
+    expect(shapes(plan("pro", [year, month]))).toEqual([monthly, yearly]);
   });
 
-  it("falls back to a price that does not renew, then to any active price", () => {
-    expect(priceFor(plan("life", [month, lifetime]), "year")?.id).toBe(3);
-    expect(priceFor(plan("only-month", [month]), "year")?.id).toBe(1);
+  it("monthly and for life: none of them is hidden", () => {
+    const pro = plan("pro", [forLife, month]);
+    const ways = waysOf([pro]);
+    expect(ways.map((way) => way.shape)).toEqual([monthly, { kind: "once" }]);
+    expect(ways.map((way) => priceFor(pro, way.key)?.id)).toEqual([1, 5]);
+  });
+
+  it("monthly, every three months and yearly: the two of always first", () => {
+    const every3 = { kind: "every", interval: "month", count: 3 };
+    expect(shapes(plan("pro", [quarter, year, month]))).toEqual([monthly, yearly, every3]);
+  });
+
+  it("puts prepaid after what renews, the shortest first, and for life at the end", () => {
+    const half = price(6, { type: "prepaid", periodCount: 6 });
+    const week = price(7, { interval: "week" });
+    expect(shapes(plan("pro", [forLife, half, prepaid, quarter, week, month]))).toEqual([
+      monthly,
+      { kind: "every", interval: "week", count: 1 },
+      { kind: "every", interval: "month", count: 3 },
+      { kind: "prepaid", interval: "month", count: 1, periods: 3 },
+      { kind: "prepaid", interval: "month", count: 1, periods: 6 },
+      { kind: "once" },
+    ]);
+  });
+
+  it("no selector when nobody has anything to choose", () => {
+    expect(waysOf([])).toEqual([]);
+    expect(waysOf([plan("pro", [month])])).toEqual([]);
+    expect(waysOf([plan("pro", [prepaid])])).toEqual([]);
+    expect(waysOf([plan("a", [month]), plan("b", [year])])).toEqual([]);
+    // What is not on sale, and what costs nothing, is no way of paying
+    expect(waysOf([plan("a", [month, { ...year, status: "archived" }])])).toEqual([]);
+    expect(waysOf([plan("a", [month, { ...year, amount: 0 }])])).toEqual([]);
+  });
+
+  it("gathers the ways of every plan as soon as one plan has two", () => {
+    const ways = shapes(plan("a", [month, year]), plan("b", [forLife]));
+    expect(ways).toEqual([monthly, yearly, { kind: "once" }]);
+  });
+
+  it("the same time prepaid is the same way, however it is written", () => {
+    const threeMonths = price(8, { type: "prepaid", intervalCount: 3, periodCount: 1 });
+    expect(wayOf(threeMonths)).toBe(wayOf(prepaid));
+    expect(wayOf(quarter)).not.toBe(wayOf(prepaid));
+  });
+
+  it("every active price of a plan is the one of some way", () => {
+    const pro = plan("pro", [month, year, quarter, prepaid, forLife]);
+    expect(waysOf([pro]).map((way) => priceFor(pro, way.key)?.id)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("a card without the chosen way shows its own: the first one in the same order", () => {
+    expect(priceFor(plan("only-month", [month]), wayOf(year))?.id).toBe(1);
+    expect(priceFor(plan("two", [forLife, month]), wayOf(year))?.id).toBe(1);
+    expect(priceFor(plan("life", [forLife]), wayOf(month))?.id).toBe(5);
   });
 
   it("never gives an archived price, and null to a free plan", () => {
-    expect(priceFor(plan("old", [price(9, { status: "archived" })]), "month")).toBeNull();
-    expect(priceFor(plan("free"), "month")).toBeNull();
+    const old = plan("old", [price(9, { status: "archived" })]);
+    expect(priceFor(old, wayOf(month))).toBeNull();
+    expect(priceFor(plan("free"), wayOf(month))).toBeNull();
   });
 });
 

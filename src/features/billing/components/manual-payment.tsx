@@ -16,6 +16,7 @@ import {
   hasPreview,
   proofProblemOf,
 } from "../proof-rules";
+import type { CancelEnd } from "../state";
 import { uploadProofFile } from "./proof-upload";
 
 type Phase = "choose" | "sending" | "failed";
@@ -73,8 +74,8 @@ export function ManualPayment({
   reviewHours: number;
   /** What a receipt may be (`billing.proof_max_bytes` and `billing.proof_types` of the capabilities). */
   proofLimits?: ProofLimits;
-  /** After the payment was canceled. */
-  onCanceled: () => void;
+  /** After the person canceled: how the payment really ended (it may be charged already). */
+  onCanceled: (end: CancelEnd) => void;
 }) {
   const t = useTranslations("billing.manual");
   const base = useId();
@@ -138,16 +139,15 @@ export function ManualPayment({
   const cancel = async () => {
     setCanceling(true);
     setCancelFailed(false);
-    let done = false;
+    let end: CancelEnd | undefined;
     try {
-      const state = await cancelPaymentAction(paymentId);
-      done = state.ok === true || state.closed === true;
+      ({ end } = await cancelPaymentAction(paymentId));
     } catch {
-      done = false;
+      end = undefined;
     }
     setCanceling(false);
-    if (done) onCanceled();
-    else setCancelFailed(true);
+    if (end === undefined) setCancelFailed(true);
+    else onCanceled(end);
   };
 
   return (

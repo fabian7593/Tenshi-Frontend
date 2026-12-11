@@ -15,6 +15,8 @@ const WHILE_MODAL = ["landmark-one-main", "page-has-heading-one", "region", "ari
 const FIREFOX_DIALOG_CRASH = ["aria-dialog-name"];
 
 export async function expectNoViolations(page: Page, label: string, modal = false): Promise<void> {
+  // The title of a page that comes in parts arrives after its first content
+  await expect(page, `title of ${label}`).toHaveTitle(/\S/);
   // Colors are judged on the final frame, not in the middle of a fade-in
   await page.evaluate(() =>
     Promise.race([

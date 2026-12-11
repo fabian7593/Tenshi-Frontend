@@ -132,7 +132,9 @@ export async function CompanyDetailPage({
       label: t("detail.subscription"),
       value:
         company.subscriptionStatus === null
-          ? t("detail.noSubscription")
+          ? company.coveredBy === null
+            ? t("detail.noSubscription")
+            : t("covered", { agency: company.coveredBy })
           : t.has(`subscription.${company.subscriptionStatus}`)
             ? t(`subscription.${company.subscriptionStatus}`)
             : company.subscriptionStatus,
@@ -199,7 +201,7 @@ export async function CompanyDetailPage({
         <CompanyPlanSection
           session={session}
           context={context}
-          company={{ id: company.id, name: company.name }}
+          company={{ id: company.id, name: company.name, coveredBy: company.coveredBy }}
         />
         <CreditsAdjustSection
           session={session}

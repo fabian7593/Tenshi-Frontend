@@ -38,7 +38,10 @@ direcciones. Esto es lo que mantiene separada a cada una:
 - **Solo entra la gente de esa empresa** y, si es una agencia, la de sus espacios de cliente. A los demás se les cierra la sesión al
   instante y leen por qué.
 - **Ninguna redirección sale de la dirección**, y nada de lo que un visitante escriba en una cabecera decide a dónde va.
-- **Los nombres inventados no cuestan nada.** Las respuestas del backend se recuerdan unos segundos y las preguntas tienen un tope.
+- **Los nombres inventados no cuestan nada.** Las respuestas del backend se recuerdan unos segundos y las preguntas tienen un límite
+  por cada visitante (por dirección IP): quien prueba mil nombres no le cierra la puerta a un cliente que acaba de llegar.
+- **Cuando el backend no contesta** y no hay nada guardado, el visitante lee «No pudimos cargar esta página» con un botón para
+  intentarlo de nuevo, y los buscadores leen un `503`: vuelve más tarde, no hay nada roto.
 - **El certificado de un nombre solo se pide para un dominio comprobado** y en uso
   ([Despliegue](deployment.md#el-candado-de-tu-dominio)).
 
@@ -47,6 +50,40 @@ Dos cosas dependen de ti: el proxy de delante tiene que escribir él mismo `X-Fo
 
 > **¿Es estándar?** Sí. Una app en muchas direcciones, una sesión para cada una y una revisión de dónde sale cada formulario es lo
 > que recomienda OWASP y lo que hacen Shopify o Vercel con los dominios de sus clientes.
+
+## Dos pestañas del mismo navegador
+
+Olga es dueña de Acme y de Globex. Tiene Acme abierta en una pestaña, y en otra cambia a Globex. La sesión es una sola para todo el
+navegador: desde ese momento está en Globex, aunque la primera pestaña siga diciendo Acme. Si ahí pulsara **Pagar**, ¿qué se
+cobraría?
+
+**Nada.** Cada página lleva escrito para quién se dibujó: la cuenta, la empresa y si es una visita de soporte. El navegador lo manda
+con todo lo que esa página pide, y el servidor lo compara con la sesión **antes de que corra ningún código de la app**. Si no es lo
+mismo, no se escribe, no se cobra, no se lee y no se descarga nada.
+
+Lo que Olga ve en la primera pestaña, casi siempre antes de tocar nada:
+
+> **Cambiaste a Globex en otra pestaña.** Esta pestaña todavía muestra Acme.
+> [Volver a Acme] [Seguir en Globex]
+
+- **Volver a Acme** deja la página como estaba, con lo que ella estaba escribiendo. Ahora es la otra pestaña la que avisa.
+- **Seguir en Globex** abre el inicio de Globex.
+- La misma ventana lo dice cuando cierra la sesión, entra con otra cuenta, o empieza o termina una visita de soporte.
+- Quien trabaja en una sola empresa, o una app sin empresas, nunca la ve.
+
+**¿Qué hago en mis propias pantallas?** Nada. Una acción nueva, también las que escribe el generador, queda detrás de esa puerta desde el
+primer día, porque la puerta está delante de todas y no dentro de cada una. Solo un **archivo para descargar** necesita algo: su
+dirección pasa por `useFileAddress` y su ruta va en la lista de `src/lib/drawn-for/mark.ts`. Si se te olvida, falla una prueba.
+
+**¿Y lo que una página lee sola, cada cierto tiempo?** Usa `peekContext()` en vez de `requireContext()`: contesta `null` cuando la sesión ya no
+sirve, y nunca manda a la persona a iniciar sesión mientras escribe.
+
+**¿Qué funciona sin una página?** Abrir algo que solo lee: un archivo cuyo enlace está en un correo o en favoritos (un recibo, una
+exportación) se descarga como siempre, para la empresa de la sesión, porque ninguna página prometía otra cosa. Nada que escriba funciona
+sin la marca, venga de donde venga.
+
+> **¿Es estándar?** El problema es muy conocido (es el «confused deputy» de OWASP). Muchas apps ponen la empresa en la dirección
+> (`/acme/billing`); esta compara la página con la sesión, que protege lo mismo y deja las direcciones cortas.
 
 ## Estilos y la CSP
 

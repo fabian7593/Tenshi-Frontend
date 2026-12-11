@@ -40,16 +40,8 @@
         "noPrice": "Sem cobrança",
         "choose": "Escolher um plano",
         "change": "Mudar de plano",
-        "nextCharge": "Próxima cobrança"
-      },
-      "renewal": {
-        "autoCard": "Renova sozinha em {date} com {brand} •••• {last4}.",
-        "auto": "Renova sozinha em {date}.",
-        "manualNotice": "Você mesmo paga cada período. Lembramos você em {date}.",
-        "manual": "Você mesmo paga cada período.",
-        "ends": "Termina em {date} e não é renovada.",
-        "trialEnds": "O teste grátis termina em {date}.",
-        "autoWallet": "Renova sozinha em {date} com {brand}."
+        "nextCharge": "Próxima cobrança",
+        "noEnd": "Sem data de término"
       },
       "scheduled": {
         "text": "Muda para {plan} em {date}.",
@@ -67,11 +59,15 @@
         "trialNoCard": "Seu teste grátis termina em {date}. Antes disso, escolha como vai pagar para manter o plano.",
         "payDue": "É hora de pagar: este período termina em {date}.",
         "payNow": "Pagar agora",
-        "chooseHow": "Escolher como pagar"
+        "chooseHow": "Escolher como pagar",
+        "resumed": "Seu plano continua, mas não é mais cobrado sozinho. Pague o próximo período antes de {date}.",
+        "pastDueSaved": "Não foi possível cobrar seu cartão salvo. Você pode pagar agora de outra forma.",
+        "retrySaved": "Enquanto isso, tentamos de novo em {date}."
       },
       "resume": {
         "button": "Retomar assinatura",
-        "done": "Assinatura retomada. Ela renova normalmente."
+        "done": "Assinatura retomada. Ela renova normalmente.",
+        "doneByHand": "Assinatura retomada. O próximo período quem paga é você: avisamos antes."
       },
       "cancel": {
         "button": "Cancelar assinatura",
@@ -98,7 +94,23 @@
       "nextCharge": {
         "price": "Preço {amount}",
         "discount": "cupom −{amount}",
-        "credit": "crédito −{amount}"
+        "credit": "saldo a favor −{amount}",
+        "auto": "Cobrado automaticamente: {amount} em {date}.",
+        "autoCard": "Cobrado automaticamente: {amount} em {date} com {brand} •••• {last4}.",
+        "autoWallet": "Cobrado automaticamente: {amount} em {date} com {brand}.",
+        "autoNothing": "Renova sozinho em {date} e você não paga nada.",
+        "onItsWay": "A cobrança de {amount} está a caminho.",
+        "retry": "{amount}. A cobrança é tentada de novo automaticamente.",
+        "you": "{amount}. Você paga antes de {date}.",
+        "youLate": "{amount}. Falta você pagar.",
+        "notice": "Avisamos você em {date}."
+      },
+      "ends": "Termina em {date} e não é renovada.",
+      "balance": {
+        "have": "Você tem {amount} a favor.",
+        "next": "É descontado sozinho do seu próximo pagamento do plano.",
+        "buying": "É descontado sozinho quando você pagar um plano.",
+        "kept": "Fica guardado para os pagamentos do seu plano."
       }
     },
     "usage": {
@@ -219,7 +231,10 @@
         "renew": "Pague mais um período do seu plano.",
         "trial": "Salve seu cartão para começar o teste grátis. Nada é cobrado hoje.",
         "seats": "Hoje você paga só pelo tempo que resta do seu período.",
-        "pack": "Confira seu pacote e escolha como pagar. Os créditos chegam quando o pagamento é confirmado."
+        "pack": "Confira seu pacote e escolha como pagar. Os créditos chegam quando o pagamento é confirmado.",
+        "free": "Confira seu pedido e pressione o botão: hoje você não paga nada.",
+        "trialFree": "Confira seu pedido e comece o teste grátis. Não pedimos cartão.",
+        "owned": "Este é o plano que você tem."
       },
       "back": "Voltar",
       "order": {
@@ -233,18 +248,26 @@
         "newPeriod": "Novo período",
         "newPeriodRange": "{start} a {end}",
         "afterTrial": "Cobrado em {date}",
-        "nextPeriod": "Período a pagar",
-        "renewNote": "Mais um período do seu plano atual",
         "total": "Total hoje",
-        "totalUnknown": "Definido pelo seu plano",
         "dueToday": "Cobrado hoje",
         "trialNote": "Seu teste grátis dura {days, plural, one {# dia} other {# dias}}. Você pode cancelar antes do fim e nada é cobrado.",
         "discount": "Desconto do cupom",
-        "creditRenew": "Crédito que você tem",
         "seatsAdded": "Você adiciona hoje",
         "seatsAddedUntil": "{seats, plural, one {# assento, pago} other {# assentos, pagos}} até {date}",
         "seatsAfter": "A partir de {date}",
-        "downgradeNote": "Depois deste período, seu plano muda para {plan} em {date}."
+        "downgradeNote": "Depois deste período, seu plano muda para {plan} em {date}.",
+        "listPrice": "Preço",
+        "coupon": "Cupom {code}",
+        "balance": "Saldo a favor",
+        "period": "Período",
+        "forLife": "Um só pagamento, sem vencimento",
+        "trialNoteFree": "Seu teste grátis dura {days, plural, one {# dia} other {# dias}}. Nada é cobrado automaticamente: no fim, você decide se paga.",
+        "afterTrialFree": "Para pagar em {date}",
+        "takesPlace": {
+          "paid": "Começa hoje e substitui seu plano atual. O que você não usou dele fica como saldo a favor.",
+          "forLife": "Começa hoje e substitui o plano que você tem para sempre. Esse pagamento não é devolvido.",
+          "unpaid": "Começa hoje e substitui seu plano atual."
+        }
       },
       "method": {
         "label": "Como você quer pagar?",
@@ -272,14 +295,15 @@
       "pay": {
         "now": "Pagar {amount}",
         "renew": "Pagar {amount} agora",
-        "renewNoAmount": "Pagar o próximo período",
-        "trial": "Salvar cartão e começar o teste grátis"
+        "trial": "Salvar cartão e começar o teste grátis",
+        "free": "Ativar meu plano",
+        "trialFree": "Começar o teste grátis"
       },
       "retry": "Tentar de novo",
       "readOnly": "Peça ao proprietário ou a um administrador da empresa para pagar.",
       "readOnlySingle": "Você não pode pagar esta assinatura.",
       "noMethods": "Ainda não há como pagar por aqui.",
-      "legal": "Ao pagar, você aceita os <terms>termos de serviço</terms> e a <privacy>política de privacidade</privacy>.",
+      "legal": "Ao continuar, você aceita os <terms>termos de serviço</terms> e a <privacy>política de privacidade</privacy>.",
       "result": {
         "doneTitle": "Pagamento confirmado",
         "packTitle": "Créditos adicionados",
@@ -303,7 +327,10 @@
         "backToPlans": "Voltar para os planos",
         "lost": "Não recebemos resposta, e o pagamento anterior pode ter sido concluído. Pressione o botão para perguntar de novo: não haverá cobrança em dobro.",
         "refunded": "Este pagamento foi reembolsado",
-        "refundedBody": "O dinheiro do pagamento {reference} voltou para você. Nada é cobrado agora."
+        "refundedBody": "O dinheiro do pagamento {reference} voltou para você. Nada é cobrado agora.",
+        "freeTitle": "Seu plano está ativo",
+        "freeUntil": "Nada foi cobrado. Seu plano está ativo até {date}.",
+        "nothingCharged": "Nada foi cobrado: o valor mudou ou já foi feito em outra aba. Confira sua assinatura."
       },
       "failure": {
         "generic": "Tente outro cartão ou outra forma de pagamento.",
@@ -321,8 +348,6 @@
         "remove": "Remover",
         "applied": "Cupom {code}",
         "discount": "{duration, select, once {Desconta {amount} da primeira cobrança.} repeating {Desconta {amount}, em {charges, plural, one {# cobrança} other {# cobranças}}.} other {Desconta {amount} de cada cobrança.}}",
-        "total": "Primeira cobrança: {amount}",
-        "renewNote": "O valor final, com o crédito que você tem, é confirmado quando você paga.",
         "problem": {
           "not_found": "Esse cupom não existe. Confira o código.",
           "not_redeemable": "Esse cupom expirou ou não é mais válido.",
@@ -332,7 +357,8 @@
           "tooMany": "Muitas tentativas. Espere um momento e tente de novo.",
           "forbidden": "Você não pode usar cupons nesta conta.",
           "unavailable": "Os cupons não estão disponíveis no momento."
-        }
+        },
+        "redeemNote": "Fica salvo na sua conta e dá desconto neste pagamento."
       },
       "panel": {
         "unavailable": "Não foi possível abrir esta forma de pagamento. Escolha outra.",
@@ -346,7 +372,10 @@
         "authFailed": "O banco não conseguiu confirmar o pagamento.",
         "retry": "Tentar de novo",
         "frameTitle": "Página de pagamento"
-      }
+      },
+      "free": "Hoje você não paga nada, então não pedimos como pagar.",
+      "owned": "Você já tem este plano. Não há nada a pagar.",
+      "ownedRenew": "Não há nada a pagar agora: seu plano renova sozinho."
     },
     "return": {
       "metaTitle": "Seu pagamento",
@@ -384,7 +413,11 @@
       "tryAgain": "Escolher um plano de novo",
       "toCredits": "Ir para meus créditos",
       "tryAgainPack": "Voltar para meus créditos",
-      "notAConfirmation": "Voltar da página de pagamento não confirma nada por si só: esperamos o provedor nos informar."
+      "notAConfirmation": "Voltar da página de pagamento não confirma nada por si só: esperamos o provedor nos informar.",
+      "retry": {
+        "title": "A última tentativa não funcionou",
+        "button": "Tentar de novo"
+      }
     },
     "choose": {
       "metaTitle": "Escolha um plano",
@@ -538,6 +571,7 @@
       "companyCard": {
         "title": "Plano",
         "none": "No plano padrão: não tem assinatura própria.",
+        "covered": "Quem paga é a agência, {agency}: não tem assinatura própria.",
         "manage": "Assinaturas",
         "plan": "Plano",
         "status": "Status",
@@ -553,16 +587,33 @@
         "title": "Os preços ainda não foram publicados",
         "body": "Não há planos à venda no momento. Volte em breve."
       },
-      "interval": {
-        "label": "Período de cobrança",
-        "month": "Mensal",
-        "year": "Anual",
-        "saving": "Economize até {percent}% com o preço anual"
-      },
       "cta": {
         "trial": "Começar teste grátis",
         "free": "Começar grátis",
         "choose": "Escolher {name}"
+      },
+      "way": {
+        "label": "Período de cobrança",
+        "every": {
+          "day": "A cada {count} dias",
+          "week": "A cada {count} semanas",
+          "month": "A cada {count} meses",
+          "year": "A cada {count} anos"
+        },
+        "prepaid": {
+          "day": "{count, plural, one {1 dia em um pagamento} other {# dias em um pagamento}}",
+          "week": "{count, plural, one {1 semana em um pagamento} other {# semanas em um pagamento}}",
+          "month": "{count, plural, one {1 mês em um pagamento} other {# meses em um pagamento}}",
+          "year": "{count, plural, one {1 ano em um pagamento} other {# anos em um pagamento}}"
+        },
+        "once": "Pagamento único",
+        "saving": "Economize até {percent}% com o preço anual",
+        "each": {
+          "day": "Diário",
+          "week": "Semanal",
+          "month": "Mensal",
+          "year": "Anual"
+        }
       }
     },
     "card": {
@@ -615,7 +666,8 @@
       },
       "features": {
         "branding": "Seu logo e suas cores",
-        "white_label": "Marca branca: oculta nossa marca"
+        "white_label": "Marca branca: oculta nossa marca",
+        "custom_domain": "O app no seu próprio domínio"
       }
     },
     "plans": {
@@ -869,6 +921,7 @@
         "provider": "Forma",
         "flow": "Como",
         "purpose": "Para",
+        "company": "Empresa",
         "account": "Conta",
         "user": "Usuário",
         "refunded": "Reembolsado"
@@ -1171,12 +1224,15 @@
         "refundNote": "{amount} deste pagamento foram reembolsados. Cartões e contas podem levar alguns dias para mostrar.",
         "continue": "Continuar para a página de pagamento",
         "cancel": "Cancelar este pagamento",
-        "cancelFailed": "Não foi possível cancelar o pagamento. Tente de novo."
+        "cancelFailed": "Não foi possível cancelar o pagamento. Tente de novo.",
+        "lastTry": "A última tentativa não funcionou e este pagamento continua aberto: você pode tentar de novo.",
+        "wasCharged": "Não foi possível cancelar: já tinha sido cobrado. Não pague de novo.",
+        "beingVerified": "Não foi cancelado: estamos confirmando com seu banco se foi cobrado. Não pague de novo."
       }
     },
     "coupons": {
       "title": "Cupons",
-      "description": "Resgate um cupom para ter desconto nas próximas cobranças da sua assinatura.",
+      "description": "Resgate um cupom para pagar menos nos próximos pagamentos. Ele é usado sozinho, um por pagamento.",
       "empty": "Você não resgatou nenhum cupom.",
       "label": "Código do cupom",
       "hint": "O código que você recebeu, com ou sem maiúsculas.",
@@ -1190,7 +1246,10 @@
       "status": {
         "active": "Ativo",
         "used": "Usado"
-      }
+      },
+      "byProvider": "Seu plano é cobrado automaticamente. Com um cupom, você mesmo paga o próximo período, já com o desconto: avisamos quando.",
+      "limited": "Só para {plans}.",
+      "limitedToSome": "Só para alguns planos."
     },
     "receipts": {
       "metaTitle": "Recibos",

@@ -55,6 +55,7 @@
     ],
     "tests": [
       "agency/components/pause-client.test.tsx",
+      "agency/dal/clients.test.ts",
       "agency/rules.test.ts"
     ]
   },
@@ -177,6 +178,7 @@
     "tests": [
       "billing/actions/checkout.test.ts",
       "billing/actions/money-actions.test.ts",
+      "billing/actions/payments.test.ts",
       "billing/actions/plans.test.ts",
       "billing/actions/seats.test.ts",
       "billing/actions/subscription.test.ts",
@@ -184,16 +186,30 @@
       "billing/admin-rules.test.ts",
       "billing/billing-details-rules.test.ts",
       "billing/change-rules.test.ts",
+      "billing/checkout-purchase.test.ts",
       "billing/checkout-result-rules.test.ts",
       "billing/checkout-rules.test.ts",
       "billing/components/billing-screens.test.tsx",
       "billing/components/checkout-form.test.tsx",
+      "billing/components/checkout-link.test.tsx",
+      "billing/components/coupon-field.test.tsx",
+      "billing/components/coupons-card.test.tsx",
+      "billing/components/credit-sign.test.tsx",
       "billing/components/gift.test.tsx",
+      "billing/components/paid-by.test.tsx",
+      "billing/components/pay-way-switch.test.tsx",
+      "billing/components/payment-detail.test.tsx",
       "billing/components/plan-fit.test.tsx",
+      "billing/components/plan-grid.test.tsx",
       "billing/components/provider-panels.test.tsx",
+      "billing/components/return-status.test.tsx",
       "billing/components/seats.test.tsx",
+      "billing/components/subscription-actions.test.tsx",
+      "billing/components/trial-offer.test.tsx",
       "billing/coupon-admin-rules.test.ts",
       "billing/coupon-rules.test.ts",
+      "billing/dal/pack-order.test.ts",
+      "billing/dal/purchase-quote.test.ts",
       "billing/dal/return-host.test.ts",
       "billing/dal/subscription-covered.test.ts",
       "billing/dal/wire.test.ts",
@@ -392,11 +408,13 @@
       "organizations/components/console-tables.test.tsx",
       "organizations/components/invite-form.test.tsx",
       "organizations/components/members-table.test.tsx",
+      "organizations/components/other-tab-dialog.test.tsx",
       "organizations/components/support-banner.test.tsx",
       "organizations/console-rules.test.ts",
       "organizations/dal/console-members.test.ts",
       "organizations/invitations-rules.test.ts",
       "organizations/members-rules.test.ts",
+      "organizations/other-tab.test.ts",
       "organizations/roles-rules.test.ts",
       "organizations/seat-meter.test.ts"
     ]
@@ -421,8 +439,7 @@
     "name": "site",
     "routes": [
       "/page.tsx",
-      "/sign-in",
-      "/site-status/unavailable"
+      "/sign-in"
     ],
     "permissions": [],
     "operations": [

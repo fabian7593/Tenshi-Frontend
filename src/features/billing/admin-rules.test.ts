@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   GIFT_LENGTHS,
   confirmTextOf,
-  dayOf,
-  endOfDay,
   giftSeatsOf,
   isGiftLength,
   lastDayOf,
@@ -75,18 +73,17 @@ describe("a gift", () => {
 });
 
 describe("the last day", () => {
-  it("is the end of a real day, in UTC", () => {
-    expect(endOfDay("2027-03-01")).toBe("2027-03-01T23:59:59.000Z");
-    expect(endOfDay("2027-02-30")).toBeNull();
-    expect(endOfDay("tomorrow")).toBeNull();
-    expect(dayOf("2027-03-01T23:59:59.000Z")).toBe("2027-03-01");
-  });
   it("must be in the future", () => {
     const now = new Date("2026-12-07T12:00:00Z");
-    expect(periodEndIssue("2026-12-08", now)).toBeNull();
-    expect(periodEndIssue("2026-12-07", now)).toBe("past");
-    expect(periodEndIssue("2026-12-01", now)).toBe("past");
-    expect(periodEndIssue("nope", now)).toBe("invalid");
+    expect(periodEndIssue("2026-12-08", now, "UTC")).toBeNull();
+    expect(periodEndIssue("2026-12-07", now, "UTC")).toBe("past");
+    expect(periodEndIssue("2026-12-01", now, "UTC")).toBe("past");
+    expect(periodEndIssue("nope", now, "UTC")).toBe("invalid");
+  });
+  it("is judged by the day it is in the zone of the billing dates", () => {
+    const now = new Date("2026-12-07T20:00:00Z");
+    expect(periodEndIssue("2026-12-08", now, "America/Costa_Rica")).toBeNull();
+    expect(periodEndIssue("2026-12-08", now, "Asia/Tokyo")).toBe("past");
   });
 });
 

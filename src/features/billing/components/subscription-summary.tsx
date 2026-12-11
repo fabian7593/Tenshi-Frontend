@@ -11,24 +11,34 @@ import {
   type DescriptionItem,
 } from "@/components/ui";
 import { joinSentences } from "@/lib/i18n/format";
-import { checkoutHref } from "../checkout-rules";
+import { CheckoutLink } from "./checkout-link";
 import { formatMoney, withPeriod } from "../money";
 import type { PlanOver } from "../plan-fit-rules";
 import {
+  endOf,
   giftOf,
+  nextPaymentOf,
+  mayPayNow,
   noticesOf,
-  renewalOf,
+  paidUntilOf,
   stateOf,
   type MySubscription,
   type Notice,
-  type RenewalLine,
 } from "../subscription-rules";
 import { GiftCard } from "./gift-card";
 import { NextCharge } from "./next-charge";
+import { OwnerBalance } from "./owner-balance";
 import { ScheduledChange } from "./scheduled-change";
 import { SeatsLine } from "./seats-line";
 import { StateBadge } from "./state-badge";
 import { CancelButton, ResumeButton } from "./subscription-actions";
+
+/** What a late payment says first, by who had to charge it. */
+const LATE_WORDS = {
+  provider: "pastDueAuto",
+  saved_method: "pastDueSaved",
+  customer: "pastDueManual",
+} as const;
 
 /**
  * The plan tab of "My subscription": the notices that apply now, the plan with its price, state and dates, how the next
@@ -44,12 +54,15 @@ export function SubscriptionSummary({
   payable,
   cancelReasons,
   pause = null,
+  resumed = false,
 }: {
   /** The backend has a way to pay that this web can use (payments module on): without it there is no "Pay" at all. */
   payable: boolean;
   /** A company: the default plan and what it would not fit, for the cancel dialog ("what will be paused"). */
   pause?: { planName: string; over: readonly PlanOver[] } | null;
   data: MySubscription;
+  /** The cancel was taken back a moment ago (it may be the person who pays from now on). */
+  resumed?: boolean;
   /** When the page was drawn (ISO). */
   now: string;
   canManage: boolean;
@@ -71,6 +84,7 @@ export function SubscriptionSummary({
         planName={plan?.name ?? subscription?.planCode ?? ""}
         seats={subscription?.quantity ?? null}
         until={gift.until}
+        balance={<OwnerBalance data={data} />}
         canManage={canManage}
         payable={payable}
         single={single}
@@ -111,38 +125,17 @@ export function SubscriptionSummary({
             : card(`${shown.words}.${shown.interval}`, { count: shown.count }),
         );
 
-  const renewalText = (line: RenewalLine): string => {
-    switch (line.kind) {
-      case "auto":
-        if (line.card === null) return t("renewal.auto", { date: day(line.on) });
-        // A wallet (the PayPal account) has no card number: the brand alone, never a "null" at the end
-        return line.card.last4 === null
-          ? t("renewal.autoWallet", { date: day(line.on), brand: line.card.brand })
-          : t("renewal.autoCard", {
-              date: day(line.on),
-              brand: line.card.brand,
-              last4: line.card.last4,
-            });
-      case "manual":
-        return line.noticeAt === null
-          ? t("renewal.manual")
-          : t("renewal.manualNotice", { date: day(line.noticeAt) });
-      case "ends":
-        return t("renewal.ends", { date: day(line.on) });
-      case "trialEnds":
-        return t("renewal.trialEnds", { date: day(line.on) });
-    }
-  };
-
   const noticeText = (notice: Notice): string => {
     switch (notice.kind) {
       case "pastDue":
         return joinSentences(
           [
-            notice.byItself ? t("notice.pastDueAuto") : t("notice.pastDueManual"),
-            notice.byItself && notice.nextRetryAt !== null
-              ? t("notice.retry", { date: day(notice.nextRetryAt) })
-              : null,
+            t(`notice.${LATE_WORDS[notice.by]}`),
+            notice.by === "customer" || notice.nextRetryAt === null
+              ? null
+              : t(notice.by === "saved_method" ? "notice.retrySaved" : "notice.retry", {
+                  date: day(notice.nextRetryAt),
+                }),
             notice.graceEndsAt === null
               ? null
               : t("notice.grace", { date: day(notice.graceEndsAt) }),
@@ -157,11 +150,19 @@ export function SubscriptionSummary({
           : t("notice.trialNoCard", { date: day(notice.on) });
       case "payDue":
         return t("notice.payDue", { date: day(notice.on) });
+      case "resumed":
+        return t("notice.resumed", { date: day(notice.on) });
     }
   };
 
-  const renewal = subscription === null ? null : renewalOf(subscription);
-  const next = live && !subscription.cancelAtPeriodEnd ? subscription.nextCharge : null;
+  const endsOn = endOf(subscription);
+  const until =
+    subscription === null
+      ? null
+      : subscription.status === "trialing" && subscription.trialEndsAt !== null
+        ? subscription.trialEndsAt
+        : paidUntilOf(subscription);
+  const next = nextPaymentOf(subscription, new Date(now));
   const items: DescriptionItem[] = [
     { label: t("plan.title"), value: <span className="font-semibold">{plan?.name ?? ""}</span> },
     { label: t("plan.price"), value: price },
@@ -187,19 +188,17 @@ export function SubscriptionSummary({
               subscription.status === "trialing" && subscription.trialEndsAt !== null
                 ? t("plan.trialUntil")
                 : t("plan.paidUntil"),
-            value: day(
-              subscription.status === "trialing" && subscription.trialEndsAt !== null
-                ? subscription.trialEndsAt
-                : subscription.currentPeriodEnd,
-            ),
+            value: until === null ? t("plan.noEnd") : day(until),
           },
         ]),
-    ...(renewal === null
+    ...(endsOn === null
       ? []
       : [
           {
             label: t("plan.renewal"),
-            value: <span data-testid="subscription-renewal">{renewalText(renewal)}</span>,
+            value: (
+              <span data-testid="subscription-renewal">{t("ends", { date: day(endsOn) })}</span>
+            ),
           },
         ]),
     ...(next === null
@@ -207,13 +206,14 @@ export function SubscriptionSummary({
       : [
           {
             label: t("plan.nextCharge"),
-            value: <NextCharge charge={next} />,
+            value: <NextCharge payment={next} />,
           },
         ]),
   ];
 
   const scheduled = subscription?.scheduledChange ?? null;
-  const notices = noticesOf(subscription, new Date(now));
+  const notices = noticesOf(subscription, new Date(now), resumed);
+  const toPay = subscription !== null && mayPayNow(subscription);
   const canCancel = live && !subscription.cancelAtPeriodEnd;
 
   return (
@@ -230,23 +230,17 @@ export function SubscriptionSummary({
             data-testid="subscription-notice"
             data-notice={notice.kind}
           >
-            <p className="m-0 min-w-0 flex-1">{noticeText(notice)}</p>
+            <p className="m-0 min-w-0 grow basis-60">{noticeText(notice)}</p>
             {notice.kind === "ending" && canManage ? <ResumeButton /> : null}
-            {/* Paying the next period: a late one that the provider does NOT renew (when it does, it tries again by
-                itself and there is nothing to press: changing the card is for phase 2c), one that is due by hand, or
-                the end of a trial with no card */}
-            {canManage &&
-            payable &&
-            ((notice.kind === "pastDue" && !notice.byItself) ||
-              notice.kind === "payDue" ||
-              (notice.kind === "trialEnding" && !notice.saved)) ? (
+            {/* Only what may be paid here has a button: what a provider charges is tried again by itself */}
+            {canManage && payable && toPay && notice.kind !== "ending" ? (
               <Button asChild variant="primary" size="sm">
-                <Link
-                  href={checkoutHref({ kind: "renew", planCode: null, priceId: null })}
+                <CheckoutLink
+                  request={{ kind: "renew", planCode: null, priceId: null }}
                   data-testid="pay-now"
                 >
                   {notice.kind === "trialEnding" ? t("notice.chooseHow") : t("notice.payNow")}
-                </Link>
+                </CheckoutLink>
               </Button>
             ) : null}
           </div>
@@ -265,6 +259,7 @@ export function SubscriptionSummary({
           ) : (
             <DescriptionList items={items} />
           )}
+          <OwnerBalance data={data} />
           {scheduled === null ? null : (
             <ScheduledChange
               change={scheduled}

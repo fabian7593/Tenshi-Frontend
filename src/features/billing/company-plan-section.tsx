@@ -17,7 +17,7 @@ export async function CompanyPlanSection({
 }: {
   session: SessionData;
   context: SessionContext;
-  company: { id: string; name: string };
+  company: { id: string; name: string; coveredBy: string | null };
 }) {
   if (!hasModule(context, "billing") || !can(context, "subscription.get_all")) return null;
   const [subscription, plans, saas] = await Promise.all([

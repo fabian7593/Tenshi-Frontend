@@ -1,3 +1,4 @@
+import { endOfDayIn, startOfDayIn } from "@/lib/i18n/day";
 import type { TableSpec } from "@/lib/table";
 import { fromMinorUnits, toMinorUnits } from "./money";
 import type { PaymentRow, ProofView } from "./payment-list-rules";
@@ -27,7 +28,6 @@ export const PAYMENT_PERMISSIONS = {
 export const NOTE_MAX = 250;
 
 /** Whole-day text of a date field. */
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The flows a payment may have, in the order of a filter. */
 export const FILTER_FLOWS = ["direct", "redirect", "embedded", "manual"] as const;
@@ -63,9 +63,13 @@ export interface AdminProofView extends ProofView {
   reviewedBy: string | null;
 }
 
-/** A payment of the list: it also says who paid (the account) and the subscription it paid. */
+/** A payment of the list: it also says who paid (the account and, with companies, the company) and the subscription it paid. */
 export interface AdminPaymentRow extends PaymentRow {
   userId: string | null;
+  /** `null`: without companies, or the company does not exist any more. */
+  company: { id: string; name: string } | null;
+  /** `null`: the account does not exist any more. */
+  payer: { name: string; email: string } | null;
   subscriptionId: number | null;
 }
 
@@ -162,7 +166,7 @@ export function refundAmountOf(
 
 /** The text a person is asked to type before money moves: the amount, as the field of that currency writes it. */
 export const refundConfirmText = (minor: number, decimal: "." | ",", digits: number): string =>
-  fromMinorUnits(minor, digits).replace(".", decimal);
+  fromMinorUnits(minor, digits, decimal);
 
 /** Whether what was typed is the amount of the refund (in either decimal separator, with or without zeros). */
 export function refundConfirmed(
@@ -190,24 +194,24 @@ export const noteIssue = (note: string): "tooLong" | null =>
 /** A key for an attempt that moves money (a UUID): the same one is sent again only for the same request. */
 export const ATTEMPT_KEY = /^[A-Za-z0-9._-]{8,64}$/;
 
-/** The start (`from`) or the end (`to`) of a day as the instant the backend filters by. `null` for a wrong day. */
-export function dayBound(day: string, edge: "from" | "to"): string | null {
-  if (!DAY.test(day)) return null;
-  const date = new Date(`${day}T${edge === "from" ? "00:00:00.000" : "23:59:59.999"}Z`);
-  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day
-    ? null
-    : date.toISOString();
-}
-
-/** The query of the backend for the list: the days of the date filters become instants (a wrong day is dropped). */
+/**
+ * The query of the backend for the list: the days of the date filters become instants, in the zone the dates of the list
+ * are written in (a wrong day is dropped).
+ */
 export function adminPaymentsQuery(
   query: Record<string, string | number>,
+  zone: string,
 ): Record<string, string | number> {
   const result: Record<string, string | number> = {};
   for (const [name, value] of Object.entries(query)) {
     if (name === "created_date_from" || name === "created_date_to") {
-      const bound = dayBound(String(value), name === "created_date_from" ? "from" : "to");
-      if (bound !== null) result[name] = bound;
+      const day = String(value);
+      const bound =
+        name === "created_date_from"
+          ? startOfDayIn(day, zone)
+          : // The whole last second counts
+            endOfDayIn(day, zone)?.replace(".000Z", ".999Z");
+      if (typeof bound === "string") result[name] = bound;
     } else result[name] = value;
   }
   return result;

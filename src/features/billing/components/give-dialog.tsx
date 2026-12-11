@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTimeZone, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button, DatePicker, Dialog, Field, Input, RadioGroup } from "@/components/ui";
 import { giveSubscriptionAction, searchTargetsAction } from "../actions/subscriptions-admin";
@@ -108,8 +108,9 @@ export function GiveDialog({
   const [length, setLength] = useState<GiftLength>("forever");
   const [day, setDay] = useState("");
   const { run, pending, failure, issues } = useAdminAction(t("giveDialog.done"), onClose);
+  const zone = useTimeZone() ?? "UTC";
   const until = length === "until";
-  const issue = !until || day === "" ? null : periodEndIssue(day, new Date());
+  const issue = !until || day === "" ? null : periodEndIssue(day, new Date(), zone);
   const seats = giftSeatsOf(people);
   const ready =
     target !== null &&

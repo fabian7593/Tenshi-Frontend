@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   changePlan: vi.fn(),
   startTrial: vi.fn(),
   resume: vi.fn(),
+  mine: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
@@ -18,6 +19,7 @@ vi.mock("@/features/auth/server", () => ({
 }));
 vi.mock("../dal/subscription", () => ({
   getChangeQuote: mocks.quote,
+  getMySubscription: mocks.mine,
   changePlan: mocks.changePlan,
   startTrial: mocks.startTrial,
   resumeSubscription: mocks.resume,
@@ -45,6 +47,10 @@ const quote = (chargeNow: number, over: unknown[] = []) => ({
   ok: true,
   value: { chargeNow, kind: "upgrade", applies: "now", inTrial: false, over },
 });
+const chargedBy = (who: string) => ({
+  ok: true,
+  value: { subscription: { nextCharge: { chargedBy: who } } },
+});
 const people = { metric: "members", limit: 2, used: 4, members: 4, invitations: 0 };
 
 beforeEach(() => {
@@ -63,9 +69,25 @@ describe("the plan cookie", () => {
 describe("who may act", () => {
   it("lets the person of a single-company app, and a company member with organization.billing", async () => {
     mocks.resume.mockResolvedValue({ ok: true, value: true });
-    expect(await resumeSubscriptionAction()).toEqual({ ok: true });
+    mocks.mine.mockResolvedValue(chargedBy("provider"));
+    expect((await resumeSubscriptionAction()).ok).toBe(true);
     mocks.context = { tenancy: "multi", permissions: ["organization.billing"] };
-    expect(await resumeSubscriptionAction()).toEqual({ ok: true });
+    expect((await resumeSubscriptionAction()).ok).toBe(true);
+  });
+
+  it("says after resuming who pays the next period: its provider may have ended it already", async () => {
+    mocks.resume.mockResolvedValue({ ok: true, value: true });
+    mocks.mine.mockResolvedValue(chargedBy("provider"));
+    expect(await resumeSubscriptionAction()).toEqual({ ok: true, byHand: false });
+    mocks.mine.mockResolvedValue(chargedBy("customer"));
+    expect(await resumeSubscriptionAction()).toEqual({ ok: true, byHand: true });
+  });
+
+  it("says that nothing changed when the provider did not answer to the resume", async () => {
+    mocks.resume.mockResolvedValue({ ok: false, error: { kind: "http", status: 502 } });
+    expect(await resumeSubscriptionAction()).toEqual({
+      view: { kind: "unavailable", reason: "provider_error" },
+    });
   });
 
   it("refuses a company member without the permission before asking the backend", async () => {

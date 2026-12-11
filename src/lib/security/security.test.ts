@@ -191,6 +191,13 @@ describe("safeReturnTo", () => {
     expect(buildSignInPath("https://evil.example.com")).toBe("/sign-in");
     expect(buildSignInPath(null)).toBe("/sign-in");
   });
+
+  it("keeps the address of the sign-in page for a request that arrives late from the page that was left", () => {
+    expect(buildSignInPath("/sign-in?returnTo=%2Faccount")).toBe("/sign-in?returnTo=%2Faccount");
+    expect(buildSignInPath("/sign-in?support=ended")).toBe("/sign-in?support=ended");
+    expect(buildSignInPath("/sign-in")).toBe("/sign-in");
+    expect(buildSignInPath("/sign-in?returnTo=\nx")).toBe("/sign-in");
+  });
 });
 
 describe("clientIpFrom", () => {

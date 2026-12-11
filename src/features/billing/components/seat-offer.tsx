@@ -2,14 +2,13 @@
 
 import { Armchair } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, cn, Skeleton } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { changeSeatsAction, seatOfferAction } from "../actions/seats";
 import { quoteAction } from "../change-rules";
-import { checkoutHref } from "../checkout-rules";
+import { CheckoutLink } from "./checkout-link";
 import { formatMoney } from "../money";
 import type { SeatOfferView } from "../seat-rules";
 import { SeatsDialog } from "./seats-dialog";
@@ -117,18 +116,18 @@ function Offer({ offer, bare }: { offer: SeatOfferView; bare: boolean }) {
               </Button>
             ) : payable ? (
               <Button asChild variant="primary">
-                <Link
-                  href={checkoutHref({
+                <CheckoutLink
+                  request={{
                     kind: "seats",
                     planCode: null,
                     priceId: null,
                     seats: wanted,
                     from: "invitations",
-                  })}
+                  }}
                   data-testid="seat-buy"
                 >
                   {t("offer.buy")}
-                </Link>
+                </CheckoutLink>
               </Button>
             ) : null}
             <Button

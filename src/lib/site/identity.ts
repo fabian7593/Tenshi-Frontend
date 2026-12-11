@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Site } from "./resolve";
 
 /** Where this web serves the icon of the tab and the one of the home screen of a phone. */
@@ -20,6 +21,19 @@ export interface SiteIdentity {
 export const brandAtCompany = <T extends { logoSrc: string | null }>(brand: T): T => ({
   ...brand,
   logoSrc: brand.logoSrc ?? TAB_ICON_PATH,
+});
+
+/** The title of a page with the name of whose app it is: "Members · Acme". */
+export const signedTitle = (name: string) => ({ default: name, template: `%s · ${name}` });
+
+/**
+ * What a page that search engines may show says of itself: the public ones of the main address (the prices, the legal
+ * texts, the sign-up and the sign-in). Every other page is `noindex` (`src/app/layout.tsx`).
+ */
+export const publicPage = (title: string, description: string): Metadata => ({
+  title,
+  description,
+  robots: { index: true, follow: true },
 });
 
 /** The name and the icons of a site: at the own domain of a company nothing shows the name nor the mark of the SaaS. */

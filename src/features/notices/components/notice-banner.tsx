@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore, type ReactNode } from "react";
 import { Banner, Button } from "@/components/ui";
 import { joinSentences } from "@/lib/i18n/format";
 import { hiddenOn, visibleNotice, type AppNotice, type NoticeKind } from "../rules";
@@ -44,10 +44,13 @@ function dismiss(id: string): void {
   });
 }
 
-/** Where each notice leads (a plain link: the checkout, the subscription, the wallet). */
+/**
+ * Where each notice leads: the subscription or the wallet. One with something to pay by hand (`toPay`) has the button of
+ * the checkout instead.
+ */
 const LINK: Record<NoticeKind, { href: string; action: string; needsPay: boolean }> = {
-  pastDue: { href: "/billing/checkout?kind=renew", action: "payNow", needsPay: true },
-  payDue: { href: "/billing/checkout?kind=renew", action: "payNow", needsPay: true },
+  pastDue: { href: "/billing", action: "seePlan", needsPay: false },
+  payDue: { href: "/billing", action: "seePlan", needsPay: false },
   ending: { href: "/billing", action: "keepPlan", needsPay: true },
   trialEnding: { href: "/billing", action: "seePlan", needsPay: false },
   lowCredits: { href: "/credits", action: "buyCredits", needsPay: true },
@@ -63,9 +66,12 @@ const LINK: Record<NoticeKind, { href: string; action: string; needsPay: boolean
 export function NoticeBanner({
   notices,
   canPay,
+  payNow,
 }: {
   notices: readonly AppNotice[];
   canPay: boolean;
+  /** The button that pays the period that is due. */
+  payNow: ReactNode;
 }) {
   const t = useTranslations("notices");
   const format = useFormatter();
@@ -84,7 +90,9 @@ export function NoticeBanner({
   const link = LINK[shown.kind];
   const date =
     shown.date === null ? "" : format.dateTime(new Date(shown.date), { dateStyle: "long" });
-  const offer = !link.needsPay || canPay;
+  const offer = (!link.needsPay && shown.toPay !== true) || canPay;
+  // A charge that failed and is tried again by itself asks nothing of the person
+  const body = shown.kind === "pastDue" && shown.toPay !== true ? "bodyAuto" : "body";
   return (
     <Banner
       key={shown.id}
@@ -107,18 +115,20 @@ export function NoticeBanner({
           <p className="m-0 font-semibold">{t(`${shown.kind}.title`)}</p>
           <p className="m-0 text-sm">
             {joinSentences(
-              [t(`${shown.kind}.body`, { date }), ...(offer ? [] : [t("askOwner")])],
+              [t(`${shown.kind}.${body}`, { date }), ...(offer ? [] : [t("askOwner")])],
               locale,
             )}
           </p>
         </div>
-        {offer ? (
+        {!offer ? null : shown.toPay === true ? (
+          payNow
+        ) : (
           <Button asChild size="sm" variant="secondary">
             <Link href={link.href} data-testid="notice-action">
               {t(`actions.${link.action}`)}
             </Link>
           </Button>
-        ) : null}
+        )}
       </div>
     </Banner>
   );

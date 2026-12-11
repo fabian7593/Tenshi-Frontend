@@ -1,7 +1,13 @@
 {
   "legal": {
-    "terms": { "title": "Termos de serviço" },
-    "privacy": { "title": "Política de privacidade" },
+    "terms": {
+      "title": "Termos de serviço",
+      "description": "As regras para usar o app."
+    },
+    "privacy": {
+      "title": "Política de privacidade",
+      "description": "Quais dados guardamos, para quê e como pedi-los."
+    },
     "template": "Este é um texto de exemplo que vem com o modelo. Troque-o pelo seu antes de abrir ao público.",
     "consents": {
       "legend": "Termos e privacidade",

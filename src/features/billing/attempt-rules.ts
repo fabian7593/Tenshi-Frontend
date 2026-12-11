@@ -11,8 +11,9 @@ import { isFakeToken, isFlow, type Flow } from "./payment-rules";
  * together.
  */
 export interface AttemptData {
-  provider: string;
-  flow: Flow;
+  /** `null` (and no flow): there was nothing to charge, so no way of paying was asked. */
+  provider: string | null;
+  flow: Flow | null;
   /** The test card of the fake provider; `null` for every other way. */
   token: string | null;
   /** The coupon sent with the payment; `null` when there is none. */
@@ -44,15 +45,19 @@ export function attemptAfter(attempt: Attempt, answer: "answered" | "lost"): Att
   return answer === "lost" ? attempt : null;
 }
 
-/** Where the attempt of a checkout is kept in the tab: one place per checkout address (another number of seats is another). */
+/**
+ * Where the attempt of a checkout is kept in the tab: one place per company (`mark`: whom the page was drawn for) and per
+ * checkout address (another number of seats is another). An attempt of Acme is never repeated in Globex.
+ */
 export function attemptSlot(input: {
+  mark: string;
   kind: string;
   planCode: string | null;
   priceId: number | null;
   seats?: number | null;
 }): string {
   const seats = input.seats == null ? "" : `:${String(input.seats)}`;
-  return `tenshi.attempt:${input.kind}:${input.planCode ?? ""}:${String(input.priceId ?? "")}${seats}`;
+  return `tenshi.attempt:${input.mark}:${input.kind}:${input.planCode ?? ""}:${String(input.priceId ?? "")}${seats}`;
 }
 
 const KEY_FORMAT = /^[A-Za-z0-9._-]{8,64}$/;
@@ -74,8 +79,9 @@ export function parseAttempt(raw: string | null): Attempt | null {
   if (typeof key !== "string" || !KEY_FORMAT.test(key)) return null;
   if (typeof data !== "object" || data === null) return null;
   const { provider, flow, token, coupon } = data as Record<string, unknown>;
-  if (typeof provider !== "string" || !PROVIDER_FORMAT.test(provider)) return null;
-  if (!isFlow(flow)) return null;
+  const free = provider === null && flow === null && token === null;
+  if (!free && (typeof provider !== "string" || !PROVIDER_FORMAT.test(provider))) return null;
+  if (!free && !isFlow(flow)) return null;
   if (token !== null && !isFakeToken(token)) return null;
   if (
     coupon !== null &&
@@ -85,7 +91,12 @@ export function parseAttempt(raw: string | null): Attempt | null {
     return null;
   return {
     key,
-    data: { provider, flow, token, coupon: typeof coupon === "string" ? coupon : null },
+    data: {
+      provider: free ? null : provider,
+      flow: free ? null : flow,
+      token,
+      coupon: typeof coupon === "string" ? coupon : null,
+    },
   };
 }
 

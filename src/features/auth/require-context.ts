@@ -2,7 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { RETURN_TO_HEADER } from "@/lib/security/nonce";
-import { requireContext as requireContextWith } from "@/lib/session/server";
+import { readSession, requireContext as requireContextWith } from "@/lib/session/server";
 import { gateAddress, gateCovers, pathOfRequest } from "./consent-gate-rules";
 import { currentCompanySite } from "@/features/site/server";
 import { loadGuestContext, loadSessionContext } from "./dal/site-access";
@@ -32,6 +32,19 @@ export async function requireContext() {
  */
 export async function requireFrameContext() {
   return requireContextWith(loadSessionContext);
+}
+
+/**
+ * The session and context for what the page asks BY ITSELF (the count of the bell, the balance of the top bar), or
+ * `null`. It never takes the person anywhere: when the session changes in another tab while the question is on its way,
+ * the old token is refused, and going to sign in would lose what they were typing with their session still alive. The
+ * window of the other tab tells them, and their own next step asks to sign in when it is really over.
+ */
+export async function peekContext() {
+  const session = await readSession();
+  if (session === null) return null;
+  const result = await loadSessionContext(session);
+  return result.ok ? { session, context: result.value } : null;
 }
 
 /**

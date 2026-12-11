@@ -15,30 +15,63 @@ import {
   touch,
   withTokens,
 } from "./payload";
+import { CLAIM } from "./claims";
 import { seal } from "./seal";
 
 const now = 1_700_000_000_000;
 const tokens = (exp = Math.floor(now / 1000) + 900) => ({
-  accessToken: fakeJwt({ exp, sid: "s-1", org_id: 7 }),
+  accessToken: fakeJwt({ exp, sid: "s-1", id: 7, org: "acme" }),
   refreshToken: "refresh-1",
 });
 
 describe("readClaims", () => {
-  it("reads exp, sid and the organization", () => {
-    expect(readClaims(fakeJwt({ exp: 10, sid: "a", org_id: 3 }))).toEqual({
-      exp: 10,
-      sid: "a",
-      org: "3",
+  it("reads the names the backend writes, all in one place", () => {
+    // Copied from `claimsOf` of the backend (`tenshi/helpers/JWT.ts`): if it changes there, it changes here first
+    expect(Object.values(CLAIM)).toEqual([
+      "id",
+      "email",
+      "role",
+      "user_name",
+      "sid",
+      "org",
+      "org_role",
+      "sup",
+      "iat",
+      "exp",
+    ]);
+    const written = { id: "u-1", email: "a@example.com", role: "user", sid: "s", org: "acme" };
+    const token = fakeJwt({
+      ...written,
+      org_role: "owner",
+      sup: { m: "read", v: "9", u: 1 },
+      exp: 5,
     });
-    expect(readClaims(fakeJwt({ organization_id: "o1", sid: 4 }))).toEqual({
-      exp: null,
-      sid: "4",
-      org: "o1",
+    expect(readClaims(token)).toEqual({
+      exp: 5,
+      sid: "s",
+      account: "u-1",
+      org: "acme",
+      support: true,
     });
   });
 
+  it("reads exp, sid, the account, the company and the support visit, with the names of the backend", () => {
+    expect(readClaims(fakeJwt({ exp: 10, sid: "a", id: 3, org: "o1", org_role: "owner" }))).toEqual(
+      {
+        exp: 10,
+        sid: "a",
+        account: "3",
+        org: "o1",
+        support: false,
+      },
+    );
+    expect(
+      readClaims(fakeJwt({ id: "u-1", sid: 4, org: "o2", sup: { m: "read", v: "9", u: 1 } })),
+    ).toEqual({ exp: null, sid: "4", account: "u-1", org: "o2", support: true });
+  });
+
   it("is empty for anything that is not a JWT", () => {
-    const empty = { exp: null, sid: null, org: null };
+    const empty = { exp: null, sid: null, account: null, org: null, support: false };
     expect(readClaims("nope")).toEqual(empty);
     expect(readClaims("a.@@@.c")).toEqual(empty);
     expect(readClaims(`a.${Buffer.from("[1]").toString("base64url")}.c`)).toEqual(empty);
@@ -53,7 +86,6 @@ describe("session data", () => {
       v: 1,
       sid: "s-1",
       rt: "refresh-1",
-      org: "7",
       created: now,
       seen: now,
       locale: "es",
@@ -72,7 +104,6 @@ describe("session data", () => {
       created: now,
       seen: now + 5000,
       sid: "s-1",
-      org: "7",
     });
     expect(next.atExp).toBe(Math.floor((now + 5000) / 1000) + 300);
   });
@@ -138,16 +169,7 @@ describe("sealSession and openSession", () => {
 
   it("never stores a password or a code in the sealed data", () => {
     const data = createSessionData(tokens(), now);
-    expect(Object.keys(data).sort()).toEqual([
-      "at",
-      "atExp",
-      "created",
-      "org",
-      "rt",
-      "seen",
-      "sid",
-      "v",
-    ]);
+    expect(Object.keys(data).sort()).toEqual(["at", "atExp", "created", "rt", "seen", "sid", "v"]);
   });
 });
 

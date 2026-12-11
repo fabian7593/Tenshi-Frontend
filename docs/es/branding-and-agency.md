@@ -31,7 +31,8 @@ Pestaña **Marca** del área Empresa, para quien tenga `organization.update` (el
 1. **Logo.** PNG, JPEG o WebP, hasta el tamaño que diga el backend (hoy 512 KB), entre 64 y 2048 píxeles por lado. El archivo
    sube por la web (el token nunca llega al navegador) con la subida reanudable estándar del backend (tus), y luego el
    backend lo asocia a la empresa. **Quitar logo** lo borra.
-2. **Nombre visible.** Se muestra en la barra en lugar del nombre de la empresa. Vacío significa el nombre de la empresa.
+2. **Nombre visible.** Se muestra en la barra en lugar del nombre de la empresa, y en el título de cada pestaña de la sesión
+   («Suscripción · Acme Studio»). Vacío significa el nombre de la empresa.
 3. **Color de acento.** Botones, enlaces y el ítem activo del menú. Un selector y un campo hexadecimal. Debajo, **¿Se lee
    bien?** dice en palabras lo que va a juzgar el backend (WCAG 2.x, la regla de accesibilidad habitual):
    - el color necesita un contraste de **3 a 1** contra el fondo de cada tema (claro y oscuro), porque se dibuja como botón,
@@ -77,8 +78,9 @@ importan:
   sirve para descubrir qué empresas existen.
 - **El logo pasa por la web** (`/brand/logo/{archivo}`), nunca viene del backend, así la página conserva su política de
   seguridad estricta (`img-src 'self'`).
-- El color de acento se aplica con un estilo que lleva el nonce de la política, y sigue bien mientras la persona avanza sin
-  volver a cargar la página: al entrar, al salir y al cambiar de empresa. No se permite estilo en línea.
+- El color de acento se aplica con un estilo que lleva el nonce de la política; no se permite estilo en línea. Entrar, salir y cambiar
+  de empresa cargan una página entera nueva, así no queda en la pantalla nada de la empresa anterior
+  ([por qué](security.md#dos-pestañas-del-mismo-navegador)).
 - La página solo cambia el aspecto del formulario. Iniciar sesión funciona exactamente igual que en la página normal, y es la
   cuenta la que decide a qué empresa entra.
 
@@ -184,7 +186,7 @@ aun así ve **Clientes** para poder crear el primero. Un espacio de cliente no t
 
 Números de todos los clientes (cuántos, activos, suspendidos, gente en todos los espacios, por plan), y luego la lista con
 **Entrar** en cada fila y **Nuevo cliente** para quien tenga `organization.client_manage`. La búsqueda y los filtros
-(estado, entregado) trabajan sobre los clientes de la página que estás viendo: el backend aún no tiene búsqueda en esta lista.
+(estado, entregado) miran en **todos** los clientes, estés en la página que estés.
 
 - **Nuevo cliente** pide solo un nombre. El espacio empieza **vacío**: las reglas del acceso del equipo deciden quién de la
   agencia entra.

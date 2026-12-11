@@ -256,6 +256,24 @@ Turning a switch off keeps the data and stops using it; turning it on again brin
 - **Leaving:** `POST /me/organization/leave`. The last owner cannot leave (`last_owner`): they transfer first.
 - **One free trial per owner account**, not per company.
 
+## The first screen: what to do first
+
+Whoever signs in for the first time does not read an explanation of the software: they read **what to do first**, with one button.
+
+| Who                                   | What it says             | Its button       |
+| ------------------------------------- | ------------------------ | ---------------- |
+| Who may invite people                 | Start with your team     | Invite my team   |
+| Who pays, in an app without companies | Start with your plan     | See the plans    |
+| Who runs the platform                 | Start with what you sell | See my plans     |
+| Who looks after the accounts          | Start with your users    | See the users    |
+| Anybody else                          | Start with your account  | Go to my account |
+
+The first one that fits is the one that shows; nobody is sent to a page they cannot open. The order is in one list
+(`src/features/home/first-step.ts`): put your own first step there («Create your first project») when your product has one.
+
+**Which one do I choose?** The step after which the person **sees the app be useful**. In a product for teams it is inviting
+somebody; in one a person uses alone, creating the first thing. One step, not a list of seven.
+
 ## The role ladder
 
 Inside a company:

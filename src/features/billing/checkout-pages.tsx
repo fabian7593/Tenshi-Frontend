@@ -14,14 +14,15 @@ import { getChangeQuote, getMySubscription, getSeatsQuote } from "./dal/subscrip
 import { findPaymentByReference } from "./dal/payments";
 import { findPackOnSale } from "./dal/pack-order";
 import { loadPublicPlans } from "./dal/plans";
-import { CheckoutForm } from "./components/checkout-form";
+import { CheckoutForm, type CouponPlace } from "./components/checkout-form";
 import { CheckoutOrder } from "./components/checkout-order";
+import { OwnerBalance } from "./components/owner-balance";
 import { ReturnStatus } from "./components/return-status";
+import { loadPurchase } from "./checkout-purchase";
 import {
-  findPrice,
+  isFree,
   orderOfChange,
   orderOfPack,
-  orderOfPrice,
   orderOfRenewal,
   orderOfSeats,
   parseCheckoutRequest,
@@ -30,8 +31,7 @@ import {
 import { formatMoney } from "./money";
 import { proofLimitsOf } from "./proof-rules";
 import { methodsOf } from "./provider-adapters";
-import { startingSeats } from "./seat-rules";
-import { giftOf, startedJustNow, stateOf } from "./subscription-rules";
+import { giftOf, mayPayNow } from "./subscription-rules";
 import { isReference, returnParamsOf } from "./return-rules";
 import { openBillingPage } from "./subscription-pages";
 
@@ -41,8 +41,8 @@ const first = (value: string | string[] | undefined): string | undefined =>
 
 /**
  * `/billing/checkout`: the one screen that charges. It exists only where the backend has billing AND payments (a backend
- * with no provider on answers 404, like a backend with no billing). What it shows comes from the backend: the plan and
- * price from the public list, the quote of a change, the price now paid; the methods from `payment_providers`.
+ * with no provider on answers 404, like a backend with no billing). What it shows comes from the backend: the quote of a
+ * purchase or of a change, the next charge, the price of a pack; the methods from `payment_providers`.
  */
 export async function CheckoutPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { access } = await openBillingPage();
@@ -51,54 +51,51 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
   const request = parseCheckoutRequest(params);
   if (request === null) return redirect("/billing/plans");
 
-  const [t, locale, catalog, mine] = await Promise.all([
+  const [t, locale, catalog, mine, billing] = await Promise.all([
     getTranslations("billing.checkout"),
     getLocale(),
     loadPublicPlans(),
     getMySubscription(access.session),
+    loadBilling(),
   ]);
   if (!catalog.ok || !mine.ok) return <LoadError />;
   // No payment provider on: there is nothing to pay with, so there is no checkout
   if (catalog.value.providers.length === 0) notFound();
   const plans = catalog.value.plans;
 
-  // A plan is BOUGHT only by someone with no live subscription; one who has it changes plan (the plans page knows how)
-  const current = mine.value.subscription;
-  const live =
-    current !== null && stateOf(current) !== "canceled" && stateOf(current) !== "expired";
-  // (except for the two minutes after one started: paying refreshes this page, and the person must still see the
-  // «Payment confirmed» screen of the payment that just started the subscription)
-  const justStarted = current !== null && startedJustNow(current);
-  // A plan the platform gave is not bought: any plan can be, and it takes the place of the gift
-  const gift = giftOf(current) !== null;
-  if (request.kind === "buy" && live && !gift && !justStarted) return redirect("/billing/plans");
-
+  const canPay = canManageBilling(access.context);
+  const gift = giftOf(mine.value.subscription) !== null;
   let order: OrderView | null = null;
-  let seats: number | null = request.seats ?? null;
+  let coupon: CouponPlace | null = null;
   if (request.kind === "pack") {
     // A pack of credits: the module must be on, and the pack must still be on sale
     if (!hasModule(access.context, "credits")) notFound();
-    const pack =
-      request.priceId === null ? null : await findPackOnSale(access.session, request.priceId);
-    if (pack === null || !pack.ok) return <LoadError />;
-    if (pack.value !== null) order = orderOfPack(pack.value);
-    if (order === null) return redirect("/credits");
+    // As with a plan, only who may pay gets a quote
+    if (canPay && request.priceId !== null) {
+      const pack = await findPackOnSale(access.session, request.priceId);
+      if (!pack.ok) return <LoadError />;
+      if (pack.value !== null) order = orderOfPack(pack.value);
+    }
   } else if (request.kind === "buy" || request.kind === "trial") {
-    const found = findPrice(plans, request);
-    if (found !== null) {
-      const trialOk = found.price.trialDays > 0 && mine.value.trialAvailable;
-      if (request.kind === "buy" || trialOk) {
-        // A price per person is bought for the number chosen, and never for fewer than the people there are now
-        seats = found.price.perSeat ? startingSeats(request.seats, mine.value.seats) : null;
-        order = orderOfPrice(request.kind, found.plan, found.price, new Date(), seats ?? 1);
-      }
+    // Only who may pay gets a quote: anybody else reads whom to ask
+    if (canPay) {
+      const bought = await loadPurchase(access.session, request, plans, mine.value);
+      if ("failed" in bought) return <LoadError />;
+      if ("goTo" in bought) return redirect(bought.goTo);
+      order = bought.order;
+      if (order.kind === "buy" && request.priceId !== null)
+        coupon = {
+          priceId: request.priceId,
+          applied: bought.coupon,
+          problem: bought.couponProblem,
+        };
     }
   } else if (request.kind === "seats" && request.seats != null) {
     const quote = await getSeatsQuote(access.session, request.seats);
     // Only more seats that cost something are paid here; the rest is confirmed in the dialog of the seats
     if (quote.ok && quote.value.chargeNow > 0) order = orderOfSeats(mine.value, quote.value);
   } else if (request.kind === "change" && request.priceId !== null) {
-    const quote = await getChangeQuote(access.session, request.priceId, seats);
+    const quote = await getChangeQuote(access.session, request.priceId, request.seats ?? null);
     if (quote.ok && quote.value.chargeNow > 0) {
       const price = plans
         .flatMap((plan) => plan.prices)
@@ -107,7 +104,15 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
     }
   } else {
     order = orderOfRenewal(mine.value);
+    // A coupon is for the price of the next period
+    const late = mine.value.subscription;
+    if (late?.nextCharge != null && mayPayNow(late))
+      coupon = { priceId: late.nextCharge.priceId, applied: null, problem: null };
   }
+  // One coupon per charge, and the ones of the account go first: with one of them there is nothing to type
+  const taken = order?.taken?.discount ?? 0;
+  if (!frontendConfig.PAYMENTS.COUPONS || (taken > 0 && coupon?.applied === null)) coupon = null;
+
   const invites = request.from === "invitations";
   const backHref =
     request.kind === "pack"
@@ -120,33 +125,31 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
           ? "/billing"
           : "/billing/plans";
   // Nothing to pay any more (it was paid in another tab, the price is gone): back to where it is chosen
-  if (order === null) return redirect(backHref);
+  if (order === null && canPay) return redirect(backHref);
 
-  const methods = methodsOf(catalog.value.providers, { savesCard: request.kind === "trial" });
-  const canPay = canManageBilling(access.context);
-  // A coupon is quoted against the price that is charged: the one chosen, or the one of the next period (`next_charge`)
-  const couponPriceId = !frontendConfig.PAYMENTS.COUPONS
-    ? null
-    : request.kind === "buy"
-      ? request.priceId
-      : request.kind === "renew"
-        ? (mine.value.subscription?.nextCharge?.priceId ?? null)
-        : null;
-  const amount = order.dueNow === null ? null : formatMoney(order.dueNow, order.currency, locale);
+  // A purchase with a free trial that is still there IS the trial, whatever the address says
+  const kind = order?.kind ?? request.kind;
+  const methods = methodsOf(catalog.value.providers, {
+    savesCard: kind === "trial",
+    atOnce: kind === "renew" && (mine.value.subscription?.nextRetryAt ?? null) !== null,
+  });
+  const free = order !== null && isFree(order, billing.trialPaymentMethod);
+  const amount = order === null ? "" : formatMoney(order.dueNow ?? 0, order.currency, locale);
   const payLabel =
-    request.kind === "trial"
-      ? t("pay.trial")
-      : request.kind === "renew"
-        ? amount === null
-          ? t("pay.renewNoAmount")
-          : t("pay.renew", { amount })
-        : t("pay.now", { amount: amount ?? "" });
+    kind === "trial"
+      ? t(free ? "pay.trialFree" : "pay.trial")
+      : free
+        ? t("pay.free")
+        : t(kind === "renew" ? "pay.renew" : "pay.now", { amount });
+
+  const owned = order !== null && order.dueNow === null;
+  const about = owned ? "owned" : free ? (kind === "trial" ? "trialFree" : "free") : kind;
 
   return (
     <>
       <PageHeader
         title={t("title")}
-        description={t(`description.${request.kind}`)}
+        description={t(`description.${about}`)}
         crumbs={await pageCrumbs("/billing", t("title"))}
         actions={
           /* On a phone the breadcrumb already is the way back (the pattern of the shell): one back, not two */
@@ -159,15 +162,21 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
         }
       />
       <div className="grid w-full max-w-4xl gap-6 md:grid-cols-[1fr_minmax(0,24rem)]">
-        <CheckoutOrder order={order} endsGift={gift && request.kind === "buy"} />
+        {order === null ? null : (
+          <CheckoutOrder
+            order={order}
+            savesCard={billing.trialPaymentMethod === "start"}
+            endsGift={gift && request.kind === "buy"}
+          />
+        )}
         <div className="flex flex-col gap-4">
-          {!canPay ? (
+          {!canPay || order === null ? (
             <InlineAlert tone="info">
               <p className="m-0" data-testid="checkout-read-only">
                 {access.context.tenancy === "single" ? t("readOnlySingle") : t("readOnly")}
               </p>
             </InlineAlert>
-          ) : methods.length === 0 ? (
+          ) : methods.length === 0 && !free ? (
             <InlineAlert tone="warning">
               <p className="m-0" data-testid="checkout-no-methods">
                 {t("noMethods")}
@@ -175,16 +184,19 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
             </InlineAlert>
           ) : (
             <CheckoutForm
-              kind={request.kind}
+              kind={kind}
               planCode={request.planCode}
               priceId={request.priceId}
               seats={order.seats?.count ?? null}
               methods={methods}
               payLabel={payLabel}
               legal={await legalLinksHere()}
-              couponPriceId={couponPriceId}
+              free={free}
+              owned={owned}
+              paidOnce={order.paidOnce ?? false}
+              coupon={coupon}
               reviewHours={frontendConfig.PAYMENTS.MANUAL_REVIEW_HOURS}
-              proofLimits={proofLimitsOf(await loadBilling())}
+              proofLimits={proofLimitsOf(billing)}
             />
           )}
         </div>
@@ -216,7 +228,10 @@ export async function ReturnPage({ searchParams }: { searchParams: Promise<Param
     />
   );
   if (!isReference(reference)) return missing;
-  const found = await findPaymentByReference(access.session, reference);
+  const [found, mine] = await Promise.all([
+    findPaymentByReference(access.session, reference),
+    getMySubscription(access.session),
+  ]);
   if (!found.ok) return <LoadError />;
   if (found.value === null) return missing;
   return (
@@ -224,6 +239,7 @@ export async function ReturnPage({ searchParams }: { searchParams: Promise<Param
       payment={found.value}
       returned={returnParamsOf(params)}
       waitSeconds={getConfig().paymentWaitSeconds}
+      balance={mine.ok ? <OwnerBalance data={mine.value} /> : null}
     />
   );
 }

@@ -134,7 +134,16 @@ export function CompaniesTable({
       id: "plan",
       header: t("columns.plan"),
       priority: 3,
-      cell: (row) => row.planName ?? t("noPlan"),
+      cell: (row) => (
+        <span className="block min-w-0">
+          <span className="block break-words">{row.planName ?? t("noPlan")}</span>
+          {row.coveredBy === null ? null : (
+            <span className="block text-xs break-words text-muted">
+              {t("covered", { agency: row.coveredBy })}
+            </span>
+          )}
+        </span>
+      ),
     },
     {
       id: "status",

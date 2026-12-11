@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { currencyDecimals } from "@/lib/i18n/currency";
 import type { FieldControlProps } from "./field";
 import { cn } from "./cn";
 
@@ -68,7 +69,12 @@ export function NumberField({
           locale,
           currency === undefined
             ? { maximumFractionDigits: maxFractionDigits }
-            : { style: "currency", currency },
+            : {
+                style: "currency",
+                currency,
+                minimumFractionDigits: currencyDecimals(currency),
+                maximumFractionDigits: currencyDecimals(currency),
+              },
         ).format(n);
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? format(value);

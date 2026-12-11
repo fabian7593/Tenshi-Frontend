@@ -10,8 +10,22 @@ tenancy behave the same.
 Open to anyone, with no session. The page reads the public list (`GET /plans`, API key only) and draws one card per plan:
 name, description, the final price in US dollars, how often it renews, limits, credits and features, and the free trial.
 
-- **Monthly / yearly selector.** It appears only when some plan sells both a monthly and a yearly price; with only one of
-  them, there is nothing to switch and no selector. A plan that has no price of the chosen period shows the price it has.
+- **The selector of the way of paying.** Every price on sale can be found: the options are the ways of paying your plans really have, in this
+  order: Monthly, Yearly, Every 3 months (and the like), 3 months at once, One-time payment. It appears only when some plan can be paid in
+  two ways or more; with more than three options it is a list. A plan that does not have the chosen way shows its own price. The free days,
+  the seats and the button of a card are always the ones of the price it shows. The same selector is in **Choose a plan** and in the preview
+  of the editor.
+
+  | You sell                                     | What the selector offers            |
+  | -------------------------------------------- | ----------------------------------- |
+  | Pro monthly and yearly                       | Monthly · Yearly                    |
+  | Pro monthly and for life                     | Monthly · One-time payment          |
+  | Pro monthly and yearly, Agency only for life | Monthly · Yearly · One-time payment |
+  | Every plan with one price                    | No selector                         |
+
+  Two active prices of one plan with the same period (two monthly ones) are the same option, and only the first one is shown: archive the
+  old one.
+
 - **The card that stands out ("Most chosen").** The backend has no such flag, so the web follows the usual layout of a
   price page: with three plans, the one in the middle; with two, the one that is not the plan everybody starts with;
   otherwise none. Industry standard: yes, highlighting one tier is how most price pages guide the choice.
@@ -21,6 +35,9 @@ name, description, the final price in US dollars, how often it renews, limits, c
     and the first charge is on the day the trial ends.
 - **The button.** Signed out, it goes to `/register?plan=<code>&price=<id>`. Signed in, it goes to `/billing/plans?plan=<code>&price=<id>`,
   the screen that chooses or changes the plan (see [The subscription](subscriptions.md)).
+- **How they line up.** By how many there are, so none is left alone in its row: three in a row, four two by two, five in three and
+  two.
+- **Search engines** may show this page, the legal texts, the sign-up and the sign-in. The rest of the app never appears in them.
 - **No plans on sale.** A short message says prices are not published yet. There is never a "coming soon" page.
 
 The list is kept for a short time (30 seconds by default, `TENSHI_FRONTEND_PLANS_REVALIDATE_SECONDS`), so a busy page does
@@ -47,7 +64,7 @@ again on the server.
    after the plan is created), description, whether it is **shown on the price page**, whether it is **the plan
    everybody starts with**, **limits** (what is limited, how much, per day, week, month or in total), **features**
    (type a name, press Enter) and, if the credits module is on, **credits** per period.
-3. At the right, the **preview** is the same card as `/pricing`, so you see what visitors will see while you type.
+3. At the right, the **preview** is the same card as `/pricing`, with its selector when the plan has several prices, so you see what visitors will see while you type.
 4. Optionally type the **first price**. Leave the amount empty to make a free plan.
 5. **Create plan.** The plan is on the price page right away if it is public.
 
@@ -58,6 +75,12 @@ On a phone the sections fold under their titles and the save bar stays at the bo
 Amounts are typed in dollars with decimals (`19.99`); the web converts them once to the whole number the backend keeps
 (`1999`) and shows "It will be saved as $19.99" before saving. The price is final: it is what the person pays. More
 decimals than the currency has are refused, never rounded.
+
+**How many decimals has a currency?** The same as in the backend, from one table (`src/lib/i18n/currency.ts`): two for almost all
+(`US$19.99`, `₡4500.00`, `COL$59000.00`), none for the yen, the won, the Chilean peso or the guaraní, and three for the dinars of
+Kuwait, Bahrain, Jordan or Tunisia. In a price list the `.00` is not written; in a receipt it is. The browser has its own table and
+it does not match the one of the banks (it says the Colombian peso has no cents), so it is never asked: one zero too many is a
+charge a hundred times bigger.
 
 | Type                | What it is                                                             | Pick it when                                   | Example                            |
 | ------------------- | ---------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------- |

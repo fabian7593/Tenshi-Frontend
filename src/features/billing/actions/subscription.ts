@@ -11,13 +11,16 @@ import {
   cancelSubscription,
   changePlan,
   getChangeQuote,
+  getMySubscription,
   resumeSubscription,
   startTrial,
   undoChange,
 } from "../dal/subscription";
 import { CANCEL_COMMENT_MAX, isCancelReason } from "../cancel-rules";
+import { moneyRefusal } from "../money-errors";
 import { isSeats } from "../seat-rules";
 import type { ChangeState, QuoteState, SubscriptionState, TrialState } from "../state";
+import { paysByHand } from "../subscription-rules";
 
 /**
  * The actions of "My subscription". Each one asks the session for the right to manage the billing first (hiding a
@@ -146,9 +149,12 @@ export async function resumeSubscriptionAction(): Promise<SubscriptionState> {
   const { session, ok } = await allowed();
   if (!ok) return { view: FORBIDDEN };
   const result = await resumeSubscription(session);
-  if (!result.ok) return { view: errorViewOf(result.error) };
+  if (!result.ok) return { view: moneyRefusal("resume", result.error) };
   changed();
-  return { ok: true };
+  // A provider that had already ended it does not charge any more: who pays the next period is read again
+  const mine = await getMySubscription(session);
+  const now = mine.ok ? mine.value.subscription : null;
+  return { ok: true, byHand: now !== null && paysByHand(now) };
 }
 
 /**

@@ -11,7 +11,8 @@
         "paused": "O espaço do cliente em que você estava foi pausado pela agência, então ninguém pode entrar nele por enquanto. Nada foi apagado. Entre de novo para continuar com suas outras empresas."
       },
       "transferred": "A empresa agora pertence a outra pessoa. Entre de novo para continuar com sua nova função.",
-      "resetDone": "Sua senha foi alterada. Entre com a nova."
+      "resetDone": "Sua senha foi alterada. Entre com a nova.",
+      "metaDescription": "Entre na sua conta."
     },
     "errors": {
       "accountNotConfirmed": "Confirme seu e-mail para entrar. Enviamos um link quando você criou a conta.",

@@ -258,10 +258,16 @@ export function createPlansMock(
   const billing = {
     on: true,
     trial: "end" as "end" | "start",
+    /** `PLANS.TIMEZONE`: the zone of every billing date. */
+    timezone: "UTC",
     empty: false,
     noYearly: false,
     /** The plan paid per person is on sale. */
     perSeat: false,
+    /** Agency is paid once, for life. */
+    forLife: false,
+    /** Pro is also sold every 3 months, 3 months at once and for life. */
+    manyWays: false,
   };
 
   const find = (id: unknown) => plans.find((plan) => plan.id === Number(id));
@@ -369,9 +375,12 @@ export function createPlansMock(
       nextPrice = 100;
       billing.on = true;
       billing.trial = "end";
+      billing.timezone = "UTC";
       billing.empty = false;
       billing.noYearly = false;
       billing.perSeat = false;
+      billing.forLife = false;
+      billing.manyWays = false;
     },
     /** `/__billing`: turns the module off (`on: false`) or picks when a trial asks for a payment method. */
     control: (body: Record<string, unknown>) => {
@@ -386,7 +395,26 @@ export function createPlansMock(
           plans.splice(2, 0, team);
         }
       }
+      // `forLife`: Agency is sold with one payment, for life
+      if (typeof body.forLife === "boolean") {
+        billing.forLife = body.forLife;
+        const agency = plans.find((plan) => plan.code === "agency");
+        if (agency !== undefined && body.forLife)
+          agency.prices = [price(8, 99900, "month", { type: "lifetime", interval: null })];
+      }
+      // `manyWays`: Pro has five ways of paying; with `noYearly` the price page offers four
+      if (typeof body.manyWays === "boolean") {
+        billing.manyWays = body.manyWays;
+        const pro = plans.find((plan) => plan.code === "pro");
+        if (pro !== undefined && body.manyWays)
+          pro.prices.push(
+            price(31, 39900, "month", { type: "lifetime", interval: null }),
+            price(32, 4800, "month", { type: "prepaid", period_count: 3 }),
+            price(33, 5100, "month", { interval_count: 3 }),
+          );
+      }
       if (body.trial === "end" || body.trial === "start") billing.trial = body.trial;
+      if (typeof body.timezone === "string") billing.timezone = body.timezone;
       // `empty`: no plan is on sale for the public (the price page shows its empty state)
       if (typeof body.empty === "boolean") billing.empty = body.empty;
       // `noYearly`: the public list has no yearly price (the price page shows no monthly / yearly selector)
@@ -398,6 +426,7 @@ export function createPlansMock(
       billing.on
         ? {
             trial_payment_method: billing.trial,
+            timezone: billing.timezone,
             renewal_notice_days: 7,
             // The one list of the backend (the cancel form reads it from here)
             cancel_reasons: [

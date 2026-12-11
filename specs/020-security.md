@@ -122,7 +122,7 @@ other code reads `Host`.
 | `main`        | the host of `TENSHI_FRONTEND_ORIGIN`, `localhost`, an IP or a name without a dot; any name with the switch off   | the app, as always                                                     |
 | `company`     | `GET /public/branding/by-domain?host=` says which company, with its `organization_id`                            | that company and the client spaces of the agency, nothing of the SaaS  |
 | `unknown`     | the backend answers 404, or the name is not a name                                                              | a neutral 404 page that names nobody                                   |
-| `unavailable` | the backend did not answer and nothing was remembered                                                           | the usual error page. Nobody guesses                                   |
+| `unavailable` | the backend did not answer and nothing was remembered                                                           | a page that says «try again», with 503. Nobody guesses                 |
 
 - **The name** comes from `Host`. `X-Forwarded-Host` counts only with the rule of the visitor IP: the entry
   `TENSHI_FRONTEND_TRUSTED_PROXY_HOPS` places from the right, and `Host` when there are fewer entries. Lower case, no port, no
@@ -142,10 +142,13 @@ other code reads `Host`.
 | Somebody of another company signs in there                                | The list is empty: the session is closed in the backend and the sign-in says why. An error of that read is also a no                                                                |
 | A member of two companies switches to the other one there                 | `enterCompany` refuses on the server every company that does not open at the site                                                                                                    |
 | A redirect takes the person to another host                               | Every redirect is a path, or is built with the origin of the site. No header of the request is ever part of one                                                                     |
-| A thousand made-up names turn into a thousand questions to the backend    | Answers are remembered (30 s a company, 5 s a "nobody"), one question at a time per name, 1000 entries where the "nobody" ones leave first, and 20 questions each 5 s for names never seen |
+| A thousand made-up names turn into a thousand questions to the backend    | Answers are remembered (30 s a company, 5 s a "nobody"), one question at a time per name, 1000 entries where the "nobody" ones leave first, and, for names never seen, 20 questions each 5 s for one IP address and 500 for all of them together: who tries them does not shut the door to a company that just arrived |
 | Somebody makes the server ask for certificates of any name                | `GET /api/tls/allowed?domain=` is 200 only for a checked domain in use; 404 for the rest, and 503 (also a no) when the backend does not answer                                       |
 | A payment sends the customer to a made-up address                         | `return_host` is the name of the site, written by the server, and the backend accepts it only when it is the checked domain of the company that pays                                |
 | Somebody finds out which companies are customers                          | An address that is not connected, one that waits for its records and one that never existed answer the same page and the same 404                                                    |
+
+The page of `unavailable` is a route handler (`site-status/unavailable/route.ts`), because a page of Next.js cannot answer 503. It is
+written by hand with the nonce of the request, in the language of the visitor, and it names nobody.
 
 ### 8.3 What does not exist there
 
@@ -164,3 +167,11 @@ see the brand of the agency and nothing else says that there is one, neither the
 `src/lib/site/*.test.ts` (names, hops, cache and its budget), `src/features/site/site.test.ts`, `src/lib/proxy/handler.test.ts`,
 `src/features/auth/{company-domain,site-landing}.test.ts`, and `e2e/custom-domain.spec.ts`, which opens the real names in the
 browser (`--host-resolver-rules`) and replays actions and files with the origin of another address.
+
+## 9. One document, one holder (phase 2l)
+
+The session is one cookie for every tab, and a tab may keep showing Acme after another one went to Globex. The proxy refuses every
+request whose page was drawn for another account, another company or another support visit, **before any code of the app runs**:
+no action and no route handler has to remember it. A write without the mark is refused too (fail closed). The design, the
+alternatives and the tests are in [spec 110, section 20](110-saas-shapes-and-roles.md#20-one-tab-one-company-and-exact-money-phase-2l).
+The origin check (section 3) stays: it answers "which site sent this?", and this one "what was the person looking at?".

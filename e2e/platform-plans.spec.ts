@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
+import { E2E } from "./env";
 import {
   THEMES,
   USERS,
@@ -109,6 +110,9 @@ test.describe("the plans of the platform", () => {
     // The rule is written on the screen before anything is tried
     await expect(page.getByTestId("prices-rule")).toContainText("never changes");
     await expect(priceRows(page)).toHaveCount(2);
+    // The preview has the selector of the price page, with the ways of paying of this plan
+    await page.getByRole("button", { name: "Yearly" }).click();
+    await expect(priceCard(page, "pro").getByTestId("price-amount")).toHaveText("$190");
 
     // The monthly price has subscribers: the change is refused and the way out is to archive it
     await priceRows(page).first().getByRole("button", { name: "Edit" }).click();
@@ -126,7 +130,7 @@ test.describe("the plans of the platform", () => {
     // It kept its old amount: archived, not edited
     await expect(archived).toContainText("$19 per month");
     await expect(archived.getByRole("button", { name: "Edit" })).toHaveCount(0);
-    const mock = await request.get("http://127.0.0.1:4010/__calls");
+    const mock = await request.get(`${E2E.mockUrl}/__calls`);
     const calls = (await mock.json()) as { method: string; path: string; status: number }[];
     expect(calls.some((call) => call.path === "/plan_price/edit" && call.status === 409)).toBe(
       true,
@@ -213,7 +217,8 @@ test.describe("the plans of the platform", () => {
   test("a company admin and a client do not see the plans of the platform", async ({ page }) => {
     for (const email of [USERS.owner, USERS.client, USERS.admin]) {
       await signIn(page, email);
-      await expect(page.getByRole("link", { name: "Plans" })).toHaveCount(0);
+      // The entry of the menu: the first step of the home may say "See the plans", the ones a customer buys
+      await expect(page.getByRole("link", { name: "Plans", exact: true })).toHaveCount(0);
       await open(page, "/platform/plans");
       await expect(page.getByRole("heading", { name: "You don't have access" })).toBeVisible();
       await open(page, "/platform/plans/new");

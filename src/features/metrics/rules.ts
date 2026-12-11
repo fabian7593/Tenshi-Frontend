@@ -1,3 +1,5 @@
+import { formatMinorUnits } from "@/lib/i18n/currency";
+
 /**
  * The rules of the business panel (`GET /subscriptions/metrics`, specs/100-phase-2-saas.md, section 4.8). Pure. Every number
  * is the backend's: this file only reads the range of the address, writes amounts by currency (never added together) and makes
@@ -90,27 +92,9 @@ export function currencyLines(money: MoneyByCurrency): { currency: string; minor
     .sort((a, b) => a.currency.localeCompare(b.currency));
 }
 
-const digitsOf = (currency: string): number => {
-  try {
-    return (
-      new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
-        .maximumFractionDigits ?? 2
-    );
-  } catch {
-    return 2;
-  }
-};
-
 /** An amount in minor units written in its currency and the language of the person. */
-export function formatMinor(minor: number, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-      minor / 10 ** digitsOf(currency),
-    );
-  } catch {
-    return `${String(minor)} ${currency}`;
-  }
-}
+export const formatMinor = (minor: number, currency: string, locale: string): string =>
+  formatMinorUnits(minor, currency, locale, "always");
 
 /** A rate of 0 to 1 as a percent; `null` is "no data" and is written by the screen, never as 0 %. */
 export function formatRate(rate: number | null, locale: string): string | null {

@@ -11,7 +11,8 @@
     },
     "pastDue": {
       "title": "Seu último pagamento falhou",
-      "body": "Pague antes de {date} para manter seu plano. Depois dessa data o plano pode ser suspenso."
+      "body": "Pague antes de {date} para manter seu plano. Depois dessa data o plano pode ser suspenso.",
+      "bodyAuto": "A cobrança é tentada de novo automaticamente. Se não der certo antes de {date}, o plano pode ser suspenso."
     },
     "payDue": {
       "title": "Seu plano precisa de um pagamento",

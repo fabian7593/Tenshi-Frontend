@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { WebConfig } from "../config/schema";
 import { chooseLocale } from "../i18n/locale";
+import { doorFor, DRAWN_FOR_HEADER, markOf, PAYS_HEADER } from "../drawn-for";
 import { clientIpFrom } from "../security/client-ip";
 import { buildSecurityHeaders } from "../security/headers";
 import { isCheckoutPath, sourcesFor, type OfferedProvider } from "../security/provider-sources";
@@ -8,6 +9,8 @@ import { NONCE_HEADER, RETURN_TO_HEADER } from "../security/nonce";
 import {
   clearingCookieOptions,
   cookieName,
+  ENDED_COOKIE,
+  ENDED_MAX_AGE_SECONDS,
   LOCALE_COOKIE,
   replaceCookieHeader,
   SESSION_COOKIE,
@@ -33,6 +36,9 @@ import {
   SITE_HEADER,
   type Site,
 } from "../site";
+import { drawnForOf, fromOutside, refusalOf } from "./door";
+
+export { CHANGED_PATH } from "./door";
 
 export interface ProxyDeps {
   config: WebConfig;
@@ -49,7 +55,14 @@ export interface ProxyDeps {
 }
 
 /** Headers that only the proxy may set: a copy that came with the request is never trusted. */
-const OWN_HEADERS = [NONCE_HEADER, RETURN_TO_HEADER, SITE_HEADER, "x-middleware-subrequest"];
+const OWN_HEADERS = [
+  NONCE_HEADER,
+  RETURN_TO_HEADER,
+  SITE_HEADER,
+  DRAWN_FOR_HEADER,
+  PAYS_HEADER,
+  "x-middleware-subrequest",
+];
 const LOCALE_MAX_AGE = 365 * 24 * 60 * 60;
 
 /** The pages the proxy shows in place of the one that was asked for (`src/app/site-status`). */
@@ -72,6 +85,21 @@ function insteadOf(site: Site, pathname: string): { path: string; status: number
 
 type CookieWrite = { name: string; value: string; options: object };
 
+type EndNotice = "suspended" | "closed" | "paused";
+const END_NOTICES: readonly string[] = ["suspended", "closed", "paused"] satisfies EndNotice[];
+const SIGN_IN_PATH = "/sign-in";
+
+/**
+ * The reason a call that was not a page left for the next sign-in page, when this request is that page and does not say
+ * it yet; `null` otherwise.
+ */
+function leftNotice(request: NextRequest, cookie: string): EndNotice | null {
+  if (!isPageRequest(request) || request.nextUrl.pathname !== SIGN_IN_PATH) return null;
+  if (request.nextUrl.searchParams.has("support")) return null;
+  const value = request.cookies.get(cookie)?.value ?? "";
+  return END_NOTICES.includes(value) ? (value as EndNotice) : null;
+}
+
 interface SessionStep {
   writes: CookieWrite[];
   /** `undefined`: the request cookie stays; `null`: remove it; string: replace it. */
@@ -81,7 +109,7 @@ interface SessionStep {
    * The session ended because of its company (suspended or closed by the platform, or a client space its agency paused):
    * the sign-in page says why (`?support=`).
    */
-  notice?: "suspended" | "closed" | "paused";
+  notice?: EndNotice;
 }
 
 async function stepSession(request: NextRequest, deps: ProxyDeps): Promise<SessionStep> {
@@ -190,6 +218,17 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
     return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 
   const session = await stepSession(request, deps);
+  const now = markOf(session.data);
+  const drawnFor = drawnForOf(request);
+  const pays = request.headers.has(PAYS_HEADER);
+  const needsPolicy = isCheckoutPath(pathname) && !pays;
+  const door = doorFor(
+    { method: request.method, pathname, drawnFor, fromOutside: fromOutside(request), needsPolicy },
+    now,
+  );
+  requestHeaders.set(DRAWN_FOR_HEADER, drawnFor ?? now);
+  if (pays || needsPolicy) requestHeaders.set(PAYS_HEADER, "1");
+  if (door === "signed-out") session.requestCookie = null;
   if (session.requestCookie !== undefined) {
     const name = cookieName(SESSION_COOKIE, config.secureOrigin);
     requestHeaders.set(
@@ -198,16 +237,28 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
     );
   }
 
-  // A page the person asked for with a session that the platform just ended: they land on the sign-in with the reason
-  // (a call of a Server Action or of a script is not a page: it only loses the session)
+  // A page the person asked for with a session that the platform just ended: they land on the sign-in with the reason.
+  // A call that is not a page (a Server Action, a script) only loses the session, and leaves the reason in a cookie for
+  // the sign-in page that comes next
+  const origin = originOf(site) ?? config.origin;
+  const ended = cookieName(ENDED_COOKIE, config.secureOrigin);
+  const page = isPageRequest(request);
+  const notice = page ? (session.notice ?? leftNotice(request, ended)) : undefined;
   const response =
-    session.notice !== undefined && isPageRequest(request)
+    notice !== undefined && notice !== null
       ? // 303: the next request is a plain GET. The address is the one of the same site, never one read from the request
-        NextResponse.redirect(
-          new URL(`/sign-in?support=${session.notice}`, originOf(site) ?? config.origin),
-          303,
-        )
-      : NextResponse.next({ request: { headers: requestHeaders } });
+        NextResponse.redirect(new URL(`${SIGN_IN_PATH}?support=${notice}`, origin), 303)
+      : (refusalOf(door, request, { requestHeaders, origin }) ??
+        NextResponse.next({ request: { headers: requestHeaders } }));
+  if (session.notice !== undefined && !page)
+    response.cookies.set(
+      ended,
+      session.notice,
+      sealedCookieOptions(config.secureOrigin, ENDED_MAX_AGE_SECONDS),
+    );
+  else if (notice !== undefined && notice !== null && request.cookies.has(ended))
+    response.cookies.set(ended, "", clearingCookieOptions(config.secureOrigin));
+  if (door === "shut" || door === "new-document") response.headers.set("Cache-Control", "no-store");
   for (const [name, value] of Object.entries(security)) response.headers.set(name, value);
   for (const write of session.writes) response.cookies.set(write.name, write.value, write.options);
 

@@ -1,4 +1,7 @@
+import { getTranslations } from "next-intl/server";
+import { Button } from "@/components/ui";
 import { loadBilling, requireFrameContext } from "@/features/auth/server";
+import { CheckoutLink } from "@/features/billing";
 import { canManageBilling, loadBillingNoticeSource } from "@/features/billing/server";
 import { hasWallet, loadCreditsNoticeSource } from "@/features/credits/server";
 import { NoticeBanner } from "./components/notice-banner";
@@ -31,5 +34,21 @@ export async function AppNotices() {
     payments: source?.payments ?? [],
   });
   if (notices.length === 0) return null;
-  return <NoticeBanner notices={notices} canPay={canManageBilling(context)} />;
+  const t = await getTranslations("notices.actions");
+  return (
+    <NoticeBanner
+      notices={notices}
+      canPay={canManageBilling(context)}
+      payNow={
+        <Button asChild size="sm" variant="secondary">
+          <CheckoutLink
+            request={{ kind: "renew", planCode: null, priceId: null }}
+            data-testid="notice-action"
+          >
+            {t("payNow")}
+          </CheckoutLink>
+        </Button>
+      }
+    />
+  );
 }

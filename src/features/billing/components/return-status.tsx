@@ -4,7 +4,7 @@ import { CheckCircle2, Clock, Loader2, ShieldAlert, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 import { confirmReturnAction, paymentStatusAction } from "../actions/checkout";
 import { readArrival, writeArrival } from "../attempt-store";
@@ -26,17 +26,21 @@ const wait = (ms: number, signal: { cancelled: boolean }) =>
  * late or badly set up does not leave the payment pending. Then it asks for the state of the payment, waiting a little
  * longer each time, until the time that counts FROM THE ARRIVAL is over (kept in the tab, so a render or a reload does not
  * start it again), and reads the provider once more before giving up. It says "paid" only when the backend says
- * `succeeded`; when the time passes it tells the person they may leave: the result arrives by notice.
+ * `succeeded`; when the time passes it tells the person they may leave: the result arrives by notice. A payment that came
+ * too late to change the plan is kept as balance, so the balance is said with the good news.
  */
 export function ReturnStatus({
   payment,
   returned,
   waitSeconds,
+  balance = null,
 }: {
   payment: PaymentView;
   /** The Tilopay keys of the address (already reduced to the five the backend reads). */
   returned: Readonly<Record<string, string>>;
   waitSeconds: number;
+  /** The money in favor of the owner, as the page reads it again once the payment went through. */
+  balance?: ReactNode;
 }) {
   const t = useTranslations("billing.return");
   const reasons = useTranslations("billing.checkout.failure");
@@ -81,7 +85,7 @@ export function ReturnStatus({
     };
   }, [payment, returned, waitSeconds]);
 
-  const view = returnViewOf(current.status, exhausted);
+  const view = returnViewOf(current.status, exhausted, current.failureReason !== null);
   useEffect(() => {
     if (view === "success") router.refresh();
   }, [view, router]);
@@ -98,7 +102,7 @@ export function ReturnStatus({
     >
       {view === "success" ? (
         <CheckCircle2 aria-hidden className="size-9 text-success" />
-      ) : view === "failed" ? (
+      ) : view === "failed" || view === "retry" ? (
         <ShieldAlert aria-hidden className="size-9 text-danger" />
       ) : view === "refunded" ? (
         <Undo2 aria-hidden className="size-9 text-muted" />
@@ -114,7 +118,7 @@ export function ReturnStatus({
             ? t("success.trialBody")
             : view === "success" && pack
               ? t("success.packBody")
-              : view === "failed"
+              : view === "failed" || view === "retry"
                 ? current.failureReason !== null && reasons.has(current.failureReason)
                   ? reasons(current.failureReason)
                   : reasons("generic")
@@ -129,6 +133,7 @@ export function ReturnStatus({
           {seatText("have", { seats })}
         </p>
       )}
+      {view === "success" && !pack ? balance : null}
       <div className="flex flex-wrap gap-2">
         {/* Seats are bought to bring people in: that is the next step */}
         {seats === null || view !== "success" ? null : (
@@ -138,6 +143,14 @@ export function ReturnStatus({
             </Link>
           </Button>
         )}
+        {/* The same payment is still open: it goes on from its page */}
+        {view === "retry" ? (
+          <Button asChild variant="primary">
+            <Link href={`/billing/payments/${String(current.id)}`} data-testid="return-retry">
+              {t("retry.button")}
+            </Link>
+          </Button>
+        ) : null}
         <Button asChild variant={view === "failed" ? "primary" : "secondary"}>
           <Link
             href={

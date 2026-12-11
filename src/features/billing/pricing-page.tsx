@@ -6,6 +6,8 @@ import { loadBilling, loadFeatures } from "@/features/auth/server";
 import { readSession } from "@/lib/session/server";
 import { PricingGrid } from "./components/pricing-grid";
 import { loadPublicPlans } from "./dal/plans";
+import { getMySubscription } from "./dal/subscription";
+import { canStartTrial } from "./subscription-rules";
 
 /**
  * `/pricing`, open to anyone: the public plans with their prices, limits, features and free trial. Without the module
@@ -23,6 +25,9 @@ export async function PricingPage() {
   ]);
   // A person with a session goes to the screen that chooses the plan of the subscription
   const destination = session !== null ? "plans" : features.REGISTRATION ? "register" : "sign-in";
+  // Free days are not promised to a customer who used them; when the backend does not say, they are not promised either
+  const mine = session === null ? null : await getMySubscription(session);
+  const offersTrial = mine === null || (mine.ok && canStartTrial(mine.value));
   return (
     <div className="flex flex-col gap-10">
       <header className="mx-auto flex max-w-2xl flex-col gap-3 text-center">
@@ -38,6 +43,7 @@ export async function PricingPage() {
           plans={catalog.value.plans}
           trialMode={billing.trialPaymentMethod}
           now={new Date().toISOString()}
+          offersTrial={offersTrial}
           destination={destination}
         />
       )}

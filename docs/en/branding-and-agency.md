@@ -30,7 +30,8 @@ Tab **Brand** of the Company area, for whoever holds `organization.update` (the 
 1. **Logo.** PNG, JPEG or WebP, up to the size the backend says (512 KB today), between 64 and 2048 pixels per side. The
    file goes up through the web (the token never reaches the browser) with the standard resumable upload of the backend
    (tus), and the backend then attaches it to the company. **Remove logo** takes it off.
-2. **Display name.** Shown in the bar instead of the company name. Empty means the company name.
+2. **Display name.** Shown in the bar instead of the company name, and in the title of every tab of the session («Subscription ·
+   Acme Studio»). Empty means the company name.
 3. **Accent color.** Buttons, links and the active menu item. A picker and a hex field. Under them, **Is it readable?** says
    in words what the backend will judge (WCAG 2.x, the usual accessibility rule):
    - the color needs a contrast of **3 to 1** against the background of each theme (light and dark), because it is drawn as
@@ -75,8 +76,9 @@ color of the company on the left panel and, unless hidden, "Powered by {app}". D
   used to find out which companies exist.
 - **The logo goes through the web** (`/brand/logo/{file}`), never from the backend, so the page keeps its strict
   Content-Security-Policy (`img-src 'self'`).
-- The accent color is applied with a style that carries the nonce of the policy, and it stays right while the person goes on
-  without loading the page again: signing in, signing out and switching company. No inline style is allowed.
+- The accent color is applied with a style that carries the nonce of the policy; no inline style is allowed. Signing in, signing out
+  and switching company load a whole new page, so nothing of the company before stays on the screen
+  ([why](security.md#two-tabs-of-the-same-browser)).
 - The page only changes how the form looks. Signing in works exactly like the normal page, and the account still decides
   which company it enters.
 
@@ -181,8 +183,8 @@ it still sees **Clients** so that it can create the first one. A client space it
 ### Clients: `/org/clients`
 
 Numbers over all clients (how many, active, suspended, people in all spaces, by plan), then the list with **Enter** on each
-row and **New client** for whoever holds `organization.client_manage`. Search and filters (status, handed over) work on
-the clients of the page you are looking at: the backend has no search on this list yet.
+row and **New client** for whoever holds `organization.client_manage`. Search and filters (status, handed over) look in
+**all** the clients, whatever page you are on.
 
 - **New client** asks only for a name. The space starts **empty**: the rules of the team access decide who of the agency
   gets in.

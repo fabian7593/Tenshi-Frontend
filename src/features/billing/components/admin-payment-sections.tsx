@@ -3,6 +3,7 @@
 import { Download, ExternalLink } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { useFileAddress } from "@/lib/drawn-for/use-file-address";
 import { formatBytes } from "@/lib/i18n/format";
 import { formatMoney } from "../money";
 import type { ReceiptView } from "../payment-list-rules";
@@ -44,6 +45,7 @@ export function ProofsSection({
   proofs: readonly AdminProofView[];
 }) {
   const t = useTranslations("billing.platformPayments.proofs");
+  const fileOf = useFileAddress();
   const status = useTranslations("billing.platformPayments.proofs.status");
   const format = useFormatter();
   const locale = useLocale();
@@ -51,7 +53,7 @@ export function ProofsSection({
     <Section title={t("title")} testId="admin-proofs">
       {proofs.length === 0 ? <p className="m-0 text-sm text-muted">{t("none")}</p> : null}
       {proofs.map((proof) => {
-        const href = `/platform/payments/${String(paymentId)}/proofs/${String(proof.id)}`;
+        const href = fileOf(`/platform/payments/${String(paymentId)}/proofs/${String(proof.id)}`);
         return (
           <div key={proof.id} className="flex flex-col gap-2 rounded-md border border-border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -171,6 +173,7 @@ export function ReceiptSection({
   receipt: ReceiptView;
 }) {
   const t = useTranslations("billing.platformPayments.receipt");
+  const fileOf = useFileAddress();
   const format = useFormatter();
   const locale = useLocale();
   return (
@@ -192,8 +195,7 @@ export function ReceiptSection({
       ))}
       <Button asChild variant="secondary" size="sm" className="self-start">
         <a
-          href={`/platform/payments/${String(paymentId)}/receipt`}
-          download
+          href={fileOf(`/platform/payments/${String(paymentId)}/receipt`)}
           data-testid="admin-receipt-pdf"
         >
           <Download aria-hidden="true" />

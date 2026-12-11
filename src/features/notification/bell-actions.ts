@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireContext } from "@/features/auth/server";
+import { peekContext, requireContext } from "@/features/auth/server";
 import { listMine, markRead, readAll, unreadCount, type BellItem } from "./dal/bell";
 
 export type BellItemView = BellItem;
@@ -14,7 +14,8 @@ export type BellState =
 
 /** The count of unread notifications (the bell calls it every 60 s while the tab is visible). */
 export async function unreadCountAction(): Promise<number | null> {
-  const access = await requireContext();
+  const access = await peekContext();
+  if (access === null) return null;
   const result = await unreadCount(access.session);
   return result.ok ? result.value : null;
 }

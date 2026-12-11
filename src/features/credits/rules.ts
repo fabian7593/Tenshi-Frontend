@@ -133,10 +133,6 @@ export function isLowCredits(available: number, lastPackCredits: number | null):
   return available * 100 < lastPackCredits * LOW_CREDITS_PERCENT;
 }
 
-/** The address of the checkout that buys a pack (the same checkout of the plans: `priceId` carries the id of the pack). */
-export const packCheckoutHref = (packId: number): string =>
-  `/billing/checkout?kind=pack&price=${String(packId)}`;
-
 /** A rate (`/ai_credit_rate/*`): credits per million tokens of one provider and model (`*` = any). Used from phase 3 on. */
 export interface RateView {
   id: number;

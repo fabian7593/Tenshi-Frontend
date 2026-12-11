@@ -18,6 +18,12 @@ export const PLAN_INTENT_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 export const SIDEBAR_COOKIE = "tenshi_sidebar";
 /** The company and closing date whose closing notice the person hid (one cookie per company; ends on the closing day). */
 export const CLOSING_HIDDEN_COOKIE = "tenshi_closing_hidden";
+/**
+ * Why a session ended (`suspended`, `closed` or `paused`) when the call that found out was not a page (the bell, the
+ * wallet): the next sign-in page says it. It holds no secret and lasts five minutes.
+ */
+export const ENDED_COOKIE = "tenshi_ended";
+export const ENDED_MAX_AGE_SECONDS = 5 * 60;
 /** Preference cookies (language, theme) last a year; they hold no secret. */
 export const PREFERENCE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 

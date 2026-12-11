@@ -1,6 +1,7 @@
 import { Gift } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
 /**
@@ -11,6 +12,7 @@ export function GiftCard({
   planName,
   seats = null,
   until,
+  balance,
   canManage,
   payable,
   single,
@@ -20,6 +22,8 @@ export function GiftCard({
   seats?: number | null;
   /** The last day (ISO), or `null` for a gift with no end. */
   until: string | null;
+  /** The money in favor of the owner, when there is any. */
+  balance?: ReactNode;
   canManage: boolean;
   /** There is a way to pay here: without it nothing is said of buying. */
   payable: boolean;
@@ -49,6 +53,7 @@ export function GiftCard({
             {seatText("have", { seats })}
           </p>
         )}
+        {balance}
         {canManage ? (
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild variant="secondary">

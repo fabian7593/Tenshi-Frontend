@@ -14,6 +14,7 @@ import {
   toast,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFileAddress } from "@/lib/drawn-for/use-file-address";
 import { deleteAccountAction, setConsentAction } from "../actions/privacy";
 import type { Consent } from "../dal/privacy";
 import { CONSENT_TYPES, type AccountState } from "../schemas";
@@ -127,12 +128,13 @@ export function PrivacyPanel({
   twoFactor: boolean;
 }) {
   const t = useTranslations("account.privacy");
+  const fileOf = useFileAddress();
   const active = new Map(consents.map((item) => [item.type, item.active]));
   return (
     <div className="flex flex-col gap-5">
       <SectionCard title={t("export.title")} description={t("export.body")}>
         <Button asChild variant="secondary" className="self-start">
-          <a href="/account/privacy/export" download>
+          <a href={fileOf("/account/privacy/export")}>
             <Download aria-hidden="true" />
             {t("export.action")}
           </a>

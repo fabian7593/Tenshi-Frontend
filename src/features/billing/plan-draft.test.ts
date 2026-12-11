@@ -104,7 +104,10 @@ describe("checkPrice", () => {
 
   it("keeps a price per person as it is when it is opened to be changed", () => {
     const made = checkPrice(price({ amount: "7", perSeat: true }), context);
-    expect(made.ok && priceDraftOf(made.preview)).toMatchObject({ amount: "7.00", perSeat: true });
+    expect(made.ok && priceDraftOf(made.preview, ".")).toMatchObject({
+      amount: "7.00",
+      perSeat: true,
+    });
   });
 
   it("asks for the periods of a prepaid price", () => {

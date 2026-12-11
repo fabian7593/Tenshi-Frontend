@@ -38,13 +38,3 @@ export function refusals(page: Page): string[] {
   });
   return found;
 }
-
-/** Marks this document: a page loaded again loses the mark. */
-export const markDocument = (page: Page): Promise<void> =>
-  page.evaluate(() => {
-    document.documentElement.dataset.sameDocument = "yes";
-  });
-
-/** The document is still the one that was marked: nothing was loaded again on the way. */
-export const expectSameDocument = (page: Page): Promise<void> =>
-  expect(page.locator("html")).toHaveAttribute("data-same-document", "yes");

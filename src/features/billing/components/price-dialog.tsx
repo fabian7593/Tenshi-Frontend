@@ -1,11 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button, Dialog, InlineAlert } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { archivePriceAction, savePriceAction } from "../actions/plans";
+import { decimalSeparator } from "../money";
 import { EMPTY_PRICE, priceDraftOf, type PriceDraft } from "../plan-draft";
 import type { PriceView } from "../plan-rules";
 import type { SeatPricing } from "./charge-field";
@@ -40,8 +41,9 @@ export function PriceDialog({
 }) {
   const t = useTranslations("billing.price");
   const errors = useErrorText();
+  const locale = useLocale();
   const [draft, setDraft] = useState<PriceDraft>(
-    price === null ? EMPTY_PRICE : priceDraftOf(price),
+    price === null ? EMPTY_PRICE : priceDraftOf(price, decimalSeparator(locale)),
   );
   const [issues, setIssues] = useState<readonly ApiIssue[]>([]);
   const [notice, setNotice] = useState<string | undefined>(undefined);

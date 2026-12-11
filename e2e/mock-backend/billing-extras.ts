@@ -217,17 +217,22 @@ export function createBillingExtrasMock() {
         : (coupon.amountOff ?? 0),
     );
 
-  const problemOf = (code: unknown): Reply | AdminCoupon => {
+  const problemOf = (code: unknown, owner: string): Reply | AdminCoupon => {
     const coupon = find(code);
     if (coupon === undefined) return refuse(404, "not_found");
     const problem = problemNow(coupon);
     if (problem !== null) return refuse(409, problem);
-    return coupon;
+    const used = redemptions.filter((item) => item.owner === owner && item.code === coupon.code);
+    return used.length >= coupon.maxPerOwner ? refuse(409, "limit_reached") : coupon;
   };
 
-  const quote = (code: unknown, price: { amount: number; currency: string } | undefined): Reply => {
+  const quote = (
+    owner: string,
+    code: unknown,
+    price: { amount: number; currency: string } | undefined,
+  ): Reply => {
     if (!state.couponsOn) return refuse(404, null);
-    const coupon = problemOf(code);
+    const coupon = problemOf(code, owner);
     if ("status" in coupon) return coupon;
     if (price === undefined) return refuse(404, "not_found");
     const off = takeOff(coupon, price.amount);
@@ -241,28 +246,38 @@ export function createBillingExtrasMock() {
     });
   };
 
-  /** What the next charge of an owner loses to a coupon: the one sent with the payment, else the ones it redeemed. */
-  const discountFor = (owner: string, amount: number, code: unknown): number => {
-    if (typeof code === "string" && code !== "") {
-      const coupon = find(code);
-      return coupon === undefined || problemNow(coupon) !== null ? 0 : takeOff(coupon, amount);
-    }
-    const mine = redemptions.filter(
-      (item) => item.owner === owner && (item.left === null || item.left > 0),
-    );
-    let left = amount;
-    for (const item of mine) {
-      const coupon = coupons.find((candidate) => candidate.code === item.code);
-      if (coupon !== undefined) left -= takeOff(coupon, left);
-    }
-    return amount - left;
+  /**
+   * What a charge of an owner loses to a coupon, as the backend works it out: ONE coupon per charge, the ones the owner
+   * redeemed before go first, and only then the one sent with the payment. A pack of credits takes no coupon limited to
+   * plans or prices, nor one that would leave nothing to pay.
+   */
+  const discountFor = (
+    owner: string,
+    amount: number,
+    code: unknown,
+    pack = false,
+  ): { off: number; code: string | null } => {
+    const fits = (coupon: AdminCoupon) =>
+      !pack ||
+      (coupon.plans.length === 0 && coupon.prices.length === 0 && takeOff(coupon, amount) < amount);
+    const redeemed = redemptions
+      .filter((item) => item.owner === owner && (item.left === null || item.left > 0))
+      .map((item) => coupons.find((candidate) => candidate.code === item.code));
+    const typed = typeof code === "string" && code !== "" ? find(code) : undefined;
+    for (const coupon of [
+      ...redeemed,
+      typed !== undefined && problemNow(typed) === null ? typed : undefined,
+    ])
+      if (coupon !== undefined && takeOff(coupon, amount) > 0 && fits(coupon))
+        return { off: takeOff(coupon, amount), code: coupon.code };
+    return { off: 0, code: null };
   };
 
   /** The coupon sent with a payment, checked as the backend does: `null` when it is fine, the refusal otherwise. */
-  const check = (code: unknown): Reply | null => {
+  const check = (owner: string, code: unknown): Reply | null => {
     if (code === undefined || code === null || code === "") return null;
     if (!state.couponsOn) return refuse(404, null);
-    const found = problemOf(code);
+    const found = problemOf(code, owner);
     return "status" in found ? found : null;
   };
 
@@ -273,8 +288,12 @@ export function createBillingExtrasMock() {
     if (coupon === undefined) return;
     const found = redemptions.find((item) => item.owner === owner && item.code === coupon.code);
     if (found !== undefined && found.left !== null) found.left -= 1;
-    // A code typed at the checkout is redeemed there: it counts as one use of the coupon
-    else if (found === undefined) coupon.redeemed += 1;
+    // A code typed at the checkout is redeemed there: it counts as one use of the coupon, and this charge is one of its
+    else if (found === undefined) {
+      coupon.redeemed += 1;
+      const left = coupon.charges === null ? null : coupon.charges - 1;
+      redemptions.push({ id: nextRedemption++, owner, code: coupon.code, left });
+    }
   };
 
   const redemptionWire = (item: (typeof redemptions)[number]) => {
@@ -290,6 +309,7 @@ export function createBillingExtrasMock() {
       duration: coupon?.duration ?? null,
       uses_left: item.left,
       status: item.left === null || item.left > 0 ? "active" : "used",
+      limited_to_plans: coupon === undefined || coupon.plans.length === 0 ? null : coupon.plans,
     };
   };
 
@@ -384,6 +404,10 @@ export function createBillingExtrasMock() {
     },
     control: (body: Record<string, unknown>) => {
       if (typeof body.couponsOn === "boolean") state.couponsOn = body.couponsOn;
+      // `limitCoupon: { code, plans }`: the coupon is only for those plans
+      const limit = body.limitCoupon as { code: string; plans: string[] } | undefined;
+      const limited = limit === undefined ? undefined : find(limit.code);
+      if (limit !== undefined && limited !== undefined) limited.plans = limit.plans;
       return {
         coupons: coupons.map((coupon) => ({
           id: coupon.id,
@@ -600,6 +624,7 @@ export function createBillingExtrasMock() {
       const { method, path, query, body } = call;
       if (method === "GET" && path === "/me/coupons/quote")
         return quote(
+          owner,
           query.get("code"),
           price(Number(query.get("price_id")), query.get("quantity")),
         );
@@ -612,18 +637,12 @@ export function createBillingExtrasMock() {
         const key = call.idempotencyKey ?? "";
         const again = redeemKeys.get(`${owner}:${key}`);
         if (again !== undefined) return again;
-        const found = problemOf(body.code);
+        const found = problemOf(body.code, owner);
         if ("status" in found) return found;
-        const reply = (() => {
-          const existing = redemptions.find(
-            (item) => item.owner === owner && item.code === found.code,
-          );
-          if (existing !== undefined) return ok(redemptionWire(existing));
-          const made = { id: nextRedemption++, owner, code: found.code, left: found.charges };
-          redemptions.push(made);
-          found.redeemed += 1;
-          return ok(redemptionWire(made));
-        })();
+        const made = { id: nextRedemption++, owner, code: found.code, left: found.charges };
+        redemptions.push(made);
+        found.redeemed += 1;
+        const reply = ok(redemptionWire(made));
         redeemKeys.set(`${owner}:${key}`, reply);
         return reply;
       }

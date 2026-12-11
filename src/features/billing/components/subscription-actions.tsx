@@ -27,17 +27,21 @@ function useSubscriptionAction() {
   const [reason, setReason] = useState<string | undefined>(undefined);
   const run = (
     action: () => Promise<SubscriptionState>,
-    done: string,
-    after?: () => void,
+    /** What the toast says: a text, or the one for how it ended. */
+    done: string | ((result: SubscriptionState) => string),
+    /** What else to do; an address takes the person there instead of reading this page again. */
+    after?: (result: SubscriptionState) => string | undefined,
   ): void => {
     setFailure(undefined);
     setReason(undefined);
     startTransition(async () => {
       const result = await action();
       if (result.ok === true) {
-        toast({ title: done, tone: "success" });
-        after?.();
-        router.refresh();
+        toast({ title: typeof done === "string" ? done : done(result), tone: "success" });
+        const goTo = after?.(result);
+        // One of the two: a refresh would cancel the navigation
+        if (goTo === undefined) router.refresh();
+        else router.replace(goTo);
       } else {
         setReason(result.view?.reason);
         setFailure(errors.text(result.view));
@@ -55,7 +59,10 @@ function useSubscriptionAction() {
   };
 }
 
-/** "Resume subscription": takes back the cancel while the period has not ended; nothing is charged. */
+/**
+ * "Resume subscription": takes back the cancel while the period has not ended; nothing is charged. When nobody charges the
+ * next period any more, the page is opened again with the way to pay it.
+ */
 export function ResumeButton() {
   const t = useTranslations("billing.subscription");
   const { run, pending, failure } = useSubscriptionAction();
@@ -66,7 +73,11 @@ export function ResumeButton() {
         variant="secondary"
         loading={pending}
         onClick={() => {
-          run(resumeSubscriptionAction, t("resume.done"));
+          run(
+            resumeSubscriptionAction,
+            ({ byHand }) => t(byHand === true ? "resume.doneByHand" : "resume.done"),
+            ({ byHand }) => (byHand === true ? "/billing?resumed=1" : undefined),
+          );
         }}
       >
         {t("resume.button")}

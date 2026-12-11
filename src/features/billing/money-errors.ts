@@ -11,7 +11,8 @@ export type MoneyOperation =
   | "createCoupon"
   | "editCoupon"
   | "archiveCoupon"
-  | "deleteCoupon";
+  | "deleteCoupon"
+  | "resume";
 
 /**
  * The payment and coupon routes answer a refusal with a status (`400`, `409`, `422`, `502`) and a message for
@@ -54,5 +55,7 @@ function reasonOf(operation: MoneyOperation, status: number): string | null {
       return status === 400 || status === 409 ? "coupon_already_archived" : null;
     case "deleteCoupon":
       return status === 409 ? "coupon_in_use" : null;
+    case "resume":
+      return null;
   }
 }

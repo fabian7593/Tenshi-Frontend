@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
+import { E2E } from "./env";
 import { THEMES, USERS, emailTokens, open, resetMock, signIn, useTheme } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
 
@@ -33,12 +34,12 @@ async function publicPages(
   page: Page,
   request: Parameters<typeof emailTokens>[0],
 ): Promise<string[]> {
-  await page.request.post(`http://127.0.0.1:4010/auth/register`, {
-    headers: { "x-api-key": (await import("./env")).E2E.apiKey },
+  await page.request.post(`${E2E.mockUrl}/auth/register`, {
+    headers: { "x-api-key": E2E.apiKey },
     data: { first_name: "A", last_name: "B", email: "ab@example.com", password: TEST_PASSWORD },
   });
-  await page.request.post(`http://127.0.0.1:4010/forgot_password`, {
-    headers: { "x-api-key": (await import("./env")).E2E.apiKey },
+  await page.request.post(`${E2E.mockUrl}/forgot_password`, {
+    headers: { "x-api-key": E2E.apiKey },
     data: { email: USERS.client },
   });
   const { register, forgot } = await emailTokens(request);

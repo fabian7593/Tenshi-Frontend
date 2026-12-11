@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTimeZone } from "next-intl/server";
 import type { ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
@@ -44,16 +44,17 @@ export async function saveCouponAction(
   const prices = priceIdsSchema.safeParse(keepPrices);
   if (!parsed.success || !prices.success || (!creating && !isId(id))) return { view: INVALID };
   const code = parsed.data.currency.trim().toUpperCase();
-  const money = {
+  const typed = {
     decimal: decimalSeparator(await getLocale()),
     digits: minorDigits(/^[A-Z]{3}$/.test(code) ? code : "USD"),
+    zone: await getTimeZone(),
   };
-  const issues = couponIssues(parsed.data, creating, money, new Date());
+  const issues = couponIssues(parsed.data, creating, typed, new Date());
   if (issues.length > 0) return { view: { kind: "refused", issues } };
   const result = await saveCoupon(
     session,
     id,
-    couponBody(parsed.data, creating, money, prices.data),
+    couponBody(parsed.data, creating, typed, prices.data),
   );
   if (!result.ok)
     return { view: moneyRefusal(creating ? "createCoupon" : "editCoupon", result.error) };

@@ -12,7 +12,20 @@ const base = {
   },
   subscription: null,
   trial_available: false,
+  owner_credit: [] as { currency: string; amount: number }[],
 };
+
+describe("the balance of the owner", () => {
+  it("is read as it comes, in each currency, and an empty one is no balance", () => {
+    const owner_credit = [
+      { currency: "USD", amount: 500 },
+      { currency: "JPY", amount: 0 },
+    ];
+    expect(
+      toMySubscription(mySubscriptionWire.parse({ ...base, owner_credit })).ownerCredit,
+    ).toEqual([{ currency: "USD", amount: 500 }]);
+  });
+});
 
 describe("a space whose subscription the agency pays", () => {
   it("is covered only when the backend says so (`covered_by_agency: true`)", () => {

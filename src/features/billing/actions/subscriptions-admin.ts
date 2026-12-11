@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTimeZone } from "next-intl/server";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
+import { endOfDayIn } from "@/lib/i18n/day";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
-import { endOfDay, isGiftLength, periodEndIssue, type GiftLength } from "../admin-rules";
+import { isGiftLength, periodEndIssue, type GiftLength } from "../admin-rules";
 import {
   changeSubscription,
   giveSubscription,
@@ -26,6 +28,12 @@ const FORBIDDEN: ErrorView = { kind: "forbidden" };
 const INVALID: ErrorView = { kind: "refused" };
 
 const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
+/** The end of a day that is still to come, in the zone of the dates on the screen; `null` when the day will not do. */
+async function lastMomentOf(day: string): Promise<string | null> {
+  const zone = await getTimeZone();
+  return periodEndIssue(day, new Date(), zone) === null ? endOfDayIn(day, zone) : null;
+}
+
 /** An id of a company or a user, as the backend writes it: letters, digits, `_` and `-`. */
 const TARGET_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const isId = (value: unknown): value is number =>
@@ -56,14 +64,15 @@ export async function giveSubscriptionAction(
   if (!right || !TARGET_ID.test(targetId) || !PLAN_CODE.test(planCode) || !isGiftLength(length))
     return { view: INVALID };
   if (!isSeats(seats)) return { view: INVALID };
-  if (length === "until" && periodEndIssue(lastDay, new Date()) !== null) return { view: INVALID };
+  const end = length === "until" ? await lastMomentOf(lastDay) : null;
+  if (length === "until" && end === null) return { view: INVALID };
   const result = await giveSubscription(
     session,
     { kind, id: targetId, label: "" },
     {
       planCode,
       forever: length === "forever",
-      periodEnd: length === "until" ? endOfDay(lastDay) : null,
+      periodEnd: end,
       seats,
     },
   );
@@ -101,7 +110,7 @@ export async function extendSubscriptionAction(
   id: number,
   periodDay: string,
 ): Promise<SubscriptionState> {
-  const end = periodEndIssue(periodDay, new Date()) === null ? endOfDay(periodDay) : null;
+  const end = await lastMomentOf(periodDay);
   if (end === null) return { view: INVALID };
   return update(id, { periodEnd: end });
 }

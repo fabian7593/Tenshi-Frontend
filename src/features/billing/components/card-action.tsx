@@ -1,9 +1,8 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import Link from "next/link";
 import { Button } from "@/components/ui";
-import { checkoutHref } from "../checkout-rules";
+import { CheckoutLink } from "./checkout-link";
 import type { PlanOver } from "../plan-fit-rules";
 import type { PlanView, PriceView } from "../plan-rules";
 import type { CardOffer } from "../subscription-rules";
@@ -145,17 +144,17 @@ export function CardAction({
       <div className="flex flex-col gap-2">
         {trialUsed}
         <Button asChild variant={variant} size="lg" className="w-full">
-          <Link
-            href={checkoutHref({
+          <CheckoutLink
+            request={{
               kind: trial ? "trial" : "buy",
               planCode: plan.code,
               priceId: price.id,
               seats,
-            })}
+            }}
             data-testid={trial ? "trial-with-card" : "buy-plan"}
           >
             {label}
-          </Link>
+          </CheckoutLink>
         </Button>
       </div>
     );

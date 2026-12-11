@@ -41,6 +41,8 @@ export const capabilitiesWireSchema = z.object({
   billing: z
     .object({
       trial_payment_method: z.enum(["end", "start"]).optional(),
+      /** Backend 2.1v: the zone of the billing dates (`PLANS.TIMEZONE`), an IANA name: the emails and receipts use it. */
+      timezone: z.string().optional(),
       /** Backend 2.1k2: days before the end of a period when whoever pays by hand is told to pay (0: no notice). */
       renewal_notice_days: z.number().int().min(0).optional(),
       /** Backend 2.1k2: how PayPal renews a plan while PayPal is on; `null`: PayPal is off. */
@@ -184,6 +186,21 @@ export function resolveSaas(
     supportAccess: saas?.support_access ?? "off",
     supportMinutes: saas?.support_session_minutes ?? 60,
   };
+}
+
+/**
+ * The time zone this web writes its dates in: the one of the billing dates, so a period does not end one day on the screen
+ * and another one in the email. `undefined` (no billing, an older backend, a name this server does not know): the zone
+ * of the server.
+ */
+export function resolveTimeZone(capabilities: Capabilities | null): string | undefined {
+  const zone = capabilities?.billing?.timezone;
+  if (zone == null) return undefined;
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
 }
 
 /** When the card of a free trial is asked (`PLANS.TRIAL_PAYMENT_METHOD` of the backend, one switch for the whole SaaS). */

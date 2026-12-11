@@ -10,6 +10,10 @@ const requestHeaders = vi.hoisted((): { current: Record<string, string> } => ({ 
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers(requestHeaders.current)),
 }));
+vi.mock("next-intl/server", () => ({
+  getLocale: () => Promise.resolve("en"),
+  getTranslations: () => Promise.resolve((key: string) => key),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT FOUND");
@@ -21,6 +25,7 @@ const {
   forgetDomain,
   guardSameSite,
   handlePadlockQuestion,
+  handleUnavailable,
   onlyAtMain,
   padlockAllowed,
   resetSitesForTests,
@@ -154,6 +159,29 @@ describe("the site of a request", () => {
       companyStatus = status;
       expect((await from("app.nube.com")).kind).toBe("unavailable");
     }
+  });
+
+  it("opens a company that just arrived while somebody else tries made-up names", async () => {
+    const by = (ip: string) => ({ "x-forwarded-for": ip });
+    for (let index = 0; index < 30; index += 1)
+      await from(`made-up-${String(index)}.example.com`, by("192.0.2.1"));
+    expect((await from("another.example.com", by("192.0.2.1"))).kind).toBe("unavailable");
+    expect((await from("app.nube.com", by("192.0.2.2"))).kind).toBe("company");
+  });
+
+  it("answers 503 with a page a person can read, and only where nobody can say whose address it is", async () => {
+    capabilitiesStatus = 503;
+    requestHeaders.current = { host: "app.nube.com", "x-nonce": "N" };
+    const answer = await handleUnavailable();
+    expect(answer.status).toBe(503);
+    expect(answer.headers.get("content-type")).toContain("text/html");
+    expect(answer.headers.get("retry-after")).toBe("5");
+    const page = await answer.text();
+    expect(page).toContain('<html lang="en">');
+    expect(page).toContain("loadFailedTitle");
+    expect(page).toContain('<style nonce="N">');
+    requestHeaders.current = { host: "app.example.com" };
+    expect((await handleUnavailable()).status).toBe(404);
   });
 
   it("turns the own domains off only with a good answer that says so", async () => {

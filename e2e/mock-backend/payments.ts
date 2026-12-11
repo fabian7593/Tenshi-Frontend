@@ -1,3 +1,4 @@
+import { E2E } from "../env";
 import type { createBillingExtrasMock } from "./billing-extras";
 import { createPaymentsAdminMock, type EventRecord, type RefundRecord } from "./payments-admin";
 import type { Call, Reply } from "./platform";
@@ -10,7 +11,7 @@ import type { Call, Reply } from "./platform";
  * (`/__billing`) picks the providers, the outcome and the next action, and reports what was charged.
  */
 
-const WEB = "http://localhost:3101";
+const WEB = E2E.webOrigin;
 
 type Extras = ReturnType<typeof createBillingExtrasMock>;
 type ProviderSet = "off" | "fake" | "all" | "cardless" | "full" | "manual";
@@ -118,10 +119,12 @@ export function createPaymentsMock(extras: Extras) {
     forced: null as Forced,
     blocked: false,
     lastConfirm: null as Record<string, unknown> | null,
-    /** The credit of the owner for the time it did not use: it comes off the next charge. */
+    /** The credit of the owner for the time it did not use: it comes off the next charge, and a payment spends it. */
     credit: 0,
+    /** What canceling a payment finds out: it was open, it was already charged, or its provider does not answer. */
+    cancelFinds: "canceled" as "canceled" | "succeeded" | "unknown",
     /** Where a browser reaches this mock (the test pages are on it). */
-    origin: "http://localhost:4010",
+    origin: `http://localhost:${E2E.mockPort}`,
     /** Where the payment of this request comes back to (`return_host`, already checked by the server of the mock). */
     back: WEB,
     /** How many times `POST /me/payments/:id/confirm` was called (the return page asks once on arrival). */
@@ -238,6 +241,7 @@ export function createPaymentsMock(extras: Extras) {
       record.subscription = record.apply();
       record.apply = null;
       extras.consume(record.owner, record.couponCode);
+      state.credit = Math.max(0, state.credit - record.credit);
       extras.issue({
         owner: record.owner,
         paymentId: record.id,
@@ -420,6 +424,7 @@ export function createPaymentsMock(extras: Extras) {
       admin.reset();
       Object.assign(state, {
         credit: 0,
+        cancelFinds: "canceled",
         providers: "fake",
         pollsToSucceed: 2,
         redirectOutcome: "succeeded",
@@ -434,6 +439,18 @@ export function createPaymentsMock(extras: Extras) {
     /** The providers `GET /plans` lists. */
     providers,
     offered: (): boolean => providers().length > 0,
+    /** A charge the credit and the coupon cover whole: there is no payment, and what it buys is given at once. */
+    free: (input: {
+      owner: string;
+      coupon: string | null;
+      credit: number;
+      apply: () => unknown;
+    }): Reply => {
+      const subscription = input.apply();
+      extras.consume(input.owner, input.coupon);
+      state.credit = Math.max(0, state.credit - input.credit);
+      return ok({ payment: null, next_action: { type: "none", url: null }, subscription });
+    },
     /** `/__billing`: which providers, how a hosted payment ends, and what has been charged. */
     control: (body: Record<string, unknown>) => {
       if (["off", "fake", "all", "cardless", "full", "manual"].includes(String(body.providers)))
@@ -454,6 +471,11 @@ export function createPaymentsMock(extras: Extras) {
             : null;
       if (typeof body.blocked === "boolean") state.blocked = body.blocked;
       if (typeof body.credit === "number") state.credit = body.credit;
+      if (["canceled", "succeeded", "unknown"].includes(String(body.cancelFinds)))
+        state.cancelFinds = body.cancelFinds as typeof state.cancelFinds;
+      // The provider refused a try and its page is still open: the payment waits, with the reason of that try
+      const refused = records.find((record) => record.id === Number(body.refuseTry));
+      if (refused !== undefined) refused.failure = "card_declined";
       // Payments that already exist, as a list of the platform needs them: `seedPayments` is a list of partial records
       if (Array.isArray(body.seedPayments)) {
         for (const item of body.seedPayments as Record<string, unknown>[]) {
@@ -666,7 +688,8 @@ export function createPaymentsMock(extras: Extras) {
         // Only a payment nobody decided: anything else is a 409 with no reason, as the real backend answers
         if (record.status !== "pending" && record.status !== "requires_action")
           return refuse(409, null);
-        settle(record, "canceled");
+        settle(record, state.cancelFinds);
+        if (state.cancelFinds === "unknown") state.blocked = true;
         return ok(wire(record));
       }
       if (method === "POST" && action === "proof") return proofOf(record, call);

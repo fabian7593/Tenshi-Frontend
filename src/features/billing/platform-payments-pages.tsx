@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTimeZone, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LoadError, PageHeader } from "@/components/ui";
 import { can } from "@/lib/session";
@@ -49,7 +49,10 @@ export async function AdminPaymentsPage({ searchParams }: { searchParams: Promis
     getTranslations("billing.platformPayments"),
     searchParams.then((params) => parseTableState(params, ADMIN_PAYMENTS_TABLE)),
   ]);
-  const list = await listAdminPayments(access.session, adminPaymentsQuery(toBackendQuery(state)));
+  const list = await listAdminPayments(
+    access.session,
+    adminPaymentsQuery(toBackendQuery(state), await getTimeZone()),
+  );
   const single = access.context.tenancy === "single";
   return (
     <>

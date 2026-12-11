@@ -1,14 +1,14 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, Dialog, Skeleton, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { changeSeatsAction, quoteSeatsAction } from "../actions/seats";
 import { quoteAction, type ChangeQuote } from "../change-rules";
-import { checkoutHref, type CheckoutRequest } from "../checkout-rules";
+import type { CheckoutRequest } from "../checkout-rules";
+import { CheckoutLink } from "./checkout-link";
 import { formatMoney } from "../money";
 import type { PlanOver } from "../plan-fit-rules";
 import { minSeats, seatSummaryOf, type SeatUse } from "../seat-rules";
@@ -118,12 +118,12 @@ export function SeatsDialog({
           </Button>
           {pay && payable && !blocked ? (
             <Button asChild variant="primary">
-              <Link
-                href={checkoutHref({ kind: "seats", planCode: null, priceId: null, seats, from })}
+              <CheckoutLink
+                request={{ kind: "seats", planCode: null, priceId: null, seats, from }}
                 data-testid="seats-pay"
               >
                 {t("dialog.toPay")}
-              </Link>
+              </CheckoutLink>
             </Button>
           ) : (
             <Button

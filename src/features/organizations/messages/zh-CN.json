@@ -353,6 +353,7 @@
       "description": "平台上的所有公司。打开一家公司即可查看、重命名、停用或以支持身份进入。",
       "search": "按公司名称或所有者邮箱搜索",
       "noPlan": "无套餐",
+      "covered": "由{agency}付费",
       "noOwner": "无所有者",
       "moreOwners": "另有 {count, number} 位所有者",
       "empty": {
@@ -496,6 +497,26 @@
       "undo": "撤销关闭",
       "charges": "已停止扣款。",
       "hide": "隐藏提示"
+    },
+    "otherTab": {
+      "title": {
+        "company": "你在另一个标签页切换到了{name}",
+        "support": "你在另一个标签页以支持身份进入了{name}",
+        "supportEnded": "支持访问已结束",
+        "noCompany": "你已不在{name}中",
+        "account": "你在另一个标签页以 {person} 登录了",
+        "signedOut": "你已退出登录",
+        "unknown": "此页面已过期"
+      },
+      "stillShows": "此标签页仍显示 {name}",
+      "nothingDone": "没有执行任何操作，也没有扣款。",
+      "continueIn": "继续使用{name}",
+      "continue": "继续",
+      "back": "返回{name}",
+      "leaveSupport": "退出支持",
+      "backFailed": "无法返回 {name}",
+      "signIn": "登录",
+      "reload": "重新加载"
     }
   }
 }

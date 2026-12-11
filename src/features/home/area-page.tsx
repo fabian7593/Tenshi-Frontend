@@ -8,6 +8,7 @@ import {
 } from "@/lib/session";
 import { allNav } from "../navigation";
 import { AreaHome, NoAccess } from "./components/area-home";
+import { firstStepOf } from "./first-step";
 
 const isArea = (value: string): value is NavArea =>
   (NAV_AREAS as readonly string[]).includes(value);
@@ -38,5 +39,5 @@ export function AreaPage({
     if (!canOpen(allNav, context, href)) return <NoAccess />;
     notFound(); // declared and allowed, but this phase has no screen for it yet
   }
-  return <AreaHome area={area} name={context.user.name} />;
+  return <AreaHome area={area} name={context.user.name} first={firstStepOf(area, context)} />;
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { requireContext } from "@/features/auth/server";
+import { peekContext } from "@/features/auth/server";
 import { hasWallet } from "../access";
 import { getMyCredits } from "../dal/wallet";
 
@@ -9,8 +9,8 @@ import { getMyCredits } from "../dal/wallet";
  * module is off, no company is entered) or the backend cannot be read. The chip never blocks the page.
  */
 export async function loadChipAction(): Promise<number | null> {
-  const { session, context } = await requireContext();
-  if (!hasWallet(context)) return null;
-  const result = await getMyCredits(session);
+  const access = await peekContext();
+  if (access === null || !hasWallet(access.context)) return null;
+  const result = await getMyCredits(access.session);
   return result.ok ? result.value.available : null;
 }

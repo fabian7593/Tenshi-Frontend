@@ -14,7 +14,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
-vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("en") }));
+vi.mock("next-intl/server", () => ({
+  getLocale: () => Promise.resolve("en"),
+  getTimeZone: () => Promise.resolve("UTC"),
+}));
 vi.mock("@/features/auth/server", () => ({
   requireContext: () => Promise.resolve({ session: { at: "token" }, context: mocks.context }),
 }));
@@ -91,7 +94,8 @@ describe("payments: approve and reject", () => {
     expect(mocks.approve).toHaveBeenCalledWith({ at: "token" }, 5, "checked");
     await approvePaymentAction(5, "   ");
     expect(mocks.approve).toHaveBeenLastCalledWith({ at: "token" }, 5, null);
-    expect(mocks.revalidate).toHaveBeenCalled();
+    // The whole billing of the customer: a refund takes back its balance, and an approval starts its plan
+    expect(mocks.revalidate).toHaveBeenCalledWith("/billing", "layout");
   });
   it("requires a reason to reject, and sends it trimmed", async () => {
     expect(await rejectPaymentAction(5, "   ")).toEqual({ view: { kind: "refused" } });

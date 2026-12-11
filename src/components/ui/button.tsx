@@ -5,7 +5,9 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap no-underline rounded-md border font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--duration)] ease-ui disabled:opacity-50 aria-disabled:opacity-50 live:active:translate-y-px motion-reduce:live:active:translate-y-0 [&_svg]:size-[18px] [&_svg]:shrink-0",
+  // One line while the place is wide enough (`min-w-fit`: its neighbors do not squeeze it), and a second line rather than
+  // a cut text or a page that scrolls sideways: a label with a date or the name of a company can be longer than a phone
+  "inline-flex min-w-fit max-w-full items-center justify-center gap-2 py-1.5 text-center break-words no-underline rounded-md border font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--duration)] ease-ui disabled:opacity-50 aria-disabled:opacity-50 live:active:translate-y-px motion-reduce:live:active:translate-y-0 [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {

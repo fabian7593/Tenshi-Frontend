@@ -1,3 +1,4 @@
+import type { createBillingExtrasMock } from "./billing-extras";
 import type { createPaymentsMock } from "./payments";
 import type { Call, Reply } from "./platform";
 import { languageOf, mergeTranslations, textsIn, type Translations } from "./texts";
@@ -12,6 +13,7 @@ import type { MockUser } from "./users";
  */
 
 type Payments = ReturnType<typeof createPaymentsMock>;
+type Extras = ReturnType<typeof createBillingExtrasMock>;
 
 const DAY = 86_400_000;
 const envelope = (status: number, message: string, data: unknown, extra = {}) => ({
@@ -197,7 +199,11 @@ export interface CreditsWho {
   organizationId: string | null;
 }
 
-export function createCreditsMock(pay: Payments, languages: () => string[] = () => ["en"]) {
+export function createCreditsMock(
+  pay: Payments,
+  extras: Extras,
+  languages: () => string[] = () => ["en"],
+) {
   let on = true;
   let wallets = new Map<string, Wallet>();
   let packs = SEED_PACKS();
@@ -488,6 +494,8 @@ export function createCreditsMock(pay: Payments, languages: () => string[] = () 
   const meRoute = (call: Call, who: CreditsWho): Reply | null => {
     const { method, path, query, body } = call;
     const key = ownerOf(who);
+    // Who pays, as the payments and the coupons name them
+    const payer = who.organizationId ?? who.user.email;
     if (method === "GET" && path === "/me/credits") return ok(balanceOf(key, walletOf(key)));
     if (method === "GET" && path === "/me/credits/history") return ok(pageOf(walletOf(key), query));
     if (method === "GET" && path === "/me/credits/packs")
@@ -516,6 +524,24 @@ export function createCreditsMock(pay: Payments, languages: () => string[] = () 
             return { code, name, description, credits };
           }),
       );
+    const quoted = /^\/me\/credits\/packs\/(\d+)\/quote$/.exec(path);
+    if (method === "GET" && quoted !== null) {
+      const pack = packs.find((item) => item.id === Number(quoted[1]) && item.is_active);
+      if (pack === undefined) return refuse(404, "not_found");
+      const { off, code } = extras.discountFor(payer, pack.price, null, true);
+      return ok({
+        pack_id: pack.id,
+        credits: pack.credits,
+        currency: pack.currency,
+        price: pack.price,
+        price_display: (pack.price / 100).toFixed(2),
+        discount: off,
+        discount_display: (off / 100).toFixed(2),
+        coupon_code: code,
+        total: pack.price - off,
+        total_display: ((pack.price - off) / 100).toFixed(2),
+      });
+    }
     const buy = /^\/me\/credits\/packs\/(\d+)\/purchase$/.exec(path);
     if (method === "POST" && buy !== null) {
       const pack = packs.find((item) => item.id === Number(buy[1]) && item.is_active);
@@ -524,9 +550,12 @@ export function createCreditsMock(pay: Payments, languages: () => string[] = () 
         return refuse(400, "idempotency_key_required");
       const replay = purchases.get(`${key}:${call.idempotencyKey}`);
       if (replay !== undefined) return replay;
+      const { off, code } = extras.discountFor(payer, pack.price, null, true);
       const reply = pay.start({
-        owner: key,
-        amount: pack.price,
+        owner: payer,
+        amount: pack.price - off,
+        discount: off,
+        coupon: code,
         currency: pack.currency,
         purpose: "credit_pack",
         description: `${pack.name} pack`,

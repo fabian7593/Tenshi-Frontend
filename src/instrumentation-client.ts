@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { watchTab } from "@/lib/drawn-for/browser";
 import { pageNonce } from "@/lib/security/page-nonce";
 
 /**
@@ -11,6 +12,9 @@ import { pageNonce } from "@/lib/security/page-nonce";
  * 2. The lock that stops the page from scrolling behind a dialog (`react-remove-scroll`, used by the Radix dialogs and
  *    selects) adds a `<style>` while the page runs. It reads the nonce from `__webpack_nonce__`, which Turbopack does not
  *    fill: it is set here, with the nonce of the page, so the policy accepts that style.
+ * 3. Every request of the page says whom the page was drawn for, and the tab notices when another tab changes it
+ *    (`lib/drawn-for/browser.ts`). Here, because it has to be in place before the first request.
  */
 z.config({ jitless: true });
 Object.assign(globalThis, { __webpack_nonce__: pageNonce() });
+watchTab();

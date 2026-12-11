@@ -28,7 +28,7 @@ test.describe("the banner of the app", () => {
     page,
     request,
   }) => {
-    await billing(request, { sub: "pastDueAuto" });
+    await billing(request, { sub: "pastDueManual" });
     await signIn(page, USERS.client);
     await open(page, "/documents");
     await expect(banner(page, "pastDue")).toContainText("Your last payment failed");
@@ -40,6 +40,19 @@ test.describe("the banner of the app", () => {
     await expect(banner(page, "pastDue")).toHaveCount(0);
     await open(page, "/documents");
     await expect(banner(page, "pastDue")).toBeVisible();
+  });
+
+  test("a charge that failed and is tried again by itself offers no payment, only the plan", async ({
+    page,
+    request,
+  }) => {
+    await billing(request, { sub: "pastDueAuto" });
+    await signIn(page, USERS.client);
+    await open(page, "/documents");
+    await expect(banner(page, "pastDue")).toContainText("We try the charge again by ourselves");
+    await page.getByTestId("notice-action").click();
+    await expect(page).toHaveURL(/\/billing$/);
+    await expect(page.getByTestId("pay-now")).toHaveCount(0);
   });
 
   test("a renewal that has to be paid by hand asks for the payment", async ({ page, request }) => {
@@ -156,7 +169,7 @@ test.describe("the banner of the app", () => {
     page,
     request,
   }) => {
-    await billing(request, { sub: "pastDueAuto", owner: "org-1" });
+    await billing(request, { sub: "pastDueManual", owner: "org-1" });
     await credits(request, { owner: COMPANY, lastPack: 1000, balance: 10 });
     await signIn(page, USERS.owner);
     await open(page, "/documents");

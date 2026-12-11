@@ -29,10 +29,10 @@ const INVALID: ErrorView = { kind: "refused" };
 const isId = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2 ** 31;
 
-/** The lists and the pages of the money are read again after a change (the customer's too: it shows the same payment). */
+/** The lists and the pages of the money are read again (the customer's too: a refund changes its payment and its balance). */
 function changed(): void {
   revalidatePath("/platform/payments", "layout");
-  revalidatePath("/billing/payments", "layout");
+  revalidatePath("/billing", "layout");
   revalidatePath("/platform/subscriptions", "layout");
 }
 

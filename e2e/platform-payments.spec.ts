@@ -394,7 +394,7 @@ test.describe("who can see them, and when they exist", () => {
     expect((await page.goto("/platform/payments/abc"))?.status()).toBe(404);
   });
 
-  test("with companies the column says account, and without them it says user", async ({
+  test("with companies the list names the company and who paid, and without them the person", async ({
     page,
     request,
   }) => {
@@ -402,7 +402,12 @@ test.describe("who can see them, and when they exist", () => {
     await refreshPrices(page);
     await signIn(page, MULTI);
     await open(page, "/platform/payments");
-    await expect(page.getByRole("columnheader", { name: "Account" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Company" })).toBeVisible();
+    const row = page.getByRole("row").filter({ hasText: "olga@example.com" });
+    await expect(row.getByRole("link", { name: "Acme Inc." })).toHaveAttribute(
+      "href",
+      "/platform/organizations/org-1",
+    );
     await asPlatform(page);
     await open(page, "/platform/payments");
     await expect(page.getByRole("columnheader", { name: "User" })).toBeVisible();

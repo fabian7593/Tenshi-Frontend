@@ -10,6 +10,7 @@ import {
   resolveLocales,
   resolveOAuthProviders,
   resolveSaas,
+  resolveTimeZone,
   type BillingFlags,
   type Capabilities,
   type FeatureFlags,
@@ -41,6 +42,12 @@ export async function loadSaas(): Promise<SaasFlags> {
 /** Whether billing exists in this backend and how its free trial asks for the card (`billing` of the capabilities). */
 export async function loadBilling(): Promise<BillingFlags> {
   return resolveBilling(await loadCapabilities());
+}
+
+/** The time zone of every date of this web (see `resolveTimeZone`). A backend that does not answer is not asked again. */
+export async function loadTimeZone(): Promise<string | undefined> {
+  if ((await currentSite()).kind === "unavailable") return undefined;
+  return resolveTimeZone(await loadCapabilities());
 }
 
 /** The languages the pickers offer: the ones of `I18N.LOCALES` that the backend also has (`languages`). */

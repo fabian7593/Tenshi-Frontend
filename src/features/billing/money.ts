@@ -1,3 +1,5 @@
+import { currencyDecimals, formatMinorUnits } from "@/lib/i18n/currency";
+
 /**
  * Money of the price screens (specs/100-phase-2-saas.md, section 1). The backend keeps every amount as an integer in
  * minor units (`700` is US$7.00). The person types decimals; the web converts them ONCE, with whole-number arithmetic
@@ -10,17 +12,8 @@ export const DEFAULT_CURRENCY = "USD";
 /** Most whole digits of an amount: with two decimals it stays far below `Number.MAX_SAFE_INTEGER`. */
 export const MAX_WHOLE_DIGITS = 9;
 
-/** How many digits the minor unit of a currency has (2 for USD, 0 for JPY); 2 when the currency is unknown. */
-export function minorDigits(currency: string): number {
-  try {
-    return (
-      new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
-        .maximumFractionDigits ?? 2
-    );
-  } catch {
-    return 2;
-  }
-}
+/** How many digits the minor unit of a currency has. */
+export const minorDigits = currencyDecimals;
 
 /**
  * The text a person typed ("19.99", "1,000.50", "7") as minor units, or `null` when it is not an amount. Rules:
@@ -40,7 +33,7 @@ export function toMinorUnits(text: string, decimal: "." | "," = ".", digits = 2)
     fraction = compact.slice(last + 1);
     const separator = compact.charAt(last);
     // "1,000" with the separator of the other language is a group of thousands, not a fraction
-    if (fraction.length === 3 && separator !== decimal && digits < 3) {
+    if (fraction.length === 3 && separator !== decimal) {
       whole += fraction;
       fraction = "";
     }
@@ -52,6 +45,9 @@ export function toMinorUnits(text: string, decimal: "." | "," = ".", digits = 2)
   return Number(whole || "0") * 10 ** digits + Number(fraction.padEnd(digits, "0") || "0");
 }
 
+/** An amount that lowers a total (a credit, a discount), already written: "− $5". The same sign on every screen. */
+export const lowered = (amount: string): string => `− ${amount}`;
+
 /** The decimal separator the people of a language type ("." in English, "," in Spanish). */
 export function decimalSeparator(locale: string): "." | "," {
   const part = new Intl.NumberFormat(locale)
@@ -60,11 +56,15 @@ export function decimalSeparator(locale: string): "." | "," {
   return part?.value === "," ? "," : ".";
 }
 
-/** Minor units as a plain decimal text for a field ("1999" is "19.99"), with whole-number arithmetic. */
-export function fromMinorUnits(minor: number, digits = 2): string {
+/**
+ * Minor units as the text of a field ("1999" is "19.99", and "19,99" for who types commas), with whole-number arithmetic.
+ * It uses the separator of the person: `toMinorUnits` reads the same amount back, also "1,500" of a currency with three
+ * decimals.
+ */
+export function fromMinorUnits(minor: number, digits = 2, decimal: "." | "," = "."): string {
   const factor = 10 ** digits;
-  const whole = Math.floor(minor / factor);
-  return digits === 0 ? String(whole) : `${whole}.${String(minor % factor).padStart(digits, "0")}`;
+  const whole = String(Math.floor(minor / factor));
+  return digits === 0 ? whole : `${whole}${decimal}${String(minor % factor).padStart(digits, "0")}`;
 }
 
 /** An amount and the words of its period: "$7 per month". What begins with a slash goes right after it: "$7/月". */
@@ -72,13 +72,5 @@ export const withPeriod = (amount: string, words: string): string =>
   words.startsWith("/") ? `${amount}${words}` : `${amount} ${words}`.trimEnd();
 
 /** An amount to show ("$7", "$7.50"): whole amounts lose the cents. Only for the screen; the integer is what counts. */
-export function formatMoney(minor: number, currency: string, locale: string): string {
-  const digits = minorDigits(currency);
-  const whole = minor % 10 ** digits === 0;
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    minimumFractionDigits: whole ? 0 : digits,
-    maximumFractionDigits: digits,
-  }).format(minor / 10 ** digits);
-}
+export const formatMoney = (minor: number, currency: string, locale: string): string =>
+  formatMinorUnits(minor, currency, locale, "needed");

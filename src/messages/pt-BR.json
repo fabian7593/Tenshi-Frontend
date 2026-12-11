@@ -158,8 +158,11 @@
       "payment_needed": "Esta etapa precisa de um pagamento. Escolha como pagar no checkout.",
       "trial_not_available": "Você já usou seu teste grátis. Nada foi cobrado.",
       "payment_being_verified": "Estamos confirmando seu último pagamento. Não pague de novo.",
-      "quota_exceeded": "Você atingiu um limite do seu plano. Ele recomeça quando o período for renovado."
-    }
+      "quota_exceeded": "Você atingiu um limite do seu plano. Ele recomeça quando o período for renovado.",
+      "lifetime_plan": "Você já tem este plano para sempre: não há nada a pagar."
+    },
+    "changedTitle": "Você mudou de empresa ou de conta em outra aba",
+    "changedBody": "Este arquivo é da outra. Abra-o de novo na página dele."
   },
   "common": {
     "tryAgain": "Tentar de novo",
@@ -406,9 +409,32 @@
         "description": "Seu perfil, sua segurança e suas preferências."
       }
     },
-    "empty": {
-      "title": "Ainda não há nada aqui",
-      "description": "Esta área está pronta. As telas aparecem conforme os módulos do seu backend são ativados."
+    "first": {
+      "invite": {
+        "title": "Comece pela sua equipe",
+        "body": "Convide quem trabalha com você. Cada pessoa recebe um e-mail para entrar.",
+        "action": "Convidar minha equipe"
+      },
+      "choosePlan": {
+        "title": "Comece pelo seu plano",
+        "body": "Veja o que cada plano inclui e escolha o seu. Você pode mudar depois.",
+        "action": "Ver os planos"
+      },
+      "sell": {
+        "title": "Comece pelo que você vende",
+        "body": "Crie seus planos e defina os preços. É o que seus clientes vão ver e comprar.",
+        "action": "Ver meus planos"
+      },
+      "users": {
+        "title": "Comece pelos seus usuários",
+        "body": "Veja quem tem conta e o que cada pessoa pode fazer.",
+        "action": "Ver os usuários"
+      },
+      "profile": {
+        "title": "Comece pela sua conta",
+        "body": "Confira seu nome e seu idioma, e proteja sua conta.",
+        "action": "Ir para minha conta"
+      }
     }
   }
 }

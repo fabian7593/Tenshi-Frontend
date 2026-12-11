@@ -1,15 +1,18 @@
+import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { InlineAlert } from "@/components/ui";
+import { publicPage } from "@/lib/site";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { MarkdownView } from "./components/markdown-view";
 import { loadLegalText } from "./documents";
 import { legalLinks, type LegalKind } from "./links";
 import { parseMarkdown, splitTitle } from "./markdown";
 
-/** The tab title of a legal page. */
-export async function legalTitle(kind: LegalKind): Promise<string> {
-  return (await getTranslations("legal"))(`${kind}.title`);
+/** What a legal page says of itself to the tab and to the search engines. */
+export async function legalMetadata(kind: LegalKind): Promise<Metadata> {
+  const t = await getTranslations("legal");
+  return publicPage(t(`${kind}.title`), t(`${kind}.description`));
 }
 
 /**

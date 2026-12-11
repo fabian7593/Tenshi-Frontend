@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CLAIM } from "./claims";
 import { err, ok, type Result } from "../result";
 import { seal, unseal, type SealKey, type UnsealError } from "./seal";
 
@@ -25,8 +26,6 @@ export const sessionDataSchema = z.object({
   rt: z.string().min(1),
   /** Expiry of the access token, epoch seconds. */
   atExp: z.number(),
-  /** Active organization id (multi-tenant), when there is one. */
-  org: z.string().nullable(),
   /** Sign-in time, epoch milliseconds (base of the absolute cap). */
   created: z.number(),
   /** Last activity, epoch milliseconds (base of the idle cap). */
@@ -65,19 +64,25 @@ export function endNoticeOf(reason: string): "suspended" | "closed" | "paused" |
 export interface TokenClaims {
   exp: number | null;
   sid: string | null;
+  /** The account (`id`). */
+  account: string | null;
+  /** The company the person works in (`org`). */
   org: string | null;
+  /** The token is of a support visit of the platform (`sup`). */
+  support: boolean;
 }
 
 const claimsSchema = z.object({
-  exp: z.number().optional(),
-  sid: z.union([z.string(), z.number()]).optional(),
-  org_id: z.union([z.string(), z.number()]).optional(),
-  organization_id: z.union([z.string(), z.number()]).optional(),
+  [CLAIM.expires]: z.number().optional(),
+  [CLAIM.session]: z.union([z.string(), z.number()]).optional(),
+  [CLAIM.account]: z.union([z.string(), z.number()]).optional(),
+  [CLAIM.company]: z.string().optional(),
+  [CLAIM.support]: z.object({}).optional(),
 });
 
 /** Reads the claims of a JWT without verifying it: only for expiry and ids, never to trust the user. */
 export function readClaims(token: string): TokenClaims {
-  const empty: TokenClaims = { exp: null, sid: null, org: null };
+  const empty: TokenClaims = { exp: null, sid: null, account: null, org: null, support: false };
   const payload = token.split(".")[1];
   if (payload === undefined) return empty;
   try {
@@ -85,11 +90,13 @@ export function readClaims(token: string): TokenClaims {
       JSON.parse(Buffer.from(payload, "base64url").toString("utf8")),
     );
     if (!parsed.success) return empty;
-    const org = parsed.data.org_id ?? parsed.data.organization_id;
+    const { id, org, sup } = parsed.data;
     return {
       exp: parsed.data.exp ?? null,
       sid: parsed.data.sid === undefined ? null : String(parsed.data.sid),
-      org: org === undefined ? null : String(org),
+      account: id === undefined ? null : String(id),
+      org: org ?? null,
+      support: sup !== undefined,
     };
   } catch {
     return empty;
@@ -112,7 +119,6 @@ export function createSessionData(tokens: Tokens, now: number, locale?: string):
     at: tokens.accessToken,
     rt: tokens.refreshToken,
     atExp: claims.exp ?? Math.floor(now / 1000) + FALLBACK_TOKEN_SECONDS,
-    org: claims.org,
     created: now,
     seen: now,
     ...(locale === undefined ? {} : { locale }),
@@ -128,7 +134,6 @@ export function withTokens(data: SessionData, tokens: Tokens, now: number): Sess
     at: tokens.accessToken,
     rt: tokens.refreshToken,
     atExp: claims.exp ?? Math.floor(now / 1000) + FALLBACK_TOKEN_SECONDS,
-    org: claims.org ?? data.org,
     seen: now,
   };
 }

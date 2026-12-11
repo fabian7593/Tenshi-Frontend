@@ -7,7 +7,8 @@ import type { Answer } from "./resolve";
  * - an answer is kept 30 seconds, and a "nobody" 5 (a domain that was just connected must open at once);
  * - one question at a time per name: the other visits wait for the same answer;
  * - a limit of entries: the "nobody" ones leave first, so made-up names never push a company out;
- * - a budget of questions about names that are not a known company: a thousand made-up names are not a thousand questions.
+ * - a budget of questions about names that are not a known company, for each visitor and for all of them together: a
+ *   thousand made-up names are not a thousand questions, and who tries them does not spend the questions of the others.
  *   A known company is always asked again when its answer is old;
  * - when the backend does not answer, the last answer stays.
  */
@@ -19,13 +20,16 @@ export interface LookupCacheOptions<T> {
   foundMs?: number;
   missingMs?: number;
   maxEntries?: number;
-  /** Questions about names that are not a known company, at most this many in each window. */
+  /** Questions about names that are not a known company, at most this many for one visitor in each window. */
   budget?: number;
+  /** The same for all the visitors together: nobody with many addresses reaches the backend without end. */
+  totalBudget?: number;
   budgetWindowMs?: number;
 }
 
 export interface LookupCache<T> {
-  get(key: string): Promise<Answer<T>>;
+  /** `visitor`: the IP address of who asks; without one, they all share a budget. */
+  get(key: string, visitor?: string): Promise<Answer<T>>;
   /** Forgets a name: the next visit asks again. */
   forget(key: string): void;
   clear(): void;
@@ -41,6 +45,7 @@ export const FOUND_MS = 30_000;
 export const MISSING_MS = 5_000;
 export const MAX_ENTRIES = 1_000;
 export const BUDGET = 20;
+export const TOTAL_BUDGET = 500;
 export const BUDGET_WINDOW_MS = 5_000;
 
 export function createLookupCache<T>(options: LookupCacheOptions<T>): LookupCache<T> {
@@ -49,20 +54,28 @@ export function createLookupCache<T>(options: LookupCacheOptions<T>): LookupCach
   const missingMs = options.missingMs ?? MISSING_MS;
   const maxEntries = options.maxEntries ?? MAX_ENTRIES;
   const budget = options.budget ?? BUDGET;
+  const totalBudget = options.totalBudget ?? TOTAL_BUDGET;
   const windowMs = options.budgetWindowMs ?? BUDGET_WINDOW_MS;
 
   const entries = new Map<string, Entry<T>>();
   const asking = new Map<string, Promise<Answer<T>>>();
+  /** The questions of this window by visitor. It never holds more than `totalBudget` of them. */
+  const spentBy = new Map<string, number>();
   let windowEnds = 0;
   let spent = 0;
 
-  function mayAsk(known: boolean): boolean {
+  function newWindow(ends: number): void {
+    windowEnds = ends;
+    spent = 0;
+    spentBy.clear();
+  }
+
+  function mayAsk(known: boolean, visitor: string): boolean {
     if (known) return true;
-    if (now() >= windowEnds) {
-      windowEnds = now() + windowMs;
-      spent = 0;
-    }
-    if (spent >= budget) return false;
+    if (now() >= windowEnds) newWindow(now() + windowMs);
+    const own = spentBy.get(visitor) ?? 0;
+    if (own >= budget || spent >= totalBudget) return false;
+    spentBy.set(visitor, own + 1);
     spent += 1;
     return true;
   }
@@ -100,7 +113,7 @@ export function createLookupCache<T>(options: LookupCacheOptions<T>): LookupCach
   }
 
   return {
-    async get(key) {
+    async get(key, visitor = "") {
       const saved = entries.get(key);
       if (saved !== undefined && now() < saved.until) return saved.answer;
       const running = asking.get(key);
@@ -108,7 +121,8 @@ export function createLookupCache<T>(options: LookupCacheOptions<T>): LookupCach
         const answer = await running;
         return answer.kind === "unavailable" && saved !== undefined ? saved.answer : answer;
       }
-      if (!mayAsk(saved?.answer.kind === "found")) return saved?.answer ?? { kind: "unavailable" };
+      if (!mayAsk(saved?.answer.kind === "found", visitor))
+        return saved?.answer ?? { kind: "unavailable" };
       return askAndKeep(key, saved);
     },
     forget(key) {
@@ -118,8 +132,7 @@ export function createLookupCache<T>(options: LookupCacheOptions<T>): LookupCach
     clear() {
       entries.clear();
       asking.clear();
-      windowEnds = 0;
-      spent = 0;
+      newWindow(0);
     },
     get size() {
       return entries.size;

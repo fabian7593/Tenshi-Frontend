@@ -17,7 +17,8 @@ const sub = (patch: Partial<NoticeSubscription> = {}): NoticeSubscription => ({
   currentPeriodEnd: at(20),
   trialEndsAt: null,
   graceEndsAt: null,
-  renewsAutomatically: true,
+  nextCharge: { chargedBy: "provider" },
+  nextRetryAt: null,
   renewalNoticeAt: null,
   complimentary: false,
   ...patch,
@@ -52,6 +53,22 @@ describe("the notices of the app", () => {
     });
   });
 
+  it("offers to pay only what the person pays by hand: a charge made by itself is tried again by itself", () => {
+    const late = (chargedBy: string, nextRetryAt: string | null = at(1)) =>
+      appNoticesOf(
+        input({
+          subscription: sub({ status: "past_due", nextCharge: { chargedBy }, nextRetryAt }),
+        }),
+      )[0];
+    expect(late("customer")?.toPay).toBe(true);
+    expect(late("provider")?.toPay).toBeUndefined();
+    expect(late("saved_method")?.toPay).toBeUndefined();
+    // The last try of the saved card failed: nobody charges it any more
+    expect(late("saved_method", null)?.toPay).toBe(true);
+    // The coupon or the balance covers it all: there is nothing to warn about
+    expect(late("none")).toBeUndefined();
+  });
+
   it("the subscription that ends warns inside the days of billing.renewal_notice_days", () => {
     const ending = (days: number, window: number) =>
       kinds(
@@ -69,7 +86,7 @@ describe("the notices of the app", () => {
   it("a plan the platform gave asks for nothing, not even when it ends", () => {
     const gift = sub({
       complimentary: true,
-      renewsAutomatically: false,
+      nextCharge: { chargedBy: "customer" },
       cancelAtPeriodEnd: true,
       renewalNoticeAt: at(-1),
       currentPeriodEnd: at(2),
@@ -78,7 +95,7 @@ describe("the notices of the app", () => {
   });
 
   it("a renewal paid by hand warns once its notice date came", () => {
-    const manual = { renewsAutomatically: false, currentPeriodEnd: at(5) };
+    const manual = { nextCharge: { chargedBy: "customer" }, currentPeriodEnd: at(5) };
     expect(kinds(input({ subscription: sub({ ...manual, renewalNoticeAt: at(-1) }) }))).toEqual([
       "payDue",
     ]);

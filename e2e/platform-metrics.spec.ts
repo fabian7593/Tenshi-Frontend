@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
-import { THEMES, USERS, open, resetMock, signIn, useTheme } from "./helpers";
+import { THEMES, USERS, fileOf, open, resetMock, signIn, useTheme } from "./helpers";
 
 const PLATFORM = USERS.superAdmin;
 
@@ -157,7 +157,7 @@ test.describe("the business panel", () => {
     await expect(page.getByRole("link", { name: "Business metrics" })).toHaveCount(0);
     await page.goto("/platform/metrics");
     await expect(page.getByTestId("metric-cards")).toHaveCount(0);
-    const csv = await page.request.get("/platform/metrics/csv");
+    const csv = await page.request.get(await fileOf(page, "/platform/metrics/csv"));
     expect(csv.status()).toBe(403);
 
     await page.context().clearCookies();

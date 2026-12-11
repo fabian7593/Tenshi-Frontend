@@ -19,6 +19,8 @@ export interface DialogProps {
   children?: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** The person has to press one of its buttons: no cross, and Escape or a click outside do nothing. */
+  mustChoose?: boolean;
 }
 
 /** A centered window over the page. Focus is trapped, Escape closes it and focus returns to the trigger. */
@@ -31,6 +33,7 @@ export function Dialog({
   children,
   footer,
   className,
+  mustChoose = false,
 }: DialogProps) {
   const t = useTranslations("ui");
   // A dialog opened by state, without a trigger, gives the focus back to what had it before (a trigger does it by itself)
@@ -44,6 +47,7 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay animate-[tw-fade-in_var(--duration)_var(--ease)]" />
         <DialogPrimitive.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
+          {...(mustChoose ? { role: "alertdialog" } : {})}
           onOpenAutoFocus={() => {
             opener.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -60,7 +64,7 @@ export function Dialog({
             className,
           )}
         >
-          <div className="flex flex-col gap-1.5 pe-8">
+          <div className={cn("flex flex-col gap-1.5", !mustChoose && "pe-8")}>
             <DialogPrimitive.Title className="font-display text-lg font-semibold">
               {title}
             </DialogPrimitive.Title>
@@ -74,12 +78,14 @@ export function Dialog({
           {footer === undefined ? null : (
             <div className="flex flex-wrap justify-end gap-2">{footer}</div>
           )}
-          <DialogPrimitive.Close
-            aria-label={t("close")}
-            className="absolute end-3 top-3 grid size-9 place-items-center rounded-md text-muted transition-colors duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </DialogPrimitive.Close>
+          {mustChoose ? null : (
+            <DialogPrimitive.Close
+              aria-label={t("close")}
+              className="absolute end-3 top-3 grid size-9 place-items-center rounded-md text-muted transition-colors duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </DialogPrimitive.Close>
+          )}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

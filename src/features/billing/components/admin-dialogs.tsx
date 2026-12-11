@@ -1,8 +1,9 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTimeZone, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, ConfirmDialog, DatePicker, Dialog, Field } from "@/components/ui";
+import { dayIn } from "@/lib/i18n/day";
 import {
   cancelSubscriptionAtEndAction,
   changeGiftAction,
@@ -11,7 +12,6 @@ import {
 } from "../actions/subscriptions-admin";
 import {
   confirmTextOf,
-  dayOf,
   giftSeatsOf,
   lastDayOf,
   periodEndIssue,
@@ -90,9 +90,10 @@ function ChangePlanDialog({
 
 function ExtendDialog({ row, onClose }: { row: SubscriptionRow; onClose: () => void }) {
   const t = useTranslations("billing.admin");
-  const [day, setDay] = useState(dayOf(lastDayOf(row) ?? row.currentPeriodEnd));
+  const zone = useTimeZone() ?? "UTC";
+  const [day, setDay] = useState(dayIn(lastDayOf(row) ?? row.currentPeriodEnd, zone));
   const { run, pending, failure } = useAdminAction(t("extendDialog.done"), onClose);
-  const issue = periodEndIssue(day, new Date());
+  const issue = periodEndIssue(day, new Date(), zone);
   return (
     <Dialog
       open

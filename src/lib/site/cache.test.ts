@@ -164,6 +164,17 @@ describe("createLookupCache", () => {
     expect(ask).toHaveBeenCalledTimes(11);
   });
 
+  it("gives each visitor a budget: the made-up names of one do not close the door to a company that just arrived", async () => {
+    const { cache, ask } = setup({ new: [found("New")] }, { budget: 10, totalBudget: 25 });
+    for (let index = 0; index < 1_000; index += 1) await cache.get(`made-up-${index}`, "192.0.2.1");
+    expect(ask).toHaveBeenCalledTimes(10);
+    expect(await cache.get("new", "192.0.2.2")).toEqual(found("New"));
+    // And there is a limit for all of them together, whoever has many addresses
+    for (let index = 0; index < 100; index += 1)
+      await cache.get(`more-${index}`, `198.51.100.${index}`);
+    expect(ask).toHaveBeenCalledTimes(25);
+  });
+
   it("starts from nothing after clear", async () => {
     const { cache, ask } = setup({ a: [found("A")] });
     await cache.get("a");

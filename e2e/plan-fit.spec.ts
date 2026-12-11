@@ -105,7 +105,8 @@ test.describe("a smaller plan only when it fits", () => {
     await open(page, "/billing/plans");
     await card(page, "pro").getByRole("button", { name: "Change to Pro" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByTestId("change-quote")).toBeVisible();
+    // The quote has to be in before they join: asked later, it would already say what is over
+    await expect(dialog.getByTestId("change-quote")).toHaveAttribute("data-state", "ready");
     // Three more people join before the owner confirms: the backend refuses with 409 plan_over_limit
     await control(request, "/__people", { id: "org-1", count: 3 });
     await dialog.getByRole("button", { name: "Confirm change" }).click();

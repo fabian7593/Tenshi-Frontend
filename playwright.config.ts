@@ -27,6 +27,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
   timeout: 60_000,
+  outputDir: E2E.copy === 0 ? "test-results" : `test-results/copy-${E2E.copy}`,
   use: { baseURL: E2E.webOrigin, trace: "retain-on-failure" },
   projects: allBrowsers
     ? ALL_PROJECTS
@@ -40,6 +41,8 @@ export default defineConfig({
     },
     {
       command: `node node_modules/next/dist/bin/next start -p ${E2E.webPort}`,
+      // A copy needs a build of its own: the price list is kept on disk, inside `.next`
+      ...(process.env.E2E_WEB_DIR === undefined ? {} : { cwd: process.env.E2E_WEB_DIR }),
       url: `${E2E.webOrigin}/api/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,

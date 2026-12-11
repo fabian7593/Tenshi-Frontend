@@ -1,6 +1,6 @@
+import { dayIn, endOfDayIn } from "@/lib/i18n/day";
 import type { ApiIssue } from "@/lib/api-error";
 import type { TableSpec } from "@/lib/table";
-import { endOfDay, dayOf } from "./admin-rules";
 import { fromMinorUnits, toMinorUnits } from "./money";
 
 /**
@@ -127,20 +127,30 @@ export const EMPTY_COUPON_DRAFT: CouponDraft = {
   plans: [],
 };
 
+/** How the form writes and reads: the decimal sign, the decimals of the currency, and the zone its days belong to. */
+export interface TypedFormat {
+  decimal: "." | ",";
+  digits: number;
+  zone: string;
+}
+
 /** The draft of a coupon that exists. */
-export function draftOfCoupon(coupon: CouponView, digits = 2): CouponDraft {
+export function draftOfCoupon(
+  coupon: CouponView,
+  { decimal, digits, zone }: TypedFormat,
+): CouponDraft {
   return {
     code: coupon.code,
     name: coupon.name,
     discountType: coupon.discountType,
     percentOff: coupon.percentOff === null ? "" : String(coupon.percentOff),
-    amountOff: coupon.amountOff === null ? "" : fromMinorUnits(coupon.amountOff, digits),
+    amountOff: coupon.amountOff === null ? "" : fromMinorUnits(coupon.amountOff, digits, decimal),
     currency: coupon.currency ?? "USD",
     duration: coupon.duration,
     periods: coupon.durationPeriods === null ? "" : String(coupon.durationPeriods),
     maxRedemptions: coupon.maxRedemptions === null ? "" : String(coupon.maxRedemptions),
     maxPerOwner: String(coupon.maxPerOwner),
-    expiresDay: coupon.expiresAt === null ? "" : dayOf(coupon.expiresAt),
+    expiresDay: coupon.expiresAt === null ? "" : dayIn(coupon.expiresAt, zone),
     plans: [...coupon.plans],
   };
 }
@@ -157,11 +167,6 @@ function whole(text: string, min: number, max: number): number | null {
   return value >= min && value <= max ? value : null;
 }
 
-export interface MoneyFormat {
-  decimal: "." | ",";
-  digits: number;
-}
-
 /**
  * The problems of a draft, in the codes the screens already have a text for. `creating` also checks the fields that
  * can only be set once (code, discount, duration). Empty: it can be sent.
@@ -169,7 +174,7 @@ export interface MoneyFormat {
 export function couponIssues(
   draft: CouponDraft,
   creating: boolean,
-  money: MoneyFormat,
+  typed: TypedFormat,
   now: Date,
 ): ApiIssue[] {
   const issues: ApiIssue[] = [];
@@ -187,7 +192,7 @@ export function couponIssues(
           issue("percent_off", draft.percentOff.trim() === "" ? "required" : "out_of_range"),
         );
     } else {
-      const amount = toMinorUnits(draft.amountOff, money.decimal, money.digits);
+      const amount = toMinorUnits(draft.amountOff, typed.decimal, typed.digits);
       if (draft.amountOff.trim() === "") issues.push(issue("amount_off", "required"));
       else if (amount === null || amount <= 0) issues.push(issue("amount_off", "invalid"));
       if (!/^[A-Za-z]{3}$/.test(draft.currency.trim())) issues.push(issue("currency", "format"));
@@ -207,8 +212,9 @@ export function couponIssues(
       issue("max_per_owner", draft.maxPerOwner.trim() === "" ? "required" : "out_of_range"),
     );
   if (draft.expiresDay !== "") {
-    if (endOfDay(draft.expiresDay) === null) issues.push(issue("expires_at", "invalid"));
-    else if (creating && draft.expiresDay < now.toISOString().slice(0, 10))
+    if (endOfDayIn(draft.expiresDay, typed.zone) === null)
+      issues.push(issue("expires_at", "invalid"));
+    else if (creating && draft.expiresDay < dayIn(now, typed.zone))
       issues.push(issue("expires_at", "out_of_range"));
   }
   return issues;
@@ -222,14 +228,14 @@ export function couponIssues(
 export function couponBody(
   draft: CouponDraft,
   creating: boolean,
-  money: MoneyFormat,
+  typed: TypedFormat,
   keepPrices: readonly number[] = [],
 ): Record<string, unknown> {
   const body: Record<string, unknown> = {
     name: draft.name.trim(),
     max_redemptions: draft.maxRedemptions.trim() === "" ? null : Number(draft.maxRedemptions),
     max_per_owner: Number(draft.maxPerOwner),
-    expires_at: draft.expiresDay === "" ? null : endOfDay(draft.expiresDay),
+    expires_at: draft.expiresDay === "" ? null : endOfDayIn(draft.expiresDay, typed.zone),
     applies_to_plans: draft.plans,
     applies_to_prices: [...keepPrices],
   };
@@ -240,7 +246,7 @@ export function couponBody(
   if (draft.duration === "repeating") body.duration_periods = Number(draft.periods);
   if (draft.discountType === "percent") body.percent_off = Number(draft.percentOff);
   else {
-    body.amount_off = toMinorUnits(draft.amountOff, money.decimal, money.digits);
+    body.amount_off = toMinorUnits(draft.amountOff, typed.decimal, typed.digits);
     body.currency = draft.currency.trim().toUpperCase();
   }
   return body;

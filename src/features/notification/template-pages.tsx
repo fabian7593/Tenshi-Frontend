@@ -81,8 +81,8 @@ async function readTemplate(
 }
 
 /**
- * `/platform/notification/[id]/edit`: the editor with one tab per active language, open on the language of the version in
- * the address. With one active language, a notification somebody wrote keeps the generated form; a notice of the system
+ * `/platform/notification/[id]/edit`: the editor with one tab per active language, open on the language of the person who
+ * reads, or on the one of the translation in the address. With one active language, a notification somebody wrote keeps the generated form; a notice of the system
  * opens here all the same, because only three of its texts may change.
  */
 export async function NotificationEditPage({ id }: { id: string }) {

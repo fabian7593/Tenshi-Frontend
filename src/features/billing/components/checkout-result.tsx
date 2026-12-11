@@ -3,6 +3,7 @@
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, InlineAlert } from "@/components/ui";
 import { cancelPaymentAction } from "../actions/payments";
@@ -10,7 +11,8 @@ import { useErrorText } from "@/lib/api-error/use-error-text";
 import { joinSentences } from "@/lib/i18n/format";
 import type { CheckoutKind } from "../checkout-rules";
 import { resultKindOf } from "../checkout-result-rules";
-import type { CheckoutState } from "../state";
+import { returnPathOf } from "../frame-rules";
+import type { CancelEnd, CheckoutState } from "../state";
 import type { ProofLimits } from "../proof-rules";
 import { ManualPayment } from "./manual-payment";
 import { StripeAuthenticatePanel, StripeElementPanel, TestFramePanel } from "./provider-panels";
@@ -23,6 +25,7 @@ export function CheckoutResult({
   state,
   kind,
   onOther,
+  paidOnce = false,
   reviewHours = 0,
   proofLimits,
 }: {
@@ -30,6 +33,8 @@ export function CheckoutResult({
   kind: CheckoutKind;
   /** The person wants to pay another way: the payment that waits is canceled and the form comes back. */
   onOther: () => void;
+  /** Nothing is charged again after this payment. */
+  paidOnce?: boolean;
   /** The time the project promises to review a receipt (`PAYMENTS.MANUAL_REVIEW_HOURS`). */
   reviewHours?: number;
   proofLimits?: ProofLimits;
@@ -43,21 +48,29 @@ export function CheckoutResult({
   const shown = resultKindOf(state);
   const outcome = state.outcome;
 
-  // "Pay another way" with a payment that waits: it is canceled first, so nothing stays open; a failure to cancel does not
-  // keep the person from choosing (the backend closes what nobody pays)
+  const router = useRouter();
+
+  // "Pay another way" with a payment that waits: it is canceled first, so nothing stays open. Canceling may find out that
+  // it was already charged, or that its provider does not say: the person must NOT pay again, so the page that follows
+  // that payment is opened. A failure to cancel does not keep them from choosing (the backend closes what nobody pays)
   const [leaving, setLeaving] = useState(false);
+  const payment = outcome !== undefined && "payment" in outcome ? outcome.payment : null;
+  const afterCancel = (end: CancelEnd) => {
+    if (end === "canceled" || payment === null) onOther();
+    else router.push(returnPathOf(payment.reference));
+  };
   const other = () => {
     if (leaving) return;
     setLeaving(true);
-    const id = outcome !== undefined && "payment" in outcome ? (outcome.payment?.id ?? null) : null;
     void (async () => {
+      let end: CancelEnd = "canceled";
       try {
-        if (id !== null) await cancelPaymentAction(id);
+        if (payment !== null) end = (await cancelPaymentAction(payment.id)).end ?? "canceled";
       } catch {
-        // nothing to do: the form comes back either way
+        // nothing to do: the form comes back
       }
       setLeaving(false);
-      onOther();
+      afterCancel(end);
     })();
   };
 
@@ -84,8 +97,10 @@ export function CheckoutResult({
       </div>
     );
   if (shown === "done" && outcome?.kind === "done") {
-    const until = state.until ?? null;
+    // Paid once: the backend counts months inside, and the end of the first one is not the end of the plan
+    const until = paidOnce ? null : (state.until ?? null);
     const seats = state.seats ?? null;
+    const words = kind === "trial" ? "trial" : outcome.payment === null ? "free" : "done";
     return (
       <div
         className="flex flex-col items-start gap-3 rounded-lg border border-border bg-surface p-5"
@@ -93,15 +108,13 @@ export function CheckoutResult({
         role="status"
       >
         <CheckCircle2 aria-hidden className="size-8 text-success" />
-        <h2 className="m-0 font-display text-xl font-bold">
-          {kind === "trial" ? t("trialTitle") : t("doneTitle")}
-        </h2>
+        <h2 className="m-0 font-display text-xl font-bold">{t(`${words}Title`)}</h2>
         <p className="m-0 text-muted">
           {until === null
             ? t("doneBody")
-            : kind === "trial"
-              ? t("trialUntil", { date: format.dateTime(new Date(until), { dateStyle: "long" }) })
-              : t("doneUntil", { date: format.dateTime(new Date(until), { dateStyle: "long" }) })}
+            : t(`${words}Until`, {
+                date: format.dateTime(new Date(until), { dateStyle: "long" }),
+              })}
         </p>
         {outcome.payment === null ? null : (
           <p className="m-0 text-[13px] text-muted">
@@ -171,7 +184,7 @@ export function CheckoutResult({
         proofs={[]}
         reviewHours={reviewHours}
         proofLimits={proofLimits}
-        onCanceled={onOther}
+        onCanceled={afterCancel}
       />
     );
   if (shown === "unavailable")
@@ -234,6 +247,17 @@ export function CheckoutResult({
           <p className="m-0">{t("trialUsed")}</p>
           <Link className="underline underline-offset-4" href="/billing/plans">
             {t("backToPlans")}
+          </Link>
+        </div>
+      </InlineAlert>
+    );
+  if (shown === "nothingCharged")
+    return (
+      <InlineAlert tone="info">
+        <div className="flex flex-col gap-2" data-testid="checkout-nothing-charged" role="status">
+          <p className="m-0">{t("nothingCharged")}</p>
+          <Link className="underline underline-offset-4" href="/billing">
+            {t("toSubscription")}
           </Link>
         </div>
       </InlineAlert>

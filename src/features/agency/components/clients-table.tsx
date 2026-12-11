@@ -8,7 +8,6 @@ import {
   Badge,
   DataTable,
   DropdownMenuItem,
-  InlineAlert,
   toast,
   type DataColumn,
   type DataFilter,
@@ -135,7 +134,6 @@ export function ClientsTable({
   ];
   return (
     <div className="flex flex-col gap-3">
-      <InlineAlert tone="info">{t("pageNote")}</InlineAlert>
       <DataTable
         label={t("table")}
         rows={rows}

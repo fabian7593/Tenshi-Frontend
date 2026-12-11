@@ -72,6 +72,8 @@ export interface RedeemedCoupon {
   /** Charges the discount still applies to; `null`: every charge. */
   usesLeft: number | null;
   status: "active" | "used";
+  /** The codes of the plans it is for; it then takes nothing off a pack of credits. `null`: good for everything. */
+  limitedToPlans: readonly string[] | null;
 }
 
 const redemptionWire = z.object({
@@ -85,6 +87,7 @@ const redemptionWire = z.object({
   duration: z.enum(["once", "repeating", "forever"]).nullish(),
   uses_left: z.number().int().nullish(),
   status: z.enum(["active", "used"]),
+  limited_to_plans: z.array(z.string()).nullable(),
 });
 
 const toRedeemed = (wire: z.infer<typeof redemptionWire>): RedeemedCoupon => ({
@@ -98,6 +101,7 @@ const toRedeemed = (wire: z.infer<typeof redemptionWire>): RedeemedCoupon => ({
   duration: wire.duration ?? null,
   usesLeft: wire.uses_left ?? null,
   status: wire.status,
+  limitedToPlans: wire.limited_to_plans,
 });
 
 /** `GET /me/coupons`: the coupons the owner redeemed, newest first. */

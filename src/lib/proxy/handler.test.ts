@@ -205,6 +205,33 @@ describe("session", () => {
     }).response;
     expect(result.status).toBe(200);
     expect(result.headers.get("location")).toBeNull();
+    // The reason waits for the next sign-in page, for five minutes
+    expect(setCookies(result).find((line) => line.startsWith("__Host-tenshi_ended="))).toMatch(
+      /^__Host-tenshi_ended=suspended;.*Max-Age=300/i,
+    );
+  });
+
+  it("sends the next sign-in page to the reason a call that was not a page left, once", async () => {
+    const left = await run({ path: "/sign-in", cookie: "__Host-tenshi_ended=paused" }).response;
+    expect(left.status).toBe(303);
+    expect(left.headers.get("location")).toBe("https://app.example.com/sign-in?support=paused");
+    expect(setCookies(left).find((line) => line.startsWith("__Host-tenshi_ended="))).toMatch(
+      /Max-Age=0/i,
+    );
+    // The page that already says it, another page, a call and a made-up value go on as usual
+    const told = await run({
+      path: "/sign-in?support=paused",
+      cookie: "__Host-tenshi_ended=paused",
+    }).response;
+    expect(told.headers.get("location")).toBeNull();
+    expect(
+      (await run({ path: "/app", cookie: "__Host-tenshi_ended=paused" }).response).status,
+    ).toBe(200);
+    const call = run({ path: "/sign-in", method: "POST", cookie: "__Host-tenshi_ended=paused" });
+    expect((await call.response).headers.get("location")).toBeNull();
+    const forged = await run({ path: "/sign-in", cookie: "__Host-tenshi_ended=https://evil.test" })
+      .response;
+    expect(forged.headers.get("location")).toBeNull();
   });
 
   it("keeps the session when the backend is down", async () => {

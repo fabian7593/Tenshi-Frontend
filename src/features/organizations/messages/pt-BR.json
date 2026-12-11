@@ -357,6 +357,7 @@
       "description": "Todas as empresas da plataforma. Abra uma para vê-la, renomeá-la, suspendê-la ou entrar como suporte.",
       "search": "Buscar por nome da empresa ou e-mail do proprietário",
       "noPlan": "Sem plano",
+      "covered": "Coberto por {agency}",
       "noOwner": "Sem proprietário",
       "moreOwners": "{count, plural, one {mais # proprietário} other {mais # proprietários}}",
       "empty": {
@@ -500,6 +501,26 @@
       "undo": "Desfazer o encerramento",
       "charges": "As cobranças pararam.",
       "hide": "Ocultar aviso"
+    },
+    "otherTab": {
+      "title": {
+        "company": "Você mudou para {name} em outra aba",
+        "support": "Você entrou em {name} como suporte em outra aba",
+        "supportEnded": "A visita de suporte terminou",
+        "noCompany": "Você não está mais em {name}",
+        "account": "Você entrou como {person} em outra aba",
+        "signedOut": "Sua sessão foi encerrada",
+        "unknown": "Esta página ficou desatualizada"
+      },
+      "stillShows": "Esta aba ainda mostra {name}",
+      "nothingDone": "Nada foi feito nem cobrado.",
+      "continueIn": "Continuar em {name}",
+      "continue": "Continuar",
+      "back": "Voltar para {name}",
+      "leaveSupport": "Sair do suporte",
+      "backFailed": "Não foi possível voltar para {name}",
+      "signIn": "Entrar",
+      "reload": "Recarregar"
     }
   }
 }

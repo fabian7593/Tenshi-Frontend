@@ -16,6 +16,7 @@ import type { CheckoutState } from "./state";
  *   backend when another payment of the person has an unknown result.
  * - `waiting`: nothing for the person to do; the return page follows the payment.
  * - `trialUnavailable`: the free trial was already used (`409 trial_not_available`); nothing was charged.
+ * - `nothingCharged`: it was free and it is not any more (or another tab did it): nothing was charged, look again.
  * - `lost`: no answer came back, so the payment may have been made; trying again sends the SAME key and the SAME data, so
  *   nothing is charged twice (the form keeps the attempt, even after a reload).
  * - `error`: the backend refused for another reason (its code is written by the form).
@@ -34,6 +35,7 @@ export type ResultKind =
   | "blocked"
   | "waiting"
   | "trialUnavailable"
+  | "nothingCharged"
   | "lost"
   | "error";
 
@@ -41,6 +43,7 @@ export function resultKindOf(state: CheckoutState | null): ResultKind {
   if (state === null) return "none";
   if (state.blocked === true) return "blocked";
   if (state.trialUnavailable === true) return "trialUnavailable";
+  if (state.nothingCharged === true) return "nothingCharged";
   if (state.lost === true) return "lost";
   if (state.outcome !== undefined) return state.outcome.kind;
   return state.view === undefined && state.quota === undefined ? "none" : "error";
@@ -59,5 +62,6 @@ export function formStays(kind: ResultKind): boolean {
     "blocked",
     "waiting",
     "trialUnavailable",
+    "nothingCharged",
   ].includes(kind);
 }

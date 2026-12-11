@@ -1,7 +1,13 @@
 {
   "legal": {
-    "terms": { "title": "服务条款" },
-    "privacy": { "title": "隐私政策" },
+    "terms": {
+      "title": "服务条款",
+      "description": "使用本应用的规则。"
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "description": "我们保存哪些数据、用途以及如何申请获取。"
+    },
     "template": "这是模板自带的示例文本。在向公众开放之前，请替换为你自己的文本。",
     "consents": {
       "legend": "条款与隐私",

@@ -45,7 +45,7 @@ async function payInEveryWay(): Promise<Sent[]> {
     "k1",
   );
   await payChange(session, { priceId: 3, method }, "k2");
-  await renew(session, { method }, "k3");
+  await renew(session, method, "k3");
   await buyPack(session, { packId: 4, method }, "k4");
   await paySeats(session, { seats: 6, method }, "k5");
   return mocks.sent as Sent[];

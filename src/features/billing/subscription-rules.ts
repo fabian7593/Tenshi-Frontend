@@ -22,19 +22,25 @@ export interface PaymentMethodView {
   last4: string | null;
 }
 
+/** Who makes the next charge: the provider by itself, Tenshi with the card that is kept, or the customer by hand. */
+export const CHARGED_BY = ["provider", "saved_method", "customer", "none"] as const;
+export type ChargedBy = (typeof CHARGED_BY)[number];
+
 /**
- * What paying the next period charges (`subscription.next_charge`, backend 2.1n.2): the price of the next period (the one
- * of a downgrade that waits, when there is one) minus the coupon and minus the credit. The same numbers `POST /renew`
- * charges. The web writes them; it never works them out. `null`: nobody asks the customer to pay it.
+ * What the next period charges (`subscription.next_charge`): the price of the next period (the one of a downgrade that
+ * waits, when there is one) minus the coupon and minus the balance of the owner. The web writes these numbers; it never
+ * works them out. Its date is the end of the period. `null`: there is no next charge (it ends, it is for life, a gift).
  */
 export interface NextChargeView {
+  /** Only with `customer` does the person have something to pay: the others are charged by themselves. */
+  chargedBy: ChargedBy;
   priceId: number;
   planCode: string;
   /** The list price of the next period (minor units). */
   amount: number;
   discount: number;
   credit: number;
-  /** What `/renew` charges: never below 0. */
+  /** What is charged: never below 0. */
   total: number;
   /** The seats of the next period, only for a price per person (`amount` is already what all of them cost). */
   quantity: number | null;
@@ -88,7 +94,7 @@ export interface SubscriptionView {
    * answer of an action, which does not carry it).
    */
   price: SubscriptionPriceView | null;
-  /** What the next period charges (see `NextChargeView`); `null` when the answer does not carry it or nothing is asked. */
+  /** What the next period charges (see `NextChargeView`); `null` when there is none or the answer does not carry it. */
   nextCharge: NextChargeView | null;
 }
 
@@ -119,12 +125,21 @@ export interface CurrentPlanView {
   isDefault: boolean;
 }
 
+/** Money of the owner that the next payment of a plan spends by itself (the time of a plan it did not use). */
+export interface OwnerCredit {
+  currency: string;
+  /** Minor units. */
+  amount: number;
+}
+
 export interface MySubscription {
   plan: CurrentPlanView | null;
   /** `null`: the account is on the default plan. */
   subscription: SubscriptionView | null;
   /** The owner never had a free trial and has no current subscription. */
   trialAvailable: boolean;
+  /** The balance of the owner in each currency, also without a subscription; empty: it has none. */
+  ownerCredit: readonly OwnerCredit[];
   /** The agency's subscription covers this space: no plan to buy, no payment, and the pay buttons are not drawn. */
   covered: boolean;
   /** How many people there are and how many fit; `null` for one person (single mode) or with the seats off. */
@@ -144,6 +159,8 @@ export function stateOf(subscription: SubscriptionView | null): StateKey {
   return subscription.status === "trialing" ? "trialing" : "active";
 }
 
+const time = (iso: string): number => new Date(iso).getTime();
+
 const isOver = (subscription: Pick<SubscriptionView, "status">): boolean =>
   subscription.status === "canceled" || subscription.status === "expired";
 
@@ -160,52 +177,138 @@ export function startedJustNow(subscription: SubscriptionView, now: number = Dat
   return now - new Date(subscription.currentPeriodStart).getTime() < 120_000;
 }
 
-/**
- * How the next period is paid, in words the page can show. `null`: nothing to say (no subscription, it is over, or the
- * platform gave the plan and there is nothing to pay).
- */
-export type RenewalLine =
-  | { kind: "auto"; on: string; card: PaymentMethodView | null }
-  | { kind: "manual"; on: string; noticeAt: string | null }
-  | { kind: "ends"; on: string }
-  | { kind: "trialEnds"; on: string };
+/** When a subscription that was canceled ends; `null`: it was not canceled, or it is over, or the platform gave the plan. */
+export const endOf = (subscription: SubscriptionView | null): string | null =>
+  subscription === null ||
+  isOver(subscription) ||
+  subscription.complimentary ||
+  !subscription.cancelAtPeriodEnd
+    ? null
+    : subscription.currentPeriodEnd;
 
-export function renewalOf(subscription: SubscriptionView | null): RenewalLine | null {
-  if (subscription === null || isOver(subscription) || subscription.complimentary) return null;
-  const end = subscription.currentPeriodEnd;
-  if (subscription.cancelAtPeriodEnd) return { kind: "ends", on: end };
-  if (subscription.status === "trialing" && subscription.trialEndsAt !== null)
-    return { kind: "trialEnds", on: subscription.trialEndsAt };
-  if (subscription.renewsAutomatically)
-    return { kind: "auto", on: end, card: subscription.paymentMethod };
-  return { kind: "manual", on: end, noticeAt: subscription.renewalNoticeAt };
+/**
+ * Only a price that renews is changed for another one that renews. Any other way (prepaid, for life) is bought, and what is
+ * bought takes the place of the plan there was.
+ */
+export const isBoughtAnew = (
+  paid: Pick<SubscriptionPriceView, "recurring"> | null,
+  price: Pick<PriceView, "type">,
+): boolean => price.type !== "recurring" || paid?.recurring === false;
+
+/** It was paid once and it has no end: nothing of that plan is left to buy. */
+export const isForLife = (
+  paid: Pick<SubscriptionPriceView, "recurring" | "interval"> | null,
+): boolean => paid !== null && !paid.recurring && paid.interval === null;
+
+/**
+ * The day until which the plan is paid; `null`: it has no end. A plan paid once has months inside for the backend, so the
+ * end of its period says nothing: `endsAt` is the end of a prepaid plan, and one for life has none.
+ */
+export const paidUntilOf = (
+  subscription: Pick<SubscriptionView, "endsAt" | "price" | "currentPeriodEnd">,
+): string | null =>
+  subscription.endsAt ?? (isForLife(subscription.price) ? null : subscription.currentPeriodEnd);
+
+/** There is a next period and the person pays it: only then a button to pay is drawn. */
+export const paysByHand = (subscription: Pick<SubscriptionView, "nextCharge">): boolean =>
+  subscription.nextCharge?.chargedBy === "customer";
+
+/**
+ * The person may pay the next period here: they always pay it by hand, or the saved card failed and it is late. The backend
+ * then counts the period as paid and does not try the card again. Never what a provider renews by itself: it refuses the
+ * payment, and it would charge the same period too.
+ */
+export const mayPayNow = (subscription: Pick<SubscriptionView, "nextCharge" | "status">): boolean =>
+  paysByHand(subscription) ||
+  (subscription.status === "past_due" && subscription.nextCharge?.chargedBy === "saved_method");
+
+/** The coupon or the balance covers the next period: it renews by itself and nothing is asked of anybody. */
+const isCovered = (subscription: Pick<SubscriptionView, "nextCharge">): boolean =>
+  subscription.nextCharge?.chargedBy === "none";
+
+/** The next period is charged with nobody doing anything. Without a next charge, what the subscription says of itself. */
+const chargedByItself = (subscription: SubscriptionView): boolean =>
+  subscription.nextCharge === null ? subscription.renewsAutomatically : !paysByHand(subscription);
+
+/**
+ * The sentence of the next charge. By itself: `auto` (it comes), `onItsWay` (its day passed and its provider has not told
+ * yet), `retry` (it failed and is tried again), `autoNothing` (the coupon or the balance covers it all). By hand: `you`, or
+ * `youLate` when its day passed.
+ */
+export type NextPaymentWords = "auto" | "autoNothing" | "onItsWay" | "retry" | "you" | "youLate";
+
+export interface NextPayment {
+  words: NextPaymentWords;
+  on: string;
+  charge: NextChargeView;
+  /** The card or the wallet that is charged by itself, when the provider told it. */
+  card: PaymentMethodView | null;
+  /** When the notice to pay goes, while it has not gone (only by hand). */
+  noticeAt: string | null;
+}
+
+/** The next charge in words the page can show; `null`: there is none. */
+export function nextPaymentOf(
+  subscription: SubscriptionView | null,
+  now: Date,
+): NextPayment | null {
+  if (subscription?.nextCharge == null) return null;
+  if (isOver(subscription) || subscription.cancelAtPeriodEnd) return null;
+  const charge = subscription.nextCharge;
+  const on = subscription.currentPeriodEnd;
+  const byHand = paysByHand(subscription);
+  const past = time(on) < now.getTime();
+  let words: NextPaymentWords;
+  if (isCovered(subscription)) words = "autoNothing";
+  else if (subscription.status === "past_due") words = byHand ? "youLate" : "retry";
+  else if (byHand) words = past ? "youLate" : "you";
+  else words = past ? "onItsWay" : "auto";
+  const notice = byHand && !past ? subscription.renewalNoticeAt : null;
+  return {
+    words,
+    on,
+    charge,
+    card: byHand || isCovered(subscription) ? null : subscription.paymentMethod,
+    noticeAt: notice !== null && time(notice) > now.getTime() ? notice : null,
+  };
 }
 
 /** A notice written inside the page (the notices of the whole app belong to phase 2d). */
 export type Notice =
   | {
       kind: "pastDue";
-      /** The charge is made by itself (a card, a provider); `false`: the person pays by hand. */
-      byItself: boolean;
+      /** Who had to charge it: its provider (it tries again), Tenshi with the saved card, or the person, by hand. */
+      by: Exclude<ChargedBy, "none">;
       nextRetryAt: string | null;
       graceEndsAt: string | null;
     }
   | { kind: "ending"; on: string }
   /** The trial ends: with a payment method kept it is charged; without one the person chooses how to pay. */
   | { kind: "trialEnding"; on: string; card: PaymentMethodView | null; saved: boolean }
-  | { kind: "payDue"; on: string };
+  | { kind: "payDue"; on: string }
+  /** It goes on because the person took back the cancel, and nobody charges it any more: they may pay it already. */
+  | { kind: "resumed"; on: string };
 
-const time = (iso: string): number => new Date(iso).getTime();
-
-/** The notices that apply now, the most urgent first. A change of state needs no change in the page, only a new read. */
-export function noticesOf(subscription: SubscriptionView | null, now: Date): Notice[] {
+/**
+ * The notices that apply now, the most urgent first. A change of state needs no change in the page, only a new read.
+ * `resumed`: the person took back the cancel a moment ago.
+ */
+export function noticesOf(
+  subscription: SubscriptionView | null,
+  now: Date,
+  resumed = false,
+): Notice[] {
   // A gift asks for nothing: its own card says until when it lasts
   if (subscription === null || isOver(subscription) || subscription.complimentary) return [];
   const notices: Notice[] = [];
-  if (subscription.status === "past_due") {
+  const by =
+    subscription.nextCharge?.chargedBy ??
+    (subscription.renewsAutomatically ? "provider" : "customer");
+  // What is covered (`none`) renews by itself: neither a late charge nor the end of a trial asks for anything
+  if (subscription.status === "past_due" && by !== "none") {
     notices.push({
       kind: "pastDue",
-      byItself: subscription.renewsAutomatically,
+      by,
       nextRetryAt: subscription.nextRetryAt,
       graceEndsAt: subscription.graceEndsAt,
     });
@@ -214,21 +317,19 @@ export function noticesOf(subscription: SubscriptionView | null, now: Date): Not
     notices.push({ kind: "ending", on: subscription.currentPeriodEnd });
     return notices;
   }
-  if (subscription.status === "trialing" && subscription.trialEndsAt !== null) {
+  if (subscription.status === "trialing" && subscription.trialEndsAt !== null && by !== "none") {
     notices.push({
       kind: "trialEnding",
       on: subscription.trialEndsAt,
       card: subscription.paymentMethod,
-      saved: subscription.hasSavedPaymentMethod || subscription.paymentMethod !== null,
+      saved: chargedByItself(subscription),
     });
   }
-  if (
-    subscription.status === "active" &&
-    !subscription.renewsAutomatically &&
-    subscription.renewalNoticeAt !== null &&
-    time(subscription.renewalNoticeAt) <= now.getTime()
-  ) {
-    notices.push({ kind: "payDue", on: subscription.currentPeriodEnd });
+  if (subscription.status === "active" && paysByHand(subscription)) {
+    const { renewalNoticeAt, currentPeriodEnd: on } = subscription;
+    if (renewalNoticeAt !== null && time(renewalNoticeAt) <= now.getTime())
+      notices.push({ kind: "payDue", on });
+    else if (resumed) notices.push({ kind: "resumed", on });
   }
   return notices;
 }
@@ -266,11 +367,21 @@ export type CardOffer =
   /** A free price, or one the screen does not change to. */
   | { kind: "none" };
 
+/** Whether pressing the button of the card starts a free trial. */
+export const givesTrial = (offer: CardOffer): boolean =>
+  offer.kind === "startTrial" || offer.kind === "trialWithCard";
+
+/** Whether the customer can still start a free trial: they never had one and nothing is running. */
+export const canStartTrial = (
+  mine: Pick<MySubscription, "trialAvailable" | "subscription">,
+): boolean => mine.trialAvailable && (mine.subscription === null || isOver(mine.subscription));
+
 /**
  * What the button of a card does. Without a subscription (or after one ended) a price with a free trial starts it (once;
  * with the card at the start it goes through the checkout); any other first choice is bought in the checkout. With a
- * subscription, another recurring price is a change. A gift of the platform is not a subscription that changes: any price
- * is bought, and the purchase takes its place (the same plan too, when the gift has an end).
+ * subscription, another recurring price is a change, and one that does not renew is bought (`isBoughtAnew`). A gift of the
+ * platform is not a subscription that changes: any price is bought, and the purchase takes its place (the same plan too,
+ * when the gift has an end). A plan paid for life is the current one whatever the price of the card.
  */
 export function offerFor(input: {
   plan: PlanView;
@@ -291,6 +402,7 @@ export function offerFor(input: {
   if (isCurrentPrice(plan, price, current, paid) && (subscription !== null || plan.isDefault))
     return { kind: "current" };
   const over = subscription === null || isOver(subscription);
+  if (!over && plan.code === current?.code && isForLife(paid)) return { kind: "current" };
   // The free default plan is never "bought": while a subscription runs, its card is the way back (a cancel)
   if (plan.isDefault && !over && (price === null || price.amount <= 0)) {
     const on = subscription.currentPeriodEnd;
@@ -306,5 +418,5 @@ export function offerFor(input: {
         : { kind: "trialWithCard", days: price.trialDays };
     return { kind: "buy", trialUsed: price.trialDays > 0 && !trialAvailable };
   }
-  return price.type === "recurring" ? { kind: "change" } : { kind: "none" };
+  return isBoughtAnew(paid, price) ? { kind: "buy", trialUsed: false } : { kind: "change" };
 }

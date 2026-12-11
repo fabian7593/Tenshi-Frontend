@@ -27,6 +27,9 @@ important one is shown first; when the person dismisses it, the next one appears
 
 How to read the table:
 
+- **Pay now appears only when the customer pays by hand** (`next_charge.charged_by: "customer"`), or when the saved card failed and no try is left.
+  While the charge is tried again by itself, the first notice says «We try the charge again by ourselves» and the button is **See my plan**:
+  there is nothing to pay twice. What the coupon or the balance covers (`"none"`) has no notice: it renews by itself.
 - **Dismissed means dismissed for the session.** It is remembered in the browser tab (`sessionStorage`); closing the tab or
   signing in again brings it back if the situation is still true. The failed payment has no close button.
 - **The banner does not repeat what the page already says.** The low-credits notice is hidden on `/credits`, the decision of a

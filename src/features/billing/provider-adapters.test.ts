@@ -67,6 +67,14 @@ describe("the adapter of each provider", () => {
     ]);
   });
 
+  it("leaves out the transfer while the saved card is tried again: it takes days, and both would be charged", () => {
+    const providers = [provider("stripe", ["redirect"]), provider("manual", ["manual"])];
+    const names = (needs: { savesCard: boolean; atOnce?: boolean }) =>
+      methodsOf(providers, needs).map((method) => method.provider);
+    expect(names({ savesCard: false })).toEqual(["stripe", "manual"]);
+    expect(names({ savesCard: false, atOnce: true })).toEqual(["stripe"]);
+  });
+
   it("never picks a flow the backend does not list (PayPal and Tilopay stay on their hosted page)", () => {
     expect(methodsOf([provider("paypal", ["embedded"])], { savesCard: false })).toEqual([]);
     expect(

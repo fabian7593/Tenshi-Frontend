@@ -44,10 +44,10 @@ function bodiesOf(name: string): string[] {
   return found;
 }
 
-/** The functions a piece of code calls and the components it draws, by name. */
+/** The functions a piece of code calls (not the ones it declares) and the components it draws, by name. */
 const usedBy = (code: string): string[] => [
   ...new Set(
-    [...code.matchAll(/\b([A-Za-z]\w+)\(/g), ...code.matchAll(/<([A-Z]\w+)/g)].map(
+    [...code.matchAll(/(?<!function )\b([A-Za-z]\w+)\(/g), ...code.matchAll(/<([A-Z]\w+)/g)].map(
       (match) => match[1] ?? "",
     ),
   ),

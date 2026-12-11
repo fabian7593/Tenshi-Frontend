@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, resetMock, signIn } from "./helpers";
+import { LANGUAGES, USERS, open, resetMock, signIn, speak } from "./helpers";
 
 const WIDTHS = [320, 375, 414, 768, 1024, 1280, 1440, 1920, 2560];
 
@@ -30,6 +30,40 @@ const cutOff = (page: Page) =>
         (node) =>
           node.tagName.toLowerCase() + "." + (node.getAttribute("class") ?? "").slice(0, 40),
       );
+  });
+
+/** Buttons whose words do not fit inside them, or that stick out of the screen. */
+const cutButtons = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("main button, main a")]
+      .filter((node) => node.offsetWidth > 0 && !node.closest(".sr-only"))
+      .filter(
+        (node) =>
+          (node.scrollWidth > node.clientWidth + 1 &&
+            getComputedStyle(node).display.includes("flex") &&
+            getComputedStyle(node).overflowX === "visible") ||
+          (node.tagName === "BUTTON" &&
+            node.getBoundingClientRect().right > document.documentElement.clientWidth + 1),
+      )
+      .map((node) => node.textContent),
+  );
+
+for (const locale of LANGUAGES)
+  test(`no button is cut on a phone (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, USERS.owner);
+    await speak(page, locale);
+    for (const path of [
+      "/org/settings",
+      "/org/invitations",
+      "/billing",
+      "/billing/plans",
+      "/account",
+    ]) {
+      await open(page, path);
+      expect([path, await cutButtons(page)]).toEqual([path, []]);
+      expect([path, await pageOverflow(page)]).toEqual([path, 0]);
+    }
   });
 
 for (const width of WIDTHS) {

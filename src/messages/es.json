@@ -158,8 +158,11 @@
       "payment_needed": "Este paso necesita un pago. Elige cómo pagar en el checkout.",
       "trial_not_available": "Ya usaste tu prueba gratis. No se cobró nada.",
       "payment_being_verified": "Estamos confirmando tu último pago. No vuelvas a pagar.",
-      "quota_exceeded": "Llegaste a un límite de tu plan. Vuelve a empezar cuando se reinicie el periodo."
-    }
+      "quota_exceeded": "Llegaste a un límite de tu plan. Vuelve a empezar cuando se reinicie el periodo.",
+      "lifetime_plan": "Ya tienes este plan para siempre: no hay nada que pagar."
+    },
+    "changedTitle": "Cambiaste de empresa o de cuenta en otra pestaña",
+    "changedBody": "Este archivo es de la otra. Ábrelo de nuevo desde su página."
   },
   "common": {
     "tryAgain": "Intentar de nuevo",
@@ -406,9 +409,32 @@
         "description": "Tu perfil, tu seguridad y tus preferencias."
       }
     },
-    "empty": {
-      "title": "Aún no hay nada aquí",
-      "description": "Esta área está lista. Sus pantallas aparecen a medida que se activan los módulos de tu backend."
+    "first": {
+      "invite": {
+        "title": "Empieza por tu equipo",
+        "body": "Invita a quienes trabajan contigo. A cada persona le llega un correo para entrar.",
+        "action": "Invitar a mi equipo"
+      },
+      "choosePlan": {
+        "title": "Empieza por tu plan",
+        "body": "Mira qué incluye cada plan y elige el tuyo. Puedes cambiarlo después.",
+        "action": "Ver los planes"
+      },
+      "sell": {
+        "title": "Empieza por lo que vendes",
+        "body": "Crea tus planes y ponles precio. Es lo que tus clientes verán y comprarán.",
+        "action": "Ver mis planes"
+      },
+      "users": {
+        "title": "Empieza por tus usuarios",
+        "body": "Mira quién tiene cuenta y qué puede hacer cada persona.",
+        "action": "Ver los usuarios"
+      },
+      "profile": {
+        "title": "Empieza por tu cuenta",
+        "body": "Revisa tu nombre y tu idioma, y protege tu cuenta.",
+        "action": "Ir a mi cuenta"
+      }
     }
   }
 }

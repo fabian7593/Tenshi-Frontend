@@ -1,3 +1,4 @@
+import { requireContext } from "@/features/auth/server";
 import { loadBellAction } from "./bell-actions";
 import { InboxList } from "./components/inbox-list";
 
@@ -14,6 +15,7 @@ export async function NotificationsInboxPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireContext();
   const query = await searchParams;
   const size = SIZES.includes(numberOf(query.size, 10)) ? numberOf(query.size, 10) : 10;
   const page = numberOf(query.page, 1);

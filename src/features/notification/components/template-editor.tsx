@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Card, CardContent, Tabs } from "@/components/ui";
 import { languageName } from "@/lib/i18n/languages";
 import {
   canDeleteVersion,
   fallbackVersion,
+  openingLanguage,
   sameTexts,
   tabLanguages,
   type TemplateView,
@@ -33,7 +34,7 @@ export function TemplateEditor({
   designs,
   can,
 }: {
-  /** The version of the address: its tab opens first. */
+  /** The version of the address (`openingLanguage` says which tab opens first). */
   id: string;
   template: TemplateView;
   /** The active languages of the platform, the default one first. */
@@ -46,9 +47,8 @@ export function TemplateEditor({
   const notices = useTranslations("notification.notice");
   const router = useRouter();
   const { versions } = template;
-  const [tab, setTab] = useState(
-    () => versions.find((version) => version.id === id)?.language ?? versions[0].language,
-  );
+  const reader = useLocale();
+  const [tab, setTab] = useState(() => openingLanguage(versions, id, reader));
   const [drafts, setDrafts] = useState<Readonly<Record<string, VersionTexts>>>({});
   const keep = (language: string, texts: VersionTexts) => {
     setDrafts((current) => ({ ...current, [language]: texts }));

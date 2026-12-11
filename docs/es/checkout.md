@@ -13,20 +13,40 @@ comportan igual; solo cambia quién paga (el usuario, o el dueño o un admin de 
 
 Cinco cosas terminan en la misma pantalla, así el cliente la aprende una sola vez:
 
-| Lo que hace el cliente                                     | Dirección                                              | Lo que muestra el resumen (todas las cifras vienen del backend)                                                                                                                                                                         |
-| ---------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compra un plan                                             | `/billing/checkout?kind=buy&plan=pro&price=2`          | El plan, el período y el precio                                                                                                                                                                                                         |
-| Compra un plan que se paga por persona                     | `/billing/checkout?kind=buy&plan=team&price=5&seats=5` | Los asientos y lo que cuesta cada uno: «5 asientos × $7», y el total                                                                                                                                                                    |
-| Agrega [asientos](subscriptions.md#los-asientos) a su plan | `/billing/checkout?kind=seats&seats=5`                 | Cuántos agrega y hasta cuándo quedan pagados, lo que se cobra hoy y lo que pagará después                                                                                                                                               |
-| Cambia a un plan más caro (paga la diferencia)             | `/billing/checkout?kind=change&price=3`                | El precio, el crédito del tiempo no usado y lo que se cobra hoy                                                                                                                                                                         |
-| Paga el próximo período a mano, o uno atrasado             | `/billing/checkout?kind=renew`                         | El plan y el precio en que está la suscripción (`subscription.price`: una suscripción anual muestra y cobra el año, aunque el plan liste primero el precio mensual). Sin ese precio no hay monto y la pantalla dice que lo fija el plan |
-| Empieza una prueba gratis con tarjeta al inicio            | `/billing/checkout?kind=trial&plan=pro&price=1`        | «Hoy no se cobra nada» y el día del primer cobro                                                                                                                                                                                        |
+| Lo que hace el cliente                                     | Dirección                                              | Lo que muestra el resumen (todas las cifras vienen del backend)                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compra un plan                                             | `/billing/checkout?kind=buy&plan=pro&price=2`          | El plan, el periodo, lo que descuentan el cupón y el saldo a favor, y el total                                                               |
+| Compra un plan que se paga por persona                     | `/billing/checkout?kind=buy&plan=team&price=5&seats=5` | Los asientos y lo que cuesta cada uno: «5 asientos × $7», y el total                                                                         |
+| Agrega [asientos](subscriptions.md#los-asientos) a su plan | `/billing/checkout?kind=seats&seats=5`                 | Cuántos agrega y hasta cuándo quedan pagados, lo que se cobra hoy y lo que pagará después                                                    |
+| Cambia a un plan más caro (paga la diferencia)             | `/billing/checkout?kind=change&price=3`                | El precio, el crédito del tiempo no usado y lo que se cobra hoy                                                                              |
+| Paga el próximo período a mano, o uno atrasado             | `/billing/checkout?kind=renew`                         | Lo que cuesta el próximo periodo (`subscription.next_charge`), nunca el primer precio del plan: una suscripción anual muestra y cobra el año |
+| Empieza una prueba gratis con tarjeta al inicio            | `/billing/checkout?kind=trial&plan=pro&price=1`        | «Se cobra hoy: $0», el día del primer cobro y cuánto será                                                                                    |
 
 Nunca escribes estas direcciones: los botones **Elegir {plan}**, **Cambiar a {plan}**, **Pagar ahora** y **Elegir cómo pagar**
-llevan allí. La página muestra las cifras que da el backend (el precio del plan, la cotización de un cambio, el precio que ya se
-paga) y el backend toma el monto del plan, nunca de la petición, así que cambiar la dirección no cambia lo que se cobra. Hay una
-sola cuenta que hace la web: en la **primera** compra por persona, el precio por el número de personas, porque el backend no
-cotiza una primera compra. Es la misma multiplicación que hace él al cobrar.
+llevan allí. **La web no calcula nada: cada cifra se le pide al backend antes de que alguien pague**, y es la que se va a cobrar. La
+primera compra también se cotiza (`GET /me/subscription/quote`), con sus asientos, su cupón, el saldo a favor y sus fechas, y un [paquete de
+créditos](credits.md#2-los-paquetes) igual (`GET /me/credits/packs/:id/quote`).
+
+### Lo que dice el pedido antes de pagar
+
+| Línea                  | Cuándo aparece                                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Precio**             | Solo cuando algo se descuenta                                                                              |
+| **Cupón SAVE10** − $10 | Aplica un cupón: uno que la cuenta [canjeó antes](#cupones), o el que se escribe aquí                      |
+| **Saldo a favor** − $5 | La empresa tiene [dinero a favor](subscriptions.md#el-saldo-a-favor). Se descuenta solo                    |
+| **Periodo**            | Desde cuándo y hasta cuándo queda pagado el plan; «Un solo pago, sin vencimiento» en un precio de por vida |
+| **Se cobra el…**       | Solo en una prueba gratis: el día del primer cobro y su monto, ya con el cupón y el saldo descontados      |
+| **Total de hoy**       | Lo que se cobra al presionar el botón. El botón dice la misma cifra                                        |
+
+Cuando la compra reemplaza un plan que la cuenta ya tiene, una frase bajo el total dice qué pasa con ese plan
+([cuál, y cuándo](subscriptions.md#un-plan-por-adelantado-o-pagado-una-vez-para-siempre)).
+
+**Si el total es 0, no se pide tarjeta.** El saldo o un cupón lo cubre todo (o la prueba no necesita tarjeta): la página dice «Hoy no pagas
+nada, así que no te pedimos cómo pagar», y el botón dice **Activar mi plan** o **Empezar la prueba gratis**. Si el
+monto cambió mientras tanto, el backend lo rechaza y la página dice «No se cobró nada».
+
+**Si no hay nada que pagar** (el plan se acaba de comprar, o se renueva solo) no hay botón: la página lo dice y lleva a la
+suscripción.
 
 Quien tiene un [plan de cortesía](subscriptions.md#regalar-un-plan-el-plan-de-cortesía) compra como un cliente nuevo, con una línea
 más en el resumen: «Al pagar, este plan reemplaza al gratis que tienes ahora».
@@ -35,8 +55,8 @@ La pantalla tiene el resumen, las formas de pagar y **un** botón. Las formas sa
 primero las tarjetas (Stripe, Tilopay), luego PayPal, y el proveedor de prueba (`fake`) solo cuando el backend lo tiene
 activo. Cada forma dice si renueva sola o si el cliente paga cada período.
 
-Quién puede pagar: el dueño y quien tenga `organization.billing` (en una app de una empresa, el usuario). Los demás ven el
-resumen y una línea que dice a quién pedírselo, sin botón. Ocultar el botón es comodidad: cada acción vuelve a pedir el
+Quién puede pagar: el dueño y quien tenga `organization.billing` (en una app de una empresa, el usuario). Los demás ven
+una línea que dice a quién pedírselo, sin botón. Ocultar el botón es comodidad: cada acción vuelve a pedir el
 permiso y el backend decide.
 
 ## Qué pasa cuando el cliente pulsa el botón
@@ -44,21 +64,21 @@ permiso y el backend decide.
 1. La web envía la petición al backend con una cabecera `Idempotency-Key` hecha para este intento.
 2. El backend responde con el pago y lo que sigue (`next_action`). La web lo sigue:
 
-| El backend dice                            | La web hace                                                                                        |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `next_action: none` y `succeeded`          | Muestra «Pago confirmado» (el único éxito que existe)                                              |
-| Una suscripción y **ningún** pago (`null`) | También listo: no había nada que cobrar (un cambio sin costo). Nunca se lee como pago fallido      |
-| `refunded` o `partially_refunded`          | Un neutro «Este pago fue reembolsado». Nunca un éxito: el dinero volvió                            |
-| `redirect`                                 | Va a la página de pago del proveedor (solo `https`, o `http` en esta máquina para desarrollo)      |
-| `authenticate`                             | El banco pide confirmar (3-D Secure) y la página de regreso le pregunta al backend                 |
-| `embedded`                                 | El formulario de la tarjeta del proveedor dentro de la página y la página de regreso pregunta      |
-| `manual_instructions`                      | Los datos de la transferencia y la subida del comprobante; el pago sigue `pending` hasta aprobarse |
-| Cualquier otra                             | «No disponible aquí». Nunca un éxito                                                               |
-| `failed`                                   | Dice por qué (el código del backend, en el idioma del cliente) y ofrece **Intentar de nuevo**      |
-| `unknown`                                  | «Estamos confirmando tu pago. No vuelvas a pagar.»                                                 |
-| `409` con `reason: payment_being_verified` | El mismo texto que `unknown`: otro pago de la persona tiene un resultado desconocido               |
-| Cualquier otro `409` (sin `reason`)        | Un error común: el pago ya estaba cancelado, o no puede dar ese paso                               |
-| Sin respuesta (red, tiempo, 5xx)           | «No recibimos respuesta y el pago anterior puede haberse hecho.» Se puede repetir el intento       |
+| El backend dice                            | La web hace                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `next_action: none` y `succeeded`          | Muestra «Pago confirmado» (el único éxito que existe)                                                                    |
+| Una suscripción y **ningún** pago (`null`) | También listo: no había nada que cobrar (un cambio sin costo). Nunca se lee como pago fallido                            |
+| `refunded` o `partially_refunded`          | Un neutro «Este pago fue reembolsado». Nunca un éxito: el dinero volvió                                                  |
+| `redirect`                                 | Va a la página de pago del proveedor (solo `https`, o `http` en esta máquina para desarrollo)                            |
+| `authenticate`                             | El banco pide confirmar (3-D Secure) y la página de regreso le pregunta al backend                                       |
+| `embedded`                                 | El formulario de la tarjeta del proveedor dentro de la página y la página de regreso pregunta                            |
+| `manual_instructions`                      | Los datos de la transferencia y la subida del comprobante; el pago sigue `pending` hasta aprobarse                       |
+| Cualquier otra                             | «No disponible aquí». Nunca un éxito                                                                                     |
+| `failed`                                   | Dice por qué (el código del backend, en el idioma del cliente) y ofrece **Intentar de nuevo**                            |
+| `unknown`                                  | «Estamos confirmando tu pago. No vuelvas a pagar.»                                                                       |
+| `409` con `reason: payment_being_verified` | El mismo texto que `unknown`: otro pago de la persona tiene un resultado desconocido                                     |
+| Cualquier otro `409` (sin `reason`)        | Un error común: el pago no puede dar ese paso. Después de cancelar, la web lee el pago para decir cómo terminó de verdad |
+| Sin respuesta (red, tiempo, 5xx)           | «No recibimos respuesta y el pago anterior puede haberse hecho.» Se puede repetir el intento                             |
 
 ### Por qué hay una clave por intento
 
@@ -104,6 +124,11 @@ Qué hace la página:
 4. Muestra «Pago confirmado» **solo** cuando el backend dice `succeeded`. Un pago reembolsado tiene su propia vista neutra.
    Los pagos fallidos muestran el motivo y un enlace para elegir otra vez. `unknown` dice que no se vuelva a pagar. Al
    acabarse el tiempo: «Seguimos confirmando tu pago; puedes salir de esta página, te avisaremos.»
+5. **Un intento rechazado no es el final** mientras la página del proveedor siga abierta: el pago viene como `pending` o
+   `requires_action` con un `failure_reason`. La página dice «El último intento no funcionó» con el motivo, e **Intentar de nuevo** lleva
+   al mismo pago, donde el cliente sigue con otra tarjeta. Nada se compra dos veces.
+6. **Un pago puede llegar tarde para cambiar el plan** (la empresa ya tiene otro). El dinero no se pierde: queda como
+   [saldo a favor](subscriptions.md#el-saldo-a-favor), y la página lo dice junto a «Pago confirmado»: «Tienes $49 a favor».
 
 La página de regreso también queda abierta mientras la compuerta de los términos está puesta (ver abajo): un pago a medias
 debe poder confirmarse.
@@ -182,7 +207,9 @@ Las reglas que lo mantienen seguro, iguales para todo proveedor:
 - El código del SDK se carga **solo** en el checkout y en la página de regreso, y la Content-Security-Policy de esas dos páginas
   es la única que abre los dominios de los proveedores (abajo). Todo lo demás conserva la política estricta.
 - Cambiar de idea es limpio: **Pagar de otra forma** cancela el pago que espera (`POST /me/payments/:id/cancel`) antes de que el
-  cliente elija otra vez, así no queda nada pendiente.
+  cliente elija otra vez, así no queda nada pendiente. El backend le pregunta primero al proveedor, así que al cancelar puede descubrir que
+  el pago **ya se había cobrado** (`succeeded`) o que todavía nadie lo sabe (`unknown`). Entonces el formulario nunca vuelve: la web abre
+  la página que sigue ese pago y dice «No vuelvas a pagar».
 - La clave del intento y sus datos (forma de pagar, cupón) siguen juntos, como arriba.
 
 ### Qué proveedor usa qué flujo (decisiones que puedes cambiar en `provider-adapters.ts`)
@@ -207,6 +234,11 @@ El checkout y la página de regreso le preguntan al backend qué proveedores ofr
 proxy) y abren **solo** los dominios de esos proveedores en su política: Stripe (`js.stripe.com`, `api.stripe.com`,
 `hooks.stripe.com`, `m.stripe.network` para scripts y marcos), PayPal y Tilopay solo como destino del formulario. El marco del
 proveedor de prueba es el origen de la API del backend.
+
+La política es de la página que el navegador **cargó**, no de la dirección que muestra. Por eso quien llega al checkout recibe siempre una
+página entera nueva, también con las flechas de atrás y adelante: sin eso, el formulario de Stripe se quedaba en blanco hasta pulsar
+F5. En tus propios botones usa `CheckoutLink` (`features/billing`), la única forma de escribir esa dirección; y si una página llega
+por otro camino, el servidor le pide al navegador que la cargue de nuevo.
 
 > **Las páginas del proveedor de prueba.** El backend las sirve en `COMPANY.BACKEND_HOST` (o en
 > `PAYMENTS.PROVIDERS.FAKE.CHECKOUT_URL` si está puesto). En desarrollo pon `COMPANY.BACKEND_HOST` con la dirección del
@@ -237,16 +269,24 @@ antes de enviarla al backend con la clave de API, que el navegador nunca ve.
 
 ## Cupones
 
-Un cupón es un código que da el proyecto (una oferta). La web **nunca calcula un descuento**: se lo pregunta al backend
-(`GET /me/coupons/quote`) y muestra lo que responde.
+Un cupón es un código que da el proyecto (una oferta). La web **nunca calcula un descuento**: se lo pregunta al backend y escribe lo
+que responde.
 
-- En el checkout de una compra y de una renovación aparece **¿Tienes un cupón?**. Al aplicarlo se ve el descuento y el monto del
-  primer cobro; el backend cobra con el mismo código. En una renovación la web muestra solo el descuento: el monto final, con
-  el crédito que tiene el cliente, se confirma al pagar.
+| Dónde                                        | Qué pasa con el código                                                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Al comprar un plan** («¿Tienes un cupón?») | El pedido se cotiza de nuevo con el cupón (`&coupon=` en la dirección) y el pago lo canjea. Hasta entonces no se gasta |
+| **Al pagar el próximo periodo**              | Se canjea al aplicarlo: queda guardado en la cuenta y descuenta este pago                                              |
+| **Mis pagos**, tarjeta **Cupones**           | Se canjea (`POST /me/coupons/redeem`) y espera los próximos pagos                                                      |
+
+- **Un cupón por pago**, y los de la cuenta van primero. Por eso «¿Tienes un cupón?» no aparece cuando un cupón de la cuenta ya baja
+  el pedido.
+- **Algunos cupones son solo para algunos planes.** La tarjeta **Cupones** lo dice: «Solo para Pro y Team». Esos no descuentan nada de un
+  paquete de créditos.
 - Las razones por las que se rechaza un código se dicen en el idioma del cliente: no existe, venció, no tiene usos, no vale
   para este plan.
-- En **Mis pagos** una tarjeta lista los cupones que el cliente canjeó y deja canjear uno para los próximos cobros
-  (`POST /me/coupons/redeem`).
+- **Cuando el proveedor cobra el plan solo** (Stripe, PayPal «automatic»), cobra su precio completo. Si un cupón baja el próximo cobro, el
+  proveedor deja de cobrar y el cliente paga el monto menor cuando llega el aviso. La tarjeta **Cupones** lo dice antes de que
+  alguien canjee.
 - Con `PAYMENTS.COUPONS` apagado (`tenshi-frontend-config.json`) nada de esto se muestra; el backend sigue decidiendo.
 
 ## Mis pagos, recibos y datos de facturación
@@ -264,10 +304,11 @@ El estado de un pago es siempre el del backend: un pago está **Pagado** solo cu
 
 ## Qué cobra una renovación
 
-La suscripción muestra **Próximo cobro** (`subscription.next_charge`): el monto, el descuento del cupón y el crédito que el
-backend aplicará, y el total. Está vacío cuando la suscripción termina, se renueva sola (cobra el proveedor) o no tiene precio.
-Cuando un **cambio a un plan menor** espera el fin del periodo y el siguiente periodo ya se pagó, el cambio ya no se puede
-deshacer (`409 next_period_paid`) y la pantalla lo dice.
+La suscripción dice su **Próximo cobro** en una frase (`subscription.next_charge`): cuánto, cuándo y quién lo hace. Mira
+[el próximo cobro](subscriptions.md#el-próximo-cobro-solo-o-a-mano). **Pagar ahora** aparece cuando el cliente paga a mano
+(`charged_by: "customer"`), y cuando el plan está atrasado porque falló la tarjeta guardada (`"saved_method"`); entonces no se ofrece la
+transferencia mientras la tarjeta se siga intentando. Cuando un **cambio a un plan menor** espera el fin del periodo y el siguiente periodo ya se pagó, el cambio
+ya no se puede deshacer (`409 next_period_paid`) y la pantalla lo dice.
 
 ## La prueba gratis y la tarjeta
 
@@ -287,6 +328,9 @@ calificadas. Es un ajuste del backend: la web lo sigue.
 La prueba se pide siempre de forma **explícita** (`trial: true`). Si la persona ya usó su prueba gratis, el backend responde
 `409 trial_not_available`: la web dice «Ya usaste tu prueba gratis», refresca los planes y no se cobra nada. Una prueba
 nunca se cobra: con la tarjeta al inicio el checkout solo guarda la tarjeta (un pago de 0).
+
+**Los «días gratis» se escriben solo para quien puede tenerlos.** La tarjeta de un plan dice «14 días gratis» cuando su botón empieza la
+prueba. Quien ya usó la suya, o paga un plan, ve el precio y nada más, también en `/pricing` con la sesión abierta.
 
 ## Términos y privacidad
 
@@ -358,14 +402,14 @@ navegador:
 
 Nada de esto se impone a un proyecto (principio: todo es configurable):
 
-| Si tu proyecto…                                                 | Entonces…                                                                                                                                                                                                                           |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No tiene módulo billing o payments                              | `/billing/checkout` da 404 y ninguna pantalla enlaza a él                                                                                                                                                                           |
-| Es `single` o `multi`                                           | Las mismas pantallas; cambia quién paga                                                                                                                                                                                             |
-| Usa prueba al `end` o al `start`                                | Cambia el botón de la prueba (un clic, o el checkout)                                                                                                                                                                               |
-| Renueva sola o a mano                                           | Las formas de pago lo dicen; **Pagar ahora** aparece solo en renovaciones que se pagan a mano (por vencer o atrasadas). Una atrasada que el proveedor reintenta sola lo dice y no tiene botón (cambiar la tarjeta es de la fase 2c) |
-| No tiene `required_consents`                                    | Un registro simple y sin compuerta                                                                                                                                                                                                  |
-| Apaga `PAYMENTS.COUPONS`                                        | Sin campo de cupón en el checkout ni tarjeta de cupones en Mis pagos                                                                                                                                                                |
-| No tiene proveedor manual                                       | Sin transferencia ni subida de comprobante                                                                                                                                                                                          |
-| No hay forma de pagar o la persona no administra la facturación | Sin pestañas de Pagos, Recibos ni Datos de facturación, y sus direcciones dan 404                                                                                                                                                   |
-| No tiene el proveedor `fake`                                    | Sin selector de tarjetas de prueba                                                                                                                                                                                                  |
+| Si tu proyecto…                                                 | Entonces…                                                                                                                                                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| No tiene módulo billing o payments                              | `/billing/checkout` da 404 y ninguna pantalla enlaza a él                                                                                                                                                          |
+| Es `single` o `multi`                                           | Las mismas pantallas; cambia quién paga                                                                                                                                                                            |
+| Usa prueba al `end` o al `start`                                | Cambia el botón de la prueba (un clic, o el checkout)                                                                                                                                                              |
+| Renueva sola o a mano                                           | Las formas de pago lo dicen; **Pagar ahora** aparece en las que se pagan a mano (por vencer o atrasadas) y cuando falló la tarjeta guardada. Una atrasada que el proveedor reintenta solo lo dice y no tiene botón |
+| No tiene `required_consents`                                    | Un registro simple y sin compuerta                                                                                                                                                                                 |
+| Apaga `PAYMENTS.COUPONS`                                        | Sin campo de cupón en el checkout ni tarjeta de cupones en Mis pagos                                                                                                                                               |
+| No tiene proveedor manual                                       | Sin transferencia ni subida de comprobante                                                                                                                                                                         |
+| No hay forma de pagar o la persona no administra la facturación | Sin pestañas de Pagos, Recibos ni Datos de facturación, y sus direcciones dan 404                                                                                                                                  |
+| No tiene el proveedor `fake`                                    | Sin selector de tarjetas de prueba                                                                                                                                                                                 |

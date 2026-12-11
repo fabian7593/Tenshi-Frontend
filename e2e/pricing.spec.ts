@@ -20,7 +20,14 @@ test.beforeEach(async ({ request, page }) => {
 
 const billing = (
   request: APIRequestContext,
-  data: { on?: boolean; trial?: "end" | "start"; empty?: boolean; noYearly?: boolean },
+  data: {
+    on?: boolean;
+    trial?: "end" | "start";
+    empty?: boolean;
+    noYearly?: boolean;
+    manyWays?: boolean;
+    forLife?: boolean;
+  },
 ) => request.post(`${E2E.mockUrl}/__billing`, { data });
 
 const cards = (page: Page) => page.getByTestId("price-card");
@@ -53,6 +60,20 @@ test.describe("the price page", () => {
     await expect(page).toHaveURL(/\/pricing$/);
   });
 
+  test("a search engine may show the public pages, with what they are about, and no other", async ({
+    page,
+  }) => {
+    const robots = page.locator('meta[name="robots"]');
+    const description = page.locator('meta[name="description"]');
+    for (const path of ["/pricing", "/terms", "/privacy", "/register", "/sign-in"]) {
+      await open(page, path);
+      await expect(robots, path).toHaveAttribute("content", "index, follow");
+      await expect(description, path).toHaveAttribute("content", /\S/);
+    }
+    await open(page, "/forgot-password");
+    await expect(robots).toHaveAttribute("content", "noindex, nofollow");
+  });
+
   test("the monthly and yearly selector switches the prices", async ({ page }) => {
     await open(page, "/pricing");
     const monthly = page.getByRole("button", { name: "Monthly" });
@@ -68,6 +89,53 @@ test.describe("the price page", () => {
     await expect(card(page, "free").getByTestId("price-amount")).toHaveText("Free");
     await monthly.click();
     await expect(card(page, "pro").getByTestId("price-amount")).toHaveText("$19");
+  });
+
+  test("every way of paying on sale can be found, also the ones that do not renew", async ({
+    page,
+    request,
+  }) => {
+    await billing(request, { manyWays: true });
+    await refreshPrices(page);
+    await open(page, "/pricing");
+    const ways = page.getByRole("combobox", { name: "Billing period" });
+    await expect(ways).toHaveText("Monthly");
+    await ways.click();
+    await expect(page.getByRole("option")).toHaveText([
+      "Monthly",
+      "Yearly",
+      "Every 3 months",
+      "3 months at once",
+      "One-time payment",
+    ]);
+    await page.getByRole("option", { name: "One-time payment" }).click();
+    const pro = card(page, "pro");
+    await expect(pro.getByTestId("price-amount")).toHaveText("$399");
+    await expect(pro.getByTestId("price-shape")).toHaveText("one-time payment");
+    // The free days are of the monthly price: the card, its button and its address are the ones of what it shows
+    await expect(pro.getByTestId("price-trial")).toHaveText("");
+    await expect(pro.getByRole("link")).toHaveText("Choose Pro");
+    await expect(pro.getByRole("link")).toHaveAttribute("href", /price=31/);
+    // A plan without that way of paying shows its own price
+    await expect(card(page, "agency").getByTestId("price-amount")).toHaveText("$49");
+    await expectNoViolations(page, "price page with many ways of paying");
+    // The way chosen here is the one the person finds after signing in
+    await page.context().clearCookies();
+    await pro.getByRole("link").click();
+    await expect(page).toHaveURL(/\/register\?.*price=31/);
+  });
+
+  test("three ways of paying fit in one line of a phone", async ({ page, request }) => {
+    await billing(request, { forLife: true });
+    await refreshPrices(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/pricing");
+    const ways = page.getByRole("group", { name: "Billing period" });
+    // Agency is for life only, and Pro monthly or yearly: the options are the ones of all the plans
+    await expect(ways.getByRole("button")).toHaveText(["Monthly", "Yearly", "One-time payment"]);
+    await ways.getByRole("button", { name: "One-time payment" }).click();
+    await expect(card(page, "agency").getByTestId("price-amount")).toHaveText("$999");
+    expect(await overflow(page)).toBe(0);
   });
 
   test("without a yearly price there is no selector", async ({ page, request }) => {

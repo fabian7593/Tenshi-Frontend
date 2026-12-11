@@ -362,6 +362,7 @@
       "description": "プラットフォームのすべての会社です。開くと、内容の確認、名前の変更、停止、サポートとしての入室ができます。",
       "search": "会社名またはオーナーのメールアドレスで検索",
       "noPlan": "プランなし",
+      "covered": "{agency}が負担",
       "noOwner": "オーナーなし",
       "moreOwners": "ほか{count, number}人のオーナー",
       "empty": {
@@ -505,6 +506,26 @@
       "undo": "閉鎖を取り消す",
       "charges": "請求は停止しました。",
       "hide": "お知らせを非表示"
+    },
+    "otherTab": {
+      "title": {
+        "company": "別のタブで{name}に切り替えました",
+        "support": "別のタブでサポートとして{name}に入りました",
+        "supportEnded": "サポートの訪問は終了しました",
+        "noCompany": "{name}のメンバーではなくなりました",
+        "account": "別のタブで{person}としてログインしました",
+        "signedOut": "ログアウトしました",
+        "unknown": "このページは最新ではありません"
+      },
+      "stillShows": "このタブにはまだ {name} が表示されています",
+      "nothingDone": "何も実行されず、請求もされていません。",
+      "continueIn": "{name}で続ける",
+      "continue": "続ける",
+      "back": "{name}に戻る",
+      "leaveSupport": "サポートを終了",
+      "backFailed": "{name} に戻れませんでした",
+      "signIn": "ログイン",
+      "reload": "再読み込み"
     }
   }
 }

@@ -1,7 +1,7 @@
 import type { ErrorView } from "@/lib/api-error";
 import type { ChangeQuote } from "./change-rules";
 import type { CheckoutOutcome, PaymentView } from "./payment-rules";
-import type { CouponProblem, CouponQuote } from "./coupon-rules";
+import type { CouponProblem } from "./coupon-rules";
 import type { BillingDetailsValues } from "./billing-details-rules";
 import type { ProofView } from "./payment-list-rules";
 import type { PriceView } from "./plan-rules";
@@ -29,6 +29,8 @@ export interface PriceState {
 export interface SubscriptionState {
   ok?: true;
   view?: ErrorView;
+  /** Only after resuming: from now on the person pays the next period (its provider cannot charge it any more, or never did). */
+  byHand?: boolean;
 }
 
 /** Result of starting a free trial: the day it ends. */
@@ -75,6 +77,8 @@ export interface CheckoutState {
   lost?: true;
   blocked?: true;
   trialUnavailable?: true;
+  /** What was free is not any more, or it was done in another tab: no money moved, and the page is read again. */
+  nothingCharged?: true;
   quota?: QuotaNotice;
 }
 
@@ -92,9 +96,9 @@ export interface TargetsState {
   view?: ErrorView;
 }
 
-/** Result of asking what a coupon would do: the quote of the backend, or the problem in words of the web. */
+/** Result of checking a coupon against a price: it is good (its code, cleaned), or the problem in words of the web. */
 export interface CouponState {
-  quote?: CouponQuote;
+  code?: string;
   problem?: CouponProblem;
 }
 
@@ -104,12 +108,16 @@ export interface RedeemState {
   problem?: CouponProblem;
 }
 
+/**
+ * How a payment that was going to be canceled ended: `canceled`, or it was already `charged`, or its provider did not say
+ * (`unknown`: it is being verified). With the last two the person must not pay again.
+ */
+export type CancelEnd = "canceled" | "charged" | "unknown";
+
 /** Result of canceling a payment that was waiting. */
 export interface CancelPaymentState {
-  ok?: true;
+  end?: CancelEnd;
   view?: ErrorView;
-  /** The payment is no longer waiting (it was decided meanwhile): the detail is read again. */
-  closed?: true;
 }
 
 /** Result of saving the billing details: the values as the backend keeps them, or the codes of what is wrong. */

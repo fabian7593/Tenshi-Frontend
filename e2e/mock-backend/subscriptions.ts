@@ -41,6 +41,8 @@ interface Sub {
   nextRetryAt: number | null;
   graceEndsAt: number | null;
   auto: boolean;
+  /** Tenshi charges the saved card (`saved_method`); without it a charge made by itself is the one of the provider. */
+  saved?: boolean;
   card: { brand: string; last4: string } | null;
   scheduled: { priceId: number; seats: number | null; appliesAt: number } | null;
   /** The next period was paid while a downgrade waited: the change can no longer be undone. */
@@ -59,6 +61,7 @@ export type Scenario =
   | "payDueYearly"
   | "trial"
   | "pastDueAuto"
+  | "pastDueSaved"
   | "pastDueManual"
   | "ending"
   | "endingSoon"
@@ -82,6 +85,7 @@ const SCENARIOS: readonly Scenario[] = [
   "payDueYearly",
   "trial",
   "pastDueAuto",
+  "pastDueSaved",
   "pastDueManual",
   "endingSoon",
   "trialSoon",
@@ -168,6 +172,8 @@ export function createSubscriptionsMock(
     lastChange: null as { priceId: number; status: string } | null,
     /** The seats of the scenarios of a plan paid per person. */
     seats: 5,
+    /** The provider had already ended it: after resuming, the customer pays each period. */
+    resumeByHand: false,
   };
   let nextId = 1;
   /** The request being answered: what a customer reads (the name of a plan) comes in its language. */
@@ -239,12 +245,14 @@ export function createSubscriptionsMock(
         };
       }
       case "pastDueAuto":
+      case "pastDueSaved":
         return {
           ...base,
           status: "past_due",
           pastDueSince: now - 2 * DAY,
           nextRetryAt: now + 1 * DAY,
           graceEndsAt: now + 5 * DAY,
+          saved: scenario === "pastDueSaved",
         };
       case "pastDueManual":
         return {
@@ -329,26 +337,39 @@ export function createSubscriptionsMock(
 
   const priceOf = (sub: Sub) => plans.lookup.price(sub.priceId);
 
+  /** What a charge costs once the coupon and then the credit of the owner are taken off, as the backend works it out. */
+  const chargeOf = (owner: string, amount: number, code: unknown) => {
+    const { off: discount, code: coupon } = extras.discountFor(owner, amount, code);
+    const credit = Math.min(pay.credit(), amount - discount);
+    return { amount, discount, coupon, credit, total: amount - discount - credit };
+  };
+
   /**
-   * What paying the next period charges, as the backend works it out (`next_charge`): the price of the next period (the
-   * one of a downgrade that waits) minus the coupons of the owner and its credit. `null` when nobody asks the customer
-   * to pay it: the subscription ends, it renews by itself, or its price has no period.
+   * What the next period charges (`next_charge`): the price of the next period (the one of a downgrade that waits) minus
+   * the coupon and the credit of the owner, and who pays it. `null` when there is none: the subscription ends, it is a
+   * gift, or its price has no period.
    */
+  /** A provider charges its own price in full; anything else that comes to 0 is charged by nobody. */
+  const chargerOf = (sub: Sub, total: number): string => {
+    if (sub.auto && sub.saved !== true) return "provider";
+    if (total === 0) return "none";
+    return sub.auto ? "saved_method" : "customer";
+  };
+
   const nextChargeOf = (sub: Sub, code: unknown = null) => {
-    if (!live(sub) || sub.cancelAtEnd || sub.auto || sub.status === "trialing" || sub.gift)
-      return null;
+    if (!live(sub) || sub.cancelAtEnd || sub.gift) return null;
     const target =
       sub.scheduled === null ? priceOf(sub) : plans.lookup.price(sub.scheduled.priceId);
     if (target === undefined || target.price.amount <= 0 || target.price.interval === null)
       return null;
     const seats = sub.scheduled === null ? sub.seats : sub.scheduled.seats;
     const amount = totalOf(target.price, seats);
-    const discount = extras.discountFor(sub.owner, amount, code);
-    const credit = Math.min(pay.credit(), amount - discount);
-    const total = amount - discount - credit;
+    const { coupon, discount, credit, total } = chargeOf(sub.owner, amount, code);
     return {
       target,
+      coupon,
       value: {
+        charged_by: chargerOf(sub, total),
         price_id: target.price.id,
         plan_code: target.plan.code,
         amount,
@@ -479,6 +500,16 @@ export function createSubscriptionsMock(
       trial_available: !live(sub) && state.trialAvailable && !trialUsed.has(owner),
       complimentary: live(sub) && sub.gift !== undefined,
       seats: seatUse(who.organizationId),
+      owner_credit:
+        pay.credit() === 0
+          ? []
+          : [
+              {
+                currency: "USD",
+                amount: pay.credit(),
+                amount_display: (pay.credit() / 100).toFixed(2),
+              },
+            ],
     });
   };
 
@@ -644,6 +675,37 @@ export function createSubscriptionsMock(
   const autoOf = (provider: unknown): boolean =>
     pay.providers().find((item) => item.name === provider)?.renews_automatically === true;
 
+  /**
+   * What a purchase is about, checked: the plan and its price, the seats, the free trial that is still there and what it
+   * costs. The purchase and its quote read it here, so both accept and refuse the same.
+   */
+  const purchaseOf = (who: SubscriptionsWho, sub: Sub | null, body: Record<string, unknown>) => {
+    const owner = ownerOf(who);
+    const target = plans.lookup.price(body.price_id);
+    if (target === undefined || target.plan.code !== body.plan_code)
+      return refuse(400, "invalid_plan");
+    // What is bought takes the place of the plan there was, but one paid for life is not sold again
+    const mine = live(sub) && sub.gift === undefined ? priceOf(sub) : undefined;
+    if (mine?.price.type === "lifetime" && mine.plan.code === target.plan.code)
+      return refuse(409, "lifetime_plan");
+    // Without `quantity`, the seats in use now
+    const inUse = seatUse(who.organizationId)?.used ?? 1;
+    const seats = seatsOf(
+      target.price,
+      body.quantity ?? (target.price.per_seat ? inUse : undefined),
+    );
+    if (seats === undefined) return refuse(400, "invalid_request");
+    const over = overOf(companies.store, who.organizationId, target.plan, seats);
+    if (over.length > 0) return overLimit(over);
+    const refusedCoupon = extras.check(owner, body.coupon_code);
+    if (refusedCoupon !== null) return refusedCoupon;
+    const trialDays =
+      state.trialAvailable && !trialUsed.has(owner) && !live(sub) ? target.price.trial_days : 0;
+    const charge = chargeOf(owner, totalOf(target.price, seats), body.coupon_code);
+    const renews = mine?.price.id === target.price.id;
+    return { target, seats, trialDays, charge, renews };
+  };
+
   const meRoute = (call: Call, who: SubscriptionsWho): Reply | null => {
     const { method, path, query, body } = call;
     if (path.startsWith("/me/payments"))
@@ -685,6 +747,7 @@ export function createSubscriptionsMock(
           ...body.data,
           subscription: null,
           covered_by_agency: true,
+          owner_credit: [],
           seats: seatUse(who.organizationId),
         };
         return covered;
@@ -703,6 +766,51 @@ export function createSubscriptionsMock(
       if (sub.gift !== undefined) return refuse(409, "complimentary");
       const result = quoteOf(sub, Number(query.get("price_id")), query.get("quantity"));
       return "quote" in result ? ok(result.quote) : result;
+    }
+    // 2.1v: the first purchase before it is made, with the checks, the sum and the dates of the purchase
+    if (method === "GET" && path === "/me/subscription/quote") {
+      if (denied !== null) return denied;
+      const asked = purchaseOf(who, sub, {
+        plan_code: query.get("plan_code"),
+        price_id: Number(query.get("price_id")),
+        quantity: query.get("quantity") ?? undefined,
+        coupon_code: query.get("coupon_code"),
+      });
+      if ("status" in asked) return asked;
+      const { target, seats, trialDays, charge, renews } = asked;
+      const display = (minor: number) => (minor / 100).toFixed(2);
+      const now = Date.now();
+      const start = renews && live(sub) ? sub.end : now + trialDays * DAY;
+      const total = trialDays > 0 ? 0 : charge.total;
+      return ok({
+        plan_code: target.plan.code,
+        price_id: target.price.id,
+        currency: target.price.currency,
+        unit_amount: target.price.amount,
+        unit_amount_display: display(target.price.amount),
+        quantity: seats,
+        subtotal: charge.amount,
+        subtotal_display: display(charge.amount),
+        discount: charge.discount,
+        discount_display: display(charge.discount),
+        coupon_code: charge.coupon,
+        credit: charge.credit,
+        credit_display: display(charge.credit),
+        total,
+        total_display: display(total),
+        renews_current: renews,
+        period_start: iso(start),
+        period_end: target.price.type === "lifetime" ? null : iso(start + lengthOf(target.price)),
+        trial:
+          trialDays === 0
+            ? null
+            : {
+                days: trialDays,
+                first_charge_at: iso(start),
+                first_charge: charge.total,
+                first_charge_display: display(charge.total),
+              },
+      });
     }
     if (method === "GET" && path === "/me/subscription/seats/quote") {
       if (denied !== null) return denied;
@@ -726,28 +834,13 @@ export function createSubscriptionsMock(
     if (denied !== null) return denied;
     if (path === "/me/subscription") {
       return once(call, owner, () => {
-        const target = plans.lookup.price(body.price_id);
-        if (target === undefined || target.plan.code !== body.plan_code)
-          return refuse(400, "invalid_plan");
-        // A plan the platform gave does not stop a purchase: what is bought takes its place
-        if (live(sub) && sub.gift === undefined) return refuse(409, "invalid_request");
-        // Without `quantity`, the seats in use now
-        const inUse = seatUse(who.organizationId)?.used ?? 1;
-        const seats = seatsOf(
-          target.price,
-          body.quantity ?? (target.price.per_seat ? inUse : undefined),
-        );
-        if (seats === undefined) return refuse(400, "invalid_request");
-        const over = overOf(companies.store, who.organizationId, target.plan, seats);
-        if (over.length > 0) return overLimit(over);
-        const free =
-          target.price.trial_days > 0 &&
-          state.trialAvailable &&
-          !trialUsed.has(owner) &&
-          !live(sub);
-        const wantsTrial = body.trial === true;
+        const asked = purchaseOf(who, sub, body);
+        if ("status" in asked) return asked;
+        const { target, seats, charge } = asked;
         // A trial that was asked for and is not there (used already, or this price has none): nothing is charged
-        if (wantsTrial && !free) return refuse(409, "trial_not_available");
+        if (body.trial === true && asked.trialDays === 0) return refuse(409, "trial_not_available");
+        // As the real backend: a price whose free trial is still there starts it, asked or not
+        const wantsTrial = asked.trialDays > 0;
         const now = Date.now();
         const trial = (): Sub => ({
           ...active(owner),
@@ -771,6 +864,27 @@ export function createSubscriptionsMock(
             subscription: wire(created),
           });
         }
+        const bought = (auto: boolean) => () => {
+          const created: Sub = {
+            ...active(owner),
+            planCode: target.plan.code,
+            priceId: target.price.id,
+            seats,
+            start: now,
+            end: now + lengthOf(target.price),
+            auto,
+            card: auto ? active(owner).card : null,
+          };
+          subs.set(owner, created);
+          return wire(created);
+        };
+        if (!wantsTrial && charge.total === 0)
+          return pay.free({
+            owner,
+            coupon: charge.coupon,
+            credit: charge.credit,
+            apply: bought(false),
+          });
         if (typeof body.provider !== "string") return refuse(400, "invalid_request");
         const auto = autoOf(body.provider);
         // The card at the start: a payment of 0 that saves the card; the trial begins when it succeeds
@@ -791,38 +905,22 @@ export function createSubscriptionsMock(
               return wire(created);
             },
           });
-        const refusedCoupon = extras.check(body.coupon_code);
-        if (refusedCoupon !== null) return refusedCoupon;
-        const total = totalOf(target.price, seats);
-        const discount = extras.discountFor(owner, total, body.coupon_code ?? "");
         return pay.start({
           owner,
-          amount: total - discount,
+          amount: charge.total,
           currency: target.price.currency,
           purpose: "subscription",
           description: chargeText(target.plan, target.price, seats),
           seats,
           planCode: target.plan.code,
-          discount,
-          coupon: body.coupon_code,
+          discount: charge.discount,
+          credit: charge.credit,
+          coupon: charge.coupon,
           provider: body.provider,
           flow: body.flow,
           token: body.payment_method_token,
           key: call.idempotencyKey ?? "",
-          apply: () => {
-            const created: Sub = {
-              ...active(owner),
-              planCode: target.plan.code,
-              priceId: target.price.id,
-              seats,
-              start: now,
-              end: now + lengthOf(target.price),
-              auto,
-              card: auto ? active(owner).card : null,
-            };
-            subs.set(owner, created);
-            return wire(created);
-          },
+          apply: bought(auto),
         });
       });
     }
@@ -831,14 +929,33 @@ export function createSubscriptionsMock(
         if (!live(sub)) return refuse(404, "not_found");
         if (sub.gift !== undefined) return refuse(409, "complimentary");
         const current = priceOf(sub);
-        if (current === undefined || typeof body.provider !== "string")
+        // What its provider renews by itself is not paid by hand: it would be charged twice
+        if (current === undefined || (sub.auto && sub.saved !== true && !sub.cancelAtEnd))
           return refuse(400, "invalid_request");
-        const refusedCoupon = extras.check(body.coupon_code);
+        const refusedCoupon = extras.check(owner, body.coupon_code);
         if (refusedCoupon !== null) return refusedCoupon;
         // What the next period costs now (a downgrade that waits changes the price), with the coupon sent with this call
         const next = nextChargeOf({ ...sub, auto: false }, body.coupon_code ?? "");
         const price = next?.target.price ?? current.price;
         const amount = next === null ? totalOf(price, sub.seats) : next.value.total;
+        const renewed = () => {
+          sub.end = Math.max(sub.end, Date.now()) + lengthOf(current.price);
+          sub.status = "active";
+          sub.pastDueSince = null;
+          sub.nextRetryAt = null;
+          sub.graceEndsAt = null;
+          // The plan and the price stay as they are until the day the downgrade applies; the change is paid for now
+          if (sub.scheduled !== null) sub.nextPaid = true;
+          return wire(sub);
+        };
+        if (next !== null && amount === 0)
+          return pay.free({
+            owner,
+            coupon: next.coupon,
+            credit: next.value.credit,
+            apply: renewed,
+          });
+        if (typeof body.provider !== "string") return refuse(400, "invalid_request");
         return pay.start({
           owner,
           amount,
@@ -849,21 +966,12 @@ export function createSubscriptionsMock(
           planCode: (next?.target.plan ?? current.plan).code,
           discount: next?.value.discount ?? 0,
           credit: next?.value.credit ?? 0,
-          coupon: body.coupon_code,
+          coupon: next?.coupon ?? null,
           provider: body.provider,
           flow: body.flow,
           token: body.payment_method_token,
           key: call.idempotencyKey ?? "",
-          apply: () => {
-            sub.end = Math.max(sub.end, Date.now()) + lengthOf(current.price);
-            sub.status = "active";
-            sub.pastDueSince = null;
-            sub.nextRetryAt = null;
-            sub.graceEndsAt = null;
-            // The plan and the price stay as they are until the day the downgrade applies; the change is paid for now
-            if (sub.scheduled !== null) sub.nextPaid = true;
-            return wire(sub);
-          },
+          apply: renewed,
         });
       });
     }
@@ -995,7 +1103,8 @@ export function createSubscriptionsMock(
         return refuse(409, "closing_scheduled");
       if (!sub.cancelAtEnd) return refuse(409, "nothing_to_resume");
       sub.cancelAtEnd = false;
-      return ok(wire(sub));
+      if (state.resumeByHand) sub.auto = false;
+      return ok({ ...wire(sub), resumed: true });
     }
     return null;
   };
@@ -1174,6 +1283,7 @@ export function createSubscriptionsMock(
         lastCancel: null,
         lastChange: null,
         seats: 5,
+        resumeByHand: false,
       });
     },
     /** The seats a company has by its subscription, for the routes that count its people. */
@@ -1193,6 +1303,7 @@ export function createSubscriptionsMock(
           state.scenario = scenario;
         }
       }
+      if (typeof body.resumeByHand === "boolean") state.resumeByHand = body.resumeByHand;
       if (typeof body.trialAvailable === "boolean") {
         state.trialAvailable = body.trialAvailable;
         if (body.trialAvailable) trialUsed.clear();

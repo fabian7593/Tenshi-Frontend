@@ -6,9 +6,14 @@ import { currentCompanySite } from "@/features/site/server";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { safeReturnTo } from "@/lib/security/return-to";
 import { planIntentFrom } from "@/lib/session/plan-intent";
+import { publicPage } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations("common"))("signIn") };
+  const title = (await getTranslations("common"))("signIn");
+  // At the own domain of a company nothing is for the search engines: it is the door of its people
+  return (await currentCompanySite()) === null
+    ? publicPage(title, (await getTranslations("auth.signIn"))("metaDescription"))
+    : { title };
 }
 
 export default async function SignInPage({

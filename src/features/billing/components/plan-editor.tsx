@@ -26,11 +26,12 @@ import {
   type PlanDraft,
   type PriceDraft,
 } from "../plan-draft";
-import { priceFor, trialNote, type PlanView } from "../plan-rules";
+import { priceFor, trialNote, waysOf, type PlanView } from "../plan-rules";
 import type { SeatPricing } from "./charge-field";
 import { FormSection } from "./form-section";
 import { PlanBasics } from "./plan-basics";
 import { PlanCredits, PlanFeatures, PlanLimits } from "./plan-limits";
+import { PayWaySwitch } from "./pay-way-switch";
 import { PriceCard } from "./price-card";
 import { PriceFields } from "./price-fields";
 import { PricesSection } from "./prices-section";
@@ -99,7 +100,10 @@ export function PlanEditor({
   const typed = wantsPrice ? checkPrice(firstPrice, priceContext) : null;
   const prices = plan?.prices ?? (typed?.ok === true ? [typed.preview] : []);
   const preview = previewOf(draft, prices, currency);
-  const previewPrice = priceFor(preview, "month");
+  // The same selector as the price page, with the ways of paying of this plan
+  const ways = waysOf([preview]);
+  const [way, chooseWay] = useState<string | null>(null);
+  const previewPrice = priceFor(preview, way);
 
   const save = () => {
     setNotice(undefined);
@@ -202,6 +206,12 @@ export function PlanEditor({
             <span className="text-sm font-semibold">{t("preview.title")}</span>
             <span className="text-[13px] text-muted">{t("preview.hint")}</span>
           </div>
+          <PayWaySwitch
+            ways={ways}
+            value={way ?? ways[0]?.key ?? null}
+            onChange={chooseWay}
+            saving={null}
+          />
           <PriceCard
             plan={preview}
             price={previewPrice}

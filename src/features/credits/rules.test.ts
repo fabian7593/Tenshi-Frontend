@@ -9,7 +9,6 @@ import {
   ledgerTypeKey,
   LEDGER_TYPES,
   nextExpiry,
-  packCheckoutHref,
   parseAdjust,
   parseCredits,
   parseHistoryQuery,
@@ -119,10 +118,6 @@ describe("low credits and packs", () => {
     expect(isLowCredits(50, 500)).toBe(false);
     expect(isLowCredits(0, null)).toBe(false);
     expect(isLowCredits(0, 0)).toBe(false);
-  });
-
-  it("a pack is bought in the checkout of the plans", () => {
-    expect(packCheckoutHref(7)).toBe("/billing/checkout?kind=pack&price=7");
   });
 
   it("the default rate is the one of any provider and any model", () => {

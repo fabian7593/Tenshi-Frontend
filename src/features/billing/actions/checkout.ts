@@ -12,7 +12,7 @@ import { buyPack } from "../dal/pack-order";
 import { hasModule } from "@/lib/session";
 import type { Method, PaymentAnswer } from "../dal/payments";
 import { failureOf } from "../failure";
-import { cleanCouponCode, takesCoupon } from "../coupon-rules";
+import { cleanCouponCode } from "../coupon-rules";
 import { FAKE_PROVIDER, isFakeToken, isFlow, outcomeOf } from "../payment-rules";
 import { returnParamsOf } from "../return-rules";
 import { isSeats } from "../seat-rules";
@@ -38,11 +38,12 @@ export interface CheckoutInput {
   priceId: number | null;
   /** The seats in TOTAL: only for a price per person, or the ones to have (`seats`). */
   seats?: number | null;
-  provider: string;
-  flow: string;
+  /** `null` (and no flow): the screen said there is nothing to pay today, so no way of paying was asked. */
+  provider: string | null;
+  flow: string | null;
   /** The test card of the fake provider; `null` for every other way. */
   token: string | null;
-  /** A coupon that rides with this payment (a purchase, or the next period); `null`: none. */
+  /** The coupon of this purchase; `null`: none. */
   coupon: string | null;
   /** The `Idempotency-Key` of this attempt. */
   key: string;
@@ -56,7 +57,7 @@ const INVALID: CheckoutState = { view: { kind: "refused" } };
  * the test provider takes a token (`direct`): a real card is never typed into this web.
  */
 function methodOf(input: CheckoutInput): Method | null {
-  if (!PROVIDER.test(input.provider)) return null;
+  if (input.provider === null || !PROVIDER.test(input.provider)) return null;
   const flow: unknown = input.flow;
   if (!isFlow(flow)) return null;
   if (flow === "redirect" || flow === "embedded" || flow === "manual")
@@ -69,13 +70,18 @@ function methodOf(input: CheckoutInput): Method | null {
 /** An answer that never came (no network, a timeout, a 5xx): the attempt may be repeated with the SAME key. */
 const isLost = (error: ApiError): boolean => error.kind !== "http" || error.status >= 500;
 
+/** What may cost nothing today: a plan or a next period the balance covers, and a free trial with no card. */
+const MAY_BE_FREE: readonly CheckoutKind[] = ["buy", "trial", "renew"];
+
 /** Pays: buys a plan, pays a change that charges, pays the next period, or saves the card of a free trial. */
 export async function checkoutAction(input: CheckoutInput): Promise<CheckoutState> {
   const { session, context } = await requireContext();
   if (!canManageBilling(context)) return { view: { kind: "forbidden" } };
   const method = methodOf(input);
+  // With nothing to charge no way of paying is sent: were there something after all, the backend refuses it
+  const free = input.provider === null && input.flow === null && MAY_BE_FREE.includes(input.kind);
   if (
-    method === null ||
+    (method === null && !free) ||
     !(CHECKOUT_KINDS as readonly string[]).includes(input.kind) ||
     !KEY.test(input.key)
   )
@@ -84,9 +90,9 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
   const { kind, planCode, priceId } = input;
   const seats = input.seats ?? null;
   if (!isSeats(seats) || (kind === "seats" && seats === null)) return INVALID;
-  // A coupon rides only with a purchase or the next period, and only a well formed code is sent (the backend judges it)
-  const coupon = takesCoupon(kind) && input.coupon !== null ? cleanCouponCode(input.coupon) : null;
-  if (input.coupon !== null && takesCoupon(kind) && coupon === null) return INVALID;
+  // A coupon rides only with a purchase, and only a well formed code is sent (the backend judges it)
+  const coupon = kind === "buy" && input.coupon !== null ? cleanCouponCode(input.coupon) : null;
+  if (kind === "buy" && input.coupon !== null && coupon === null) return INVALID;
   const needsPrice = kind === "buy" || kind === "trial" || kind === "change" || kind === "pack";
   // A pack of credits is for a wallet: the module must be on (the backend answers 404 otherwise, this is the closed door)
   if (kind === "pack" && !hasModule(context, "credits")) return INVALID;
@@ -95,14 +101,8 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
     return INVALID;
 
   let result;
-  if (kind === "renew") result = await renew(session, { method, couponCode: coupon }, input.key);
-  else if (kind === "pack")
-    result = await buyPack(session, { packId: priceId as number, method }, input.key);
-  else if (kind === "change")
-    result = await payChange(session, { priceId: priceId as number, seats, method }, input.key);
-  else if (kind === "seats")
-    result = await paySeats(session, { seats: seats as number, method }, input.key);
-  else
+  if (kind === "renew") result = await renew(session, method, input.key);
+  else if (kind === "buy" || kind === "trial")
     result = await subscribe(
       session,
       {
@@ -115,8 +115,21 @@ export async function checkoutAction(input: CheckoutInput): Promise<CheckoutStat
       },
       input.key,
     );
+  // The other three always charge something
+  else if (method === null) return INVALID;
+  else if (kind === "pack")
+    result = await buyPack(session, { packId: priceId as number, method }, input.key);
+  else if (kind === "change")
+    result = await payChange(session, { priceId: priceId as number, seats, method }, input.key);
+  else result = await paySeats(session, { seats: seats as number, method }, input.key);
 
-  if (!result.ok) return stateOfError(result.error);
+  if (!result.ok) {
+    const { error } = result;
+    // Nothing was going to be charged and the total is another one now, or another tab did it first: nothing was charged
+    if (method === null && error.kind === "http" && error.status === 400)
+      return { nothingCharged: true };
+    return stateOfError(error);
+  }
   return stateOfAnswer(result.value, session);
 }
 
@@ -140,7 +153,7 @@ async function stateOfAnswer(answer: PaymentAnswer, session: SessionData): Promi
   // Paid: the plan chosen before is used up (the backend removes it by itself, the cookie of this browser is cleared)
   await forgetPlanIntent(session);
   // Only when this browser has the cookie: an action that writes a cookie makes Next draw the page again, and the page of a
-  // change that was just made sees nothing left to pay and redirects, which would swallow the Â«Payment confirmedÂ» screen
+  // change that was just made sees nothing left to pay and redirects, which would swallow the «Payment confirmed» screen
   if ((await readPlanIntent()) !== null) await clearPlanIntent();
   // No revalidation of /billing here: this very page is `buy` and would redirect to the plans (the subscription is alive
   // now) and swallow the success screen. The pages of billing are dynamic: they read the backend on every visit.

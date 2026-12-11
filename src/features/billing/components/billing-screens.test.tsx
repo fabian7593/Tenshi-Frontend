@@ -5,7 +5,12 @@ import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import common from "../../../messages/en.json";
 import billing from "../messages/en.json";
-import type { MySubscription, SubscriptionView } from "../subscription-rules";
+import type {
+  ChargedBy,
+  MySubscription,
+  NextChargeView,
+  SubscriptionView,
+} from "../subscription-rules";
 import type { UsageMetric } from "../usage-rules";
 import { LimitReached } from "./limit-reached";
 import { SubscriptionSummary } from "./subscription-summary";
@@ -55,6 +60,20 @@ const sub = (patch: Partial<SubscriptionView> = {}): SubscriptionView => ({
   nextCharge: null,
   ...patch,
 });
+const next = (chargedBy: ChargedBy, patch: Partial<NextChargeView> = {}): NextChargeView => ({
+  chargedBy,
+  priceId: 1,
+  planCode: "pro",
+  amount: 3500,
+  discount: 0,
+  credit: 0,
+  total: 3500,
+  quantity: null,
+  currency: "USD",
+  interval: "month",
+  intervalCount: 1,
+  ...patch,
+});
 const mine = (subscription: SubscriptionView | null): MySubscription => ({
   plan: {
     code: subscription === null ? "free" : "pro",
@@ -66,10 +85,11 @@ const mine = (subscription: SubscriptionView | null): MySubscription => ({
   },
   subscription,
   trialAvailable: true,
+  ownerCredit: [],
   covered: false,
   seats: null,
 });
-const summary = (data: MySubscription, canManage = true) =>
+const summary = (data: MySubscription, canManage = true, resumed = false) =>
   show(
     <SubscriptionSummary
       data={data}
@@ -78,16 +98,19 @@ const summary = (data: MySubscription, canManage = true) =>
       single={false}
       payable
       cancelReasons={["too_expensive", "other"]}
+      resumed={resumed}
     />,
   );
 
 describe("SubscriptionSummary, the text of each state", () => {
-  it("says how much, until when and that it renews by itself with the card", () => {
-    summary(mine(sub()));
+  it("says how much, when and that it is charged by itself with the card, in one sentence", () => {
+    summary(mine(sub({ nextCharge: next("provider") })));
     expect(screen.getByText("$19 per month")).toBeInTheDocument();
-    expect(screen.getByTestId("subscription-renewal")).toHaveTextContent(
-      "Renews by itself on December 27, 2026 with Visa •••• 4242.",
+    expect(screen.getByTestId("subscription-next-charge")).toHaveTextContent(
+      "Charged by itself: $35 on December 27, 2026 with Visa •••• 4242.",
     );
+    expect(screen.queryByTestId("subscription-renewal")).toBeNull();
+    expect(screen.queryByTestId("pay-now")).toBeNull();
     expect(screen.getByTestId("subscription-state")).toHaveAttribute("data-state", "active");
   });
 
@@ -113,25 +136,59 @@ describe("SubscriptionSummary, the text of each state", () => {
   });
 
   it("invents no card when the payment method is unknown", () => {
-    summary(mine(sub({ paymentMethod: null })));
-    expect(screen.getByTestId("subscription-renewal")).toHaveTextContent(
-      "Renews by itself on December 27, 2026.",
+    summary(mine(sub({ paymentMethod: null, nextCharge: next("provider") })));
+    expect(screen.getByTestId("subscription-next-charge")).toHaveTextContent(
+      /^Charged by itself: \$35 on December 27, 2026\.$/,
     );
+  });
+
+  it("says nothing of a next charge when there is none", () => {
+    summary(mine(sub({ cancelAtPeriodEnd: true })));
+    expect(screen.queryByTestId("subscription-next-charge")).toBeNull();
+    expect(screen.getByTestId("subscription-renewal")).toHaveTextContent(
+      "Ends on December 27, 2026 and is not renewed.",
+    );
+  });
+
+  it("says the balance and what it is for, with the words of what will really happen", () => {
+    const data = { ...mine(null), ownerCredit: [{ currency: "USD", amount: 500 }] };
+    const { unmount } = summary(data);
+    expect(screen.getByTestId("owner-balance")).toHaveTextContent(
+      "You have $5 in your balance. It comes off by itself when you pay for a plan.",
+    );
+    unmount();
+    const used = next("customer", { credit: 500, total: 3000 });
+    const second = summary({ ...mine(sub({ nextCharge: used })), ownerCredit: data.ownerCredit });
+    expect(screen.getByTestId("owner-balance")).toHaveTextContent(
+      "It comes off your next payment of the plan by itself.",
+    );
+    expect(screen.getByTestId("subscription-next-charge")).toHaveTextContent("balance −$5");
+    second.unmount();
+    // The provider charges its full price: the balance is not promised for that charge
+    summary({ ...mine(sub({ nextCharge: next("provider") })), ownerCredit: data.ownerCredit });
+    expect(screen.getByTestId("owner-balance")).toHaveTextContent(
+      "It is kept for the payments of your plan.",
+    );
+  });
+
+  it("draws no balance without one", () => {
+    summary(mine(null));
+    expect(screen.queryByTestId("owner-balance")).toBeNull();
   });
 
   it("tells whoever pays by hand the day of the notice, and asks to pay when it came", () => {
     summary(
       mine(
         sub({
-          renewsAutomatically: false,
+          nextCharge: next("customer"),
           paymentMethod: null,
           hasSavedPaymentMethod: false,
           renewalNoticeAt: "2026-12-20T12:00:00Z",
         }),
       ),
     );
-    expect(screen.getByTestId("subscription-renewal")).toHaveTextContent(
-      "You pay each period yourself. We remind you on December 20, 2026.",
+    expect(screen.getByTestId("subscription-next-charge")).toHaveTextContent(
+      "$35. You pay it before December 27, 2026. We remind you on December 20, 2026.",
     );
     expect(screen.queryByTestId("subscription-notice")).toBeNull();
   });
@@ -140,13 +197,58 @@ describe("SubscriptionSummary, the text of each state", () => {
     summary(
       mine(
         sub({
-          renewsAutomatically: false,
+          nextCharge: next("customer"),
           paymentMethod: null,
           renewalNoticeAt: "2026-12-05T12:00:00Z",
         }),
       ),
     );
     expect(screen.getByTestId("subscription-notice")).toHaveAttribute("data-notice", "payDue");
+    expect(screen.getByTestId("pay-now")).toBeInTheDocument();
+  });
+
+  it("writes no day for a plan paid for life, until it is canceled", () => {
+    const forLife = {
+      priceId: 8,
+      amount: 99900,
+      perSeat: false,
+      recurring: false,
+      total: 99900,
+      currency: "USD",
+      interval: null,
+      intervalCount: 1,
+    };
+    const shown = summary(mine(sub({ price: forLife, nextCharge: null })));
+    expect(screen.getByText("No end date")).toBeInTheDocument();
+    expect(screen.queryByText("December 27, 2026")).toBeNull();
+    shown.unmount();
+    const on = "2026-12-27T12:00:00Z";
+    const canceled = summary(
+      mine(sub({ price: forLife, nextCharge: null, cancelAtPeriodEnd: true, endsAt: on })),
+    );
+    expect(screen.queryByText("No end date")).toBeNull();
+    expect(screen.getByText("December 27, 2026")).toBeInTheDocument();
+    canceled.unmount();
+    // Prepaid: the day is the end of all that was paid, not of its first month
+    const prepaid = { ...forLife, interval: "month" as const };
+    const last = "2027-05-27T12:00:00Z";
+    summary(mine(sub({ price: prepaid, nextCharge: null, endsAt: last })));
+    expect(screen.getByText("May 27, 2027")).toBeInTheDocument();
+  });
+
+  it("offers to pay at once when the cancel was taken back and nobody charges the plan any more", () => {
+    const byHand = mine(
+      sub({
+        nextCharge: next("customer"),
+        paymentMethod: null,
+        renewalNoticeAt: "2026-12-24T12:00:00Z",
+      }),
+    );
+    summary(byHand, true, true);
+    expect(screen.getByTestId("subscription-notice")).toHaveTextContent(
+      "it is not charged by itself any more. Pay the next period before December 27, 2026.",
+    );
+    expect(screen.getByTestId("pay-now")).toBeInTheDocument();
   });
 
   it("writes a late payment by itself and by hand with different words", () => {
@@ -155,14 +257,14 @@ describe("SubscriptionSummary, the text of each state", () => {
       nextRetryAt: "2026-12-08T12:00:00Z",
       graceEndsAt: "2026-12-12T12:00:00Z",
     } as const;
-    const { unmount } = summary(mine(sub(late)));
+    const { unmount } = summary(mine(sub({ ...late, nextCharge: next("provider") })));
     expect(screen.getByTestId("subscription-notice")).toHaveTextContent(
       "The last charge did not go through. The payment provider tries again by itself. Next try: December 8, 2026. You keep your access until December 12, 2026.",
     );
     // The provider retries by itself: nothing to press (changing the card is for phase 2c)
     expect(screen.queryByTestId("pay-now")).not.toBeInTheDocument();
     unmount();
-    summary(mine(sub({ ...late, renewsAutomatically: false, paymentMethod: null })));
+    summary(mine(sub({ ...late, nextCharge: next("customer"), paymentMethod: null })));
     const notice = screen.getByTestId("subscription-notice");
     expect(notice).toHaveTextContent(
       "Your payment is late. You keep your access until December 12, 2026.",
@@ -172,9 +274,27 @@ describe("SubscriptionSummary, the text of each state", () => {
     expect(screen.getByTestId("pay-now")).toBeInTheDocument();
   });
 
+  it("offers to pay another way when the saved card failed, and says when it is tried again", () => {
+    const late = {
+      status: "past_due",
+      nextCharge: next("saved_method"),
+      graceEndsAt: "2026-12-12T12:00:00Z",
+    } as const;
+    const first = summary(mine(sub({ ...late, nextRetryAt: "2026-12-08T12:00:00Z" })));
+    expect(screen.getByTestId("subscription-notice")).toHaveTextContent(
+      "Your saved card could not be charged. You can pay now another way. Meanwhile, we try it again on December 8, 2026. You keep your access until December 12, 2026.",
+    );
+    expect(screen.getByTestId("pay-now")).toBeInTheDocument();
+    first.unmount();
+    // No try left: it is not promised, and paying is the only way
+    summary(mine(sub({ ...late, nextRetryAt: null })));
+    expect(screen.getByTestId("subscription-notice")).not.toHaveTextContent("Meanwhile");
+    expect(screen.getByTestId("pay-now")).toBeInTheDocument();
+  });
+
   it("warns that the trial ends, with the saved payment method or without it", () => {
     const trial = { status: "trialing", trialEndsAt: "2026-12-17T12:00:00Z" } as const;
-    const { unmount } = summary(mine(sub(trial)));
+    const { unmount } = summary(mine(sub({ ...trial, nextCharge: next("saved_method") })));
     expect(screen.getByTestId("subscription-notice")).toHaveTextContent(
       "Your free trial ends on December 17, 2026. Then the saved payment method is charged.",
     );
@@ -185,7 +305,7 @@ describe("SubscriptionSummary, the text of each state", () => {
           ...trial,
           hasSavedPaymentMethod: false,
           paymentMethod: null,
-          renewsAutomatically: false,
+          nextCharge: next("customer"),
         }),
       ),
     );

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button, Card, CardContent } from "@/components/ui";
-import { packCheckoutHref, type PackView } from "../rules";
+import { CheckoutLink } from "@/features/billing";
+import type { PackView } from "../rules";
 
 /**
  * The packs on sale, beside the ring. Each one links to the checkout of the plans (`kind=pack`): the credits count only when
@@ -40,12 +40,13 @@ export function PackCards({
               <p className="m-0 font-display text-xl font-bold">{prices[index]}</p>
               {canBuy ? (
                 <Button asChild variant="primary" size="sm">
-                  <Link
-                    href={packCheckoutHref(pack.id)}
+                  {/* The same checkout of the plans: `priceId` carries the id of the pack */}
+                  <CheckoutLink
+                    request={{ kind: "pack", planCode: null, priceId: pack.id }}
                     data-testid={`pack-buy-${String(pack.id)}`}
                   >
                     {t("buy")}
-                  </Link>
+                  </CheckoutLink>
                 </Button>
               ) : null}
             </CardContent>

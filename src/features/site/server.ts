@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getConfig } from "@/lib/config/server";
+import { clientIpFrom } from "@/lib/security/client-ip";
 import { guardRouteHandler } from "@/lib/security/origin";
 import {
   acceptedHost,
@@ -50,7 +51,8 @@ export async function siteOfRequest(requestHeaders: Pick<Headers, "get">): Promi
   });
   return resolveSite(host, config.origin, {
     customDomains,
-    company: (name) => memory().companies.get(name),
+    company: (name) =>
+      memory().companies.get(name, clientIpFrom(requestHeaders, config.trustedProxyHops)),
   });
 }
 
@@ -105,6 +107,8 @@ export async function handlePadlockQuestion(request: Request): Promise<Response>
     headers: { "cache-control": "no-store" },
   });
 }
+
+export { handleUnavailable } from "./unavailable";
 
 /** A domain that was just proved, changed or removed: the next visit asks again instead of reading an old answer. */
 export function forgetDomain(domain: string): void {

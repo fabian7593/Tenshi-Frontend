@@ -158,8 +158,11 @@
       "payment_needed": "This step needs a payment. Choose how to pay in the checkout.",
       "trial_not_available": "You already used your free trial. Nothing was charged.",
       "payment_being_verified": "We are confirming your last payment. Do not pay again.",
-      "quota_exceeded": "You reached a limit of your plan. It starts again when the period resets."
-    }
+      "quota_exceeded": "You reached a limit of your plan. It starts again when the period resets.",
+      "lifetime_plan": "You already have this plan for life: there is nothing to pay."
+    },
+    "changedTitle": "You changed company or account in another tab",
+    "changedBody": "This file belongs to the other one. Open it again from its own page."
   },
   "common": {
     "tryAgain": "Try again",
@@ -406,9 +409,32 @@
         "description": "Your profile, security and preferences."
       }
     },
-    "empty": {
-      "title": "Nothing here yet",
-      "description": "This area is ready. Its screens appear as the modules of your backend are turned on."
+    "first": {
+      "invite": {
+        "title": "Start with your team",
+        "body": "Invite the people who work with you. Each one gets an email to join.",
+        "action": "Invite my team"
+      },
+      "choosePlan": {
+        "title": "Start with your plan",
+        "body": "See what each plan includes and choose yours. You can change it later.",
+        "action": "See the plans"
+      },
+      "sell": {
+        "title": "Start with what you sell",
+        "body": "Create your plans and set their prices. That is what your customers will see and buy.",
+        "action": "See my plans"
+      },
+      "users": {
+        "title": "Start with your users",
+        "body": "See who has an account and what each person can do.",
+        "action": "See the users"
+      },
+      "profile": {
+        "title": "Start with your account",
+        "body": "Check your name and your language, and protect your account.",
+        "action": "Go to my account"
+      }
     }
   }
 }

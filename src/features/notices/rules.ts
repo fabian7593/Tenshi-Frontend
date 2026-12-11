@@ -11,7 +11,10 @@ export interface NoticeSubscription {
   currentPeriodEnd: string;
   trialEndsAt: string | null;
   graceEndsAt: string | null;
-  renewsAutomatically: boolean;
+  /** Who makes the next charge: only with `customer` the person has something to pay. `null`: there is none. */
+  nextCharge: { chargedBy: string } | null;
+  /** When the saved card is tried again after it failed; `null`: never. */
+  nextRetryAt: string | null;
   renewalNoticeAt: string | null;
   /** The platform gave the plan: there is nothing to pay, so no banner asks for it. */
   complimentary: boolean;
@@ -55,6 +58,8 @@ export interface AppNotice {
   tone: "danger" | "warning" | "info" | "success";
   /** The failed payment cannot be dismissed: it stays until it is paid or the grace days end. */
   dismissible: boolean;
+  /** The person has a period to pay by hand: the button opens the checkout. */
+  toPay?: true;
   /** The date the text says (ISO): the end of the grace days, of the period or of the trial. */
   date: string | null;
 }
@@ -85,24 +90,30 @@ const isRejection = (reason: string | null): boolean =>
 export function appNoticesOf(input: NoticeInput): AppNotice[] {
   const { now, subscription, credits } = input;
   const notices: AppNotice[] = [];
+  const byHand = subscription?.nextCharge?.chargedBy === "customer";
   if (
     subscription !== null &&
     !subscription.complimentary &&
     subscription.status !== "canceled" &&
     subscription.status !== "expired"
   ) {
-    if (subscription.status === "past_due")
+    const cardGaveUp =
+      subscription.nextCharge?.chargedBy === "saved_method" && subscription.nextRetryAt === null;
+    // The coupon or the balance covers the next period: it renews by itself, so there is nothing to warn about
+    const covered = subscription.nextCharge?.chargedBy === "none";
+    if (subscription.status === "past_due" && !covered)
       notices.push({
         id: "pastDue",
         kind: "pastDue",
         tone: "danger",
         dismissible: false,
+        ...(byHand || cardGaveUp ? { toPay: true as const } : {}),
         date: subscription.graceEndsAt,
       });
     if (
       subscription.status === "active" &&
       !subscription.cancelAtPeriodEnd &&
-      !subscription.renewsAutomatically &&
+      byHand &&
       subscription.renewalNoticeAt !== null &&
       time(subscription.renewalNoticeAt) <= now.getTime() &&
       time(subscription.currentPeriodEnd) >= now.getTime()
@@ -112,6 +123,7 @@ export function appNoticesOf(input: NoticeInput): AppNotice[] {
         kind: "payDue",
         tone: "warning",
         dismissible: true,
+        toPay: true,
         date: subscription.currentPeriodEnd,
       });
     if (
@@ -128,6 +140,7 @@ export function appNoticesOf(input: NoticeInput): AppNotice[] {
     if (
       subscription.status === "trialing" &&
       subscription.trialEndsAt !== null &&
+      !covered &&
       within(subscription.trialEndsAt, now, TRIAL_NOTICE_DAYS)
     )
       notices.push({

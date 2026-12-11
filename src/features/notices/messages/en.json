@@ -11,7 +11,8 @@
     },
     "pastDue": {
       "title": "Your last payment failed",
-      "body": "Pay before {date} to keep your plan. After that date the plan can be suspended."
+      "body": "Pay before {date} to keep your plan. After that date the plan can be suspended.",
+      "bodyAuto": "We try the charge again by ourselves. If it does not go through before {date}, the plan can be suspended."
     },
     "payDue": {
       "title": "Your plan needs a payment",

@@ -11,8 +11,21 @@ Abierta a cualquiera, sin sesión. La página lee la lista pública (`GET /plans
 tarjeta por plan: nombre, descripción, el precio final en dólares, cada cuánto se renueva, límites, créditos y
 funciones, y la prueba gratis.
 
-- **Selector mensual / anual.** Aparece solo cuando algún plan vende un precio mensual y uno anual; con uno solo no hay
-  nada que cambiar y no hay selector. Un plan sin precio del período elegido muestra el precio que tiene.
+- **El selector de la forma de pago.** Todo precio a la venta se puede encontrar: las opciones son las formas de pago que tus planes tienen de
+  verdad, en este orden: Mensual, Anual, Cada 3 meses (y parecidas), 3 meses en un pago, Pago único. Aparece solo cuando algún plan se puede
+  pagar de dos formas o más; con más de tres opciones es una lista. Un plan sin la forma elegida muestra su propio precio. Los días gratis, los
+  asientos y el botón de una tarjeta son siempre los del precio que muestra. El mismo selector está en **Elegir un plan** y en la vista previa
+  del editor.
+
+  | Vendes                                          | Qué ofrece el selector       |
+  | ----------------------------------------------- | ---------------------------- |
+  | Pro por mes y por año                           | Mensual · Anual              |
+  | Pro por mes y para siempre                      | Mensual · Pago único         |
+  | Pro por mes y por año, Agency solo para siempre | Mensual · Anual · Pago único |
+  | Cada plan con un solo precio                    | Sin selector                 |
+
+  Dos precios activos de un mismo plan con el mismo periodo (dos mensuales) son la misma opción y solo se ve el primero: archiva el viejo.
+
 - **La tarjeta que destaca («Más elegido»).** El backend no tiene esa marca, así que la web sigue la disposición habitual
   de una página de precios: con tres planes, el del medio; con dos, el que no es el plan con el que todos empiezan; en
   otro caso, ninguna. ¿Estándar de la industria? Sí, destacar un nivel es como casi todas las páginas de precios guían
@@ -23,6 +36,9 @@ funciones, y la prueba gratis.
     pide al empezar y el primer cobro es el día en que termina la prueba.
 - **El botón.** Sin sesión va a `/register?plan=<código>&price=<id>`. Con sesión va a `/billing/plans?plan=<código>&price=<id>`,
   la pantalla que elige o cambia el plan (ver [La suscripción](subscriptions.md)).
+- **Cómo se acomodan.** Según cuántos hay, para que ninguno quede solo en su fila: tres en una fila, cuatro de dos en dos, cinco en
+  tres y dos.
+- **Los buscadores** pueden mostrar esta página, los textos legales, el registro y la entrada. El resto de la app nunca sale en ellos.
 - **Sin planes a la venta.** Un mensaje corto dice que los precios aún no están publicados. Nunca hay una página de
   «próximamente».
 
@@ -50,7 +66,7 @@ acción vuelve a preguntar en el servidor.
    cambia después de crear el plan), descripción, si **se muestra en la página de precios**, si es **el plan con el que
    todos empiezan**, **límites** (qué se limita, cuánto, por día, semana, mes o en total), **funciones** (escribe un
    nombre y pulsa Enter) y, si el módulo de créditos está activo, **créditos** por período.
-3. A la derecha, la **vista previa** es la misma tarjeta de `/pricing`: ves lo que verán los visitantes mientras
+3. A la derecha, la **vista previa** es la misma tarjeta de `/pricing`, con su selector si el plan tiene varios precios: ves lo que verán los visitantes mientras
    escribes.
 4. Opcionalmente escribe el **primer precio**. Deja el monto vacío para hacer un plan gratis.
 5. **Crear plan.** Si es público, queda en la página de precios de inmediato.
@@ -62,6 +78,12 @@ En el teléfono las secciones se pliegan bajo su título y la barra de guardar q
 Los montos se escriben en dólares con decimales (`19.99`); la web los convierte una sola vez al número entero que guarda
 el backend (`1999`) y muestra «Se guardará como $19.99» antes de guardar. El precio es final: es lo que paga la persona.
 Más decimales de los que tiene la moneda se rechazan, nunca se redondean.
+
+**¿Cuántos decimales tiene una moneda?** Los mismos que en el backend, de una sola tabla (`src/lib/i18n/currency.ts`): dos para casi
+todas (`19,99 US$`, `4500,00 ₡`, `59000,00 COL$`), ninguno para el yen, el won, el peso chileno o el guaraní, y tres para los dinares de
+Kuwait, Baréin, Jordania o Túnez. En una lista de precios el `,00` no se escribe; en un recibo sí. El navegador trae su propia tabla y
+no coincide con la de los bancos (dice que el peso colombiano no tiene centavos), así que nunca se le pregunta: un cero de más es un
+cobro cien veces mayor.
 
 | Tipo                      | Qué es                                                                      | Elígelo cuando                                      | Ejemplo                            |
 | ------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |

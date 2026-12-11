@@ -100,6 +100,20 @@ export function toTemplate(
   };
 }
 
+/**
+ * The tab the editor opens on. The first version is the notice itself, so it opens in the language of the person who reads
+ * (when there is a version in it); any other is a translation somebody asked for, and opens in its own.
+ */
+export function openingLanguage(
+  versions: readonly [TemplateVersion, ...TemplateVersion[]],
+  id: string,
+  reader: string,
+): string {
+  const translation = versions.slice(1).find((version) => version.id === id);
+  const own = versions.find((version) => version.language === reader);
+  return (translation ?? own ?? versions[0]).language;
+}
+
 /** The tabs: the active languages of the platform, and after them a version in one that is no longer active. */
 export function tabLanguages(
   active: readonly string[],

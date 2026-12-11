@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { loadFrontendConfig } from "./src/lib/frontend-config/load";
 
-const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
+const withNextIntl = createNextIntlPlugin("./src/messages/request.ts");
 
 // The configuration file is validated at build and at start; an invalid file stops the process with the paths
 // (never values) of the problems.

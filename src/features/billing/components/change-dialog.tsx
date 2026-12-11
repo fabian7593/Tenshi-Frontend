@@ -1,7 +1,6 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -15,8 +14,8 @@ import {
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { changePlanAction, quoteChangeAction } from "../actions/subscription";
 import { quoteAction, summaryOf, type ChangeQuote } from "../change-rules";
-import { checkoutHref } from "../checkout-rules";
-import { formatMoney } from "../money";
+import { CheckoutLink } from "./checkout-link";
+import { formatMoney, lowered } from "../money";
 import type { PlanOver } from "../plan-fit-rules";
 import type { QuotaNotice } from "../quota";
 import type { QuoteState } from "../state";
@@ -117,7 +116,9 @@ export function ChangeDialog({
                 },
               ]),
           { label: t("chargeNow"), value: money(quote.chargeNow, quote) },
-          ...(quote.credit > 0 ? [{ label: t("credit"), value: money(quote.credit, quote) }] : []),
+          ...(quote.credit > 0
+            ? [{ label: t("credit"), value: lowered(money(quote.credit, quote)) }]
+            : []),
           {
             label: t("applies"),
             value:
@@ -155,12 +156,12 @@ export function ChangeDialog({
           ) : null}
           {quote !== undefined && pay && payable && !blocked ? (
             <Button asChild variant="primary">
-              <Link
-                href={checkoutHref({ kind: "change", planCode: null, priceId, seats })}
+              <CheckoutLink
+                request={{ kind: "change", planCode: null, priceId, seats }}
                 data-testid="change-pay"
               >
                 {t("pay")}
-              </Link>
+              </CheckoutLink>
             </Button>
           ) : null}
         </>

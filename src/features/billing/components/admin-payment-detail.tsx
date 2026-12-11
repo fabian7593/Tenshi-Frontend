@@ -1,7 +1,6 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { useState } from "react";
 import { Button, DescriptionList, InlineAlert } from "@/components/ui";
 import { formatMoney } from "../money";
@@ -20,6 +19,7 @@ import {
   RefundsSection,
 } from "./admin-payment-sections";
 import type { PaymentDialog } from "./payment-dialog-parts";
+import { PaidBy, PaidFor } from "./paid-by";
 import { PaymentBadge } from "./payments-table";
 
 /**
@@ -95,19 +95,15 @@ export function AdminPaymentDetail({
               (providers.has(payment.provider) ? providers(payment.provider) : payment.provider) +
               (payment.flow !== null && flows.has(payment.flow) ? ` · ${flows(payment.flow)}` : ""),
           },
+          ...(payment.company === null
+            ? []
+            : [{ label: t("columns.company"), value: <PaidFor payment={payment} /> }]),
           ...(payment.userId === null
             ? []
             : [
                 {
                   label: single ? t("columns.user") : t("columns.account"),
-                  value: (
-                    <Link
-                      href={`/platform/users/${encodeURIComponent(payment.userId)}`}
-                      className="font-mono text-xs underline-offset-4 hover:underline"
-                    >
-                      {payment.userId}
-                    </Link>
-                  ),
+                  value: <PaidBy payment={payment} />,
                 },
               ]),
           ...(payment.createdAt === null

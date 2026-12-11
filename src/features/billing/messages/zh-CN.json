@@ -40,16 +40,8 @@
         "noPrice": "不收费",
         "choose": "选择套餐",
         "change": "更换套餐",
-        "nextCharge": "下次扣款"
-      },
-      "renewal": {
-        "autoCard": "将于 {date} 使用 {brand} •••• {last4} 自动续订。",
-        "auto": "将于 {date} 自动续订。",
-        "manualNotice": "每个周期由你自行付款。我们会在 {date} 提醒你。",
-        "manual": "每个周期由你自行付款。",
-        "ends": "将于 {date} 结束，不再续订。",
-        "trialEnds": "免费试用将于 {date} 结束。",
-        "autoWallet": "将于 {date} 使用 {brand} 自动续订。"
+        "nextCharge": "下次扣款",
+        "noEnd": "无到期日"
       },
       "scheduled": {
         "text": "将于 {date} 更换为 {plan}。",
@@ -67,11 +59,15 @@
         "trialNoCard": "你的免费试用将于 {date} 结束。请在此之前选择付款方式以保留套餐。",
         "payDue": "该付款了：本周期将于 {date} 结束。",
         "payNow": "立即付款",
-        "chooseHow": "选择付款方式"
+        "chooseHow": "选择付款方式",
+        "resumed": "你的套餐将继续，但不再自动扣款。请在 {date} 之前支付下一个周期。",
+        "pastDueSaved": "无法从你保存的银行卡扣款。你可以现在用其他方式付款。",
+        "retrySaved": "同时，我们会在 {date} 再次尝试扣款。"
       },
       "resume": {
         "button": "恢复订阅",
-        "done": "订阅已恢复，将照常续订。"
+        "done": "订阅已恢复，将照常续订。",
+        "doneByHand": "订阅已恢复。下一个周期由你自行付款，我们会提前提醒你。"
       },
       "cancel": {
         "button": "取消订阅",
@@ -98,7 +94,23 @@
       "nextCharge": {
         "price": "价格 {amount}",
         "discount": "优惠券 −{amount}",
-        "credit": "余额 −{amount}"
+        "credit": "余额 −{amount}",
+        "auto": "自动扣款：{date} 扣款 {amount}。",
+        "autoCard": "自动扣款：{date} 使用 {brand} •••• {last4} 扣款 {amount}。",
+        "autoWallet": "自动扣款：{date} 使用 {brand} 扣款 {amount}。",
+        "autoNothing": "将于 {date} 自动续订，无需付款。",
+        "onItsWay": "{amount} 的扣款正在处理中。",
+        "retry": "{amount}。系统会自动重试扣款。",
+        "you": "{amount}。由你在 {date} 之前付款。",
+        "youLate": "{amount}。你尚未付款。",
+        "notice": "我们会在 {date} 提醒你。"
+      },
+      "ends": "将于 {date} 结束，不再续订。",
+      "balance": {
+        "have": "你的余额为 {amount}。",
+        "next": "会自动抵扣你的下一笔套餐付款。",
+        "buying": "当你为套餐付款时会自动抵扣。",
+        "kept": "会保留用于你的套餐付款。"
       }
     },
     "usage": {
@@ -219,7 +231,10 @@
         "renew": "为你的套餐再支付一个周期。",
         "trial": "保存银行卡即可开始免费试用。今天不会扣款。",
         "seats": "今天只需支付当前周期剩余时间的费用。",
-        "pack": "核对积分包并选择付款方式。付款确认后积分即到账。"
+        "pack": "核对积分包并选择付款方式。付款确认后积分即到账。",
+        "free": "核对订单后点击按钮即可：今天无需付款。",
+        "trialFree": "核对订单并开始免费试用，无需银行卡。",
+        "owned": "这是你目前的套餐。"
       },
       "back": "返回",
       "order": {
@@ -233,18 +248,26 @@
         "newPeriod": "新周期",
         "newPeriodRange": "{start} 至 {end}",
         "afterTrial": "将于 {date} 扣款",
-        "nextPeriod": "待付款周期",
-        "renewNote": "为当前套餐续一个周期",
         "total": "今日合计",
-        "totalUnknown": "由你的套餐决定",
         "dueToday": "今日扣款",
         "trialNote": "你的免费试用为期 {days, plural, other {# 天}}。在结束前取消不会扣款。",
         "discount": "优惠券折扣",
-        "creditRenew": "你的余额",
         "seatsAdded": "今天增加",
         "seatsAddedUntil": "{seats, plural, other {# 个席位}}，付至 {date}",
         "seatsAfter": "从 {date} 起",
-        "downgradeNote": "此周期结束后，你的套餐将于 {date} 更换为 {plan}。"
+        "downgradeNote": "此周期结束后，你的套餐将于 {date} 更换为 {plan}。",
+        "listPrice": "价格",
+        "coupon": "优惠券 {code}",
+        "balance": "你的余额",
+        "period": "周期",
+        "forLife": "一次付款，永久有效",
+        "trialNoteFree": "你的免费试用为期 {days, plural, other {# 天}}。不会自动扣款：试用结束时由你决定是否付款。",
+        "afterTrialFree": "{date} 应付",
+        "takesPlace": {
+          "paid": "今天开始生效，并取代你当前的套餐。当前套餐未使用的部分会转为你的余额。",
+          "forLife": "今天开始生效，并取代你永久拥有的套餐。那笔付款不会退还。",
+          "unpaid": "今天开始生效，并取代你当前的套餐。"
+        }
       },
       "method": {
         "label": "你想如何付款？",
@@ -272,14 +295,15 @@
       "pay": {
         "now": "支付 {amount}",
         "renew": "立即支付 {amount}",
-        "renewNoAmount": "支付下一个周期",
-        "trial": "保存银行卡并开始免费试用"
+        "trial": "保存银行卡并开始免费试用",
+        "free": "启用我的套餐",
+        "trialFree": "开始免费试用"
       },
       "retry": "重试",
       "readOnly": "请联系公司的所有者或管理员付款。",
       "readOnlySingle": "你无法支付此订阅。",
       "noMethods": "这里还没有可用的付款方式。",
-      "legal": "付款即表示你接受<terms>服务条款</terms>和<privacy>隐私政策</privacy>。",
+      "legal": "继续即表示你接受<terms>服务条款</terms>和<privacy>隐私政策</privacy>。",
       "result": {
         "doneTitle": "付款已确认",
         "packTitle": "积分已到账",
@@ -303,7 +327,10 @@
         "backToPlans": "返回套餐",
         "lost": "我们没有收到响应，上一笔付款可能已经成功。请点击按钮重新查询：不会重复扣款。",
         "refunded": "此付款已退款",
-        "refundedBody": "付款 {reference} 的款项已退还给你。现在不会扣款。"
+        "refundedBody": "付款 {reference} 的款项已退还给你。现在不会扣款。",
+        "freeTitle": "你的套餐已生效",
+        "freeUntil": "没有产生扣款。你的套餐有效期至 {date}。",
+        "nothingCharged": "没有产生扣款：金额已变动，或已在其他标签页中完成。请查看你的订阅。"
       },
       "failure": {
         "generic": "请尝试其他银行卡或其他付款方式。",
@@ -321,8 +348,6 @@
         "remove": "移除",
         "applied": "优惠券 {code}",
         "discount": "{duration, select, once {首次扣款减免 {amount}。} repeating {减免 {amount}，适用于 {charges, plural, other {# 次扣款}}。} other {每次扣款减免 {amount}。}}",
-        "total": "首次扣款：{amount}",
-        "renewNote": "抵扣余额后的最终金额会在付款时确认。",
         "problem": {
           "not_found": "该优惠券不存在。请检查代码。",
           "not_redeemable": "该优惠券已过期或不再有效。",
@@ -332,7 +357,8 @@
           "tooMany": "尝试次数过多。请稍等片刻再试。",
           "forbidden": "此账户无法使用优惠券。",
           "unavailable": "优惠券目前不可用。"
-        }
+        },
+        "redeemNote": "优惠券会保存到你的账户，并用于减免这笔付款。"
       },
       "panel": {
         "unavailable": "无法打开此付款方式。请选择其他方式。",
@@ -346,7 +372,10 @@
         "authFailed": "银行无法确认此付款。",
         "retry": "重试",
         "frameTitle": "付款页面"
-      }
+      },
+      "free": "今天无需付款，因此不需要选择付款方式。",
+      "owned": "你已拥有此套餐，无需付款。",
+      "ownedRenew": "现在无需付款：你的套餐会自动续订。"
     },
     "return": {
       "metaTitle": "你的付款",
@@ -384,7 +413,11 @@
       "tryAgain": "重新选择套餐",
       "toCredits": "前往我的积分",
       "tryAgainPack": "返回我的积分",
-      "notAConfirmation": "从付款页面返回本身并不代表付款已确认：我们会等待支付服务商告知结果。"
+      "notAConfirmation": "从付款页面返回本身并不代表付款已确认：我们会等待支付服务商告知结果。",
+      "retry": {
+        "title": "上一次尝试未成功",
+        "button": "重试"
+      }
     },
     "choose": {
       "metaTitle": "选择套餐",
@@ -538,6 +571,7 @@
       "companyCard": {
         "title": "套餐",
         "none": "使用默认套餐：没有自己的订阅。",
+        "covered": "由其代理商{agency}付费：没有自己的订阅。",
         "manage": "订阅",
         "plan": "套餐",
         "status": "状态",
@@ -553,16 +587,33 @@
         "title": "价格尚未公布",
         "body": "目前没有在售的套餐。请稍后再来。"
       },
-      "interval": {
-        "label": "计费周期",
-        "month": "按月",
-        "year": "按年",
-        "saving": "按年付费最多可省 {percent}%"
-      },
       "cta": {
         "trial": "开始免费试用",
         "free": "免费开始",
         "choose": "选择 {name}"
+      },
+      "way": {
+        "label": "计费周期",
+        "every": {
+          "day": "每 {count} 天",
+          "week": "每 {count} 周",
+          "month": "每 {count} 个月",
+          "year": "每 {count} 年"
+        },
+        "prepaid": {
+          "day": "{count, plural, other {一次付清 # 天}}",
+          "week": "{count, plural, other {一次付清 # 周}}",
+          "month": "{count, plural, other {一次付清 # 个月}}",
+          "year": "{count, plural, other {一次付清 # 年}}"
+        },
+        "once": "一次性付款",
+        "saving": "按年付费最多可省 {percent}%",
+        "each": {
+          "day": "按日",
+          "week": "按周",
+          "month": "按月",
+          "year": "按年"
+        }
       }
     },
     "card": {
@@ -615,7 +666,8 @@
       },
       "features": {
         "branding": "你的 Logo 和颜色",
-        "white_label": "白标：隐藏我们的品牌"
+        "white_label": "白标：隐藏我们的品牌",
+        "custom_domain": "在你自己的域名上使用应用"
       }
     },
     "plans": {
@@ -869,6 +921,7 @@
         "provider": "方式",
         "flow": "渠道",
         "purpose": "用途",
+        "company": "公司",
         "account": "账户",
         "user": "用户",
         "refunded": "已退款"
@@ -1171,12 +1224,15 @@
         "refundNote": "此付款已退款 {amount}。银行卡和账户可能需要几天才会显示。",
         "continue": "继续前往付款页面",
         "cancel": "取消此付款",
-        "cancelFailed": "无法取消此付款，请重试。"
+        "cancelFailed": "无法取消此付款，请重试。",
+        "lastTry": "上一次尝试未成功，但此付款仍可继续：你可以重试。",
+        "wasCharged": "无法取消：此付款已扣款。请不要重复付款。",
+        "beingVerified": "尚未取消：我们正在与你的银行确认是否已扣款。请不要重复付款。"
       }
     },
     "coupons": {
       "title": "优惠券",
-      "description": "兑换优惠券，为订阅接下来的扣款享受折扣。",
+      "description": "兑换优惠券，为接下来的付款享受折扣。系统会自动使用，每笔付款一张。",
       "empty": "你还没有兑换任何优惠券。",
       "label": "优惠券代码",
       "hint": "你收到的代码，不区分大小写。",
@@ -1190,7 +1246,10 @@
       "status": {
         "active": "有效",
         "used": "已使用"
-      }
+      },
+      "byProvider": "你的套餐会自动扣款。使用优惠券后，下一个周期由你自行付款（已含折扣），届时我们会通知你。",
+      "limited": "仅适用于 {plans}。",
+      "limitedToSome": "仅适用于部分套餐。"
     },
     "receipts": {
       "metaTitle": "收据",

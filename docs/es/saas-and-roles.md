@@ -257,6 +257,24 @@ Apagar un interruptor conserva los datos y deja de usarlos; encenderlo otra vez 
 - **Salir:** `POST /me/organization/leave`. El último dueño no puede salir (`last_owner`): primero transfiere.
 - **Una prueba gratis por cuenta dueña**, no por empresa.
 
+## La primera pantalla: qué hacer primero
+
+Quien entra por primera vez no lee una explicación del software: lee **qué hacer primero**, con un botón.
+
+| Quién                               | Qué dice                  | Su botón            |
+| ----------------------------------- | ------------------------- | ------------------- |
+| Quien puede invitar personas        | Empieza por tu equipo     | Invitar a mi equipo |
+| Quien paga, en una app sin empresas | Empieza por tu plan       | Ver los planes      |
+| Quien lleva la plataforma           | Empieza por lo que vendes | Ver mis planes      |
+| Quien cuida las cuentas             | Empieza por tus usuarios  | Ver los usuarios    |
+| Cualquier otra persona              | Empieza por tu cuenta     | Ir a mi cuenta      |
+
+Sale el primero que aplica; nadie va a una página que no puede abrir. El orden está en una sola lista
+(`src/features/home/first-step.ts`): pon ahí tu propio primer paso («Crea tu primer proyecto») cuando tu producto lo tenga.
+
+**¿Cuál elijo?** El paso después del cual la persona **ve que la app le sirve**. En un producto para equipos es invitar a alguien; en uno
+que usa una persona sola, crear lo primero. Un paso, no una lista de siete.
+
 ## La escalera de roles
 
 Dentro de una empresa:

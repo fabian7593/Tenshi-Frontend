@@ -5,6 +5,7 @@ import type { ChangeQuote } from "../change-rules";
 import { overWire, toOver } from "../plan-fit-rules";
 import type { SeatUse } from "../seat-rules";
 import {
+  CHARGED_BY,
   SUBSCRIPTION_STATUSES,
   type CurrentPlanView,
   type MySubscription,
@@ -48,6 +49,7 @@ const scheduledWire = z.object({
 });
 
 const nextChargeWire = z.object({
+  charged_by: z.enum(CHARGED_BY),
   price_id: z.number().int(),
   plan_code: z.string(),
   amount: z.number().int(),
@@ -86,7 +88,7 @@ export const subscriptionWire = z.object({
   payment_method: z.object({ brand: z.string(), last4: z.string().nullish() }).nullish(),
   /** Only `GET /me/subscription` carries it. */
   price: priceWire.nullish(),
-  /** Only `GET /me/subscription` carries it (backend 2.1n.2): what paying the next period charges. */
+  /** Only `GET /me/subscription` carries it: what the next period charges and who charges it. */
   next_charge: nextChargeWire.nullish(),
 });
 export type SubscriptionWire = z.infer<typeof subscriptionWire>;
@@ -134,6 +136,7 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
       wire.next_charge == null
         ? null
         : {
+            chargedBy: wire.next_charge.charged_by,
             priceId: wire.next_charge.price_id,
             planCode: wire.next_charge.plan_code,
             amount: wire.next_charge.amount,
@@ -196,6 +199,7 @@ export const mySubscriptionWire = z.object({
   /** The subscription of the agency pays for this space (billing `parent`): there is nothing to buy or pay here. */
   covered_by_agency: z.boolean().optional(),
   seats: seatUseWire.nullish(),
+  owner_credit: z.array(z.object({ currency: z.string(), amount: z.number().int() })),
 });
 
 export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySubscription {
@@ -215,6 +219,9 @@ export function toMySubscription(wire: z.infer<typeof mySubscriptionWire>): MySu
     subscription: wire.subscription === null ? null : toSubscriptionView(wire.subscription),
     trialAvailable: wire.trial_available,
     covered: wire.covered_by_agency === true,
+    ownerCredit: wire.owner_credit
+      .filter((item) => item.amount > 0)
+      .map((item) => ({ currency: item.currency, amount: item.amount })),
     seats: toSeatUse(wire.seats),
   };
 }

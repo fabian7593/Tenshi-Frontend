@@ -28,7 +28,6 @@
       "membersNoLimit": "{used}",
       "enter": "Enter",
       "open": "Open {name}",
-      "pageNote": "The search and filters apply to the clients on this page.",
       "empty": {
         "title": "No clients yet",
         "body": "Create a space for your first client. It has its own people, plan and data."

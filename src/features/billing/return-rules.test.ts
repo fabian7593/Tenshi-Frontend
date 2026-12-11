@@ -42,6 +42,19 @@ describe("the way back from the hosted page", () => {
   });
 });
 
+describe("a try the provider refused while the payment still waits", () => {
+  it("is not an end: the person may try again in the same payment", () => {
+    for (const status of ["pending", "requires_action"]) {
+      expect(returnViewOf(status, false, true)).toBe("retry");
+      expect(returnViewOf(status, false)).toBe("waiting");
+    }
+    // Once it ended, the end is what is told
+    expect(returnViewOf("failed", false, true)).toBe("failed");
+    expect(returnViewOf("succeeded", false, true)).toBe("success");
+    expect(returnViewOf("unknown", false, true)).toBe("unknown");
+  });
+});
+
 describe("the waiting", () => {
   it("grows and stops growing", () => {
     expect(pollDelayMs(0)).toBe(1000);

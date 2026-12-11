@@ -149,7 +149,6 @@ const session = (): SessionData => ({
   at: tokens.accessToken,
   rt: "old",
   atExp: 2e9,
-  org: null,
   created: 1,
   seen: 1,
 });

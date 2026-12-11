@@ -55,38 +55,93 @@ export interface PlanView {
   translations: Translations;
 }
 
-/** The interval of the selector of the price page. */
-export type PageInterval = "month" | "year";
+/** What a price looks like on the card: how often it renews, or that it is paid once. */
+export type PriceShape = { kind: "free" } | SoldShape;
+type SoldShape =
+  | { kind: "every"; interval: Interval; count: number }
+  | { kind: "prepaid"; interval: Interval; count: number; periods: number }
+  | { kind: "once" };
 
-/** A recurring price that renews every single month or year: the ones the selector can tell apart. */
-const isSimple = (price: PriceView, interval: PageInterval): boolean =>
-  price.type === "recurring" &&
-  price.status === "active" &&
-  price.interval === interval &&
-  price.intervalCount === 1;
+/** What the period of a price is made of. */
+export type PricePeriod = Pick<PriceView, "type" | "interval" | "intervalCount" | "periodCount">;
+
+function soldShapeOf(price: PricePeriod): SoldShape {
+  const { type, interval, intervalCount: count } = price;
+  if (type === "lifetime" || interval === null) return { kind: "once" };
+  if (type === "prepaid")
+    return { kind: "prepaid", interval, count, periods: price.periodCount ?? 1 };
+  return { kind: "every", interval, count };
+}
+
+export const shapeOf = (price: PricePeriod | null): PriceShape =>
+  price === null ? { kind: "free" } : soldShapeOf(price);
+
+/** A way of paying a plan (monthly, every 3 months, 3 months at once, for life): one option of the selector. */
+export interface PayWay {
+  key: string;
+  shape: SoldShape;
+}
+
+/** Two prices with the same key are the same way of paying, in whatever plan they are. */
+export function wayOf(price: PricePeriod): string {
+  const shape = soldShapeOf(price);
+  if (shape.kind === "once") return "once";
+  const periods = shape.kind === "prepaid" ? shape.count * shape.periods : shape.count;
+  return `${shape.kind}-${shape.interval}-${String(periods)}`;
+}
+
+const INTERVAL_DAYS: Record<Interval, number> = { day: 1, week: 7, month: 30, year: 365 };
+const MONTHLY = wayOf({
+  type: "recurring",
+  interval: "month",
+  intervalCount: 1,
+  periodCount: null,
+});
+const YEARLY = wayOf({ type: "recurring", interval: "year", intervalCount: 1, periodCount: null });
+
+/** Monthly, yearly, what renews every other time, what is prepaid, for life; the shortest first inside each group. */
+function inOrder(a: PricePeriod, b: PricePeriod): number {
+  const rank = (price: PricePeriod): [number, number] => {
+    const key = wayOf(price);
+    const days =
+      (price.interval === null ? 0 : INTERVAL_DAYS[price.interval]) *
+      price.intervalCount *
+      (price.periodCount ?? 1);
+    if (key === MONTHLY) return [0, days];
+    if (key === YEARLY) return [1, days];
+    return [key === "once" ? 4 : price.type === "prepaid" ? 3 : 2, days];
+  };
+  const [group, days] = rank(a);
+  const [otherGroup, otherDays] = rank(b);
+  return group - otherGroup || days - otherDays;
+}
+
+/** The prices of a plan that are on sale, in the order of the selector. */
+const onSale = (plan: Pick<PlanView, "prices">): PriceView[] =>
+  plan.prices.filter((price) => price.status === "active").sort(inOrder);
 
 /**
- * The selector "monthly / yearly" exists only when some plan sells both a monthly and a yearly price (anywhere else it
- * would switch nothing). Empty: no selector.
+ * The options of the selector of the price page: every way of paying that these plans have, so no price is hidden. It
+ * exists only when some plan can be paid in two ways or more (anywhere else it would switch nothing). Empty: no selector.
  */
-export function availableIntervals(plans: readonly PlanView[]): PageInterval[] {
-  const has = (interval: PageInterval) =>
-    plans.some((plan) => plan.prices.some((price) => isSimple(price, interval)));
-  return has("month") && has("year") ? ["month", "year"] : [];
+export function waysOf(plans: readonly Pick<PlanView, "prices">[]): PayWay[] {
+  const sold = plans.map((plan) => onSale(plan).filter((price) => price.amount > 0));
+  if (!sold.some((prices) => new Set(prices.map(wayOf)).size > 1)) return [];
+  const ways = new Map<string, PayWay>();
+  for (const price of sold.flat().sort(inOrder)) {
+    const key = wayOf(price);
+    if (!ways.has(key)) ways.set(key, { key, shape: soldShapeOf(price) });
+  }
+  return [...ways.values()];
 }
 
 /**
- * The price a card shows for the chosen interval: the plan's price of that interval; else the one that does not renew
- * (a lifetime or prepaid price); else its first active price of any interval; `null` when it has none (a free plan).
+ * The price a card shows for the chosen way of paying (a key of `waysOf`); a plan that does not have it shows its own,
+ * the first one in the order of the selector; `null` when it has none (a free plan).
  */
-export function priceFor(plan: PlanView, wanted: PageInterval): PriceView | null {
-  const active = plan.prices.filter((price) => price.status === "active");
-  return (
-    active.find((price) => isSimple(price, wanted)) ??
-    active.find((price) => price.type !== "recurring") ??
-    active[0] ??
-    null
-  );
+export function priceFor(plan: Pick<PlanView, "prices">, way: string | null): PriceView | null {
+  const prices = onSale(plan);
+  return prices.find((price) => wayOf(price) === way) ?? prices[0] ?? null;
 }
 
 /**
@@ -104,8 +159,8 @@ export function featuredCode(plans: readonly PlanView[]): string | null {
 export function yearlySavingPercent(plans: readonly PlanView[]): number | null {
   let best = 0;
   for (const plan of plans) {
-    const month = plan.prices.find((price) => isSimple(price, "month"));
-    const year = plan.prices.find((price) => isSimple(price, "year"));
+    const month = onSale(plan).find((price) => wayOf(price) === MONTHLY);
+    const year = onSale(plan).find((price) => wayOf(price) === YEARLY);
     if (month === undefined || year === undefined || month.amount <= 0) continue;
     best = Math.max(best, Math.floor((1 - year.amount / (month.amount * 12)) * 100));
   }
@@ -131,29 +186,6 @@ export function trialNote(price: PriceView | null, mode: TrialPaymentMethod, now
       chargeOn: new Date(now.getTime() + price.trialDays * DAY_MS),
     };
   return { kind: "noCard", days: price.trialDays };
-}
-
-/** What a price looks like on the card: how often it renews, or that it is paid once. */
-export type PriceShape =
-  | { kind: "free" }
-  | { kind: "every"; interval: Interval; count: number }
-  | { kind: "prepaid"; interval: Interval; count: number; periods: number }
-  | { kind: "once" };
-
-/** What the period of a price is made of. */
-export type PricePeriod = Pick<PriceView, "type" | "interval" | "intervalCount" | "periodCount">;
-
-export function shapeOf(price: PricePeriod | null): PriceShape {
-  if (price === null) return { kind: "free" };
-  if (price.type === "lifetime" || price.interval === null) return { kind: "once" };
-  if (price.type === "prepaid")
-    return {
-      kind: "prepaid",
-      interval: price.interval,
-      count: price.intervalCount,
-      periods: price.periodCount ?? 1,
-    };
-  return { kind: "every", interval: price.interval, count: price.intervalCount };
 }
 
 /** "exports_per_month" is the metric `exports` over a `month` once the period is cut off; used when no text is defined. */

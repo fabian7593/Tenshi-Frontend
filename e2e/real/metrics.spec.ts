@@ -1,4 +1,5 @@
 import { createOwner, sessionInCompany, subscribe } from "./accounts";
+import { fileOf } from "../helpers";
 import { dig } from "./api";
 import { expect, test } from "./fixtures";
 import { adminToken, sharedPlans } from "./platform";
@@ -49,7 +50,7 @@ test("a customer cancels with a reason and the panel of the super admin counts i
   await expect(second.getByRole("heading", { level: 1 })).toHaveText("Business metrics");
   await expect(second.getByTestId("metric-cancel-scheduled-value")).not.toHaveText("0");
   await expect(second.getByTestId("metric-cards")).toBeVisible();
-  const csv = await second.request.get("/platform/metrics/csv?range=90d");
+  const csv = await second.request.get(await fileOf(second, "/platform/metrics/csv?range=90d"));
   expect(csv.status()).toBe(200);
   expect(await csv.text()).toContain("section,metric,currency,value");
   await second.close();
@@ -69,6 +70,6 @@ test("a company admin gets 403 from the backend and has no entry or page for the
   await expect(page.getByRole("link", { name: "Business metrics" })).toHaveCount(0);
   await open(page, "/platform/metrics");
   await expect(page.getByTestId("metric-cards")).toHaveCount(0);
-  const csv = await page.request.get("/platform/metrics/csv");
+  const csv = await page.request.get(await fileOf(page, "/platform/metrics/csv"));
   expect(csv.status()).toBe(403);
 });

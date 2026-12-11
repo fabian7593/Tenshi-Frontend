@@ -353,6 +353,7 @@
       "description": "Every company of the platform. Open one to see it, rename it, suspend it or enter it as support.",
       "search": "Search by company name or owner email",
       "noPlan": "No plan",
+      "covered": "Covered by {agency}",
       "noOwner": "No owner",
       "moreOwners": "{count, plural, one {# more owner} other {# more owners}}",
       "empty": {
@@ -496,6 +497,26 @@
       "undo": "Undo closing",
       "charges": "Charges stopped.",
       "hide": "Hide notice"
+    },
+    "otherTab": {
+      "title": {
+        "company": "You switched to {name} in another tab",
+        "support": "You entered {name} as support in another tab",
+        "supportEnded": "The support visit ended",
+        "noCompany": "You are no longer in {name}",
+        "account": "You signed in as {person} in another tab",
+        "signedOut": "Your session was closed",
+        "unknown": "This page is out of date"
+      },
+      "stillShows": "This tab still shows {name}",
+      "nothingDone": "Nothing was done or charged.",
+      "continueIn": "Continue in {name}",
+      "continue": "Continue",
+      "back": "Back to {name}",
+      "leaveSupport": "Leave support",
+      "backFailed": "We could not go back to {name}",
+      "signIn": "Sign in",
+      "reload": "Reload"
     }
   }
 }

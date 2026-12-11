@@ -33,9 +33,13 @@ mismos cuatro números y, sin créditos, lo dice en vez de dibujar un círculo v
 ### 2. Los paquetes
 
 Los paquetes a la venta (`GET /me/credits/packs`, solo los activos, en el orden de la plataforma). **Comprar** abre el mismo
-checkout que un plan (`/billing/checkout?kind=pack&price=<id del paquete>`): el pedido muestra el paquete y sus créditos, el
-cliente elige cómo pagar y pulsa un botón. Quién puede comprar: el dueño y quien tenga `organization.billing` (en una app de una
+checkout que un plan (`/billing/checkout?kind=pack&price=<id del paquete>`): el pedido muestra el paquete, sus créditos y lo que se
+cobra (`GET /me/credits/packs/:id/quote`), y el cliente elige cómo pagar y pulsa un botón. Quién puede comprar: el dueño y quien tenga `organization.billing` (en una app de una
 sola empresa, el usuario); los demás ven una línea que dice a quién pedírselo.
+
+Ejemplo: Olga canjeó un cupón del 20 %. El paquete de $5 dice «Precio $5 · Cupón SUMMER20 − $1 · Total de hoy $4», y paga $4. Un cupón que es
+solo para algunos planes no descuenta nada de un paquete, y tampoco el [saldo a favor](subscriptions.md#el-saldo-a-favor), que es para el
+plan.
 
 **Los créditos cuentan solo cuando el pago está `succeeded`.** Una tarjeta rechazada, un pago pendiente (una transferencia que
 espera aprobación) o uno reembolsado no suman nada, y la pantalla nunca dice «comprado» antes que el backend. La pantalla de

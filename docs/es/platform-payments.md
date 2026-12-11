@@ -19,7 +19,7 @@ botón es una cortesía, no la protección.
 - Sin **billing** o sin **payments** en el backend: no hay pantalla ni enlaces; las direcciones responden 404.
 - Sin el proveedor **manual**: los pagos se pueden leer, pero no hay **Aprobar** ni **Rechazar** (la página lo dice).
 - Con `PAYMENTS.COUPONS` apagado: no hay pantalla de cupones ni enlace.
-- `single` o `multi`: con empresas la columna es **Cuenta** (la empresa que pagó); sin ellas es **Usuario**.
+- `single` o `multi`: con empresas la columna es **Empresa** (la que pagó, con el correo de quien hizo el pago debajo); sin ellas es **Usuario**.
 
 ## La lista de pagos
 

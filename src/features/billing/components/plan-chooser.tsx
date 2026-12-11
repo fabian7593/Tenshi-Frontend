@@ -9,24 +9,25 @@ import type { TrialPaymentMethod } from "@/lib/capabilities";
 import type { PlanIntent } from "@/lib/session/plan-intent";
 import { consumePlanIntentAction, startTrialAction } from "../actions/subscription";
 import {
-  availableIntervals,
   featuredCode,
   priceFor,
   trialNote,
+  wayOf,
+  waysOf,
   yearlySavingPercent,
-  type PageInterval,
   type PlanView,
 } from "../plan-rules";
 import type { FitMap, PlanOver } from "../plan-fit-rules";
 import type { QuotaNotice } from "../quota";
 import { minSeats, seatsFor, startingSeats } from "../seat-rules";
-import { giftOf, offerFor, type MySubscription } from "../subscription-rules";
+import { giftOf, givesTrial, offerFor, type MySubscription } from "../subscription-rules";
 import { BackToDefaultDialog } from "./back-to-default";
 import { CardAction } from "./card-action";
 import { ChangeDialog } from "./change-dialog";
-import { IntervalSwitch } from "./interval-switch";
 import { LimitReached } from "./limit-reached";
 import { OverNotice } from "./over-notice";
+import { PayWaySwitch } from "./pay-way-switch";
+import { PlanGrid } from "./plan-grid";
 import { PriceCard } from "./price-card";
 import { SeatPicker } from "./seat-picker";
 
@@ -74,12 +75,14 @@ export function PlanChooser({
   const router = useRouter();
   // The choice of the price page is kept from the first render: using up its cookie draws the page again without it
   const [intent] = useState(arrived);
-  const intervals = availableIntervals(plans);
+  const ways = waysOf(plans);
   const chosenPlan = intent === null ? undefined : plans.find((plan) => plan.code === intent.plan);
   const chosenPrice = chosenPlan?.prices.find((price) => price.id === intent?.price);
-  const [interval, chooseInterval] = useState<PageInterval>(
-    chosenPrice?.interval === "year" && intervals.includes("year") ? "year" : "month",
-  );
+  // The way of paying chosen on the price page, when it is still one of the options
+  const [way, chooseWay] = useState(() => {
+    const wanted = chosenPrice === undefined ? null : wayOf(chosenPrice);
+    return ways.find((option) => option.key === wanted)?.key ?? ways[0]?.key ?? null;
+  });
   // How many people a price per person is for: one number for every card, never below the people there are now
   const least = minSeats(mine.seats);
   const [seats, chooseSeats] = useState(() => startingSeats(arrived?.seats, mine.seats));
@@ -177,17 +180,10 @@ export function PlanChooser({
           {t("readOnly")}
         </p>
       )}
-      <IntervalSwitch
-        intervals={intervals}
-        value={interval}
-        onChange={chooseInterval}
-        saving={saving}
-      />
-      <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+      <PayWaySwitch ways={ways} value={way} onChange={chooseWay} saving={saving} />
+      <PlanGrid count={plans.length}>
         {plans.map((plan) => {
-          const price = priceFor(plan, interval);
-          // With a gift there is no trial to offer: what is bought is paid now
-          const trial = trialNote(gift === null ? price : null, trialMode, when);
+          const price = priceFor(plan, way);
           const offer = offerFor({
             plan,
             price,
@@ -196,6 +192,8 @@ export function PlanChooser({
             trialAvailable: mine.trialAvailable,
             trialMode,
           });
+          // Free days are written only where the button gives them: not to who used the trial, or pays a plan already
+          const trial = trialNote(givesTrial(offer) ? price : null, trialMode, when);
           const primary = plan.code === featured;
           return (
             <div
@@ -248,7 +246,7 @@ export function PlanChooser({
             </div>
           );
         })}
-      </div>
+      </PlanGrid>
       <p className="m-0 text-center text-[13px] text-muted">{pricing("note")}</p>
       {changing === null ? null : (
         <ChangeDialog

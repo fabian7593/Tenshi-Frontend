@@ -1,7 +1,13 @@
 {
   "legal": {
-    "terms": { "title": "Terms of service" },
-    "privacy": { "title": "Privacy policy" },
+    "terms": {
+      "title": "Terms of service",
+      "description": "The rules for using the app."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What data we keep, what for, and how to ask for it."
+    },
     "template": "This is an example text that comes with the template. Replace it with your own before you open to the public.",
     "consents": {
       "legend": "Terms and privacy",

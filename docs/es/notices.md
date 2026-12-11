@@ -27,6 +27,9 @@ primero la más importante; cuando la persona lo descarta, aparece la siguiente.
 
 Cómo leer la tabla:
 
+- **Pagar ahora aparece solo cuando el cliente paga a mano** (`next_charge.charged_by: "customer"`), o cuando la tarjeta guardada falló y no queda
+  ningún intento. Mientras el cobro se intenta de nuevo solo, el primer aviso lo dice y el botón es **Ver mi plan**: no hay nada que pagar dos
+  veces. Lo que el cupón o el saldo cubre (`"none"`) no tiene aviso: se renueva solo.
 - **Descartado es descartado por la sesión.** Se recuerda en la pestaña del navegador (`sessionStorage`); cerrar la pestaña o
   volver a entrar lo trae de vuelta si la situación sigue. El pago fallido no tiene botón de cerrar.
 - **El banner no repite lo que la página ya dice.** El aviso de créditos bajos se oculta en `/credits`, la decisión de una

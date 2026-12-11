@@ -313,7 +313,7 @@ export interface paths {
         };
         /**
          * What the backend offers (before the sign-in)
-         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
+         * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
         put?: never;
@@ -2016,9 +2016,29 @@ export interface paths {
         put?: never;
         /**
          * Buy a pack of AI credits
-         * @description A coupon the owner redeemed that is not limited to plans or prices takes something off the price of the pack: GET /me/coupons/quote?code=&pack_id= says how much. The credits are added when the payment succeeds (payment.status succeeded); next_action says what the client does for a payment that is not finished.
+         * @description A coupon the owner redeemed that is not limited to plans or prices takes something off the price of the pack: GET /me/credits/packs/:id/quote says the total before paying. The credits are added when the payment succeeds (payment.status succeeded); next_action says what the client does for a payment that is not finished.
          */
         post: operations["postMeCreditsPacksByIdPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/credits/packs/{id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a pack of credits would cost now, with the coupon already redeemed (nothing is bought)
+         * @description The total POST /me/credits/packs/:id/purchase charges: the price of the pack minus what a coupon the owner ALREADY REDEEMED takes off (one limited to plans or prices, or one that would leave nothing to pay, takes nothing off a pack). Before redeeming a coupon, GET /me/coupons/quote?code=&pack_id= says what it would do. The credit of the owner (owner_credit) is for its plan: a pack never uses it. Same permission (multi-tenant: organization.billing) and same errors as the purchase. It writes nothing. Added in 2.1v.
+         */
+        get: operations["getMeCreditsPacksByIdQuote"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2269,7 +2289,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel a payment that was not finished */
+        /**
+         * Cancel a payment that was not finished
+         * @description The provider is asked before the payment is closed, so the status of the answer is the one to show: canceled; succeeded when it had been charged a moment before (what was bought is delivered); or unknown when the provider did not say (it is verified by itself in some minutes). 409 when it is already being verified.
+         */
         post: operations["postMePaymentsByIdCancel"];
         delete?: never;
         options?: never;
@@ -2520,13 +2543,13 @@ export interface paths {
         };
         /**
          * The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter
-         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency. complimentary (2.1p.2) is true when the platform gave the plan (POST /subscriptions; in a covered workspace, when the plan of the agency is complimentary): nothing is charged, subscription.next_charge and renewal_notice_at are null and subscription.ends_at is the day it ends (null: no end). Renewing or changing it answers 409 complimentary; buying a plan (POST /me/subscription) replaces it with the paid one. seats (2.1r) says how many people fit: per_seat (the plan is paid per seat), quantity (the seats bought, or given with a complimentary plan), limit, used (active members plus pending invitations) and available; null when the app has no seats. On a per-seat price subscription.price.amount is of one seat and subscription.price.total of all of them; next_charge and scheduled_change are always totals.
+         * @description subscription is null when it is on the default plan. trial_ends_at is the end of a free trial; past_due_since, next_retry_at and grace_ends_at tell a late subscription when the charge failed, when it is tried again (PLANS.RETRY_DAYS) and until when it keeps working (PLANS.GRACE_DAYS). subscription.price is the price the subscription is on NOW ({ price_id, amount, amount_display, currency, type, interval, interval_count }); it can differ from "plan", which shows the first price the plan sells (a yearly subscription of a plan sold monthly first); null for a plan an admin assigned with no price. It is not what the next period charges: that is subscription.next_charge. subscription.next_charge is what paying the next period charges (POST /me/subscription/renew, and what the notice to pay says): { price_id, plan_code, amount, discount, credit, total, total_display, currency, interval, interval_count }, the price of the next period (the one of the downgrade that waits, when one does) minus the coupon and the credit of the owner. The web shows total as "Pay the next period: X". It is null when nobody asks the customer for it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). subscription.scheduled_change is the downgrade that waits for the end of the period ({ price_id, plan_code, plan_name, amount, amount_display, currency, interval, applies_at }), or null: none waits, PLANS.DOWNGRADE_AT_PERIOD_END is false (a downgrade then applies at once), or the subscription is set to end at the period end. When the owner pays the next period before the end, the plan and price stay as they are (price and scheduled_change keep showing the downgrade) until applies_at, when the maintenance job applies it with no charge. POST /me/subscription/change/cancel undoes it. subscription.payment_method is { type, brand, last4 } of how the subscription was paid last (type "card": brand and last 4 digits; type "wallet": the PayPal account, brand "paypal" and last4 null), only what the provider told (the fake provider, Tilopay, Stripe and PayPal say it); null is normal (a bank transfer, a provider that tells nothing). trial_available is true when the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription: a plan with a trial starts it. Multi-tenant: it is the subscription of the active organization. owner_credit (2.1v) is the credit of the owner in each currency, empty when it has none: its next purchase or renewal in that currency uses it by itself (what is charged is the price minus the coupon minus this credit). A client workspace that its agency pays for (TENANCY.SUB_ACCOUNT_BILLING = parent) answers covered_by_agency: true, the plan of the agency, subscription null and no payment data; buying, changing or canceling there answers 409 covered_by_agency. complimentary (2.1p.2) is true when the platform gave the plan (POST /subscriptions; in a covered workspace, when the plan of the agency is complimentary): nothing is charged, subscription.next_charge and renewal_notice_at are null and subscription.ends_at is the day it ends (null: no end). Renewing or changing it answers 409 complimentary; buying a plan (POST /me/subscription) replaces it with the paid one. seats (2.1r) says how many people fit: per_seat (the plan is paid per seat), quantity (the seats bought, or given with a complimentary plan), limit, used (active members plus pending invitations) and available; null when the app has no seats. On a per-seat price subscription.price.amount is of one seat and subscription.price.total of all of them; next_charge and scheduled_change are always totals.
          */
         get: operations["getMeSubscription"];
         put?: never;
         /**
          * Start the payment of a plan (or its free trial)
-         * @description A plan with a free trial starts it for the owner (once per user, or once per owner account when PLANS.TRIAL_PER_OWNER_ACCOUNT is on). With PLANS.TRIAL_PAYMENT_METHOD "end" (GET /app/capabilities billing.trial_payment_method) the trial starts with no payment method and the answer has payment null. With "start" the answer has a payment of purpose trial_setup (amount 0): the client follows payment.next_action to save a payment method, nothing is charged, and the subscription becomes trialing only when the method is saved (until then subscription is null). At the end of the trial the saved method is charged; a refusal gives past_due. Canceling during the trial charges nothing. With "start", a coupon that applies and a provider that renews by itself (Stripe, PayPal "automatic": it would charge its full price when the trial ends), the trial starts with no payment method, as with "end" (payment null, 2.1r): the owner is asked to pay the discounted amount before it ends. Send trial: true when the person only asked for the free trial: if the owner cannot have it (it was used, even a second ago in another tab, or the price has none) the answer is 409 with data { reason: "trial_not_available" } and NO payment is made and no coupon is redeemed; without trial (or false) a plan whose trial is not available is paid. A plan the company does not fit (its members and invitations, its client workspaces: GET /me/subscription/fit) answers 409 with data { reason: "plan_over_limit", over } and nothing is charged. On a price per seat (per_seat in GET /plans) quantity says how many seats to buy and the charge is amount x quantity (2.1r); without it, the seats in use now; fewer than those answer the same 409 plan_over_limit. quantity on a price that is not per seat, or another number than the seats it has when it pays one more period of its own plan, answers 400 with data.errors (quantity). The same Idempotency-Key repeated after the trial started answers the trial again (200). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
+         * @description A plan with a free trial starts it for the owner (once per user, or once per owner account when PLANS.TRIAL_PER_OWNER_ACCOUNT is on). With PLANS.TRIAL_PAYMENT_METHOD "end" (GET /app/capabilities billing.trial_payment_method) the trial starts with no payment method and the answer has payment null. With "start" the answer has a payment of purpose trial_setup (amount 0): the client follows payment.next_action to save a payment method, nothing is charged, and the subscription becomes trialing only when the method is saved (until then subscription is null). At the end of the trial the saved method is charged; a refusal gives past_due. Canceling during the trial charges nothing. With "start", a coupon that applies and a provider that renews by itself (Stripe, PayPal "automatic": it would charge its full price when the trial ends), the trial starts with no payment method, as with "end" (payment null, 2.1r): the owner is asked to pay the discounted amount before it ends. Send trial: true when the person only asked for the free trial: if the owner cannot have it (it was used, even a second ago in another tab, or the price has none) the answer is 409 with data { reason: "trial_not_available" } and NO payment is made and no coupon is redeemed; without trial (or false) a plan whose trial is not available is paid. A plan the company does not fit (its members and invitations, its client workspaces: GET /me/subscription/fit) answers 409 with data { reason: "plan_over_limit", over } and nothing is charged. On a price per seat (per_seat in GET /plans) quantity says how many seats to buy and the charge is amount x quantity (2.1r); without it, the seats in use now; fewer than those answer the same 409 plan_over_limit. The credit of the owner (owner_credit in GET /me/subscription) pays first: the payment is lower than the price, and null when the credit covers all of it (2.1v). The same price it has pays one more period after the one in course; another price of the same plan starts now and what was not used is credit. A plan the owner already has for life answers 409 with data { reason: "lifetime_plan" }: there is nothing to buy (2.1v). quantity on a price that is not per seat, or another number than the seats it has when it pays one more period of its own plan, answers 400 with data.errors (quantity). The same Idempotency-Key repeated after the trial started answers the trial again (200). While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it).
          */
         post: operations["postMeSubscription"];
         delete?: never;
@@ -2635,6 +2658,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/subscription/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What buying a plan would charge now (the seats, the coupon, the credit of the owner, the free trial, the dates), changing nothing
+         * @description Send plan_code (its first price to sell), price_id, or both, as POST /me/subscription takes them. It runs the same code as the purchase, so total is what the purchase charges now: subtotal - discount - credit. Nothing is written: no coupon is redeemed, no credit is used, no trial starts. With a free trial to start, total is 0 and trial says when the first charge comes and how much it is. It needs the same permission and answers the same errors as the purchase: the plan or the price does not exist or is not sold, the seats are wrong (400), what the company has active does not fit (409 with data { reason: "plan_over_limit", over }), it is already paid for life (409 with data { reason: "lifetime_plan" }), a coupon_code that cannot be redeemed (404 or 409 with data { reason }). A coupon that is valid but does not apply to this price takes nothing off, as in the purchase (GET /me/coupons/quote says why). To change the plan of a running subscription ask GET /me/subscription/change/quote: that one gives back what was not used. With coupon_code it is rate limited per user together with the other routes that take a code (30 per minute). Added in 2.1v.
+         */
+        get: operations["getMeSubscriptionQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/subscription/renew": {
         parameters: {
             query?: never;
@@ -2646,7 +2689,7 @@ export interface paths {
         put?: never;
         /**
          * Pay one more period of the current subscription (the notice "pay your next period" leads here)
-         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the NEXT CHARGE of the current subscription (the client sends no plan and no price): the price of the next period (the one of the downgrade that waits, when one does) minus the coupon of the owner and minus its credit, which is subscription.next_charge.total of GET /me/subscription and the amount of the notice subscription.renewal_due. When that is 0 (a coupon of 100 %, or a credit that covers it) nothing is charged and it renews at once (payment null). The period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. A downgrade that waits is paid at its lower price: the owner keeps the plan it has until the old end and the downgrade is applied then (no charge, with the credits of the new plan); meanwhile POST /me/subscription/change/cancel answers 409 next_period_paid. The same Idempotency-Key answers the first payment again (it never charges twice). The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it). Multi-tenant: needs organization.billing.
+         * @description For an owner that pays each period by hand (renews_automatically false in GET /me/subscription): PayPal with RENEWAL "manual", a bank transfer, a provider that cannot charge by itself. It pays the NEXT CHARGE of the current subscription (the client sends no plan and no price): the price of the next period (the one of the downgrade that waits, when one does) minus the coupon of the owner and minus its credit, which is subscription.next_charge.total of GET /me/subscription and the amount of the notice subscription.renewal_due. When that is 0 (a coupon of 100 %, or a credit that covers it) nothing is charged and it renews at once (payment null); without this call it renews by itself when the period ends (next_charge.charged_by "none"). The period is added from its CURRENT END, so paying before the end loses nothing; paying while it is late (past_due) makes it active again. A downgrade that waits is paid at its lower price: the owner keeps the plan it has until the old end and the downgrade is applied then (no charge, with the credits of the new plan); meanwhile POST /me/subscription/change/cancel answers 409 next_period_paid. The same Idempotency-Key answers the first payment again (it never charges twice). The answer is the one of POST /me/subscription: a payment and its next_action. 404 when there is no current subscription; 400 when the provider already renews it by itself. While another payment of the owner is being verified with the provider (status unknown), a new payment is refused with 409 and data { reason: "payment_being_verified" }: the last payment may have gone through, so the client must not offer to pay again (GET /me/payments shows it). Multi-tenant: needs organization.billing.
          */
         post: operations["postMeSubscriptionRenew"];
         delete?: never;
@@ -2666,7 +2709,7 @@ export interface paths {
         put?: never;
         /**
          * Undo the scheduled cancel of the subscription (while its period has not ended); no payment is made
-         * @description The subscription renews as before. 409 when there is nothing to resume (no current subscription, or its period already ended) or the organization has a closing scheduled. A subscription that is not set to end answers 200 with resumed false (safe to retry). Multi-tenant: needs organization.billing.
+         * @description The subscription renews as before: the provider that renews it by itself is told too. When that provider cannot renew it any more, Tenshi does: renews_automatically tells whether somebody charges the next period, or the owner pays it. A provider that does not answer gives 502 and nothing changes. 409 when there is nothing to resume (no current subscription, or its period already ended) or the organization has a closing scheduled. A subscription that is not set to end answers 200 with resumed false (safe to retry). Multi-tenant: needs organization.billing.
          */
         post: operations["postMeSubscriptionResume"];
         delete?: never;
@@ -4949,7 +4992,7 @@ export interface paths {
         get?: never;
         /**
          * Change the plan, the end of the period, the cancel at period end or the status of a subscription (admin)
-         * @description Multi-tenant mode: a route of the platform. The super admin, or a platform role outside every company, changes the subscription of any company (the audit says via platform when it is not its active one); anyone acting inside a company gets a 403. status canceled or expired ends it now. plan_code and quantity (2.1r) change the plan (its price goes with it) and the seats of a COMPLIMENTARY subscription. On a paid one they answer 409 with data { reason: "paid_subscription", errors } and nothing changes: its owner changes them (POST /me/subscription/change or /seats) and they are charged, or the platform gives a complimentary plan (POST /subscriptions), which ends the paid one.
+         * @description Multi-tenant mode: a route of the platform. The super admin, or a platform role outside every company, changes the subscription of any company (the audit says via platform when it is not its active one); anyone acting inside a company gets a 403. status canceled or expired ends it now. plan_code and quantity (2.1r) change the plan (its price goes with it) and the seats of a COMPLIMENTARY subscription. On a paid one they answer 409 with data { reason: "paid_subscription", errors } and nothing changes: its owner changes them (POST /me/subscription/change or /seats) and they are charged, or the platform gives a complimentary plan (POST /subscriptions), which ends the paid one. cancel_at_period_end true or false tells the provider that renews the subscription by itself, as when the owner cancels or resumes; when the provider does not answer to a false, the answer is 502 and nothing changes.
          */
         put: operations["putSubscriptionsById"];
         post?: never;
@@ -6471,6 +6514,8 @@ export interface components {
             status: "active" | "used";
             /** Format: date-time */
             created_date: string;
+            /** @description The codes of the plans it is for (a coupon limited to some prices: the plans of those prices); it takes nothing off a pack of credits. null: every plan, and the packs of credits. Added in 2.1v */
+            limited_to_plans: string[] | null;
         };
         CreditBalance: {
             owner: {
@@ -6501,6 +6546,24 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             credits: components["schemas"]["CreditBalance"];
+        };
+        CreditPackQuote: {
+            pack_id: number;
+            /** @description The credits it gives */
+            credits: number;
+            currency: string;
+            /** @description The price of the pack, in minor units of the currency (700 = 7.00) */
+            price: number;
+            /** @description The amounts as decimal texts ("7.00") */
+            price_display: string;
+            /** @description What a coupon the owner already redeemed takes off */
+            discount: number;
+            discount_display: string;
+            /** @description The coupon that gives the discount, or null */
+            coupon_code: string | null;
+            /** @description What POST /me/credits/packs/:id/purchase charges now: price - discount (never 0) */
+            total: number;
+            total_display: string;
         };
         CreditActionPricesList: {
             /** @description The action (export_pdf) */
@@ -6585,6 +6648,7 @@ export interface components {
             subscription_id?: number | null;
             /** @description Minor units of the currency (700 = 7.00) */
             amount_refunded?: number;
+            /** @description Why it failed. With status pending or requires_action (2.1v): why the last try failed, for example card_declined; the page of the provider is still open and another card can pay it */
             failure_reason?: string | null;
             /** Format: date-time */
             created_date?: string;
@@ -6727,6 +6791,15 @@ export interface components {
             seats: components["schemas"]["SeatUse"] | null;
             /** @description true: the owner never had a free trial (nor, with PLANS.TRIAL_PER_OWNER_ACCOUNT, any company of its account) and has no current subscription, so a plan with a trial starts it */
             trial_available: boolean;
+            /** @description The credit of the owner in each currency (empty: none), in minor units. Its next purchase or renewal in that currency uses it by itself; it is there with no subscription too. Added in 2.1v */
+            owner_credit?: {
+                /** @description ISO 4217 */
+                currency: string;
+                /** @description In minor units */
+                amount: number;
+                /** @description With decimals */
+                amount_display: string;
+            }[];
             /** @description true: the plan was given by the platform (subscription.complimentary; in a client workspace covered by its agency, the plan of the agency is). The web shows "Complimentary plan" and subscription.ends_at. Added in 2.1p.2 */
             complimentary: boolean;
             /** @description Only present (true) in a client workspace whose subscription is paid by its agency (TENANCY.SUB_ACCOUNT_BILLING = parent): plan is the plan of the agency, subscription is null and nothing can be bought here. It never shows anything of the payment of the agency */
@@ -6907,7 +6980,7 @@ export interface components {
                 /** @description Every how many intervals it renews */
                 interval_count: number;
             } | null;
-            /** @description What paying the next period charges (POST /me/subscription/renew): the price of the next period (a downgrade that waits changes it), minus the coupon and the credit of the owner. null when nobody asks the customer to pay it: the subscription ends at the period end, its price is lifetime or it has none, or the provider renews it by itself (Stripe, PayPal automatic: the provider charges and says how much). Added in 2.1n.2 */
+            /** @description What paying the next period charges (POST /me/subscription/renew): the price of the next period (a downgrade that waits changes it), minus the coupon and the credit of the owner. It is charged at current_period_end. When the provider renews it by itself (charged_by "provider") it is what the provider will charge: the price x the seats (since 2.1v; before it was null). Offer to pay it by hand only when charged_by is "customer" (renews_automatically false). null when there is no next charge (the subscription ends at the period end, its price is lifetime or it has none), and when the provider renews a subscription that has no price here: nobody here knows how much it charges. Added in 2.1n.2 */
             next_charge: {
                 /** @description The price of the next period: the downgrade's when one waits, else the price the subscription is on */
                 price_id: number;
@@ -6930,6 +7003,11 @@ export interface components {
                 interval: "day" | "week" | "month" | "year" | null;
                 /** @description Every how many intervals it renews */
                 interval_count: number;
+                /**
+                 * @description Who charges it: provider (Stripe or PayPal renew by themselves, at the full price), saved_method (Tenshi charges the saved card), customer (it pays by hand with POST /me/subscription/renew) or none (the coupon or the credit covers it all: total is 0, nobody has to pay and it renews by itself, whether it has a saved card or not). Added in 2.1v
+                 * @enum {string}
+                 */
+                charged_by?: "provider" | "saved_method" | "customer" | "none";
             } | null;
             /** @description The downgrade that waits for the end of the period (POST /me/subscription/change/cancel undoes it); null when none waits or the subscription is set to end at the period end */
             scheduled_change: {
@@ -7024,6 +7102,57 @@ export interface components {
             over: components["schemas"]["PlanFitOver"][];
             /** @description 2.1r: the seats it was measured with, when the request sent them: they take the place of the limit members of the plan */
             quantity?: number;
+        };
+        PurchaseQuote: {
+            plan_code: string;
+            /** @description The price that would be bought */
+            price_id: number;
+            currency: string;
+            /** @description The amount of the price: of one seat, when it is per seat */
+            unit_amount: number;
+            /** @description The amounts as decimal texts ("7.00") */
+            unit_amount_display: string;
+            /** @description The seats (null: the price is not per seat) */
+            quantity: number | null;
+            /** @description unit_amount x quantity */
+            subtotal: number;
+            subtotal_display: string;
+            /** @description What the coupon takes off: a coupon already redeemed, or else coupon_code */
+            discount: number;
+            discount_display: string;
+            /** @description The coupon that gives the discount, or null */
+            coupon_code: string | null;
+            /** @description What the credit of the owner pays (GET /me/subscription owner_credit) */
+            credit: number;
+            credit_display: string;
+            /** @description What POST /me/subscription charges now: subtotal - discount - credit, or 0 with a free trial. 0: it starts with no payment */
+            total: number;
+            total_display: string;
+            /** @description true: it is the price the owner already has (or any price of its plan, on a free trial), so it pays one more period after the one in course; false: the subscription starts now */
+            renews_current: boolean;
+            /**
+             * Format: date-time
+             * @description The start of the period this purchase pays (with a trial: the first one after it)
+             */
+            period_start: string;
+            /**
+             * Format: date-time
+             * @description Its end; null for a lifetime price
+             */
+            period_end: string | null;
+            /** @description The free trial this purchase would start; null: there is none to start (the price has none, or it was already used) */
+            trial: {
+                /** @description The days of the free trial */
+                days: number;
+                /**
+                 * Format: date-time
+                 * @description When the trial ends and the first charge comes
+                 */
+                first_charge_at: string;
+                /** @description How much it is, with the coupon and the credit the owner has today */
+                first_charge: number;
+                first_charge_display: string;
+            } | null;
         };
         ResumeResult: {
             id: number;
@@ -7557,9 +7686,11 @@ export interface components {
             updated_date: string;
             /** @description Active members */
             members_count: number;
-            /** @description The plan it is on (the default plan when it has no subscription) */
+            /** @description The plan it is on (the default plan when it has no subscription; the plan of its agency when covered_by_agency is true) */
             plan_code: string | null;
             plan_name: string | null;
+            /** @description 2.1w: true for a client workspace its agency pays for: the plan and the seats are the ones of the agency and subscription_status is null */
+            covered_by_agency: boolean;
             /**
              * @description null: no current subscription
              * @enum {string|null}
@@ -7659,7 +7790,21 @@ export interface components {
             /** @description true when a subscription was paused (false: billing is off or the company has none) */
             billing_paused: boolean;
         };
+        AdminPaymentsList: components["schemas"]["AdminPayment"][];
         PaymentAdminDetail: {
+            /** @description 2.1w: the company it was paid for (null in single mode: the payment is of the person) */
+            organization: {
+                id: string;
+                name: string;
+            } | null;
+            /** @description 2.1w: the account that paid (null: the account does not exist any more) */
+            payer: {
+                /** @description The same as user_id */
+                id: string;
+                /** @description First and last name of the account (empty when it has none) */
+                name: string;
+                email: string;
+            } | null;
             id: number;
             reference: string;
             user_id?: string;
@@ -7677,6 +7822,7 @@ export interface components {
             subscription_id?: number | null;
             /** @description Minor units of the currency (700 = 7.00) */
             amount_refunded?: number;
+            /** @description Why it failed. With status pending or requires_action (2.1v): why the last try failed, for example card_declined; the page of the provider is still open and another card can pay it */
             failure_reason?: string | null;
             /** Format: date-time */
             created_date?: string;
@@ -8093,6 +8239,21 @@ export interface components {
                 name?: string;
                 description?: string;
             };
+        };
+        AdminPayment: components["schemas"]["BillingPayment"] & {
+            /** @description 2.1w: the company it was paid for (null in single mode: the payment is of the person) */
+            organization: {
+                id: string;
+                name: string;
+            } | null;
+            /** @description 2.1w: the account that paid (null: the account does not exist any more) */
+            payer: {
+                /** @description The same as user_id */
+                id: string;
+                /** @description First and last name of the account (empty when it has none) */
+                name: string;
+                email: string;
+            } | null;
         };
         ClientOverviewItem: {
             id: string;
@@ -9536,6 +9697,7 @@ export interface operations {
                      *           "sub_account_billing": "parent"
                      *         },
                      *         "billing": {
+                     *           "timezone": "America/Costa_Rica",
                      *           "trial_payment_method": "end",
                      *           "renewal_notice_days": 7,
                      *           "paypal_renewal": "manual",
@@ -9648,6 +9810,8 @@ export interface operations {
                             };
                             /** @description null when the module billing is off. trial_payment_method is the live PLANS.TRIAL_PAYMENT_METHOD: "end" = the free trial starts with no card and the owner adds one before it ends; "start" = the checkout saves a payment method first (nothing is charged) and the trial starts when it is saved. renewal_notice_days is the live PLANS.RENEWAL_NOTICE_DAYS (days before the end of a period when an owner that pays by hand is told to pay; 0 = no notice). paypal_renewal is the live PAYMENTS.PROVIDERS.PAYPAL.RENEWAL while PayPal is on: "manual" = PayPal charges one payment at a time and the customer pays each period; "automatic" = a PayPal subscription charges each period; null = PayPal is off */
                             billing?: {
+                                /** @description The time zone of the billing dates (PLANS.TIMEZONE, live), an IANA name such as America/Costa_Rica. The emails and the receipts write their dates with it: write current_period_end, trial_ends_at and the others with it too, so the same period does not end on two different days */
+                                timezone: string;
                                 /** @enum {string} */
                                 trial_payment_method?: "end" | "start";
                                 renewal_notice_days?: number;
@@ -15202,7 +15366,8 @@ export interface operations {
                      *           "duration": "once",
                      *           "uses_left": 1,
                      *           "status": "active",
-                     *           "created_date": "2026-12-01T09:00:00.000Z"
+                     *           "created_date": "2026-12-01T09:00:00.000Z",
+                     *           "limited_to_plans": null
                      *         }
                      *       ],
                      *       "info": "The coupons the owner redeemed (the organization's in multi-tenant mode), newest first"
@@ -15329,7 +15494,8 @@ export interface operations {
                      *         "duration": "once",
                      *         "uses_left": 1,
                      *         "status": "active",
-                     *         "created_date": "2026-12-01T09:00:00.000Z"
+                     *         "created_date": "2026-12-01T09:00:00.000Z",
+                     *         "limited_to_plans": null
                      *       },
                      *       "info": "Redeem a coupon: the next charges are discounted"
                      *     }
@@ -15603,6 +15769,59 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["CreditPurchaseResult"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeCreditsPacksByIdQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "pack_id": 1,
+                     *         "credits": 1000,
+                     *         "currency": "USD",
+                     *         "price": 700,
+                     *         "price_display": "7.00",
+                     *         "discount": 70,
+                     *         "discount_display": "0.70",
+                     *         "coupon_code": "WELCOME10",
+                     *         "total": 630,
+                     *         "total_display": "6.30"
+                     *       },
+                     *       "info": "What a pack of credits would cost now, with the coupon already redeemed (nothing is bought)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditPackQuote"];
                         info?: string | null;
                     };
                 };
@@ -17359,7 +17578,8 @@ export interface operations {
                      *             "total_display": "1.50",
                      *             "currency": "USD",
                      *             "interval": "month",
-                     *             "interval_count": 1
+                     *             "interval_count": 1,
+                     *             "charged_by": "saved_method"
                      *           },
                      *           "payment_method": {
                      *             "type": "card",
@@ -17375,6 +17595,13 @@ export interface operations {
                      *           "available": 6
                      *         },
                      *         "trial_available": false,
+                     *         "owner_credit": [
+                     *           {
+                     *             "currency": "USD",
+                     *             "amount": 500,
+                     *             "amount_display": "5.00"
+                     *           }
+                     *         ],
                      *         "complimentary": false
                      *       },
                      *       "info": "The plan and the subscription of the user (of the active organization in multi-tenant mode), with the dates that matter"
@@ -17809,7 +18036,8 @@ export interface operations {
                      *           "total_display": "1.50",
                      *           "currency": "USD",
                      *           "interval": "month",
-                     *           "interval_count": 1
+                     *           "interval_count": 1,
+                     *           "charged_by": "saved_method"
                      *         },
                      *         "payment_method": {
                      *           "type": "card",
@@ -17945,6 +18173,70 @@ export interface operations {
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
                         data: components["schemas"]["PlanFit"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeSubscriptionQuote: {
+        parameters: {
+            query?: {
+                plan_code?: string;
+                price_id?: number;
+                quantity?: number;
+                coupon_code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "plan_code": "team",
+                     *         "price_id": 14,
+                     *         "currency": "USD",
+                     *         "unit_amount": 700,
+                     *         "unit_amount_display": "7.00",
+                     *         "quantity": 5,
+                     *         "subtotal": 3500,
+                     *         "subtotal_display": "35.00",
+                     *         "discount": 350,
+                     *         "discount_display": "3.50",
+                     *         "coupon_code": "WELCOME10",
+                     *         "credit": 1000,
+                     *         "credit_display": "10.00",
+                     *         "total": 2150,
+                     *         "total_display": "21.50",
+                     *         "renews_current": false,
+                     *         "period_start": "2026-12-01T09:00:00.000Z",
+                     *         "period_end": "2027-01-01T09:00:00.000Z",
+                     *         "trial": null
+                     *       },
+                     *       "info": "What buying a plan would charge now (the seats, the coupon, the credit of the owner, the free trial, the dates), changing nothing"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["PurchaseQuote"];
                         info?: string | null;
                     };
                 };
@@ -23032,7 +23324,16 @@ export interface operations {
                      *           "amount_refunded": 0,
                      *           "failure_reason": null,
                      *           "created_date": "2026-01-15T12:00:00.000Z",
-                     *           "succeeded_at": "2026-01-15T12:00:00.000Z"
+                     *           "succeeded_at": "2026-01-15T12:00:00.000Z",
+                     *           "organization": {
+                     *             "id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
+                     *             "name": "Acme Inc."
+                     *           },
+                     *           "payer": {
+                     *             "id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *             "name": "Sam Lee",
+                     *             "email": "sam@example.com"
+                     *           }
                      *         }
                      *       ],
                      *       "info": "Every payment (the admin)",
@@ -23046,7 +23347,7 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: components["schemas"]["PaymentsList"];
+                        data: components["schemas"]["AdminPaymentsList"];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -23101,6 +23402,15 @@ export interface operations {
                      *         "failure_reason": null,
                      *         "created_date": "2026-01-15T12:00:00.000Z",
                      *         "succeeded_at": "2026-01-15T12:00:00.000Z",
+                     *         "organization": {
+                     *           "id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
+                     *           "name": "Acme Inc."
+                     *         },
+                     *         "payer": {
+                     *           "id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *           "name": "Sam Lee",
+                     *           "email": "sam@example.com"
+                     *         },
                      *         "refunds": [],
                      *         "proofs": [],
                      *         "events": []

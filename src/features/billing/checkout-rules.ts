@@ -1,14 +1,15 @@
 import { seatsFrom } from "@/lib/session/plan-intent";
 import type { ChangeQuote } from "./change-rules";
+import { cleanCouponCode } from "./coupon-rules";
 import type { Interval, PlanView, PriceView } from "./plan-rules";
-import { totalFor } from "./seat-rules";
-import type { MySubscription } from "./subscription-rules";
+import type { PurchaseQuote } from "./purchase-quote";
+import { mayPayNow, paidUntilOf, type MySubscription } from "./subscription-rules";
 
 /**
  * The rules of the one checkout screen (`/billing/checkout`). It serves six things: buying a plan, changing to a dearer
  * price (the quote charges), adding seats, paying the next period by hand, the free trial that asks for the card at the
- * start, and a pack of credits. Pure. The amounts are the BACKEND's (a price, a quote, the price now paid); the one sum
- * the web makes is the first purchase of a price per person, which has no quote (`totalFor`).
+ * start, and a pack of credits. Pure. Every amount is the BACKEND's (a quote or the next charge): the web writes them and
+ * never works one out.
  */
 
 export const CHECKOUT_KINDS = ["buy", "change", "seats", "renew", "trial", "pack"] as const;
@@ -20,6 +21,8 @@ export interface CheckoutRequest {
   priceId: number | null;
   /** The seats in TOTAL: the ones to buy with a price per person, or the ones to have (`seats`). */
   seats?: number | null;
+  /** A coupon typed at the checkout of a purchase: it is in the address, so the quote of the page already has it. */
+  coupon?: string | null;
   /** The person came from the page that invites people and goes back to it. */
   from?: "invitations" | null;
 }
@@ -59,8 +62,12 @@ export function parseCheckoutRequest(query: Query): CheckoutRequest | null {
   if (kind === "pack") return priceId === null ? null : { kind, planCode: null, priceId };
   if (kind === "change")
     return priceId === null ? null : { kind, planCode: null, priceId, ...seats };
-  if (kind === "buy" || kind === "trial")
-    return planCode === null || priceId === null ? null : { kind, planCode, priceId, ...seats };
+  if (kind === "buy" || kind === "trial") {
+    const coupon = cleanCouponCode(first(query.coupon) ?? "");
+    return planCode === null || priceId === null
+      ? null
+      : { kind, planCode, priceId, ...seats, ...(coupon === null ? {} : { coupon }) };
+  }
   return null;
 }
 
@@ -70,6 +77,7 @@ export function checkoutHref(request: CheckoutRequest): string {
   if (request.planCode !== null) params.set("plan", request.planCode);
   if (request.priceId !== null) params.set("price", String(request.priceId));
   if (request.seats != null) params.set("seats", String(request.seats));
+  if (request.coupon != null) params.set("coupon", request.coupon);
   if (request.from != null) params.set("from", request.from);
   return `/billing/checkout?${params.toString()}`;
 }
@@ -81,27 +89,39 @@ export interface OrderView {
   interval: Interval | null;
   intervalCount: number;
   currency: string;
-  /** The price of the plan, minor units; all the seats together when it is per person. */
+  /** The price before anything is taken off, minor units; all the seats together when it is per person. */
   amount: number;
   /** Only a price per person: how many seats and what ONE costs (`null`: not known here). */
   seats?: { count: number; each: number | null } | null;
-  /** What is charged today, minor units: the price, the quote of a change, or 0 for a trial. `null`: not known. */
+  /**
+   * What is charged today, minor units; 0 with a free trial or a balance that covers it. `null`: there is nothing to pay
+   * here (it was bought a moment ago, or the next period is charged by itself), so there is no button.
+   */
   dueNow: number | null;
+  /** What comes off the price: a coupon (`coupon`: its code, when the backend says it) and the balance of the owner. */
+  taken?: { discount: number; coupon: string | null; credit: number } | null;
+  /**
+   * The plan this purchase takes the place of, which ends today: `paid` (what was not used is left as balance), `forLife`
+   * (nothing is given back) or `unpaid` (a trial, or a payment that is late: nothing is left over).
+   */
+  takesPlace?: "paid" | "forLife" | "unpaid" | null;
+  /** One payment and no more (a pack, a plan that is prepaid or for life): no way of paying charges it again. */
+  paidOnce?: boolean;
+  /** The time a purchase pays (`end: null`: for life). */
+  period?: { start: string; end: string | null } | null;
+  /** Only a free trial: its days, and the first charge, after it. */
+  trial?: { days: number; chargeOn: string; charge: number } | null;
   /** The quote of a change (credit for the time not used, dates). */
   quote: ChangeQuote | null;
-  /** A trial with the card: how many free days. */
-  trialDays: number;
   /** Only the order of a pack: how many credits it adds (when the payment succeeds). */
   credits?: number;
-  /** The first charge after the trial (ISO), when the screen can say it. */
-  chargeOn: string | null;
-  /** Only the order of the next period: what `next_charge` took off, and the downgrade that waits (if any). */
-  renewal?: {
-    discount: number;
-    credit: number;
-    downgrade: { planName: string; on: string } | null;
-  } | null;
+  /** Only the order of the next period: the downgrade that waits. */
+  downgrade?: { planName: string; on: string } | null;
 }
+
+/** There is nothing to charge today, so no way of paying is asked (a trial may still ask for the card: `trialMode`). */
+export const isFree = (order: OrderView, trialMode: "start" | "end"): boolean =>
+  order.dueNow === 0 && (order.trial == null || trialMode === "end");
 
 /** The plan and price a request points at, from the public list. */
 export function findPrice(
@@ -119,42 +139,68 @@ export function findPrice(
 }
 
 /**
- * The order of buying a plan (or of its trial with the card): the plan, the price and what is due today. `count`: the seats
- * of a price per person. There is no quote of a first purchase, so this total is the price times the seats, as the price
- * page showed it; the backend charges its own sum (the same one) and never reads an amount from here.
+ * The order of buying a plan, as the backend quoted it. With a free trial that is still there the order IS the trial,
+ * whatever the address says: the backend starts it, and today nothing is charged.
  */
-export function orderOfPrice(
-  kind: "buy" | "trial",
-  plan: PlanView,
-  price: PriceView,
-  now: Date,
-  count = 1,
-): OrderView {
-  const trial = kind === "trial";
-  const DAY = 86_400_000;
-  const total = totalFor(price, count);
+export function orderOfPurchase(plan: PlanView, price: PriceView, quote: PurchaseQuote): OrderView {
+  const { trial } = quote;
   return {
-    kind,
+    kind: trial === null ? "buy" : "trial",
     planName: plan.name,
     interval: price.interval,
     intervalCount: price.intervalCount,
-    currency: price.currency,
-    amount: total,
-    seats: price.perSeat ? { count, each: price.amount } : null,
-    dueNow: trial ? 0 : total,
+    currency: quote.currency,
+    amount: quote.subtotal,
+    seats: quote.seats === null ? null : { count: quote.seats, each: quote.unitAmount },
+    dueNow: quote.total,
+    taken: { discount: quote.discount, coupon: quote.couponCode, credit: quote.credit },
+    paidOnce: price.type !== "recurring",
+    period: trial === null ? { start: quote.periodStart, end: quote.periodEnd } : null,
+    trial:
+      trial === null
+        ? null
+        : { days: trial.days, chargeOn: trial.firstChargeAt, charge: trial.firstCharge },
     quote: null,
-    trialDays: trial ? price.trialDays : 0,
-    chargeOn: trial ? new Date(now.getTime() + price.trialDays * DAY).toISOString() : null,
   };
 }
 
-/** The order of a pack of credits: its name, its price and the credits it adds once the backend says the payment succeeded. */
-export function orderOfPack(pack: {
+/** What was bought a moment ago (the page is drawn again after the payment): what they have, with nothing to charge. */
+export function orderOfOwned(mine: MySubscription): OrderView | null {
+  const { plan, subscription } = mine;
+  if (plan === null || subscription === null) return null;
+  const price = subscription.price;
+  return {
+    kind: subscription.status === "trialing" ? "trial" : "buy",
+    planName: plan.name,
+    interval: price?.interval ?? null,
+    intervalCount: price?.intervalCount ?? 1,
+    currency: price?.currency ?? plan.currency,
+    amount: price?.total ?? 0,
+    seats:
+      price?.perSeat === true && subscription.quantity !== null
+        ? { count: subscription.quantity, each: price.amount }
+        : null,
+    dueNow: null,
+    paidOnce: price?.recurring === false,
+    period: { start: subscription.currentPeriodStart, end: paidUntilOf(subscription) },
+    quote: null,
+  };
+}
+
+/** A pack of credits and what its purchase would charge now. The balance of the owner is for its plan: it never pays a pack. */
+export interface PackQuote {
   name: string;
   credits: number;
-  price: number;
   currency: string;
-}): OrderView {
+  price: number;
+  /** What the coupon already redeemed takes off, and its code. */
+  discount: number;
+  couponCode: string | null;
+  total: number;
+}
+
+/** The order of a pack of credits, which adds them once the backend says the payment succeeded. */
+export function orderOfPack(pack: PackQuote): OrderView {
   return {
     kind: "pack",
     planName: pack.name,
@@ -162,10 +208,10 @@ export function orderOfPack(pack: {
     intervalCount: 1,
     currency: pack.currency,
     amount: pack.price,
-    dueNow: pack.price,
+    dueNow: pack.total,
+    paidOnce: true,
+    taken: { discount: pack.discount, coupon: pack.couponCode, credit: 0 },
     quote: null,
-    trialDays: 0,
-    chargeOn: null,
     credits: pack.credits,
   };
 }
@@ -191,8 +237,6 @@ export function orderOfChange(
         : null,
     dueNow: quote.chargeNow,
     quote,
-    trialDays: 0,
-    chargeOn: null,
   };
 }
 
@@ -211,52 +255,44 @@ export function orderOfSeats(mine: MySubscription, quote: ChangeQuote): OrderVie
     seats: { count: quote.toQuantity, each: price.amount },
     dueNow: quote.chargeNow,
     quote,
-    trialDays: 0,
-    chargeOn: null,
   };
 }
 
 /**
- * The order of the next period, which the customer pays by hand. The amount and the interval are the price the
- * SUBSCRIPTION is on (`subscription.price`), not the plan's first price: a yearly subscription renews a year. Without that
- * price the order has no amount (`dueNow: null`) and the screen says so in neutral words. `null` with nothing to renew.
+ * The order of the next period: what the backend says it costs (`next_charge`), with the coupon and the balance already
+ * taken off, and never the first price of the plan (a yearly subscription renews a year). With `dueNow: null` it is
+ * charged by itself and the screen says so. `null` with no next period (a gift, a plan that ends).
  */
 export function orderOfRenewal(mine: MySubscription): OrderView | null {
   const { plan, subscription } = mine;
   // A plan the platform gave has no next period to pay
   if (plan === null || subscription === null || subscription.complimentary) return null;
   const next = subscription.nextCharge;
+  if (next === null) return null;
   const price = subscription.price;
   const scheduled = subscription.scheduledChange;
   // What `/renew` will charge is `next_charge` (coupon and credit already taken off, the price of a waiting downgrade),
-  // never `subscription.price`, which is the price the subscription is on today. Without it: the neutral text.
+  // never `subscription.price`, which is the price the subscription is on today
   return {
     kind: "renew",
-    planName: next === null || scheduled === null ? plan.name : scheduled.planName,
-    interval: next === null ? (price?.interval ?? null) : next.interval,
-    intervalCount: next === null ? (price?.intervalCount ?? 1) : next.intervalCount,
-    currency: next === null ? (price?.currency ?? plan.currency) : next.currency,
-    amount: next === null ? 0 : next.amount,
+    planName: scheduled === null ? plan.name : scheduled.planName,
+    interval: next.interval,
+    intervalCount: next.intervalCount,
+    currency: next.currency,
+    amount: next.amount,
     // What one seat costs is known only when the next period is on the price of today
     seats:
-      next?.quantity == null
+      next.quantity === null
         ? null
         : {
             count: next.quantity,
             each: price?.perSeat === true && price.priceId === next.priceId ? price.amount : null,
           },
-    dueNow: next === null ? null : next.total,
+    // Charged by itself (the provider, or the card that is kept): there is nothing for the person to pay
+    dueNow: mayPayNow(subscription) ? next.total : null,
     quote: null,
-    trialDays: 0,
-    chargeOn: null,
-    renewal:
-      next === null
-        ? null
-        : {
-            discount: next.discount,
-            credit: next.credit,
-            downgrade:
-              scheduled === null ? null : { planName: scheduled.planName, on: scheduled.appliesAt },
-          },
+    taken: { discount: next.discount, coupon: null, credit: next.credit },
+    downgrade:
+      scheduled === null ? null : { planName: scheduled.planName, on: scheduled.appliesAt },
   };
 }

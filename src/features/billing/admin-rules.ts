@@ -1,3 +1,4 @@
+import { dayIn, endOfDayIn } from "@/lib/i18n/day";
 import type { TableSpec } from "@/lib/table";
 import { isSeats } from "./seat-rules";
 import type { SubscriptionView } from "./subscription-rules";
@@ -87,25 +88,15 @@ export function rowActions(
   };
 }
 
-/** A whole-day text from a date field (`YYYY-MM-DD`) as the end of that day in UTC, or `null` when it is not a date. */
-export function endOfDay(day: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
-  const date = new Date(`${day}T23:59:59.000Z`);
-  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day
-    ? null
-    : date.toISOString();
+/**
+ * The end of period must be a real day, after today in `zone` (the one of the billing dates: the day that is typed is the
+ * day the customer reads). `null` when it is fine, else the code of the problem.
+ */
+export function periodEndIssue(day: string, now: Date, zone: string): "invalid" | "past" | null {
+  if (endOfDayIn(day, zone) === null) return "invalid";
+  // The end of today is still ahead, but it is not "a day in the future"
+  return day <= dayIn(now, zone) ? "past" : null;
 }
-
-/** The end of period must be a real day, after `now`. `null` when it is fine, else the code of the problem. */
-export function periodEndIssue(day: string, now: Date): "invalid" | "past" | null {
-  const iso = endOfDay(day);
-  if (iso === null) return "invalid";
-  // The day must come after today (UTC): the end of today is still ahead, but it is not "a day in the future"
-  return day <= now.toISOString().slice(0, 10) ? "past" : null;
-}
-
-/** The date field value (`YYYY-MM-DD`) of an ISO date. */
-export const dayOf = (iso: string): string => iso.slice(0, 10);
 
 /** The text a person types to end a subscription now (the name of who pays it). */
 export const confirmTextOf = (

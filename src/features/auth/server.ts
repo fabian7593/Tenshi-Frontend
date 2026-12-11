@@ -8,6 +8,7 @@ export {
   loadLocales,
   loadOAuthProviders,
   loadSaas,
+  loadTimeZone,
 } from "./dal/features";
 export { confirmAccount, verifyResetToken } from "./dal/account";
 export { loadSessionContext } from "./dal/site-access";
@@ -15,7 +16,12 @@ export { listOrganizations } from "./dal/organizations";
 export type { OrganizationChoice } from "./dal/organizations";
 export { enterCompany } from "./dal/enter-company";
 export { forgetPlanIntent } from "./dal/plan-intent";
-export { requireContext, requireFrameContext, requireGuestContext } from "./require-context";
+export {
+  peekContext,
+  requireContext,
+  requireFrameContext,
+  requireGuestContext,
+} from "./require-context";
 export { handleSiteAccess } from "./site-landing";
 export { endSession } from "./end-session";
 export { readChallengePending } from "./challenge";

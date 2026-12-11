@@ -6,6 +6,7 @@ import {
   resolveBilling,
   resolveFeatures,
   resolveLocales,
+  resolveTimeZone,
 } from "./index";
 
 const features = defaultConfig().FEATURES;
@@ -31,6 +32,20 @@ describe("resolveLocales", () => {
     expect(resolveLocales(mine, null)).toEqual(mine);
     expect(resolveLocales(mine, {})).toEqual(mine);
     expect(resolveLocales(mine, { languages: ["fr"] })).toEqual(mine);
+  });
+});
+
+describe("resolveTimeZone", () => {
+  const parse = (billing: unknown) => capabilitiesWireSchema.parse({ billing });
+
+  it("is the one of the billing of the backend, so a day is the same day on every screen", () => {
+    expect(resolveTimeZone(parse({ timezone: "America/Costa_Rica" }))).toBe("America/Costa_Rica");
+  });
+
+  it("is unknown without billing, with a name that is no time zone, or with no answer", () => {
+    expect(resolveTimeZone(parse(null))).toBeUndefined();
+    expect(resolveTimeZone(parse({ timezone: "Mars/Olympus" }))).toBeUndefined();
+    expect(resolveTimeZone(null)).toBeUndefined();
   });
 });
 

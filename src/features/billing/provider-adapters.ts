@@ -60,7 +60,11 @@ const ADAPTERS: Readonly<Record<string, Adapter>> = {
           ? "direct"
           : hostedOnly(provider, needs),
   },
-  manual: { rank: 9, chooser: (provider) => (has(provider, "manual") ? "manual" : null) },
+  manual: {
+    rank: 9,
+    chooser: (provider, needs) =>
+      has(provider, "manual") && needs.atOnce !== true ? "manual" : null,
+  },
 };
 
 const FALLBACK: Adapter = { rank: 5, chooser: hostedOnly };

@@ -6,6 +6,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("billing.subscription"))("metaTitle") };
 }
 
-export default function Route() {
-  return <SubscriptionPage />;
+export default function Route({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return <SubscriptionPage searchParams={searchParams} />;
 }

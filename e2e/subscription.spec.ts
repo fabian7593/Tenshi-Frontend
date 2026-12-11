@@ -151,8 +151,8 @@ test.describe("canceling and resuming", () => {
     await billing(request, { sub: "activeAuto" });
     await signIn(page, USERS.client);
     await open(page, "/billing");
-    await expect(page.getByTestId("subscription-renewal")).toContainText("Renews by itself on");
-    await expect(page.getByTestId("subscription-renewal")).toContainText("Visa");
+    await expect(page.getByTestId("subscription-next-charge")).toContainText("Charged by itself");
+    await expect(page.getByTestId("subscription-next-charge")).toContainText("Visa");
     await page.getByRole("button", { name: "Cancel subscription" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("You keep your access until");
@@ -180,9 +180,9 @@ test.describe("canceling and resuming", () => {
     await billing(request, { sub: "activeManual" });
     await signIn(page, USERS.client);
     await open(page, "/billing");
-    const renewal = page.getByTestId("subscription-renewal");
-    await expect(renewal).toContainText("You pay each period yourself");
-    await expect(renewal).not.toContainText("Visa");
+    const next = page.getByTestId("subscription-next-charge");
+    await expect(next).toContainText("You pay it before");
+    await expect(next).not.toContainText("Visa");
   });
 });
 
@@ -198,7 +198,7 @@ test.describe("a plan the platform gave", () => {
     await expect(gift).toContainText("You have the Pro plan for free, a gift from the platform.");
     await expect(page.getByTestId("subscription-gift-end")).toHaveText("It has no end date.");
     await expect(gift).toContainText("If you buy a plan, it takes the place of this one.");
-    await expect(page.getByTestId("subscription-renewal")).toHaveCount(0);
+    await expect(page.getByTestId("subscription-next-charge")).toHaveCount(0);
     await expect(page.getByTestId("subscription-notice")).toHaveCount(0);
     for (const name of ["Cancel subscription", "Resume subscription"])
       await expect(page.getByRole("button", { name })).toHaveCount(0);

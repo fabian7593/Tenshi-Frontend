@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanCouponCode, couponProblemOf, takesCoupon } from "./coupon-rules";
+import { cleanCouponCode, couponProblemOf } from "./coupon-rules";
 
 describe("the problems of a coupon", () => {
   it("reads each code of the backend as its own problem", () => {
@@ -28,11 +28,5 @@ describe("the code of a coupon", () => {
     expect(cleanCouponCode("   ")).toBeNull();
     expect(cleanCouponCode("bad code!")).toBeNull();
     expect(cleanCouponCode("x".repeat(200))).toBeNull();
-  });
-
-  it("goes only with a purchase or the next period", () => {
-    expect(takesCoupon("buy")).toBe(true);
-    expect(takesCoupon("renew")).toBe(true);
-    for (const kind of ["trial", "change", "other"]) expect(takesCoupon(kind)).toBe(false);
   });
 });

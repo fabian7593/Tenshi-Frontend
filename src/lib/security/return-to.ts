@@ -38,8 +38,13 @@ export function safeReturnTo(
   return allowed ? `${url.pathname}${url.search}` : fallback;
 }
 
-/** `/sign-in?returnTo=...` with a checked return path; the plain sign-in path when there is nothing to return to. */
+/**
+ * `/sign-in?returnTo=...` with a checked return path; the plain sign-in path when there is nothing to return to. Asked from
+ * the sign-in page itself (a request of the page that was left, which arrives late) it is the same address: the person
+ * does not lose where they were going.
+ */
 export function buildSignInPath(returnTo: string | null | undefined): string {
+  if (returnTo?.startsWith("/sign-in?") === true && !FORBIDDEN.test(returnTo)) return returnTo;
   const safe = safeReturnTo(returnTo, "");
   return safe === "" ? "/sign-in" : `/sign-in?returnTo=${encodeURIComponent(safe)}`;
 }

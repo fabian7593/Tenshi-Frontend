@@ -8,9 +8,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui";
 import { currentSite } from "@/features/site/server";
 import { themeCss } from "@/lib/design/theme-css";
+import { DRAWN_FOR_HEADER, PAYS_HEADER } from "@/lib/drawn-for";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { THEME_COOKIE } from "@/lib/session/cookies";
-import { identityOf } from "@/lib/site";
+import { identityOf, signedTitle } from "@/lib/site";
 import { frontendConfig, publicConfig } from "../../tenshi-web.config";
 
 // Self-hosted by next/font at build time: the browser never calls a font server
@@ -26,9 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { name, icon, touchIcon } = identityOf(await currentSite(), publicConfig.appName);
   return {
     title:
-      name === null
-        ? (await getTranslations("errors"))("siteNotReadyTitle")
-        : { default: name, template: `%s · ${name}` },
+      name === null ? (await getTranslations("errors"))("siteNotReadyTitle") : signedTitle(name),
     robots: { index: false, follow: false },
     icons: {
       ...(icon === null ? {} : { icon }),
@@ -68,6 +67,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       data-theme={theme}
       data-template={frontendConfig.BRAND.TEMPLATE}
       data-density={frontendConfig.BRAND.DENSITY ?? "comfortable"}
+      // Whom this document is drawn for: the browser sends it back with every request (`lib/drawn-for`)
+      data-drawn-for={requestHeaders.get(DRAWN_FOR_HEADER) ?? undefined}
+      data-pays={requestHeaders.get(PAYS_HEADER) ?? undefined}
       className={`${inter.variable} ${unbounded.variable}`}
       suppressHydrationWarning
     >

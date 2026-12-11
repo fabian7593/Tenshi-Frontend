@@ -405,6 +405,13 @@ export function createCompaniesMock() {
   const rowOf = (company: Company, viewer: string | null = null) => {
     const owners = ownersOf(company.id);
     const first = owners[0];
+    const kind = kindOf(company, viewer);
+    // 2.1w: a client space shows the plan of the agency that pays for it
+    const agency =
+      kind.kind === "client" && company.billingMode === "parent"
+        ? companies.get(company.parentId ?? "")
+        : undefined;
+    const plan = (agency ?? company).planName;
     return {
       id: company.id,
       name: company.name,
@@ -412,14 +419,15 @@ export function createCompaniesMock() {
       closing_at: company.closesAt,
       suspended_at: company.suspendedAt,
       suspended_reason: company.suspendedReason,
-      plan_code: company.planName.toLowerCase(),
-      plan_name: company.planName,
+      plan_code: plan.toLowerCase(),
+      plan_name: plan,
+      covered_by_agency: agency !== undefined,
       members_count: countMembers(company.id),
-      subscription_status: company.subscriptionStatus,
+      subscription_status: agency === undefined ? company.subscriptionStatus : null,
       owner:
         first === undefined ? null : { id: first.email, name: nameOf(first), email: first.email },
       owners_count: owners.length,
-      ...kindOf(company, viewer),
+      ...kind,
       paused: company.paused === true,
       created_date: "2026-01-15T10:30:00.000Z",
       updated_date: "2026-01-15T10:30:00.000Z",

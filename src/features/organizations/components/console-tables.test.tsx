@@ -24,6 +24,7 @@ const company = (patch: Partial<CompanyRow>): CompanyRow => ({
   createdDate: "2026-01-10T00:00:00Z",
   members: 3,
   planName: "Pro",
+  coveredBy: null,
   subscriptionStatus: "active",
   owner: { name: "Olga Owner", email: "olga@example.com" },
   ownersCount: 1,
@@ -41,6 +42,7 @@ describe("the companies of the platform", () => {
       name: "Casa Cafe",
       kind: "client",
       agencyName: "Acme Inc.",
+      coveredBy: "Acme Inc.",
       paused: true,
       owner: null,
       ownersCount: 0,
@@ -63,6 +65,9 @@ describe("the companies of the platform", () => {
     );
     expect(within(casa as HTMLElement).getByTestId("company-paused")).toHaveTextContent("Paused");
     expect(casa).toHaveTextContent("No owner");
+    // The plan of a client space its agency pays for is the one of the agency
+    expect(casa).toHaveTextContent("ProCovered by Acme Inc.");
+    expect(acme).not.toHaveTextContent("Covered by");
     // An owner without a name shows the email once, and a standard company says so in words
     expect(within(globex as HTMLElement).getAllByText("gil@example.com")).toHaveLength(1);
     expect(globex).toHaveTextContent("Standard");

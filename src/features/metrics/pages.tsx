@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { Button, InlineAlert, LoadError, PageHeader } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { fileAddress, markOf } from "@/lib/drawn-for";
 import { joinSentences } from "@/lib/i18n/format";
 import { hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
@@ -54,7 +55,7 @@ export async function MetricsPage({ searchParams }: { searchParams: Promise<Para
     );
   const day = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: "medium", timeZone: "UTC" });
-  const csvHref = metricsHref(query, `${HREF}/csv`);
+  const csvHref = fileAddress(metricsHref(query, `${HREF}/csv`), markOf(access.session));
 
   const cards = (view: MetricsView) => {
     const rate = formatRate(view.churnRate, locale);
@@ -257,7 +258,7 @@ export async function MetricsPage({ searchParams }: { searchParams: Promise<Para
               {query.mrrPastDue === "include" ? t("controls.mrrOn") : t("controls.mrrOff")}
             </Link>
             <Button asChild variant="secondary" size="sm" className="ms-auto">
-              <a href={csvHref} download data-testid="metrics-csv">
+              <a href={csvHref} data-testid="metrics-csv">
                 <Download aria-hidden="true" />
                 {t("controls.export")}
               </a>

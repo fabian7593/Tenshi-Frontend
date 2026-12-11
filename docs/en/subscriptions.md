@@ -29,31 +29,52 @@ The menu entry **Subscription** opens `/billing`, with two tabs: **Plan** and **
 The **Plan** tab shows the plan and its price, the state, the dates and how the next period is paid, with the actions
 that fit the state. The state is a badge:
 
-| State                      | When it happens                                                            | What the screen says and offers                                                               |
-| -------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **Free plan**              | There is no subscription: the account has the default plan.                | «You are on the free plan». Button **Choose a plan**.                                         |
-| **Free trial**             | The trial is running.                                                      | When it ends and what happens then (see «The free trial»). **Cancel subscription**.           |
-| **Active**                 | The plan is paid and running.                                              | How much, until when and how it renews. **Change plan**, **Cancel subscription**.             |
-| **Payment late**           | The last charge failed, or the payment of a manual plan is late.           | Until when the access stays, and (only when it is charged by itself) the day of the next try. |
-| **Ends soon**              | The subscription was canceled for the end of the period.                   | «Your subscription ends on… You keep your access until then». **Resume subscription**.        |
-| **Canceled** / **Expired** | It is over.                                                                | The account is back on the default plan. **Choose a plan**.                                   |
-| **A gift**                 | The platform gave the plan ([how](#giving-a-plan-the-complimentary-plan)). | «You have the Pro plan for free» and until when. **See plans**.                               |
+| State                      | When it happens                                                            | What the screen says and offers                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Free plan**              | There is no subscription: the account has the default plan.                | «You are on the free plan». Button **Choose a plan**.                                                           |
+| **Free trial**             | The trial is running.                                                      | When it ends and what happens then (see «The free trial»). **Cancel subscription**.                             |
+| **Active**                 | The plan is paid and running.                                              | How much, until when and the next charge. **Change plan**, **Cancel subscription**.                             |
+| **Payment late**           | The last charge failed, or the payment of a manual plan is late.           | Until when the access stays, the day of the next try if there is one, and **Pay now** when it can be paid here. |
+| **Ends soon**              | The subscription was canceled for the end of the period.                   | «Your subscription ends on… You keep your access until then». **Resume subscription**.                          |
+| **Canceled** / **Expired** | It is over.                                                                | The account is back on the default plan. **Choose a plan**.                                                     |
+| **A gift**                 | The platform gave the plan ([how](#giving-a-plan-the-complimentary-plan)). | «You have the Pro plan for free» and until when. **See plans**.                                                 |
 
-### Automatic or manual renewal
+### The next charge, by itself or by hand
 
-Each subscription renews in one of two ways, and the screen never mixes them:
+One sentence says how much, when and who pays it. The screen never mixes the two ways:
 
-- **By itself.** There is a saved payment method and it is charged on the day the period ends. The text says: «Renews by
-  itself on December 27, 2026 with Visa •••• 4242». The card appears only when the payment provider told it; when the
-  method is not known the text just says «Renews by itself on December 27, 2026» (the web never invents a card).
-- **By hand.** Nothing is charged by itself; the customer pays each period. The text says «You pay each period
-  yourself. We remind you on December 20, 2026». When that day arrives the screen shows «It is time to pay» and, if the
-  payment is late, «Your payment is late. You keep your access until…», without promising a new try, because there is
-  none.
+| Who charges                                           | What the screen says                                                                            | Is there a button to pay?                         |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **By itself**: the provider, or the card that is kept | «Charged by itself: $35 on January 9 with Visa •••• 4242»                                       | No: there is nothing to do                        |
+| By itself, and its day passed a few hours ago         | «The charge of $35 is on its way»                                                               | No                                                |
+| By the provider (Stripe, PayPal), and it failed       | «$35. The charge is tried again by itself», with the day of the next try                        | No: it would be charged twice                     |
+| With the card Tenshi keeps, and it failed             | «Your saved card could not be charged. You can pay now another way», and when it is tried again | **Pay now**                                       |
+| **By hand**: the customer pays each period            | «$35. You pay it before January 9. We remind you on January 2»                                  | **Pay now**, when the notice arrives              |
+| By hand, and late                                     | «$35. You still have to pay it», and until when the access stays                                | **Pay now**                                       |
+| The coupon or the balance covers it all               | «Renews by itself on January 9 and you pay nothing»                                             | No: there is nothing to pay, and no card is asked |
+
+**The saved card failed. What does Olga do?** She presses **Pay now** and pays with another card or another way. Her plan is not late any more and
+the old card is not tried again for that period. The next periods follow what she paid with: a card its provider keeps is charged by itself; any other way is paid by hand. If she does nothing, the saved card is tried again on the day the page says. The bank transfer is not offered while a
+try is left: it takes days, and both would be charged.
+
+The card appears only when the payment provider told it: the web never invents one. When something is taken off the price, the parts are
+written under the sentence: «Price $40 · coupon −$4 · balance −$1».
 
 Which one do I choose? (for the person who builds the app): automatic renewal is what customers expect and loses the fewest of
 them to forgetfulness; manual renewal fits invoices, bank transfers or markets where cards are rare. Both are industry
 standard. You do not choose per screen: it follows the payment method of the subscription.
+
+**The dates are the ones of your billing.** Every date of the web is written in the time zone of the backend (`billing.timezone`), the same
+of its emails and receipts: a period never ends on the 8th on the screen and on the 9th in the email.
+
+### The balance
+
+A company can have money in its favor: the time of a plan it paid and did not use. **My subscription** says it when there is any: «You have
+$5 in your balance. It comes off your next payment of the plan by itself». It pays plans, not packs of credits, and nobody has to do
+anything: it is a line of the order and of the next charge. Each currency has its own balance.
+
+Example: Olga paid $49 for Agency and went to a smaller plan that is prepaid. The $12 she did not use are her balance, and the next
+payment says «Your balance − $12».
 
 ## Going up and going down (the rule)
 
@@ -83,6 +104,20 @@ now with a refund is a business decision that this version does not offer.
 Going up: the quote is shown with what it charges now, and the dialog leads to the checkout (**Pay**), where only the
 difference is paid and the change applies when the backend says the payment succeeded. Where there is no way to pay, the
 dialog says so and only has **Close**; it never changes anything without paying.
+
+### A plan that is prepaid, or paid once for life
+
+Only a price that renews is changed for another one that renews. The other two ways are **bought**: the card says **Choose Agency**, the
+[checkout](checkout.md#what-the-order-says-before-paying) opens, and the plan that is bought takes the place of the one there was.
+
+| What Olga has                | What she buys | What the order says                                                                                            |
+| ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
+| Pro by the month, or prepaid | Pro for life  | «It starts today and takes the place of your current plan. What you have not used of it stays in your balance» |
+| Basic for life               | Pro           | «It starts today and takes the place of the plan you have for life. That payment is not given back»            |
+| Pro for life                 | Pro           | Nothing to buy: every card of Pro says **Current plan**                                                        |
+
+A plan for life shows **Paid until: No end date**, and a prepaid one the day all that was paid ends. Nothing is charged again for
+either, so the checkout does not say who renews it (nor for a [pack of credits](credits.md)).
 
 ### Undoing a downgrade
 
@@ -201,7 +236,9 @@ reason can always be skipped.
 
 Canceling never cuts the access: the subscription **ends at the end of the period**. The screen says it: «Subscription
 canceled. You keep your access until December 27, 2026». Until then the state is **Ends soon** and the button is
-**Resume subscription**. Resuming clears the cancellation and the plan renews as usual; nothing is charged by resuming.
+**Resume subscription**. Resuming clears the cancellation and the plan renews as usual; nothing is charged by resuming. If the provider
+had already ended it and cannot charge again, the page says it: «Your plan goes on, but it is not charged by itself any more», with **Pay
+now**. If the provider does not answer, nothing changes and the page says to try again.
 A subscription of a company that is being closed cannot be resumed (the company has to cancel the closing first).
 
 Which one do I choose? Canceling at the end of the period (what this screen does) is the industry standard because the customer
@@ -306,7 +343,9 @@ a date ends by itself that day. Either way the company goes back to the free pla
 
 When the platform suspends or closes a company, the people who are inside lose their session on the next request. They
 land on the sign-in page with a notice: «The company you were in was suspended. You were signed out» (or «closed»). The
-notice is shown once, and signing in again works for their other companies.
+notice is shown once, and signing in again works for their other companies. When the bell or the wallet finds out
+first (they ask the backend on their own), the session ends there and the next sign-in page still says why: the web keeps
+the reason five minutes in a small cookie (`tenshi_ended`, httpOnly, only the word).
 
 The same happens inside a client space its agency paused: the next page lands on the sign-in page with «The client space
 you were in was paused by its agency, so nobody can enter it for now». Someone who tries to switch into a paused space from an old page goes to **My

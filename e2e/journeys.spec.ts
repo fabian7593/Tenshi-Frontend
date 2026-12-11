@@ -187,6 +187,7 @@ test.describe("session", () => {
   }) => {
     await configureMock(request, { accessTtl: 30 });
     await signIn(page, USERS.client);
+    await page.waitForLoadState("networkidle");
     await request.post(`${E2E.mockUrl}/__reset`); // the backend forgets the session
     await page.goto("/account");
     await expect(page).toHaveURL(/\/sign-in\?returnTo=%2Faccount$/);

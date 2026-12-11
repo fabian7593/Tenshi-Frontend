@@ -9,12 +9,13 @@ import { formatMoney } from "../money";
 import { LIST_STATUSES } from "../payment-list-rules";
 import { ADMIN_PAYMENTS_TABLE, FILTER_FLOWS, type AdminPaymentRow } from "../payments-admin-rules";
 import { AdminPaymentsFilters } from "./admin-payments-filters";
+import { PaidBy, PaidFor } from "./paid-by";
 import { PaymentBadge } from "./payments-table";
 
 /**
  * Every payment of the platform: search by reference, filters by state, provider, flow, account and day, sorting and
- * pages are done by the backend. A row opens the detail, where the actions are. With companies the account is the
- * person who paid for the company (the contract of the payments does not name the company: see the docs).
+ * pages are done by the backend. A row opens the detail, where the actions are. With companies it names the company,
+ * with the email of the person who paid under it; without them, the person.
  */
 export function AdminPaymentsTable({
   rows,
@@ -102,18 +103,18 @@ export function AdminPaymentsTable({
     },
     {
       id: "account",
-      header: single ? t("columns.user") : t("columns.account"),
+      header: single ? t("columns.user") : t("columns.company"),
       priority: 2,
       cell: (row) =>
-        row.userId === null ? (
-          ""
+        row.company === null ? (
+          <PaidBy payment={row} />
         ) : (
-          <Link
-            href={`/platform/users/${encodeURIComponent(row.userId)}`}
-            className="truncate font-mono text-xs underline-offset-4 hover:underline"
-          >
-            {row.userId}
-          </Link>
+          <span className="block min-w-0">
+            <PaidFor payment={row} />
+            {row.payer === null ? null : (
+              <span className="block truncate text-xs text-muted">{row.payer.email}</span>
+            )}
+          </span>
         ),
     },
     {

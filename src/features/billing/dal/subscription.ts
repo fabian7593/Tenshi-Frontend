@@ -232,7 +232,10 @@ export async function cancelSubscription(
   return result.ok ? ok(true) : result;
 }
 
-/** `POST /me/subscription/resume`: takes back the cancel while the period has not ended; nothing is charged. */
+/**
+ * `POST /me/subscription/resume`: takes back the cancel while the period has not ended; nothing is charged. The provider
+ * that renews it is told too; when it does not answer, nothing changes (`502`).
+ */
 export async function resumeSubscription(session: SessionData): Promise<Result<true, ApiError>> {
   const result = await call(session, "POST", "/me/subscription/resume", subscriptionOnly, {
     body: {},

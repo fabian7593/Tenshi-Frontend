@@ -28,7 +28,6 @@
       "membersNoLimit": "{used}",
       "enter": "Entrar",
       "open": "Abrir {name}",
-      "pageNote": "A busca e os filtros valem para os clientes desta página.",
       "empty": {
         "title": "Ainda não há clientes",
         "body": "Crie um espaço para seu primeiro cliente. Ele tem suas próprias pessoas, plano e dados."

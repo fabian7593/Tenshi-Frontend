@@ -38,7 +38,10 @@ This is what keeps each one apart:
 - **Only the people of that company enter**, and for an agency those of its client spaces. The others are signed out at once and read
   why.
 - **No redirect leaves the address**, and nothing that a visitor writes in a header decides where one goes.
-- **Made-up names cost nothing.** The answers of the backend are remembered for seconds and the questions have a limit.
+- **Made-up names cost nothing.** The answers of the backend are remembered for seconds and the questions have a limit for each
+  visitor (by IP address), so whoever tries a thousand names does not close the door to a customer who just arrived.
+- **When the backend does not answer** and nothing is remembered, the visitor reads «We could not load this page» with a button to
+  try again, and search engines read a `503`: come back later, nothing is broken.
 - **The certificate of a name is only asked for a checked domain** in use ([Deployment](deployment.md#the-padlock-of-your-domain)).
 
 Two things depend on you: the proxy in front has to write `X-Forwarded-Host` itself (or leave only `Host`), and
@@ -46,6 +49,40 @@ Two things depend on you: the proxy in front has to write `X-Forwarded-Host` its
 
 > **Is this standard?** Yes. One app at many addresses, a session for each one and a check of where every form comes from is what
 > OWASP recommends and what Shopify or Vercel do with the domains of their customers.
+
+## Two tabs of the same browser
+
+Olga owns Acme and Globex. She has Acme open in one tab, and in another one she changes to Globex. The session is one for the whole
+browser, so from that moment it is in Globex, while the first tab still says Acme. If she pressed **Pay** there, what would be
+charged?
+
+**Nothing.** Every page carries written for whom it was drawn: the account, the company and whether it is a support visit. The
+browser sends it with everything that page asks for, and the server compares it with the session **before any code of the app
+runs**. If they are not the same, nothing is written, charged, read or downloaded.
+
+What Olga sees in the first tab, almost always before she touches anything:
+
+> **You switched to Globex in another tab.** This tab still shows Acme.
+> [Back to Acme] [Continue in Globex]
+
+- **Back to Acme** leaves the page as it was, with what she was typing. Now the other tab is the one that tells her.
+- **Continue in Globex** opens the start page of Globex.
+- The same window says it when she closes the session, signs in with another account, or a support visit starts or ends.
+- Who works in one company, or an app with no companies, never sees it.
+
+**What do I do for my own screens?** Nothing. A new action, also the ones the generator writes, is behind that door from the first day,
+because the door is in front of all of them and not inside each one. Only a **file to download** needs a word: its address goes through
+`useFileAddress` and its route in the list of `src/lib/drawn-for/mark.ts`. A test fails if you forget it.
+
+**And what a page reads by itself, on a timer?** Use `peekContext()` instead of `requireContext()`: it answers `null` when the session is not
+good any more, and never sends the person to sign in while they are typing.
+
+**What works without a page?** Opening something that only reads: a file whose link is in an email or a bookmark (a receipt, an
+export) downloads as always, for the company of the session, because no page was promising another thing. Nothing that writes works
+without the mark, wherever it comes from.
+
+> **Is this standard?** The problem is well known (it is the "confused deputy" of OWASP). Many apps put the company in the address
+> (`/acme/billing`); this one compares the page with the session, which protects the same and leaves the addresses short.
 
 ## Styles and the CSP
 

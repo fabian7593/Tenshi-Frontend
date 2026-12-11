@@ -1,15 +1,20 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import { loadTimeZone } from "@/features/auth/server";
 import { getConfig } from "@/lib/config/server";
+import { chooseLocale } from "@/lib/i18n/locale";
+import { loadMessages } from "@/lib/i18n/messages";
 import { LOCALE_COOKIE } from "@/lib/session/cookies";
 import { openSession } from "@/lib/session/payload";
 import { cookieName, SESSION_COOKIE } from "@/lib/session/cookies";
-import { chooseLocale } from "./locale";
-import { featureMessageLoaders } from "../../messages/features";
-import { loadMessages } from "./messages";
+import { featureMessageLoaders } from "./features";
 
-/** Locale of the request (no locale in the URL): preference of the user, cookie, Accept-Language, the default. */
+/**
+ * The language, the texts and the time zone of one request. The language has no place in the address: preference of the
+ * person, cookie, `Accept-Language`, the default. It lives here, outside `lib/`, because it joins the texts and the
+ * capabilities that belong to features.
+ */
 export default getRequestConfig(async () => {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
   const config = getConfig();
@@ -20,5 +25,9 @@ export default getRequestConfig(async () => {
     cookie: cookieStore.get(LOCALE_COOKIE)?.value,
     acceptLanguage: headerStore.get("accept-language"),
   });
-  return { locale, messages: await loadMessages(locale, featureMessageLoaders[locale]) };
+  const [messages, timeZone] = await Promise.all([
+    loadMessages(locale, featureMessageLoaders[locale]),
+    loadTimeZone(),
+  ]);
+  return { locale, messages, ...(timeZone === undefined ? {} : { timeZone }) };
 });

@@ -11,7 +11,7 @@ import {
 } from "./coupon-admin-rules";
 
 const NOW = new Date("2026-06-15T12:00:00Z");
-const money = { decimal: "." as const, digits: 2 };
+const typed = { decimal: "." as const, digits: 2, zone: "UTC" };
 
 const percent: CouponDraft = {
   ...EMPTY_COUPON_DRAFT,
@@ -95,17 +95,17 @@ describe("couponActions", () => {
 
 describe("couponIssues", () => {
   it("accepts a complete percent coupon", () => {
-    expect(couponIssues(percent, true, money, NOW)).toEqual([]);
+    expect(couponIssues(percent, true, typed, NOW)).toEqual([]);
   });
   it("asks for the name, the code and the percent", () => {
-    const fields = couponIssues(EMPTY_COUPON_DRAFT, true, money, NOW).map((item) => item.field);
+    const fields = couponIssues(EMPTY_COUPON_DRAFT, true, typed, NOW).map((item) => item.field);
     expect(fields).toEqual(["name", "code", "percent_off"]);
   });
   it("checks the code, the percent range and the repeat count", () => {
     const found = couponIssues(
       { ...percent, code: "a b", percentOff: "101", duration: "repeating", periods: "0" },
       true,
-      money,
+      typed,
       NOW,
     );
     expect(found).toEqual([
@@ -121,27 +121,27 @@ describe("couponIssues", () => {
       amountOff: "0",
       currency: "US",
     };
-    expect(couponIssues(fixed, true, money, NOW).map((item) => item.field)).toEqual([
+    expect(couponIssues(fixed, true, typed, NOW).map((item) => item.field)).toEqual([
       "amount_off",
       "currency",
     ]);
-    expect(couponIssues({ ...fixed, amountOff: "5", currency: "usd" }, true, money, NOW)).toEqual(
+    expect(couponIssues({ ...fixed, amountOff: "5", currency: "usd" }, true, typed, NOW)).toEqual(
       [],
     );
   });
   it("checks the limits and a last day in the past only for a new coupon", () => {
     const limited = { ...percent, maxRedemptions: "0", maxPerOwner: "", expiresDay: "2026-06-01" };
-    expect(couponIssues(limited, true, money, NOW).map((item) => item.field)).toEqual([
+    expect(couponIssues(limited, true, typed, NOW).map((item) => item.field)).toEqual([
       "max_redemptions",
       "max_per_owner",
       "expires_at",
     ]);
     expect(
-      couponIssues({ ...limited, maxRedemptions: "", maxPerOwner: "1" }, false, money, NOW),
+      couponIssues({ ...limited, maxRedemptions: "", maxPerOwner: "1" }, false, typed, NOW),
     ).toEqual([]);
   });
   it("does not ask again for what cannot change once the coupon exists", () => {
-    expect(couponIssues({ ...EMPTY_COUPON_DRAFT, name: "Renamed" }, false, money, NOW)).toEqual([]);
+    expect(couponIssues({ ...EMPTY_COUPON_DRAFT, name: "Renamed" }, false, typed, NOW)).toEqual([]);
   });
 });
 
@@ -151,7 +151,7 @@ describe("couponBody", () => {
       couponBody(
         { ...percent, maxRedemptions: "50", expiresDay: "2026-12-31", plans: ["pro"] },
         true,
-        money,
+        typed,
       ),
     ).toEqual({
       name: "Summer 20",
@@ -177,7 +177,7 @@ describe("couponBody", () => {
         periods: "3",
       },
       true,
-      money,
+      typed,
     );
     expect(body).toMatchObject({
       discount_type: "amount",
@@ -189,8 +189,8 @@ describe("couponBody", () => {
     expect(body).not.toHaveProperty("percent_off");
   });
   it("never sends what is fixed when an existing coupon is edited, and keeps its prices", () => {
-    const draft = draftOfCoupon(coupon);
-    const body = couponBody({ ...draft, name: "Renamed" }, false, money, coupon.prices);
+    const draft = draftOfCoupon(coupon, typed);
+    const body = couponBody({ ...draft, name: "Renamed" }, false, typed, coupon.prices);
     expect(body).toEqual({
       name: "Renamed",
       max_redemptions: 10,
@@ -201,7 +201,7 @@ describe("couponBody", () => {
     });
   });
   it("sends no limit as null", () => {
-    expect(couponBody(percent, true, money)).toMatchObject({
+    expect(couponBody(percent, true, typed)).toMatchObject({
       max_redemptions: null,
       expires_at: null,
     });
@@ -217,9 +217,17 @@ describe("draftOfCoupon", () => {
       amountOff: 550,
       currency: "USD",
     };
-    const draft = draftOfCoupon(fixed, 2);
+    const draft = draftOfCoupon(fixed, typed);
     expect(draft.amountOff).toBe("5.50");
     expect(draft.expiresDay).toBe("2026-12-31");
     expect(draft.percentOff).toBe("");
+  });
+
+  it("the last day is the one of the billing dates, and an edit does not move it", () => {
+    const lima = { ...typed, zone: "America/Lima" };
+    const kept = { ...coupon, expiresAt: "2027-01-01T04:59:59.000Z" };
+    const draft = draftOfCoupon(kept, lima);
+    expect(draft.expiresDay).toBe("2026-12-31");
+    expect(couponBody(draft, false, lima)).toMatchObject({ expires_at: kept.expiresAt });
   });
 });

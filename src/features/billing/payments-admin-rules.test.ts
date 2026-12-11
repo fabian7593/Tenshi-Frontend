@@ -4,7 +4,6 @@ import {
   NOTE_MAX,
   adminActions,
   adminPaymentsQuery,
-  dayBound,
   noteIssue,
   refundAmountIssue,
   refundAmountOf,
@@ -138,29 +137,35 @@ describe("the reasons and notes", () => {
 });
 
 describe("the date filters", () => {
-  it("turns a day into the first or the last instant of it", () => {
-    expect(dayBound("2026-03-05", "from")).toBe("2026-03-05T00:00:00.000Z");
-    expect(dayBound("2026-03-05", "to")).toBe("2026-03-05T23:59:59.999Z");
-  });
-  it("drops what is not a real day", () => {
-    expect(dayBound("2026-02-30", "from")).toBeNull();
-    expect(dayBound("05/03/2026", "to")).toBeNull();
-    expect(dayBound("", "to")).toBeNull();
-  });
   it("rewrites only the date filters of the query and drops a wrong day", () => {
     expect(
-      adminPaymentsQuery({
-        status: "succeeded",
-        page: 2,
-        created_date_from: "2026-03-05",
-        created_date_to: "2026-03-07",
-      }),
+      adminPaymentsQuery(
+        {
+          status: "succeeded",
+          page: 2,
+          created_date_from: "2026-03-05",
+          created_date_to: "2026-03-07",
+        },
+        "UTC",
+      ),
     ).toEqual({
       status: "succeeded",
       page: 2,
       created_date_from: "2026-03-05T00:00:00.000Z",
       created_date_to: "2026-03-07T23:59:59.999Z",
     });
-    expect(adminPaymentsQuery({ created_date_from: "nope", q: "PAY" })).toEqual({ q: "PAY" });
+    for (const day of ["nope", "2026-02-30", "05/03/2026", ""])
+      expect(adminPaymentsQuery({ created_date_from: day, q: "PAY" }, "UTC")).toEqual({ q: "PAY" });
+  });
+  it("filters by the days of the zone the list is written in", () => {
+    expect(
+      adminPaymentsQuery(
+        { created_date_from: "2026-03-05", created_date_to: "2026-03-05" },
+        "America/Costa_Rica",
+      ),
+    ).toEqual({
+      created_date_from: "2026-03-05T06:00:00.000Z",
+      created_date_to: "2026-03-06T05:59:59.999Z",
+    });
   });
 });

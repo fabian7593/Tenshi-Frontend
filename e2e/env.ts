@@ -6,9 +6,17 @@ import { createHash } from "node:crypto";
  */
 const digest = (phrase: string) => createHash("sha256").update(phrase);
 
+/**
+ * Which copy of the suite this is (0 when there is only one). Copies run at the same time, each one with its own web, its
+ * own mock backend and a part of the tests: `E2E_COPY=1 npx playwright test --shard=2/4`. `E2E_WEB_DIR` is the folder of
+ * its build (playwright.config.ts).
+ */
+const copy = Number(process.env.E2E_COPY ?? "0");
+
 export const E2E = {
-  mockPort: 4010,
-  webPort: 3101,
+  copy,
+  mockPort: 4010 + copy,
+  webPort: 3101 + copy,
   apiKey: digest("tenshi-web e2e api key").digest("hex"),
   sessionKeys: `e1:${digest("tenshi-web e2e session key").digest("base64")}`,
   get webOrigin() {

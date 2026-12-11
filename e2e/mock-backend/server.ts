@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
+import type { BackendClaims } from "../../src/lib/session/claims";
 import { createCompaniesMock, forbidden, invalid, ok, refuse } from "./companies";
 import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
@@ -114,7 +115,7 @@ export function createMockBackend(options: MockOptions) {
   const preferences = new Map<string, Record<string, unknown>>();
   const extras = createBillingExtrasMock();
   const payments = createPaymentsMock(extras);
-  const credits = createCreditsMock(payments, () => config.languages);
+  const credits = createCreditsMock(payments, extras, () => config.languages);
   const metrics = createMetricsMock();
   const plans = createPlansMock(payments.providers, () => config.languages);
   const intents = createIntentsMock(plans);
@@ -131,12 +132,25 @@ export function createMockBackend(options: MockOptions) {
   const support = createSupportMock();
 
   const issue = (session: Session) => {
-    const accessToken = `${part({ alg: "none", typ: "JWT" })}.${part({
-      sub: session.user.email,
+    // The claims of the real backend: a name it does not write does not compile
+    const claims: BackendClaims = {
+      id: session.user.email,
+      email: session.user.email,
+      role: session.user.role.code,
       sid: session.sid,
-      org_id: session.org ?? undefined,
+      ...(session.org === null ? {} : { org: session.org, org_role: "member" }),
+      ...(session.visit === undefined
+        ? {}
+        : {
+            sup: {
+              m: session.visit.mode,
+              v: session.visit.id,
+              u: Math.floor(session.visit.endsAt / 1000),
+            },
+          }),
       exp: Math.floor(Date.now() / 1000) + config.accessTtl,
-    })}.${randomBytes(6).toString("hex")}`;
+    };
+    const accessToken = `${part({ alg: "none", typ: "JWT" })}.${part(claims)}.${randomBytes(6).toString("hex")}`;
     const refreshToken = `rt-${randomBytes(12).toString("hex")}`;
     refreshTokens.set(refreshToken, { sid: session.sid, used: false });
     return { accessToken, refreshToken };

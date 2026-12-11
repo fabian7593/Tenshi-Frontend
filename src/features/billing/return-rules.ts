@@ -35,17 +35,23 @@ export function pollDelayMs(attempt: number): number {
 
 /** What the page shows. */
 export type ReturnView =
-  "waiting" | "success" | "refunded" | "failed" | "unknown" | "stillConfirming";
+  "waiting" | "success" | "refunded" | "failed" | "retry" | "unknown" | "stillConfirming";
 
 /**
  * The view for the last status read from the backend. A success needs `succeeded` and nothing else is ever shown as one:
- * a payment that was refunded has its own neutral view. `exhausted`: the asking limit was reached.
+ * a payment that was refunded has its own neutral view. `refused`: the provider refused the last try and the payment
+ * still waits, so the person may try again in the same payment. `exhausted`: the asking limit was reached.
  */
-export function returnViewOf(status: string | null, exhausted: boolean): ReturnView {
+export function returnViewOf(
+  status: string | null,
+  exhausted: boolean,
+  refused = false,
+): ReturnView {
   if (status !== null && isPaid(status)) return "success";
   if (status !== null && isRefunded(status)) return "refunded";
   if (status !== null && isFailed(status)) return "failed";
   if (status === "unknown") return "unknown";
+  if (refused && (status === "pending" || status === "requires_action")) return "retry";
   return exhausted ? "stillConfirming" : "waiting";
 }
 

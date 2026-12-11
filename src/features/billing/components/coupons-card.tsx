@@ -1,7 +1,7 @@
 "use client";
 
 import { Tag } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import {
@@ -32,15 +32,39 @@ function useOffText() {
   };
 }
 
+/** The plans a limited coupon is for, by the name they are sold with (`null`: it is good for everything). */
+function useLimitText(planNames: Readonly<Record<string, string>>) {
+  const t = useTranslations("billing.coupons");
+  const format = useFormatter();
+  return (coupon: RedeemedCoupon): string | null => {
+    if (coupon.limitedToPlans === null) return null;
+    const names = coupon.limitedToPlans.flatMap((code) => planNames[code] ?? []);
+    return names.length === 0
+      ? t("limitedToSome")
+      : t("limited", { plans: format.list(names, { type: "conjunction" }) });
+  };
+}
+
 /**
  * The coupons of the company and the field to redeem one on its own. The same `Idempotency-Key` is kept while no clear
  * answer came back, so pressing again never redeems twice; a new code or a clear answer takes a new one.
  */
-export function CouponsCard({ coupons }: { coupons: readonly RedeemedCoupon[] }) {
+export function CouponsCard({
+  coupons,
+  planNames,
+  byProvider = false,
+}: {
+  coupons: readonly RedeemedCoupon[];
+  /** The plans on sale: code and name. */
+  planNames: Readonly<Record<string, string>>;
+  /** The provider charges the plan at its full price: with a coupon it stops, and the person pays the lower amount. */
+  byProvider?: boolean;
+}) {
   const t = useTranslations("billing.coupons");
   const problems = useTranslations("billing.checkout.coupon.problem");
   const router = useRouter();
   const off = useOffText();
+  const limits = useLimitText(planNames);
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<CouponProblem | null>(null);
   const [done, setDone] = useState(false);
@@ -84,6 +108,11 @@ export function CouponsCard({ coupons }: { coupons: readonly RedeemedCoupon[] })
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="m-0 text-sm text-muted">{t("description")}</p>
+        {byProvider ? (
+          <p className="m-0 text-sm" data-testid="coupons-by-provider">
+            {t("byProvider")}
+          </p>
+        ) : null}
         {coupons.length === 0 ? (
           <p className="m-0 text-sm" data-testid="coupons-empty">
             {t("empty")}
@@ -96,10 +125,15 @@ export function CouponsCard({ coupons }: { coupons: readonly RedeemedCoupon[] })
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface-2 px-3.5 py-2.5 text-sm"
                 data-testid="coupon-item"
               >
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-2">
                   <Tag aria-hidden="true" className="size-4 text-muted" />
                   <span className="font-semibold">{coupon.code}</span>
                   <span className="text-muted">{off(coupon)}</span>
+                  {coupon.limitedToPlans === null ? null : (
+                    <span className="text-muted" data-testid="coupon-limits">
+                      {limits(coupon)}
+                    </span>
+                  )}
                 </span>
                 <Badge tone={coupon.status === "active" ? "success" : "neutral"}>
                   {t(`status.${coupon.status}`)}

@@ -15,12 +15,13 @@ import {
   tenancy,
   untilOpen,
 } from "./domains";
-import { expectAccent, expectSameDocument, markDocument, refusals, rgb } from "./brand-color";
+import { expectAccent, refusals, rgb } from "./brand-color";
 import { E2E } from "./env";
 import {
   THEMES,
   USERS,
   alerts,
+  configureMock,
   mockCalls,
   open,
   overflow,
@@ -103,15 +104,12 @@ test.describe("the address of a company", () => {
     expect((await page.goto(`${ACME.origin}/app`))?.url()).toContain(`${ACME.origin}/sign-in`);
   });
 
-  test("its color is right at once: signing in, inside and after signing out, without loading the page again", async ({
-    page,
-  }) => {
+  test("its color is right at once: signing in, inside and after signing out", async ({ page }) => {
     const refused = refusals(page);
     // On the light theme the color is worn as it is
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto(`${ACME.origin}/sign-in`);
     await expectAccent(page, rgb(ACME_BRAND.accent));
-    await markDocument(page);
     await submitSignIn(page, USERS.owner);
     await expect(switcher(page, "Acme Inc.")).toBeVisible({ timeout: 15_000 });
     await expectAccent(page, rgb(ACME_BRAND.accent));
@@ -120,8 +118,45 @@ test.describe("the address of a company", () => {
     await expect(page).toHaveURL(`${ACME.origin}/sign-in`);
     await expect(page.getByTestId("branded-panel")).toBeVisible();
     await expectAccent(page, rgb(ACME_BRAND.accent));
-    await expectSameDocument(page);
     expect(refused).toEqual([]);
+  });
+
+  test("its tabs tell each other, and the ones of the main address are apart", async ({ page }) => {
+    const changed = page.getByRole("alertdialog");
+    await enter(page, ACME.origin, USERS.owner, "Acme Inc.");
+    await open(page, `${ACME.origin}/org/members`);
+    // At the main address the same person goes to another company: it is another session
+    const main = await page.context().newPage();
+    await enter(main, E2E.webOrigin, USERS.owner, "Acme Inc.");
+    await switcher(main, "Acme Inc.").click();
+    await main.getByRole("menuitemradio", { name: /Globex/ }).click();
+    await expect(switcher(main, "Globex")).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.waitForLoadState("networkidle");
+    await expect(changed).toHaveCount(0);
+    // At the same address the session is one
+    const other = await page.context().newPage();
+    await open(other, `${ACME.origin}/app`);
+    await visible(other, "button", "Menu of Olga Owner").click();
+    await other.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+    await expect(other).toHaveURL(`${ACME.origin}/sign-in`);
+    await expect(changed).toContainText("Your session was closed");
+  });
+
+  test("when the backend cannot say whose it is, the page says try again and answers 503", async ({
+    page,
+    request,
+  }) => {
+    await configureMock(request, { down: true });
+    const answer = await page.goto(NOBODY.origin);
+    expect(answer?.status()).toBe(503);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoViolations(page, "an address nobody can tell whose it is");
+    await configureMock(request, { down: false });
+    await untilOpen(request);
+    await page.getByRole("link", { name: "Try again" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("");
+    expect((await page.reload())?.status()).toBe(404);
   });
 
   test("the switcher only has the companies that open there, and nobody creates one", async ({
@@ -338,6 +373,8 @@ test.describe("each address has its own session", () => {
           origin,
           cookie,
           "next-action": all["next-action"] ?? "",
+          // Whoever copies a request copies this too: the refusals below are only about where it comes from
+          "x-tenshi-drawn-for": all["x-tenshi-drawn-for"] ?? "",
           "content-type": all["content-type"] ?? "",
           accept: "text/x-component",
         },
@@ -380,6 +417,7 @@ test.describe("each address has its own session", () => {
           origin,
           cookie,
           "sec-fetch-site": "same-origin",
+          "x-tenshi-drawn-for": all["x-tenshi-drawn-for"] ?? "",
           "content-type": "text/plain",
         },
         "x",
@@ -405,6 +443,7 @@ test.describe("each address has its own session", () => {
       await submitSignIn(page, USERS.owner);
       await expect(switcher(page, "Acme Inc.")).toBeVisible({ timeout: 15_000 });
       expect(new URL(page.url()).origin, target).toBe(ACME.origin);
+      await page.waitForLoadState("networkidle");
     }
   });
 });

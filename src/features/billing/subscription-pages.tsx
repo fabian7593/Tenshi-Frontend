@@ -82,7 +82,7 @@ async function pausePreviewFor(
 }
 
 /** `/billing`: the plan, its price, state and dates, how the next period is paid, and the actions. */
-export async function SubscriptionPage() {
+export async function SubscriptionPage({ searchParams }: { searchParams: Promise<Params> }) {
   const { access, billing } = await openBillingPage();
   if (access === null) return <NoAccess />;
   const [mine, catalog] = await Promise.all([getMySubscription(access.session), loadPublicPlans()]);
@@ -102,6 +102,7 @@ export async function SubscriptionPage() {
           single={access.context.tenancy === "single"}
           cancelReasons={billing.cancelReasons}
           pause={pause}
+          resumed={(await searchParams).resumed === "1"}
         />
       ) : (
         <LoadError />

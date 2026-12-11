@@ -67,5 +67,8 @@ export function cleanCouponCode(raw: string): string | null {
   return CODE.test(code) ? code : null;
 }
 
-/** Whether a coupon can ride with this checkout: a plan bought, or the next period paid by hand. */
-export const takesCoupon = (kind: string): boolean => kind === "buy" || kind === "renew";
+/** The coupon of the purchase on the screen: its code, and what it does (`null`: the backend did not say now). */
+export interface AppliedCoupon {
+  code: string;
+  quote: CouponQuote | null;
+}

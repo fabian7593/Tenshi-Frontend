@@ -60,11 +60,15 @@ export interface Method {
   token: string | null;
 }
 
-export const methodBody = (method: Method): Record<string, string> => ({
-  provider: method.provider,
-  flow: method.flow,
-  ...(method.token === null ? {} : { payment_method_token: method.token }),
-});
+/** `null`: there is nothing to charge (a free trial with no card, or a total of 0), so no way of paying is sent. */
+export const methodBody = (method: Method | null): Record<string, string> =>
+  method === null
+    ? {}
+    : {
+        provider: method.provider,
+        flow: method.flow,
+        ...(method.token === null ? {} : { payment_method_token: method.token }),
+      };
 
 /**
  * A call that creates a payment, and may send the person to the page of a provider. At the own domain of a company it says
@@ -100,7 +104,7 @@ export async function subscribe(
     trial: boolean;
     /** How many seats, only for a price per person. */
     seats?: number | null;
-    method: Method;
+    method: Method | null;
     /** A coupon to redeem with this purchase (the same key never redeems it twice). */
     couponCode?: string | null;
   },
@@ -148,14 +152,10 @@ export async function paySeats(
 /** `POST /me/subscription/renew`: pays one more period of the CURRENT subscription (the web sends neither plan nor price). */
 export async function renew(
   session: SessionData,
-  input: { method: Method; couponCode?: string | null },
+  method: Method | null,
   idempotencyKey: string,
 ): Promise<Result<PaymentAnswer, ApiError>> {
-  const body = {
-    ...methodBody(input.method),
-    ...(input.couponCode == null ? {} : { coupon_code: input.couponCode }),
-  };
-  return pay(session, "/me/subscription/renew", body, idempotencyKey);
+  return pay(session, "/me/subscription/renew", methodBody(method), idempotencyKey);
 }
 
 const detailWire = envelope(paymentWire);

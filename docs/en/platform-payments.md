@@ -19,7 +19,7 @@ again**, so hiding a button is a courtesy, not the protection.
 - Without **billing** or without **payments** in the backend: no screen and no links; the addresses answer 404.
 - Without the **manual** provider: payments can be read, but there is no **Approve** or **Reject** (the page says so).
 - With `PAYMENTS.COUPONS` off: no coupons screen and no link.
-- `single` or `multi`: with companies the column is **Account** (the company that paid); without them it is **User**.
+- `single` or `multi`: with companies the column is **Company** (the one that paid, with the email of the person who did it under it); without them it is **User**.
 
 ## The list of payments
 

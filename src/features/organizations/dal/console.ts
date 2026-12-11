@@ -28,6 +28,8 @@ const companyWire = z.object({
   members_count: z.number().nullish(),
   plan_code: text,
   plan_name: text,
+  /** 2.1w: its agency pays for it: the plan is the one of the agency and it has no subscription of its own. */
+  covered_by_agency: z.boolean().nullish(),
   subscription_status: text,
   /** 2.1p: the oldest active owner (null: none, like a client space its agency still owns) and how many it has. */
   owner: z.object({ id: z.string(), name: z.string(), email: z.string() }).nullish().catch(null),
@@ -51,6 +53,8 @@ export interface CompanyRow {
   createdDate: string;
   members: number;
   planName: string | null;
+  /** The agency that pays for this client space: the plan is the one of the agency. */
+  coveredBy: string | null;
   subscriptionStatus: string | null;
   /** The oldest active owner: its name (empty when the account has none) and email; `null` when it has none. */
   owner: { name: string; email: string } | null;
@@ -80,6 +84,7 @@ function toRow(wire: z.infer<typeof companyWire>): CompanyRow {
     createdDate: wire.created_date,
     members: wire.members_count ?? 0,
     planName: wire.plan_name ?? wire.plan_code ?? null,
+    coveredBy: wire.covered_by_agency === true ? (wire.agency?.name ?? null) : null,
     subscriptionStatus: wire.subscription_status ?? null,
   };
 }

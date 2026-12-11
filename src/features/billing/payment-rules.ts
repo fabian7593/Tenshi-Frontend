@@ -317,6 +317,8 @@ export interface MethodOption {
 export interface MethodNeeds {
   /** A trial with the card at the start: the provider must save a card without charging it. */
   savesCard: boolean;
+  /** It must be paid now (the saved card is tried again soon): a transfer takes days, and both would be charged. */
+  atOnce?: boolean;
 }
 
 /**

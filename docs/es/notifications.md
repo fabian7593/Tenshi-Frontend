@@ -45,7 +45,7 @@ recibe la versión de su idioma.
 
 Abre una notificación y verás una **pestaña por cada idioma activo** de la plataforma. Cada pestaña tiene los textos que lee la
 persona: el asunto, el mensaje del correo, el mensaje en la app y el botón. La pestaña dice «sin traducir» cuando ese idioma
-todavía no tiene versión.
+todavía no tiene versión. Abre en la pestaña de **tu** idioma; una fila de la lista que es una traducción abre en el suyo.
 
 1. Abre la pestaña de un idioma. Si no está traducida, pulsa **Escribir esta versión**: empieza con los textos del idioma por
    defecto, así traduces encima en vez de empezar de cero.

@@ -144,6 +144,9 @@ describe("checkoutAction", () => {
     const plain = await checkoutAction(input());
     expect(plain.blocked).toBeUndefined();
     expect(plain.view).toBeDefined();
+    // Bought for life in another tab: the reason has its own sentence
+    mocks.subscribe.mockResolvedValueOnce(http(409, "lifetime_plan"));
+    expect((await checkoutAction(input())).view?.reason).toBe("lifetime_plan");
     mocks.subscribe.mockResolvedValueOnce(http(409, "trial_not_available"));
     expect(await checkoutAction(input({ kind: "trial" }))).toEqual({ trialUnavailable: true });
     expect(mocks.subscribe).toHaveBeenLastCalledWith(
@@ -192,6 +195,69 @@ describe("checkoutAction", () => {
     expect(mocks.payChange).toHaveBeenCalledWith(
       { at: "token" },
       expect.objectContaining({ priceId: 3 }),
+      KEY,
+    );
+  });
+});
+
+describe("a payment with nothing to pay today", () => {
+  const free = { provider: null, flow: null } as const;
+  const none = {
+    ok: true,
+    value: {
+      payment: null,
+      nextAction: { type: "none", url: null },
+      subscription: { trialEndsAt: null, currentPeriodEnd: "2027-01-01T00:00:00Z" },
+    },
+  };
+
+  it("sends no way of paying for a plan, a trial or a next period that cost nothing", async () => {
+    mocks.subscribe.mockResolvedValue(none);
+    mocks.renew.mockResolvedValue(none);
+    expect((await checkoutAction(input(free))).outcome).toEqual({ kind: "done", payment: null });
+    expect(mocks.subscribe).toHaveBeenLastCalledWith(
+      { at: "token" },
+      expect.objectContaining({ method: null, trial: false }),
+      KEY,
+    );
+    await checkoutAction(input({ ...free, kind: "trial" }));
+    expect(mocks.subscribe).toHaveBeenLastCalledWith(
+      { at: "token" },
+      expect.objectContaining({ method: null, trial: true }),
+      KEY,
+    );
+    await checkoutAction(input({ ...free, kind: "renew", planCode: null, priceId: null }));
+    expect(mocks.renew).toHaveBeenLastCalledWith({ at: "token" }, null, KEY);
+  });
+
+  it("never sends without a way of paying what always charges", async () => {
+    for (const kind of ["change", "seats", "pack"] as const)
+      expect(
+        await checkoutAction(input({ ...free, kind, planCode: null, priceId: 3, seats: 6 })),
+      ).toEqual({ view: { kind: "refused" } });
+    // Half a way of paying is a broken form, not a free one
+    expect(await checkoutAction(input({ provider: null }))).toEqual({ view: { kind: "refused" } });
+  });
+
+  it("says nothing was charged when the backend has something to charge after all", async () => {
+    mocks.subscribe.mockResolvedValue(http(400));
+    expect(await checkoutAction(input(free))).toEqual({ nothingCharged: true });
+    // With a way of paying, a 400 is an ordinary refusal
+    expect(await checkoutAction(input())).toHaveProperty("view");
+  });
+
+  it("sends the coupon of a purchase, and of nothing else", async () => {
+    mocks.subscribe.mockResolvedValue(none);
+    await checkoutAction(input({ coupon: "save20" }));
+    expect(mocks.subscribe).toHaveBeenLastCalledWith(
+      { at: "token" },
+      expect.objectContaining({ couponCode: "SAVE20" }),
+      KEY,
+    );
+    await checkoutAction(input({ kind: "trial", coupon: "SAVE20" }));
+    expect(mocks.subscribe).toHaveBeenLastCalledWith(
+      { at: "token" },
+      expect.objectContaining({ couponCode: null }),
       KEY,
     );
   });

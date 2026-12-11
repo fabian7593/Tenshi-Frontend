@@ -46,6 +46,10 @@ test.describe("the brand of the company", () => {
     await expect(page.getByLabel("Display name")).toHaveValue("Acme Studio");
     // The shell wears the name of the company brand
     await expect(page.locator("aside").getByText("Acme Studio").first()).toBeVisible();
+    // And so does the tab of the browser, on every page of the session
+    await expect(page).toHaveTitle(/Acme Studio$/);
+    await open(page, "/billing");
+    await expect(page).toHaveTitle(/Acme Studio$/);
   });
 
   test("a color with low contrast is refused on its own field, and the preview shows both themes", async ({

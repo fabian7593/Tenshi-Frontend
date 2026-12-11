@@ -45,7 +45,7 @@ Menu: **Notification**, in the platform. It needs `notification.get_all` to see 
 
 Open a notification and you see one **tab for each active language** of the platform. Each tab has the texts a person reads:
 the subject, the message of the email, the message in the app and the button. A tab says «not translated» when that language
-has no version yet.
+has no version yet. It opens on the tab of **your** language; a row of the list that is a translation opens on its own.
 
 1. Open the tab of a language. If it is not translated, press **Write this version**: it starts with the texts of the default
    language, so you translate over them instead of starting from nothing.

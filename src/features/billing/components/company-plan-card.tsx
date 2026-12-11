@@ -23,8 +23,9 @@ export function CompanyPlanCard({
   seatsOn,
   permissions,
 }: {
-  company: { id: string; name: string };
-  /** `null`: the company is on the default plan and has no subscription of its own. */
+  /** `coveredBy`: the agency that pays for this client space. */
+  company: { id: string; name: string; coveredBy: string | null };
+  /** `null`: the company has no subscription of its own: it is on the default plan, or its agency pays. */
   row: SubscriptionRow | null;
   plans: readonly PlanChoice[];
   /** The app counts the people of a company: a gift may say how many fit. */
@@ -50,7 +51,11 @@ export function CompanyPlanCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {row === null ? (
-          <p className="m-0 text-sm text-muted">{t("companyCard.none")}</p>
+          <p className="m-0 text-sm text-muted">
+            {company.coveredBy === null
+              ? t("companyCard.none")
+              : t("companyCard.covered", { agency: company.coveredBy })}
+          </p>
         ) : (
           <DescriptionList
             items={[

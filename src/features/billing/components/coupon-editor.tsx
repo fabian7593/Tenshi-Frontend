@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Checkbox, DatePicker, Field, InlineAlert, Input, toast } from "@/components/ui";
@@ -42,13 +42,17 @@ export function CouponEditor({
   const t = useTranslations("billing.platformCoupons.editor");
   const errors = useErrorText();
   const locale = useLocale();
+  const zone = useTimeZone() ?? "UTC";
   const router = useRouter();
   const usage = useUsageText();
   const creating = coupon === null;
+  const typedIn = (currency: string) => ({
+    decimal: decimalSeparator(locale),
+    digits: minorDigits(currency),
+    zone,
+  });
   const [draft, setDraft] = useState<CouponDraft>(
-    coupon === null
-      ? EMPTY_COUPON_DRAFT
-      : draftOfCoupon(coupon, minorDigits(coupon.currency ?? "USD")),
+    coupon === null ? EMPTY_COUPON_DRAFT : draftOfCoupon(coupon, typedIn(coupon.currency ?? "USD")),
   );
   const [issues, setIssues] = useState<readonly ApiIssue[]>([]);
   const [notice, setNotice] = useState<string | undefined>(undefined);
@@ -59,10 +63,7 @@ export function CouponEditor({
   const readOnly = creating ? !has("coupon.create") : actions?.edit !== true;
   const fixed = !creating;
   const code = draft.currency.trim().toUpperCase();
-  const money = {
-    decimal: decimalSeparator(locale),
-    digits: minorDigits(/^[A-Z]{3}$/.test(code) ? code : "USD"),
-  };
+  const typed = typedIn(/^[A-Z]{3}$/.test(code) ? code : "USD");
   const set = <K extends keyof CouponDraft>(key: K, value: CouponDraft[K]) => {
     setDraft({ ...draft, [key]: value });
   };
@@ -74,7 +75,7 @@ export function CouponEditor({
 
   const save = () => {
     setNotice(undefined);
-    const found = couponIssues(draft, creating, money, new Date());
+    const found = couponIssues(draft, creating, typed, new Date());
     setIssues(found);
     if (found.length > 0) return;
     startTransition(async () => {

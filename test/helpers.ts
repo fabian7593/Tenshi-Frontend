@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
+import type { BackendClaims } from "@/lib/session/claims";
 import type { SealKey } from "@/lib/session/seal";
 import type { SessionContext } from "@/lib/session/context";
 
 export const key = (id: string): SealKey => ({ id, key: randomBytes(32) });
 
 /** Builds an unsigned JWT with the given claims (the web only reads exp, sid and org). */
-export function fakeJwt(claims: Record<string, unknown>): string {
+export function fakeJwt(claims: BackendClaims): string {
   const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${part({ alg: "none", typ: "JWT" })}.${part(claims)}.c2ln`;
 }
