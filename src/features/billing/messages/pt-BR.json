@@ -1377,7 +1377,9 @@
         "last_method_in_use": "É a única forma de uma assinatura que se renova sozinha: primeiro adicione outra.",
         "method_expired": "Esse cartão está vencido: adicione um novo.",
         "not_found": "Essa forma de pagamento não existe mais. Recarregue a página."
-      }
+      },
+      "savedCard": "Cartão salvo",
+      "card": "Cartão"
     }
   }
 }

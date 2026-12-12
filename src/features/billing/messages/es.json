@@ -1377,7 +1377,9 @@
         "last_method_in_use": "Es el único método de una suscripción que se renueva sola: primero agrega otro.",
         "method_expired": "Esa tarjeta está vencida: agrega una nueva.",
         "not_found": "Ese método ya no existe. Recarga la página."
-      }
+      },
+      "savedCard": "Tarjeta guardada",
+      "card": "Tarjeta"
     }
   }
 }

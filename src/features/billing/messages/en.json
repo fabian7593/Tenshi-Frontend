@@ -1377,7 +1377,9 @@
         "last_method_in_use": "It is the only method of a subscription that renews by itself: add another one first.",
         "method_expired": "That card has expired: add a new one.",
         "not_found": "That method no longer exists. Reload the page."
-      }
+      },
+      "savedCard": "Saved card",
+      "card": "Card"
     }
   }
 }

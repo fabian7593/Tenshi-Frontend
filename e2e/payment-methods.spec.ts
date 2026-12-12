@@ -22,6 +22,8 @@ test.describe("payment methods", () => {
     await expect(page.getByRole("link", { name: "Payment methods" }).first()).toBeVisible();
     await expect(page.getByText("No saved payment methods yet")).toBeVisible();
 
+    // The button says what it does (a text that is also a group of texts once showed its key)
+    await expect(page.getByTestId("method-add")).toHaveText("Add payment method");
     await page.getByTestId("method-add").click();
     await page.getByTestId("method-start").click();
     // The provider's page sends the person back, and the page confirms the method once
@@ -111,6 +113,20 @@ test.describe("payment methods", () => {
       .and(page.locator(":visible"))
       .click();
     await expect(page.getByRole("menuitem", { name: /Remove/ })).toBeVisible();
+  });
+
+  test("a card the provider never described still has a name", async ({ page, request }) => {
+    // A card saved before 2.1x keeps only its reference: no brand, no digits, no expiry
+    await methods(request, {
+      owner: SINGLE,
+      methods: [{ brand: "", last4: null, wallet: null, exp_month: null, exp_year: null }],
+    });
+    await signIn(page, USERS.client);
+    await open(page, "/billing/payment-methods");
+    const row = page.getByTestId("method-row");
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Saved card");
+    await expect(row.getByRole("button", { name: "Actions for Saved card" })).toBeVisible();
   });
 
   for (const theme of THEMES) {

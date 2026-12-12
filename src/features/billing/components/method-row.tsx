@@ -20,8 +20,10 @@ import {
 
 /** "Visa •••• 4242" or "Apple Pay (Visa •••• 4242)": how a person recognises the method. */
 export function useMethodName() {
+  const t = useTranslations("billing.methods");
   return (method: SavedMethodView): string => {
-    const name = brandName(method);
+    // A card the provider did not describe (one saved before 2.1x, or a provider that says nothing): never a blank row
+    const name = brandName(method) || (method.last4 === null ? t("savedCard") : t("card"));
     if (method.last4 === null) return name;
     if (method.wallet !== null) {
       const card = brandName({ brand: method.brand, wallet: null });

@@ -96,7 +96,7 @@ export function PaymentMethodsPanel({
             data-testid="method-add"
           >
             <Plus aria-hidden="true" />
-            {t("add")}
+            {t("add.title")}
           </Button>
         ) : null}
       </div>

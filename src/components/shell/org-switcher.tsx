@@ -181,7 +181,7 @@ export function OrgSwitcher({
       ) : (
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-          <DropdownMenuContent className="w-[min(22rem,calc(100vw-1.5rem))]">
+          <DropdownMenuContent className="w-max min-w-64 max-w-[min(26rem,calc(100vw-1.5rem))]">
             <OrgMenuList
               organizations={organizations}
               clientGroups={clientGroups}

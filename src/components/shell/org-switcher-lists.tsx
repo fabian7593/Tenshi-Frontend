@@ -182,7 +182,7 @@ export function OrgMenuList({
               className={pausedLook(organization)}
             >
               <OrganizationName organization={organization} />
-              <span className="ms-3">
+              <span className="ms-3 shrink-0">
                 <OrganizationState organization={organization} roleLabel={roleLabel} />
               </span>
             </DropdownMenuRadioItem>
