@@ -3,12 +3,12 @@
 import { Menu, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, IconButton } from "@/components/ui";
-import { frontendConfig } from "../../../tenshi-web.config";
 import { usePalette } from "./command-center";
 import { LanguageMenu } from "./language-menu";
 import { CreditsChip } from "@/features/credits/components/credits-chip";
 import { NotificationsButton } from "./notifications-button";
 import { OrgSwitcher } from "./org-switcher";
+import { placementOf } from "./placement";
 import { ThemeMenu } from "./theme-menu";
 import type { ShellProps, ShellTheme } from "./types";
 import { UserMenu } from "./user-menu";
@@ -28,13 +28,13 @@ export function Topbar({
   const t = useTranslations("shell");
   const palette = usePalette();
   const { actions } = props;
-  const { LAYOUT, THEME } = frontendConfig;
+  // Only the company, the credits, the notifications and the account by default: LAYOUT.TOPBAR adds the rest
   return (
     <header className="hidden items-center gap-3 border-b border-border bg-surface px-4 py-3 md:flex lg:px-7">
       <IconButton label={t("openMenu")} onClick={onOpenDrawer} className="lg:hidden">
         <Menu aria-hidden="true" />
       </IconButton>
-      {LAYOUT.COMMAND_PALETTE ? (
+      {placementOf("search") === "bar" ? (
         <Button
           variant="secondary"
           onClick={palette.open}
@@ -65,17 +65,22 @@ export function Topbar({
         ) : null}
         <CreditsChip />
         <NotificationsButton />
-        {THEME.USER_CAN_CHANGE ? (
+        {placementOf("theme") === "bar" ? (
           <ThemeMenu theme={theme} onChange={onThemeChange} setPreference={actions.setPreference} />
         ) : null}
-        {LAYOUT.LANGUAGE_SWITCHER ? (
+        {placementOf("language") === "bar" ? (
           <LanguageMenu
             locale={props.locale}
             locales={props.locales}
             setPreference={actions.setPreference}
           />
         ) : null}
-        <UserMenu user={props.user} actions={actions} />
+        <UserMenu
+          user={props.user}
+          actions={actions}
+          locale={props.locale}
+          locales={props.locales}
+        />
       </div>
     </header>
   );

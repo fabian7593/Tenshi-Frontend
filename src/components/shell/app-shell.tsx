@@ -10,9 +10,12 @@ import { LanguageMenu } from "./language-menu";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";
 import { PhoneBar } from "./phone-bar";
+import { placementOf } from "./placement";
+import { SearchEntry } from "./search-entry";
 import { Sidebar } from "./sidebar";
 import { TabBar } from "./tab-bar";
 import { Topbar } from "./topbar";
+import { ShellThemeContext } from "./theme-menu";
 import type { ShellProps, ShellTheme } from "./types";
 import { UserMenu } from "./user-menu";
 
@@ -37,92 +40,104 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
   };
   return (
     <CommandCenter groups={props.groups} signOut={props.actions.signOut}>
-      <a
-        href="#main"
-        className="sr-only z-[70] rounded-md bg-accent px-4 py-2 font-semibold text-accent-contrast focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
-      >
-        {t("skipToContent")}
-      </a>
-      <div
-        className={cn(
-          "min-h-dvh lg:grid",
-          collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[256px_minmax(0,1fr)]",
-        )}
-      >
-        <Sidebar props={props} collapsed={collapsed} onToggle={toggleSidebar} />
-        <div className="flex min-w-0 flex-col">
-          <Topbar
-            props={props}
-            theme={theme}
-            onThemeChange={setTheme}
-            onOpenDrawer={() => {
-              setDrawerOpen(true);
-            }}
-          />
-          <PhoneBar
-            props={props}
-            theme={theme}
-            onThemeChange={setTheme}
-            onOpenDrawer={
-              drawerMode
-                ? () => {
-                    setDrawerOpen(true);
-                  }
-                : undefined
-            }
-          />
-          <main
-            id="main"
-            tabIndex={-1}
-            className={cn(
-              "mx-auto flex w-full min-w-0 max-w-[1400px] flex-1 flex-col gap-5 px-4 pt-4 outline-none md:px-7 md:py-7",
-              drawerMode ? "pb-8" : "pb-28",
-            )}
-          >
-            {children}
-          </main>
-        </div>
-      </div>
-      {drawerMode ? null : <TabBar props={props} />}
-      <Sheet
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        side="left"
-        title={t("mainMenu")}
-        hideTitle
-      >
-        <div className="shrink-0">
-          <Logo
-            brand={props.companyBrand?.name ?? props.brand}
-            image={props.companyBrand?.logo ?? null}
-          />
-        </div>
-        <VScroll className="-mx-1 px-1 py-1">
-          <nav aria-label={t("mainMenu")}>
-            <NavList
-              groups={props.groups}
-              onNavigate={() => {
-                setDrawerOpen(false);
+      <ShellThemeContext.Provider value={{ theme, setTheme }}>
+        <a
+          href="#main"
+          className="sr-only z-[70] rounded-md bg-accent px-4 py-2 font-semibold text-accent-contrast focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+        >
+          {t("skipToContent")}
+        </a>
+        <div
+          className={cn(
+            "min-h-dvh lg:grid",
+            collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[256px_minmax(0,1fr)]",
+          )}
+        >
+          <Sidebar props={props} collapsed={collapsed} onToggle={toggleSidebar} />
+          <div className="flex min-w-0 flex-col">
+            <Topbar
+              props={props}
+              theme={theme}
+              onThemeChange={setTheme}
+              onOpenDrawer={() => {
+                setDrawerOpen(true);
               }}
             />
-          </nav>
-        </VScroll>
-        {drawerMode ? (
-          // Without the "More" sheet of the tab bar, language and account live at the foot of the drawer
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border pt-4 md:hidden">
-            {LAYOUT.LANGUAGE_SWITCHER ? (
-              <LanguageMenu
+            <PhoneBar
+              props={props}
+              theme={theme}
+              onThemeChange={setTheme}
+              onOpenDrawer={
+                drawerMode
+                  ? () => {
+                      setDrawerOpen(true);
+                    }
+                  : undefined
+              }
+            />
+            <main
+              id="main"
+              tabIndex={-1}
+              className={cn(
+                "mx-auto flex w-full min-w-0 max-w-[1400px] flex-1 flex-col gap-5 px-4 pt-4 outline-none md:px-7 md:py-7",
+                drawerMode ? "pb-8" : "pb-28",
+              )}
+            >
+              {children}
+            </main>
+          </div>
+        </div>
+        {drawerMode ? null : <TabBar props={props} />}
+        <Sheet
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          side="left"
+          title={t("mainMenu")}
+          hideTitle
+        >
+          <div className="shrink-0">
+            <Logo
+              brand={props.companyBrand?.name ?? props.brand}
+              image={props.companyBrand?.logo ?? null}
+            />
+          </div>
+          <SearchEntry
+            onOpen={() => {
+              setDrawerOpen(false);
+            }}
+          />
+          <VScroll className="-mx-1 px-1 py-1">
+            <nav aria-label={t("mainMenu")}>
+              <NavList
+                groups={props.groups}
+                onNavigate={() => {
+                  setDrawerOpen(false);
+                }}
+              />
+            </nav>
+          </VScroll>
+          {drawerMode ? (
+            // Without the "More" sheet of the tab bar, language and account live at the foot of the drawer
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border pt-4 md:hidden">
+              {placementOf("language") === "bar" ? (
+                <LanguageMenu
+                  locale={props.locale}
+                  locales={props.locales}
+                  setPreference={props.actions.setPreference}
+                />
+              ) : (
+                <span />
+              )}
+              <UserMenu
+                user={props.user}
+                actions={props.actions}
                 locale={props.locale}
                 locales={props.locales}
-                setPreference={props.actions.setPreference}
               />
-            ) : (
-              <span />
-            )}
-            <UserMenu user={props.user} actions={props.actions} />
-          </div>
-        ) : null}
-      </Sheet>
+            </div>
+          ) : null}
+        </Sheet>
+      </ShellThemeContext.Provider>
     </CommandCenter>
   );
 }

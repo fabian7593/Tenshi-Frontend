@@ -3,6 +3,9 @@ import { E2E } from "./env";
 import {
   USERS,
   alerts,
+  clickInMenu,
+  inLanguage,
+  openAccountMenu,
   configureMock,
   mockCalls,
   resetMock,
@@ -298,8 +301,7 @@ test.describe("theme and language", () => {
     await page.evaluate(() => {
       (window as unknown as { marker: number }).marker = 1;
     });
-    await visible(page, "button", "Language").click();
-    await page.getByRole("menuitemradio", { name: "Español" }).click();
+    await inLanguage(page, "Español", "es");
     await expect(page.getByRole("heading", { name: "Tu espacio de trabajo" })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
@@ -320,8 +322,10 @@ test.describe("theme and language", () => {
 
   test("the theme changes at once and survives a new sign-in", async ({ page, request }) => {
     await signIn(page, USERS.client);
-    await visible(page, "button", "Theme").click();
-    await page.getByRole("menuitemradio", { name: "Light" }).click();
+    // In the account menu by default (LAYOUT.TOPBAR.THEME)
+    await openAccountMenu(page);
+    await page.getByTestId("menu-theme").click();
+    await clickInMenu(page, page.getByRole("menuitemradio", { name: "Light" }));
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect
       .poll(async () =>

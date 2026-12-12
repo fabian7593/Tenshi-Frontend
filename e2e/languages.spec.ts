@@ -3,7 +3,10 @@ import {
   configureMock,
   emailTokens,
   mockCalls,
+  clickInMenu,
   open,
+  openAccountMenu,
+  openLanguages,
   resetMock,
   signIn,
   USERS,
@@ -101,8 +104,9 @@ test("an invitation goes in the language of who invites: the invited person may 
   request,
 }) => {
   await signIn(page, USERS.owner);
-  await visible(page, "button", "Language: English").click();
-  await page.getByRole("menuitemradio", { name: "日本語" }).click();
+  // Signed in, the language is in the account menu (LAYOUT.TOPBAR.LANGUAGE is off by default)
+  await openLanguages(page, "Language: English");
+  await clickInMenu(page, page.getByRole("menuitemradio", { name: "日本語" }));
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await open(page, "/org/invitations");
   await page.getByLabel("メールアドレス", { exact: true }).fill("yui@example.com");
@@ -133,4 +137,23 @@ test("the picker offers only the languages the backend also speaks, and none whe
   await open(page, "/account/preferences");
   await expect(page.getByRole("combobox", { name: "Theme" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Language" })).toHaveCount(0);
+});
+
+test("the top bar holds the company, the credits, the notifications and the account; the rest lives in the menus", async ({
+  page,
+}) => {
+  await signIn(page, USERS.owner);
+  // LAYOUT.TOPBAR is off by default: no search, theme or language buttons in the bar
+  await expect(visible(page, "button", "Search or run a command")).toHaveCount(0);
+  await expect(visible(page, "button", "Theme")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Language/ })).toHaveCount(0);
+  // The search at the top of the menu opens the same palette as Ctrl+K
+  await page.getByTestId("menu-search").and(page.locator(":visible")).click();
+  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  // The theme, from the account menu, changes the page at once
+  await openAccountMenu(page);
+  await page.getByTestId("menu-theme").click();
+  await clickInMenu(page, page.getByRole("menuitemradio", { name: "Dark" }));
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

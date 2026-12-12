@@ -6,6 +6,7 @@ import Link from "next/link";
 import { cn, IconButton, VScroll } from "@/components/ui";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";
+import { SearchEntry } from "./search-entry";
 import { frontendConfig } from "../../../tenshi-web.config";
 import type { ShellProps } from "./types";
 
@@ -43,6 +44,9 @@ export function Sidebar({
           withWordmark={!collapsed}
         />
       </Link>
+      <div className="w-full shrink-0 empty:hidden">
+        <SearchEntry collapsed={collapsed} />
+      </div>
       <VScroll className="-mx-1 px-1 py-2">
         <nav aria-label={t("mainMenu")} className="w-full">
           <NavList groups={props.groups} collapsed={collapsed} />

@@ -98,8 +98,37 @@ describe("shell by configuration", () => {
     });
     shell();
     expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
+    expect(screen.queryByTestId("menu-search")).toBeNull();
     expect(screen.queryByRole("button", { name: /theme/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /language/i })).toBeNull();
+  });
+
+  it("by default the top bar holds the company, the credits, the notifications and the account; the rest is elsewhere", async () => {
+    use({});
+    const { user } = shell();
+    expect(screen.queryByRole("button", { name: /Search or run a command/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Theme" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Language/ })).toBeNull();
+    // The search at the top of the menu, the theme and the language in the account menu
+    expect(screen.getByTestId("menu-search")).toHaveAccessibleName(/Search/);
+    await user.click(screen.getAllByRole("button", { name: /^Menu of/ })[0] as HTMLElement);
+    expect(screen.getByRole("menuitem", { name: /^Theme/ })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /^Language/ })).toBeInTheDocument();
+  });
+
+  it("LAYOUT.TOPBAR puts each extra back in the bar, and out of the menus", async () => {
+    use({ LAYOUT: { TOPBAR: { SEARCH: true, THEME: true, LANGUAGE: true } } });
+    const { user } = shell();
+    expect(
+      screen.getAllByRole("button", { name: /Search or run a command/ }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Theme" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /^Language/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("menu-search")).toBeNull();
+    await user.click(screen.getAllByRole("button", { name: /^Menu of/ })[0] as HTMLElement);
+    expect(screen.queryByRole("menuitem", { name: /^Theme/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /^Language/ })).toBeNull();
   });
 
   it("the public pages follow the same switches", () => {

@@ -46,14 +46,30 @@ nombra la ruta y nunca el valor.
 
 ### `LAYOUT`
 
-| Clave                     | Valores                        | Significado                                                                        |
-| ------------------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| `MOBILE_NAVIGATION`       | `tabs` (por defecto), `drawer` | Barra de pestañas abajo, o un botón de hamburguesa que abre un menú a la izquierda |
-| `SIDEBAR.COLLAPSIBLE`     | `true` (por defecto), `false`  | Muestra el botón que colapsa la barra lateral a iconos                             |
-| `SIDEBAR.START_COLLAPSED` | `true`, `false` (por defecto)  | Cómo empieza la barra para quien aún no eligió                                     |
-| `BREADCRUMB`              | `true` (por defecto), `false`  | El rastro de la página                                                             |
-| `COMMAND_PALETTE`         | `true` (por defecto), `false`  | El botón de búsqueda y `Ctrl+K`                                                    |
-| `LANGUAGE_SWITCHER`       | `true` (por defecto), `false`  | El menú de idioma                                                                  |
+| Clave                     | Valores                        | Significado                                                                                                                                    |
+| ------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MOBILE_NAVIGATION`       | `tabs` (por defecto), `drawer` | Barra de pestañas abajo, o un botón de hamburguesa que abre un menú a la izquierda                                                             |
+| `SIDEBAR.COLLAPSIBLE`     | `true` (por defecto), `false`  | Muestra el botón que colapsa la barra lateral a iconos                                                                                         |
+| `SIDEBAR.START_COLLAPSED` | `true`, `false` (por defecto)  | Cómo empieza la barra para quien aún no eligió                                                                                                 |
+| `BREADCRUMB`              | `true` (por defecto), `false`  | El rastro de la página                                                                                                                         |
+| `COMMAND_PALETTE`         | `true` (por defecto), `false`  | El botón de búsqueda y `Ctrl+K`                                                                                                                |
+| `LANGUAGE_SWITCHER`       | `true` (por defecto), `false`  | El menú de idioma                                                                                                                              |
+| `TOPBAR.SEARCH`           | `true`, `false` (por defecto)  | El botón de búsqueda en la barra superior. `false`: queda arriba en el menú (barra lateral, menú lateral, «Más»), y `Ctrl+K` sigue funcionando |
+| `TOPBAR.THEME`            | `true`, `false` (por defecto)  | El menú de tema en la barra superior. `false`: está en el menú de la cuenta, y en Preferencias                                                 |
+| `TOPBAR.LANGUAGE`         | `true`, `false` (por defecto)  | El menú de idioma en la barra superior. `false`: está en el menú de la cuenta, y en Preferencias                                               |
+
+**La barra superior.** Por defecto solo tiene la empresa, los créditos, las notificaciones y la cuenta, como Linear, Notion o
+Vercel. `COMMAND_PALETTE`, `THEME.USER_CAN_CHANGE` y `LANGUAGE_SWITCHER` apagan una función en todas partes; `TOPBAR` solo dice
+si va en la barra. Los créditos no son un interruptor: se muestran siempre que el SaaS usa créditos (el módulo `credits` está
+encendido) y la persona puede ver la billetera, aunque estén en 0.
+
+**¿Cuál elijo?** Pon un extra en la barra cuando la gente lo usa todos los días: la búsqueda en un producto con muchos registros
+que encontrar (un CRM, una mesa de ayuda), el idioma en un equipo que lo cambia seguido (soporte en varios países). Si no, deja
+la barra limpia:
+
+```json
+"LAYOUT": { "TOPBAR": { "SEARCH": true } }
+```
 
 ### `FEATURES`
 

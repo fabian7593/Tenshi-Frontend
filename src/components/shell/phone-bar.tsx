@@ -3,12 +3,12 @@
 import { Menu, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui";
-import { frontendConfig } from "../../../tenshi-web.config";
 import { usePalette } from "./command-center";
 import { Logo } from "./logo";
 import { CreditsChip } from "@/features/credits/components/credits-chip";
 import { NotificationsButton } from "./notifications-button";
 import { OrgSwitcher } from "./org-switcher";
+import { placementOf } from "./placement";
 import { ThemeMenu } from "./theme-menu";
 import type { ShellProps, ShellTheme } from "./types";
 
@@ -61,14 +61,14 @@ export function PhoneBar({
           />
         ) : null}
       </div>
-      {frontendConfig.LAYOUT.COMMAND_PALETTE ? (
+      {placementOf("search") === "bar" ? (
         <IconButton label={t("search")} variant="filled" tooltip={false} onClick={palette.open}>
           <Search aria-hidden="true" />
         </IconButton>
       ) : null}
       <CreditsChip />
       <NotificationsButton variant="filled" />
-      {frontendConfig.THEME.USER_CAN_CHANGE ? (
+      {placementOf("theme") === "bar" ? (
         <ThemeMenu
           theme={theme}
           onChange={onThemeChange}

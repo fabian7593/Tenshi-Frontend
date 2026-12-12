@@ -16,6 +16,22 @@ import {
 import { languageName } from "@/lib/i18n/languages";
 import type { ShellActions } from "./types";
 
+/** Chooses a language: saved, and the page renders again in it. */
+export function useLanguageChoice(locale: string, setPreference: ShellActions["setPreference"]) {
+  const t = useTranslations("shell");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const choose = (value: string) => {
+    if (value === locale) return;
+    startTransition(async () => {
+      const saved = await setPreference({ language: value });
+      if (!saved.ok) toast({ title: t("preferenceNotSaved"), tone: "danger" });
+      router.refresh();
+    });
+  };
+  return { choose, pending };
+}
+
 /**
  * Language menu: each language by its name in its own language. The page renders again in the new language without a full
  * reload. With one language there is nothing to choose, so there is no menu.
@@ -32,19 +48,9 @@ export function LanguageMenu({
   compact?: boolean;
 }) {
   const t = useTranslations("shell");
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { choose, pending } = useLanguageChoice(locale, setPreference);
   if (locales.length < 2) return null;
   const [name, region] = languageName(locale).split(" (");
-
-  const choose = (value: string) => {
-    if (value === locale) return;
-    startTransition(async () => {
-      const saved = await setPreference({ language: value });
-      if (!saved.ok) toast({ title: t("preferenceNotSaved"), tone: "danger" });
-      router.refresh();
-    });
-  };
 
   return (
     <DropdownMenu>

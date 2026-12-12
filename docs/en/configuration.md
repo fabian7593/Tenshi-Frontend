@@ -46,14 +46,30 @@ the path and never the value.
 
 ### `LAYOUT`
 
-| Key                       | Values                     | Meaning                                                             |
-| ------------------------- | -------------------------- | ------------------------------------------------------------------- |
-| `MOBILE_NAVIGATION`       | `tabs` (default), `drawer` | Bottom tab bar, or a hamburger button that opens a menu on the left |
-| `SIDEBAR.COLLAPSIBLE`     | `true` (default), `false`  | Shows the button that collapses the sidebar to icons                |
-| `SIDEBAR.START_COLLAPSED` | `true`, `false` (default)  | How the sidebar starts for a person who has not chosen yet          |
-| `BREADCRUMB`              | `true` (default), `false`  | The trail of the page                                               |
-| `COMMAND_PALETTE`         | `true` (default), `false`  | The search button and `Ctrl+K`                                      |
-| `LANGUAGE_SWITCHER`       | `true` (default), `false`  | The language menu                                                   |
+| Key                       | Values                     | Meaning                                                                                                                       |
+| ------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `MOBILE_NAVIGATION`       | `tabs` (default), `drawer` | Bottom tab bar, or a hamburger button that opens a menu on the left                                                           |
+| `SIDEBAR.COLLAPSIBLE`     | `true` (default), `false`  | Shows the button that collapses the sidebar to icons                                                                          |
+| `SIDEBAR.START_COLLAPSED` | `true`, `false` (default)  | How the sidebar starts for a person who has not chosen yet                                                                    |
+| `BREADCRUMB`              | `true` (default), `false`  | The trail of the page                                                                                                         |
+| `COMMAND_PALETTE`         | `true` (default), `false`  | The search button and `Ctrl+K`                                                                                                |
+| `LANGUAGE_SWITCHER`       | `true` (default), `false`  | The language menu                                                                                                             |
+| `TOPBAR.SEARCH`           | `true`, `false` (default)  | The search button in the top bar. `false`: it sits at the top of the menu (sidebar, drawer, "More"), and `Ctrl+K` still works |
+| `TOPBAR.THEME`            | `true`, `false` (default)  | The theme menu in the top bar. `false`: it is in the account menu, and in Preferences                                         |
+| `TOPBAR.LANGUAGE`         | `true`, `false` (default)  | The language menu in the top bar. `false`: it is in the account menu, and in Preferences                                      |
+
+**The top bar.** By default it holds only the company, the credits, the notifications and the account, as Linear, Notion or
+Vercel do. `COMMAND_PALETTE`, `THEME.USER_CAN_CHANGE` and `LANGUAGE_SWITCHER` turn a function off everywhere; `TOPBAR` only
+says whether it sits in the bar. The credits are not a switch: they show whenever the SaaS uses credits (the `credits` module is
+on) and the person may see the wallet, even at 0.
+
+**Which one do I choose?** Put an extra in the bar when people use it every day: the search for a product with many records to
+find (a CRM, a help desk), the language for a team that changes it often (support in several countries). Otherwise leave the
+bar clean:
+
+```json
+"LAYOUT": { "TOPBAR": { "SEARCH": true } }
+```
 
 ### `FEATURES`
 

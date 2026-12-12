@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, LogOutIcon, UserRound } from "lucide-react";
+import { Languages, LogOut, LogOutIcon, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -11,20 +11,36 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   IconButton,
 } from "@/components/ui";
+import { languageName } from "@/lib/i18n/languages";
+import { useLanguageChoice } from "./language-menu";
+import { placementOf } from "./placement";
 import { RoleLine } from "./role-note";
+import { THEMES, themeIcons, useShellTheme, useThemeChoice } from "./theme-menu";
 import type { ShellActions, ShellUser } from "./types";
 
-/** Menu of the person: account, sign out, and sign out everywhere (which asks first). */
+/**
+ * Menu of the person: account, the theme and the language when they are not in the top bar (`LAYOUT.TOPBAR`), sign out, and
+ * sign out everywhere (which asks first).
+ */
 export function UserMenu({
   user,
   actions,
+  locale,
+  locales,
 }: {
   user: ShellUser;
-  actions: Pick<ShellActions, "signOut" | "signOutEverywhere">;
+  actions: Pick<ShellActions, "signOut" | "signOutEverywhere" | "setPreference">;
+  locale: string;
+  locales: readonly string[];
 }) {
   const t = useTranslations("shell");
   const [confirming, setConfirming] = useState(false);
@@ -37,6 +53,7 @@ export function UserMenu({
           <IconButton
             label={t("userMenu", { name: user.name })}
             tooltip={false}
+            data-testid="user-menu"
             className="rounded-full"
           >
             <Avatar name={user.name} />
@@ -55,6 +72,8 @@ export function UserMenu({
               {t("account")}
             </Link>
           </DropdownMenuItem>
+          <PreferenceItems actions={actions} locale={locale} locales={locales} />
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() => {
               startTransition(() => actions.signOut());
@@ -86,6 +105,74 @@ export function UserMenu({
           startTransition(() => actions.signOutEverywhere());
         }}
       />
+    </>
+  );
+}
+
+/** The theme and the language as submenus of the account menu, each one when it is not in the top bar. */
+function PreferenceItems({
+  actions,
+  locale,
+  locales,
+}: {
+  actions: Pick<ShellActions, "setPreference">;
+  locale: string;
+  locales: readonly string[];
+}) {
+  const t = useTranslations("shell");
+  const shellTheme = useShellTheme();
+  const chooseTheme = useThemeChoice(
+    shellTheme?.setTheme ?? (() => undefined),
+    actions.setPreference,
+  );
+  const language = useLanguageChoice(locale, actions.setPreference);
+  const withTheme = shellTheme !== null && placementOf("theme") === "elsewhere";
+  const withLanguage = locales.length > 1 && placementOf("language") === "elsewhere";
+  if (!withTheme && !withLanguage) return null;
+  const ThemeIcon = themeIcons[shellTheme?.theme ?? "system"];
+  return (
+    <>
+      {withTheme ? (
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger data-testid="menu-theme">
+            <ThemeIcon aria-hidden="true" />
+            {t("theme")}
+            <span className="ms-auto ps-3 text-[13px] text-muted">
+              {t(`themes.${shellTheme.theme}`)}
+            </span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={shellTheme.theme} onValueChange={chooseTheme}>
+              {THEMES.map((value) => (
+                <DropdownMenuRadioItem key={value} value={value}>
+                  {t(`themes.${value}`)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      ) : null}
+      {withLanguage ? (
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger
+            data-testid="menu-language"
+            aria-busy={language.pending || undefined}
+          >
+            <Languages aria-hidden="true" />
+            {t("language")}
+            <span className="ms-auto ps-3 text-[13px] text-muted">{languageName(locale)}</span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={locale} onValueChange={language.choose}>
+              {locales.map((value) => (
+                <DropdownMenuRadioItem key={value} value={value} lang={value}>
+                  {languageName(value)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      ) : null}
     </>
   );
 }

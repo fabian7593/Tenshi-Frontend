@@ -251,7 +251,12 @@
         },
         "BREADCRUMB": true,
         "COMMAND_PALETTE": true,
-        "LANGUAGE_SWITCHER": true
+        "LANGUAGE_SWITCHER": true,
+        "TOPBAR": {
+          "SEARCH": false,
+          "THEME": false,
+          "LANGUAGE": false
+        }
       },
       "type": "object",
       "properties": {
@@ -292,6 +297,29 @@
         "LANGUAGE_SWITCHER": {
           "default": true,
           "type": "boolean"
+        },
+        "TOPBAR": {
+          "default": {
+            "SEARCH": false,
+            "THEME": false,
+            "LANGUAGE": false
+          },
+          "type": "object",
+          "properties": {
+            "SEARCH": {
+              "default": false,
+              "type": "boolean"
+            },
+            "THEME": {
+              "default": false,
+              "type": "boolean"
+            },
+            "LANGUAGE": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

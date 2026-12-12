@@ -9,6 +9,8 @@ import { cn, Sheet, VScroll } from "@/components/ui";
 import { iconFor } from "./icons";
 import { LanguageMenu } from "./language-menu";
 import { isEntryActive, NavList } from "./nav-list";
+import { placementOf } from "./placement";
+import { SearchEntry } from "./search-entry";
 import type { ShellProps } from "./types";
 import { UserMenu } from "./user-menu";
 
@@ -60,6 +62,11 @@ export function TabBar({ props }: { props: ShellProps }) {
         </button>
       </nav>
       <Sheet open={moreOpen} onOpenChange={setMoreOpen} side="bottom" title={t("shell.more")}>
+        <SearchEntry
+          onOpen={() => {
+            setMoreOpen(false);
+          }}
+        />
         <VScroll className="-mx-1 px-1 py-1">
           <nav aria-label={t("shell.fullMenu")}>
             <NavList
@@ -71,12 +78,22 @@ export function TabBar({ props }: { props: ShellProps }) {
           </nav>
         </VScroll>
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border pt-4">
-          <LanguageMenu
+          {/* The language sits here when it belongs to the bar; otherwise it is in the account menu */}
+          {placementOf("language") === "bar" ? (
+            <LanguageMenu
+              locale={props.locale}
+              locales={props.locales}
+              setPreference={props.actions.setPreference}
+            />
+          ) : (
+            <span />
+          )}
+          <UserMenu
+            user={props.user}
+            actions={props.actions}
             locale={props.locale}
             locales={props.locales}
-            setPreference={props.actions.setPreference}
           />
-          <UserMenu user={props.user} actions={props.actions} />
         </div>
       </Sheet>
     </>

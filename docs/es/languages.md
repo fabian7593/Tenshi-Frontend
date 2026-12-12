@@ -48,7 +48,7 @@ Cada idioma muestra su nombre en su propio idioma: quien no lee inglés igual en
 pueden llegar los correos. Si el backend no responde, ofrece los de `I18N.LOCALES`. Con un solo idioma no hay selector en ninguna
 parte: ni en el encabezado, ni en las páginas públicas, ni en Preferencias.
 
-`LAYOUT.LANGUAGE_SWITCHER: false` quita el menú del encabezado y de las páginas públicas, y deja la elección en Preferencias.
+El idioma está en el menú de la cuenta, o en la barra superior con `LAYOUT.TOPBAR.LANGUAGE: true`. `LAYOUT.LANGUAGE_SWITCHER: false` quita el menú de ambos lugares y de las páginas públicas, y deja la elección en Preferencias.
 
 ## Qué se traduce y qué no
 

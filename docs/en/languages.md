@@ -49,7 +49,7 @@ languages of `I18N.LOCALES` that the backend also has (`languages` of `GET /app/
 language the emails cannot come in. If the backend does not answer, it offers the ones of `I18N.LOCALES`. With a single language
 there is no picker at all: neither in the header, nor on the public pages, nor in Preferences.
 
-`LAYOUT.LANGUAGE_SWITCHER: false` takes the menu out of the header and the public pages, and leaves the choice in Preferences.
+The language is in the account menu, or in the top bar with `LAYOUT.TOPBAR.LANGUAGE: true`. `LAYOUT.LANGUAGE_SWITCHER: false` takes the menu out of both and of the public pages, and leaves the choice in Preferences.
 
 ## What is translated and what is not
 

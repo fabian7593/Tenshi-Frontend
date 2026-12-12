@@ -42,7 +42,8 @@ looks like a secret. Validated with zod at build and at start, from the same sch
     "SIDEBAR": { "COLLAPSIBLE": true, "START_COLLAPSED": false },
     "BREADCRUMB": true,
     "COMMAND_PALETTE": true,
-    "LANGUAGE_SWITCHER": true
+    "LANGUAGE_SWITCHER": true,
+    "TOPBAR": { "SEARCH": false, "THEME": false, "LANGUAGE": false }
   },
   "FEATURES": {
     "REGISTRATION": "auto",
@@ -68,6 +69,7 @@ looks like a secret. Validated with zod at build and at start, from the same sch
 | `THEME.MODE` | `"system"` (follows the device), `"light"` or `"dark"` |
 | `THEME.USER_CAN_CHANGE` | `true` shows the theme switcher and saves the choice of each person; `false` fixes `THEME.MODE` for everybody: no switcher, and the saved preference is ignored |
 | `LAYOUT.MOBILE_NAVIGATION` | `"tabs"` (bottom tab bar) or `"drawer"` (left hamburger menu) |
+| `LAYOUT.TOPBAR.*` | `SEARCH`, `THEME`, `LANGUAGE`: whether each extra sits in the top bar (default `false`: only the company, the credits, the notifications and the account). Out of the bar it still works: the search at the top of the menu and `Ctrl+K`, the theme and the language in the account menu and in Preferences |
 | `FEATURES.*` | `"auto"` follows the backend; `false` hides it even if the backend offers it; `true` only where the web alone decides (pages that need nothing from the backend) |
 | `I18N.LOCALES` | The languages of the web, out of `en`, `es`, `pt-BR`, `zh-CN`, `ja` (section 8). With one, there is no picker anywhere |
 | `I18N.DEFAULT_LOCALE` | One of `I18N.LOCALES`: what a person sees when neither the account, the cookie nor the browser says one of them |
@@ -178,7 +180,7 @@ carries the language.
   `zh-CN`; `es-419` → `es`; `ja-JP` → `ja`. **Traditional Chinese is not supported and never falls to Simplified**: `zh-TW`,
   `zh-HK`, `zh-MO` and `zh-Hant` get the next language of the browser or the default. A bare `zh` that comes with one of them
   is not Simplified either.
-- **The picker** (header, public pages, Preferences) names each language in its own language and offers `I18N.LOCALES` ∩
+- **The picker** (account menu or header, public pages, Preferences) names each language in its own language and offers `I18N.LOCALES` ∩
   `languages` of `GET /app/capabilities`; without an answer, `I18N.LOCALES`. With one language it does not exist.
   `LAYOUT.LANGUAGE_SWITCHER: false` leaves only the one of Preferences.
 - **A change of language** applies at once without losing the page, is saved in the account, and shows no "saved" notice: the

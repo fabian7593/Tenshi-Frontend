@@ -55,6 +55,8 @@ const pageFeature = z.boolean();
 
 export { LEGAL_SOURCES } from "./legal";
 
+const offByDefault = z.boolean().default(false);
+
 export const frontendConfigSchema = z
   .object({
     $schema: z.string().optional(),
@@ -108,6 +110,11 @@ export const frontendConfigSchema = z
         BREADCRUMB: z.boolean().default(true),
         COMMAND_PALETTE: z.boolean().default(true),
         LANGUAGE_SWITCHER: z.boolean().default(true),
+        // Which extras sit in the top bar; out of it they still work (the menu, the account menu, Preferences)
+        TOPBAR: z
+          .object({ SEARCH: offByDefault, THEME: offByDefault, LANGUAGE: offByDefault })
+          .strict()
+          .default({ SEARCH: false, THEME: false, LANGUAGE: false }),
       })
       .strict()
       .default({
@@ -116,6 +123,7 @@ export const frontendConfigSchema = z
         BREADCRUMB: true,
         COMMAND_PALETTE: true,
         LANGUAGE_SWITCHER: true,
+        TOPBAR: { SEARCH: false, THEME: false, LANGUAGE: false },
       }),
     FEATURES: z
       .object({

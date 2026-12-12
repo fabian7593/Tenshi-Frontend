@@ -219,6 +219,23 @@ describe("AppShell menu", () => {
   });
 });
 
+/**
+ * A submenu of the account menu, by keyboard (jsdom has no geometry: a pointer that leaves the trigger closes it, while a real
+ * browser keeps it open across its grace area; the e2e tests click it).
+ */
+async function openSubmenu(user: ReturnType<typeof renderShell>["user"], name: RegExp) {
+  screen.getByRole("menuitem", { name }).focus();
+  await user.keyboard("{ArrowRight}");
+}
+async function pickFocused(user: ReturnType<typeof renderShell>["user"], option: string) {
+  (await screen.findByRole("menuitemradio", { name: option })).focus();
+  await user.keyboard("{Enter}");
+}
+async function choose(user: ReturnType<typeof renderShell>["user"], name: RegExp, option: string) {
+  await openSubmenu(user, name);
+  await pickFocused(user, option);
+}
+
 describe("AppShell top bar", () => {
   it("shows the organization switcher only in multi-tenant mode", () => {
     const { unmount } = renderShell(makeProps());
@@ -254,11 +271,13 @@ describe("AppShell top bar", () => {
     expect(props.actions.switchOrganization).toHaveBeenCalledWith("o2");
   });
 
-  it("changes the theme at once and saves it", async () => {
+  it("changes the theme at once from the account menu and saves it", async () => {
     const props = makeProps();
     const { user } = renderShell(props);
-    await user.click(screen.getAllByRole("button", { name: "Theme" })[0] as HTMLElement);
-    await user.click(screen.getByRole("menuitemradio", { name: "Dark" }));
+    // Out of the top bar by default (LAYOUT.TOPBAR.THEME)
+    expect(screen.queryByRole("button", { name: "Theme" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Menu of Ana Rojas" }));
+    await choose(user, /^Theme/, "Dark");
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     expect(props.actions.setPreference).toHaveBeenCalledWith({ theme: "dark" });
   });
@@ -267,19 +286,19 @@ describe("AppShell top bar", () => {
     const props = makeProps();
     vi.mocked(props.actions.setPreference).mockResolvedValue({ ok: false });
     const { user } = renderShell(props);
-    await user.click(screen.getAllByRole("button", { name: "Theme" })[0] as HTMLElement);
-    await user.click(screen.getByRole("menuitemradio", { name: "Light" }));
+    await user.click(screen.getByRole("button", { name: "Menu of Ana Rojas" }));
+    await choose(user, /^Theme/, "Light");
     expect(await screen.findByText(/could not be saved/)).toBeInTheDocument();
   });
 
   it("changes the language and renders again without a reload", async () => {
     const props = makeProps();
     const { user } = renderShell(props);
-    await user.click(
-      screen.getAllByRole("button", { name: "Language: English" })[0] as HTMLElement,
-    );
-    expect(screen.getByRole("menuitemradio", { name: "English" })).toBeChecked();
-    await user.click(screen.getByRole("menuitemradio", { name: "Español" }));
+    expect(screen.queryByRole("button", { name: "Language: English" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Menu of Ana Rojas" }));
+    await openSubmenu(user, /^Language/);
+    expect(await screen.findByRole("menuitemradio", { name: "English" })).toBeChecked();
+    await pickFocused(user, "Español");
     expect(props.actions.setPreference).toHaveBeenCalledWith({ language: "es" });
     await waitFor(() => {
       expect(navigation.refresh).toHaveBeenCalled();
