@@ -337,7 +337,24 @@
     "notificationsError": "通知を読み込めませんでした。",
     "notificationsRetry": "再試行",
     "notificationsLoading": "読み込み中…",
-    "viewAll": "すべて見る"
+    "viewAll": "すべて見る",
+    "role": {
+      "only": "ロール：{role}",
+      "inCompany": "{company} の {role}",
+      "inClient": "{company} の {role}（{agency} 経由）",
+      "about": "{role} ができること",
+      "at": "{company}",
+      "atClient": "{company}（{agency} 経由）",
+      "whoChanges": "変更できるのは管理者だけです。",
+      "whoChangesCompany": "会社ごとに異なる場合があります。変更できるのはこの会社のチームを管理する人だけです。",
+      "help": {
+        "super_admin": "プラットフォームのオーナー：すべての会社、プラン、支払い、アプリの設定を管理します。",
+        "admin": "アプリを管理します：ユーザー、ロール、設定。プラットフォームのオーナーだけのものには触れません。",
+        "owner": "会社のオーナー：チーム、ロール、請求、会社のデータを管理します。会社を引き継いだり閉じたりできるのはオーナーだけです。",
+        "client": "アプリを使い、自分のアカウントを管理します。ほかの人は管理しません。",
+        "custom": "このアプリ用、または会社が作ったロールです。できることはロールを管理する人が決めました。メニューには開けるものだけが表示されます。"
+      }
+    }
   },
   "auth": {
     "brand": {

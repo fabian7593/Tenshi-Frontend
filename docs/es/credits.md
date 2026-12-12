@@ -75,6 +75,14 @@ Un tipo que el backend agregue después se muestra con su propio código, nunca 
 fecha, el tipo, el monto (con signo), el saldo después y el detalle. Una fila que gastó una acción dice **cuál**, con el mismo
 nombre de la lista de precios (una acción que ya no está en esa lista muestra su código).
 
+Las columnas son **Fecha**, **Tipo**, **Créditos** (con signo: verde suma, rojo resta), **Pagado** (el dinero de una
+compra, escrito en el idioma de la página; un guion en cualquier otro movimiento), **Saldo después** y **Detalle**. Una fila
+abre su detalle con un clic, y su fecha es un botón, así el teclado también llega: el movimiento con su hora, el saldo y los
+créditos disponibles después, y para una compra lo pagado, con qué (**Visa •••• 4242**, **Apple Pay**), el estado del pago, su
+referencia y el recibo: **Ver recibo** y **Descargar recibo (PDF)**, el mismo PDF de `/billing/receipts`. Quien no puede leer
+recibos ve el dinero pero no los enlaces. Así muestran una compra de créditos Stripe, OpenAI o Twilio: los créditos en el
+libro, el dinero y la factura a un clic (backend 2.1x, `payment` de cada fila de compra).
+
 ### El chip de saldo
 
 En la barra superior (y la del teléfono) un chip pequeño muestra los créditos disponibles y lleva a `/credits`. Se oculta sin el

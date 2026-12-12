@@ -47,6 +47,21 @@ const rowWire = z.object({
   reference: z.string().nullish(),
   action: z.string().nullish(),
   created_date: z.string(),
+  /** Backend 2.1x: the payment of a purchase; null for any other movement. */
+  payment: z
+    .object({
+      id: z.number().int(),
+      reference: z.string().nullish(),
+      amount: z.number().int(),
+      amount_display: z.string().nullish(),
+      currency: z.string(),
+      status: z.string(),
+      receipt_id: z.union([z.string(), z.number()]).nullish(),
+      method: z
+        .object({ type: z.string(), brand: z.string().nullish(), last4: z.string().nullish() })
+        .nullish(),
+    })
+    .nullish(),
 });
 
 export const toLedgerRow = (wire: z.infer<typeof rowWire>): LedgerRow => ({
@@ -60,6 +75,26 @@ export const toLedgerRow = (wire: z.infer<typeof rowWire>): LedgerRow => ({
   reference: wire.reference ?? null,
   action: wire.action ?? null,
   createdAt: wire.created_date,
+  payment:
+    wire.payment == null
+      ? null
+      : {
+          id: wire.payment.id,
+          reference: wire.payment.reference ?? null,
+          amount: wire.payment.amount,
+          amountDisplay: wire.payment.amount_display ?? "",
+          currency: wire.payment.currency,
+          status: wire.payment.status,
+          receiptId: wire.payment.receipt_id == null ? null : String(wire.payment.receipt_id),
+          method:
+            wire.payment.method == null
+              ? null
+              : {
+                  type: wire.payment.method.type,
+                  brand: wire.payment.method.brand ?? "",
+                  last4: wire.payment.method.last4 ?? null,
+                },
+        },
 });
 
 /**

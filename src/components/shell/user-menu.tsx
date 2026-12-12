@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
   IconButton,
 } from "@/components/ui";
+import { RoleLine } from "./role-note";
 import type { ShellActions, ShellUser } from "./types";
 
 /** Menu of the person: account, sign out, and sign out everywhere (which asks first). */
@@ -45,6 +46,7 @@ export function UserMenu({
           <DropdownMenuLabel className="flex flex-col gap-0.5 normal-case tracking-normal">
             <span className="text-sm font-semibold text-text">{user.name}</span>
             <span className="break-all text-[13px] font-normal text-muted">{user.email}</span>
+            {user.role == null ? null : <RoleLine role={user.role} />}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>

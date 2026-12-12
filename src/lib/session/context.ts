@@ -17,7 +17,14 @@ export interface SupportVisit {
 
 export interface SessionContext {
   user: { id: string; email: string; name: string };
-  role: { code: string; name: string; level: number; systemKey: SystemKey | null };
+  role: {
+    code: string;
+    name: string;
+    level: number;
+    systemKey: SystemKey | null;
+    /** What the role lets the person do, when it has a description (backend 2.1x). */
+    description?: string | null;
+  };
   /**
    * Multi-tenant only; `null` when the account is not working inside a company yet. `kind`: `agency` (the company has
    * client workspaces), `client` (the person came in through the agency) or `standard`.
@@ -90,6 +97,8 @@ export const meContextSchema = z.object({
     name: z.string().nullable(),
     level: z.number(),
     system_key: z.enum(["super_admin", "admin", "client", "owner"]).nullable(),
+    /** Backend 2.1x: what the role lets the person do (translated for the roles Tenshi ships); `null` when none. */
+    description: z.string().nullish(),
   }),
   organization: z
     .object({
@@ -165,6 +174,7 @@ export function contextFromWire(wire: MeContextWire): SessionContext {
       name: wire.role.name ?? "",
       level: wire.role.level,
       systemKey: wire.role.system_key,
+      description: wire.role.description ?? null,
     },
     organization:
       wire.organization === null
@@ -267,4 +277,27 @@ export function landingPath(context: SessionContext): AreaPath {
   if (key === "admin") return context.tenancy === "single" ? "/platform" : "/org";
   if (key === "owner") return "/org";
   return "/app";
+}
+
+/**
+ * The role of the person to show (the account menu, the profile): its name, its kind, its description, and where it
+ * applies. `null` when the role has no name (it no longer exists): a code such as `org_owner` means nothing to a person.
+ */
+export function shownRole(context: SessionContext): {
+  name: string;
+  key: string | null;
+  description: string | null;
+  organization: string | null;
+  agency: string | null;
+} | null {
+  const name = context.role.name.trim();
+  if (name === "") return null;
+  const organization = context.organization?.name.trim() ?? "";
+  return {
+    name,
+    key: context.role.systemKey,
+    description: context.role.description ?? null,
+    organization: context.tenancy === "multi" && organization !== "" ? organization : null,
+    agency: context.agencyAccess?.agencyName ?? null,
+  };
 }

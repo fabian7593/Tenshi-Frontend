@@ -337,7 +337,24 @@
     "notificationsError": "无法加载通知。",
     "notificationsRetry": "重试",
     "notificationsLoading": "正在加载…",
-    "viewAll": "查看全部"
+    "viewAll": "查看全部",
+    "role": {
+      "only": "角色：{role}",
+      "inCompany": "{company} 的 {role}",
+      "inClient": "{company} 的 {role}（通过 {agency}）",
+      "about": "{role} 可以做什么",
+      "at": "在 {company}",
+      "atClient": "在 {company}（通过 {agency}）",
+      "whoChanges": "只有管理员可以更改。",
+      "whoChangesCompany": "在每个公司可能不同。只有管理这个公司团队的人可以更改。",
+      "help": {
+        "super_admin": "平台所有者：管理所有公司、套餐、付款和应用设置。",
+        "admin": "管理应用：人员、角色和设置。仅属于平台所有者的内容不在其范围内。",
+        "owner": "公司所有者：管理团队、角色、账单和公司数据。只有所有者可以移交或关闭公司。",
+        "client": "使用应用并管理自己的账户。不管理其他人。",
+        "custom": "为此应用或由你的公司创建的角色。它能做什么由管理角色的人决定：菜单只显示它能打开的内容。"
+      }
+    }
   },
   "auth": {
     "brand": {

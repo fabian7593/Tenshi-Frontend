@@ -35,6 +35,23 @@ export interface LedgerRow {
   /** The code of the action that held or spent the credits (`export_pdf`); `null` for the rest (AI calls, plans, packs). */
   action: string | null;
   createdAt: string;
+  /** The payment of a purchase (backend 2.1x); `null` for every other movement. */
+  payment: LedgerPayment | null;
+  /** What was paid, written by the page in its language ("US$9.99"); `null` when nothing was paid. */
+  paid?: string | null;
+}
+
+/** The payment behind a purchase of credits: what, how and its receipt. Amount in minor units. */
+export interface LedgerPayment {
+  id: number;
+  reference: string | null;
+  amount: number;
+  amountDisplay: string;
+  currency: string;
+  status: string;
+  /** The receipt to open and download; `null` when this person may not read receipts or there is none. */
+  receiptId: string | null;
+  method: { type: string; brand: string; last4: string | null } | null;
 }
 
 /** One page of the ledger. */

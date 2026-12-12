@@ -12,6 +12,8 @@ import { BillingDetailsForm } from "./components/billing-details-form";
 import { CouponsCard } from "./components/coupons-card";
 import { PaymentDetail } from "./components/payment-detail";
 import { PaymentsTable } from "./components/payments-table";
+import { PaymentMethodsPanel } from "./components/payment-methods";
+import { listSavedMethods } from "./dal/payment-methods";
 import { ReceiptDetail } from "./components/receipt-view";
 import { ReceiptsList } from "./components/receipts-list";
 import { getBillingDetails } from "./dal/billing-details";
@@ -22,6 +24,7 @@ import { getReceipt, listReceipts } from "./dal/receipts";
 import { loadPublicPlans } from "./dal/plans";
 import { PAYMENTS_TABLE } from "./payment-list-rules";
 import { proofLimitsOf } from "./proof-rules";
+import { METHOD_RETURN_KEYS, returnParamsOf } from "./return-rules";
 import { methodsOf } from "./provider-adapters";
 import { openBillingPage } from "./subscription-pages";
 import { billingTabs } from "./tabs";
@@ -194,6 +197,38 @@ export async function BillingDetailsPage() {
         <LoadError />
       )}
       {details.ok ? <InlineAlert tone="info">{t("explain")}</InlineAlert> : null}
+    </MoneyFrame>
+  );
+}
+
+/** `/billing/payment-methods`: the saved cards and wallets of the payer, the principal and the backup. */
+export async function PaymentMethodsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const opened = await openMoneyPage();
+  if (opened.denied) return notFound();
+  const [t, billing, query] = await Promise.all([
+    getTranslations("billing.methods"),
+    loadBilling(),
+    searchParams,
+  ]);
+  if (!billing.paymentMethods) notFound();
+  const methods = await listSavedMethods(opened.access.session);
+  const raw = typeof query.added === "string" ? query.added : "";
+  return (
+    <MoneyFrame title={t("title")} description={t("description")} crumb={t("crumb")}>
+      {methods.ok ? (
+        <PaymentMethodsPanel
+          view={methods.value}
+          canManage={canManageBilling(opened.access.context)}
+          added={idOf(raw)}
+          returned={returnParamsOf(query, METHOD_RETURN_KEYS)}
+        />
+      ) : (
+        <LoadError />
+      )}
     </MoneyFrame>
   );
 }

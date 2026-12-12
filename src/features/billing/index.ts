@@ -11,6 +11,7 @@ export { CheckoutPage, ReturnPage } from "./checkout-pages";
 export {
   BillingDetailsPage,
   PaymentDetailPage,
+  PaymentMethodsPage,
   PaymentsPage,
   ReceiptDetailPage,
   ReceiptsPage,

@@ -22,6 +22,22 @@ export interface ShellGroup {
 export interface ShellUser {
   name: string;
   email: string;
+  /** The role of the person where they are now (`null` when the backend names none). */
+  role?: ShellRole | null;
+}
+
+/** The role of the person in the account menu and on the profile: shown, never used to decide anything. */
+export interface ShellRole {
+  /** Its name in the language of the page, as the backend sends it. */
+  name: string;
+  /** The kind of role every Tenshi app has (`super_admin`, `admin`, `owner`, `client`), or `null` for another one. */
+  key: string | null;
+  /** What it lets the person do, when the role has a description; the web writes its own text otherwise. */
+  description: string | null;
+  /** The company the role is in (multi-tenant); `null` in a single-tenant app. */
+  organization: string | null;
+  /** The agency an agency person entered the client space through; `null` otherwise. */
+  agency: string | null;
 }
 
 export interface ShellOrganization {

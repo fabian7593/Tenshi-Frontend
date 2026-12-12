@@ -427,6 +427,9 @@ export function createPlansMock(
         ? {
             trial_payment_method: billing.trial,
             timezone: billing.timezone,
+            // 2.1x: the fake provider saves methods; Stripe's wallets only where Stripe is on
+            payment_methods: true,
+            wallets: [],
             renewal_notice_days: 7,
             // The one list of the backend (the cancel form reads it from here)
             cancel_reasons: [

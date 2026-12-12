@@ -277,3 +277,23 @@ test("the sidebar collapses to icons and remembers it", async ({ page }) => {
   await visible(page, "button", "Expand the menu").click();
   await expect(page.getByRole("complementary")).not.toHaveAttribute("data-collapsed", "true");
 });
+
+test("the role shows under the email of the account menu and, with what it can do, on the profile", async ({
+  page,
+}) => {
+  await signIn(page, USERS.owner);
+  await visible(page, "button", "Menu of Olga Owner").click();
+  await expect(page.getByTestId("role-line").and(page.locator(":visible"))).toContainText(
+    "Owner at",
+  );
+  await page.keyboard.press("Escape");
+
+  await open(page, "/account");
+  const summary = page.getByTestId("role-summary");
+  await expect(summary).toContainText("Owner");
+  await summary.getByRole("button", { name: "What Owner can do" }).hover();
+  await expect(page.getByText("Owner of the company: manages the team")).toBeVisible();
+  await expect(summary).toContainText(
+    "Only the people who manage the team of this company can change it.",
+  );
+});

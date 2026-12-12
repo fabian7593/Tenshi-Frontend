@@ -513,7 +513,7 @@ billing subscription page and the client (`lib/tenshi`). Backend 2.1l. This clos
   `DELETE /organization/delete?id=`).
 - **Kinds and paused spaces in the switcher.** `GET /me/organizations` brings `kind`, `agency` and `paused`. `KindBadge`
   ("Agency", "Client of {agency}", or "Client" when the backend names no agency: never guessed) in the switcher, the
-  phone sheet and My account > Companies; client workspaces of every company show as soon as any company is an agency.
+  phone sheet and My account > Companies; the clients of an agency show only while the person is in that agency or in one of its clients (never from another company).
   A paused space is grey and disabled; in a menu a visible line says why (an InfoTip inside a menu item cannot be reached
   with the keyboard); in My account it has an InfoTip. A switch into one (`409 workspace_paused`) goes to
   `/account/companies?paused=1`; a session inside one ends with `401 workspace_paused` on the refresh (or `409` on

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { envelope, listEnvelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import type { Party, ReceiptRow, ReceiptView } from "../payment-list-rules";
+import { walletBrand } from "../payment-method-rules";
 
 /**
  * The receipts of the person who pays (`/me/receipts`, the organization's in multi mode; they need `organization.billing`):
@@ -116,7 +117,7 @@ export function toReceiptView(wire: z.infer<typeof fullWire>): ReceiptView {
       method === null
         ? null
         : {
-            brand: method.brand ?? null,
+            brand: method.brand == null ? null : walletBrand(method.brand),
             last4: method.last4 ?? null,
             wallet: method.type === "wallet",
           },

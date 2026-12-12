@@ -17,7 +17,8 @@
         "usage": "Usage",
         "payments": "Payments",
         "receipts": "Receipts",
-        "details": "Billing details"
+        "details": "Billing details",
+        "paymentMethods": "Payment methods"
       },
       "state": {
         "free": "Free plan",
@@ -103,7 +104,8 @@
         "retry": "{amount}. The charge is tried again by itself.",
         "you": "{amount}. You pay it before {date}.",
         "youLate": "{amount}. You still have to pay it.",
-        "notice": "We remind you on {date}."
+        "notice": "We remind you on {date}.",
+        "expired": "That card has expired: add another one in Payment methods."
       },
       "ends": "Ends on {date} and is not renewed.",
       "balance": {
@@ -279,7 +281,8 @@
         "tilopay": "Card (Tilopay)",
         "paypal": "PayPal",
         "fake": "Test payment",
-        "manual": "Bank transfer"
+        "manual": "Bank transfer",
+        "stripeWallets": "Card, {wallets} (Stripe)"
       },
       "testCard": {
         "label": "Test card",
@@ -1308,6 +1311,73 @@
       "saved": "Billing details saved.",
       "note": "Leave a field empty to remove it.",
       "readOnly": "Only the owner or an admin of the company can change these details."
+    },
+    "methods": {
+      "metaTitle": "Payment methods",
+      "title": "Payment methods",
+      "crumb": "Payment methods",
+      "description": "The cards and wallets your renewals are charged to.",
+      "how": "Renewals are charged to the principal method. If the bank declines it, the backup is tried once, so the service is not interrupted.",
+      "add": {
+        "title": "Add payment method",
+        "description": "Nothing is charged now. Your bank may ask you to approve it.",
+        "provider": "Payment provider",
+        "continue": "Continue",
+        "secure": "Secure form of the payment provider: the card number never reaches this app.",
+        "loading": "Loading the secure form…",
+        "elementLabel": "Card or wallet",
+        "save": "Save payment method",
+        "declined": "The bank declined it. Check the details or try another card.",
+        "failed": "The payment provider could not be opened. Try again in a moment.",
+        "unavailable": "This payment provider cannot save methods here right now.",
+        "frameTitle": "Test payment provider",
+        "confirming": "Confirming with the provider…"
+      },
+      "principal": "Principal",
+      "backup": "Backup",
+      "expired": "Expired",
+      "expiresSoon": "Expires soon",
+      "expires": "Expires {date}",
+      "actions": "Actions for {name}",
+      "makePrincipal": "Make principal",
+      "makeBackup": "Use as backup",
+      "unsetBackup": "Stop using as backup",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "It will not be charged again. To use it later you will have to add it again.",
+      "removeBackupBody": "It will not be charged again, and renewals will have no backup if the principal is declined.",
+      "empty": "No saved payment methods yet",
+      "emptyBody": "Add a card or a wallet so your renewals are charged without you having to do anything.",
+      "emptyNoProvider": "The payment methods of this app do not save cards; you pay each period by hand.",
+      "backupTip": "Tip: choose a backup so a declined card does not interrupt your service.",
+      "added": "Payment method saved. Nothing was charged.",
+      "rulesTitle": "How payment methods work",
+      "rules": {
+        "principal": "The principal is the one renewals are charged to. Only one method is the principal.",
+        "backup": "The backup is optional: it is tried once when the bank declines the principal.",
+        "remove": "The principal of a subscription that renews by itself cannot be removed: first make another one the principal, or cancel the renewal.",
+        "edit": "A card cannot be edited, because its number is never stored: add the new one and remove the old one.",
+        "safe": "The card is typed in the payment provider's secure form. This app never sees or stores its number."
+      },
+      "blocked": {
+        "principal_in_use": "It is the principal: make another method the principal first.",
+        "last_method_in_use": "It is the only method of a subscription that renews by itself: add another one first."
+      },
+      "done": {
+        "principal": "It is now the principal.",
+        "backup": "It is now the backup.",
+        "plain": "It is no longer the backup.",
+        "remove": "Payment method removed."
+      },
+      "errors": {
+        "generic": "It could not be saved. Try again in a moment.",
+        "confirm": "The provider has not confirmed the method yet. Try adding it again.",
+        "principal_in_use": "It is the principal: make another method the principal first.",
+        "last_method_in_use": "It is the only method of a subscription that renews by itself: add another one first.",
+        "method_expired": "That card has expired: add a new one.",
+        "not_found": "That method no longer exists. Reload the page."
+      }
     }
   }
 }

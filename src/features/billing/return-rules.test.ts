@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isReference,
+  METHOD_RETURN_KEYS,
   pollDelayMs,
   returnParamsOf,
   returnViewOf,
@@ -31,6 +32,23 @@ describe("the way back from the hosted page", () => {
       code: "1",
     });
     expect(returnParamsOf({ payment: "PAY-ABCD1234" })).toEqual({});
+  });
+
+  it("adds the expiry and the wallet when a payment method is saved", () => {
+    const query = {
+      added: "7",
+      token: "tok",
+      exp_month: "12",
+      exp_year: "2030",
+      wallet: "google_pay",
+    };
+    expect(returnParamsOf(query, METHOD_RETURN_KEYS)).toEqual({
+      token: "tok",
+      exp_month: "12",
+      exp_year: "2030",
+      wallet: "google_pay",
+    });
+    expect(returnParamsOf(query)).toEqual({ token: "tok" });
   });
 
   it("accepts only a reference made like the backend makes them", () => {

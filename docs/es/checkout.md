@@ -305,6 +305,44 @@ demás no ven nada y las direcciones responden 404):
 
 El estado de un pago es siempre el del backend: un pago está **Pagado** solo cuando dice `succeeded`.
 
+## Métodos de pago: `/billing/payment-methods`
+
+Una cuarta pestaña de dinero, **Métodos de pago**, lista las tarjetas y billeteras a las que se cobran las renovaciones
+(backend 2.1x, `/me/payment_methods`). Aparece donde algún proveedor activo puede guardar un método (`GET /app/capabilities`
+`billing.payment_methods`); con solo transferencia bancaria no hay nada que guardar y la pestaña no está.
+
+| Qué                       | Cómo funciona                                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Principal**             | La que se cobra en las renovaciones. El primer método guardado queda como principal, y también la tarjeta que guarda un pago. Solo una.                                                                                                                                                                                       |
+| **Respaldo**              | Opcional, como máximo uno. Cuando el banco rechaza la principal, se intenta **una vez** con el respaldo en el mismo intento, así el servicio no se corta.                                                                                                                                                                     |
+| **Agregar**               | **Agregar método de pago** abre el formulario del proveedor (el Payment Element de Stripe en modo de guardado, la página de Tilopay). No se cobra nada; el banco puede pedir aprobarlo.                                                                                                                                       |
+| **Editar**                | Una tarjeta nunca se edita: su número nunca se guarda. La persona agrega la nueva y elimina la vieja, como hace todo SaaS grande.                                                                                                                                                                                             |
+| **Eliminar**              | Un método normal o el respaldo siempre se pueden quitar. La principal de una suscripción que se renueva sola se queda hasta que otra sea la principal (`409 principal_in_use`), o, si es la única, hasta que se agregue otra o se cancele la renovación (`409 last_method_in_use`). El menú dice por qué antes de intentarlo. |
+| **Vencida, vence pronto** | Una marca en la tarjeta (30 días antes). Una tarjeta vencida no puede ser principal ni respaldo. Cuando la principal venció, el próximo cobro de **Mi suscripción** también lo dice.                                                                                                                                          |
+
+**¿Cuál elijo? Solo principal, o principal y respaldo.** Una principal sola es lo que piden casi todas las apps y alcanza
+para la mayoría de los clientes. El respaldo vale la pena para un negocio que no puede quedarse sin servicio por una tarjeta
+rechazada (una tarjeta de empresa que llegó a su límite): la renovación se intenta con el respaldo de inmediato, en vez de
+esperar el siguiente reintento.
+
+Los datos de la tarjeta nunca llegan a la web ni al backend: se escriben en el marco del proveedor y solo vuelve un token
+(la forma estándar de quedarse en PCI SAQ A). PayPal y la transferencia no tienen lista aquí: PayPal guarda sus propios
+métodos y una transferencia no necesita ninguno.
+
+## Apple Pay y Google Pay
+
+No son proveedores aparte: son billeteras que **Stripe** muestra dentro de su formulario de tarjeta, en los dispositivos
+que las tienen (Apple Pay en Safari en un equipo Apple, Google Pay en Chrome con una tarjeta guardada en Google). El backend
+dice cuáles están encendidas (`billing.wallets` de `GET /app/capabilities`, desde `PAYMENTS.PROVIDERS.STRIPE.WALLETS`), y el pago
+llama a la opción de tarjeta **Tarjeta, Apple Pay · Google Pay (Stripe)**. Un pago o un método guardado con una billetera se
+ve como **Apple Pay** o **Google Pay** en la suscripción, los recibos y el historial de créditos.
+
+Para encenderlas: activa Apple Pay y Google Pay en el panel de Stripe (Settings › Payment methods) y registra para Apple Pay
+cada dominio donde se sirve la app (`npm run tenshi -- payments stripe-domain <host>` en el backend). Las dos necesitan
+HTTPS. **¿Cuál elijo?** Las dos: cuestan lo mismo que una tarjeta en Stripe, y la persona solo ve la que tiene su
+dispositivo. Para pruebas locales Google Pay funciona en Chrome con las tarjetas de prueba de Stripe; Apple Pay necesita
+Safari y un dominio real.
+
 ## Qué cobra una renovación
 
 La suscripción dice su **Próximo cobro** en una frase (`subscription.next_charge`): cuánto, cuándo y quién lo hace. Mira

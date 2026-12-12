@@ -17,7 +17,8 @@
         "usage": "用量",
         "payments": "付款",
         "receipts": "收据",
-        "details": "账单信息"
+        "details": "账单信息",
+        "paymentMethods": "支付方式"
       },
       "state": {
         "free": "免费套餐",
@@ -103,7 +104,8 @@
         "retry": "{amount}。系统会自动重试扣款。",
         "you": "{amount}。由你在 {date} 之前付款。",
         "youLate": "{amount}。你尚未付款。",
-        "notice": "我们会在 {date} 提醒你。"
+        "notice": "我们会在 {date} 提醒你。",
+        "expired": "这张卡已过期，请在支付方式中添加另一张。"
       },
       "ends": "将于 {date} 结束，不再续订。",
       "balance": {
@@ -279,7 +281,8 @@
         "tilopay": "银行卡（Tilopay）",
         "paypal": "PayPal",
         "fake": "测试付款",
-        "manual": "银行转账"
+        "manual": "银行转账",
+        "stripeWallets": "银行卡、{wallets} (Stripe)"
       },
       "testCard": {
         "label": "测试卡",
@@ -1308,6 +1311,73 @@
       "saved": "账单信息已保存。",
       "note": "留空即可移除该项。",
       "readOnly": "只有公司的所有者或管理员可以更改这些信息。"
+    },
+    "methods": {
+      "metaTitle": "支付方式",
+      "title": "支付方式",
+      "crumb": "支付方式",
+      "description": "用于扣取续费的银行卡和钱包。",
+      "how": "续费从主要支付方式扣款。如果银行拒绝，会用备用方式尝试一次，避免服务中断。",
+      "add": {
+        "title": "添加支付方式",
+        "description": "现在不会扣款。你的银行可能会要求你确认。",
+        "provider": "支付服务商",
+        "continue": "继续",
+        "secure": "支付服务商的安全表单：卡号不会到达此应用。",
+        "loading": "正在加载安全表单…",
+        "elementLabel": "银行卡或钱包",
+        "save": "保存支付方式",
+        "declined": "银行拒绝了。请检查信息或换一张卡。",
+        "failed": "无法打开支付服务商。请稍后再试。",
+        "unavailable": "此支付服务商目前无法在这里保存支付方式。",
+        "frameTitle": "测试支付服务商",
+        "confirming": "正在与服务商确认…"
+      },
+      "principal": "主要",
+      "backup": "备用",
+      "expired": "已过期",
+      "expiresSoon": "即将过期",
+      "expires": "{date} 到期",
+      "actions": "{name} 的操作",
+      "makePrincipal": "设为主要",
+      "makeBackup": "设为备用",
+      "unsetBackup": "不再作为备用",
+      "remove": "删除",
+      "cancel": "取消",
+      "removeTitle": "删除 {name}？",
+      "removeBody": "之后不会再从它扣款。以后要使用，需要重新添加。",
+      "removeBackupBody": "之后不会再从它扣款；如果主要方式被拒绝，续费将没有备用方式。",
+      "empty": "还没有保存的支付方式",
+      "emptyBody": "添加一张银行卡或一个钱包，续费就会自动扣款，无需你操作。",
+      "emptyNoProvider": "此应用的支付方式不保存银行卡；你需要每期手动付款。",
+      "backupTip": "提示：设置一个备用方式，银行卡被拒时服务也不会中断。",
+      "added": "支付方式已保存。没有扣款。",
+      "rulesTitle": "支付方式如何运作",
+      "rules": {
+        "principal": "主要方式是续费扣款的方式。只有一个方式是主要方式。",
+        "backup": "备用方式可选：银行拒绝主要方式时会尝试一次。",
+        "remove": "自动续费订阅的主要方式不能删除：请先将另一个设为主要，或取消续费。",
+        "edit": "银行卡不能编辑，因为卡号从不保存：请添加新卡并删除旧卡。",
+        "safe": "卡号在支付服务商的安全表单中输入。此应用从不查看或保存卡号。"
+      },
+      "blocked": {
+        "principal_in_use": "这是主要方式：请先将另一个方式设为主要。",
+        "last_method_in_use": "这是自动续费订阅的唯一方式：请先添加另一个。"
+      },
+      "done": {
+        "principal": "现在是主要方式。",
+        "backup": "现在是备用方式。",
+        "plain": "已不再是备用方式。",
+        "remove": "支付方式已删除。"
+      },
+      "errors": {
+        "generic": "无法保存。请稍后再试。",
+        "confirm": "支付服务商尚未确认该方式。请重新添加。",
+        "principal_in_use": "这是主要方式：请先将另一个方式设为主要。",
+        "last_method_in_use": "这是自动续费订阅的唯一方式：请先添加另一个。",
+        "method_expired": "这张卡已过期：请添加新卡。",
+        "not_found": "该支付方式已不存在。请刷新页面。"
+      }
     }
   }
 }

@@ -75,6 +75,15 @@ A type the backend adds later is shown with its own code, never hidden and never
 the amount (with sign), the balance after it and the detail. A row that an action spent says **which one**, with the same name the
 list of prices has (an action that is no longer in that list shows its code).
 
+The columns are **Date**, **Type**, **Credits** (signed: green adds, red takes), **Paid** (the money of a purchase, written
+in the language of the page; a dash for any other movement), **Balance after** and **Detail**. A row opens its detail on
+a click, and its date is a button, so the keyboard reaches it too: the movement with its time, the balance and the
+available credits after it, and for a purchase what was paid, with what (**Visa •••• 4242**, **Apple Pay**), the state of the
+payment, its reference and the receipt: **See receipt** and **Download receipt (PDF)**, the same PDF as
+`/billing/receipts`. Whoever may not read receipts sees the money but not the links. This is how Stripe, OpenAI or Twilio
+show a credit purchase: the credits in the ledger, the money and the invoice one click away (backend 2.1x, `payment` of
+each purchase row).
+
 ### The balance chip
 
 In the top bar (and the phone bar) a small chip shows the available credits and leads to `/credits`. It is hidden without the

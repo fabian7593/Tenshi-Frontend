@@ -52,14 +52,34 @@
         "emptyAll": "Ainda não há movimentos.",
         "date": "Data",
         "type": "Tipo",
-        "amount": "Quantidade",
         "balance": "Saldo depois",
         "reason": "Detalhe",
         "explainTitle": "O que cada tipo significa",
         "page": "Página {page} de {pages}",
         "previous": "Anterior",
         "next": "Próxima",
-        "pagination": "Páginas do histórico"
+        "pagination": "Páginas do histórico",
+        "credits": "Créditos",
+        "paid": "Pago",
+        "open": "Ver o movimento de {date}",
+        "detail": {
+          "title": "Movimento de créditos",
+          "available": "Disponível depois",
+          "method": "Pago com",
+          "status": "Pagamento",
+          "reference": "Referência",
+          "receipt": "Ver recibo",
+          "pdf": "Baixar recibo (PDF)",
+          "noReceipt": "O recibo desta compra é visto por quem cuida do faturamento.",
+          "statuses": {
+            "succeeded": "Pago",
+            "pending": "Pendente",
+            "failed": "Recusado",
+            "refunded": "Reembolsado",
+            "partially_refunded": "Reembolsado em parte",
+            "canceled": "Cancelado"
+          }
+        }
       },
       "types": {
         "grant": "Concessão",

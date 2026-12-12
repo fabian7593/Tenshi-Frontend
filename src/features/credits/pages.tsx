@@ -117,7 +117,21 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
         </CardHeader>
         <CardContent>
           {history.ok ? (
-            <HistoryList page={history.value} type={query.type} prices={actionPrices} />
+            <HistoryList
+              page={{
+                ...history.value,
+                // What a purchase cost, written in the language of the page like the prices of the packs
+                rows: history.value.rows.map((row) => ({
+                  ...row,
+                  paid:
+                    row.payment === null
+                      ? null
+                      : formatMoney(row.payment.amount, row.payment.currency, locale),
+                })),
+              }}
+              type={query.type}
+              prices={actionPrices}
+            />
           ) : (
             <LoadError />
           )}

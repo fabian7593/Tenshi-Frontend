@@ -175,6 +175,10 @@
         "codeHint": "Só se você não digitar sua senha.",
         "failed": "A conta não foi excluída."
       }
+    },
+    "role": {
+      "title": "Sua função",
+      "description": "Dela depende o que você pode ver e fazer aqui."
     }
   }
 }

@@ -86,6 +86,7 @@ export function CheckoutForm({
   coupon = null,
   reviewHours = 0,
   proofLimits,
+  wallets = [],
 }: {
   kind: CheckoutKind;
   planCode: string | null;
@@ -107,6 +108,8 @@ export function CheckoutForm({
   /** `PAYMENTS.MANUAL_REVIEW_HOURS`: the time a receipt takes to be reviewed. */
   reviewHours?: number;
   proofLimits?: ProofLimits;
+  /** The wallets Stripe's card element offers where the device has them (`apple_pay`, `google_pay`). */
+  wallets?: readonly string[];
 }) {
   const t = useTranslations("billing.checkout");
   const router = useRouter();
@@ -151,7 +154,16 @@ export function CheckoutForm({
   const shown = resultKindOf(shownState);
   const fake = asksMethod && provider === FAKE_PROVIDER;
   const chosen = methods.find((method) => method.provider === provider);
-  const labelOf = (name: string) => (t.has(`providers.${name}`) ? t(`providers.${name}`) : name);
+  const named = (name: string) => (t.has(`providers.${name}`) ? t(`providers.${name}`) : name);
+  // Apple Pay and Google Pay are not providers: Stripe's card element shows them where the device has them
+  const walletWord = [
+    wallets.includes("apple_pay") ? "Apple Pay" : null,
+    wallets.includes("google_pay") ? "Google Pay" : null,
+  ].filter((word) => word !== null);
+  const labelOf = (name: string) =>
+    name === "stripe" && walletWord.length > 0
+      ? t("providers.stripeWallets", { wallets: walletWord.join(" · ") })
+      : named(name);
 
   const pay = () => {
     if (busy.current || (kept === null && asksMethod && chosen === undefined)) return;

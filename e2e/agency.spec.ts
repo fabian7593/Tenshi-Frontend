@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { expectNoViolations } from "./axe";
 import { E2E } from "./env";
 import { THEMES, USERS, open, resetMock, signIn, useTheme, visible } from "./helpers";
@@ -222,6 +222,51 @@ test.describe("entering a client", () => {
     await page.getByRole("button", { name: "Back to the agency" }).first().click();
     await expect(page.getByTestId("agency-strip")).toHaveCount(0);
     await expect(switcher(page, "Acme Inc.")).toBeVisible();
+  });
+
+  test("the switcher lists the clients only from their agency, with no sideways scroll", async ({
+    page,
+    request,
+  }) => {
+    /** How far a list of the switcher scrolls sideways (only boxes that can scroll: a long name is cut, not scrolled). */
+    const sideways = (box: Locator) =>
+      box.evaluate((element) =>
+        Math.max(
+          0,
+          ...[element, ...element.querySelectorAll<HTMLElement>("*")]
+            .filter((item) => ["auto", "scroll"].includes(getComputedStyle(item).overflowX))
+            .map((item) => item.scrollWidth - item.clientWidth),
+        ),
+      );
+    await agencyOn(request);
+    await signIn(page, USERS.owner);
+    await ownerRule(page);
+    await switcher(page, "Acme Inc.").click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByTestId("client-group")).toContainText("Clients of Acme Inc.");
+    expect(await sideways(menu)).toBe(0);
+
+    // From a company that is not of the agency, none of its clients are listed
+    await menu.getByRole("menuitemradio", { name: /Globex/ }).click();
+    await expect(switcher(page, "Globex")).toBeVisible();
+    await switcher(page, "Globex").click();
+    await expect(
+      page.getByRole("menu").getByRole("menuitemradio", { name: /Acme Inc\./ }),
+    ).toBeVisible();
+    await expect(page.getByTestId("client-group")).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: /Bella Bakery/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    // On a phone the companies open in a sheet that fits; back in the agency, its clients are there again
+    await page.setViewportSize({ width: 390, height: 844 });
+    await switcher(page, "Globex").click();
+    const sheet = page.getByRole("dialog", { name: "Your companies" });
+    await expect(sheet.getByRole("region")).toHaveCount(0);
+    await sheet.getByRole("button", { name: /Acme Inc\./ }).click();
+    await expect(switcher(page, "Acme Inc.")).toBeVisible();
+    await switcher(page, "Acme Inc.").click();
+    await expect(sheet.getByRole("region", { name: "Clients of Acme Inc." })).toBeVisible();
+    expect(await sideways(sheet)).toBe(0);
   });
 
   test("a person who is no longer assigned is told so", async ({ page, request, browser }) => {

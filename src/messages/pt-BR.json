@@ -337,7 +337,24 @@
     "notificationsError": "Não foi possível carregar as notificações.",
     "notificationsRetry": "Tentar de novo",
     "notificationsLoading": "Carregando…",
-    "viewAll": "Ver todas"
+    "viewAll": "Ver todas",
+    "role": {
+      "only": "Função: {role}",
+      "inCompany": "{role} em {company}",
+      "inClient": "{role} em {company}, pela {agency}",
+      "about": "O que {role} pode fazer",
+      "at": "em {company}",
+      "atClient": "em {company}, pela {agency}",
+      "whoChanges": "Só um administrador pode alterá-la.",
+      "whoChangesCompany": "Pode ser diferente em cada empresa. Só quem administra a equipe desta empresa pode alterá-la.",
+      "help": {
+        "super_admin": "Dono da plataforma: administra todas as empresas, os planos, os pagamentos e as configurações do app.",
+        "admin": "Administra o app: pessoas, funções e configurações. O que é só do dono da plataforma fica fora do seu alcance.",
+        "owner": "Dono da empresa: cuida da equipe, das funções, do faturamento e dos dados da empresa. É o único que pode transferi-la ou encerrá-la.",
+        "client": "Usa o app e cuida da própria conta. Não administra outras pessoas.",
+        "custom": "Uma função criada para este app ou pela sua empresa. O que ela pode fazer foi escolhido por quem administra as funções: o menu mostra só o que ela pode abrir."
+      }
+    }
   },
   "auth": {
     "brand": {

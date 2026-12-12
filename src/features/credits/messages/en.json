@@ -52,14 +52,34 @@
         "emptyAll": "There are no movements yet.",
         "date": "Date",
         "type": "Type",
-        "amount": "Amount",
         "balance": "Balance after",
         "reason": "Detail",
         "explainTitle": "What each type means",
         "page": "Page {page} of {pages}",
         "previous": "Previous",
         "next": "Next",
-        "pagination": "History pages"
+        "pagination": "History pages",
+        "credits": "Credits",
+        "paid": "Paid",
+        "open": "See the movement of {date}",
+        "detail": {
+          "title": "Credit movement",
+          "available": "Available after",
+          "method": "Paid with",
+          "status": "Payment",
+          "reference": "Reference",
+          "receipt": "See receipt",
+          "pdf": "Download receipt (PDF)",
+          "noReceipt": "The receipt of this purchase is seen by whoever manages billing.",
+          "statuses": {
+            "succeeded": "Paid",
+            "pending": "Pending",
+            "failed": "Declined",
+            "refunded": "Refunded",
+            "partially_refunded": "Partly refunded",
+            "canceled": "Canceled"
+          }
+        }
       },
       "types": {
         "grant": "Grant",

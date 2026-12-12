@@ -27,7 +27,11 @@ export function NextCharge({ payment }: { payment: NextPayment }) {
     <span className="flex flex-col gap-0.5" data-testid="subscription-next-charge">
       <span className="font-semibold">
         {joinSentences(
-          [sentence(), ...(noticeAt === null ? [] : [t("notice", { date: day(noticeAt) })])],
+          [
+            sentence(),
+            ...(noticeAt === null ? [] : [t("notice", { date: day(noticeAt) })]),
+            ...(card?.expired === true ? [t("expired")] : []),
+          ],
           locale,
         )}
       </span>

@@ -46,6 +46,8 @@ interface Row {
   reference: string | null;
   action: string | null;
   created_date: string;
+  /** Backend 2.1x: the payment of a purchase (its receipt is looked up when the row is read). */
+  payment?: { id: number; reference: string; amount: number; currency: string } | null;
 }
 
 interface Wallet {
@@ -275,7 +277,21 @@ export function createCreditsMock(
       .filter((row) => type === null || type === "" || row.type === type)
       .sort((a, b) => b.id - a.id);
     return {
-      rows: all.slice((page - 1) * size, page * size),
+      rows: all.slice((page - 1) * size, page * size).map(({ payment, ...row }) => ({
+        ...row,
+        payment:
+          payment == null
+            ? null
+            : {
+                ...payment,
+                amount_display: (payment.amount / 100).toFixed(2),
+                status: "succeeded",
+                method: { type: "card", brand: "visa", last4: "4242" },
+                receipt_id:
+                  (extras.receiptOfPayment(payment.id)?.json as { id?: number } | undefined)?.id ??
+                  null,
+              },
+      })),
       pagination: {
         total: all.length,
         page,
@@ -563,9 +579,16 @@ export function createCreditsMock(
         flow: body.flow,
         token: body.payment_method_token,
         key: call.idempotencyKey,
-        apply: () => {
+        apply: (paid) => {
           const wallet = walletOf(key);
-          addRow(wallet, "purchase", pack.credits, `${pack.name} pack`, `PACK-${String(pack.id)}`);
+          const row = addRow(
+            wallet,
+            "purchase",
+            pack.credits,
+            `${pack.name} pack`,
+            `PACK-${String(pack.id)}`,
+          );
+          row.payment = paid ?? null;
           return null;
         },
       });

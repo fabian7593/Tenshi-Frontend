@@ -62,7 +62,8 @@ export function ClientGroupsMenu({
   const t = useTranslations("shell");
   return groups.map((group) => (
     <DropdownMenuGroup key={group.agencyName} data-testid="client-group">
-      <DropdownMenuSeparator />
+      {/* Inside the scrolling list: the usual negative margin of a separator would make it scroll sideways */}
+      <DropdownMenuSeparator className="mx-0" />
       <DropdownMenuLabel>{t("clients.title", { agency: group.agencyName })}</DropdownMenuLabel>
       {group.items.map((item) => (
         <DropdownMenuItem

@@ -13,6 +13,7 @@ import {
   type SubscriptionView,
 } from "../subscription-rules";
 import type { UsageMetric } from "../usage-rules";
+import { walletBrand } from "../payment-method-rules";
 
 /**
  * The subscription as the backend sends it (billing schemas `Subscription`, `SubscriptionDetail`, `Usage` and
@@ -85,7 +86,16 @@ export const subscriptionWire = z.object({
   ends_at: date,
   scheduled_change: scheduledWire.nullish(),
   // A wallet (PayPal) has no card number: `last4` is null (backend 2.1n)
-  payment_method: z.object({ brand: z.string(), last4: z.string().nullish() }).nullish(),
+  payment_method: z
+    .object({
+      brand: z.string(),
+      last4: z.string().nullish(),
+      /** 2.1x: the principal saved method came from Apple Pay or Google Pay. */
+      wallet: z.string().nullish(),
+      /** 2.1x: the principal saved method has expired. */
+      expired: z.boolean().nullish(),
+    })
+    .nullish(),
   /** Only `GET /me/subscription` carries it. */
   price: priceWire.nullish(),
   /** Only `GET /me/subscription` carries it: what the next period charges and who charges it. */
@@ -131,7 +141,11 @@ export function toSubscriptionView(wire: SubscriptionWire): SubscriptionView {
     paymentMethod:
       wire.payment_method == null
         ? null
-        : { brand: wire.payment_method.brand, last4: wire.payment_method.last4 ?? null },
+        : {
+            brand: walletBrand(wire.payment_method.wallet ?? wire.payment_method.brand),
+            last4: wire.payment_method.last4 ?? null,
+            expired: wire.payment_method.expired === true,
+          },
     nextCharge:
       wire.next_charge == null
         ? null

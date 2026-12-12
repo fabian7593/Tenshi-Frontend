@@ -20,6 +20,8 @@ export interface PaymentMethodView {
   brand: string;
   /** `null` for a wallet (the PayPal account has no card number): show the brand alone, never "•••• null". */
   last4: string | null;
+  /** 2.1x: the principal saved card has expired; the renewal will fail until another one is the principal. */
+  expired?: boolean;
 }
 
 /** Who makes the next charge: the provider by itself, Tenshi with the card that is kept, or the customer by hand. */

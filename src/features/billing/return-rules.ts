@@ -8,14 +8,19 @@ import { isFailed, isPaid, isRefunded, isSettled } from "./payment-rules";
 
 /** The keys Tilopay adds to the way back after saving a card. Only these are sent on to the backend. */
 export const RETURN_KEYS = ["token", "code", "brand", "crd", "last-digits"] as const;
+/** Saving a payment method (`/billing/payment-methods?added=`): the same keys, and the expiry and wallet a test provider adds. */
+export const METHOD_RETURN_KEYS = [...RETURN_KEYS, "exp_month", "exp_year", "wallet"] as const;
 const MAX_VALUE = 200;
 
 type Query = Readonly<Record<string, string | string[] | undefined>>;
 
 /** The Tilopay keys of the address, each as one short text; any other key (and anything long) is dropped. */
-export function returnParamsOf(query: Query): Record<string, string> {
+export function returnParamsOf(
+  query: Query,
+  keys: readonly string[] = RETURN_KEYS,
+): Record<string, string> {
   const result: Record<string, string> = {};
-  for (const key of RETURN_KEYS) {
+  for (const key of keys) {
     const raw = query[key];
     const value = Array.isArray(raw) ? raw[0] : raw;
     if (typeof value === "string" && value.length > 0 && value.length <= MAX_VALUE)

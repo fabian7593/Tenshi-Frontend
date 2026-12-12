@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { LoadError } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
-import { hasModule } from "@/lib/session";
+import { hasModule, shownRole } from "@/lib/session";
 import { setPreferenceAction } from "@/features/auth";
 import {
   loadFeatures,
@@ -21,17 +21,20 @@ import { PasswordForm } from "./components/password-form";
 import { PreferencesForm } from "./components/preferences-form";
 import { PrivacyPanel } from "./components/privacy-panel";
 import { ProfileForm } from "./components/profile-form";
+import { RoleCard } from "./components/role-card";
 import { SessionsList } from "./components/sessions-list";
 import { TwoFactorPanel } from "./components/two-factor-panel";
 
 /** `/account`: the profile. */
 export async function ProfilePage() {
-  const { session } = await requireContext();
+  const { session, context } = await requireContext();
   const [profile, locales] = await Promise.all([loadProfile(session), loadLocales()]);
   if (!profile.ok) return <LoadError />;
+  const role = shownRole(context);
   return (
     <>
       <ProfileForm profile={profile.value} locales={locales} />
+      {role === null ? null : <RoleCard role={role} />}
       <EmailChangeForm profile={profile.value} />
     </>
   );

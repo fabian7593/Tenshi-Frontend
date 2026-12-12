@@ -46,7 +46,9 @@ export interface PaymentRecord {
   polls: number;
   settledAt: number | null;
   /** What a success does (starts the subscription, applies the change, extends the period). */
-  apply: (() => unknown) | null;
+  apply:
+    | ((paid?: { id: number; reference: string; amount: number; currency: string }) => unknown)
+    | null;
   subscription: unknown;
   key: string;
   /** The address the pages of the provider send the person back to: the main one, or the own domain of the company. */
@@ -72,7 +74,8 @@ export interface StartPayment {
   flow: unknown;
   token: unknown;
   key: string;
-  apply: () => unknown;
+  /** What the payment buys; it gets the payment that went through (the credit history links a purchase to it). */
+  apply: (paid?: { id: number; reference: string; amount: number; currency: string }) => unknown;
   /** What the receipt says and what was taken off the price (the subscriptions mock works them out). */
   description?: string;
   seats?: number | null;
@@ -238,7 +241,12 @@ export function createPaymentsMock(extras: Extras) {
     record.failure = failure;
     record.settledAt = Date.now();
     if (status === "succeeded" && record.apply !== null) {
-      record.subscription = record.apply();
+      record.subscription = record.apply({
+        id: record.id,
+        reference: record.reference,
+        amount: record.amount,
+        currency: record.currency,
+      });
       record.apply = null;
       extras.consume(record.owner, record.couponCode);
       state.credit = Math.max(0, state.credit - record.credit);

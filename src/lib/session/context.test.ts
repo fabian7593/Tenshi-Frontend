@@ -9,6 +9,7 @@ import {
   landingPath,
   meContextSchema,
   scopeOf,
+  shownRole,
 } from "./context";
 
 const wire = {
@@ -199,5 +200,45 @@ describe("needsCompany", () => {
         }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("shownRole", () => {
+  it("shows the name, the kind and where the role applies; a role with no name shows nothing", () => {
+    expect(shownRole(makeContext())).toEqual({
+      name: "Client",
+      key: "client",
+      description: null,
+      organization: null,
+      agency: null,
+    });
+    const inClient = makeContext({
+      tenancy: "multi",
+      role: {
+        code: "member",
+        name: "Member",
+        level: 20,
+        systemKey: null,
+        description: "Edits the menu",
+      },
+      organization: {
+        id: "c1",
+        name: "Cafe Aroma",
+        role: "member",
+        closesAt: null,
+        kind: "client",
+      },
+      agencyAccess: { agencyId: "a1", agencyName: "Agencia Nube", agencyRole: "manager" },
+    });
+    expect(shownRole(inClient)).toEqual({
+      name: "Member",
+      key: null,
+      description: "Edits the menu",
+      organization: "Cafe Aroma",
+      agency: "Agencia Nube",
+    });
+    expect(
+      shownRole(makeContext({ role: { code: "gone", name: " ", level: 1, systemKey: null } })),
+    ).toBeNull();
   });
 });

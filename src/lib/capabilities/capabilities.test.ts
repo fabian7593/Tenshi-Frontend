@@ -61,7 +61,17 @@ describe("resolveBilling", () => {
       cancelReasons: [],
       proofMaxBytes: null,
       proofTypes: null,
+      paymentMethods: false,
+      wallets: [],
     });
+  });
+
+  it("reads whether methods can be saved and which wallets the card element offers (2.1x)", () => {
+    const flags = resolveBilling(
+      parse({ payment_methods: true, wallets: ["apple_pay", "google_pay"] }),
+    );
+    expect(flags.paymentMethods).toBe(true);
+    expect(flags.wallets).toEqual(["apple_pay", "google_pay"]);
   });
 
   it("takes billing as present, with the card at the end, when the backend did not say", () => {
@@ -72,6 +82,8 @@ describe("resolveBilling", () => {
       cancelReasons: [],
       proofMaxBytes: null,
       proofTypes: null,
+      paymentMethods: false,
+      wallets: [],
     };
     expect(resolveBilling(null)).toEqual(unknown);
     expect(resolveBilling(parse(undefined))).toEqual(unknown);

@@ -302,6 +302,42 @@ nothing and the addresses answer 404):
 
 The state of a payment is always the backend's: a payment is **Paid** only when it says `succeeded`.
 
+## Payment methods: `/billing/payment-methods`
+
+A fourth money tab, **Payment methods**, lists the cards and wallets the renewals are charged to (backend 2.1x,
+`/me/payment_methods`). It appears where some active provider can save a method (`GET /app/capabilities`
+`billing.payment_methods`); with bank transfer only there is nothing to save, and the tab is not there.
+
+| What                      | How it works                                                                                                                                                                                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Principal**             | The one the renewals are charged to. The first method saved becomes the principal, and so does a card a checkout saves. Only one.                                                                                                                                                                                          |
+| **Backup**                | Optional, at most one. When the bank declines the principal, the backup is tried **once** in the same attempt, so the service is not interrupted.                                                                                                                                                                          |
+| **Add**                   | **Add payment method** opens the provider's own form (Stripe's Payment Element in setup mode, Tilopay's page). Nothing is charged; the bank may ask to approve it.                                                                                                                                                         |
+| **Edit**                  | A card is never edited: its number is never stored. The person adds the new one and removes the old one, as every large SaaS does.                                                                                                                                                                                         |
+| **Remove**                | A plain method or the backup can always go. The principal of a subscription that renews by itself stays until another one is the principal (`409 principal_in_use`), or, when it is the only one, until another is added or the renewal is canceled (`409 last_method_in_use`). The menu says why before the person tries. |
+| **Expired, expires soon** | A badge on the card (30 days before). An expired card cannot become the principal or the backup. When the principal has expired, the next charge of **My subscription** says so too.                                                                                                                                       |
+
+**Which one do I choose? Principal only, or principal and backup.** A principal alone is what most apps ask for and is
+enough for most customers. A backup is worth it for a business that cannot be cut off by one declined card (a company card
+that hits its limit): the renewal is tried with the backup at once, instead of waiting for the next retry.
+
+The card data never reaches the web or the backend: it is typed in the provider's frame and only a token comes back (the
+standard way to stay in PCI SAQ A). PayPal and the bank transfer have no list here: PayPal keeps its own methods, and a
+transfer needs none.
+
+## Apple Pay and Google Pay
+
+They are not providers of their own: they are wallets that **Stripe** shows inside its card form, on the devices that have
+them (Apple Pay in Safari on an Apple device, Google Pay in Chrome with a card saved in Google). The backend says which ones are
+on (`billing.wallets` of `GET /app/capabilities`, from `PAYMENTS.PROVIDERS.STRIPE.WALLETS`), and the checkout then calls the card option
+**Card, Apple Pay · Google Pay (Stripe)**. A payment or a method saved with a wallet shows as **Apple Pay** or **Google Pay** in
+the subscription, the receipts and the credit history.
+
+To turn them on: enable Apple Pay and Google Pay in the Stripe dashboard (Settings › Payment methods), and register each
+domain the app is served from for Apple Pay (`npm run tenshi -- payments stripe-domain <host>` in the backend). Both need
+HTTPS. **Which one do I choose?** Both: they cost the same as a card at Stripe, and the person sees only the one their device
+has. For local tests Google Pay works in Chrome with Stripe's test cards; Apple Pay needs Safari and a real domain.
+
 ## What a renewal charges
 
 The subscription says its **Next charge** in one sentence (`subscription.next_charge`): how much, when, and who makes it. See

@@ -52,14 +52,34 @@
         "emptyAll": "履歴はまだありません。",
         "date": "日付",
         "type": "種類",
-        "amount": "数量",
         "balance": "変動後の残高",
         "reason": "詳細",
         "explainTitle": "種類の意味",
         "page": "{pages}ページ中{page}ページ",
         "previous": "前へ",
         "next": "次へ",
-        "pagination": "履歴のページ"
+        "pagination": "履歴のページ",
+        "credits": "クレジット",
+        "paid": "支払額",
+        "open": "{date} の取引を見る",
+        "detail": {
+          "title": "クレジットの取引",
+          "available": "取引後の利用可能額",
+          "method": "支払い方法",
+          "status": "支払い",
+          "reference": "参照番号",
+          "receipt": "領収書を見る",
+          "pdf": "領収書をダウンロード (PDF)",
+          "noReceipt": "この購入の領収書は請求を管理する人が確認できます。",
+          "statuses": {
+            "succeeded": "支払い済み",
+            "pending": "保留中",
+            "failed": "拒否",
+            "refunded": "返金済み",
+            "partially_refunded": "一部返金",
+            "canceled": "キャンセル"
+          }
+        }
       },
       "types": {
         "grant": "付与",

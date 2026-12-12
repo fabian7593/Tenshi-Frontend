@@ -7,6 +7,7 @@ import { createOAuthMock } from "./oauth";
 import { createIntentsMock } from "./intents";
 import { createBillingExtrasMock } from "./billing-extras";
 import { createCreditsMock } from "./credits";
+import { createPaymentMethodsMock } from "./payment-methods";
 import { createMetricsMock } from "./metrics";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
@@ -116,6 +117,7 @@ export function createMockBackend(options: MockOptions) {
   const extras = createBillingExtrasMock();
   const payments = createPaymentsMock(extras);
   const credits = createCreditsMock(payments, extras, () => config.languages);
+  const methods = createPaymentMethodsMock();
   const metrics = createMetricsMock();
   const plans = createPlansMock(payments.providers, () => config.languages);
   const intents = createIntentsMock(plans);
@@ -364,6 +366,7 @@ export function createMockBackend(options: MockOptions) {
       plans.reset();
       payments.reset();
       extras.reset();
+      methods.reset();
       credits.reset();
       metrics.reset();
       intents.reset();
@@ -441,6 +444,11 @@ export function createMockBackend(options: MockOptions) {
     if (path === "/__credits") {
       const body = await readBody(request);
       return send(response, 200, credits.control(body));
+    }
+    // The saved payment methods (`owner` + `methods`, `renews`, `providers`)
+    if (path === "/__methods") {
+      const body = await readBody(request);
+      return send(response, 200, methods.control(body));
     }
     // The business metrics: `empty` answers no data at all
     if (path === "/__metrics") {
@@ -998,6 +1006,13 @@ export function createMockBackend(options: MockOptions) {
       holds,
     );
     if (creditsReply !== null) return reply(creditsReply);
+    const methodsReply = plans.isOn()
+      ? methods.route(
+          call,
+          session.org === null ? `user:${session.user.email}` : `organization:${session.org}`,
+        )
+      : null;
+    if (methodsReply !== null) return reply(methodsReply);
     const metricsReply = plans.isOn() ? metrics.route(call, holds) : null;
     if (metricsReply !== null) return reply(metricsReply);
     if (subscriptionReply !== null) return reply(subscriptionReply);

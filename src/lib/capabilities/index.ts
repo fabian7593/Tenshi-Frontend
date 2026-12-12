@@ -52,6 +52,10 @@ export const capabilitiesWireSchema = z.object({
       /** The receipt of a payment made by hand: the largest file and the types the backend accepts. */
       proof_max_bytes: z.number().int().positive().optional(),
       proof_types: z.array(z.string()).optional(),
+      /** Backend 2.1x: some active provider can save a payment method now (the "Payment methods" tab). */
+      payment_methods: z.boolean().optional(),
+      /** Backend 2.1x: the wallets the card element of Stripe can offer (`apple_pay`, `google_pay`); empty: none. */
+      wallets: z.array(z.string()).optional(),
     })
     .nullable()
     .optional(),
@@ -219,6 +223,10 @@ export interface BillingFlags {
   /** The largest receipt, in bytes, and its types (`billing.proof_max_bytes`, `billing.proof_types`), with defaults. */
   proofMaxBytes: number | null;
   proofTypes: readonly string[] | null;
+  /** Saved payment methods can be listed and added (backend 2.1x `billing.payment_methods`). */
+  paymentMethods: boolean;
+  /** The wallets the card element offers where the device has them (Apple Pay, Google Pay); empty: none. */
+  wallets: readonly string[];
 }
 
 /**
@@ -234,6 +242,8 @@ export function resolveBilling(capabilities: Capabilities | null): BillingFlags 
     cancelReasons: billing?.cancel_reasons ?? [],
     proofMaxBytes: billing?.proof_max_bytes ?? null,
     proofTypes: billing?.proof_types ?? null,
+    paymentMethods: billing?.payment_methods === true,
+    wallets: billing?.wallets ?? [],
   };
 }
 

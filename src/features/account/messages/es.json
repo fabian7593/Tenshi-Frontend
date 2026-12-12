@@ -175,6 +175,10 @@
         "codeHint": "Solo si no escribes tu contraseña.",
         "failed": "La cuenta no se borró."
       }
+    },
+    "role": {
+      "title": "Tu rol",
+      "description": "De él depende lo que puedes ver y hacer aquí."
     }
   }
 }

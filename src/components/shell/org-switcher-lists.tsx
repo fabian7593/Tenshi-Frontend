@@ -172,7 +172,7 @@ export function OrgMenuList({
           listRef={listRef}
         />
       ) : null}
-      <div ref={listRef} className="max-h-[min(24rem,60vh)] overflow-y-auto">
+      <div ref={listRef} className="max-h-[min(24rem,60vh)] overflow-y-auto overflow-x-hidden">
         <DropdownMenuRadioGroup value={current?.id ?? ""} onValueChange={onChoose}>
           {shown.organizations.map((organization) => (
             <DropdownMenuRadioItem

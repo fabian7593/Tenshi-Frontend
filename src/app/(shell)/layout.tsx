@@ -43,7 +43,15 @@ import { markOf } from "@/lib/drawn-for";
 import { PageMarkProvider } from "@/lib/drawn-for/use-file-address";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { clientsAt, existsAtCompany, signedTitle } from "@/lib/site";
-import { can, filterNav, needsCompany, splitMobile, tabsOf, type NavEntry } from "@/lib/session";
+import {
+  can,
+  filterNav,
+  needsCompany,
+  shownRole,
+  splitMobile,
+  tabsOf,
+  type NavEntry,
+} from "@/lib/session";
 import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 
@@ -102,18 +110,25 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const listed = context.tenancy === "multi" ? await listOrganizations(session) : null;
   const mine = listed?.ok === true ? listed.value : [];
   // The client spaces an agency person may enter: asked for people inside an agency or one of its clients, and for
-  // anyone with an agency among their companies (they see its clients from any company: multi-tenant 3.8)
+  // anyone with an agency among their companies (the list tells which agency a client space they are in belongs to)
   const inAgency =
     context.organization?.kind === "agency" ||
     context.organization?.kind === "client" ||
     mine.some((item) => item.kind === "agency");
   const listing = saas.subAccounts && inAgency ? await listEnterable(session) : null;
   const enterable = listing?.ok === true ? listing.value : [];
+  // Only the clients of the agency the person is in now (the agency itself, or one of its client spaces): from any
+  // other company the switcher lists none, so the clients of an agency never mix with a company that is not of it
+  const agencyNow =
+    context.organization?.kind === "agency"
+      ? context.organization.id
+      : enterable.find((item) => item.id === context.organization?.id)?.agencyId;
   const clientGroups = new Map<
     string,
     { id: string; name: string; suspended: boolean; paused: boolean; current: boolean }[]
   >();
   for (const item of site === null ? enterable : clientsAt(site, enterable, mine)) {
+    if (agencyNow === undefined || item.agencyId !== agencyNow) continue;
     const group = clientGroups.get(item.agencyName) ?? [];
     group.push({
       id: item.id,
@@ -184,7 +199,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     <AppShell
       props={{
         brand: site?.brand.displayName ?? publicConfig.brandName,
-        user: { name: context.user.name, email: context.user.email },
+        user: { name: context.user.name, email: context.user.email, role: shownRole(context) },
         tenancy: context.tenancy,
         organizationName: context.organization?.name ?? null,
         organizations,

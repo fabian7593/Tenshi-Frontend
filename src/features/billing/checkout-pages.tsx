@@ -197,6 +197,7 @@ export async function CheckoutPage({ searchParams }: { searchParams: Promise<Par
               coupon={coupon}
               reviewHours={frontendConfig.PAYMENTS.MANUAL_REVIEW_HOURS}
               proofLimits={proofLimitsOf(billing)}
+              wallets={billing.wallets}
             />
           )}
         </div>

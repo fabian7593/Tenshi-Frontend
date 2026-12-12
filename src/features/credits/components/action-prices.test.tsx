@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
 import { CREDIT_PERMISSIONS as P } from "../state";
@@ -172,6 +172,7 @@ describe("what the person sees of the prices", () => {
       reference: null,
       action: null,
       createdAt: "2026-12-09T10:00:00Z",
+      payment: null,
       ...patch,
     });
     const none = { rows: [], total: 0, page: 1, size: 10 };
@@ -201,5 +202,44 @@ describe("what the person sees of the prices", () => {
     expect(named).not.toHaveTextContent("export_pdf");
     expect(coded).toHaveTextContent("old_report");
     expect(plain).toHaveTextContent("Starter pack");
+  });
+
+  it("a purchase says what it cost, and its detail opens with the receipt to download", () => {
+    const purchase: LedgerRow = {
+      id: 7,
+      type: "purchase",
+      amount: 500,
+      balanceAfter: 500,
+      reservedAfter: 0,
+      availableAfter: 500,
+      reason: "Starter pack",
+      reference: "payment:31",
+      action: null,
+      createdAt: "2026-12-09T10:00:00Z",
+      payment: {
+        id: 31,
+        reference: "PAY-31",
+        amount: 999,
+        amountDisplay: "9.99",
+        currency: "USD",
+        status: "succeeded",
+        receiptId: "12",
+        method: { type: "wallet", brand: "apple_pay", last4: null },
+      },
+      paid: "$9.99",
+    };
+    renderIntl(
+      <HistoryList type={null} page={{ rows: [purchase], total: 1, page: 1, size: 10 }} />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Credits" })).toBeTruthy();
+    expect(screen.getByTestId("history-paid")).toHaveTextContent("$9.99");
+    fireEvent.click(screen.getByRole("button", { name: /See the movement of/ }));
+    const detail = screen.getByTestId("history-detail");
+    expect(detail).toHaveTextContent("Apple Pay");
+    expect(detail).toHaveTextContent("PAY-31");
+    expect(screen.getByTestId("history-receipt-pdf")).toHaveAttribute(
+      "href",
+      "/billing/receipts/12/pdf",
+    );
   });
 });

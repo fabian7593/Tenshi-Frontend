@@ -17,7 +17,8 @@
         "usage": "Uso",
         "payments": "Pagamentos",
         "receipts": "Recibos",
-        "details": "Dados de cobrança"
+        "details": "Dados de cobrança",
+        "paymentMethods": "Formas de pagamento"
       },
       "state": {
         "free": "Plano grátis",
@@ -103,7 +104,8 @@
         "retry": "{amount}. A cobrança é tentada de novo automaticamente.",
         "you": "{amount}. Você paga antes de {date}.",
         "youLate": "{amount}. Falta você pagar.",
-        "notice": "Avisamos você em {date}."
+        "notice": "Avisamos você em {date}.",
+        "expired": "Esse cartão venceu: adicione outro em Formas de pagamento."
       },
       "ends": "Termina em {date} e não é renovada.",
       "balance": {
@@ -279,7 +281,8 @@
         "tilopay": "Cartão (Tilopay)",
         "paypal": "PayPal",
         "fake": "Pagamento de teste",
-        "manual": "Transferência bancária"
+        "manual": "Transferência bancária",
+        "stripeWallets": "Cartão, {wallets} (Stripe)"
       },
       "testCard": {
         "label": "Cartão de teste",
@@ -1308,6 +1311,73 @@
       "saved": "Dados de cobrança salvos.",
       "note": "Deixe um campo vazio para removê-lo.",
       "readOnly": "Só o proprietário ou um administrador da empresa pode mudar estes dados."
+    },
+    "methods": {
+      "metaTitle": "Formas de pagamento",
+      "title": "Formas de pagamento",
+      "crumb": "Formas de pagamento",
+      "description": "Os cartões e carteiras em que suas renovações são cobradas.",
+      "how": "As renovações são cobradas na forma principal. Se o banco recusar, a reserva é tentada uma vez para o serviço não ser interrompido.",
+      "add": {
+        "title": "Adicionar forma de pagamento",
+        "description": "Nada é cobrado agora. Seu banco pode pedir que você aprove.",
+        "provider": "Provedor de pagamentos",
+        "continue": "Continuar",
+        "secure": "Formulário seguro do provedor de pagamentos: o número do cartão nunca chega a este app.",
+        "loading": "Carregando o formulário seguro…",
+        "elementLabel": "Cartão ou carteira",
+        "save": "Salvar forma de pagamento",
+        "declined": "O banco recusou. Confira os dados ou tente outro cartão.",
+        "failed": "Não foi possível abrir o provedor de pagamentos. Tente de novo em instantes.",
+        "unavailable": "Este provedor de pagamentos não pode salvar formas aqui agora.",
+        "frameTitle": "Provedor de pagamentos de teste",
+        "confirming": "Confirmando com o provedor…"
+      },
+      "principal": "Principal",
+      "backup": "Reserva",
+      "expired": "Vencido",
+      "expiresSoon": "Vence em breve",
+      "expires": "Vence {date}",
+      "actions": "Ações de {name}",
+      "makePrincipal": "Tornar principal",
+      "makeBackup": "Usar como reserva",
+      "unsetBackup": "Deixar de usar como reserva",
+      "remove": "Remover",
+      "cancel": "Cancelar",
+      "removeTitle": "Remover {name}?",
+      "removeBody": "Não será cobrado de novo. Para usar depois, você terá que adicioná-lo novamente.",
+      "removeBackupBody": "Não será cobrado de novo, e as renovações ficarão sem reserva se a principal for recusada.",
+      "empty": "Você ainda não tem formas de pagamento salvas",
+      "emptyBody": "Adicione um cartão ou uma carteira para que as renovações sejam cobradas sem você precisar fazer nada.",
+      "emptyNoProvider": "As formas de pagamento deste app não salvam cartões; você paga cada período manualmente.",
+      "backupTip": "Dica: escolha uma reserva para que um cartão recusado não interrompa o serviço.",
+      "added": "Forma de pagamento salva. Nada foi cobrado.",
+      "rulesTitle": "Como funcionam as formas de pagamento",
+      "rules": {
+        "principal": "A principal é a que recebe as cobranças das renovações. Só uma forma é a principal.",
+        "backup": "A reserva é opcional: é tentada uma vez quando o banco recusa a principal.",
+        "remove": "A principal de uma assinatura que se renova sozinha não pode ser removida: primeiro torne outra principal, ou cancele a renovação.",
+        "edit": "Um cartão não é editado, porque o número nunca é guardado: adicione o novo e remova o antigo.",
+        "safe": "O cartão é digitado no formulário seguro do provedor de pagamentos. Este app nunca vê nem guarda o número."
+      },
+      "blocked": {
+        "principal_in_use": "É a principal: primeiro torne outra forma a principal.",
+        "last_method_in_use": "É a única forma de uma assinatura que se renova sozinha: primeiro adicione outra."
+      },
+      "done": {
+        "principal": "Agora é a principal.",
+        "backup": "Agora é a reserva.",
+        "plain": "Não é mais a reserva.",
+        "remove": "Forma de pagamento removida."
+      },
+      "errors": {
+        "generic": "Não foi possível salvar. Tente de novo em instantes.",
+        "confirm": "O provedor ainda não confirmou a forma de pagamento. Tente adicioná-la de novo.",
+        "principal_in_use": "É a principal: primeiro torne outra forma a principal.",
+        "last_method_in_use": "É a única forma de uma assinatura que se renova sozinha: primeiro adicione outra.",
+        "method_expired": "Esse cartão está vencido: adicione um novo.",
+        "not_found": "Essa forma de pagamento não existe mais. Recarregue a página."
+      }
     }
   }
 }

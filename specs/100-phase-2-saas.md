@@ -136,6 +136,7 @@ screen does next: `none`, `authenticate` (3-D Secure), `redirect`, `embedded`, `
 | Payments (platform) | `GET /payments`, `GET /payments/{id}` | payments admin | generated list + hand detail | Filters by status, provider, date (needs list conventions, 080 item 5). |
 | Approve / reject manual payment | `POST /payments/{id}/approve`, `POST /payments/{id}/reject` | payments admin | hand | Shows the proof beside the form; reject needs a reason. |
 | Refund | `POST /payments/{id}/refund`, `POST /payments/{id}/refunds/{refundId}/resolve` | payments admin | hand | Full or partial, amount limited to `amount - amount_refunded`, reason; pending refunds are resolved here. Typed confirmation above a threshold. |
+| Payment methods (2l.1) | `GET/POST /me/payment_methods`, `POST /me/payment_methods/{id}/confirm`, `PATCH`/`DELETE /me/payment_methods/{id}` | billing manage | hand | Backend 2.1x, only with `billing.payment_methods`. Principal (what the renewals charge) and an optional backup (tried once when the principal is declined). Add through the provider (Stripe Payment Element in setup mode with the wallets of `billing.wallets`, or the provider's page; its way back goes on as `return`, known keys only); never edit a card; the principal of a plan that renews by itself cannot be removed (`409 principal_in_use`, `last_method_in_use`) and the menu says why first. |
 
 The provider webhook (`POST /payments/webhooks/{provider}`) is server to server and is **not** a screen.
 
@@ -153,7 +154,7 @@ paying needs request B4.
 
 | Screen | Endpoints | Permission | G / H | Notes |
 | ------ | --------- | ---------- | ----- | ----- |
-| Wallet | `GET /me/credits`, `GET /me/credits/history` | credits read | hand | Balance, reserved, available, expiring soon, ledger with type chips (adjust, reserve, release, consume, grant, purchase, expire) and a clear explanation that reserved credits are on hold for running AI calls. |
+| Wallet | `GET /me/credits`, `GET /me/credits/history` | credits read | hand | Balance, reserved, available, expiring soon, ledger with type chips (adjust, reserve, release, consume, grant, purchase, expire) and a clear explanation that reserved credits are on hold for running AI calls. 2l.1: the ledger shows signed **Credits** and the money **Paid** of a purchase (`payment` of the row, backend 2.1x); a row opens its detail with the method, the state, the reference and the receipt (page and PDF). |
 | Packs and purchase | `GET /me/credits/packs`, `POST /me/credits/packs/{id}/purchase` | credits buy | hand | Opens the same checkout (4.5). |
 | Credit packs (platform) | `GET /credit_pack/get_all`, `POST /credit_pack/add`, `PUT /credit_pack/edit`, `DELETE /credit_pack/delete` | `credit_pack.update` | generated |
 | Rates (platform) | `GET /ai_credit_rate/get_all`, `POST .../add`, `PUT .../edit`, `DELETE .../delete` | `ai_credit_rate.update` | generated | Cost per model/operation; shown here, used in phase 3. |

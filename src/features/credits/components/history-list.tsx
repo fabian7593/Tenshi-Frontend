@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
-import { Badge, EmptyState } from "@/components/ui";
+import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import {
-  actionNameOf,
   historyHref,
   LEDGER_TYPES,
   ledgerTypeKey,
   type ActionPriceView,
   type LedgerPage,
 } from "../rules";
+import { HistoryRows } from "./history-rows";
 
 /**
  * The ledger: type chips (links, so the filter lives in the address and works without scripts), the movements of a page,
@@ -30,7 +30,6 @@ export function HistoryList({
   const t = useTranslations("credits.wallet.history");
   const types = useTranslations("credits.wallet.types");
   const help = useTranslations("credits.wallet.typeHelp");
-  const format = useFormatter();
   const pages = Math.max(1, Math.ceil(page.total / page.size));
   const chip = (active: boolean) =>
     cn(
@@ -72,7 +71,7 @@ export function HistoryList({
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <table
-            className="w-full min-w-[34rem] border-collapse text-sm"
+            className="w-full min-w-[40rem] border-collapse text-sm"
             data-testid="history-table"
           >
             <thead>
@@ -84,7 +83,10 @@ export function HistoryList({
                   {t("type")}
                 </th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">
-                  {t("amount")}
+                  {t("credits")}
+                </th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">
+                  {t("paid")}
                 </th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">
                   {t("balance")}
@@ -94,37 +96,7 @@ export function HistoryList({
                 </th>
               </tr>
             </thead>
-            <tbody>
-              {page.rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-b border-border last:border-b-0"
-                  data-testid="history-row"
-                >
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {format.dateTime(new Date(row.createdAt), { dateStyle: "medium" })}
-                  </td>
-                  <td className="px-3 py-2">
-                    <Badge tone="neutral">{types(ledgerTypeKey(row.type))}</Badge>
-                  </td>
-                  <td
-                    className={cn(
-                      "px-3 py-2 text-right font-semibold tabular-nums",
-                      row.amount < 0 ? "text-danger" : "text-success",
-                    )}
-                  >
-                    {row.amount > 0 ? "+" : ""}
-                    {format.number(row.amount)}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {format.number(row.balanceAfter)}
-                  </td>
-                  <td className="px-3 py-2 text-muted">
-                    {actionNameOf(row.action, prices) ?? row.reason ?? ""}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+            <HistoryRows rows={page.rows} prices={prices} />
           </table>
         </div>
       )}

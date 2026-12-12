@@ -337,7 +337,24 @@
     "notificationsError": "The notifications could not be loaded.",
     "notificationsRetry": "Try again",
     "notificationsLoading": "Loading…",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "role": {
+      "only": "Role: {role}",
+      "inCompany": "{role} at {company}",
+      "inClient": "{role} at {company}, through {agency}",
+      "about": "What {role} can do",
+      "at": "at {company}",
+      "atClient": "at {company}, through {agency}",
+      "whoChanges": "Only an administrator can change it.",
+      "whoChangesCompany": "It can be different in each company. Only the people who manage the team of this company can change it.",
+      "help": {
+        "super_admin": "Owner of the platform: manages every company, the plans, the payments and the settings of the app.",
+        "admin": "Manages the app: people, roles and settings. What belongs only to the owner of the platform stays out of reach.",
+        "owner": "Owner of the company: manages the team, the roles, the billing and the data of the company. The only one who can hand it over or close it.",
+        "client": "Uses the app and manages their own account. Does not manage other people.",
+        "custom": "A role made for this app or by your company. What it can do was chosen by the people who manage the roles: the menu shows only what it can open."
+      }
+    }
   },
   "auth": {
     "brand": {

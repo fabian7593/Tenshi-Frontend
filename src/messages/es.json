@@ -337,7 +337,24 @@
     "notificationsError": "No se pudieron cargar las notificaciones.",
     "notificationsRetry": "Reintentar",
     "notificationsLoading": "Cargando…",
-    "viewAll": "Ver todas"
+    "viewAll": "Ver todas",
+    "role": {
+      "only": "Rol: {role}",
+      "inCompany": "{role} en {company}",
+      "inClient": "{role} en {company}, por {agency}",
+      "about": "Qué puede hacer {role}",
+      "at": "en {company}",
+      "atClient": "en {company}, por {agency}",
+      "whoChanges": "Solo un administrador puede cambiarlo.",
+      "whoChangesCompany": "Puede ser distinto en cada empresa. Solo quien administra el equipo de esta empresa puede cambiarlo.",
+      "help": {
+        "super_admin": "Dueño de la plataforma: administra todas las empresas, los planes, los pagos y los ajustes de la aplicación.",
+        "admin": "Administra la aplicación: personas, roles y ajustes. Lo que es solo del dueño de la plataforma queda fuera de su alcance.",
+        "owner": "Dueño de la empresa: maneja el equipo, los roles, la facturación y los datos de la empresa. Es el único que puede entregarla o cerrarla.",
+        "client": "Usa la aplicación y maneja su propia cuenta. No administra a otras personas.",
+        "custom": "Un rol creado para esta aplicación o por tu empresa. Lo que puede hacer lo eligió quien administra los roles: el menú muestra solo lo que puede abrir."
+      }
+    }
   },
   "auth": {
     "brand": {

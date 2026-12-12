@@ -175,6 +175,10 @@
         "codeHint": "Only if you do not type your password.",
         "failed": "The account was not deleted."
       }
+    },
+    "role": {
+      "title": "Your role",
+      "description": "What you can see and do here depends on it."
     }
   }
 }

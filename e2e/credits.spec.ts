@@ -67,6 +67,15 @@ test.describe("the wallet of the customer", () => {
     await expect(page.getByTestId("wallet-available")).toHaveText("500");
     await expect(page.getByTestId("history-row")).toHaveCount(1);
     await expect(page.getByTestId("history-row")).toContainText("Purchase");
+    // What the purchase cost is in the history, and the row opens its detail with the receipt
+    await expect(page.getByTestId("history-paid")).toContainText("$");
+    await page.getByTestId("history-row").click();
+    await expect(page.getByTestId("history-detail")).toContainText("Visa •••• 4242");
+    await expect(page.getByTestId("history-receipt-pdf")).toHaveAttribute(
+      "href",
+      /\/billing\/receipts\/\d+\/pdf$/,
+    );
+    await page.keyboard.press("Escape");
     // The balance chip of the top bar follows
     await expect(visible(page, "link", "Credits: 500").first()).toBeVisible();
   });

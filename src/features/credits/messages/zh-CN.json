@@ -52,14 +52,34 @@
         "emptyAll": "还没有记录。",
         "date": "日期",
         "type": "类型",
-        "amount": "数量",
         "balance": "变动后余额",
         "reason": "详情",
         "explainTitle": "各类型的含义",
         "page": "第 {page} 页，共 {pages} 页",
         "previous": "上一页",
         "next": "下一页",
-        "pagination": "历史记录分页"
+        "pagination": "历史记录分页",
+        "credits": "积分",
+        "paid": "已付",
+        "open": "查看 {date} 的记录",
+        "detail": {
+          "title": "积分记录",
+          "available": "之后可用",
+          "method": "支付方式",
+          "status": "付款",
+          "reference": "参考号",
+          "receipt": "查看收据",
+          "pdf": "下载收据 (PDF)",
+          "noReceipt": "此次购买的收据由管理账单的人查看。",
+          "statuses": {
+            "succeeded": "已付款",
+            "pending": "待处理",
+            "failed": "被拒绝",
+            "refunded": "已退款",
+            "partially_refunded": "部分退款",
+            "canceled": "已取消"
+          }
+        }
       },
       "types": {
         "grant": "发放",

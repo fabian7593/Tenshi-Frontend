@@ -135,6 +135,20 @@ describe("SubscriptionSummary, the text of each state", () => {
     expect(screen.queryByText("$19 per month")).not.toBeInTheDocument();
   });
 
+  it("says when the card that renews has expired", () => {
+    summary(
+      mine(
+        sub({
+          paymentMethod: { brand: "Apple Pay", last4: "1881", expired: true },
+          nextCharge: next("provider"),
+        }),
+      ),
+    );
+    expect(screen.getByTestId("subscription-next-charge")).toHaveTextContent(
+      "Charged by itself: $35 on December 27, 2026 with Apple Pay •••• 1881. That card has expired: add another one in Payment methods.",
+    );
+  });
+
   it("invents no card when the payment method is unknown", () => {
     summary(mine(sub({ paymentMethod: null, nextCharge: next("provider") })));
     expect(screen.getByTestId("subscription-next-charge")).toHaveTextContent(

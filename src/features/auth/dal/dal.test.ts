@@ -118,6 +118,7 @@ describe("fetchSessionContext", () => {
     expect(result.ok && result.value.role).toEqual({
       code: "client",
       name: "",
+      description: null,
       level: 10,
       systemKey: "client",
     });

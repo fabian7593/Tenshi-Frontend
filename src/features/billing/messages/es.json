@@ -17,7 +17,8 @@
         "usage": "Uso",
         "payments": "Pagos",
         "receipts": "Recibos",
-        "details": "Datos de facturación"
+        "details": "Datos de facturación",
+        "paymentMethods": "Métodos de pago"
       },
       "state": {
         "free": "Plan gratis",
@@ -103,7 +104,8 @@
         "retry": "{amount}. El cobro se intenta de nuevo solo.",
         "you": "{amount}. Lo pagas tú antes del {date}.",
         "youLate": "{amount}. Te falta pagarlo.",
-        "notice": "Te avisamos el {date}."
+        "notice": "Te avisamos el {date}.",
+        "expired": "Esa tarjeta venció: agrega otra en Métodos de pago."
       },
       "ends": "Termina el {date} y no se renueva.",
       "balance": {
@@ -279,7 +281,8 @@
         "tilopay": "Tarjeta (Tilopay)",
         "paypal": "PayPal",
         "fake": "Pago de prueba",
-        "manual": "Transferencia bancaria"
+        "manual": "Transferencia bancaria",
+        "stripeWallets": "Tarjeta, {wallets} (Stripe)"
       },
       "testCard": {
         "label": "Tarjeta de prueba",
@@ -1308,6 +1311,73 @@
       "saved": "Datos de facturación guardados.",
       "note": "Deja un campo vacío para quitarlo.",
       "readOnly": "Solo el dueño o un admin de la empresa puede cambiar estos datos."
+    },
+    "methods": {
+      "metaTitle": "Métodos de pago",
+      "title": "Métodos de pago",
+      "crumb": "Métodos de pago",
+      "description": "Las tarjetas y billeteras a las que se cobran tus renovaciones.",
+      "how": "Las renovaciones se cobran al método principal. Si el banco lo rechaza, se intenta una vez con el de respaldo para que el servicio no se corte.",
+      "add": {
+        "title": "Agregar método de pago",
+        "description": "Ahora no se cobra nada. Tu banco puede pedirte que lo apruebes.",
+        "provider": "Proveedor de pagos",
+        "continue": "Continuar",
+        "secure": "Formulario seguro del proveedor de pagos: el número de la tarjeta nunca llega a esta aplicación.",
+        "loading": "Cargando el formulario seguro…",
+        "elementLabel": "Tarjeta o billetera",
+        "save": "Guardar método de pago",
+        "declined": "El banco lo rechazó. Revisa los datos o prueba con otra tarjeta.",
+        "failed": "No se pudo abrir el proveedor de pagos. Prueba de nuevo en un momento.",
+        "unavailable": "Este proveedor de pagos no puede guardar métodos aquí por ahora.",
+        "frameTitle": "Proveedor de pagos de prueba",
+        "confirming": "Confirmando con el proveedor…"
+      },
+      "principal": "Principal",
+      "backup": "Respaldo",
+      "expired": "Vencida",
+      "expiresSoon": "Vence pronto",
+      "expires": "Vence {date}",
+      "actions": "Acciones de {name}",
+      "makePrincipal": "Hacer principal",
+      "makeBackup": "Usar como respaldo",
+      "unsetBackup": "Dejar de usar como respaldo",
+      "remove": "Eliminar",
+      "cancel": "Cancelar",
+      "removeTitle": "¿Eliminar {name}?",
+      "removeBody": "No se le volverá a cobrar. Para usarla después tendrás que agregarla de nuevo.",
+      "removeBackupBody": "No se le volverá a cobrar, y las renovaciones quedarán sin respaldo si la principal es rechazada.",
+      "empty": "Todavía no tienes métodos de pago guardados",
+      "emptyBody": "Agrega una tarjeta o una billetera para que tus renovaciones se cobren sin que tengas que hacer nada.",
+      "emptyNoProvider": "Los medios de pago de esta aplicación no guardan tarjetas; pagas cada período a mano.",
+      "backupTip": "Consejo: elige un respaldo para que una tarjeta rechazada no corte tu servicio.",
+      "added": "Método de pago guardado. No se cobró nada.",
+      "rulesTitle": "Cómo funcionan los métodos de pago",
+      "rules": {
+        "principal": "La principal es a la que se cobran las renovaciones. Solo un método es el principal.",
+        "backup": "El respaldo es opcional: se intenta una vez cuando el banco rechaza la principal.",
+        "remove": "La principal de una suscripción que se renueva sola no se puede eliminar: primero haz principal otra, o cancela la renovación.",
+        "edit": "Una tarjeta no se edita, porque su número nunca se guarda: agrega la nueva y elimina la vieja.",
+        "safe": "La tarjeta se escribe en el formulario seguro del proveedor de pagos. Esta aplicación nunca ve ni guarda su número."
+      },
+      "blocked": {
+        "principal_in_use": "Es la principal: primero haz principal otro método.",
+        "last_method_in_use": "Es el único método de una suscripción que se renueva sola: primero agrega otro."
+      },
+      "done": {
+        "principal": "Ahora es la principal.",
+        "backup": "Ahora es el respaldo.",
+        "plain": "Ya no es el respaldo.",
+        "remove": "Método de pago eliminado."
+      },
+      "errors": {
+        "generic": "No se pudo guardar. Prueba de nuevo en un momento.",
+        "confirm": "El proveedor todavía no confirmó el método. Prueba agregarlo de nuevo.",
+        "principal_in_use": "Es la principal: primero haz principal otro método.",
+        "last_method_in_use": "Es el único método de una suscripción que se renueva sola: primero agrega otro.",
+        "method_expired": "Esa tarjeta está vencida: agrega una nueva.",
+        "not_found": "Ese método ya no existe. Recarga la página."
+      }
     }
   }
 }
