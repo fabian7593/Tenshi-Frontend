@@ -32,6 +32,8 @@ export function createPaymentMethodsMock() {
   let nextId = 1;
   let byOwner = new Map<string, Method[]>();
   let renews = false;
+  /** The provider answers a card this owner already has (the backend closes the new row and answers the saved one). */
+  let same = false;
   let providers = ["fake"];
   const listOf = (owner: string): Method[] => {
     let list = byOwner.get(owner);
@@ -95,10 +97,12 @@ export function createPaymentMethodsMock() {
       byOwner = new Map();
       renews = false;
       providers = ["fake"];
+      same = false;
     },
-    /** `/__methods`: \`owner\` with \`methods\` (seeded as saved), \`renews\` (an automatic renewal), \`providers\`. */
+    /** `/__methods`: \`owner\` with \`methods\` (seeded as saved), \`renews\` (an automatic renewal), \`providers\`, \`same\` (the same card again). */
     control: (body: Record<string, unknown>) => {
       if (typeof body.renews === "boolean") renews = body.renews;
+      if (typeof body.same === "boolean") same = body.same;
       if (Array.isArray(body.providers))
         providers = body.providers.filter((item) => typeof item === "string");
       if (typeof body.owner === "string" && Array.isArray(body.methods)) {
@@ -135,6 +139,11 @@ export function createPaymentMethodsMock() {
           // As the backend: without the token of the way back the person has not finished at the provider
           const back = call.body.return as Record<string, unknown> | undefined;
           if (typeof back?.token !== "string" || back.token === "") return refuse(409, "pending");
+          const saved = list.find((item) => !item.pending && item !== found);
+          if (same && saved !== undefined) {
+            list.splice(list.indexOf(found), 1);
+            return ok(wire(saved));
+          }
           found.pending = false;
           if (!list.some((item) => item.role === "principal" && !item.pending && item !== found))
             found.role = "principal";

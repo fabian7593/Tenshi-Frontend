@@ -1379,7 +1379,8 @@
         "not_found": "Ese método ya no existe. Recarga la página."
       },
       "savedCard": "Tarjeta guardada",
-      "card": "Tarjeta"
+      "card": "Tarjeta",
+      "alreadySaved": "Esa tarjeta ya estaba guardada: no se agregó otra y no se cobró nada."
     }
   }
 }

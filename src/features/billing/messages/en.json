@@ -1379,7 +1379,8 @@
         "not_found": "That method no longer exists. Reload the page."
       },
       "savedCard": "Saved card",
-      "card": "Card"
+      "card": "Card",
+      "alreadySaved": "That card was already saved: nothing new was added and nothing was charged."
     }
   }
 }

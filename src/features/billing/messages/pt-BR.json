@@ -1379,7 +1379,8 @@
         "not_found": "Essa forma de pagamento não existe mais. Recarregue a página."
       },
       "savedCard": "Cartão salvo",
-      "card": "Cartão"
+      "card": "Cartão",
+      "alreadySaved": "Esse cartão já estava salvo: nada novo foi adicionado e nada foi cobrado."
     }
   }
 }

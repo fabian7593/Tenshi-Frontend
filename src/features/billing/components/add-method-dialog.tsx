@@ -161,10 +161,13 @@ export function AddMethodDialog({
   providers,
   open,
   onOpenChange,
+  onSaved,
 }: {
   providers: readonly string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Saved in place; [already] when the provider answered a card that was saved before. */
+  onSaved?: (already: boolean) => void;
 }) {
   const t = useTranslations("billing.methods.add");
   const names = useTranslations("billing.checkout.providers");
@@ -206,6 +209,7 @@ export function AddMethodDialog({
       return;
     }
     reset(false);
+    onSaved?.(answer.value.id !== id);
     router.refresh();
   };
 

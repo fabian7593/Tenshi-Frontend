@@ -49,7 +49,8 @@ export function PaymentMethodsPanel({
     confirmed.current = true;
     void (async () => {
       const answer = await confirmAddMethodAction(added, returned);
-      if (answer.ok) setNotice(t("added"));
+      // The provider answered a card that was already saved: no new row, and the person is told so
+      if (answer.ok) setNotice(answer.value.id === added ? t("added") : t("alreadySaved"));
       else setProblem(t("errors.confirm"));
       router.replace(METHODS_PAGE);
     })();
@@ -153,7 +154,14 @@ export function PaymentMethodsPanel({
         </ul>
       </details>
       {canAdd ? (
-        <AddMethodDialog providers={view.providers} open={adding} onOpenChange={setAdding} />
+        <AddMethodDialog
+          providers={view.providers}
+          open={adding}
+          onOpenChange={setAdding}
+          onSaved={(already) => {
+            setNotice(already ? t("alreadySaved") : t("added"));
+          }}
+        />
       ) : null}
       <ConfirmDialog
         open={removing !== null}

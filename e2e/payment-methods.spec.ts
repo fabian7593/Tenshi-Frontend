@@ -115,6 +115,26 @@ test.describe("payment methods", () => {
     await expect(page.getByRole("menuitem", { name: /Remove/ })).toBeVisible();
   });
 
+  test("the same card again: nothing new is added, and the page says so", async ({
+    page,
+    request,
+  }) => {
+    await methods(request, {
+      owner: SINGLE,
+      methods: [{ brand: "visa", last4: "4242", wallet: null }],
+      same: true,
+    });
+    await signIn(page, USERS.client);
+    await open(page, "/billing/payment-methods");
+    const rows = page.getByTestId("method-row");
+    await expect(rows).toHaveCount(1);
+    await page.getByTestId("method-add").click();
+    await page.getByTestId("method-start").click();
+    await expect(page.getByTestId("methods-notice")).toContainText("That card was already saved");
+    await expect(page).toHaveURL(/\/billing\/payment-methods$/);
+    await expect(rows).toHaveCount(1);
+  });
+
   test("a card the provider never described still has a name", async ({ page, request }) => {
     // A card saved before 2.1x keeps only its reference: no brand, no digits, no expiry
     await methods(request, {
