@@ -29,6 +29,11 @@ vi.mock("../actions/sources", () => ({
   sourceLimitsAction: vi.fn(),
 }));
 
+vi.mock("../actions/context", () => ({
+  contextAction: vi.fn(() => Promise.resolve({ view: { kind: "refused" } })),
+  summarizeAction: vi.fn(() => Promise.resolve({ view: { kind: "refused" } })),
+}));
+
 import { ChatScreen } from "./chat-screen";
 
 const encoder = new TextEncoder();
@@ -175,6 +180,7 @@ describe("the sources in the chat", () => {
         title: "Returns",
         updatedAt: new Date().toISOString(),
         readOnly: false,
+        summary: null,
         messages: [
           {
             id: 1,
@@ -230,6 +236,7 @@ describe("the sources in the chat", () => {
         title: "Contract",
         updatedAt: new Date().toISOString(),
         readOnly: false,
+        summary: null,
         messages: [],
       },
     });
@@ -263,6 +270,7 @@ describe("the sources in the chat", () => {
         title: "Contract",
         updatedAt: new Date().toISOString(),
         readOnly: false,
+        summary: null,
         messages: [],
       },
     });

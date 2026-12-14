@@ -305,6 +305,30 @@ file" opens **Sources**. The question that found nothing is not kept: the next q
   to ask without the sources, which answers in the same conversation.
 - Both: texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
 
+## 4d. Step 4b in detail (d22)
+
+Backend 3.1.18: `GET /ai/conversations/:id/context?tier=` (window, reserve for the answer, room, used, percent, parts,
+messages a summary would take in, the point of the summary, auto on or off, the estimated cost) and
+`POST /ai/conversations/:id/summarize` (409 with nothing to summarize yet). A conversation carries its `summary` (text,
+the last message it covers, what the summaries cost); an answer carries `summary` when the question summarized first. A
+question that does not fit even after a summary is refused with 409 before anything is charged.
+
+### P10. The context of a conversation
+
+A ring with the percent in the header of a conversation of my own (none in a new one until its first answer, none in a
+shared one) opens **The context of this conversation**: the bar, what fills it, the tokens kept for the answer, when the
+AI summarizes and **Summarize and go on** with its cost ("About N credits" or "Free"), disabled with nothing to summarize
+yet. Over the box, from 10 points before the point of the summary: "almost full", with **Summarize now**. After the last
+message a summary covers, a line "The AI summarized the earlier part · N credits" that opens the summary; every message
+stays on screen. A 409 of a question shows "This conversation is full…" over the box, and the question goes back to it.
+
+### Acceptance criteria (step 4b)
+
+- The meter reads the context again after each answer and when the level changes; a summary by hand or by itself moves
+  the line to its place and the meter down, without reloading the page.
+- Nothing is cut in silence: the backend sends every message after the summary, or refuses.
+- Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.

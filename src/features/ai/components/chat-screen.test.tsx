@@ -20,6 +20,11 @@ vi.mock("../actions/chat", () => ({
   feedbackAction: actions.feedback,
 }));
 
+vi.mock("../actions/context", () => ({
+  contextAction: vi.fn(() => Promise.resolve({ view: { kind: "refused" } })),
+  summarizeAction: vi.fn(() => Promise.resolve({ view: { kind: "refused" } })),
+}));
+
 import { ChatScreen } from "./chat-screen";
 
 const encoder = new TextEncoder();
@@ -64,6 +69,7 @@ const conversation = (over: Partial<ConversationView> = {}): ConversationView =>
   title: "Returns",
   updatedAt: new Date().toISOString(),
   readOnly: false,
+  summary: null,
   messages: [
     message({ id: 1, content: "Which returns apply?" }),
     message({ id: 2, role: "assistant", content: "Within 7 days [1].", credits: 4 }),

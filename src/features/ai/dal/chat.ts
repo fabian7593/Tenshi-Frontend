@@ -8,6 +8,7 @@ import {
   type ChatAttachment,
   type ChatCitation,
   type ChatMessage,
+  type ChatSummary,
   type ConversationRow,
   type ConversationView,
 } from "../chat-rules";
@@ -42,10 +43,22 @@ const messageWire = z.object({
   feedback: z.object({ useful: z.boolean(), reason: z.string().nullish() }).nullish(),
 });
 
+const summaryWire = z.object({
+  text: z.string(),
+  until_message_id: z.number().int(),
+  credits: z.number().nullish(),
+});
+
 const conversationWire = rowWire.extend({
   read_only: z.boolean().nullish(),
   messages: z.array(messageWire),
+  summary: summaryWire.nullish(),
 });
+
+const summaryOf = (wire: z.infer<typeof summaryWire> | null | undefined): ChatSummary | null =>
+  wire === null || wire === undefined
+    ? null
+    : { text: wire.text, untilMessageId: wire.until_message_id, credits: wire.credits ?? 0 };
 
 const citationOf = (wire: z.infer<typeof citationWire>): ChatCitation => ({
   n: wire.n,
@@ -115,6 +128,7 @@ export async function getConversation(
     ...rowOf(wire),
     readOnly: wire.read_only === true,
     messages: wire.messages.map(messageOf).filter((item): item is ChatMessage => item !== null),
+    summary: summaryOf(wire.summary),
   });
 }
 
@@ -198,8 +212,11 @@ export type ChatRequest =
     }
   | { regenerate: true; conversationId: string; tier: string; sources: boolean };
 
-/** How long the web waits for the first piece of a live answer (a local model may take a while to start). */
-const FIRST_PIECE_MS = 120_000;
+/**
+ * How long the web waits for the first piece of a live answer: a local model may take a while to start, and near the
+ * window the older messages are summarized first (4b), before the answer begins.
+ */
+const FIRST_PIECE_MS = 300_000;
 
 /**
  * The live answer: `POST /ai/chat` with `stream`, or `POST /ai/conversations/{id}/regenerate`. The body is handed over

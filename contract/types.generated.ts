@@ -240,6 +240,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/conversations/{id}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How full the context of the model is for one of my conversations
+         * @description 3.1.18: the window of the model of the level (tier, default standard), what is kept for the answer, and what fills the rest (the system prompt, the instructions, the summary and the messages since it), in tokens (estimated) and in percent. Every message since the summary goes to the model: none is dropped without a word. summarizable: the messages a summary would take in now (the last AI.CHAT.CONTEXT.KEEP_MESSAGES always stay); summary_credits_estimate: about what it would cost. With auto_summary, a question that would pass summary_at percent summarizes first. Only the owner (another one answers 404).
+         */
+        get: operations["getAiConversationsByIdContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/conversations/{id}/copy": {
         parameters: {
             query?: never;
@@ -322,6 +342,26 @@ export interface paths {
          */
         put: operations["putAiConversationsByIdShare"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/summarize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Summarize the older messages of one of my conversations and go on
+         * @description 3.1.18: the messages before the last AI.CHAT.CONTEXT.KEEP_MESSAGES (and the summary before, if any) become one summary that the model reads instead of them; they stay visible to the person. It is a call of the model of the level, charged like an answer (credits). 409 when there is nothing to summarize yet; 402 when the credits are used up. Only the owner.
+         */
+        post: operations["postAiConversationsByIdSummarize"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9952,7 +9992,8 @@ export interface operations {
                      *           }
                      *         ],
                      *         "grounded": true,
-                     *         "credits": 4
+                     *         "credits": 4,
+                     *         "summary": null
                      *       },
                      *       "info": "Chat with the assistant, with the memory of a conversation"
                      *     }
@@ -10405,6 +10446,69 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiConversationsByIdContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "conversation_id": "da6c55a8-53af-4f9a-a370-c4a1c715d385",
+                     *         "tier": "standard",
+                     *         "window": 8192,
+                     *         "reserved": 1024,
+                     *         "room": 7168,
+                     *         "used": 5210,
+                     *         "percent": 73,
+                     *         "parts": {
+                     *           "system": 24,
+                     *           "instructions": 160,
+                     *           "summary": 0,
+                     *           "messages": 5026
+                     *         },
+                     *         "messages": 18,
+                     *         "summarizable": 14,
+                     *         "summary_at": 80,
+                     *         "auto_summary": true,
+                     *         "summary_credits_estimate": 2,
+                     *         "summary": null
+                     *       },
+                     *       "info": "How full the context of the model is for one of my conversations"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postAiConversationsByIdCopy: {
         parameters: {
             query?: never;
@@ -10640,7 +10744,8 @@ export interface operations {
                      *           }
                      *         ],
                      *         "grounded": true,
-                     *         "credits": 4
+                     *         "credits": 4,
+                     *         "summary": null
                      *       },
                      *       "info": "Another answer to the last question of one of my conversations"
                      *     }
@@ -10756,6 +10861,93 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "Share one of my conversations inside the organization, read only, or stop sharing it"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversationsByIdSummarize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "tier": "standard"
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description The level of AI that writes it (default standard)
+                     * @enum {string}
+                     */
+                    tier?: "standard" | "advanced";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "until_message_id": 806,
+                     *         "credits": 2,
+                     *         "context": {
+                     *           "conversation_id": "da6c55a8-53af-4f9a-a370-c4a1c715d385",
+                     *           "tier": "standard",
+                     *           "window": 8192,
+                     *           "reserved": 1024,
+                     *           "room": 7168,
+                     *           "used": 1490,
+                     *           "percent": 21,
+                     *           "parts": {
+                     *             "system": 24,
+                     *             "instructions": 160,
+                     *             "summary": 310,
+                     *             "messages": 996
+                     *           },
+                     *           "messages": 4,
+                     *           "summarizable": 0,
+                     *           "summary_at": 80,
+                     *           "auto_summary": true,
+                     *           "summary_credits_estimate": 2,
+                     *           "summary": {
+                     *             "text": "The user runs a bakery and asked about...",
+                     *             "until_message_id": 806,
+                     *             "credits": 2,
+                     *             "date": "2026-12-14T18:04:05.000Z"
+                     *           }
+                     *         }
+                     *       },
+                     *       "info": "Summarize the older messages of one of my conversations and go on"
                      *     }
                      */
                     "application/json": {

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
-import { CONVERSATION_ID, MESSAGE_MAX } from "./chat-rules";
+import { CONTEXT_FULL, CONVERSATION_ID, MESSAGE_MAX } from "./chat-rules";
 import { openChatStream } from "./dal/chat";
 
 /**
@@ -52,6 +52,8 @@ export async function handleChatStream(request: Request): Promise<Response> {
   const result = await openChatStream(session, parsed.data, request.signal);
   if (!result.ok) {
     const status = result.error.kind === "http" ? result.error.status : 503;
+    // 4b: the only 409 of the chat: the question does not fit in the room of the model, even after a summary
+    if (status === 409) return refused(409, { kind: "refused", reason: CONTEXT_FULL });
     return refused(status, errorViewOf(result.error));
   }
   return new Response(result.value, {

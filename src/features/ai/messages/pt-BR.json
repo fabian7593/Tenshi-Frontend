@@ -162,6 +162,35 @@
         "bodyFiles": "Nada foi cobrado. Se um arquivo ainda está sendo lido, pergunte de novo quando estiver pronto.",
         "without": "Perguntar sem as fontes",
         "addFile": "Adicionar um arquivo"
+      },
+      "context": {
+        "label": "Contexto desta conversa: {percent} usado",
+        "title": "O contexto desta conversa",
+        "body": "A IA lê {used} dos {room} tokens que cabem nesta conversa.",
+        "tokens": "{count, plural, one {# token} other {# tokens}}",
+        "parts": {
+          "instructions": "Instruções",
+          "summary": "Resumo da parte anterior",
+          "messages": "Mensagens"
+        },
+        "reserved": "Ela também guarda {reserved} tokens para escrever a resposta.",
+        "auto": "Perto de {at} % a IA resume sozinha as mensagens mais antigas para continuar. Você continua vendo todas as mensagens.",
+        "manual": "Quando ficar cheia, resuma-a para continuar. Você continua vendo todas as mensagens.",
+        "summarize": "Resumir e continuar",
+        "cost": "Cerca de {count, plural, one {# crédito} other {# créditos}}",
+        "free": "Grátis",
+        "costInline": "cerca de {count, plural, one {# crédito} other {# créditos}}",
+        "freeInline": "grátis",
+        "nothing": "Ainda não há nada para resumir: as últimas mensagens sempre ficam como estão.",
+        "near": "Esta conversa está quase cheia. Ao continuar, a IA vai resumir as mensagens mais antigas ({cost}).",
+        "nearManual": "Esta conversa está quase cheia: resuma-a para continuar.",
+        "full": "Esta conversa está cheia: resuma-a para continuar, ou comece uma nova.",
+        "tooLong": "A pergunta não cabe no que a IA consegue ler de uma vez: escreva-a mais curta.",
+        "now": "Resumir agora",
+        "divider": "A IA resumiu a parte anterior",
+        "dividerCost": "{count, plural, one {# crédito} other {# créditos}}",
+        "show": "Ver o resumo",
+        "hide": "Ocultar o resumo"
       }
     },
     "sources": {

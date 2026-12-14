@@ -41,6 +41,7 @@ en la que entraste: las conversaciones son tuyas, dentro de esa empresa.
 | Copiar                  | Copia la respuesta tal como se escribió (Markdown).                                                                                                                                                                                                                                                                                                                                       |
 | Útil / No útil          | **No útil** pregunta por qué (los motivos de `AI.FEEDBACK.REASONS`) y un comentario opcional. Si vuelves a tocar el voto, lo quitas.                                                                                                                                                                                                                                                      |
 | Citas                   | Cuando la respuesta usó las fuentes o un archivo adjunto: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes. Cada una abre el párrafo que la IA leyó (ver abajo).                                                                                                                                                                                                              |
+| Contexto                | Un anillo junto al nivel dice qué tan llena va la conversación para el modelo (ver abajo).                                                                                                                                                                                                                                                                                                |
 | Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae.                                                                                                                                                                                                                                                                                                                 |
 
 Cómo funciona: el navegador le pide a la web (`POST /ai/chat/stream`); la web le pide al backend con el token de la
@@ -100,6 +101,36 @@ apaga.
 Lo que una empresa escribe en sus instrucciones (**Fuentes**) dice cómo responder, pero es texto que el modelo sigue, no
 un control de la app. Con las fuentes encendidas, la respuesta solo las usa: cuando no tienen nada, lo dice en lugar de
 inventar.
+
+### El contexto de una conversación
+
+Un modelo lee una cantidad limitada de texto a la vez (su **ventana**, en tokens). Cada pregunta le manda las
+instrucciones, lo anterior de la conversación y la pregunta, y guarda espacio para la respuesta. Una conversación larga
+la llena. Nada se corta sin avisar: ves qué tan llena va, y los mensajes más viejos se resumen cuando se acerca.
+
+| Pieza                     | Qué hace                                                                                                                                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| El medidor (anillo con %) | En el encabezado de una conversación tuya. Abre **El contexto de esta conversación**: lo que lee el modelo (instrucciones, resumen, mensajes) contra el espacio, los tokens guardados para la respuesta y cuándo resume la IA.                                                             |
+| **Resumir y seguir**      | En esa ventana: los mensajes más viejos pasan a un resumen corto, con lo que cuesta («Unos 2 créditos», o **Gratis**). Los últimos mensajes siempre quedan enteros; con muy pocos, dice que todavía no hay nada que resumir.                                                               |
+| La nota sobre la caja     | Cerca del punto (10 puntos antes de `AI.CHAT.CONTEXT.SUMMARY_AT`): «Esta conversación está casi llena…», con **Resumir ahora**.                                                                                                                                                            |
+| Sola                      | Con `AUTO_SUMMARY` encendido, una pregunta pasado ese punto primero resume y después responde. El resumen se cobra aparte de la respuesta.                                                                                                                                                 |
+| La línea del resumen      | En la conversación, después del último mensaje que cubre: «La IA resumió lo anterior · 2 créditos», que abre el resumen. Todos los mensajes se siguen viendo: el resumen es solo lo que el modelo lee en su lugar.                                                                         |
+| Llena                     | Una pregunta que no cabe ni después de un resumen (o con `AUTO_SUMMARY` apagado) se rechaza: «Esta conversación está llena: resúmela para seguir, o empieza una nueva». La pregunta vuelve a la caja. La primera pregunta de una conversación nueva que no cabe pide escribirla más corta. |
+
+Los números vienen del backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`, backend
+3.1.18): la ventana del modelo del nivel (`AI.CONTEXT_TOKENS` o la de su perfil), la reserva para la respuesta y el punto
+del resumen (`AI.CHAT.CONTEXT`). El medidor los lee otra vez después de cada respuesta y cuando cambia el nivel. Una
+conversación compartida contigo no tiene medidor: se lee, no se continúa.
+
+| Quieres                                                | Usa                    | Ejemplo                               |
+| ------------------------------------------------------ | ---------------------- | ------------------------------------- |
+| Seguir con el mismo tema                               | **Resumir y seguir**   | un chat largo sobre un pedido         |
+| Otro tema                                              | **Nueva conversación** | de las devoluciones a los precios     |
+| Que la IA recuerde un dato en todas las conversaciones | las instrucciones      | «Cerramos los lunes» (en **Fuentes**) |
+
+> **¿Es estándar?** Sí. Claude Code muestra qué tan lleno va el contexto y lo compacta (a mano o solo cerca del límite);
+> Cursor y ChatGPT resumen o sueltan los mensajes más viejos de un chat largo. Mostrar el medidor, el costo y el resumen
+> mismo, y nunca cortar en silencio, es la más clara de esas maneras.
 
 ### Cuando la IA se niega
 
@@ -258,6 +289,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
   dispositivo (`use-sources-choice.ts`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
   `chat-attachment-upload.ts` y `upload-file.ts`, compartida con **Fuentes**), una cita abierta (`citation-dialog.tsx`) y
   la nota cuando no se encontró nada (`NoSourcesNote` en `chat-message.tsx`).
+- El contexto de una conversación: el medidor, la nota y la línea del resumen (`components/context-meter.tsx`), el hook
+  que lo lee (`components/use-chat-context.ts`), sus llamadas (`dal/context.ts`) y acciones (`actions/context.ts`).
 - `src/features/ai/sources-page.tsx`: **Fuentes**. Sus llamadas (`dal/sources.ts`), sus acciones (`actions/sources.ts`),
   la ruta que recibe un archivo (`sources-upload.ts`, `src/app/(shell)/ai/sources/upload/route.ts`), agregar un archivo
   paso a paso (`use-add-source.ts`), las pantallas (`components/instructions-editor.tsx`, `sources-panel.tsx`,

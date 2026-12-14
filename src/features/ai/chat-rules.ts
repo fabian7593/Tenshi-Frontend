@@ -81,6 +81,66 @@ export interface ConversationView extends ConversationRow {
   /** A conversation of another person shared with me (step 5): it is read, not continued. */
   readOnly: boolean;
   messages: readonly ChatMessage[];
+  /** The summary of the older messages the model reads instead of them (4b); null while there is none. */
+  summary: ChatSummary | null;
+}
+
+/** 4b: the summary of the older messages of a conversation ("Summarize and go on"). */
+export interface ChatSummary {
+  text: string;
+  /** The last message it covers: the line goes after it. */
+  untilMessageId: number;
+  /** What the summaries of this conversation cost, all together. */
+  credits: number;
+}
+
+/** 4b: how full the room of the model is for one conversation (GET /ai/conversations/:id/context). */
+export interface ChatContext {
+  /** The window of the model of the level, in tokens. */
+  window: number;
+  /** Kept for the answer. */
+  reserved: number;
+  /** What the conversation may fill: window - reserved. */
+  room: number;
+  used: number;
+  percent: number;
+  parts: { instructions: number; summary: number; messages: number };
+  /** The messages a summary would take in now (0: nothing to summarize yet). */
+  summarizable: number;
+  /** The percent at which a question summarizes first. */
+  summaryAt: number;
+  autoSummary: boolean;
+  /** About what summarizing now would cost. */
+  summaryCredits: number;
+}
+
+/** 4b: a question that does not fit in the room of the model, even after a summary. */
+export const CONTEXT_FULL = "context_full";
+
+/** 4b: the context is near the point where the next question summarizes (or, without it, near full). */
+export const contextNear = (context: ChatContext): boolean =>
+  context.summarizable > 0 && context.percent >= context.summaryAt - 10;
+
+/** 4b: the tone of the meter: calm, near the summary, past it. */
+export function contextTone(context: ChatContext): "accent" | "warning" | "danger" {
+  if (context.percent >= (context.autoSummary ? 100 : context.summaryAt)) return "danger";
+  return context.percent >= context.summaryAt - 10 ? "warning" : "accent";
+}
+
+/**
+ * 4b: where the line of the summary goes: after the last message it covers (by id). -1 when it covers none of the
+ * messages shown (it goes first); null without a summary.
+ */
+export function summaryIndex(
+  messages: readonly ChatMessage[],
+  summary: ChatSummary | null,
+): number | null {
+  if (summary === null) return null;
+  let found = -1;
+  messages.forEach((message, index) => {
+    if (message.id !== null && message.id <= summary.untilMessageId) found = index;
+  });
+  return found;
 }
 
 /** The answer of a call of the chat (the JSON answer, or the event `done` of a live one). */
@@ -93,6 +153,8 @@ export interface ChatAnswer {
   credits: number;
   tokens: ChatTokens | null;
   citations: readonly ChatCitation[];
+  /** 4b: the older messages were summarized before this answer. */
+  summarized: boolean;
 }
 
 /** One event of a live answer. */

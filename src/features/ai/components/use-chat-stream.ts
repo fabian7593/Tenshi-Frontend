@@ -61,6 +61,7 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     credits: countOf(data.credits),
     tokens: tokensOf(record(data.usage)),
     citations,
+    summarized: typeof data.summary === "object" && data.summary !== null,
   };
 }
 

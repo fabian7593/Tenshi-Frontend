@@ -78,6 +78,9 @@ export function useChatThread({
   const [error, setError] = useState<ErrorView | null>(null);
   const [draft, setDraft] = useState<{ text: string; at: number } | null>(null);
   const [missed, setMissed] = useState<Missed | null>(null);
+  // 4b: the summary of the older messages, and a count of the answers that ended (the meter reads the context again)
+  const [summary, setSummary] = useState(conversation?.summary ?? null);
+  const [version, setVersion] = useState(0);
 
   const charge = (credits: number) => {
     if (credits > 0) setAvailable((left) => (left === null ? null : Math.max(0, left - credits)));
@@ -109,6 +112,17 @@ export function useChatThread({
   };
   const failed = (view: ErrorView) => {
     if (!byTheSheet(view)) setError(view);
+  };
+  /**
+   * 4b: the conversation as the backend has it after a summary (by hand, or before an answer): the ids of the messages
+   * sent here and where the summary goes.
+   */
+  const reload = async (id: string) => {
+    const result = await reloadConversationAction(id);
+    if (result.ok !== true) return;
+    setMessages(result.conversation.messages);
+    setSummary(result.conversation.summary);
+    if (result.available !== null) setAvailable(result.available);
   };
 
   /** A conversation made for a file before its first question takes its address and its place in the list. */
@@ -159,8 +173,11 @@ export function useChatThread({
       setMessages([...before, question, answerMessage(outcome.answer)]);
       charge(outcome.answer.credits);
       announceCreditsChanged();
-      if (outcome.answer.conversationId !== null)
+      if (outcome.answer.conversationId !== null) {
         touch(outcome.answer.conversationId, titleOf(message));
+        if (outcome.answer.summarized) await reload(outcome.answer.conversationId);
+      }
+      setVersion((count) => count + 1);
       return;
     }
     if (seen.started && outcome.conversationId !== null) {
@@ -170,6 +187,7 @@ export function useChatThread({
       else failed(outcome.view);
       await settle(outcome.conversationId, known);
       announceCreditsChanged();
+      setVersion((count) => count + 1);
       return;
     }
     // Nothing reached the model: the question goes back to the box, nothing is lost
@@ -199,11 +217,14 @@ export function useChatThread({
       charge(outcome.answer.credits);
       announceCreditsChanged();
       touch(conversationId);
+      if (outcome.answer.summarized) await reload(conversationId);
+      setVersion((count) => count + 1);
     } else if (outcome.kind === "stopped") {
       const kept = stoppedMessage(outcome.text);
       setMessages((list) => list.map((item, at) => (at === index ? kept : item)));
       await settle(conversationId, known);
       announceCreditsChanged();
+      setVersion((count) => count + 1);
     } else failed(outcome.view);
   }
 
@@ -224,6 +245,12 @@ export function useChatThread({
     error,
     draft,
     missed,
+    summary,
+    version,
+    reload,
+    clearError: () => {
+      setError(null);
+    },
     live: stream.live,
     busy: stream.busy,
     adopt,

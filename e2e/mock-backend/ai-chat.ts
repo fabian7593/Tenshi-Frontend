@@ -8,7 +8,9 @@ import type { Call, Reply } from "./platform";
  * questions refused by a monthly cap of the company (`cap`) or written slowly (`slow`, to press "Stop"). Step 4: a
  * question with `sources: true` that says "nothing" finds nothing (`no_sources`: no model, nothing stored), and the
  * files attached to a conversation (`/ai/conversations/:id/attachments`, ready the second time they are listed).
- * Test-only.
+ * Step 4b: how full a conversation is (`/ai/conversations/:id/context`) and its summary (`/summarize`, and by itself
+ * before a question near the limit); `context` of `/__ai` makes each message weigh `small` (150 tokens) or `big` (900),
+ * or every question too big (`full`, 409). Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -61,18 +63,36 @@ interface Message {
   citations: typeof CITATIONS;
   feedback: { useful: boolean; reason: string | null } | null;
 }
+interface Summary {
+  text: string;
+  until_message_id: number;
+  credits: number;
+  date: string;
+}
 interface Conversation {
   id: string;
   owner: string;
   title: string;
   updated: string;
   messages: Message[];
+  summary: Summary | null;
 }
+
+/** 4b: the room of the model of the mock: a window of 8192 tokens, 1024 kept for the answer. */
+const WINDOW = 8192;
+const RESERVED = 1024;
+const ROOM = WINDOW - RESERVED;
+const INSTRUCTIONS = 120;
+const SUMMARY_TOKENS = 200;
+const SUMMARY_AT = 80;
+const KEEP = 4;
+const SUMMARY_CREDITS = 2;
 
 const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
 export function createAiChatMock() {
   let mode: "ok" | "cap" | "slow" = "ok";
+  let weight: "small" | "big" | "full" = "small";
   let nextId = 1;
   let nextConversation = 1;
   const conversations = new Map<string, Conversation>();
@@ -81,6 +101,7 @@ export function createAiChatMock() {
 
   const reset = () => {
     mode = "ok";
+    weight = "small";
     nextId = 1;
     nextConversation = 1;
     nextAttachment = 1;
@@ -97,7 +118,58 @@ export function createAiChatMock() {
     ...rowOf(item),
     read_only: false,
     messages: item.messages.filter((message) => message.kind !== "replaced"),
+    summary: item.summary,
   });
+
+  /** The messages the model still reads whole: the ones after the summary. */
+  const pending = (item: Conversation) =>
+    item.messages.filter(
+      (message) =>
+        message.kind !== "replaced" &&
+        (item.summary === null || message.id > item.summary.until_message_id),
+    );
+  const contextOf = (item: Conversation) => {
+    const perMessage = weight === "big" ? 900 : 150;
+    const messages = pending(item);
+    const summary = item.summary === null ? 0 : SUMMARY_TOKENS;
+    const used = INSTRUCTIONS + summary + messages.length * perMessage;
+    const left = messages.length - KEEP;
+    return {
+      conversation_id: item.id,
+      tier: "standard",
+      window: WINDOW,
+      reserved: RESERVED,
+      room: ROOM,
+      used,
+      percent: Math.min(100, Math.round((used / ROOM) * 100)),
+      parts: {
+        system: 0,
+        instructions: INSTRUCTIONS,
+        summary,
+        messages: used - INSTRUCTIONS - summary,
+      },
+      messages: messages.length,
+      summarizable: left >= 2 ? left : 0,
+      summary_at: SUMMARY_AT,
+      auto_summary: true,
+      summary_credits_estimate: SUMMARY_CREDITS,
+      summary: item.summary,
+    };
+  };
+  /** "Summarize and go on": everything but the last KEEP messages becomes the summary. Null: nothing to summarize. */
+  const summarize = (item: Conversation): Summary | null => {
+    const messages = pending(item);
+    if (messages.length - KEEP < 2) return null;
+    const last = messages[messages.length - KEEP - 1];
+    if (last === undefined) return null;
+    item.summary = {
+      text: "The person asked about the returns of sealed products: 7 days with the receipt.",
+      until_message_id: last.id,
+      credits: (item.summary?.credits ?? 0) + SUMMARY_CREDITS,
+      date: new Date().toISOString(),
+    };
+    return item.summary;
+  };
   const message = (
     role: Message["role"],
     content: string,
@@ -123,6 +195,7 @@ export function createAiChatMock() {
     pieces: string[],
     credits: number,
     save: (text: string, stopped: boolean) => Message,
+    summary: Summary | null = null,
   ): Reply => {
     const text = pieces.join("");
     const written: string[] = [sse("start", { conversation_id: conversationId })];
@@ -144,6 +217,7 @@ export function createAiChatMock() {
             credits,
             usage: answer.usage,
             citations: answer.citations,
+            summary,
           });
         },
         closed: (count: number) => {
@@ -252,16 +326,40 @@ export function createAiChatMock() {
         title: text.slice(0, 80),
         updated: new Date().toISOString(),
         messages: [],
+        summary: null,
       };
       conversations.set(item.id, item);
     }
     const conversation = item;
-    return live(conversation.id, mode === "slow" ? SLOW : ANSWER, 3, (answer, stopped) => {
-      const stored = message("assistant", answer, stopped ? "stopped" : "message", stopped ? 1 : 3);
-      conversation.messages.push(message("user", text), stored);
-      conversation.updated = new Date().toISOString();
-      return stored;
-    });
+    if (weight === "full")
+      return {
+        status: 409,
+        body: envelope(409, "Conflict", { reason: "The conversation is full" }),
+      };
+    // Near the limit the older messages are summarized first, as the backend does
+    const measured = contextOf(conversation);
+    const perMessage = weight === "big" ? 900 : 150;
+    const made =
+      measured.used + perMessage * 2 > (ROOM * SUMMARY_AT) / 100 ? summarize(conversation) : null;
+    return live(
+      conversation.id,
+      mode === "slow" ? SLOW : ANSWER,
+      3,
+      (answer, stopped) => {
+        // The question first, as the backend keeps them: the ids go in the order of the conversation
+        const question = message("user", text);
+        const stored = message(
+          "assistant",
+          answer,
+          stopped ? "stopped" : "message",
+          stopped ? 1 : 3,
+        );
+        conversation.messages.push(question, stored);
+        conversation.updated = new Date().toISOString();
+        return stored;
+      },
+      made,
+    );
   };
 
   const again = (conversation: Conversation): Reply => {
@@ -305,6 +403,7 @@ export function createAiChatMock() {
         title: typeof body.title === "string" ? body.title.slice(0, 200) : "",
         updated: new Date().toISOString(),
         messages: [],
+        summary: null,
       };
       conversations.set(item.id, item);
       return ok(rowOf(item));
@@ -325,13 +424,28 @@ export function createAiChatMock() {
         },
       };
     }
-    const one = /^\/ai\/conversations\/([^/]+)(\/regenerate|\/messages\/(\d+)\/feedback)?$/.exec(
-      path,
-    );
+    const one =
+      /^\/ai\/conversations\/([^/]+)(\/regenerate|\/context|\/summarize|\/messages\/(\d+)\/feedback)?$/.exec(
+        path,
+      );
     if (one === null) return null;
     const item = conversations.get(one[1] ?? "");
     if (item === undefined || item.owner !== owner) return notFound;
     if (one[2] === "/regenerate" && method === "POST") return again(item);
+    if (one[2] === "/context" && method === "GET") return ok(contextOf(item));
+    if (one[2] === "/summarize" && method === "POST") {
+      const made = summarize(item);
+      if (made === null)
+        return {
+          status: 409,
+          body: envelope(409, "Conflict", { reason: "Nothing to summarize yet" }),
+        };
+      return ok({
+        until_message_id: made.until_message_id,
+        credits: SUMMARY_CREDITS,
+        context: contextOf(item),
+      });
+    }
     if (one[3] !== undefined) {
       const target = item.messages.find(
         (entry) => entry.id === Number(one[3]) && entry.role === "assistant",
@@ -358,10 +472,12 @@ export function createAiChatMock() {
     return null;
   };
 
-  /** `chat` of `/__ai`: `ok`, `cap` or `slow`. */
+  /** `chat` of `/__ai`: `ok`, `cap` or `slow`; `context`: `small`, `big` or `full` (4b). */
   const control = (body: Record<string, unknown>) => {
     if (body.chat === "ok" || body.chat === "cap" || body.chat === "slow") mode = body.chat;
-    return { chat: mode };
+    if (body.context === "small" || body.context === "big" || body.context === "full")
+      weight = body.context;
+    return { chat: mode, context: weight };
   };
 
   return { reset, route, control };

@@ -162,6 +162,35 @@
         "bodyFiles": "没有收取任何费用。如果文件仍在读取中，请在它就绪后再问。",
         "without": "不使用资料来源提问",
         "addFile": "添加文件"
+      },
+      "context": {
+        "label": "此对话的上下文：已用 {percent}",
+        "title": "此对话的上下文",
+        "body": "AI 读取此对话可容纳的 {room} 个令牌中的 {used} 个。",
+        "tokens": "{count} 个令牌",
+        "parts": {
+          "instructions": "指示",
+          "summary": "之前部分的摘要",
+          "messages": "消息"
+        },
+        "reserved": "它还保留 {reserved} 个令牌用于撰写回答。",
+        "auto": "接近 {at}% 时，AI 会自动总结最早的消息以便继续。你仍能看到所有消息。",
+        "manual": "满了之后，请总结它以便继续。你仍能看到所有消息。",
+        "summarize": "总结并继续",
+        "cost": "约 {count} 积分",
+        "free": "免费",
+        "costInline": "约 {count} 积分",
+        "freeInline": "免费",
+        "nothing": "暂时没有可总结的内容：最后几条消息始终保持原样。",
+        "near": "此对话快满了。继续时，AI 会总结最早的消息（{cost}）。",
+        "nearManual": "此对话快满了：请总结它以便继续。",
+        "full": "此对话已满：请总结它以便继续，或开始新的对话。",
+        "tooLong": "这个问题超出了 AI 一次能读取的内容：请写得更短一些。",
+        "now": "立即总结",
+        "divider": "AI 已总结之前的部分",
+        "dividerCost": "{count} 积分",
+        "show": "查看摘要",
+        "hide": "隐藏摘要"
       }
     },
     "sources": {

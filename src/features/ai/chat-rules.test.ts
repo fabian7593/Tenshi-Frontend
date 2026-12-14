@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { blocksOf, inlineOf } from "./answer-blocks";
 import {
   byDay,
+  contextNear,
+  contextTone,
+  summaryIndex,
   lastAnswerIndex,
   readSse,
   titleOf,
@@ -151,5 +154,53 @@ describe("the tokens of an answer", () => {
     expect(tokensOf({ input_tokens: 0, output_tokens: 0 })).toBeNull();
     expect(tokensOf(null)).toBeNull();
     expect(tokensOf({ input_tokens: -3, output_tokens: "9" })).toBeNull();
+  });
+});
+
+describe("the context of a conversation (4b)", () => {
+  const base = {
+    window: 8192,
+    reserved: 1024,
+    room: 7168,
+    used: 0,
+    percent: 0,
+    parts: { instructions: 0, summary: 0, messages: 0 },
+    summarizable: 2,
+    summaryAt: 80,
+    autoSummary: true,
+    summaryCredits: 2,
+  };
+  const message = (id: number | null) => ({
+    id,
+    role: "user" as const,
+    kind: "message" as const,
+    content: "",
+    credits: 0,
+    tokens: null,
+    citations: [],
+    feedback: null,
+  });
+
+  it("is near 10 points before the summary, and only with something to summarize", () => {
+    expect(contextNear({ ...base, percent: 69 })).toBe(false);
+    expect(contextNear({ ...base, percent: 70 })).toBe(true);
+    expect(contextNear({ ...base, percent: 95, summarizable: 0 })).toBe(false);
+  });
+
+  it("goes from calm to warning to danger", () => {
+    expect(contextTone({ ...base, percent: 40 })).toBe("accent");
+    expect(contextTone({ ...base, percent: 75 })).toBe("warning");
+    expect(contextTone({ ...base, percent: 99 })).toBe("warning");
+    expect(contextTone({ ...base, percent: 100 })).toBe("danger");
+    // Without the summary by itself, past the point it is already full for the next question
+    expect(contextTone({ ...base, percent: 80, autoSummary: false })).toBe("danger");
+  });
+
+  it("puts the line after the last message the summary covers", () => {
+    const summary = { text: "s", untilMessageId: 4, credits: 2 };
+    const list = [message(1), message(2), message(4), message(6), message(null)];
+    expect(summaryIndex(list, null)).toBeNull();
+    expect(summaryIndex(list, summary)).toBe(2);
+    expect(summaryIndex(list, { ...summary, untilMessageId: 0 })).toBe(-1);
   });
 });

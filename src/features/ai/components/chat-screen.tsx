@@ -8,17 +8,22 @@ import { Button, cn, IconButton, InlineAlert, Select, Sheet } from "@/components
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { frontendConfig } from "../../../../tenshi-web.config";
 import {
+  CONTEXT_FULL,
   lastAnswerIndex,
+  summaryIndex,
   type ChatAttachment,
+  type ChatContext,
   type ConversationRow,
   type ConversationView,
 } from "../chat-rules";
 import { ChatContextBar } from "./chat-context-bar";
+import { ContextMeter, ContextNote, SummaryDivider } from "./context-meter";
 import { AnswerMessage, LiveAnswer, NoSourcesNote, QuestionBubble } from "./chat-message";
 import { Composer } from "./composer";
 import { ConversationList, type ListRights } from "./conversation-list";
 import type { FeedbackOptions } from "./feedback-buttons";
 import { useChatAttachments } from "./use-chat-attachments";
+import { useChatContext } from "./use-chat-context";
 import { useChatThread } from "./use-chat-thread";
 import { useSourcesChoice } from "./use-sources-choice";
 import { useStickToBottom } from "./use-stick-to-bottom";
@@ -68,6 +73,7 @@ export function ChatScreen({
   feedback,
   rights,
   sources = NO_SOURCES,
+  context: firstContext = null,
 }: {
   conversation: ConversationView | null;
   rows: readonly ConversationRow[];
@@ -77,6 +83,8 @@ export function ChatScreen({
   feedback: FeedbackOptions | null;
   rights: ListRights;
   sources?: ChatSources;
+  /** 4b: how full the conversation opened is (read with the page). */
+  context?: ChatContext | null;
 }) {
   const t = useTranslations("ai.chat");
   const errors = useErrorText();
@@ -91,6 +99,22 @@ export function ChatScreen({
   });
   const [tier, setTier] = useState(tiers[0] ?? "standard");
   const [panel, setPanel] = useState(false);
+  const readOnlyChat = conversation?.readOnly === true;
+  const meter = useChatContext({
+    conversationId: thread.conversationId,
+    tier,
+    version: thread.version,
+    initial: firstContext,
+    enabled: !readOnlyChat,
+    onSummarized: thread.reload,
+  });
+  const full = thread.error?.reason === CONTEXT_FULL;
+  const summarize = async () => {
+    const done = await meter.summarize();
+    if (done && full) thread.clearError();
+    return done;
+  };
+  const divider = summaryIndex(thread.messages, thread.summary);
   const threadRef = useRef<HTMLDivElement>(null);
   const stick = useStickToBottom(threadRef);
   const readOnly = conversation?.readOnly === true;
@@ -152,6 +176,14 @@ export function ChatScreen({
           >
             {title}
           </h2>
+          {meter.context === null || readOnly ? null : (
+            <ContextMeter
+              context={meter.context}
+              working={meter.working}
+              nothing={meter.error?.reason === "nothing_to_summarize"}
+              onSummarize={summarize}
+            />
+          )}
           {tiers.length > 1 && !readOnly ? (
             <Select
               label={t("tierLabel")}
@@ -180,11 +212,23 @@ export function ChatScreen({
               <p className="m-0 text-sm text-muted">{t("startBody")}</p>
             </div>
           ) : null}
+          {divider === -1 && thread.summary !== null ? (
+            <SummaryDivider summary={thread.summary} />
+          ) : null}
           {thread.messages.map((message, index) => {
             if (index === thread.replacing) return null;
             const key = message.id ?? `new-${String(index)}`;
-            if (message.role === "user") return <QuestionBubble key={key} text={message.content} />;
-            return (
+            const line =
+              index === divider && thread.summary !== null ? (
+                <SummaryDivider key={`summary-${key}`} summary={thread.summary} />
+              ) : null;
+            if (message.role === "user")
+              return line === null ? (
+                <QuestionBubble key={key} text={message.content} />
+              ) : (
+                [<QuestionBubble key={key} text={message.content} />, line]
+              );
+            const answer = (
               <AnswerMessage
                 key={key}
                 message={message}
@@ -201,6 +245,7 @@ export function ChatScreen({
                 }
               />
             );
+            return line === null ? answer : [answer, line];
           })}
           {thread.missed === null || thread.live !== null ? null : (
             <NoSourcesNote
@@ -215,8 +260,11 @@ export function ChatScreen({
           )}
           {thread.live === null ? null : <LiveAnswer text={thread.live} onStop={thread.stop} />}
         </div>
-        {thread.error === null ? null : (
+        {thread.error === null || full ? null : (
           <InlineAlert tone="danger">{errors.text(thread.error)}</InlineAlert>
+        )}
+        {meter.error === null || meter.error.reason === "nothing_to_summarize" ? null : (
+          <InlineAlert tone="danger">{errors.text(meter.error)}</InlineAlert>
         )}
         {readOnly ? (
           <p className="m-0 text-sm text-muted">{t("readOnly")}</p>
@@ -235,6 +283,12 @@ export function ChatScreen({
                 <ArrowDown aria-hidden />
               </IconButton>
             ) : null}
+            <ContextNote
+              context={meter.context}
+              full={full}
+              working={meter.working}
+              onSummarize={summarize}
+            />
             <ChatContextBar
               sourcesOn={sources.on}
               useSources={useSources}

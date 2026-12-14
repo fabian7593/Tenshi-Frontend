@@ -100,6 +100,7 @@
       "ai/chat-stream.test.ts",
       "ai/components/chat-screen.test.tsx",
       "ai/components/chat-sources.test.tsx",
+      "ai/components/context-meter.test.tsx",
       "ai/components/instructions-editor.test.tsx",
       "ai/rules.test.ts",
       "ai/sources-rules.test.ts"

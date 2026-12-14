@@ -14,6 +14,7 @@ import {
   listAttachments,
   listConversations,
 } from "./dal/chat";
+import { getConversationContext } from "./dal/context";
 import { addsSources } from "./sources-rights";
 
 const HREF = "/ai/chat";
@@ -58,6 +59,12 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
   const usable = tiers.ok
     ? TIER_ORDER.filter((tier) => tiers.value.some((item) => item.tier === tier && item.available))
     : [];
+  const levels = usable.length === 0 ? ["standard"] : usable;
+  // 4b: how full my conversation is for the first level (a shared one is read only: no meter)
+  const own =
+    conversation?.value !== undefined && !conversation.value.readOnly ? conversation.value : null;
+  const measured =
+    own === null ? null : await getConversationContext(session, own.id, levels[0] ?? "standard");
   return (
     <>
       <PageHeader title={t("title")} crumbs={await pageCrumbs(HREF)} />
@@ -65,7 +72,8 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
         key={conversationId ?? "new"}
         conversation={conversation?.value ?? null}
         rows={rows.value}
-        tiers={usable.length === 0 ? ["standard"] : usable}
+        tiers={levels}
+        context={measured?.ok === true ? measured.value : null}
         available={wallet?.ok === true ? wallet.value.available : null}
         feedback={options?.ok === true ? options.value : null}
         rights={{ rename: can(context, "ai.update"), remove: can(context, "ai.delete") }}

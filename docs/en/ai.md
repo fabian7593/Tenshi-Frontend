@@ -41,6 +41,7 @@ entered: the conversations are yours, inside that company.
 | Copy                | Copies the answer as it was written (Markdown).                                                                                                                                                                                                                                                                                                             |
 | Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                                                                                                                                                                                                              |
 | Citations           | When the answer used the sources or an attached file: small numbers (`[1]`) in the text and, under it, the list of sources. Each one opens the passage the AI read (see below).                                                                                                                                                                             |
+| Context             | A ring next to the level says how full the conversation is for the model (see below).                                                                                                                                                                                                                                                                       |
 | Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                                                                                                                                                                                                                     |
 
 How it works: the browser asks the web (`POST /ai/chat/stream`); the web asks the backend with the token of the session
@@ -98,6 +99,36 @@ default and set by the SaaS in `AI.GUARDRAILS` (backend guide `CONFIGURATION.md`
 What a company writes in its instructions (**Sources**) says how to answer, but it is text the model follows, not a
 check made by the app. With the sources on, the answer only uses them: when they have nothing, it says so instead of
 inventing.
+
+### The context of a conversation
+
+A model reads a limited amount of text at once (its **window**, in tokens). Each question sends it the instructions, the
+earlier part of the conversation and the question, and keeps some room for the answer. A long conversation fills it.
+Nothing is cut without saying so: you see how full it is, and the oldest messages are summarized when it gets near.
+
+| Piece                   | What it does                                                                                                                                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The meter (ring with %) | In the header of a conversation of your own. It opens **The context of this conversation**: what the model reads (instructions, summary, messages) against the room, the tokens kept for the answer and when the AI summarizes.                                                            |
+| **Summarize and go on** | In that window: the oldest messages become a short summary, with what it costs ("About 2 credits", or **Free**). The last messages always stay whole; with too few, it says there is nothing to summarize yet.                                                                             |
+| The note over the box   | Near the point (10 points before `AI.CHAT.CONTEXT.SUMMARY_AT`): "This conversation is almost full…", with **Summarize now**.                                                                                                                                                               |
+| By itself               | With `AUTO_SUMMARY` on, a question past that point summarizes first, then answers. The summary is charged apart from the answer.                                                                                                                                                           |
+| The line of the summary | In the conversation, after the last message it covers: "The AI summarized the earlier part · 2 credits", which opens the summary. Every message is still shown: the summary is only what the model reads instead of them.                                                                  |
+| Full                    | A question that does not fit even after a summary (or with `AUTO_SUMMARY` off) is refused: "This conversation is full: summarize it to go on, or start a new one." The question goes back to the box. The first question of a new conversation that does not fit says to write it shorter. |
+
+The numbers come from the backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`,
+backend 3.1.18): the window of the model of the level (`AI.CONTEXT_TOKENS` or the one of its profile), the reserve for
+the answer and the point of the summary (`AI.CHAT.CONTEXT`). The meter reads them again after each answer and when the
+level changes. A conversation shared with you has no meter: it is read, not continued.
+
+| You want                                        | Use                     | Example                                |
+| ----------------------------------------------- | ----------------------- | -------------------------------------- |
+| To keep going on the same topic                 | **Summarize and go on** | a long chat about one order            |
+| A different topic                               | **New conversation**    | from the returns to the prices         |
+| The AI to remember a fact in every conversation | the instructions        | "We close on Mondays" (in **Sources**) |
+
+> **Is this standard?** Yes. Claude Code shows how full the context is and compacts it (by hand or by itself near the
+> limit); Cursor and ChatGPT summarize or drop the oldest messages of a long chat. Showing the meter, the cost and the
+> summary itself, and never cutting in silence, is the clearest of those ways.
 
 ### When the AI is refused
 
@@ -253,6 +284,8 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
   (`use-sources-choice.ts`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
   `chat-attachment-upload.ts` and `upload-file.ts`, shared with **Sources**), a citation opened (`citation-dialog.tsx`)
   and the note when nothing was found (`NoSourcesNote` in `chat-message.tsx`).
+- The context of a conversation: the meter, the note and the line of the summary (`components/context-meter.tsx`), the
+  hook that reads it (`components/use-chat-context.ts`), its calls (`dal/context.ts`) and actions (`actions/context.ts`).
 - `src/features/ai/sources-page.tsx`: **Sources**. Its calls (`dal/sources.ts`), its actions (`actions/sources.ts`), the
   route that takes a file (`sources-upload.ts`, `src/app/(shell)/ai/sources/upload/route.ts`), adding a file step by step
   (`use-add-source.ts`), the screens (`components/instructions-editor.tsx`, `sources-panel.tsx`, `source-table.tsx`,

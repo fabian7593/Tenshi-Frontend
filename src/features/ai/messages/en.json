@@ -162,6 +162,35 @@
         "bodyFiles": "Nothing was charged. If a file is still being read, ask again when it is ready.",
         "without": "Ask without the sources",
         "addFile": "Add a file"
+      },
+      "context": {
+        "label": "Context of this conversation: {percent} used",
+        "title": "The context of this conversation",
+        "body": "The AI reads {used} of the {room} tokens that fit in this conversation.",
+        "tokens": "{count, plural, one {# token} other {# tokens}}",
+        "parts": {
+          "instructions": "Instructions",
+          "summary": "Summary of the earlier part",
+          "messages": "Messages"
+        },
+        "reserved": "It also keeps {reserved} tokens to write the answer.",
+        "auto": "Near {at} % the AI summarizes the oldest messages by itself to go on. You still see every message.",
+        "manual": "When it is full, summarize it to go on. You still see every message.",
+        "summarize": "Summarize and go on",
+        "cost": "About {count, plural, one {# credit} other {# credits}}",
+        "free": "Free",
+        "costInline": "about {count, plural, one {# credit} other {# credits}}",
+        "freeInline": "free",
+        "nothing": "Nothing to summarize yet: the last messages always stay as they are.",
+        "near": "This conversation is almost full. When you go on, the AI will summarize the oldest messages ({cost}).",
+        "nearManual": "This conversation is almost full: summarize it to go on.",
+        "full": "This conversation is full: summarize it to go on, or start a new one.",
+        "tooLong": "The question does not fit in what the AI can read at once: write it shorter.",
+        "now": "Summarize now",
+        "divider": "The AI summarized the earlier part",
+        "dividerCost": "{count, plural, one {# credit} other {# credits}}",
+        "show": "See the summary",
+        "hide": "Hide the summary"
       }
     },
     "sources": {
