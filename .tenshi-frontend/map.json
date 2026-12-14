@@ -87,6 +87,7 @@
       "GET /ai/tiers",
       "GET /me/credits/caps",
       "GET /rag/limits",
+      "POST /ai/conversations",
       "POST /extractions",
       "POST /rag/documents",
       "POST /uploads/files",
@@ -98,6 +99,7 @@
       "ai/chat-rules.test.ts",
       "ai/chat-stream.test.ts",
       "ai/components/chat-screen.test.tsx",
+      "ai/components/chat-sources.test.tsx",
       "ai/components/instructions-editor.test.tsx",
       "ai/rules.test.ts",
       "ai/sources-rules.test.ts"

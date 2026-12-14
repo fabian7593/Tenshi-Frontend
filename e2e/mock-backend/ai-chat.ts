@@ -5,7 +5,10 @@ import type { Call, Reply } from "./platform";
  * (`GET /ai/features`), my conversations (list, read, rename, delete), the live answer of `POST /ai/chat` and of
  * `POST /ai/conversations/:id/regenerate` (Server-Sent Events: `start`, `delta`, `done`), "Stop" (what was written is
  * kept, as `stopped`, and charged 1 credit), "useful / not useful" and its reasons. `chat` of `/__ai` makes the next
- * questions refused by a monthly cap of the company (`cap`) or written slowly (`slow`, to press "Stop"). Test-only.
+ * questions refused by a monthly cap of the company (`cap`) or written slowly (`slow`, to press "Stop"). Step 4: a
+ * question with `sources: true` that says "nothing" finds nothing (`no_sources`: no model, nothing stored), and the
+ * files attached to a conversation (`/ai/conversations/:id/attachments`, ready the second time they are listed).
+ * Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -29,8 +32,23 @@ const SLOW = Array.from(
   (_, index) => `Line ${String(index + 1)} of a long answer. `,
 );
 const CITATIONS = [
-  { n: 1, title: "Returns policy", source: "returns.pdf", excerpt: "Within 7 days." },
+  {
+    n: 1,
+    title: "Returns policy",
+    source: "returns.pdf",
+    excerpt: "Sealed products may be returned within 7 days with the receipt.",
+    from_agency: false,
+    attachment: false,
+  },
 ];
+
+interface Attachment {
+  id: number;
+  source: string;
+  title: string;
+  status: "queued" | "indexed";
+  char_count: number;
+}
 
 interface Message {
   id: number;
@@ -58,12 +76,16 @@ export function createAiChatMock() {
   let nextId = 1;
   let nextConversation = 1;
   const conversations = new Map<string, Conversation>();
+  const attachments = new Map<string, Attachment[]>();
+  let nextAttachment = 1;
 
   const reset = () => {
     mode = "ok";
     nextId = 1;
     nextConversation = 1;
+    nextAttachment = 1;
     conversations.clear();
+    attachments.clear();
   };
 
   const rowOf = (item: Conversation) => ({
@@ -132,6 +154,70 @@ export function createAiChatMock() {
     };
   };
 
+  /** The sources had nothing: only `done`, no model, nothing stored nor charged. */
+  const nothingFound = (conversationId: string | null): Reply => ({
+    status: 200,
+    body: null,
+    stream: {
+      delayMs: 15,
+      pieces: [],
+      last: () =>
+        sse("done", {
+          conversation_id: conversationId,
+          message_id: null,
+          answer: "The sources have nothing about this question.",
+          finish_reason: "no_sources",
+          credits: 0,
+          usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
+          citations: [],
+          grounded: false,
+        }),
+    },
+  });
+
+  /** The files of one of my conversations: `/ai/conversations/:id/attachments[/:aid[/save]]`. */
+  const attached = (call: Call, item: Conversation, rest: string): Reply | null => {
+    const { method, body } = call;
+    const list = attachments.get(item.id) ?? [];
+    attachments.set(item.id, list);
+    if (rest === "" && method === "GET") {
+      const shown = list.map((entry) => ({ ...entry }));
+      // Read once while it is being prepared, then ready
+      for (const entry of list) entry.status = "indexed";
+      return ok(shown);
+    }
+    if (rest === "" && method === "POST") {
+      if (list.length >= 5) return { status: 409, body: envelope(409, "Conflict", null) };
+      const name =
+        typeof body.title === "string"
+          ? body.title
+          : typeof body.source === "string"
+            ? body.source
+            : "file";
+      const text = typeof body.text === "string" ? body.text : "";
+      const entry: Attachment = {
+        id: nextAttachment++,
+        source: name,
+        title: name,
+        status: "queued",
+        char_count: text.length > 0 ? text.length : 6200,
+      };
+      list.unshift(entry);
+      return ok({ conversation_id: item.id, ...entry });
+    }
+    const one = /^\/(\d+)(\/save)?$/.exec(rest);
+    const at = one === null ? -1 : list.findIndex((entry) => entry.id === Number(one[1]));
+    if (one === null || at < 0) return notFound;
+    if (
+      (method === "DELETE" && one[2] === undefined) ||
+      (method === "POST" && one[2] === "/save")
+    ) {
+      list.splice(at, 1);
+      return ok(method === "DELETE" ? { id: Number(one[1]), deleted: true } : { moved: true });
+    }
+    return null;
+  };
+
   const ask = (owner: string, body: Record<string, unknown>): Reply => {
     if (mode === "cap") {
       const next = new Date();
@@ -151,6 +237,8 @@ export function createAiChatMock() {
     const text = typeof body.message === "string" ? body.message.trim() : "";
     if (text === "")
       return { status: 400, body: envelope(400, "Bad Request", { field: "message" }) };
+    if (body.sources === true && text.toLowerCase().includes("nothing"))
+      return nothingFound(typeof body.conversation_id === "string" ? body.conversation_id : null);
     let item =
       typeof body.conversation_id === "string"
         ? conversations.get(body.conversation_id)
@@ -210,6 +298,23 @@ export function createAiChatMock() {
     if (method === "GET" && path === "/ai/feedback/options")
       return ok({ reasons: ["incorrect", "incomplete", "other"], max_comment_chars: 1000 });
     if (method === "POST" && path === "/ai/chat") return ask(owner, body);
+    if (method === "POST" && path === "/ai/conversations") {
+      const item: Conversation = {
+        id: `conv-${String(nextConversation++)}`,
+        owner,
+        title: typeof body.title === "string" ? body.title.slice(0, 200) : "",
+        updated: new Date().toISOString(),
+        messages: [],
+      };
+      conversations.set(item.id, item);
+      return ok(rowOf(item));
+    }
+    const files = /^\/ai\/conversations\/([^/]+)\/attachments(.*)$/.exec(path);
+    if (files !== null) {
+      const item = conversations.get(files[1] ?? "");
+      if (item === undefined || item.owner !== owner) return notFound;
+      return attached(call, item, files[2] ?? "");
+    }
     if (method === "GET" && path === "/ai/conversations") {
       const mine = [...conversations.values()].filter((item) => item.owner === owner).reverse();
       return {

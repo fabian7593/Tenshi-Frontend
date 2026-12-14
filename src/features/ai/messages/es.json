@@ -123,13 +123,46 @@
         "unsafe": "Es peligrosa u ofensiva",
         "other": "Otra cosa"
       },
-      "noSources": "Las fuentes de la empresa no tienen nada sobre esta pregunta.",
       "available": "{count, plural, one {Te queda # crédito} other {Te quedan # créditos}}",
       "readOnly": "Esta conversación se compartió contigo: puedes leerla, no continuarla.",
       "toEnd": "Ir al final",
       "costWhy": "Por qué costó esto",
       "costHelp": "Leyó {input, number} tokens (tu pregunta, lo anterior de la conversación y las instrucciones) y escribió {output, number}. Cada token cuesta lo que dice la tarifa del modelo, y el total se redondea hacia arriba.",
-      "costLink": "Cómo cobra la IA"
+      "costLink": "Cómo cobra la IA",
+      "sources": {
+        "label": "Usar las fuentes",
+        "on": "La IA lee los archivos de la empresa y los cita.",
+        "off": "La IA responde sin los archivos de la empresa."
+      },
+      "attach": {
+        "button": "Adjuntar un archivo",
+        "list": "Archivos de esta conversación",
+        "reading": "Leyendo {name}…",
+        "remove": "Quitar {name}",
+        "save": "Guardar en las fuentes",
+        "saved": "{name} ya está en las fuentes de la empresa.",
+        "full": "Esta conversación ya tiene todos los archivos que puede guardar. Quita uno primero.",
+        "costTitle": "¿Adjuntar {name}?",
+        "costBody": "Prepararlo para la IA cuesta {count, plural, one {# crédito} other {# créditos}}. Solo esta conversación lo lee.",
+        "costYes": "Adjuntar"
+      },
+      "cite": {
+        "title": "Fuente {n}",
+        "list": "Fuentes de esta respuesta",
+        "attachment": "adjunto",
+        "agency": "de la agencia",
+        "noExcerpt": "El párrafo no está disponible.",
+        "help": "Este es el párrafo que la IA leyó para escribir la respuesta.",
+        "open": "Ver las fuentes"
+      },
+      "missed": {
+        "title": "No hay nada sobre esto en las fuentes",
+        "titleFiles": "No hay nada sobre esto en los archivos adjuntos",
+        "body": "No se cobró nada. Pregúntalo sin las fuentes, o agrega el archivo que tiene la respuesta.",
+        "bodyFiles": "No se cobró nada. Si un archivo todavía se está leyendo, vuelve a preguntar cuando esté listo.",
+        "without": "Preguntar sin las fuentes",
+        "addFile": "Agregar un archivo"
+      }
     },
     "sources": {
       "title": {

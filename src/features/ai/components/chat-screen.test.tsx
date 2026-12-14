@@ -141,6 +141,7 @@ describe("the chat", () => {
       message: "Can fresh bread be returned?",
       conversationId: null,
       tier: "standard",
+      sources: false,
     });
   });
 
@@ -239,6 +240,7 @@ describe("the chat", () => {
       regenerate: true,
       conversationId: "c-1",
       tier: "standard",
+      sources: false,
     });
   });
 
@@ -280,7 +282,16 @@ describe("the chat", () => {
             id: 2,
             role: "assistant",
             content: "Within **7 days** [1].",
-            citations: [{ n: 1, title: "Returns policy", source: null, excerpt: null }],
+            citations: [
+              {
+                n: 1,
+                title: "Returns policy",
+                source: null,
+                excerpt: "Sealed products: 7 days.",
+                fromAgency: false,
+                attachment: false,
+              },
+            ],
           }),
         ],
       }),

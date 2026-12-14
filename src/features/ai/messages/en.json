@@ -123,13 +123,46 @@
         "unsafe": "It is unsafe or offensive",
         "other": "Something else"
       },
-      "noSources": "The sources of the company have nothing about this question.",
       "available": "{count, plural, one {# credit left} other {# credits left}}",
       "readOnly": "This conversation was shared with you: you can read it, not continue it.",
       "toEnd": "Go to the end",
       "costWhy": "Why it cost this",
       "costHelp": "It read {input, number} tokens (your question, the earlier part of the conversation and the instructions) and wrote {output, number}. Each token costs what the rate of the model says, and the total is rounded up.",
-      "costLink": "How the AI charges"
+      "costLink": "How the AI charges",
+      "sources": {
+        "label": "Use the sources",
+        "on": "The AI reads the files of the company and cites them.",
+        "off": "The AI answers without the files of the company."
+      },
+      "attach": {
+        "button": "Attach a file",
+        "list": "Files of this conversation",
+        "reading": "Reading {name}…",
+        "remove": "Remove {name}",
+        "save": "Save in the sources",
+        "saved": "{name} is now in the sources of the company.",
+        "full": "This conversation already has all the files it may keep. Remove one first.",
+        "costTitle": "Attach {name}?",
+        "costBody": "Preparing it for the AI costs {count, plural, one {# credit} other {# credits}}. Only this conversation reads it.",
+        "costYes": "Attach"
+      },
+      "cite": {
+        "title": "Source {n}",
+        "list": "Sources of this answer",
+        "attachment": "attached",
+        "agency": "from the agency",
+        "noExcerpt": "The passage is not available.",
+        "help": "This is the passage the AI read to write the answer.",
+        "open": "See the sources"
+      },
+      "missed": {
+        "title": "Nothing about this in the sources",
+        "titleFiles": "Nothing about this in the attached files",
+        "body": "Nothing was charged. Ask it without the sources, or add the file that has the answer.",
+        "bodyFiles": "Nothing was charged. If a file is still being read, ask again when it is ready.",
+        "without": "Ask without the sources",
+        "addFile": "Add a file"
+      }
     },
     "sources": {
       "title": {

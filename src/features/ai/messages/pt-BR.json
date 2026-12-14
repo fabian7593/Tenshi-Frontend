@@ -123,13 +123,46 @@
         "unsafe": "É perigosa ou ofensiva",
         "other": "Outra coisa"
       },
-      "noSources": "As fontes da empresa não têm nada sobre esta pergunta.",
       "available": "{count, plural, one {Resta # crédito} other {Restam # créditos}}",
       "readOnly": "Esta conversa foi compartilhada com você: dá para ler, não para continuar.",
       "toEnd": "Ir para o final",
       "costWhy": "Por que custou isso",
       "costHelp": "Leu {input, number} tokens (sua pergunta, a parte anterior da conversa e as instruções) e escreveu {output, number}. Cada token custa o que diz a tarifa do modelo, e o total é arredondado para cima.",
-      "costLink": "Como a IA cobra"
+      "costLink": "Como a IA cobra",
+      "sources": {
+        "label": "Usar as fontes",
+        "on": "A IA lê os arquivos da empresa e os cita.",
+        "off": "A IA responde sem os arquivos da empresa."
+      },
+      "attach": {
+        "button": "Anexar um arquivo",
+        "list": "Arquivos desta conversa",
+        "reading": "Lendo {name}…",
+        "remove": "Remover {name}",
+        "save": "Salvar nas fontes",
+        "saved": "{name} agora está nas fontes da empresa.",
+        "full": "Esta conversa já tem todos os arquivos que pode guardar. Remova um primeiro.",
+        "costTitle": "Anexar {name}?",
+        "costBody": "Prepará-lo para a IA custa {count, plural, one {# crédito} other {# créditos}}. Só esta conversa o lê.",
+        "costYes": "Anexar"
+      },
+      "cite": {
+        "title": "Fonte {n}",
+        "list": "Fontes desta resposta",
+        "attachment": "anexo",
+        "agency": "da agência",
+        "noExcerpt": "O trecho não está disponível.",
+        "help": "Este é o trecho que a IA leu para escrever a resposta.",
+        "open": "Ver as fontes"
+      },
+      "missed": {
+        "title": "Não há nada sobre isso nas fontes",
+        "titleFiles": "Não há nada sobre isso nos arquivos anexados",
+        "body": "Nada foi cobrado. Pergunte sem as fontes, ou adicione o arquivo que tem a resposta.",
+        "bodyFiles": "Nada foi cobrado. Se um arquivo ainda está sendo lido, pergunte de novo quando estiver pronto.",
+        "without": "Perguntar sem as fontes",
+        "addFile": "Adicionar um arquivo"
+      }
     },
     "sources": {
       "title": {

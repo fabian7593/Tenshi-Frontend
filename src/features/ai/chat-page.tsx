@@ -8,9 +8,16 @@ import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { CONVERSATION_ID } from "./chat-rules";
 import { ChatScreen } from "./components/chat-screen";
 import { getAiFeatures, getAiTiers } from "./dal/ai";
-import { getConversation, getFeedbackOptions, listConversations } from "./dal/chat";
+import {
+  getConversation,
+  getFeedbackOptions,
+  listAttachments,
+  listConversations,
+} from "./dal/chat";
+import { addsSources } from "./sources-rights";
 
 const HREF = "/ai/chat";
+const SOURCES_HREF = "/ai/sources";
 /** The levels of AI in the order the chat offers them: the standard one first. */
 const TIER_ORDER = ["standard", "advanced"];
 
@@ -29,13 +36,19 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
   if (!features.ok) return <LoadError />;
   if (features.value.pieces.chat !== "on") notFound();
   const voting = features.value.pieces.feedback === "on";
-  const [t, rows, conversation, tiers, options, wallet] = await Promise.all([
+  // Step 4: the sources are the module rag; the attachments are a piece of the AI that lives in the sources
+  const rag = hasModule(context, "rag");
+  const attaching = rag && features.value.pieces.attachments === "on";
+  const [t, rows, conversation, tiers, options, wallet, attached] = await Promise.all([
     getTranslations("ai.chat"),
     listConversations(session),
     conversationId === null ? Promise.resolve(null) : getConversation(session, conversationId),
     getAiTiers(session),
     voting ? getFeedbackOptions(session) : Promise.resolve(null),
     hasWallet(context) ? getMyCredits(session) : Promise.resolve(null),
+    attaching && conversationId !== null
+      ? listAttachments(session, conversationId)
+      : Promise.resolve(null),
   ]);
   if (conversation !== null && !conversation.ok) {
     if (conversation.error.kind === "http" && conversation.error.status === 404) notFound();
@@ -56,6 +69,13 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
         available={wallet?.ok === true ? wallet.value.available : null}
         feedback={options?.ok === true ? options.value : null}
         rights={{ rename: can(context, "ai.update"), remove: can(context, "ai.delete") }}
+        sources={{
+          on: rag,
+          attachments: attaching && conversation?.value.readOnly !== true,
+          canSave: rag && addsSources(context),
+          href: rag && can(context, "rag.get_all") ? SOURCES_HREF : null,
+          attached: attached?.ok === true ? attached.value : [],
+        }}
       />
     </>
   );

@@ -18,6 +18,7 @@ the module `ai` shows none of it, with no empty menu and no dead address.
 | `AI.FEATURES.FEEDBACK` = `false`     | no votes on the answers                                                | no **Useful / Not useful** in the chat                         |
 | module `rag` on                      | the files of a company the AI reads (its sources)                      | menu **Sources**, with the files                               |
 | `AI.FEATURES.INSTRUCTIONS` = `false` | no instructions for the AI                                             | **Sources** without the instructions                           |
+| `AI.FEATURES.ATTACHMENTS` = `false`  | no files attached to a conversation                                    | no **Attach a file** in the chat                               |
 
 The web does not read these from its own settings: it asks `GET /ai/features`, `GET /ai/tiers` and `GET /me/context`, and
 the backend wins. The tab **AI** needs companies (`TENANCY.MODE=multi`).
@@ -39,7 +40,7 @@ entered: the conversations are yours, inside that company.
 | Another answer      | Only on the last answer: the same question again, and the new answer takes the place of the old one. Both are charged; the old one is no longer shown.                                                                                                                                                                                                      |
 | Copy                | Copies the answer as it was written (Markdown).                                                                                                                                                                                                                                                                                                             |
 | Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                                                                                                                                                                                                              |
-| Citations           | When the answer used the sources of the company: small numbers (`[1]`) in the text and, under it, the list of sources.                                                                                                                                                                                                                                      |
+| Citations           | When the answer used the sources or an attached file: small numbers (`[1]`) in the text and, under it, the list of sources. Each one opens the passage the AI read (see below).                                                                                                                                                                             |
 | Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                                                                                                                                                                                                                     |
 
 How it works: the browser asks the web (`POST /ai/chat/stream`); the web asks the backend with the token of the session
@@ -51,6 +52,34 @@ The even pace is `revealStep` in `chat-rules.ts` (at least 2 characters a frame,
 second, cut at the end of a word); with "reduce motion" in the system the text shows as it comes. Following the end is
 `useStickToBottom`: the page scrolls, not a box inside it, so the end of the page is where the box of the question sits
 under the last answer. The tokens of each answer come from the backend (`usage` of each message, backend 3.1.16).
+
+### The sources and files in the chat
+
+With the module `rag`, over the box of the question:
+
+| Piece                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Use the sources**     | A switch: on, the question also reads the files of the company (`/ai/sources`) and the answer cites them. It is the choice of each person, kept on this device, and it starts off: a question that needs no file (write an email, ideas) costs fewer tokens without them.                                                                                                                                                         |
+| A citation opened       | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                               |
+| Nothing in the sources  | When the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Ask without the sources** (the same question, reading only the conversation) and **Add a file** (`/ai/sources`).                                                                                                                                                                           |
+| **Attach a file**       | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, with the switch on or off. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
+| **Save in the sources** | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                     |
+| Remove (×)              | Removes an attached file for good (the conversation keeps its answers).                                                                                                                                                                                                                                                                                                                                                           |
+
+A PDF or Word file goes up through the web (`POST /ai/chat/attachments`, the same checks as **Sources**: the token never
+reaches the browser) and its text is read by the queue before it is attached.
+
+**Which one do I choose? (where a file goes)**
+
+| The file                                         | Put it                  | Example                                |
+| ------------------------------------------------ | ----------------------- | -------------------------------------- |
+| Matters to the whole team for months             | **Sources**             | the price list, the returns policy     |
+| Matters for one conversation                     | **Attach a file**       | a supplier's contract you review today |
+| Was attached and turned out useful for everybody | **Save in the sources** | the contract, now that it was signed   |
+
+> **Is this standard?** Yes. A switch for the knowledge of the workspace is the "Work / Web" toggle of Microsoft 365
+> Copilot and the files of a ChatGPT Project; citations that open the passage are how Perplexity, NotebookLM and Copilot
+> show where an answer came from; files attached to one chat are the paperclip of ChatGPT, Claude and Gemini.
 
 ### When the AI is refused
 
@@ -191,7 +220,8 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The pieces sold by plan: an empty `AI.PLAN_FEATURES` hides their switches.
 - The chat (`AI.FEATURES.CHAT=false`) or only its votes (`AI.FEATURES.FEEDBACK=false`).
 - The instructions (`AI.FEATURES.INSTRUCTIONS=false`) or the files (module `rag` off): **Sources** shows what is left,
-  and with neither it leaves the menu.
+  and with neither it leaves the menu. Without the module `rag` the chat has no **Use the sources** nor attachments.
+- The attachments only (`AI.FEATURES.ATTACHMENTS=false`): no **Attach a file**.
 
 ## Where to look in the code
 
@@ -201,6 +231,10 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), the hooks of the live answer and of a conversation
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), its actions (`actions/chat.ts`) and its pure
   rules (`chat-rules.ts`, `answer-blocks.ts`: the Markdown of an answer drawn with React, never as HTML).
+- The sources in the chat: the bar over the box (`components/chat-context-bar.tsx`), the choice kept on the device
+  (`use-sources-choice.ts`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
+  `chat-attachment-upload.ts` and `upload-file.ts`, shared with **Sources**), a citation opened (`citation-dialog.tsx`)
+  and the note when nothing was found (`NoSourcesNote` in `chat-message.tsx`).
 - `src/features/ai/sources-page.tsx`: **Sources**. Its calls (`dal/sources.ts`), its actions (`actions/sources.ts`), the
   route that takes a file (`sources-upload.ts`, `src/app/(shell)/ai/sources/upload/route.ts`), adding a file step by step
   (`use-add-source.ts`), the screens (`components/instructions-editor.tsx`, `sources-panel.tsx`, `source-table.tsx`,

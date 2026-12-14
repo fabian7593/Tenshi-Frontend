@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { ErrorView } from "@/lib/api-error";
 import { announceCreditsChanged } from "@/lib/credits-changed";
@@ -12,6 +11,7 @@ import {
   type ChatMessage,
   type ConversationRow,
   type ConversationView,
+  type MissedQuestion,
 } from "../chat-rules";
 import { useChatStream, type ChatOutcome } from "./use-chat-stream";
 
@@ -36,16 +36,24 @@ const stoppedMessage = (text: string): ChatMessage => ({
   feedback: null,
 });
 
-const answerMessage = (answer: ChatAnswer, noSources: string): ChatMessage => ({
+const answerMessage = (answer: ChatAnswer): ChatMessage => ({
   id: answer.messageId,
   role: "assistant",
   kind: answer.finishReason === "stopped" ? "stopped" : "message",
-  content: answer.finishReason === "no_sources" ? noSources : answer.answer,
+  content: answer.answer,
   credits: answer.credits,
   tokens: answer.tokens,
   citations: answer.citations,
   feedback: null,
 });
+
+/** The sources had nothing about the question: the model was not called, nothing was stored nor charged. */
+const NO_SOURCES = "no_sources";
+
+/** A question the sources had nothing about, as the screen keeps it (also "Another answer" that found nothing). */
+export interface Missed extends MissedQuestion {
+  again: boolean;
+}
 
 /**
  * The state of one conversation of the chat: its messages, the list of conversations, the credits left and the level of
@@ -61,7 +69,6 @@ export function useChatThread({
   rows: readonly ConversationRow[];
   available: number | null;
 }) {
-  const t = useTranslations("ai.chat");
   const stream = useChatStream();
   const [conversationId, setConversationId] = useState(conversation?.id ?? null);
   const [messages, setMessages] = useState<readonly ChatMessage[]>(conversation?.messages ?? []);
@@ -70,6 +77,7 @@ export function useChatThread({
   const [replacing, setReplacing] = useState<number | null>(null);
   const [error, setError] = useState<ErrorView | null>(null);
   const [draft, setDraft] = useState<{ text: string; at: number } | null>(null);
+  const [missed, setMissed] = useState<Missed | null>(null);
 
   const charge = (credits: number) => {
     if (credits > 0) setAvailable((left) => (left === null ? null : Math.max(0, left - credits)));
@@ -103,8 +111,19 @@ export function useChatThread({
     if (!byTheSheet(view)) setError(view);
   };
 
-  async function send(message: string, tier: string) {
+  /** A conversation made for a file before its first question takes its address and its place in the list. */
+  const adopt = (id: string, title: string) => {
+    if (conversationId !== null) return;
+    setConversationId(id);
+    touch(id, title);
+    window.history.replaceState(null, "", `/ai/chat/${id}`);
+  };
+
+  async function send(message: string, tier: string, sources: boolean) {
     setError(null);
+    // A question the sources had nothing about was never stored: a new question takes its place
+    const kept = missed !== null && !missed.again ? messages.slice(0, -1) : messages;
+    setMissed(null);
     const question: ChatMessage = {
       id: null,
       role: "user",
@@ -115,14 +134,14 @@ export function useChatThread({
       citations: [],
       feedback: null,
     };
-    const before = messages;
+    const before = kept;
     const known = idsOf(before);
     setMessages([...before, question]);
     // Set by the first piece: from then on the backend keeps the question
     const seen = { started: false };
     const isNew = conversationId === null;
     const outcome: ChatOutcome = await stream.ask(
-      { regenerate: false, message, conversationId, tier },
+      { regenerate: false, message, conversationId, tier, sources },
       (id) => {
         seen.started = true;
         if (!isNew) return;
@@ -131,8 +150,13 @@ export function useChatThread({
         window.history.replaceState(null, "", `/ai/chat/${id}`);
       },
     );
+    if (outcome.kind === "done" && outcome.answer.finishReason === NO_SOURCES) {
+      setMessages([...before, question]);
+      setMissed({ message, sources, again: false });
+      return;
+    }
     if (outcome.kind === "done") {
-      setMessages([...before, question, answerMessage(outcome.answer, t("noSources"))]);
+      setMessages([...before, question, answerMessage(outcome.answer)]);
       charge(outcome.answer.credits);
       announceCreditsChanged();
       if (outcome.answer.conversationId !== null)
@@ -154,16 +178,23 @@ export function useChatThread({
     if (outcome.kind === "failed") failed(outcome.view);
   }
 
-  async function again(tier: string) {
+  async function again(tier: string, sources: boolean) {
     const index = lastAnswerIndex(messages);
     if (index === null || conversationId === null) return;
     setError(null);
+    setMissed(null);
     const known = idsOf(messages);
     setReplacing(index);
-    const outcome = await stream.ask({ regenerate: true, conversationId, tier });
+    const outcome = await stream.ask({ regenerate: true, conversationId, tier, sources });
     setReplacing(null);
+    if (outcome.kind === "done" && outcome.answer.finishReason === NO_SOURCES) {
+      // Nothing was stored: the answer that was there stays
+      const question = messages[index - 1]?.content ?? "";
+      setMissed({ message: question, sources, again: true });
+      return;
+    }
     if (outcome.kind === "done") {
-      const answer = answerMessage(outcome.answer, t("noSources"));
+      const answer = answerMessage(outcome.answer);
       setMessages((list) => list.map((item, at) => (at === index ? answer : item)));
       charge(outcome.answer.credits);
       announceCreditsChanged();
@@ -176,6 +207,13 @@ export function useChatThread({
     } else failed(outcome.view);
   }
 
+  /** "Ask without the sources": the question the sources had nothing about, asked again reading only the chat. */
+  async function withoutSources(tier: string) {
+    if (missed === null) return;
+    if (missed.again) await again(tier, false);
+    else await send(missed.message, tier, false);
+  }
+
   return {
     conversationId,
     messages,
@@ -185,10 +223,13 @@ export function useChatThread({
     replacing,
     error,
     draft,
+    missed,
     live: stream.live,
     busy: stream.busy,
+    adopt,
     send,
     again,
+    withoutSources,
     stop: stream.stop,
   };
 }

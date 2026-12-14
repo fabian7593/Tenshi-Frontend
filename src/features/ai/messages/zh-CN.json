@@ -123,13 +123,46 @@
         "unsafe": "不安全或冒犯",
         "other": "其他"
       },
-      "noSources": "公司的资料来源中没有关于这个问题的内容。",
       "available": "剩余 {count} 积分",
       "readOnly": "这个对话是别人分享给你的：你可以阅读，但不能继续。",
       "toEnd": "跳到最新",
       "costWhy": "为什么花费这些",
       "costHelp": "读取了 {input, number} 个 token（你的问题、之前的对话和指令），写出了 {output, number} 个。每个 token 按模型的费率计费，总数向上取整。",
-      "costLink": "AI 如何计费"
+      "costLink": "AI 如何计费",
+      "sources": {
+        "label": "使用资料来源",
+        "on": "AI 会阅读公司的文件并引用它们。",
+        "off": "AI 不使用公司的文件来回答。"
+      },
+      "attach": {
+        "button": "添加附件",
+        "list": "此对话的文件",
+        "reading": "正在读取 {name}…",
+        "remove": "移除 {name}",
+        "save": "保存到资料来源",
+        "saved": "{name} 现在已在公司的资料来源中。",
+        "full": "此对话已保存了允许的最多文件。请先移除一个。",
+        "costTitle": "添加 {name} 作为附件？",
+        "costBody": "为 AI 准备它需要 {count, plural, other {# 积分}}。只有此对话会读取它。",
+        "costYes": "添加附件"
+      },
+      "cite": {
+        "title": "来源 {n}",
+        "list": "此回答的来源",
+        "attachment": "附件",
+        "agency": "来自代理机构",
+        "noExcerpt": "该段落不可用。",
+        "help": "这是 AI 为写出回答而阅读的段落。",
+        "open": "查看资料来源"
+      },
+      "missed": {
+        "title": "资料来源中没有相关内容",
+        "titleFiles": "附件中没有相关内容",
+        "body": "没有收取任何费用。可以不使用资料来源再问一次，或添加包含答案的文件。",
+        "bodyFiles": "没有收取任何费用。如果文件仍在读取中，请在它就绪后再问。",
+        "without": "不使用资料来源提问",
+        "addFile": "添加文件"
+      }
     },
     "sources": {
       "title": {

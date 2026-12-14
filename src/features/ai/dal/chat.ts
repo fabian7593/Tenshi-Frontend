@@ -5,6 +5,7 @@ import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import {
   tokensOf,
+  type ChatAttachment,
   type ChatCitation,
   type ChatMessage,
   type ConversationRow,
@@ -22,6 +23,8 @@ const citationWire = z.object({
   title: z.string().nullish(),
   source: z.string().nullish(),
   excerpt: z.string().nullish(),
+  from_agency: z.boolean().nullish(),
+  attachment: z.boolean().nullish(),
 });
 
 const rowWire = z.object({ id: z.string(), title: z.string(), updated_date: z.string() });
@@ -49,6 +52,8 @@ const citationOf = (wire: z.infer<typeof citationWire>): ChatCitation => ({
   title: wire.title ?? null,
   source: wire.source ?? null,
   excerpt: wire.excerpt ?? null,
+  fromAgency: wire.from_agency === true,
+  attachment: wire.attachment === true,
 });
 
 /** The messages of the chat (questions and answers, also a stopped one); the moments of a run of agents are step 6. */
@@ -179,10 +184,19 @@ export async function getFeedbackOptions(
     : result;
 }
 
-/** A question of the chat, or "Another answer" to the last question of a conversation. */
+/**
+ * A question of the chat, or "Another answer" to the last question of a conversation. [sources]: it also reads the
+ * sources of the space (the attachments of the conversation are always read).
+ */
 export type ChatRequest =
-  | { regenerate: false; message: string; conversationId: string | null; tier: string }
-  | { regenerate: true; conversationId: string; tier: string };
+  | {
+      regenerate: false;
+      message: string;
+      conversationId: string | null;
+      tier: string;
+      sources: boolean;
+    }
+  | { regenerate: true; conversationId: string; tier: string; sources: boolean };
 
 /** How long the web waits for the first piece of a live answer (a local model may take a while to start). */
 const FIRST_PIECE_MS = 120_000;
@@ -201,11 +215,12 @@ export async function openChatStream(
     path: request.regenerate ? `${pathOf(request.conversationId)}/regenerate` : "/ai/chat",
     accessToken: session.at,
     body: request.regenerate
-      ? { stream: true, tier: request.tier }
+      ? { stream: true, tier: request.tier, ...(request.sources ? { sources: true } : {}) }
       : {
           message: request.message,
           stream: true,
           tier: request.tier,
+          ...(request.sources ? { sources: true } : {}),
           ...(request.conversationId === null ? {} : { conversation_id: request.conversationId }),
         },
     stream: true,
@@ -213,4 +228,103 @@ export async function openChatStream(
     signal,
   });
   return result.ok ? ok((result.value as { body: ReadableStream<Uint8Array> }).body) : result;
+}
+
+const attachmentWire = z.object({
+  id: z.number().int(),
+  source: z.string(),
+  title: z.string().nullish(),
+  status: z.string(),
+  char_count: z.number().nullish(),
+});
+
+const ATTACHMENT_STATES = ["queued", "indexing", "indexed", "failed"] as const;
+
+const attachmentOf = (wire: z.infer<typeof attachmentWire>): ChatAttachment => ({
+  id: wire.id,
+  name: wire.title ?? wire.source,
+  status: ATTACHMENT_STATES.find((state) => state === wire.status) ?? "queued",
+  chars: wire.char_count ?? 0,
+});
+
+/** `POST /ai/conversations { title }`: a new empty conversation of mine (a chat that starts with a file). */
+export async function createConversation(
+  session: SessionData,
+  title: string,
+): Promise<Result<ConversationRow, ApiError>> {
+  const result = await tenshi().request({
+    method: "POST",
+    path: "/ai/conversations",
+    accessToken: session.at,
+    body: { title },
+    schema: envelope(rowWire),
+  });
+  return result.ok ? ok(rowOf(result.value.data)) : result;
+}
+
+/** `GET /ai/conversations/{id}/attachments`: the files of one of my conversations, the newest first. */
+export async function listAttachments(
+  session: SessionData,
+  conversationId: string,
+): Promise<Result<ChatAttachment[], ApiError>> {
+  const result = await tenshi().request({
+    path: `${pathOf(conversationId)}/attachments`,
+    accessToken: session.at,
+    schema: envelope(z.array(attachmentWire)),
+  });
+  return result.ok ? ok(result.value.data.map(attachmentOf)) : result;
+}
+
+/**
+ * `POST /ai/conversations/{id}/attachments`: a text file as it is, or a finished extraction of a PDF or a Word file.
+ * It is read only in that conversation and never counts in the limits of the sources (`409` past the most a
+ * conversation keeps).
+ */
+export async function addAttachment(
+  session: SessionData,
+  conversationId: string,
+  file: { name: string; text: string } | { extractionId: number; name: string },
+): Promise<Result<ChatAttachment, ApiError>> {
+  const result = await tenshi().request({
+    method: "POST",
+    path: `${pathOf(conversationId)}/attachments`,
+    accessToken: session.at,
+    body:
+      "extractionId" in file
+        ? { extraction_id: file.extractionId, title: file.name }
+        : { source: file.name, text: file.text },
+    schema: envelope(attachmentWire),
+  });
+  return result.ok ? ok(attachmentOf(result.value.data)) : result;
+}
+
+/** `DELETE /ai/conversations/{id}/attachments/{attachmentId}`: gone for good. */
+export async function removeAttachment(
+  session: SessionData,
+  conversationId: string,
+  attachmentId: number,
+): Promise<Result<null, ApiError>> {
+  const result = await tenshi().request({
+    method: "DELETE",
+    path: `${pathOf(conversationId)}/attachments/${String(attachmentId)}`,
+    accessToken: session.at,
+  });
+  return result.ok ? ok(null) : result;
+}
+
+/**
+ * `POST /ai/conversations/{id}/attachments/{attachmentId}/save`: it moves to the sources of the space, inside the limits
+ * of the plan (`402 rag_limit`) and, in a company, for who manages the sources (`403`).
+ */
+export async function saveAttachment(
+  session: SessionData,
+  conversationId: string,
+  attachmentId: number,
+): Promise<Result<null, ApiError>> {
+  const result = await tenshi().request({
+    method: "POST",
+    path: `${pathOf(conversationId)}/attachments/${String(attachmentId)}/save`,
+    accessToken: session.at,
+  });
+  return result.ok ? ok(null) : result;
 }

@@ -9,8 +9,38 @@ export interface ChatCitation {
   n: number;
   title: string | null;
   source: string | null;
+  /** The passage of the file the answer used. */
   excerpt: string | null;
+  /** A source the agency shares with this client workspace. */
+  fromAgency: boolean;
+  /** A file attached to this conversation, not one of the sources. */
+  attachment: boolean;
 }
+
+/** A file attached to one conversation (`/ai/conversations/:id/attachments`): only that conversation reads it. */
+export interface ChatAttachment {
+  id: number;
+  name: string;
+  status: "queued" | "indexing" | "indexed" | "failed";
+  chars: number;
+}
+
+/** A question the sources had nothing about: shown with its way out, never stored by the backend. */
+export interface MissedQuestion {
+  message: string;
+  /** Whether it was asked with the sources (else only the attachments of the conversation were read). */
+  sources: boolean;
+}
+
+/** Where this device remembers whether the chat asks with the sources (the choice of the person, not of the company). */
+export const SOURCES_CHOICE_KEY = "tenshi.ai.chat.sources";
+
+/** Whether an attachment may still change (the chat asks again until it is ready or failed). */
+export const attachmentPending = (attachment: ChatAttachment) =>
+  attachment.status === "queued" || attachment.status === "indexing";
+
+/** The name a citation shows: the title of the file, else its name. */
+export const citationName = (citation: ChatCitation) => citation.title ?? citation.source ?? "";
 
 /** What the reader said of an answer. */
 export interface ChatFeedback {

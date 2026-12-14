@@ -8,6 +8,7 @@ import { InstructionsEditor, type SpaceKind } from "./components/instructions-ed
 import { SourcesPanel, type SourceRights } from "./components/sources-panel";
 import { getAiFeatures } from "./dal/ai";
 import { getInstructions, getSourceLimits, listSources } from "./dal/sources";
+import { addsSources, managesSources } from "./sources-rights";
 
 const HREF = "/ai/sources";
 
@@ -35,10 +36,9 @@ export async function SourcesPage() {
   const withFiles = hasModule(context, "rag") && can(context, "rag.get_all");
   if (!withInstructions && !withFiles) notFound();
   const owner = ownerOf(context);
-  const multi = context.tenancy === "multi";
-  const manage = !multi || can(context, "rag.manage");
+  const manage = managesSources(context);
   const rights: SourceRights = {
-    add: manage && can(context, "rag.create"),
+    add: addsSources(context),
     remove: manage && can(context, "rag.delete"),
     share: owner === "agency" && can(context, "rag.manage"),
   };

@@ -80,6 +80,7 @@ páginas legales) son datos: Tenshi nunca los traduce.
 | Stop (an answer)                       | Detener                   | Parar                      | 停止           | 停止                          |
 | Useful / Not useful                    | Útil / No útil            | Útil / Não útil            | 有用 / 没用    | 役に立った / 役に立たなかった |
 | Sources (of the AI)                    | Fuentes                   | Fontes                     | 资料来源       | ソース                        |
+| Attachment (of a conversation)         | Adjunto                   | Anexo                      | 附件           | 添付ファイル                  |
 | Agent                                  | Agente                    | Agente                     | 智能体         | エージェント                  |
 | Automatic top-up                       | Recarga automática        | Recarga automática         | 自动充值       | 自動チャージ                  |
 | Overage (paid at the end of the month) | Extra a fin de mes        | Excedente no fim do mês    | 月末超额       | 月末の超過分                  |

@@ -80,7 +80,10 @@ export const SOURCE_ROUTE_CEILING = 20 * 1024 * 1024;
 export const SOURCE_NAME_MAX = 350;
 
 /** How a file reaches the sources: read as text, through the extraction, or not at all. */
-export function fileKindOf(name: string): "text" | "extracted" | null {
+/** How a file is read: as it is (TXT, Markdown) or through the extraction of its text (PDF, Word). */
+export type FileKind = "text" | "extracted";
+
+export function fileKindOf(name: string): FileKind | null {
   if (TEXT_FILE.test(name)) return "text";
   if (EXTRACTED_FILE.test(name)) return "extracted";
   return null;

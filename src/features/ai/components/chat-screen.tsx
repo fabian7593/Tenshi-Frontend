@@ -7,18 +7,48 @@ import { useEffect, useRef, useState } from "react";
 import { Button, cn, IconButton, InlineAlert, Select, Sheet } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { frontendConfig } from "../../../../tenshi-web.config";
-import { lastAnswerIndex, type ConversationRow, type ConversationView } from "../chat-rules";
-import { AnswerMessage, LiveAnswer, QuestionBubble } from "./chat-message";
+import {
+  lastAnswerIndex,
+  type ChatAttachment,
+  type ConversationRow,
+  type ConversationView,
+} from "../chat-rules";
+import { ChatContextBar } from "./chat-context-bar";
+import { AnswerMessage, LiveAnswer, NoSourcesNote, QuestionBubble } from "./chat-message";
 import { Composer } from "./composer";
 import { ConversationList, type ListRights } from "./conversation-list";
 import type { FeedbackOptions } from "./feedback-buttons";
+import { useChatAttachments } from "./use-chat-attachments";
 import { useChatThread } from "./use-chat-thread";
+import { useSourcesChoice } from "./use-sources-choice";
 import { useStickToBottom } from "./use-stick-to-bottom";
 
 /**
  * On a phone the tab bar is fixed at the bottom: the box of the question stays over it (with the menu as tabs), and the
  * strip under the box hides the text that scrolls behind.
  */
+/** What the chat may read besides the conversation (step 4). */
+export interface ChatSources {
+  /** The module rag: "Use the sources" shows. */
+  on: boolean;
+  /** The piece `attachments` (with the module rag): "Attach a file" shows. */
+  attachments: boolean;
+  /** Who may fill the sources: "Save in the sources" on a ready attachment. */
+  canSave: boolean;
+  /** The page of the sources, when the person may open it. */
+  href: string | null;
+  /** The files of the conversation opened. */
+  attached: readonly ChatAttachment[];
+}
+
+const NO_SOURCES: ChatSources = {
+  on: false,
+  attachments: false,
+  canSave: false,
+  href: null,
+  attached: [],
+};
+
 const OVER_TABS =
   frontendConfig.LAYOUT.MOBILE_NAVIGATION === "tabs"
     ? "max-md:bottom-[4.75rem] max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-full max-md:after:h-8 max-md:after:bg-bg"
@@ -27,7 +57,8 @@ const OVER_TABS =
 /**
  * P3, the chat of the AI: my conversations on one side (a panel on a phone) and the conversation on the other, with the
  * level of AI, the live answer with "Stop", what each answer cost, "Another answer", "Copy" and "Useful / Not useful".
- * The credits left are under the box. A conversation shared with me is read only (step 5).
+ * The credits left are under the box. A conversation shared with me is read only (step 5). Over the box, "Use the
+ * sources" and the files attached to the conversation (step 4); a citation opens the passage it read.
  */
 export function ChatScreen({
   conversation,
@@ -36,6 +67,7 @@ export function ChatScreen({
   available: firstAvailable,
   feedback,
   rights,
+  sources = NO_SOURCES,
 }: {
   conversation: ConversationView | null;
   rows: readonly ConversationRow[];
@@ -44,11 +76,19 @@ export function ChatScreen({
   available: number | null;
   feedback: FeedbackOptions | null;
   rights: ListRights;
+  sources?: ChatSources;
 }) {
   const t = useTranslations("ai.chat");
   const errors = useErrorText();
   const router = useRouter();
   const thread = useChatThread({ conversation, rows: firstRows, available: firstAvailable });
+  const [chosen, choose] = useSourcesChoice();
+  const useSources = sources.on && chosen;
+  const attachments = useChatAttachments({
+    conversationId: thread.conversationId,
+    initial: sources.attached,
+    onConversation: thread.adopt,
+  });
   const [tier, setTier] = useState(tiers[0] ?? "standard");
   const [panel, setPanel] = useState(false);
   const threadRef = useRef<HTMLDivElement>(null);
@@ -150,17 +190,29 @@ export function ChatScreen({
                 message={message}
                 conversationId={thread.conversationId}
                 feedback={readOnly ? null : feedback}
+                sourcesHref={sources.href}
                 onAgain={
                   index === last && message.id !== null && !readOnly && !thread.busy
                     ? () => {
                         stick.follow(true);
-                        void thread.again(tier);
+                        void thread.again(tier, useSources);
                       }
                     : null
                 }
               />
             );
           })}
+          {thread.missed === null || thread.live !== null ? null : (
+            <NoSourcesNote
+              sources={thread.missed.sources}
+              busy={thread.busy}
+              sourcesHref={sources.href}
+              onWithout={() => {
+                stick.follow(true);
+                void thread.withoutSources(tier);
+              }}
+            />
+          )}
           {thread.live === null ? null : <LiveAnswer text={thread.live} onStop={thread.stop} />}
         </div>
         {thread.error === null ? null : (
@@ -183,13 +235,22 @@ export function ChatScreen({
                 <ArrowDown aria-hidden />
               </IconButton>
             ) : null}
+            <ChatContextBar
+              sourcesOn={sources.on}
+              useSources={useSources}
+              onUseSources={choose}
+              attachmentsOn={sources.attachments}
+              attachments={attachments}
+              canSave={sources.canSave}
+              busy={thread.busy}
+            />
             <Composer
               busy={thread.busy}
               disabled={false}
               draft={thread.draft}
               onSend={(message) => {
                 stick.follow(true);
-                void thread.send(message, tier);
+                void thread.send(message, tier, useSources);
               }}
             />
             {thread.available === null ? null : (

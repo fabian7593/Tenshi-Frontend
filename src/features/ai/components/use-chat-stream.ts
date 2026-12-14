@@ -6,8 +6,14 @@ import { readSse, revealStep, tokensOf, type ChatAnswer, type ChatCitation } fro
 
 /** A question of the chat, or "Another answer" to the last question of a conversation. */
 export type ChatAsk =
-  | { regenerate: false; message: string; conversationId: string | null; tier: string }
-  | { regenerate: true; conversationId: string; tier: string };
+  | {
+      regenerate: false;
+      message: string;
+      conversationId: string | null;
+      tier: string;
+      sources: boolean;
+    }
+  | { regenerate: true; conversationId: string; tier: string; sources: boolean };
 
 /** How a live answer ended. */
 export type ChatOutcome =
@@ -44,6 +50,8 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
       title: textOf(item.title),
       source: textOf(item.source),
       excerpt: textOf(item.excerpt),
+      fromAgency: item.from_agency === true,
+      attachment: item.attachment === true,
     }));
   return {
     conversationId: textOf(data.conversation_id),

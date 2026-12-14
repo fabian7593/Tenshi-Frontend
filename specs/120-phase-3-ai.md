@@ -170,8 +170,9 @@ whom to ask. Buying credits does not raise a cap, so it is not offered for this 
 
 ## 4c. Step 4 in detail
 
-Step 4 is split in two: **4a** the page **Sources** (the instructions of d21, P5 and P6), **4b** the sources in the chat
-(P7 attachments, P8 citations, P9 the answer without sources).
+Step 4 is built in two parts: **4a** the page **Sources** (the instructions of d21, P5 and P6), then the sources in the
+chat (P7 attachments, P8 citations, P9 the answer without sources), which closes step 4. (Step 4b of the order is the
+context of a chat, apart.)
 
 ### P5. Sources of the company (`/ai/sources`)
 
@@ -206,6 +207,40 @@ are said in words, never with the text of the backend.
   "Ready" without reloading.
 - Both: texts in the five languages, phone at 390 px without horizontal scroll, light and dark, axe clean.
 
+### P7. Files attached to a conversation
+
+"Attach a file" over the box (module `rag` and the piece `attachments`). A text file goes to the route of the web
+`POST /ai/chat/attachments` (multipart, with the conversation; without one it makes it, `POST /ai/conversations
+{ title }`), which attaches it (`POST /ai/conversations/:id/attachments { source, text }`). A PDF or a Word file goes up
+the same route with tus and its text is extracted; the chat attaches it once read (`{ extraction_id, title }`). Before
+attaching, `GET /rag/limits?chars=` says what preparing it costs: free goes on, a cost asks first. The chips show each
+file with its state (`GET /ai/conversations/:id/attachments`, asked again while one is being read), remove
+(`DELETE .../attachments/:id`) and "Save in the sources" (`POST .../attachments/:id/save`, for who may fill the sources).
+A conversation full of files (`409`) is said in words.
+
+### P8. Citations that open the passage
+
+The numbers `[n]` of an answer and the list under it are buttons: a window shows the file (`title`, `source`), whether it
+came from the agency (`from_agency`) or is attached (`attachment`), and the passage the model read (`excerpt`), with a
+link to **Sources** for a file of the sources.
+
+### P9. Nothing in the sources
+
+"Use the sources" (a switch, the choice of the person kept on the device, off by default) sends `sources: true` with the
+question and with "Another answer". A `done` with `finish_reason: "no_sources"` (no model, nothing stored nor charged)
+shows a note instead of an answer: "Ask without the sources" sends the same question with `sources: false`, and "Add a
+file" opens **Sources**. The question that found nothing is not kept: the next question takes its place.
+
+### Acceptance criteria (step 4, the chat)
+
+- P7: without the module `rag` or with the piece off there is no "Attach a file"; the first file of a new chat gives it
+  its address; a file goes from "Waiting" or "Reading" to ready without reloading; "Save in the sources" only for who may
+  fill them; a cost above 0 asks first.
+- P8: every citation opens its passage; the passage of a file of the agency or an attachment says so.
+- P9: the switch is off until the person turns it on and is kept on the device; nothing found charges nothing and offers
+  to ask without the sources, which answers in the same conversation.
+- Both: texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.
@@ -237,3 +272,10 @@ are said in words, never with the text of the backend.
   decided by the one rule of the kinds of company (a plain company has nothing to share). Checked on the multi-company
   demo: a PDF uploaded, read, its cost shown and added, then "Ready". e2e: `e2e/sources.spec.ts` with its mock
   (`e2e/mock-backend/ai-sources.ts`, sharing the tus server of the logo).
+- 2026-12-14: step 4a approved by the owner and committed as 3.4a (backend 3.1.17). The owner confirmed that a PDF goes
+  up with the module uploads of the backend (tus) and its text through the extractions.
+- 2026-12-14: the sources in the chat built (P7, P8, P9), with nothing new in the backend (3.1.9 already had the sources,
+  the citations, `no_sources` and the attachments). Checked on the multi-company demo with the local model: an answer
+  from the sources with its citation opened, a question with nothing in the sources (no charge, "Ask without the
+  sources"), and a chat that starts with a contract attached and cites it as attached. e2e:
+  `e2e/chat-sources.spec.ts` with the chat of the mock (sources, `no_sources` and attachments).

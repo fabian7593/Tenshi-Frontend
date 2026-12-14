@@ -6,3 +6,4 @@ export type { AiFeaturesView } from "./rules";
 export { handleChatStream } from "./chat-stream";
 /** A file added to the sources, passed on by the route `POST /ai/sources/upload`. */
 export { handleSourceUpload } from "./sources-upload";
+export { handleAttachmentUpload } from "./chat-attachment-upload";

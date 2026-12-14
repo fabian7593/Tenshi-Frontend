@@ -18,6 +18,7 @@ la fase 3 (después vienen los agentes y el uso). Todo esto es **opcional**: una
 | `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                 |
 | módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                |
 | `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                 |
+| `AI.FEATURES.ATTACHMENTS` = `false`      | sin archivos adjuntos a una conversación                                        | sin **Adjuntar un archivo** en el chat                            |
 
 La web no lee esto de su propia configuración: pregunta `GET /ai/features`, `GET /ai/tiers` y `GET /me/context`, y manda
 el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
@@ -39,7 +40,7 @@ en la que entraste: las conversaciones son tuyas, dentro de esa empresa.
 | Otra respuesta          | Solo en la última respuesta: la misma pregunta otra vez, y la respuesta nueva toma el lugar de la vieja. Se cobran las dos; la vieja ya no se muestra.                                                                                                                                                                                                                                    |
 | Copiar                  | Copia la respuesta tal como se escribió (Markdown).                                                                                                                                                                                                                                                                                                                                       |
 | Útil / No útil          | **No útil** pregunta por qué (los motivos de `AI.FEEDBACK.REASONS`) y un comentario opcional. Si vuelves a tocar el voto, lo quitas.                                                                                                                                                                                                                                                      |
-| Citas                   | Cuando la respuesta usó las fuentes de la empresa: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes.                                                                                                                                                                                                                                                                          |
+| Citas                   | Cuando la respuesta usó las fuentes o un archivo adjunto: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes. Cada una abre el párrafo que la IA leyó (ver abajo).                                                                                                                                                                                                              |
 | Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae.                                                                                                                                                                                                                                                                                                                 |
 
 Cómo funciona: el navegador le pide a la web (`POST /ai/chat/stream`); la web le pide al backend con el token de la
@@ -52,6 +53,34 @@ tercio de segundo, cortando al final de una palabra); con «reducir movimiento»
 llega. Seguir el final es `useStickToBottom`: la que se desplaza es la página, no una caja dentro de ella, así que el final
 de la página es donde la caja de la pregunta queda debajo de la última respuesta. Los tokens de cada respuesta vienen del
 backend (`usage` de cada mensaje, backend 3.1.16).
+
+### Las fuentes y los archivos en el chat
+
+Con el módulo `rag`, sobre la caja de la pregunta:
+
+| Pieza                      | Qué hace                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Usar las fuentes**       | Un interruptor: encendido, la pregunta también lee los archivos de la empresa (`/ai/sources`) y la respuesta los cita. Es la elección de cada persona, guardada en este dispositivo, y empieza apagado: una pregunta que no necesita archivos (escribir un correo, ideas) gasta menos tokens sin ellos.                                                                                                                                |
+| Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                                           |
+| Nada en las fuentes        | Cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Preguntar sin las fuentes** (la misma pregunta, leyendo solo la conversación) y **Agregar un archivo** (`/ai/sources`).                                                                                                                                                                           |
+| **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, con el interruptor encendido o apagado. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
+| **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                                            |
+| Quitar (×)                 | Quita un adjunto para siempre (la conversación conserva sus respuestas).                                                                                                                                                                                                                                                                                                                                                               |
+
+Un PDF o un Word sube por la web (`POST /ai/chat/attachments`, con los mismos controles que **Fuentes**: el token nunca
+llega al navegador) y la cola lee su texto antes de adjuntarlo.
+
+**¿Cuál elijo? (dónde va un archivo)**
+
+| El archivo                              | Ponlo en                   | Ejemplo                                          |
+| --------------------------------------- | -------------------------- | ------------------------------------------------ |
+| Le sirve a todo el equipo por meses     | **Fuentes**                | la lista de precios, la política de devoluciones |
+| Sirve para una conversación             | **Adjuntar un archivo**    | el contrato de un proveedor que revisas hoy      |
+| Lo adjuntaste y resultó útil para todos | **Guardar en las fuentes** | el contrato, ahora que se firmó                  |
+
+> **¿Es estándar?** Sí. Un interruptor para el conocimiento del espacio es el «Trabajo / Web» de Microsoft 365 Copilot y
+> los archivos de un Proyecto de ChatGPT; las citas que abren el párrafo son como Perplexity, NotebookLM y Copilot
+> muestran de dónde salió una respuesta; los archivos adjuntos a un chat son el clip de ChatGPT, Claude y Gemini.
 
 ### Cuando la IA se niega
 
@@ -195,7 +224,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Las piezas que se venden por plan: con `AI.PLAN_FEATURES` vacío no salen sus interruptores.
 - El chat (`AI.FEATURES.CHAT=false`) o solo sus votos (`AI.FEATURES.FEEDBACK=false`).
 - Las instrucciones (`AI.FEATURES.INSTRUCTIONS=false`) o los archivos (módulo `rag` apagado): **Fuentes** muestra lo que
-  queda, y sin ninguno sale del menú.
+  queda, y sin ninguno sale del menú. Sin el módulo `rag` el chat no tiene **Usar las fuentes** ni adjuntos.
+- Solo los adjuntos (`AI.FEATURES.ATTACHMENTS=false`): sin **Adjuntar un archivo**.
 
 ## Dónde mirar en el código
 
@@ -205,6 +235,10 @@ módulo `credits` y el super admin (`GET /ai/margins`).
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), los hooks de la respuesta en vivo y de una conversación
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), sus acciones (`actions/chat.ts`) y sus reglas puras
   (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML).
+- Las fuentes en el chat: la barra sobre la caja (`components/chat-context-bar.tsx`), la elección guardada en el
+  dispositivo (`use-sources-choice.ts`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
+  `chat-attachment-upload.ts` y `upload-file.ts`, compartida con **Fuentes**), una cita abierta (`citation-dialog.tsx`) y
+  la nota cuando no se encontró nada (`NoSourcesNote` en `chat-message.tsx`).
 - `src/features/ai/sources-page.tsx`: **Fuentes**. Sus llamadas (`dal/sources.ts`), sus acciones (`actions/sources.ts`),
   la ruta que recibe un archivo (`sources-upload.ts`, `src/app/(shell)/ai/sources/upload/route.ts`), agregar un archivo
   paso a paso (`use-add-source.ts`), las pantallas (`components/instructions-editor.tsx`, `sources-panel.tsx`,

@@ -4,8 +4,22 @@ import { Fragment } from "react";
 import { blocksOf, inlineOf } from "../answer-blocks";
 import { withCitations, type ChatCitation } from "../chat-rules";
 
-/** One line of an answer: bold, code and the citations `[n]` of the sources it has, as small numbers with their title. */
-function Line({ text, citations }: { text: string; citations: readonly ChatCitation[] }) {
+/** Opens the passage a citation `[n]` read (P8). */
+type OnCite = ((n: number) => void) | undefined;
+
+/**
+ * One line of an answer: bold, code and the citations `[n]` of the sources it has, as small numbers with their title;
+ * with [onCite] each number is a button that opens its passage.
+ */
+function Line({
+  text,
+  citations,
+  onCite,
+}: {
+  text: string;
+  citations: readonly ChatCitation[];
+  onCite: OnCite;
+}) {
   const numbers = citations.map((citation) => citation.n);
   return (
     <>
@@ -22,11 +36,29 @@ function Line({ text, citations }: { text: string; citations: readonly ChatCitat
             {withCitations(piece.text, numbers).map((part, at) => {
               if ("text" in part) return <Fragment key={at}>{part.text}</Fragment>;
               const source = citations.find((citation) => citation.n === part.cite);
+              const name = source?.title ?? source?.source ?? undefined;
+              if (onCite !== undefined)
+                return (
+                  <button
+                    key={at}
+                    type="button"
+                    onClick={() => {
+                      onCite(part.cite);
+                    }}
+                    aria-label={
+                      name === undefined ? String(part.cite) : `${String(part.cite)}: ${name}`
+                    }
+                    className="mx-0.5 inline-flex min-h-5 min-w-5 -translate-y-1 items-center justify-center rounded bg-accent-soft px-1 align-baseline text-[0.7em] font-semibold text-accent hover:bg-accent hover:text-accent-contrast focus-visible:outline-2 focus-visible:outline-accent"
+                    data-testid="chat-cite"
+                  >
+                    {part.cite}
+                  </button>
+                );
               return (
                 <sup
                   key={at}
                   className="mx-0.5 rounded bg-accent-soft px-1 text-[0.7em] font-semibold text-accent"
-                  title={source?.title ?? source?.source ?? undefined}
+                  title={name}
                   data-testid="chat-cite"
                 >
                   {part.cite}
@@ -50,11 +82,13 @@ export function AnswerText({
   citations = [],
   plain = false,
   cursor = false,
+  onCite,
 }: {
   text: string;
   citations?: readonly ChatCitation[];
   plain?: boolean;
   cursor?: boolean;
+  onCite?: (n: number) => void;
 }) {
   const caret = cursor ? (
     <span
@@ -72,7 +106,7 @@ export function AnswerText({
         if (block.kind === "heading")
           return (
             <p key={index} className="m-0 font-semibold">
-              <Line text={block.text} citations={citations} />
+              <Line text={block.text} citations={citations} onCite={onCite} />
               {tail(index)}
             </p>
           );
@@ -95,7 +129,7 @@ export function AnswerText({
             >
               {block.items.map((item, at) => (
                 <li key={at}>
-                  <Line text={item} citations={citations} />
+                  <Line text={item} citations={citations} onCite={onCite} />
                   {at === block.items.length - 1 ? tail(index) : null}
                 </li>
               ))}
@@ -107,7 +141,7 @@ export function AnswerText({
             {block.lines.map((line, at) => (
               <Fragment key={at}>
                 {at > 0 ? <br /> : null}
-                <Line text={line} citations={citations} />
+                <Line text={line} citations={citations} onCite={onCite} />
               </Fragment>
             ))}
             {tail(index)}

@@ -21,11 +21,13 @@ const bodySchema = z.discriminatedUnion("regenerate", [
     message: z.string().trim().min(1).max(MESSAGE_MAX),
     conversationId: z.string().regex(CONVERSATION_ID).nullable(),
     tier,
+    sources: z.boolean().default(false),
   }),
   z.object({
     regenerate: z.literal(true),
     conversationId: z.string().regex(CONVERSATION_ID),
     tier,
+    sources: z.boolean().default(false),
   }),
 ]);
 
@@ -45,6 +47,8 @@ export async function handleChatStream(request: Request): Promise<Response> {
   }
   const parsed = bodySchema.safeParse(raw);
   if (!parsed.success) return refused(400, { kind: "refused" });
+  // The sources are the module rag: without it the question is asked without them (the backend would refuse it)
+  if (parsed.data.sources && !hasModule(context, "rag")) parsed.data.sources = false;
   const result = await openChatStream(session, parsed.data, request.signal);
   if (!result.ok) {
     const status = result.error.kind === "http" ? result.error.status : 503;
