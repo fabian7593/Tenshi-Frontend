@@ -5,3 +5,6 @@ export type { CreditsNoticeSource } from "./dal/notice-source";
 export { hasWallet } from "./access";
 /** The packs a person may buy: the AI settings of a company name the pack its automatic payment buys. */
 export { getMyPacks } from "./dal/wallet";
+/** What happens when the credits run out: the AI settings of a company show it, the wallet screen changes it. */
+export { getAutoPay } from "./dal/auto-pay";
+export type { AutoPayView } from "./auto-pay";

@@ -47,13 +47,52 @@ screen of a pack has a link **Go to my credits**. The page asks the backend for 
 is what the backend holds. As with plans, each attempt carries its own `Idempotency-Key`: pressing the button twice, or the
 network failing and the person trying again, buys once.
 
-### 3. What each action costs
+### 3. When the credits run out
+
+Like the "extra usage" of Claude: you choose what happens when the credits run out, so the AI does not stop in the middle
+of the work. The card sits under the packs for whoever may buy (`GET /me/credits/auto-pay`), and only when the platform
+offers a way to pay by itself.
+
+| Option                                   | What happens                                                                                                                                                                                                     | The most it charges                                          |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Stop the AI**                          | Nothing is charged by itself. When they run out, the AI stops until you buy a pack.                                                                                                                              | Nothing                                                      |
+| **Automatic top-up**                     | When fewer credits than the number you type are left, the chosen pack is bought by itself, at most N times a month. You pay before you use.                                                                      | "You spend at most $15 a month (3 × $5)."                    |
+| **Use now, pay at the end of the month** | The AI goes on up to a limit of credits, and what was used is charged by packs and when the month ends. Only when the plan has it (`credits_overage`) and the platform turned it on (`CREDITS.OVERAGE.ENABLED`). | "At most $20 when the month ends, at the price of the pack." |
+
+Example: Ana chooses **Automatic top-up** with the Starter pack ($5, 500 credits). The screen offers to buy it when 50 are
+left (a tenth of the pack) and at most 3 times a month; Ana raises it to 4 with **+**, reads "You spend at most $20 a month
+(4 × $5)" and presses **Save** (`PUT /me/credits/auto-pay`).
+
+- Both ways charge the **principal card**. Without a card that can be charged by itself, the options stay off and a note
+  leads to **Add a card** (`/billing/payment-methods`). With companies, whoever chooses pays, and only who holds
+  `organization.billing` may choose.
+- Choosing **Stop the AI** and **Save** turns the automatic payment off (`DELETE`); the numbers stay for next time. An
+  overage owed is still charged when its month ends.
+- **When a charge fails**, the AI is paused: the card says "Paused" and **Charge again**
+  (`POST /me/credits/auto-pay/retry`) resumes it once the charge goes through.
+- The numbers are checked before calling the backend: a whole number above 0, purchases a month up to the most of the
+  platform (`CREDITS.AUTO_TOP_UP.MAX_PER_MONTH`) and the overage limit up to the one of the plan.
+- **Save** turns on only when something changed. The **AI** tab of the company shows a summary and leads here
+  (`/credits#when-out`).
+
+#### Which one do I choose?
+
+- **Automatic top-up** when the AI should not stop and you always pay in advance. It is the safe one (the platform risks
+  nothing) and it comes on by default.
+- **Use now, pay at the end of the month** for teams that do not want to think about packs and accept a bill that varies,
+  with a cap. The platform lends credits, so it comes off.
+- **Stop the AI** when you prefer to decide every purchase by hand.
+
+Is it standard? Yes: Claude ("extra usage" with a monthly limit), OpenAI (auto recharge) and Cursor (usage-based pricing
+with a limit) do the same.
+
+### 4. What each action costs
 
 A short list with the name, one line of explanation and the credits of each action that charges today
 (`GET /me/credits/prices`): «Export to PDF · Turns a document into a PDF · 5 credits». An action that is free is not in the
 list, and when no action charges the card does not appear. So nobody has to press a button to find out its price.
 
-### 4. The history
+### 5. The history
 
 Every movement of the wallet, newest first (`GET /me/credits/history`, by id, so a purchase and the spend of the same second
 keep their order), ten rows a page with **Previous** and **Next**; the page
@@ -204,14 +243,15 @@ Details that matter:
 
 ## What the template lets you turn off
 
-| You turn off…     | What disappears                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| module `credits`  | The wallet, the chip, the packs, the action prices, the rates, the adjust and the credit notices            |
-| module `billing`  | Everything above that needs a checkout (buying a pack), the plan-change sheet, and the subscription notices |
-| module `payments` | The **Buy** buttons (there is no way to pay); the wallet is still shown                                     |
+| You turn off…                                                         | What disappears                                                                                             |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| module `credits`                                                      | The wallet, the chip, the packs, the action prices, the rates, the adjust and the credit notices            |
+| module `billing`                                                      | Everything above that needs a checkout (buying a pack), the plan-change sheet, and the subscription notices |
+| module `payments`                                                     | The **Buy** buttons (there is no way to pay); the wallet is still shown                                     |
+| `CREDITS.AUTO_TOP_UP.ENABLED` and `CREDITS.OVERAGE.ENABLED` (backend) | The card "When the credits run out"; with only one off, that option is grey                                 |
 
 ## Where to look in the code
 
 `src/features/credits` (rules and tests next to the screens), `src/features/notices` (the sheet host), `src/lib/need` (what a
-refused call asks), `e2e/mock-backend/credits.ts` (the mock that answers like the backend), `e2e/credits.spec.ts` and
+refused call asks), `e2e/mock-backend/credits.ts` and `e2e/mock-backend/auto-pay.ts` (the mocks that answer like the backend), `e2e/credits.spec.ts`, `e2e/auto-pay.spec.ts` and
 `e2e/real/credits.spec.ts`.

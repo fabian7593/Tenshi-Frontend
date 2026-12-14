@@ -47,13 +47,52 @@ espera aprobación) o uno reembolsado no suman nada, y la pantalla nunca dice «
 cliente es lo que tiene el backend. Igual que con los planes, cada intento lleva su propia `Idempotency-Key`: pulsar dos veces, o
 que falle la red y la persona reintente, compra una sola vez.
 
-### 3. Qué cuesta cada acción
+### 3. Cuando se acaban los créditos
+
+Como el «uso extra» de Claude: eliges qué pasa cuando se acaban los créditos, para que la IA no se detenga a mitad del
+trabajo. La tarjeta sale debajo de los paquetes para quien puede comprar (`GET /me/credits/auto-pay`), y solo si la
+plataforma ofrece alguna forma de pagar sola.
+
+| Opción                              | Qué pasa                                                                                                                                                                                          | Lo más que cobra                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| **Detener la IA**                   | No se cobra nada solo. Cuando se acaban, la IA se detiene hasta que compras un paquete.                                                                                                           | Nada                                                      |
+| **Recarga automática**              | Cuando quedan menos créditos que el número que pones, se compra solo el paquete elegido, como máximo N veces al mes. Pagas antes de usar.                                                         | «Gastas como máximo $15 al mes (3 × $5)»                  |
+| **Usar ahora y pagar a fin de mes** | La IA sigue hasta un límite de créditos y lo usado se cobra por paquetes y al cerrar el mes. Solo si el plan lo trae (`credits_overage`) y la plataforma lo encendió (`CREDITS.OVERAGE.ENABLED`). | «Como máximo $20 al cerrar el mes, al precio del paquete» |
+
+Ejemplo: Ana elige **Recarga automática** con el paquete Starter ($5, 500 créditos). La pantalla propone comprarlo cuando
+queden 50 (la décima parte del paquete) y como máximo 3 veces al mes; Ana sube a 4 con **+**, ve «Gastas como máximo $20 al
+mes (4 × $5)» y pulsa **Guardar** (`PUT /me/credits/auto-pay`).
+
+- Las dos formas cobran la **tarjeta principal**. Sin una tarjeta que se pueda cobrar sola, las opciones quedan apagadas y
+  un aviso lleva a **Agregar una tarjeta** (`/billing/payment-methods`). Con empresas paga quien lo elige, y solo lo elige
+  quien tiene `organization.billing`.
+- Elegir **Detener la IA** y **Guardar** apaga el pago automático (`DELETE`); los números quedan para la próxima vez. Un
+  extra que se debe se cobra igual al cerrar su mes.
+- **Si un cobro falla**, la IA queda en pausa: la tarjeta dice «En pausa» y **Cobrar de nuevo**
+  (`POST /me/credits/auto-pay/retry`) la reanuda cuando el cobro pasa.
+- Los números se revisan antes de llamar al backend: un entero mayor que 0, las compras al mes hasta el máximo de la
+  plataforma (`CREDITS.AUTO_TOP_UP.MAX_PER_MONTH`) y el límite del extra hasta el del plan.
+- **Guardar** se enciende solo cuando algo cambió. La pestaña **IA** de la empresa muestra un resumen y lleva aquí
+  (`/credits#when-out`).
+
+#### ¿Cuál elijo?
+
+- **Recarga automática** si quieres que la IA no se detenga y pagar siempre por adelantado. Es la opción segura (la
+  plataforma no arriesga nada) y la que viene encendida de fábrica.
+- **Usar ahora y pagar a fin de mes** para equipos que no quieren pensar en paquetes y aceptan una factura que varía, con
+  un tope. La plataforma presta créditos, así que viene apagada.
+- **Detener la IA** si prefieres decidir cada compra a mano.
+
+¿Es estándar? Sí: Claude («uso extra» con límite mensual), OpenAI (recarga automática) y Cursor (pago por uso con límite)
+hacen lo mismo.
+
+### 4. Qué cuesta cada acción
 
 Una lista corta con el nombre, una línea de explicación y los créditos de cada acción que hoy cobra
 (`GET /me/credits/prices`): «Exportar a PDF · Convierte un documento en PDF · 5 créditos». Una acción gratis no sale en la lista
 y, si ninguna acción cobra, la tarjeta no aparece. Así nadie tiene que pulsar un botón para saber su precio.
 
-### 4. El historial
+### 5. El historial
 
 Cada movimiento de la billetera, el más nuevo primero (`GET /me/credits/history`, por id, así una compra y el gasto del
 mismo segundo mantienen su orden), diez filas por página con **Anterior** y
@@ -203,14 +242,15 @@ Detalles que importan:
 
 ## Lo que la plantilla te deja apagar
 
-| Apagas…           | Qué desaparece                                                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| módulo `credits`  | La billetera, el chip, los paquetes, los precios por acción, las tarifas, el ajuste y los avisos          |
-| módulo `billing`  | Todo lo que necesita checkout (comprar un paquete), la hoja de cambio de plan y los avisos de suscripción |
-| módulo `payments` | Los botones **Comprar** (no hay cómo pagar); la billetera se sigue mostrando                              |
+| Apagas…                                                             | Qué desaparece                                                                                            |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| módulo `credits`                                                    | La billetera, el chip, los paquetes, los precios por acción, las tarifas, el ajuste y los avisos          |
+| módulo `billing`                                                    | Todo lo que necesita checkout (comprar un paquete), la hoja de cambio de plan y los avisos de suscripción |
+| módulo `payments`                                                   | Los botones **Comprar** (no hay cómo pagar); la billetera se sigue mostrando                              |
+| `CREDITS.AUTO_TOP_UP.ENABLED` y `CREDITS.OVERAGE.ENABLED` (backend) | La tarjeta «Cuando se acaban los créditos»; con una sola apagada, esa opción queda gris                   |
 
 ## Dónde mirar en el código
 
 `src/features/credits` (reglas y pruebas junto a las pantallas), `src/features/notices` (el host de la hoja), `src/lib/need` (lo
-que pide una llamada rechazada), `e2e/mock-backend/credits.ts` (el mock que responde como el backend), `e2e/credits.spec.ts` y
+que pide una llamada rechazada), `e2e/mock-backend/credits.ts` y `e2e/mock-backend/auto-pay.ts` (los mocks que responden como el backend), `e2e/credits.spec.ts`, `e2e/auto-pay.spec.ts` y
 `e2e/real/credits.spec.ts`.

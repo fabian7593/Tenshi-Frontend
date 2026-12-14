@@ -159,7 +159,10 @@
       "trial_not_available": "你已经用过免费试用。没有产生任何扣款。",
       "payment_being_verified": "我们正在确认你的上一笔付款。请不要重复付款。",
       "quota_exceeded": "你已达到套餐的某项限额。周期重置后会重新开始计算。",
-      "lifetime_plan": "你已经永久拥有这个套餐，无需再付款。"
+      "lifetime_plan": "你已经永久拥有这个套餐，无需再付款。",
+      "no_payment_method": "自动付款需要一张可扣款的主卡。请在付款方式中添加。",
+      "auto_pay_unavailable": "你的套餐不提供这种付款方式。",
+      "payment_failed": "卡被拒绝。请检查或换一张卡。"
     },
     "changedTitle": "你在另一个标签页切换了公司或账户",
     "changedBody": "此文件属于另一方。请从其所在页面重新打开。"

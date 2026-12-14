@@ -159,7 +159,10 @@
       "trial_not_available": "You already used your free trial. Nothing was charged.",
       "payment_being_verified": "We are confirming your last payment. Do not pay again.",
       "quota_exceeded": "You reached a limit of your plan. It starts again when the period resets.",
-      "lifetime_plan": "You already have this plan for life: there is nothing to pay."
+      "lifetime_plan": "You already have this plan for life: there is nothing to pay.",
+      "no_payment_method": "Paying by itself needs a main card that can be charged. Add one in your payment methods.",
+      "auto_pay_unavailable": "This way of paying is not offered with your plan.",
+      "payment_failed": "The card was declined. Check it or use another one."
     },
     "changedTitle": "You changed company or account in another tab",
     "changedBody": "This file belongs to the other one. Open it again from its own page."

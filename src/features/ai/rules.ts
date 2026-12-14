@@ -55,21 +55,6 @@ export interface CapsView {
   people: readonly PersonCapView[] | null;
 }
 
-/** What is chosen when the credits run out (`GET /me/credits/auto-pay`), summed up for the company screen. */
-export interface AutoPayView {
-  /** top_up: a pack is bought by itself; overage: used now and paid at the end of the month; null: none. */
-  mode: "top_up" | "overage" | null;
-  active: boolean;
-  paused: boolean;
-  packId: number | null;
-  threshold: number;
-  maxPerMonth: number;
-  overageLimit: number;
-  topUpAvailable: boolean;
-  overageAvailable: boolean;
-  card: { brand: string | null; last4: string | null } | null;
-}
-
 /** One cap and the scope the backend saves it with (`PUT /me/credits/caps`). */
 export interface CapChange {
   scope: "wallet" | "role" | "user";

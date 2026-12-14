@@ -15,12 +15,14 @@ import { loadCapabilities, requireContext } from "@/features/auth/server";
 import { canManageBilling, formatMoney } from "@/features/billing/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { ActionPrices } from "./components/action-prices";
+import { AutoPayCard } from "./components/auto-pay-card";
 import { PackCards } from "./components/pack-cards";
 import { HistoryList } from "./components/history-list";
 import { WalletRing } from "./components/wallet-ring";
 import { PacksAdmin } from "./components/packs-admin";
 import { PricesAdmin } from "./components/prices-admin";
 import { RatesAdmin } from "./components/rates-admin";
+import { getAutoPay } from "./dal/auto-pay";
 import { getMyCredits, getMyHistory, getMyPacks, getMyPrices } from "./dal/wallet";
 import { listActionPrices, listPacks, listRates } from "./dal/platform";
 import { HISTORY_SIZE, parseHistoryQuery } from "./rules";
@@ -55,6 +57,13 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
   // Buying a pack goes through the billing checkout: without the module there is nothing to press
   const billingOn = hasModule(access.context, "billing");
   const canBuy = billingOn && canManageBilling(access.context);
+  // What happens when the credits run out: only who pays chooses it, and only when the platform offers a way
+  const loaded = canBuy ? await getAutoPay(access.session) : null;
+  const autoPay =
+    loaded?.ok === true &&
+    (loaded.value.topUpAvailable || loaded.value.overageAvailable || loaded.value.active)
+      ? loaded.value
+      : null;
   const fresh = wallet.value.balance === 0 && wallet.value.reserved === 0;
   return (
     <>
@@ -101,6 +110,7 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
           </CardContent>
         </Card>
       </div>
+      {autoPay === null ? null : <AutoPayCard initial={autoPay} packs={packList} />}
       {actionPrices.length === 0 ? null : (
         <Card className="mt-6">
           <CardHeader>

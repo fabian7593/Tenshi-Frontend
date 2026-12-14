@@ -3,9 +3,8 @@ import { USERS, type MockUser } from "./users";
 
 /**
  * The AI of the mock backend (phase 3), answered as the real one does: the monthly caps of a company
- * (`GET`/`PUT /me/credits/caps`), the levels of AI (`GET /ai/tiers`) and the automatic payment of the credits
- * (`GET`/`PUT`/`DELETE /me/credits/auto-pay`). The module is off until `/__ai` turns it on, so the other suites see
- * nothing of it. Test-only.
+ * (`GET`/`PUT /me/credits/caps`) and the levels of AI (`GET /ai/tiers`). The module is off until `/__ai` turns it on, so
+ * the other suites see nothing of it. What happens when the credits run out is `auto-pay.ts`. Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -36,14 +35,6 @@ interface Caps {
   people: Map<string, number>;
 }
 
-interface AutoPay {
-  mode: "top_up" | "overage";
-  packId: number;
-  threshold: number;
-  maxPerMonth: number;
-  overageLimit: number;
-}
-
 /** Who asks: the account, the company entered, the level of their role there and what they hold. */
 export interface AiWho {
   user: MockUser;
@@ -59,17 +50,11 @@ const isCount = (value: unknown, min: number): value is number =>
 
 export function createAiMock() {
   let on = false;
-  let card = true;
-  let overagePlanMax = 0;
   const caps = new Map<string, Caps>();
-  const autoPay = new Map<string, AutoPay>();
 
   const reset = () => {
     on = false;
-    card = true;
-    overagePlanMax = 0;
     caps.clear();
-    autoPay.clear();
   };
 
   const capsOf = (key: string): Caps => {
@@ -139,63 +124,6 @@ export function createAiMock() {
     return ok(capsView(who));
   };
 
-  const autoPayView = (key: string) => {
-    const setting = autoPay.get(key);
-    return {
-      setting:
-        setting === undefined
-          ? null
-          : {
-              mode: setting.mode,
-              is_active: true,
-              pack_id: setting.packId,
-              threshold: setting.threshold,
-              max_per_month: setting.maxPerMonth,
-              overage_limit: setting.overageLimit,
-              owed: 0,
-              charges_this_month: 0,
-              charging: false,
-              paused: false,
-              paused_at: null,
-              pause_reason: null,
-            },
-      options: {
-        top_up: { available: true, max_per_month: 10 },
-        overage: { available: overagePlanMax > 0, plan_max: overagePlanMax, max_loss_usd: 0 },
-        card: card ? { provider: "stripe", brand: "visa", last4: "4242", chargeable: true } : null,
-      },
-    };
-  };
-
-  const setAutoPay = (key: string, body: Record<string, unknown>): Reply => {
-    if (!card) return refuse(409, "no_payment_method");
-    if (!isCount(body.pack_id, 1)) return refuse(400, null, "pack_id");
-    if (body.mode === "top_up") {
-      if (!isCount(body.threshold, 1)) return refuse(400, null, "threshold");
-      if (!isCount(body.max_per_month, 1) || body.max_per_month > 10)
-        return refuse(400, null, "max_per_month");
-      autoPay.set(key, {
-        mode: "top_up",
-        packId: body.pack_id,
-        threshold: body.threshold,
-        maxPerMonth: body.max_per_month,
-        overageLimit: 0,
-      });
-    } else if (body.mode === "overage") {
-      if (overagePlanMax <= 0) return refuse(409, "auto_pay_unavailable");
-      if (!isCount(body.overage_limit, 1) || body.overage_limit > overagePlanMax)
-        return refuse(400, null, "overage_limit");
-      autoPay.set(key, {
-        mode: "overage",
-        packId: body.pack_id,
-        threshold: 0,
-        maxPerMonth: 0,
-        overageLimit: body.overage_limit,
-      });
-    } else return refuse(400, null, "mode");
-    return ok(autoPayView(key));
-  };
-
   const route = (call: Call, who: AiWho): Reply | null => {
     if (!on) return null;
     const { method, path, body } = call;
@@ -211,25 +139,13 @@ export function createAiMock() {
           { tier: "advanced", available: false, reason: "not_in_plan" },
         ],
       });
-    if (path === "/me/credits/auto-pay") {
-      const key = who.organizationId ?? `user:${who.user.email}`;
-      if (who.organizationId !== null && !who.can("organization.billing")) return refuse(403, null);
-      if (method === "GET") return ok(autoPayView(key));
-      if (method === "PUT") return setAutoPay(key, body);
-      if (method === "DELETE") {
-        autoPay.delete(key);
-        return ok(autoPayView(key));
-      }
-    }
     return null;
   };
 
-  /** `/__ai`: `on` turns the module on; `card` false leaves the payer without a card; `overage` is the plan maximum. */
+  /** `/__ai`: `on` turns the module on. */
   const control = (body: Record<string, unknown>) => {
     if (typeof body.on === "boolean") on = body.on;
-    if (typeof body.card === "boolean") card = body.card;
-    if (typeof body.overage === "number") overagePlanMax = body.overage;
-    return { on, card, overage: overagePlanMax };
+    return { on };
   };
 
   return { reset, route, control, isOn: () => on };

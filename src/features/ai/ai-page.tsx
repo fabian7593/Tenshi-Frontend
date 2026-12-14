@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { InlineAlert, LoadError } from "@/components/ui";
 import { can, hasModule } from "@/lib/session";
 import { loadSaas, requireContext } from "@/features/auth/server";
-import { getMyPacks } from "@/features/credits/server";
+import { getAutoPay, getMyPacks } from "@/features/credits/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
 import { listMembers } from "@/features/organizations/server";
@@ -12,7 +12,7 @@ import { CapsEditor } from "./components/caps-editor";
 import type { MemberOption } from "./components/exceptions";
 import { WhenOut } from "./components/when-out";
 import { getAiTiers } from "./dal/ai";
-import { getAutoPay, getCaps } from "./dal/caps";
+import { getCaps } from "./dal/caps";
 import { advancedOf } from "./rules";
 
 const HREF = "/org/ai";

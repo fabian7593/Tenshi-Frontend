@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
-import type { AutoPayView } from "../rules";
+import type { AutoPayView } from "@/features/credits/server";
 
 /**
  * "When the credits run out": what the company chose (a pack bought by itself, or overage paid at the end of the month)
- * or nothing. Only a summary: the choice is changed in the credits screen.
+ * or nothing. Only a summary: the choice is changed in the card of the credits screen (`/credits#when-out`).
  */
 export async function WhenOut({
   autoPay,
@@ -49,7 +49,7 @@ export async function WhenOut({
           <p className="m-0 text-[13px] text-muted">{t("noOverage")}</p>
         )}
         <Button asChild variant="secondary">
-          <Link href="/credits">{t("change")}</Link>
+          <Link href="/credits#when-out">{t("change")}</Link>
         </Button>
       </CardContent>
     </Card>

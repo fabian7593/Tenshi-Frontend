@@ -35,7 +35,7 @@ Pestaña **IA** del área Empresa, para quien tiene `organization.billing` (el d
    solo los miembros de un rol por debajo del tuyo; **Quitar** le devuelve el tope de su rol.
 4. **Cuando se acaban los créditos.** Un resumen del pago automático: un paquete que se compra solo («Cuando quedan 200,
    se compra solo un paquete de 1.000, como máximo 3 al mes»), el extra que se paga con la próxima factura, o nada. Se
-   cambia en **Créditos**.
+   cambia en [Créditos](credits.md#3-cuando-se-acaban-los-créditos), como el «uso extra» de Claude.
 5. **Nivel de IA.** Estándar siempre; avanzada cuando el plan la tiene. Si no la tiene, el porqué, y **Cambiar de plan**
    cuando la razón es el plan.
 

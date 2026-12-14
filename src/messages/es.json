@@ -159,7 +159,10 @@
       "trial_not_available": "Ya usaste tu prueba gratis. No se cobró nada.",
       "payment_being_verified": "Estamos confirmando tu último pago. No vuelvas a pagar.",
       "quota_exceeded": "Llegaste a un límite de tu plan. Vuelve a empezar cuando se reinicie el periodo.",
-      "lifetime_plan": "Ya tienes este plan para siempre: no hay nada que pagar."
+      "lifetime_plan": "Ya tienes este plan para siempre: no hay nada que pagar.",
+      "no_payment_method": "Para pagar solo hace falta una tarjeta principal que se pueda cobrar. Agrégala en tus métodos de pago.",
+      "auto_pay_unavailable": "Esta forma de pagar no está disponible con tu plan.",
+      "payment_failed": "La tarjeta fue rechazada. Revísala o usa otra."
     },
     "changedTitle": "Cambiaste de empresa o de cuenta en otra pestaña",
     "changedBody": "Este archivo es de la otra. Ábrelo de nuevo desde su página."

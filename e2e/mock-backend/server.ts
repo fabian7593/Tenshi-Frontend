@@ -7,6 +7,7 @@ import { createOAuthMock } from "./oauth";
 import { createIntentsMock } from "./intents";
 import { createBillingExtrasMock } from "./billing-extras";
 import { createAiMock } from "./ai";
+import { createAutoPayMock } from "./auto-pay";
 import { createCreditsMock } from "./credits";
 import { createPaymentMethodsMock } from "./payment-methods";
 import { createMetricsMock } from "./metrics";
@@ -119,6 +120,7 @@ export function createMockBackend(options: MockOptions) {
   const payments = createPaymentsMock(extras);
   const credits = createCreditsMock(payments, extras, () => config.languages);
   const ai = createAiMock();
+  const autoPay = createAutoPayMock();
   const methods = createPaymentMethodsMock();
   const metrics = createMetricsMock();
   const plans = createPlansMock(payments.providers, () => config.languages);
@@ -374,6 +376,7 @@ export function createMockBackend(options: MockOptions) {
       methods.reset();
       credits.reset();
       ai.reset();
+      autoPay.reset();
       metrics.reset();
       intents.reset();
       subscriptions.reset();
@@ -451,10 +454,15 @@ export function createMockBackend(options: MockOptions) {
       const body = await readBody(request);
       return send(response, 200, credits.control(body));
     }
-    // The AI (`on`, `card`, `overage`): off until a test turns it on
+    // The AI (`on`): off until a test turns it on
     if (path === "/__ai") {
       const body = await readBody(request);
       return send(response, 200, ai.control(body));
+    }
+    // What a wallet does when the credits run out (`card`, `overage`, `pause`, `fail`)
+    if (path === "/__auto-pay") {
+      const body = await readBody(request);
+      return send(response, 200, autoPay.control(body));
     }
     // The saved payment methods (`owner` + `methods`, `renews`, `providers`)
     if (path === "/__methods") {
@@ -1029,6 +1037,16 @@ export function createMockBackend(options: MockOptions) {
           )?.role ?? null,
     });
     if (aiReply !== null) return reply(aiReply);
+    const autoPayReply = autoPay.route(
+      call,
+      {
+        user: session.user,
+        organizationId: session.org,
+        can: (permission) => company().permissions[permission] !== undefined,
+      },
+      credits.isOn(),
+    );
+    if (autoPayReply !== null) return reply(autoPayReply);
     const creditsReply = credits.route(
       call,
       { user: session.user, organizationId: session.org },

@@ -34,7 +34,7 @@ Tab **AI** of the Company area, for whoever holds `organization.billing` (the ow
    lists only the members of a role below yours; **Remove** gives them back the cap of their role.
 4. **When the credits run out.** A summary of the automatic payment: a pack bought by itself ("When 200 are left, a pack
    of 1,000 is bought by itself, at most 3 a month"), the overage paid with the next bill, or nothing. It is changed in
-   **Credits**.
+   [Credits](credits.md#3-when-the-credits-run-out), like the "extra usage" of Claude.
 5. **Level of AI.** Standard always; advanced when the plan has it. When it does not, why, and **Change plan** when the
    plan is the reason.
 

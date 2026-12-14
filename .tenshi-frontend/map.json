@@ -72,7 +72,6 @@
       "GET /ai/features",
       "GET /ai/margins",
       "GET /ai/tiers",
-      "GET /me/credits/auto-pay",
       "GET /me/credits/caps",
       "PUT /me/credits/caps"
     ],
@@ -299,12 +298,16 @@
     ],
     "operations": [
       "GET /me/credits",
+      "GET /me/credits/auto-pay",
       "GET /me/credits/history",
       "GET /me/credits/packs",
-      "GET /me/credits/prices"
+      "GET /me/credits/prices",
+      "POST /me/credits/auto-pay/retry"
     ],
     "tests": [
+      "credits/actions/auto-pay.test.ts",
       "credits/actions/platform.test.ts",
+      "credits/auto-pay.test.ts",
       "credits/components/action-prices.test.tsx",
       "credits/dal/wallet.test.ts",
       "credits/rules.test.ts"

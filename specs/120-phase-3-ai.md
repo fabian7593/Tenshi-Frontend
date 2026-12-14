@@ -110,3 +110,8 @@ price: "A free plan uses only the models that cost nothing". Without the module 
 - 2026-12-13: step 2 approved by the owner and committed as 3.2, with the e2e of the tab (`e2e/ai.spec.ts`, an `ai`
   mock that stays off for the other suites). The owner asked for one more piece before step 3: buying more credits
   when they run out, the way Claude does it (buy now, reload by itself, a monthly limit); it lands as 3.2b.
+- 2026-12-13: 3.2b approved by the owner. The card "When the credits run out" sits on `/credits` under the packs
+  (`id="when-out"`, the AI tab of the company leads there): stop the AI, automatic top-up (pack, threshold, most
+  purchases a month and the most it spends a month) or use now and pay at the end of the month (only when the plan
+  lends). Both charge the principal card; without one they wait with a link to add it, and a failed charge pauses the
+  AI until "Charge again". e2e: `e2e/auto-pay.spec.ts` with its own mock (`e2e/mock-backend/auto-pay.ts`).
