@@ -2,7 +2,8 @@
   "ai": {
     "nav": {
       "title": "AI",
-      "chat": "Chat"
+      "chat": "Chat",
+      "sources": "Sources"
     },
     "page": {
       "title": "AI",
@@ -129,6 +130,107 @@
       "costWhy": "Why it cost this",
       "costHelp": "It read {input, number} tokens (your question, the earlier part of the conversation and the instructions) and wrote {output, number}. Each token costs what the rate of the model says, and the total is rounded up.",
       "costLink": "How the AI charges"
+    },
+    "sources": {
+      "title": {
+        "personal": "Your sources",
+        "company": "Sources of the company",
+        "agency": "Sources of the agency",
+        "client": "Sources of this space"
+      },
+      "subtitle": "What the AI follows and reads before it answers.",
+      "instructions": {
+        "title": "Instructions for the AI",
+        "body": "They go with every question, so keep them short. Today they add about {tokens} tokens to each message.",
+        "space": {
+          "company": "Of the company",
+          "agency": "Of the agency",
+          "client": "Of this space"
+        },
+        "spaceHint": {
+          "company": "Everyone in the company gets them: tone, who the clients are, what never to promise.",
+          "agency": "Everyone in the agency gets them. Share them and your client spaces get them too.",
+          "client": "Everyone in this space gets them, after those of the agency."
+        },
+        "spaceEmpty": "None yet.",
+        "agency": "Of the agency (read only)",
+        "mine": "Mine",
+        "mineHint": "Only you get them, in every company: how you like the answers.",
+        "tokensAdded": "adds about {tokens} tokens to each message",
+        "count": "{chars} of {max} characters",
+        "spacePlaceholder": "For example: we are a bakery in Heredia; answer in a friendly tone and never promise delivery times.",
+        "minePlaceholder": "For example: answer in short bullet points.",
+        "shareWithClients": "Share with my clients",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Instructions saved.",
+        "removed": "Instructions removed."
+      },
+      "files": {
+        "title": "Files",
+        "body": "What the AI uses as the truth: it searches the paragraphs that help with each question and sends only those.",
+        "count": "Files",
+        "space": "Space",
+        "of": "{used} of {limit}",
+        "ofMb": "{used} of {limit} MB",
+        "countNoLimit": "{used} · no limit",
+        "mbNoLimit": "{used} MB · no limit",
+        "drop": "Drag a file here or choose one",
+        "rules": "PDF, Word, TXT or Markdown, up to {size}",
+        "cancel": "Stop adding {name}",
+        "full": "You reached the files of your plan. Remove one or move to a bigger plan to add more.",
+        "adding": "Adding it…",
+        "reading": "Reading the file…",
+        "empty": "No files yet. Add the ones the AI should know: prices, policies, manuals.",
+        "fromAgency": "Shared by the agency (read only)"
+      },
+      "why": {
+        "unreadable": "The file could not be read: it is damaged or has a password.",
+        "noText": "The file could not be read: it looks like a photo or a scan, with no text.",
+        "notPrepared": "It could not be prepared for the AI. Remove it and add it again.",
+        "type": "Only PDF, Word, TXT or Markdown files.",
+        "tooLarge": "The file is larger than your plan allows.",
+        "empty": "The file is empty."
+      },
+      "added": "{name} was added. The AI can use it in a moment.",
+      "removed": "{name} was removed.",
+      "confirm": {
+        "title": "Add «{name}»",
+        "size": "Size",
+        "sizeText": "{pages, plural, one {# page} other {# pages}} · {size}",
+        "prepare": "Preparing it for the AI",
+        "free": "Free",
+        "credits": "{credits} credits",
+        "each": "Each question",
+        "eachText": "only the paragraphs that help, a few credits",
+        "left": "You have left",
+        "share": "Share with my clients (read only)",
+        "cancel": "Cancel",
+        "add": "Add"
+      },
+      "status": {
+        "queued": "Waiting",
+        "indexing": "Reading",
+        "indexed": "Ready",
+        "failed": "Failed"
+      },
+      "table": {
+        "file": "File",
+        "status": "State",
+        "size": "Size",
+        "by": "By",
+        "actions": "Actions",
+        "pages": "{pages, plural, one {# page} other {# pages}}",
+        "agency": "The agency",
+        "shareOne": "Share {name} with my clients",
+        "remove": "Remove {name}"
+      },
+      "removeConfirm": {
+        "title": "Remove «{name}»?",
+        "body": "The AI stops using it at once. This cannot be undone.",
+        "yes": "Remove",
+        "no": "Cancel"
+      }
     }
   }
 }

@@ -421,6 +421,11 @@ export function createBrandingMock(
     appliedOf,
     /** The seeded state a test may read. */
     slugOf: (id: string): string | null => brandOf(id).slug,
+    /** A finished upload of [owner] by its tus id (the extraction of the text of a source reads it), or null. */
+    finishedUpload: (id: string, owner: string): { name: string } | null => {
+      const upload = uploads.get(id);
+      return upload?.complete === true && upload.owner === owner ? { name: upload.name } : null;
+    },
 
     /** The routes of the branding of the company of the token. */
     route(call: Call, who: CompanyCall): Reply | null {

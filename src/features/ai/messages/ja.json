@@ -2,7 +2,8 @@
   "ai": {
     "nav": {
       "title": "AI",
-      "chat": "チャット"
+      "chat": "チャット",
+      "sources": "ソース"
     },
     "page": {
       "title": "AI",
@@ -129,6 +130,107 @@
       "costWhy": "この費用の理由",
       "costHelp": "{input, number} トークンを読み取り（質問、それまでの会話、指示）、{output, number} トークンを書きました。各トークンはモデルの料金で計算され、合計は切り上げられます。",
       "costLink": "AI の課金方法"
+    },
+    "sources": {
+      "title": {
+        "personal": "あなたのソース",
+        "company": "会社のソース",
+        "agency": "代理店のソース",
+        "client": "このスペースのソース"
+      },
+      "subtitle": "AI が回答の前に従い、読む内容です。",
+      "instructions": {
+        "title": "AI への指示",
+        "body": "質問のたびに送られるので、短めがおすすめです。現在、各メッセージに約 {tokens} トークンが加わります。",
+        "space": {
+          "company": "会社の指示",
+          "agency": "代理店の指示",
+          "client": "このスペースの指示"
+        },
+        "spaceHint": {
+          "company": "会社の全員に適用されます：口調、顧客は誰か、決して約束しないこと。",
+          "agency": "代理店の全員に適用されます。共有すると、クライアントのスペースにも適用されます。",
+          "client": "このスペースの全員に、代理店の指示のあとで適用されます。"
+        },
+        "spaceEmpty": "まだありません。",
+        "agency": "代理店の指示（読み取り専用）",
+        "mine": "自分の指示",
+        "mineHint": "すべての会社で、あなただけに適用されます：好みの回答の仕方。",
+        "tokensAdded": "各メッセージに約 {tokens} トークン",
+        "count": "{chars} / {max} 文字",
+        "spacePlaceholder": "例：私たちはエレディアのパン屋です。親しみやすい口調で答え、配達時間は決して約束しないでください。",
+        "minePlaceholder": "例：短い箇条書きで答えてください。",
+        "shareWithClients": "クライアントと共有",
+        "save": "保存",
+        "saving": "保存中…",
+        "saved": "指示を保存しました。",
+        "removed": "指示を削除しました。"
+      },
+      "files": {
+        "title": "ファイル",
+        "body": "AI が正しい情報として使うものです。質問ごとに役立つ段落を探し、それだけを送ります。",
+        "count": "ファイル",
+        "space": "容量",
+        "of": "{used} / {limit}",
+        "ofMb": "{used} / {limit} MB",
+        "countNoLimit": "{used} · 上限なし",
+        "mbNoLimit": "{used} MB · 上限なし",
+        "drop": "ここにファイルをドラッグするか選択",
+        "rules": "PDF、Word、TXT、Markdown、最大 {size}",
+        "cancel": "{name} の追加をやめる",
+        "full": "プランのファイル数の上限に達しました。追加するには 1 つ削除するか、上位プランに変更してください。",
+        "adding": "追加中…",
+        "reading": "ファイルを読み込み中…",
+        "empty": "まだファイルがありません。AI に知ってほしいもの（価格、ポリシー、マニュアル）を追加してください。",
+        "fromAgency": "代理店が共有（読み取り専用）"
+      },
+      "why": {
+        "unreadable": "ファイルを読み込めませんでした：破損しているか、パスワードが設定されています。",
+        "noText": "ファイルを読み込めませんでした：写真やスキャンのようで、テキストがありません。",
+        "notPrepared": "AI 用に準備できませんでした。削除して追加し直してください。",
+        "type": "PDF、Word、TXT、Markdown ファイルのみです。",
+        "tooLarge": "ファイルがプランの上限を超えています。",
+        "empty": "ファイルが空です。"
+      },
+      "added": "{name} を追加しました。まもなく AI が使えるようになります。",
+      "removed": "{name} を削除しました。",
+      "confirm": {
+        "title": "「{name}」を追加",
+        "size": "サイズ",
+        "sizeText": "{pages} ページ · {size}",
+        "prepare": "AI 用の準備",
+        "free": "無料",
+        "credits": "{credits} クレジット",
+        "each": "質問ごと",
+        "eachText": "役立つ段落だけ、数クレジット",
+        "left": "残り",
+        "share": "クライアントと共有（読み取り専用）",
+        "cancel": "キャンセル",
+        "add": "追加"
+      },
+      "status": {
+        "queued": "待機中",
+        "indexing": "読み込み中",
+        "indexed": "準備完了",
+        "failed": "失敗"
+      },
+      "table": {
+        "file": "ファイル",
+        "status": "状態",
+        "size": "サイズ",
+        "by": "追加者",
+        "actions": "操作",
+        "pages": "{pages} ページ",
+        "agency": "代理店",
+        "shareOne": "{name} をクライアントと共有",
+        "remove": "{name} を削除"
+      },
+      "removeConfirm": {
+        "title": "「{name}」を削除しますか？",
+        "body": "AI はすぐに使用をやめます。元に戻せません。",
+        "yes": "削除",
+        "no": "キャンセル"
+      }
     }
   }
 }

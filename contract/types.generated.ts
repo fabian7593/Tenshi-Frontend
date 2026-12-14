@@ -485,6 +485,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The instructions the chat follows for me here, and about how many tokens they add to each question
+         * @description 3.1.17: space, those of the company, the agency or the client workspace (null in single mode); can_edit says whether I may change them (ai.instructions) and shared_with_clients is null outside an agency. agency: what the agency shares with this client workspace, read only (else null). mine: my own, the same in every company. tokens_per_message: what all of them add to each question, read again every time.
+         */
+        get: operations["getAiInstructions"];
+        /**
+         * Write the instructions of the space or my own (an empty text removes them)
+         * @description 3.1.17: scope space needs the permission ai.instructions (403) and companies (409 in single mode); scope person writes my own. At most AI.INSTRUCTIONS.SPACE_MAX_CHARS or PERSON_MAX_CHARS characters. shared_with_clients: an agency only, whether the client workspaces it still owns follow them too (left as it was when missing). Those of the space are audited (ai_instructions.updated) when they change. Answers the view of GET /ai/instructions.
+         */
+        put: operations["putAiInstructions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/margins": {
         parameters: {
             query?: never;
@@ -10886,6 +10910,7 @@ export interface operations {
                      *           "search": "on",
                      *           "share": "on",
                      *           "feedback": "on",
+                     *           "instructions": "on",
                      *           "sources": "on"
                      *         },
                      *         "search_mode": "hybrid",
@@ -11244,6 +11269,124 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiInstructions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "space": {
+                     *           "text": "We are a bakery in San José. Prices in colones.",
+                     *           "updated_by": {
+                     *             "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                     *             "name": "Lucía Mora"
+                     *           },
+                     *           "updated_date": "2026-12-14T15:04:05.000Z",
+                     *           "can_edit": true,
+                     *           "shared_with_clients": null,
+                     *           "max_chars": 4000,
+                     *           "tokens": 41
+                     *         },
+                     *         "agency": null,
+                     *         "mine": {
+                     *           "text": "Answer short.",
+                     *           "updated_date": "2026-12-14T15:04:05.000Z",
+                     *           "max_chars": 1500,
+                     *           "tokens": 33
+                     *         },
+                     *         "tokens_per_message": 74
+                     *       },
+                     *       "info": "The instructions the chat follows for me here, and about how many tokens they add to each question"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiInstructions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "space",
+                 *       "text": "We are a bakery in San José. Prices in colones."
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "space" | "person";
+                    /** @description The instructions; empty removes them */
+                    text: string;
+                    /** @description An agency only */
+                    shared_with_clients?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Write the instructions of the space or my own (an empty text removes them)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -16016,8 +16159,8 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description The id of a finished upload of the user (GET /uploads) */
-                    upload_id: number;
+                    /** @description A finished upload of the user: its row id (GET /uploads) or the id tus gave it (the end of its address) */
+                    upload_id: number | string;
                 };
             };
         };
@@ -16329,8 +16472,8 @@ export interface operations {
                 "application/json": {
                     /** @description The name of a registered importer (GET /imports/importers) */
                     importer: string;
-                    /** @description The id of a finished upload of the user (GET /uploads) */
-                    upload_id: number;
+                    /** @description A finished upload of the user: its row id (GET /uploads) or the id tus gave it (the end of its address) */
+                    upload_id: number | string;
                 };
             };
         };

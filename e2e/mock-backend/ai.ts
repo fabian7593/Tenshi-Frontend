@@ -1,5 +1,6 @@
 import type { Call, Reply } from "./platform";
 import { createAiChatMock } from "./ai-chat";
+import { createAiSourcesMock } from "./ai-sources";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -49,15 +50,20 @@ export interface AiWho {
 const isCount = (value: unknown, min: number): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= min && value <= 2_147_483_647;
 
-export function createAiMock() {
+/** [finishedUpload]: a finished tus upload of a person, from the shared tus server of the mock (for the sources). */
+export function createAiMock(
+  finishedUpload: (id: string, owner: string) => { name: string } | null,
+) {
   let on = false;
   const caps = new Map<string, Caps>();
   const chat = createAiChatMock();
+  const sources = createAiSourcesMock(finishedUpload);
 
   const reset = () => {
     on = false;
     caps.clear();
     chat.reset();
+    sources.reset();
   };
 
   const capsOf = (key: string): Caps => {
@@ -142,6 +148,13 @@ export function createAiMock() {
           { tier: "advanced", available: false, reason: "not_in_plan" },
         ],
       });
+    const fromSources = sources.route(call, {
+      organizationId: who.organizationId,
+      email: who.user.email,
+      name: who.user.name,
+      can: who.can,
+    });
+    if (fromSources !== null) return fromSources;
     // The conversations are of the person in the company entered (or in their account)
     return chat.route(call, `${who.organizationId ?? "-"}:${who.user.email}`);
   };

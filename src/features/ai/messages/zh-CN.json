@@ -2,7 +2,8 @@
   "ai": {
     "nav": {
       "title": "AI",
-      "chat": "聊天"
+      "chat": "聊天",
+      "sources": "资料来源"
     },
     "page": {
       "title": "AI",
@@ -129,6 +130,107 @@
       "costWhy": "为什么花费这些",
       "costHelp": "读取了 {input, number} 个 token（你的问题、之前的对话和指令），写出了 {output, number} 个。每个 token 按模型的费率计费，总数向上取整。",
       "costLink": "AI 如何计费"
+    },
+    "sources": {
+      "title": {
+        "personal": "你的资料来源",
+        "company": "公司的资料来源",
+        "agency": "代理机构的资料来源",
+        "client": "此空间的资料来源"
+      },
+      "subtitle": "AI 在回答前遵循和阅读的内容。",
+      "instructions": {
+        "title": "给 AI 的指示",
+        "body": "它们会随每个问题一起发送，所以尽量简短。目前每条消息约增加 {tokens} 个 token。",
+        "space": {
+          "company": "公司的",
+          "agency": "代理机构的",
+          "client": "此空间的"
+        },
+        "spaceHint": {
+          "company": "公司所有人都会收到：语气、客户是谁、绝不承诺什么。",
+          "agency": "代理机构所有人都会收到。共享后，你的客户空间也会收到。",
+          "client": "此空间所有人都会收到，排在代理机构的指示之后。"
+        },
+        "spaceEmpty": "还没有。",
+        "agency": "代理机构的（只读）",
+        "mine": "我的",
+        "mineHint": "只有你会收到，在你所有的公司中：你喜欢的回答方式。",
+        "tokensAdded": "每条消息约增加 {tokens} 个 token",
+        "count": "{chars} / {max} 个字符",
+        "spacePlaceholder": "例如：我们是埃雷迪亚的一家面包店；请用亲切的语气回答，绝不承诺送达时间。",
+        "minePlaceholder": "例如：用简短的要点回答。",
+        "shareWithClients": "与我的客户共享",
+        "save": "保存",
+        "saving": "正在保存…",
+        "saved": "指示已保存。",
+        "removed": "指示已删除。"
+      },
+      "files": {
+        "title": "文件",
+        "body": "AI 以此为准：针对每个问题查找有用的段落，只发送这些段落。",
+        "count": "文件",
+        "space": "空间",
+        "of": "{used} / {limit}",
+        "ofMb": "{used} / {limit} MB",
+        "countNoLimit": "{used} · 不限",
+        "mbNoLimit": "{used} MB · 不限",
+        "drop": "将文件拖到这里或选择一个",
+        "rules": "PDF、Word、TXT 或 Markdown，最大 {size}",
+        "cancel": "停止添加 {name}",
+        "full": "你已达到套餐的文件数量。删除一个或升级到更大的套餐以添加更多。",
+        "adding": "正在添加…",
+        "reading": "正在读取文件…",
+        "empty": "还没有文件。添加 AI 应该了解的内容：价格、政策、手册。",
+        "fromAgency": "代理机构共享的（只读）"
+      },
+      "why": {
+        "unreadable": "无法读取文件：文件已损坏或设有密码。",
+        "noText": "无法读取文件：它看起来是照片或扫描件，没有文字。",
+        "notPrepared": "无法为 AI 准备此文件。请删除后重新添加。",
+        "type": "仅支持 PDF、Word、TXT 或 Markdown 文件。",
+        "tooLarge": "文件超出了你的套餐允许的大小。",
+        "empty": "文件是空的。"
+      },
+      "added": "已添加 {name}。AI 稍后即可使用。",
+      "removed": "已删除 {name}。",
+      "confirm": {
+        "title": "添加「{name}」",
+        "size": "大小",
+        "sizeText": "{pages} 页 · {size}",
+        "prepare": "为 AI 做准备",
+        "free": "免费",
+        "credits": "{credits} 积分",
+        "each": "每个问题",
+        "eachText": "只用有用的段落，几个积分",
+        "left": "剩余",
+        "share": "与我的客户共享（只读）",
+        "cancel": "取消",
+        "add": "添加"
+      },
+      "status": {
+        "queued": "等待中",
+        "indexing": "读取中",
+        "indexed": "就绪",
+        "failed": "失败"
+      },
+      "table": {
+        "file": "文件",
+        "status": "状态",
+        "size": "大小",
+        "by": "上传者",
+        "actions": "操作",
+        "pages": "{pages} 页",
+        "agency": "代理机构",
+        "shareOne": "与我的客户共享 {name}",
+        "remove": "删除 {name}"
+      },
+      "removeConfirm": {
+        "title": "删除「{name}」？",
+        "body": "AI 会立即停止使用它。此操作无法撤销。",
+        "yes": "删除",
+        "no": "取消"
+      }
     }
   }
 }

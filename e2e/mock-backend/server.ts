@@ -119,7 +119,8 @@ export function createMockBackend(options: MockOptions) {
   const extras = createBillingExtrasMock();
   const payments = createPaymentsMock(extras);
   const credits = createCreditsMock(payments, extras, () => config.languages);
-  const ai = createAiMock();
+  // The sources read the uploads of the tus server of the mock, which lives with the brand (the logo uses it too)
+  const ai = createAiMock((id, owner) => branding.finishedUpload(id, owner));
   const autoPay = createAutoPayMock();
   const methods = createPaymentMethodsMock();
   const metrics = createMetricsMock();
@@ -334,7 +335,8 @@ export function createMockBackend(options: MockOptions) {
         ...session.user.modules.filter(
           (name) => (name !== "billing" || plans.isOn()) && (name !== "credits" || credits.isOn()),
         ),
-        ...(ai.isOn() ? ["ai"] : []),
+        // The AI and its sources (the module rag) go together in the mock
+        ...(ai.isOn() ? ["ai", "rag"] : []),
       ],
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },

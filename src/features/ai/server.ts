@@ -4,3 +4,5 @@ export type { MarginsReport } from "./dal/ai";
 export type { AiFeaturesView } from "./rules";
 /** The live answer of the chat, passed on by the route `POST /ai/chat/stream`. */
 export { handleChatStream } from "./chat-stream";
+/** A file added to the sources, passed on by the route `POST /ai/sources/upload`. */
+export { handleSourceUpload } from "./sources-upload";

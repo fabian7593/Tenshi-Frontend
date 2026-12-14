@@ -1,7 +1,7 @@
 # AI: chat, levels, plans and monthly caps
 
 How much AI a company may use, what each plan brings of it, and who in the company spends it. This page grows with
-phase 3 (the sources, the agents and the usage come next). Everything here is **optional**: an app without
+phase 3 (the agents and the usage come next). Everything here is **optional**: an app without
 the module `ai` shows none of it, with no empty menu and no dead address.
 
 | Switch (backend)                     | What it turns on                                                       | Menu and screens                                               |
@@ -16,6 +16,8 @@ the module `ai` shows none of it, with no empty menu and no dead address.
 | `AI.MARGIN.PLAN_MAX_PERCENT` (35)    | the most of the price of a plan its AI may cost in the worst case      | the limit of the check in the plan editor                      |
 | `AI.FEATURES.CHAT` = `false`         | no chat                                                                | no **Chat** in the menu, `/ai/chat` is a 404                   |
 | `AI.FEATURES.FEEDBACK` = `false`     | no votes on the answers                                                | no **Useful / Not useful** in the chat                         |
+| module `rag` on                      | the files of a company the AI reads (its sources)                      | menu **Sources**, with the files                               |
+| `AI.FEATURES.INSTRUCTIONS` = `false` | no instructions for the AI                                             | **Sources** without the instructions                           |
 
 The web does not read these from its own settings: it asks `GET /ai/features`, `GET /ai/tiers` and `GET /me/context`, and
 the backend wins. The tab **AI** needs companies (`TENANCY.MODE=multi`).
@@ -73,6 +75,51 @@ caps** and not **Buy credits** when a cap is the reason.
 
 > **Is this standard?** Yes. A live answer with Stop, regenerate on the last answer, thumbs up and down with a reason, and
 > conversations by day with rename and delete are how ChatGPT, Claude and Gemini work.
+
+## What the AI follows and reads: `/ai/sources`
+
+Menu **Sources** (Workspace area), for whoever asks the AI (`ai.create`) or reads the sources (`rag.get_all`). It has two
+parts; each one shows only when it is on, and the page is a 404 when neither is.
+
+**Instructions for the AI** (`AI.FEATURES.INSTRUCTIONS`). They go with every question, so the card says how many tokens
+they add to each message today, and each box says its own.
+
+- **Of the company** (or **Of the agency**, **Of this space** in a client workspace): everyone in it gets them. Whoever
+  holds `ai.instructions` (the owner and the admin) writes them; the rest read them. An agency may **Share with my
+  clients**: its client workspaces get them too, before their own, read only.
+- **Mine**: only you get them, in every company. Anyone who asks the AI writes their own.
+- Each box has its limit (`AI.INSTRUCTIONS.SPACE_MAX_CHARS`, `PERSON_MAX_CHARS`); an empty text removes them. Without
+  companies there is only **Mine**.
+
+**Files** (module `rag`). What the AI uses as the truth: for each question it searches the paragraphs that help and sends
+only those, so a question costs about the same with 2 files or 200.
+
+- How much of the plan they use: **Files** `12 of 50` and **Space** `182 of 500 MB` (or "no limit").
+- **Add a file**: drag it or choose it. A TXT or Markdown file is read here; a PDF or Word file goes up through the web
+  (the token never reaches the browser) and its text is read first. Before adding it, a window shows its size in pages,
+  what **preparing it for the AI** costs (**Free** with the local model), what each question then costs and the space
+  left. Nothing is spent until **Add**.
+- Each file says its state in words: **Waiting**, **Reading**, **Ready**, **Failed** (with what to do). The list asks
+  again by itself while a file is being read.
+- **Remove** asks first and cannot be undone. Adding, removing and sharing need `rag.manage` in a company (the owner
+  and the admin); the others see the list only.
+- An agency shares a file with its client workspaces (the switch of the row, or the box of the window); a client
+  workspace sees them apart, **Shared by the agency**, read only.
+
+### Which one do I choose? (instructions, files or an attachment)
+
+| You want the AI to…                       | Use                       | Example                                          |
+| ----------------------------------------- | ------------------------- | ------------------------------------------------ |
+| Always answer a certain way               | **Instructions**          | "Answer in colones; never promise delivery days" |
+| Know facts it must look up                | **Files** (the sources)   | the price list, the returns policy, a manual     |
+| Read a document for one conversation only | an attachment in the chat | a supplier's contract you are reviewing today    |
+
+Instructions are short and read again on every question (they cost tokens each time); files can be long because only
+the paragraphs that help are sent. A price list pasted into the instructions would be paid for on every message.
+
+> **Is this standard?** Yes. Instructions for a workspace and for a person are "custom instructions" in ChatGPT, "project
+> instructions" in Claude and the system prompt of Microsoft Copilot Studio; a knowledge base searched by paragraphs,
+> with the cost shown before uploading, is how ChatGPT Projects, Notion AI and Intercom Fin take files.
 
 ## The AI of a company: `/org/ai`
 
@@ -143,6 +190,8 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The caps: `CREDITS.CAPS.ENABLED=false` (the tab says so).
 - The pieces sold by plan: an empty `AI.PLAN_FEATURES` hides their switches.
 - The chat (`AI.FEATURES.CHAT=false`) or only its votes (`AI.FEATURES.FEEDBACK=false`).
+- The instructions (`AI.FEATURES.INSTRUCTIONS=false`) or the files (module `rag` off): **Sources** shows what is left,
+  and with neither it leaves the menu.
 
 ## Where to look in the code
 
@@ -152,5 +201,9 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), the hooks of the live answer and of a conversation
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), its actions (`actions/chat.ts`) and its pure
   rules (`chat-rules.ts`, `answer-blocks.ts`: the Markdown of an answer drawn with React, never as HTML).
+- `src/features/ai/sources-page.tsx`: **Sources**. Its calls (`dal/sources.ts`), its actions (`actions/sources.ts`), the
+  route that takes a file (`sources-upload.ts`, `src/app/(shell)/ai/sources/upload/route.ts`), adding a file step by step
+  (`use-add-source.ts`), the screens (`components/instructions-editor.tsx`, `sources-panel.tsx`, `source-table.tsx`,
+  `add-source-dialog.tsx`) and the pure rules (`sources-rules.ts`).
 - `src/features/billing/plan-ai.ts` and `components/plan-ai.tsx`: the AI section of the plan editor and the worst case.
 - Spec: `specs/120-phase-3-ai.md`.

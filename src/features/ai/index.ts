@@ -2,3 +2,4 @@
 export { aiNav } from "./nav";
 export { OrgAiPage } from "./ai-page";
 export { ChatPage } from "./chat-page";
+export { SourcesPage } from "./sources-page";

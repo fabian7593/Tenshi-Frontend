@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookOpen,
   Bell,
   Building2,
   Coins,
@@ -45,6 +46,8 @@ const icons: Record<string, LucideIcon> = {
   // The AI: the chat and the settings of the company
   sparkles: Sparkles,
   chat: MessagesSquare,
+  // What the AI reads: the sources and the instructions
+  book: BookOpen,
 };
 
 export function iconFor(name: string): LucideIcon {

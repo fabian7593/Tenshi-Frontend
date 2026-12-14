@@ -1,7 +1,7 @@
 # IA: chat, niveles, planes y topes del mes
 
 Cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la gasta dentro de la empresa. Esta página crece con
-la fase 3 (después vienen las fuentes, los agentes y el uso). Todo esto es **opcional**: una app sin el módulo
+la fase 3 (después vienen los agentes y el uso). Todo esto es **opcional**: una app sin el módulo
 `ai` no muestra nada de esto, sin menú vacío ni dirección muerta.
 
 | Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                  |
@@ -16,6 +16,8 @@ la fase 3 (después vienen las fuentes, los agentes y el uso). Todo esto es **op
 | `AI.MARGIN.PLAN_MAX_PERCENT` (35)        | lo máximo del precio de un plan que puede costar su IA en el peor caso          | el tope de la revisión en el editor de planes                     |
 | `AI.FEATURES.CHAT` = `false`             | sin chat                                                                        | sin **Chat** en el menú, `/ai/chat` da 404                        |
 | `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                 |
+| módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                |
+| `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                 |
 
 La web no lee esto de su propia configuración: pregunta `GET /ai/features`, `GET /ai/tiers` y `GET /me/context`, y manda
 el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
@@ -74,6 +76,53 @@ facturación ve **Cambiar los topes** y no **Comprar créditos** cuando la razó
 
 > **¿Es estándar?** Sí. Respuesta en vivo con Detener, generar de nuevo la última respuesta, pulgar arriba y abajo con un
 > motivo, y conversaciones por día que se renombran y se borran es como funcionan ChatGPT, Claude y Gemini.
+
+## Lo que la IA sigue y lee: `/ai/sources`
+
+Menú **Fuentes** (área Espacio de trabajo), para quien le pregunta a la IA (`ai.create`) o lee las fuentes
+(`rag.get_all`). Tiene dos partes; cada una sale solo si está encendida, y la página da 404 cuando no hay ninguna.
+
+**Instrucciones para la IA** (`AI.FEATURES.INSTRUCTIONS`). Van con cada pregunta, así que la tarjeta dice cuántos tokens
+suman hoy a cada mensaje, y cada caja dice los suyos.
+
+- **De la empresa** (o **De la agencia**, **De este espacio** en un espacio de cliente): las recibe todo el equipo. Las
+  escribe quien tiene `ai.instructions` (el dueño y el admin); los demás las leen. Una agencia puede **Compartir con mis
+  clientes**: sus espacios de cliente también las reciben, antes de las suyas, en solo lectura.
+- **Las mías**: solo las recibes tú, en todas tus empresas. Cualquiera que le pregunta a la IA escribe las suyas.
+- Cada caja tiene su límite (`AI.INSTRUCTIONS.SPACE_MAX_CHARS`, `PERSON_MAX_CHARS`); un texto vacío las quita. Sin
+  empresas solo existe **Las mías**.
+
+**Archivos** (módulo `rag`). Lo que la IA usa como verdad: para cada pregunta busca los párrafos que sirven y manda solo
+esos, así que una pregunta cuesta casi lo mismo con 2 archivos que con 200.
+
+- Cuánto del plan usan: **Archivos** `12 de 50` y **Espacio** `182 de 500 MB` (o «sin límite»).
+- **Agregar un archivo**: arrástralo o elígelo. Un TXT o Markdown se lee aquí; un PDF o Word sube por la web (el token
+  nunca llega al navegador) y primero se lee su texto. Antes de agregarlo, una ventana muestra su tamaño en páginas,
+  cuánto cuesta **prepararlo para la IA** (**Gratis** con el modelo local), cuánto cuesta luego cada pregunta y el espacio
+  que te queda. No se gasta nada hasta **Agregar**.
+- Cada archivo dice su estado en palabras: **En espera**, **Leyendo**, **Lista**, **Falló** (con qué hacer). La lista
+  vuelve a preguntar sola mientras se lee un archivo.
+- **Quitar** pregunta antes y no se puede deshacer. Agregar, quitar y compartir piden `rag.manage` en una empresa (el
+  dueño y el admin); los demás solo ven la lista.
+- Una agencia comparte un archivo con sus espacios de cliente (el interruptor de la fila, o la casilla de la ventana); un
+  espacio de cliente los ve aparte, **Compartidos por la agencia**, en solo lectura.
+
+### ¿Cuál elijo? (instrucciones, archivos o un adjunto)
+
+| Quieres que la IA…                          | Usa                        | Ejemplo                                                     |
+| ------------------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| Responda siempre de cierta forma            | **Instrucciones**          | «Responde en colones; nunca prometas días de entrega»       |
+| Sepa datos que debe buscar                  | **Archivos** (las fuentes) | la lista de precios, la política de devoluciones, un manual |
+| Lea un documento solo para una conversación | un adjunto en el chat      | el contrato de un proveedor que revisas hoy                 |
+
+Las instrucciones son cortas y se vuelven a leer en cada pregunta (cuestan tokens cada vez); los archivos pueden ser
+largos porque solo se mandan los párrafos que sirven. Una lista de precios pegada en las instrucciones se pagaría en cada
+mensaje.
+
+> **¿Es estándar?** Sí. Las instrucciones de un espacio y de una persona son las «instrucciones personalizadas» de
+> ChatGPT, las «instrucciones del proyecto» de Claude y el prompt de sistema de Microsoft Copilot Studio; una base de
+> conocimiento buscada por párrafos, con el costo a la vista antes de subir, es como ChatGPT Projects, Notion AI e
+> Intercom Fin reciben archivos.
 
 ## La IA de una empresa: `/org/ai`
 
@@ -145,6 +194,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Los topes: `CREDITS.CAPS.ENABLED=false` (la pestaña lo dice).
 - Las piezas que se venden por plan: con `AI.PLAN_FEATURES` vacío no salen sus interruptores.
 - El chat (`AI.FEATURES.CHAT=false`) o solo sus votos (`AI.FEATURES.FEEDBACK=false`).
+- Las instrucciones (`AI.FEATURES.INSTRUCTIONS=false`) o los archivos (módulo `rag` apagado): **Fuentes** muestra lo que
+  queda, y sin ninguno sale del menú.
 
 ## Dónde mirar en el código
 
@@ -154,5 +205,9 @@ módulo `credits` y el super admin (`GET /ai/margins`).
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), los hooks de la respuesta en vivo y de una conversación
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), sus acciones (`actions/chat.ts`) y sus reglas puras
   (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML).
+- `src/features/ai/sources-page.tsx`: **Fuentes**. Sus llamadas (`dal/sources.ts`), sus acciones (`actions/sources.ts`),
+  la ruta que recibe un archivo (`sources-upload.ts`, `src/app/(shell)/ai/sources/upload/route.ts`), agregar un archivo
+  paso a paso (`use-add-source.ts`), las pantallas (`components/instructions-editor.tsx`, `sources-panel.tsx`,
+  `source-table.tsx`, `add-source-dialog.tsx`) y las reglas puras (`sources-rules.ts`).
 - `src/features/billing/plan-ai.ts` y `components/plan-ai.tsx`: la sección de IA del editor de planes y el peor caso.
 - Spec: `specs/120-phase-3-ai.md`.

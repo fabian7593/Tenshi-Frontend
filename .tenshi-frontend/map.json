@@ -64,6 +64,7 @@
     "routes": [
       "/ai/chat",
       "/ai/chat/[id]",
+      "/ai/sources",
       "/org/ai"
     ],
     "permissions": [
@@ -71,15 +72,25 @@
       "ai.delete",
       "ai.update",
       "organization.billing",
-      "organization.member_read"
+      "organization.member_read",
+      "rag.create",
+      "rag.delete",
+      "rag.get_all",
+      "rag.manage"
     ],
     "operations": [
       "GET /ai/conversations",
       "GET /ai/features",
       "GET /ai/feedback/options",
+      "GET /ai/instructions",
       "GET /ai/margins",
       "GET /ai/tiers",
       "GET /me/credits/caps",
+      "GET /rag/limits",
+      "POST /extractions",
+      "POST /rag/documents",
+      "POST /uploads/files",
+      "PUT /ai/instructions",
       "PUT /me/credits/caps"
     ],
     "tests": [
@@ -87,7 +98,9 @@
       "ai/chat-rules.test.ts",
       "ai/chat-stream.test.ts",
       "ai/components/chat-screen.test.tsx",
-      "ai/rules.test.ts"
+      "ai/components/instructions-editor.test.tsx",
+      "ai/rules.test.ts",
+      "ai/sources-rules.test.ts"
     ]
   },
   {

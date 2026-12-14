@@ -166,6 +166,13 @@ export const OWNER: MockRole = {
     "ai.get_by_id": "all",
     "ai.update": "all",
     "ai.delete": "all",
+    // What the AI follows and reads (step 4): the instructions and the sources of the company
+    "ai.instructions": "all",
+    "rag.create": "all",
+    "rag.get_all": "all",
+    "rag.get_by_id": "all",
+    "rag.delete": "all",
+    "rag.manage": "all",
   },
   kind: "template",
   basedOn: null,

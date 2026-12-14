@@ -168,6 +168,44 @@ whom to ask. Buying credits does not raise a cap, so it is not offered for this 
 - Both: texts in the five languages, phone at 390 px without horizontal scroll (the box over the tab bar), light and
   dark, keyboard path (Enter sends, Shift+Enter is a new line), axe clean.
 
+## 4c. Step 4 in detail
+
+Step 4 is split in two: **4a** the page **Sources** (the instructions of d21, P5 and P6), **4b** the sources in the chat
+(P7 attachments, P8 citations, P9 the answer without sources).
+
+### P5. Sources of the company (`/ai/sources`)
+
+Menu **Sources** (area app, module `ai`, `ai.create` or `rag.get_all`; with companies, only inside one). The page answers
+404 when neither the piece `instructions` (`GET /ai/features`) nor the module `rag` with `rag.get_all` applies.
+
+| Part | Reads / writes | Notes |
+| ---- | -------------- | ----- |
+| Instructions | `GET` / `PUT /ai/instructions` (3.1.17) | the space (`can_edit` from `ai.instructions`), the agency's when it shares them (read only) and mine; the tokens each adds and `tokens_per_message`; an agency's switch "Share with my clients"; an empty text removes them |
+| Plan usage | `GET /rag/limits` | files and MB against the plan, "no limit" when the plan sets none; the drop area turns into a note when the files are used up |
+| Files | `GET /rag/documents?collection=default`, `GET /rag/shared` | state in words, size in pages of text, who added it (`uploaded_by_name`, 3.1.17) and when; the list asks again every 3 s while one is waiting or being read |
+| Remove | `DELETE /rag/documents/:id` | asks first; `rag.delete` and, in a company, `rag.manage` |
+| Share | `PATCH /rag/documents/:id { shared_with_clients }` | an agency with `rag.manage` only |
+
+### P6. Before adding a file
+
+A TXT or Markdown file is counted in the browser. A PDF or Word file goes to the route of the web
+`POST /ai/sources/upload` (multipart; the token never reaches the browser), which uploads it with tus and starts
+`POST /extractions { upload_id }` with the id tus gave it (3.1.17); the page asks `GET /extractions/:id` until it is
+read. Then `GET /rag/limits?chars=` gives the cost of preparing it, and a window shows the size, that cost (**Free**
+with the local model), what each question costs and the space left. Only **Add** spends: `POST /rag/documents`
+(`{ source, text }` or `{ extraction_id }`). A scan with no text, a damaged file, a wrong type or a file over the plan
+are said in words, never with the text of the backend.
+
+### Acceptance criteria (step 4a)
+
+- P5: without the module `ai`, or with neither the instructions nor the sources, there is no menu entry and the page is
+  404; a person without the AI sees "You don't have access".
+- P5: the instructions are saved and read back the same; the tokens they add show before and after; who lacks
+  `ai.instructions` reads those of the company and writes only their own; a plain company has nothing to share.
+- P6: the cost and the limits are seen before accepting; nothing is added on Cancel; a PDF goes from "Reading" to
+  "Ready" without reloading.
+- Both: texts in the five languages, phone at 390 px without horizontal scroll, light and dark, axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.
@@ -193,3 +231,9 @@ whom to ask. Buying credits does not raise a cap, so it is not offered for this 
   Step 3b fixes them; the order of the rest changed (section 3, d19 to d24).
 - 2026-12-14: step 3b approved by the owner and committed as 3.3b (backend 3.1.16). The owner confirmed d20 as written:
   the reports go through the catalog, the safest way, never raw SQL nor the endpoints.
+- 2026-12-14: step 4a built (backend 3.1.17): the page **Sources** with the instructions of the company and of each
+  person, and the files with their cost before adding them. The backend gained `uploaded_by_name` in the list of the
+  sources, `upload_id` by the id tus gave an upload (the web only knows that one), and the agency of the instructions
+  decided by the one rule of the kinds of company (a plain company has nothing to share). Checked on the multi-company
+  demo: a PDF uploaded, read, its cost shown and added, then "Ready". e2e: `e2e/sources.spec.ts` with its mock
+  (`e2e/mock-backend/ai-sources.ts`, sharing the tus server of the logo).

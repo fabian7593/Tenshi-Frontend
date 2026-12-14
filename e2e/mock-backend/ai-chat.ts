@@ -201,6 +201,7 @@ export function createAiChatMock() {
           search: "on",
           share: "on",
           feedback: "on",
+          instructions: "on",
         },
         search_mode: "keywords",
         by_plan: [],

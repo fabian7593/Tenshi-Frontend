@@ -2,7 +2,8 @@
   "ai": {
     "nav": {
       "title": "IA",
-      "chat": "Chat"
+      "chat": "Chat",
+      "sources": "Fontes"
     },
     "page": {
       "title": "IA",
@@ -129,6 +130,107 @@
       "costWhy": "Por que custou isso",
       "costHelp": "Leu {input, number} tokens (sua pergunta, a parte anterior da conversa e as instruções) e escreveu {output, number}. Cada token custa o que diz a tarifa do modelo, e o total é arredondado para cima.",
       "costLink": "Como a IA cobra"
+    },
+    "sources": {
+      "title": {
+        "personal": "Suas fontes",
+        "company": "Fontes da empresa",
+        "agency": "Fontes da agência",
+        "client": "Fontes deste espaço"
+      },
+      "subtitle": "O que a IA segue e lê antes de responder.",
+      "instructions": {
+        "title": "Instruções para a IA",
+        "body": "Elas vão com cada pergunta, então é melhor que sejam curtas. Hoje somam cerca de {tokens} tokens a cada mensagem.",
+        "space": {
+          "company": "Da empresa",
+          "agency": "Da agência",
+          "client": "Deste espaço"
+        },
+        "spaceHint": {
+          "company": "Toda a equipe as recebe: o tom, quem são os clientes, o que nunca prometer.",
+          "agency": "Toda a equipe da agência as recebe. Se você compartilhar, seus espaços de cliente também.",
+          "client": "Todo este espaço as recebe, depois das da agência."
+        },
+        "spaceEmpty": "Ainda não há.",
+        "agency": "Da agência (somente leitura)",
+        "mine": "As minhas",
+        "mineHint": "Só você as recebe, em todas as suas empresas: como você gosta das respostas.",
+        "tokensAdded": "soma cerca de {tokens} tokens a cada mensagem",
+        "count": "{chars} de {max} caracteres",
+        "spacePlaceholder": "Por exemplo: somos uma padaria em Heredia; responda com um tom próximo e nunca prometa prazos de entrega.",
+        "minePlaceholder": "Por exemplo: responda em tópicos curtos.",
+        "shareWithClients": "Compartilhar com meus clientes",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "saved": "Instruções salvas.",
+        "removed": "Instruções removidas."
+      },
+      "files": {
+        "title": "Arquivos",
+        "body": "O que a IA usa como verdade: busca os parágrafos que servem para cada pergunta e envia só esses.",
+        "count": "Arquivos",
+        "space": "Espaço",
+        "of": "{used} de {limit}",
+        "ofMb": "{used} de {limit} MB",
+        "countNoLimit": "{used} · sem limite",
+        "mbNoLimit": "{used} MB · sem limite",
+        "drop": "Arraste um arquivo aqui ou escolha um",
+        "rules": "PDF, Word, TXT ou Markdown, até {size}",
+        "cancel": "Parar de adicionar {name}",
+        "full": "Você chegou aos arquivos do seu plano. Remova um ou mude para um plano maior para adicionar mais.",
+        "adding": "Adicionando…",
+        "reading": "Lendo o arquivo…",
+        "empty": "Ainda não há arquivos. Adicione os que a IA deve conhecer: preços, políticas, manuais.",
+        "fromAgency": "Compartilhados pela agência (somente leitura)"
+      },
+      "why": {
+        "unreadable": "Não foi possível ler o arquivo: está danificado ou tem senha.",
+        "noText": "Não foi possível ler o arquivo: parece uma foto ou um escaneamento, sem texto.",
+        "notPrepared": "Não foi possível prepará-lo para a IA. Remova e adicione de novo.",
+        "type": "Somente arquivos PDF, Word, TXT ou Markdown.",
+        "tooLarge": "O arquivo é maior do que o seu plano permite.",
+        "empty": "O arquivo está vazio."
+      },
+      "added": "{name} foi adicionado. A IA poderá usá-lo em instantes.",
+      "removed": "{name} foi removido.",
+      "confirm": {
+        "title": "Adicionar «{name}»",
+        "size": "Tamanho",
+        "sizeText": "{pages, plural, one {# página} other {# páginas}} · {size}",
+        "prepare": "Prepará-lo para a IA",
+        "free": "Grátis",
+        "credits": "{credits} créditos",
+        "each": "Cada pergunta",
+        "eachText": "só os parágrafos que servem, poucos créditos",
+        "left": "Restam",
+        "share": "Compartilhar com meus clientes (somente leitura)",
+        "cancel": "Cancelar",
+        "add": "Adicionar"
+      },
+      "status": {
+        "queued": "Na fila",
+        "indexing": "Lendo",
+        "indexed": "Pronto",
+        "failed": "Falhou"
+      },
+      "table": {
+        "file": "Arquivo",
+        "status": "Estado",
+        "size": "Tamanho",
+        "by": "Por",
+        "actions": "Ações",
+        "pages": "{pages, plural, one {# pág.} other {# págs.}}",
+        "agency": "A agência",
+        "shareOne": "Compartilhar {name} com meus clientes",
+        "remove": "Remover {name}"
+      },
+      "removeConfirm": {
+        "title": "Remover «{name}»?",
+        "body": "A IA deixa de usá-lo na hora. Não é possível desfazer.",
+        "yes": "Remover",
+        "no": "Cancelar"
+      }
     }
   }
 }
