@@ -65,7 +65,9 @@ acción vuelve a preguntar en el servidor.
 2. **Nuevo plan** abre una página completa. Se llenan: **nombre**, **código** (minúsculas, dígitos, `-` o `_`; nunca
    cambia después de crear el plan), descripción, si **se muestra en la página de precios**, si es **el plan con el que
    todos empiezan**, **límites** (qué se limita, cuánto, por día, semana, mes o en total), **funciones** (escribe un
-   nombre y pulsa Enter) y, si el módulo de créditos está activo, **créditos** por período.
+   nombre y pulsa Enter) y, si el módulo de créditos está activo, **créditos** por período. Con el módulo `ai`, la
+   sección **Inteligencia artificial** dice qué trae el plan de la IA y revisa que no pueda perder plata: mira
+   [IA](ai.md).
 3. A la derecha, la **vista previa** es la misma tarjeta de `/pricing`, con su selector si el plan tiene varios precios: ves lo que verán los visitantes mientras
    escribes.
 4. Opcionalmente escribe el **primer precio**. Deja el monto vacío para hacer un plan gratis.

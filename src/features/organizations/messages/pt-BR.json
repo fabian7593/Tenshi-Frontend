@@ -140,6 +140,7 @@
       "clients": "Clientes",
       "teamAccess": "Acesso da equipe",
       "brand": "Marca",
+      "ai": "IA",
       "settings": "Configurações"
     },
     "members": {
@@ -153,8 +154,16 @@
       "deletedAccount": "Conta excluída",
       "higherRole": "Função superior",
       "cancel": "Cancelar",
-      "columns": { "name": "Membro", "email": "E-mail", "role": "Função", "since": "Membro desde" },
-      "empty": { "title": "Nenhum membro", "body": "Ninguém corresponde a esta busca." },
+      "columns": {
+        "name": "Membro",
+        "email": "E-mail",
+        "role": "Função",
+        "since": "Membro desde"
+      },
+      "empty": {
+        "title": "Nenhum membro",
+        "body": "Ninguém corresponde a esta busca."
+      },
       "alone": {
         "title": "Só você está aqui",
         "body": "Convide sua equipe: cada pessoa recebe um e-mail com um link para entrar em {name}."
@@ -301,13 +310,19 @@
       "permissions": {
         "none": "Nenhuma permissão pode ser dada em uma empresa.",
         "count": "{on} de {total}",
-        "modules": { "organizations": "Empresa", "billing": "Cobrança" },
+        "modules": {
+          "organizations": "Empresa",
+          "billing": "Cobrança"
+        },
         "reason": {
           "not_held": "Você não a tem, então não pode dá-la.",
           "remove_only": "Você não a tem: pode retirá-la, mas não devolvê-la."
         },
         "scopeOf": "Alcance de {name}",
-        "scope": { "all": "Tudo", "own": "Só o próprio" }
+        "scope": {
+          "all": "Tudo",
+          "own": "Só o próprio"
+        }
       },
       "reset": {
         "title": "Voltar {name} para o modelo?",

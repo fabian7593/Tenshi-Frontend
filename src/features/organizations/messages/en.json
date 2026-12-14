@@ -140,6 +140,7 @@
       "clients": "Clients",
       "teamAccess": "Team access",
       "brand": "Brand",
+      "ai": "AI",
       "settings": "Settings"
     },
     "members": {
@@ -153,8 +154,16 @@
       "deletedAccount": "Deleted account",
       "higherRole": "Higher role",
       "cancel": "Cancel",
-      "columns": { "name": "Member", "email": "Email", "role": "Role", "since": "Member since" },
-      "empty": { "title": "No members", "body": "Nobody matches this search." },
+      "columns": {
+        "name": "Member",
+        "email": "Email",
+        "role": "Role",
+        "since": "Member since"
+      },
+      "empty": {
+        "title": "No members",
+        "body": "Nobody matches this search."
+      },
       "alone": {
         "title": "Only you are here",
         "body": "Invite your team: they get an email with a link to join {name}."
@@ -229,7 +238,11 @@
         "expired": "Expired",
         "canceled": "Canceled"
       },
-      "actions": { "resend": "Resend email", "newLink": "New link", "revoke": "Cancel invitation" },
+      "actions": {
+        "resend": "Resend email",
+        "newLink": "New link",
+        "revoke": "Cancel invitation"
+      },
       "revoke": {
         "title": "Cancel the invitation to {email}?",
         "body": "Its link stops working and its seat is free again.",
@@ -297,13 +310,19 @@
       "permissions": {
         "none": "No permissions can be given in a company.",
         "count": "{on} of {total}",
-        "modules": { "organizations": "Company", "billing": "Billing" },
+        "modules": {
+          "organizations": "Company",
+          "billing": "Billing"
+        },
         "reason": {
           "not_held": "You do not have it, so you cannot give it.",
           "remove_only": "You do not have it: you can take it away, but not give it back."
         },
         "scopeOf": "Reach of {name}",
-        "scope": { "all": "Everything", "own": "Only their own" }
+        "scope": {
+          "all": "Everything",
+          "own": "Only their own"
+        }
       },
       "reset": {
         "title": "Go back to the template for {name}?",

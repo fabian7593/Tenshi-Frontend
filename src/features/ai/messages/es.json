@@ -1,0 +1,75 @@
+{
+  "ai": {
+    "nav": {
+      "title": "IA"
+    },
+    "page": {
+      "title": "IA",
+      "body": "Cuánta IA puede usar la empresa cada mes y qué pasa cuando se acaban los créditos.",
+      "capsOff": "Los topes del mes están apagados en esta plataforma: la empresa gasta sus créditos sin tope."
+    },
+    "caps": {
+      "save": "Guardar",
+      "saved": "Tope guardado",
+      "noCap": "Sin tope",
+      "invalid": "Escribe un número entero, o déjalo vacío para no poner tope.",
+      "company": {
+        "title": "Tope de toda la empresa",
+        "body": "Lo máximo en créditos de IA que puede gastar toda la empresa este mes.",
+        "used": "{used} de {limit} créditos usados este mes",
+        "usedNoCap": "{used} créditos usados este mes, sin tope",
+        "resets": "Vuelve a empezar el {date}.",
+        "field": "Créditos al mes",
+        "hint": "Vacío: sin tope."
+      },
+      "roles": {
+        "title": "Tope de cada persona, por rol",
+        "body": "Cuántos créditos puede gastar este mes cada persona de un rol. Solo los roles por debajo del tuyo.",
+        "empty": "No hay roles por debajo del tuyo.",
+        "hint": "Créditos por persona. 0: sin IA. Vacío: sin tope.",
+        "noAi": "Sin IA"
+      },
+      "people": {
+        "title": "Excepciones",
+        "body": "Personas con su propio tope en vez del de su rol.",
+        "empty": "Nadie tiene una excepción.",
+        "line": "{role} · {used} de {limit} usados",
+        "remove": "Quitar",
+        "who": "Persona",
+        "whoPlaceholder": "Elige una persona",
+        "search": "Busca por nombre o correo",
+        "noMatch": "Nadie coincide.",
+        "credits": "Créditos al mes",
+        "creditsHint": "0: sin IA.",
+        "invalid": "Elige una persona y escribe un número entero.",
+        "add": "Agregar excepción"
+      }
+    },
+    "whenOut": {
+      "title": "Cuando se acaban los créditos",
+      "on": "Activo",
+      "paused": "En pausa",
+      "offBadge": "Apagado",
+      "off": "No se compra nada solo: cuando se acaban los créditos, la IA se detiene hasta que se compren más.",
+      "topUp": "Cuando quedan {threshold}, se compra solo un paquete de {credits}, como máximo {max} al mes.",
+      "topUpNoPack": "Cuando quedan {threshold}, se compra solo un paquete, como máximo {max} al mes.",
+      "overage": "La IA sigue y lo extra se paga con la próxima factura, hasta {limit} créditos.",
+      "card": "Tarjeta terminada en {last4}.",
+      "noOverage": "Pagar lo extra a fin de mes no está en tu plan.",
+      "change": "Cámbialo en Créditos"
+    },
+    "level": {
+      "title": "Nivel de IA",
+      "standard": "Estándar",
+      "advanced": "Avanzada",
+      "advancedBody": "Tu plan incluye la IA avanzada: los modelos más capaces.",
+      "changePlan": "Cambiar de plan",
+      "reason": {
+        "not_in_plan": "La IA avanzada no está en tu plan.",
+        "paused": "La IA avanzada está en pausa por ahora.",
+        "not_configured": "La IA avanzada no está configurada en esta plataforma.",
+        "needs_pack": "La IA avanzada se usa con créditos comprados: compra un paquete para usarla."
+      }
+    }
+  }
+}

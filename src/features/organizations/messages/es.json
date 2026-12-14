@@ -140,6 +140,7 @@
       "clients": "Clientes",
       "teamAccess": "Acceso del equipo",
       "brand": "Marca",
+      "ai": "IA",
       "settings": "Ajustes"
     },
     "members": {
@@ -153,8 +154,16 @@
       "deletedAccount": "Cuenta borrada",
       "higherRole": "Rol superior",
       "cancel": "Cancelar",
-      "columns": { "name": "Miembro", "email": "Correo", "role": "Rol", "since": "Miembro desde" },
-      "empty": { "title": "Sin miembros", "body": "Nadie coincide con esta búsqueda." },
+      "columns": {
+        "name": "Miembro",
+        "email": "Correo",
+        "role": "Rol",
+        "since": "Miembro desde"
+      },
+      "empty": {
+        "title": "Sin miembros",
+        "body": "Nadie coincide con esta búsqueda."
+      },
       "alone": {
         "title": "Solo estás tú",
         "body": "Invita a tu equipo: recibirán un correo con un enlace para unirse a {name}."
@@ -301,13 +310,19 @@
       "permissions": {
         "none": "No hay permisos que se puedan dar en una empresa.",
         "count": "{on} de {total}",
-        "modules": { "organizations": "Empresa", "billing": "Cobros" },
+        "modules": {
+          "organizations": "Empresa",
+          "billing": "Cobros"
+        },
         "reason": {
           "not_held": "No lo tienes, así que no puedes darlo.",
           "remove_only": "No lo tienes: puedes quitarlo, pero no volver a darlo."
         },
         "scopeOf": "Alcance de {name}",
-        "scope": { "all": "Todo", "own": "Solo lo suyo" }
+        "scope": {
+          "all": "Todo",
+          "own": "Solo lo suyo"
+        }
       },
       "reset": {
         "title": "¿Volver a la plantilla de {name}?",

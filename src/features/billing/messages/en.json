@@ -768,6 +768,50 @@
         "remove": "Remove credits",
         "add": "Add credits"
       },
+      "ai": {
+        "title": "Artificial intelligence",
+        "body": "What this plan brings of the AI and how much of it.",
+        "advanced": "Advanced AI",
+        "advancedHint": "The most capable models. Only for paid plans: a free plan uses only the models that cost nothing.",
+        "credits": "AI credits each month",
+        "creditsHint": "Empty: the plan gives none.",
+        "rollover": "Unused credits kept, up to",
+        "rolloverHint": "Empty or 0: they expire at the end of the month.",
+        "rolloverTimes": "With what is kept, up to {times}× the credits of a month at once.",
+        "overage": "Overage at the end of the month, up to",
+        "overageHint": "Credits used now and paid with the next bill. Empty or 0: off.",
+        "documents": "Source files",
+        "storageMb": "Source space (MB)",
+        "noLimitHint": "Empty: no limit.",
+        "piecesHint": "The platform sells these pieces by plan: a plan without one shows \"Change plan\".",
+        "piece": {
+          "attachments": "Files in the chat",
+          "agents": "Agents",
+          "complete": "Complete with AI",
+          "search": "Search by meaning",
+          "share": "Share conversations"
+        },
+        "pieceHint": {
+          "attachments": "Attach files to a conversation so the AI reads them.",
+          "agents": "Agents that work on their own and ask before anything important.",
+          "complete": "The button that fills a form from a short description.",
+          "search": "Ctrl+K finds what you mean, not only the exact words.",
+          "share": "Share a conversation with the company, read only."
+        },
+        "risk": {
+          "title": "Can this plan lose money?",
+          "good": "Good",
+          "high": "Too high",
+          "later": "After saving",
+          "none": "This plan gives no AI credits: it costs nothing in AI.",
+          "free": "A free plan uses only the models that cost nothing, like the local one.",
+          "lifetime": "Its credits can cost {cost} every month, and the plan is paid once: sell its AI as packs.",
+          "unknownPrice": "Its credits can cost {cost}. Its price is checked after saving, in dollars.",
+          "cost": "The most its AI can cost: {cost} of {price} ({percent}).",
+          "rule": "If every credit is spent in the most expensive model of the plan. The limit is {max} % of its price.",
+          "highBody": "Over {max} % of its price: the plan will not be saved. Give fewer credits or raise the price."
+        }
+      },
       "prices": {
         "title": "Prices",
         "firstTitle": "First price",

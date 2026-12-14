@@ -63,7 +63,9 @@ again on the server.
 2. **New plan** opens a full page. Fill: **name**, **code** (lower case letters, digits, `-` or `_`; it never changes
    after the plan is created), description, whether it is **shown on the price page**, whether it is **the plan
    everybody starts with**, **limits** (what is limited, how much, per day, week, month or in total), **features**
-   (type a name, press Enter) and, if the credits module is on, **credits** per period.
+   (type a name, press Enter) and, if the credits module is on, **credits** per period. With the module `ai`, the
+   section **Artificial intelligence** sets what the plan brings of the AI and checks that it cannot lose money: see
+   [AI](ai.md).
 3. At the right, the **preview** is the same card as `/pricing`, with its selector when the plan has several prices, so you see what visitors will see while you type.
 4. Optionally type the **first price**. Leave the amount empty to make a free plan.
 5. **Create plan.** The plan is on the price page right away if it is public.

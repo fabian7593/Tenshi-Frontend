@@ -44,6 +44,7 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [Payments and coupons of the platform](docs/en/platform-payments.md)                  | [Pagos y cupones de la plataforma](docs/es/platform-payments.md)                                  |
 | [Testing payments in the sandbox](docs/en/payments-sandbox.md)                        | [Probar pagos en el sandbox](docs/es/payments-sandbox.md)                                         |
 | [Credits: wallet, packs, action prices, adjust and the 402 sheet](docs/en/credits.md) | [Créditos: billetera, paquetes, precios por acción, ajuste y la hoja del 402](docs/es/credits.md) |
+| [AI: levels, plans and monthly caps](docs/en/ai.md)                                   | [IA: niveles, planes y topes del mes](docs/es/ai.md)                                              |
 | [Notices: banner and usage bars](docs/en/notices.md)                                  | [Avisos: banner y barras de uso](docs/es/notices.md)                                              |
 | [Notifications: the bell and a version per language](docs/en/notifications.md)        | [Notificaciones: la campana y una versión por idioma](docs/es/notifications.md)                   |
 | [The business panel (metrics)](docs/en/business-metrics.md)                           | [El panel de negocio (métricas)](docs/es/business-metrics.md)                                     |

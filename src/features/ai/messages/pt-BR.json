@@ -1,0 +1,75 @@
+{
+  "ai": {
+    "nav": {
+      "title": "IA"
+    },
+    "page": {
+      "title": "IA",
+      "body": "Quanta IA a empresa pode usar por mês e o que acontece quando os créditos acabam.",
+      "capsOff": "Os tetos mensais estão desligados nesta plataforma: a empresa gasta seus créditos sem teto."
+    },
+    "caps": {
+      "save": "Salvar",
+      "saved": "Teto salvo",
+      "noCap": "Sem teto",
+      "invalid": "Digite um número inteiro, ou deixe vazio para não ter teto.",
+      "company": {
+        "title": "Teto da empresa toda",
+        "body": "O máximo de créditos de IA que a empresa toda pode gastar neste mês.",
+        "used": "{used} de {limit} créditos usados neste mês",
+        "usedNoCap": "{used} créditos usados neste mês, sem teto",
+        "resets": "Recomeça em {date}.",
+        "field": "Créditos por mês",
+        "hint": "Vazio: sem teto."
+      },
+      "roles": {
+        "title": "Teto de cada pessoa, por função",
+        "body": "Quantos créditos cada pessoa de uma função pode gastar neste mês. Só as funções abaixo da sua.",
+        "empty": "Não há funções abaixo da sua.",
+        "hint": "Créditos por pessoa. 0: sem IA. Vazio: sem teto.",
+        "noAi": "Sem IA"
+      },
+      "people": {
+        "title": "Exceções",
+        "body": "Pessoas com seu próprio teto em vez do teto da sua função.",
+        "empty": "Ninguém tem uma exceção.",
+        "line": "{role} · {used} de {limit} usados",
+        "remove": "Remover",
+        "who": "Pessoa",
+        "whoPlaceholder": "Escolha uma pessoa",
+        "search": "Busque por nome ou e-mail",
+        "noMatch": "Ninguém corresponde.",
+        "credits": "Créditos por mês",
+        "creditsHint": "0: sem IA.",
+        "invalid": "Escolha uma pessoa e digite um número inteiro.",
+        "add": "Adicionar exceção"
+      }
+    },
+    "whenOut": {
+      "title": "Quando os créditos acabam",
+      "on": "Ativo",
+      "paused": "Pausado",
+      "offBadge": "Desligado",
+      "off": "Nada é comprado sozinho: quando os créditos acabam, a IA para até que mais sejam comprados.",
+      "topUp": "Quando restarem {threshold}, um pacote de {credits} é comprado sozinho, no máximo {max} por mês.",
+      "topUpNoPack": "Quando restarem {threshold}, um pacote é comprado sozinho, no máximo {max} por mês.",
+      "overage": "A IA continua e o excedente é pago na próxima fatura, até {limit} créditos.",
+      "card": "Cartão final {last4}.",
+      "noOverage": "Pagar o excedente no fim do mês não está no seu plano.",
+      "change": "Altere em Créditos"
+    },
+    "level": {
+      "title": "Nível de IA",
+      "standard": "Padrão",
+      "advanced": "Avançada",
+      "advancedBody": "Seu plano inclui a IA avançada: os modelos mais capazes.",
+      "changePlan": "Mudar de plano",
+      "reason": {
+        "not_in_plan": "A IA avançada não está no seu plano.",
+        "paused": "A IA avançada está pausada por enquanto.",
+        "not_configured": "A IA avançada não está configurada nesta plataforma.",
+        "needs_pack": "A IA avançada é usada com créditos comprados: compre um pacote para usá-la."
+      }
+    }
+  }
+}

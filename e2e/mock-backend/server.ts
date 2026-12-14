@@ -6,6 +6,7 @@ import { createMembersMock } from "./members";
 import { createOAuthMock } from "./oauth";
 import { createIntentsMock } from "./intents";
 import { createBillingExtrasMock } from "./billing-extras";
+import { createAiMock } from "./ai";
 import { createCreditsMock } from "./credits";
 import { createPaymentMethodsMock } from "./payment-methods";
 import { createMetricsMock } from "./metrics";
@@ -117,6 +118,7 @@ export function createMockBackend(options: MockOptions) {
   const extras = createBillingExtrasMock();
   const payments = createPaymentsMock(extras);
   const credits = createCreditsMock(payments, extras, () => config.languages);
+  const ai = createAiMock();
   const methods = createPaymentMethodsMock();
   const metrics = createMetricsMock();
   const plans = createPlansMock(payments.providers, () => config.languages);
@@ -326,9 +328,12 @@ export function createMockBackend(options: MockOptions) {
       permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
       ...intents.context(session.user.email),
       ui: session.user.ui,
-      modules: session.user.modules.filter(
-        (name) => (name !== "billing" || plans.isOn()) && (name !== "credits" || credits.isOn()),
-      ),
+      modules: [
+        ...session.user.modules.filter(
+          (name) => (name !== "billing" || plans.isOn()) && (name !== "credits" || credits.isOn()),
+        ),
+        ...(ai.isOn() ? ["ai"] : []),
+      ],
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },
       preferences: {
@@ -368,6 +373,7 @@ export function createMockBackend(options: MockOptions) {
       extras.reset();
       methods.reset();
       credits.reset();
+      ai.reset();
       metrics.reset();
       intents.reset();
       subscriptions.reset();
@@ -444,6 +450,11 @@ export function createMockBackend(options: MockOptions) {
     if (path === "/__credits") {
       const body = await readBody(request);
       return send(response, 200, credits.control(body));
+    }
+    // The AI (`on`, `card`, `overage`): off until a test turns it on
+    if (path === "/__ai") {
+      const body = await readBody(request);
+      return send(response, 200, ai.control(body));
     }
     // The saved payment methods (`owner` + `methods`, `renews`, `providers`)
     if (path === "/__methods") {
@@ -1000,6 +1011,24 @@ export function createMockBackend(options: MockOptions) {
     if (paymentReply !== null) return reply(paymentReply);
     const couponReply = plans.isOn() ? extras.adminRoute(call, holds) : null;
     if (couponReply !== null) return reply(couponReply);
+    const company = () =>
+      companies.effective(session.user, session.org, session.visit !== undefined);
+    const aiReply = ai.route(call, {
+      user: session.user,
+      organizationId: session.org,
+      level: company().role.level,
+      can: (permission) => company().permissions[permission] !== undefined,
+      roleOf: (email) =>
+        companies.store
+          .members()
+          .find(
+            (member) =>
+              member.email === email &&
+              member.organizationId === session.org &&
+              member.status !== "removed",
+          )?.role ?? null,
+    });
+    if (aiReply !== null) return reply(aiReply);
     const creditsReply = credits.route(
       call,
       { user: session.user, organizationId: session.org },

@@ -34,6 +34,7 @@ constitution ─► spec (what and why) ─► plan (how) ─► tasks ─► co
 | [080-backend-2.1.md](080-backend-2.1.md)                       | What the web needs from the backend (Tenshi 2.1)              |
 | [090-configuration-and-templates.md](090-configuration-and-templates.md) | One config file, templates, the installer, the name Tenshi Frontend |
 | [phases/phase-1.md](phases/phase-1.md)                         | Phase 1 in detail: stories and acceptance criteria            |
+| [120-phase-3-ai.md](120-phase-3-ai.md)                         | Phase 3: the AI screens, step by step, and how each is turned on |
 
 ## Are the specs part of the product?
 
@@ -48,6 +49,6 @@ documentation lives in `docs/`.
 | 0. Specification and visual direction | Done: direction A with the phone structure of C, approved on 2026-11-30 |
 | 1. Foundation and base                | 1a and 1b approved on 2026-11-30 and 2026-12-01; next: 1c (configuration and templates) |
 | 2. SaaS                               | Not started                                                             |
-| 3. AI                                 | Not started                                                             |
+| 3. AI                                 | Plan approved on 2026-12-12; step 2 (levels, plans and caps) in progress ([120](120-phase-3-ai.md)) |
 | 4. Platform operations                | Not started                                                             |
 | 5. Landing                            | Not started                                                             |

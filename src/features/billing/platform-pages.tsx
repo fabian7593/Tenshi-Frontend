@@ -6,6 +6,7 @@ import { can, hasModule } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadBilling, loadCapabilities, loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { getAiFeatures, getAiMargins } from "@/features/ai/server";
 import { SUBSCRIPTIONS_TABLE } from "./admin-rules";
 import { PlanEditor } from "./components/plan-editor";
 import { PlansTable } from "./components/plans-table";
@@ -13,6 +14,7 @@ import { SubscriptionsTable } from "./components/subscriptions-table";
 import { getPlan, listPlans } from "./dal/plans";
 import { listSubscriptions } from "./dal/subscriptions-admin";
 import { PLANS_TABLE } from "./list-rules";
+import { AI_PLAN_PIECES } from "./plan-ai";
 import { loadPlanChoices } from "./plan-choices";
 
 const HREF = "/platform/plans";
@@ -122,7 +124,30 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
     notFound();
   }
   const title = plan === null ? t("newTitle") : plan.name;
-  const [saas, capabilities] = await Promise.all([loadSaas(), loadCapabilities()]);
+  const aiOn = hasModule(context, "ai");
+  const creditsOn = hasModule(context, "credits");
+  // The AI of a plan (phase 3): the pieces sold by plan, and the margins (only the super admin; 409 without credits)
+  const [saas, capabilities, features, margins] = await Promise.all([
+    loadSaas(),
+    loadCapabilities(),
+    aiOn ? getAiFeatures(session) : Promise.resolve(null),
+    aiOn && creditsOn ? getAiMargins(session) : Promise.resolve(null),
+  ]);
+  const byPlan = features?.ok === true ? features.value.byPlan : [];
+  const ai = aiOn
+    ? {
+        pieces: AI_PLAN_PIECES.filter((piece) => byPlan.includes(piece)),
+        ragOn: hasModule(context, "rag"),
+        margins:
+          margins?.ok === true
+            ? {
+                worstUsdPerCredit: margins.value.worstUsdPerCredit,
+                planMaxPercent: margins.value.planMaxPercent,
+                plan: plan === null ? null : (margins.value.plans.get(plan.id) ?? null),
+              }
+            : null,
+      }
+    : null;
   return (
     <>
       <PageHeader
@@ -136,7 +161,8 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
       <PlanEditor
         plan={plan}
         trialMode={billing.trialPaymentMethod}
-        creditsOn={hasModule(context, "credits")}
+        creditsOn={creditsOn}
+        ai={ai}
         seats={!saas.companies ? "none" : saas.seats ? "on" : "off"}
         languages={capabilityList(capabilities, "languages")}
         can={{

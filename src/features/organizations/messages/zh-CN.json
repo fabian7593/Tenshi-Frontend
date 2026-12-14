@@ -140,6 +140,7 @@
       "clients": "客户",
       "teamAccess": "团队访问",
       "brand": "品牌",
+      "ai": "AI",
       "settings": "设置"
     },
     "members": {
@@ -153,8 +154,16 @@
       "deletedAccount": "已删除的账户",
       "higherRole": "更高级别的角色",
       "cancel": "取消",
-      "columns": { "name": "成员", "email": "邮箱", "role": "角色", "since": "加入时间" },
-      "empty": { "title": "没有成员", "body": "没有与搜索匹配的人。" },
+      "columns": {
+        "name": "成员",
+        "email": "邮箱",
+        "role": "角色",
+        "since": "加入时间"
+      },
+      "empty": {
+        "title": "没有成员",
+        "body": "没有与搜索匹配的人。"
+      },
       "alone": {
         "title": "这里只有你",
         "body": "邀请你的团队：他们会收到一封包含加入{name}链接的邮件。"
@@ -229,7 +238,11 @@
         "expired": "已过期",
         "canceled": "已取消"
       },
-      "actions": { "resend": "重新发送邮件", "newLink": "新链接", "revoke": "取消邀请" },
+      "actions": {
+        "resend": "重新发送邮件",
+        "newLink": "新链接",
+        "revoke": "取消邀请"
+      },
       "revoke": {
         "title": "要取消发给 {email} 的邀请吗？",
         "body": "邀请链接将失效，席位会重新空出。",
@@ -297,13 +310,19 @@
       "permissions": {
         "none": "没有可以在公司中授予的权限。",
         "count": "{on}/{total}",
-        "modules": { "organizations": "公司", "billing": "账单" },
+        "modules": {
+          "organizations": "公司",
+          "billing": "账单"
+        },
         "reason": {
           "not_held": "你没有此权限，因此无法授予。",
           "remove_only": "你没有此权限：可以移除，但无法再次授予。"
         },
         "scopeOf": "{name}的范围",
-        "scope": { "all": "全部", "own": "仅自己的" }
+        "scope": {
+          "all": "全部",
+          "own": "仅自己的"
+        }
       },
       "reset": {
         "title": "要将{name}恢复为模板吗？",

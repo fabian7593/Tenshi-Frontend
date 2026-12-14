@@ -768,6 +768,50 @@
         "remove": "移除积分",
         "add": "添加积分"
       },
+      "ai": {
+        "title": "人工智能",
+        "body": "此套餐包含哪些 AI 功能以及额度。",
+        "advanced": "高级 AI",
+        "advancedHint": "能力最强的模型。仅限付费套餐：免费套餐只使用不产生费用的模型。",
+        "credits": "每月 AI 积分",
+        "creditsHint": "留空：套餐不提供积分。",
+        "rollover": "未用积分可保留，最多",
+        "rolloverHint": "留空或 0：月底作废。",
+        "rolloverTimes": "加上保留的积分，最多可同时拥有一个月积分的 {times} 倍。",
+        "overage": "月末超额，最多",
+        "overageHint": "现在使用、随下一张账单支付的积分。留空或 0：关闭。",
+        "documents": "资料来源文件数",
+        "storageMb": "资料来源空间（MB）",
+        "noLimitHint": "留空：不限。",
+        "piecesHint": "平台按套餐销售这些功能：没有该功能的套餐会显示“更换套餐”。",
+        "piece": {
+          "attachments": "聊天中的文件",
+          "agents": "智能体",
+          "complete": "用 AI 填写",
+          "search": "按含义搜索",
+          "share": "分享对话"
+        },
+        "pieceHint": {
+          "attachments": "在对话中附加文件，让 AI 读取。",
+          "agents": "自主工作、重要事项先征求同意的智能体。",
+          "complete": "根据简短描述填写表单的按钮。",
+          "search": "Ctrl+K 按你的意思查找，而不只是匹配原词。",
+          "share": "以只读方式与公司分享对话。"
+        },
+        "risk": {
+          "title": "这个套餐会亏钱吗？",
+          "good": "良好",
+          "high": "过高",
+          "later": "保存后",
+          "none": "此套餐不提供 AI 积分：不产生 AI 成本。",
+          "free": "免费套餐只使用不产生费用的模型，例如本地模型。",
+          "lifetime": "其积分每月最多可花费 {cost}，而套餐只付一次：请以积分包出售其 AI。",
+          "unknownPrice": "其积分最多可花费 {cost}。价格将在保存后以美元核对。",
+          "cost": "其 AI 最多可花费：{price} 中的 {cost}（{percent}）。",
+          "rule": "假设所有积分都用在套餐中最贵的模型上。上限为价格的 {max}%。",
+          "highBody": "超过价格的 {max}%：套餐将无法保存。请减少积分或提高价格。"
+        }
+      },
       "prices": {
         "title": "价格",
         "firstTitle": "第一个价格",

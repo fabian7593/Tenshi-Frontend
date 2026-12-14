@@ -3,3 +3,5 @@ export { loadCreditsNoticeSource } from "./dal/notice-source";
 export type { CreditsNoticeSource } from "./dal/notice-source";
 /** Who has a wallet to show: the module is on and, with companies, one is entered. */
 export { hasWallet } from "./access";
+/** The packs a person may buy: the AI settings of a company name the pack its automatic payment buys. */
+export { getMyPacks } from "./dal/wallet";

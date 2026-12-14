@@ -60,6 +60,28 @@
     ]
   },
   {
+    "name": "ai",
+    "routes": [
+      "/org/ai"
+    ],
+    "permissions": [
+      "organization.billing",
+      "organization.member_read"
+    ],
+    "operations": [
+      "GET /ai/features",
+      "GET /ai/margins",
+      "GET /ai/tiers",
+      "GET /me/credits/auto-pay",
+      "GET /me/credits/caps",
+      "PUT /me/credits/caps"
+    ],
+    "tests": [
+      "ai/actions/caps.test.ts",
+      "ai/rules.test.ts"
+    ]
+  },
+  {
     "name": "audit",
     "routes": [
       "/platform/audit"
@@ -222,6 +244,7 @@
       "billing/payment-method-rules.test.ts",
       "billing/payment-rules.test.ts",
       "billing/payments-admin-rules.test.ts",
+      "billing/plan-ai.test.ts",
       "billing/plan-choices.test.ts",
       "billing/plan-draft.test.ts",
       "billing/plan-errors.test.ts",
@@ -395,6 +418,7 @@
       "/welcome"
     ],
     "permissions": [
+      "organization.billing",
       "organization.close",
       "organization.get_all",
       "organization.invite",

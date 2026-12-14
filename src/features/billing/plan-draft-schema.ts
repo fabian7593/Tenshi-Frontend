@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AI_PLAN_PIECES } from "./plan-ai";
 import { INTERVALS, PRICE_TYPES } from "./plan-rules";
 import { METRIC_PERIODS, type PlanDraft, type PriceDraft } from "./plan-draft";
 
@@ -19,7 +20,26 @@ export const planDraftSchema: z.ZodType<PlanDraft> = z.object({
   limits: z
     .array(z.object({ name: text(200), period: z.enum(METRIC_PERIODS), limit: text(20) }))
     .max(200),
-  credits: z.array(z.object({ type: text(200), credits: text(20) })).max(50),
+  // What is kept and owed of each credit goes back as the plan had it: without it the backend would set it to 0
+  credits: z
+    .array(
+      z.object({
+        type: text(200),
+        credits: text(20),
+        rollover: z.number().int().min(0).optional(),
+        overage: z.number().int().min(0).optional(),
+      }),
+    )
+    .max(50),
+  ai: z.object({
+    advanced: z.boolean(),
+    pieces: z.array(z.enum(AI_PLAN_PIECES)).max(AI_PLAN_PIECES.length),
+    credits: text(20),
+    rollover: text(20),
+    overage: text(20),
+    documents: text(20),
+    storageMb: text(20),
+  }),
 });
 
 export const priceDraftSchema: z.ZodType<PriceDraft> = z.object({

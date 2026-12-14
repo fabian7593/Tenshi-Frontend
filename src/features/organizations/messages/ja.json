@@ -140,6 +140,7 @@
       "clients": "クライアント",
       "teamAccess": "チームのアクセス",
       "brand": "ブランド",
+      "ai": "AI",
       "settings": "設定"
     },
     "members": {
@@ -159,7 +160,10 @@
         "role": "ロール",
         "since": "参加日"
       },
-      "empty": { "title": "メンバーがいません", "body": "検索に一致する人がいません。" },
+      "empty": {
+        "title": "メンバーがいません",
+        "body": "検索に一致する人がいません。"
+      },
       "alone": {
         "title": "メンバーはあなただけです",
         "body": "チームを招待しましょう。{name}に参加するためのリンクがメールで届きます。"
@@ -306,13 +310,19 @@
       "permissions": {
         "none": "会社で付与できる権限がありません。",
         "count": "{on}/{total}",
-        "modules": { "organizations": "会社", "billing": "請求" },
+        "modules": {
+          "organizations": "会社",
+          "billing": "請求"
+        },
         "reason": {
           "not_held": "自分が持っていない権限のため、付与できません。",
           "remove_only": "自分が持っていない権限です。外すことはできますが、元に戻せません。"
         },
         "scopeOf": "{name}の範囲",
-        "scope": { "all": "すべて", "own": "自分のもののみ" }
+        "scope": {
+          "all": "すべて",
+          "own": "自分のもののみ"
+        }
       },
       "reset": {
         "title": "{name}をテンプレートに戻しますか？",

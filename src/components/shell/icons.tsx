@@ -14,6 +14,7 @@ import {
   Settings,
   ScrollText,
   ShieldCheck,
+  Sparkles,
   Tag,
   User,
   Users,
@@ -40,6 +41,8 @@ const icons: Record<string, LucideIcon> = {
   chart: BarChart3,
   palette: Palette,
   briefcase: Briefcase,
+  // The AI: the chat and the settings of the company
+  sparkles: Sparkles,
 };
 
 export function iconFor(name: string): LucideIcon {

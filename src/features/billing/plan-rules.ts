@@ -47,7 +47,8 @@ export interface PlanView {
   prices: readonly PriceView[];
   features: readonly string[];
   limits: readonly LimitView[];
-  credits: readonly { type: string; credits: number }[];
+  /** `rolloverMax`: the most unused credits kept for the next period; `overageMax`: the most used and paid later (0 = none). */
+  credits: readonly { type: string; credits: number; rolloverMax?: number; overageMax?: number }[];
   /** Only in the lists of the platform. */
   activeSubscribers: number;
   trialSubscribers: number;

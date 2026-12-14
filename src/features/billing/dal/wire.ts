@@ -40,7 +40,15 @@ export const planWire = z.object({
   prices: z.array(priceWire),
   features: z.array(z.string()),
   limits: z.array(z.object({ metric: z.string(), limit: z.number(), period: limitPeriodWire })),
-  credits: z.array(z.object({ type: z.string(), credits: z.number() })),
+  // Backend 3.1.3: the most unused credits kept for the next period, and the most used and paid at the end of it
+  credits: z.array(
+    z.object({
+      type: z.string(),
+      credits: z.number(),
+      rollover_max: z.number().optional(),
+      overage_max: z.number().optional(),
+    }),
+  ),
   is_default: z.boolean(),
   is_public: z.boolean().optional(),
   status: z.enum(["active", "archived"]).optional(),
@@ -79,7 +87,12 @@ export function toPlanView(wire: PlanWire): PlanView {
     prices: wire.prices.map(toPriceView),
     features: wire.features,
     limits: wire.limits,
-    credits: wire.credits,
+    credits: wire.credits.map((credit) => ({
+      type: credit.type,
+      credits: credit.credits,
+      rolloverMax: credit.rollover_max ?? 0,
+      overageMax: credit.overage_max ?? 0,
+    })),
     activeSubscribers: wire.active_subscribers ?? 0,
     trialSubscribers: wire.trial_subscribers ?? 0,
     translations: wire.translations ?? {},

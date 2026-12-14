@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { EmptyState, PageHeader, TabNav } from "@/components/ui";
-import { can, type SessionContext } from "@/lib/session";
+import { can, hasModule, type SessionContext } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { clientsTabsShow } from "@/features/agency/server";
 import { loadSaas, requireContext } from "@/features/auth/server";
@@ -53,6 +53,12 @@ export async function OrgFrame({
   const inCompany = context.tenancy === "multi" && context.organization !== null;
   // The tabs of the brand and of the agency exist only where the app turns them on
   const brand = inCompany && saas.branding !== "off" && can(context, "organization.update");
+  // The AI of the company (phase 3): the caps count credits, so it needs both modules
+  const ai =
+    inCompany &&
+    hasModule(context, "ai") &&
+    hasModule(context, "credits") &&
+    can(context, "organization.billing");
   // A company with no client yet is not an agency to the backend, and still creates its first one from here
   const clients =
     inCompany && (await clientsTabsShow((await requireContext()).session, context, saas));
@@ -63,6 +69,7 @@ export async function OrgFrame({
     ...(clients ? [{ href: "/org/clients", label: t("clients") }] : []),
     ...(clients ? [{ href: "/org/team-access", label: t("teamAccess") }] : []),
     ...(brand ? [{ href: "/org/brand", label: t("brand") }] : []),
+    ...(ai ? [{ href: "/org/ai", label: t("ai") }] : []),
     ...(tabs.settings ? [{ href: "/org/settings", label: t("settings") }] : []),
   ];
   return (

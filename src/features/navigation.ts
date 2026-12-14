@@ -8,6 +8,7 @@ import { organizationsNav } from "./organizations/nav";
 import { billingNav } from "./billing/nav";
 import { creditsNav } from "./credits/nav";
 import { metricsNav } from "./metrics/nav";
+import { aiNav } from "./ai/nav";
 import { brandingNav } from "./branding/nav";
 import { agencyNav } from "./agency/nav";
 
@@ -24,5 +25,6 @@ export const allNav = [
   ...creditsNav,
   ...metricsNav,
   ...brandingNav,
+  ...aiNav,
   ...agencyNav,
 ];

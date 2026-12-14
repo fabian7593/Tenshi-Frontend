@@ -1,0 +1,75 @@
+{
+  "ai": {
+    "nav": {
+      "title": "AI"
+    },
+    "page": {
+      "title": "AI",
+      "body": "公司每月可以使用多少 AI，以及积分用完时会发生什么。",
+      "capsOff": "此平台已关闭每月上限：公司使用积分不设上限。"
+    },
+    "caps": {
+      "save": "保存",
+      "saved": "上限已保存",
+      "noCap": "不设上限",
+      "invalid": "请输入整数，或留空表示不设上限。",
+      "company": {
+        "title": "整个公司的上限",
+        "body": "整个公司本月最多可使用的 AI 积分。",
+        "used": "本月已用 {used} / {limit} 积分",
+        "usedNoCap": "本月已用 {used} 积分，不设上限",
+        "resets": "将于 {date} 重新开始。",
+        "field": "每月积分",
+        "hint": "留空：不设上限。"
+      },
+      "roles": {
+        "title": "按角色设置每人上限",
+        "body": "某个角色的每个人本月最多可使用的积分。仅显示低于你的角色。",
+        "empty": "没有低于你的角色。",
+        "hint": "每人积分。0：不使用 AI。留空：不设上限。",
+        "noAi": "不使用 AI"
+      },
+      "people": {
+        "title": "例外",
+        "body": "拥有自己上限、而非所属角色上限的人员。",
+        "empty": "没有人设置例外。",
+        "line": "{role} · 已用 {used} / {limit}",
+        "remove": "移除",
+        "who": "人员",
+        "whoPlaceholder": "选择人员",
+        "search": "按姓名或邮箱搜索",
+        "noMatch": "没有匹配的人员。",
+        "credits": "每月积分",
+        "creditsHint": "0：不使用 AI。",
+        "invalid": "请选择人员并输入整数。",
+        "add": "添加例外"
+      }
+    },
+    "whenOut": {
+      "title": "积分用完时",
+      "on": "已开启",
+      "paused": "已暂停",
+      "offBadge": "已关闭",
+      "off": "不会自动购买：积分用完后，AI 将停止，直到购买更多积分。",
+      "topUp": "剩余 {threshold} 时，自动购买一个 {credits} 积分包，每月最多 {max} 次。",
+      "topUpNoPack": "剩余 {threshold} 时，自动购买一个积分包，每月最多 {max} 次。",
+      "overage": "AI 继续使用，超出部分随下一张账单支付，最多 {limit} 积分。",
+      "card": "尾号为 {last4} 的卡。",
+      "noOverage": "你的套餐不包含月末支付超额。",
+      "change": "在积分中更改"
+    },
+    "level": {
+      "title": "AI 级别",
+      "standard": "标准",
+      "advanced": "高级",
+      "advancedBody": "你的套餐包含高级 AI：能力最强的模型。",
+      "changePlan": "更换套餐",
+      "reason": {
+        "not_in_plan": "你的套餐不包含高级 AI。",
+        "paused": "高级 AI 目前已暂停。",
+        "not_configured": "此平台尚未设置高级 AI。",
+        "needs_pack": "高级 AI 需使用购买的积分：请购买积分包后使用。"
+      }
+    }
+  }
+}

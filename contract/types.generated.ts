@@ -115,9 +115,33 @@ export interface paths {
         put?: never;
         /**
          * Chat with the assistant, with the memory of a conversation
-         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events.
+         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored.
          */
         post: operations["postAiChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My conversations, the last used first
+         * @description 3.1.7: without the messages (GET /ai/conversations/{id} has them). q: a text in the title. In multi-tenant mode, the ones of the active organization.
+         */
+        get: operations["getAiConversations"];
+        put?: never;
+        /**
+         * A new empty conversation of mine (a chat that starts with a file)
+         * @description 3.1.9: add its attachments, then ask with POST /ai/chat and its conversation_id. title: "Conversation" when missing.
+         */
+        post: operations["postAiConversations"];
         delete?: never;
         options?: never;
         head?: never;
@@ -131,8 +155,171 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One of my conversations and its messages (another one answers 404) */
+        /**
+         * One of my conversations and its messages, or one shared with me (another one answers 404)
+         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null.
+         */
         get: operations["getAiConversationsById"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete one of my conversations for good, with its messages
+         * @description 3.1.7: only its owner (another one answers 404); nothing to restore. 409 while a run of agents still works in it (close or cancel it first); the runs that ended keep their own record (GET /ai/runs).
+         */
+        delete: operations["deleteAiConversationsById"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename one of my conversations
+         * @description 3.1.7: only its owner (another one answers 404). It keeps its place in the list.
+         */
+        patch: operations["patchAiConversationsById"];
+        trace?: never;
+    };
+    "/ai/conversations/{id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The attachments of one of my conversations, the newest first
+         * @description 3.1.9: each one says its status (queued, indexing, indexed, failed): a question reads it once it is indexed. Empty without the module rag.
+         */
+        get: operations["getAiConversationsByIdAttachments"];
+        put?: never;
+        /**
+         * Attach a file to one of my conversations (only that conversation reads it, and it goes with it)
+         * @description 3.1.9: a text with its name (source, text) or a finished text extraction of the module uploads (extraction_id). It is indexed by the queue (status queued, then indexed); every question of the conversation reads it, with or without sources. It never counts in the limits of the sources. 409 past AI.CHAT.MAX_ATTACHMENTS or without the module rag; 404 for a conversation that is not mine.
+         */
+        post: operations["postAiConversationsByIdAttachments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove an attachment of one of my conversations, for good
+         * @description 3.1.9: its text, chunks and vectors are deleted; the answers that cited it keep their citations.
+         */
+        delete: operations["deleteAiConversationsByIdAttachmentsByAttachmentId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/attachments/{attachmentId}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move an attachment to the sources of my space
+         * @description 3.1.9: it becomes a source (or a new version of the source with its name), is indexed again and leaves the conversation. Inside the limits of the plan (402 with reason rag_limit) and, in a company, with the permission rag.manage (403). changed false: the sources already had that text.
+         */
+        post: operations["postAiConversationsByIdAttachmentsByAttachmentIdSave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go on in my own copy of a conversation (mine, or shared with me)
+         * @description 3.1.11: a new conversation of mine with its messages (the answers keep their citations); the votes, the attachments and the runs of agents stay with the original, which does not change. Free: only the questions of the copy are charged.
+         */
+        post: operations["postAiConversationsByIdCopy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/messages/{messageId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say whether an answer of the AI was useful
+         * @description 3.1.10: only the owner of the conversation (another one answers 404); the message must be an answer of the AI (400 otherwise). reason only when it was not useful, one of AI.FEEDBACK.REASONS (GET /ai/feedback/options); comment always optional, at most AI.FEEDBACK.MAX_COMMENT_CHARS. Saying it again changes it. It keeps the model, the level and the version of the prompt of the answer, for the evaluations and the A/B tests of the prompts.
+         */
+        put: operations["putAiConversationsByIdMessagesByMessageIdFeedback"];
+        post?: never;
+        /**
+         * Take back what I said of an answer
+         * @description 3.1.10: deleted false when there was nothing to take back.
+         */
+        delete: operations["deleteAiConversationsByIdMessagesByMessageIdFeedback"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who reads one of my conversations
+         * @description 3.1.11: only its owner (another one answers 404). audience none, organization or people (with the people).
+         */
+        get: operations["getAiConversationsByIdShare"];
+        /**
+         * Share one of my conversations inside the organization, read only, or stop sharing it
+         * @description 3.1.11: audience organization (every member of the organization it was started in), people (user_ids: active members, at most 100) or none (only me). Who receives it reads it and goes on in their own copy: nobody writes in it nor spends my credits. 409 in single mode (there is nobody to share with). The attachments are not shared. Audited (ai_conversation.shared) when it changes.
+         */
+        put: operations["putAiConversationsByIdShare"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The conversations of others shared with me, the last shared first
+         * @description 3.1.11: in the active organization (multi-tenant mode; empty in single mode). Each one says its owner. Read them with GET /ai/conversations/{id} (read only) and go on in a copy with POST /ai/conversations/{id}/copy.
+         */
+        get: operations["getAiConversationsShared"];
         put?: never;
         post?: never;
         delete?: never;
@@ -152,6 +339,146 @@ export interface paths {
         put?: never;
         /** The embeddings of a list of texts */
         post: operations["postAiEmbed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The pieces of the AI I find, so the screens show only those
+         * @description 3.1.14: each piece is on, off (AI.FEATURES: its routes answer 404 and the screens hide it) or not_in_plan (AI.PLAN_FEATURES: the plan of the owner must have the feature ai_<piece>; its routes answer 403, the screens offer a better plan). sources is the module rag. search_mode: hybrid with the module embeddings, else keywords. by_plan: the pieces a plan must include (the editor of plans shows a switch for their features). free_plan_paid_models: packs (a free plan uses the models that cost money only with the credits it bought) or never.
+         */
+        get: operations["getAiFeatures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What people said of the answers, with the comments, the newest first (the platform)
+         * @description 3.1.10: only the super admin (403 for anybody else). Never the question nor the answer: those stay in the conversation of the person. Filters: the period (as the summary), useful (true, false or any), a reason and a prompt.
+         */
+        get: operations["getAiFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/feedback/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The reasons a person may pick for an answer that was not useful
+         * @description 3.1.10: keys of AI.FEEDBACK.REASONS (the web translates them; one it does not know is shown as written) and the longest comment.
+         */
+        get: operations["getAiFeedbackOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/feedback/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many answers of a period were useful, grouped by day, reason, level, model or version of the prompt
+         * @description 3.1.10: the scopes are those of GET /ai/usage/summary (mine; organization with ai.usage_organization; platform for the super admin). group_by=model only when the readers see the models (403 otherwise); group_by=prompt and prompt_key only for the platform (400 otherwise): the key of a row is "<prompt>@<version>". useful_percent has one decimal (null without votes). The reason of a useful answer is null.
+         */
+        get: operations["getAiFeedbackSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The forms I may fill with AI
+         * @description 3.1.12: the forms registered in the server whose module is on and whose permission I have (the one of the route that saves it). Each one says its fields (type, translatable, options, max_length) and the active languages of the translatable ones.
+         */
+        get: operations["getAiForms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/forms/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A proposal of the AI for a form, from what I describe (it never saves)
+         * @description 3.1.12: {id} is the key of the form (GET /ai/forms). The answer has one value per field (null when the description says nothing about it; one per active language for a translatable one), validated against the fields; filled says which ones it suggested. Accept or discard each one and save with the usual route of the form. values: what is already written (kept unless the description asks to change it). Charged like a question of the chat, at the level asked. 404 for a form that does not exist or whose module is off; 403 without its permission.
+         */
+        post: operations["postAiFormsByIdComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/margins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The margins of the AI: what a credit brings, the margin of each model and the AI cost of each plan (the platform)
+         * @description Only the super admin (403 for anybody else); 409 while the module credits is off. A credit is worth what the cheapest credit sold brings (a pack, or the paid plan that gives the most credits per dollar). A model is blocked (its calls answer 503 model_blocked) when it is paid and has no price in AI.PRICES, when the value of a credit is unknown, or when its rate leaves less than AI.MARGIN.MIN_PERCENT; min_rate is the smallest rate that keeps it. A plan is ok when its credits, all spent in the most expensive model that is not blocked, cost at most AI.MARGIN.PLAN_MAX_PERCENT of the price of a period. Added in 3.1.2.
+         */
+        get: operations["getAiMargins"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -270,6 +597,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The sources and the conversations I may read that are about a query, even in other words
+         * @description 3.1.13: sources: the hybrid search of the RAG over the sources the chat with sources reads (the ones of my company and the ones my agency shares; none without the module rag). conversations: mine in the active organization and the ones shared with me, by their words and, with the module embeddings, by meaning (mode hybrid; else keywords); one per conversation, its best message. It never calls a chat model: with the local embeddings it costs nothing. To ask, POST /ai/chat with sources: true.
+         */
+        get: operations["getAiSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/structured": {
         parameters: {
             query?: never;
@@ -287,6 +634,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The levels of AI my plan may use now
+         * @description 3.1.4: standard and advanced AI (AI.TIERS). A level is available when a chat of it would find a model: reason not_in_plan (the plan does not include it, or a free plan has no model of it that costs nothing), paused (every model of it is paused to keep the margin), not_configured (AI.TIERS has no profile for it) or needs_pack (3.1.14: a free plan could use it with the credits bought in a pack, and none are left). In multi-tenant mode, the plan of the active organization. The models are never shown.
+         */
+        get: operations["getAiTiers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/usage": {
         parameters: {
             query?: never;
@@ -294,8 +661,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My use of the AI, the newest first (the super admin sees every user, or one with user_id) */
+        /** My use of the AI, the newest first (the super admin sees every user, or one with user_id, and the cost) */
         get: operations["getAiUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/usage/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The AI usage of a period grouped by day, purpose, profile, user, model, organization or version of the prompt
+         * @description scope=mine (default) is my own usage (in multi-tenant mode, in the active organization); scope=organization is every person of the active organization and needs the permission ai.usage_organization; scope=platform is every organization and only for the super admin. The customers see credits, tokens and the profile; the provider and the model only when AI.USAGE.CUSTOMERS_SEE is "models" (group_by=model answers 403 otherwise); cost_usd only for the platform. The days are those of the clock of the server (UTC on a server in UTC). Without dates the period is this month until today, and it is at most 366 days. group_by=prompt (3.1.10, the platform only) compares the versions of the prompts (with GET /ai/feedback/summary, how useful each one was). Added in 3.1.1.
+         */
+        get: operations["getAiUsageSummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1964,6 +2351,75 @@ export interface paths {
         /** My AI credits: balance, reserved, available and what expires soon */
         get: operations["getMeCredits"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/credits/auto-pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How my AI credits are paid by themselves when they run out (top-up or overage), and what I may choose
+         * @description options says what the platform and the plan offer, the principal card that would pay, and (overage) the most the platform can lose. Multi-tenant: organization.billing. Added in 3.1.3.
+         */
+        get: operations["getMeCreditsAutoPay"];
+        /**
+         * Choose how my AI credits are paid by themselves
+         * @description top_up: when the available credits go below threshold the pack is bought with the principal card, at most max_per_month times a month (prepaid). overage: when the credits run out the AI goes on up to overage_limit credits (never more than the overage_max of the plan), charged at the price per credit of the pack: a pack each time the debt reaches its credits and the rest when the month ends; a charge that fails pauses the AI (402, data.paused = payment_failed) until POST /me/credits/auto-pay/retry. One way at a time; both need a principal card that can be charged by itself (409 no_payment_method); 409 auto_pay_unavailable when the platform or the plan does not offer it.
+         */
+        put: operations["putMeCreditsAutoPay"];
+        post?: never;
+        /** Stop paying my AI credits by themselves (an overage owed is still charged when its month ends) */
+        delete: operations["deleteMeCreditsAutoPay"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/credits/auto-pay/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Charge again the automatic payment that failed (the pause ends when it succeeds)
+         * @description The whole debt of the overage, or the pack of the top-up, with the principal card now. 404 when nothing waits for a retry; 402 payment_failed when it fails again.
+         */
+        post: operations["postMeCreditsAutoPayRetry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/credits/caps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My monthly cap of AI credits; who manages the billing also sees the caps of the account, its roles and its people
+         * @description Every person sees its own cap (its exception, else the one of its role) and what it used this month. Who manages the billing (multi-tenant: organization.billing) also gets wallet (the cap of the whole account), roles (only the roles below its level) and people (the exceptions of people whose role is below its level); for the rest they are null. The months are calendar months, UTC. Added in 3.1.5.
+         */
+        get: operations["getMeCreditsCaps"];
+        /**
+         * Set or remove one monthly cap of AI credits: the whole account, each person of a role, or one person
+         * @description scope wallet: every person and action together. scope role (subject = the code of the role): each person of the role on its own; 0 = the role uses no credits (no AI). scope user (subject = the id of a member): an exception that wins over the cap of its role. monthly_credits null removes the cap. Roles and people only of an organization, and only below the level of who sets it (403). A call that would pass a cap is refused before anything is used: 402 with data.reason credit_cap (cap, source, limit, used, resets_at). 409 caps_unavailable when CREDITS.CAPS.ENABLED is off. Answers the caps as GET does.
+         */
+        put: operations["putMeCreditsCaps"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4774,7 +5230,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My documents of the RAG, the newest first */
+        /**
+         * The sources of my space, the newest first
+         * @description The space is the owner of the wallet: my own sources (single mode), or the ones of the active company, which every member reads. uploaded_by is who added the current version.
+         */
         get: operations["getRagDocuments"];
         put?: never;
         /**
@@ -4803,6 +5262,50 @@ export interface paths {
         delete: operations["deleteRagDocumentsById"];
         options?: never;
         head?: never;
+        /**
+         * An agency shares a source, read only, with its client workspaces (or stops sharing it)
+         * @description Only an agency (TENANCY.SUB_ACCOUNTS) shares; anything else answers 409. The client workspaces it still owns find the source in their searches and answers (from_agency), and can neither change nor delete it.
+         */
+        patch: operations["patchRagDocumentsById"];
+        trace?: never;
+    };
+    "/rag/documents/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who added each version of a source and when, the newest first
+         * @description Each new text for the same source is a new version; only the current one is searched and kept.
+         */
+        get: operations["getRagDocumentsByIdVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rag/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Before an upload: my sources against my plan, the limits of one file, and what indexing a text costs
+         * @description 3.1.9. documents (rag.documents) and storage_mb (rag.storage_mb, 1 MB = 1 048 576 characters) with what is used now and the limit of the plan (null: no limit); max_file_mb (uploads.max_file_mb, null without the module uploads); max_document_chars (AI.LIMITS.MAX_DOCUMENT_CHARS); index_credits: about how many credits indexing ?chars= characters costs (0 with local embeddings; null without chars). Adding a source past a limit answers 402 with reason rag_limit.
+         */
+        get: operations["getRagLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -4820,6 +5323,26 @@ export interface paths {
          * @description mode "keywords" (FULLTEXT) without the module embeddings; "hybrid" (vectors + keywords, Reciprocal Rank Fusion) with it.
          */
         post: operations["postRagSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rag/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The sources my agency shares with this client workspace (read only)
+         * @description Empty when the active company is not a client workspace an agency still owns.
+         */
+        get: operations["getRagShared"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6605,6 +7128,111 @@ export interface components {
                 expires_at: string;
             }[];
         };
+        CreditAutoPay: {
+            /** @description What the owner chose; null = nothing (the AI stops when the credits run out) */
+            setting: {
+                /** @enum {string} */
+                mode: "top_up" | "overage";
+                is_active: boolean;
+                /** @description The pack it buys, or whose price per credit the overage pays */
+                pack_id: number;
+                /** @description top_up: it buys when the available credits go below this */
+                threshold: number;
+                /** @description top_up: the most purchases a month */
+                max_per_month: number;
+                /** @description overage: the most credits used and not paid yet */
+                overage_limit: number;
+                /** @description overage: the credits used and not paid yet */
+                owed: number;
+                /** @description top_up: the purchases started this month */
+                charges_this_month: number;
+                /** @description A charge is on its way */
+                charging: boolean;
+                /** @description A charge failed: nothing is charged by itself until POST /me/credits/auto-pay/retry (an overage owed also pauses the AI) */
+                paused: boolean;
+                /** Format: date-time */
+                paused_at: string | null;
+                pause_reason: string | null;
+                /** @description overage: what the AI of the limit costs the platform if it is never paid (US dollars) */
+                max_loss_usd: number;
+            } | null;
+            options: {
+                top_up: {
+                    available: boolean;
+                    /** @description The most a customer may choose (CREDITS.AUTO_TOP_UP.MAX_PER_MONTH) */
+                    max_per_month: number;
+                };
+                overage: {
+                    available: boolean;
+                    /** @description The overage_max of the plan (0 = none) */
+                    plan_max: number;
+                    /** @description What the AI of plan_max costs if it is never paid (US dollars): shown before turning it on */
+                    max_loss_usd: number;
+                };
+                /** @description The principal card that pays (null = none: add one in /me/payment_methods) */
+                card: {
+                    provider: string;
+                    brand: string | null;
+                    last4: string | null;
+                    /** @description It can be charged by itself (a transfer or SINPE cannot) */
+                    chargeable: boolean;
+                } | null;
+            };
+        };
+        CreditAutoPayRetry: {
+            payment: components["schemas"]["BillingPayment"];
+            auto_pay: components["schemas"]["CreditAutoPay"];
+        };
+        CreditCaps: {
+            /** @description CREDITS.CAPS.ENABLED: false = no cap is checked nor can be set */
+            enabled: boolean;
+            /** @description The month of the caps (UTC), e.g. 2026-12 */
+            month: string;
+            /**
+             * Format: date-time
+             * @description When the caps start again (the first day of the next month, UTC)
+             */
+            resets_at: string;
+            /** @description The cap of the viewer and what it used this month */
+            mine: {
+                /** @description The credits a month (0 = none at all); null = no cap */
+                limit: number | null;
+                /**
+                 * @description role: the cap of its role; user: its own exception
+                 * @enum {string|null}
+                 */
+                source: "role" | "user" | null;
+                /** @description The credits the viewer used this month */
+                used: number;
+            };
+            /** @description Who manages the billing only (else null): the cap of the whole wallet */
+            wallet: {
+                /** @description The credits a month (0 = none at all); null = no cap */
+                limit: number | null;
+                /** @description The credits the whole wallet used this month */
+                used: number;
+            } | null;
+            /** @description Who manages the billing of an organization only (else null): the roles below its level and their cap */
+            roles: {
+                code: string;
+                name: string;
+                /** @description The level of the role */
+                level: number;
+                /** @description The credits a month (0 = none at all); null = no cap */
+                monthly_credits: number | null;
+            }[] | null;
+            /** @description Who manages the billing of an organization only (else null): the exceptions of people whose role is below its level */
+            people: {
+                user_id: string;
+                name: string;
+                email: string | null;
+                role_code: string | null;
+                /** @description The cap of the person (it wins over the one of its role) */
+                monthly_credits: number;
+                /** @description What the person used this month */
+                used: number;
+            }[] | null;
+        };
         CreditHistory: {
             rows: components["schemas"]["CreditLedgerEntry"][];
             pagination: components["schemas"]["Pagination"];
@@ -8063,10 +8691,14 @@ export interface components {
                  */
                 period: "day" | "week" | "month" | "lifetime";
             }[];
-            /** @description Credits the plan gives at the start of each period */
+            /** @description Credits the plan gives at the start of each period (every month in a period longer than a month) */
             credits: {
                 type: string;
                 credits: number;
+                /** @description 3.1.3: the most unused credits that pass to the next period while the plan stays (0 = they expire at its end) */
+                rollover_max: number;
+                /** @description 3.1.3: the most credits a customer may use and pay later (the overage; 0 = none) */
+                overage_max: number;
             }[];
             /** @description The plan of whoever has no subscription */
             is_default: boolean;
@@ -8324,10 +8956,14 @@ export interface components {
                  */
                 period: "day" | "week" | "month" | "lifetime";
             }[];
-            /** @description Credits the plan gives at the start of each period */
+            /** @description Credits the plan gives at the start of each period (every month in a period longer than a month) */
             credits: {
                 type: string;
                 credits: number;
+                /** @description 3.1.3: the most unused credits that pass to the next period while the plan stays (0 = they expire at its end) */
+                rollover_max: number;
+                /** @description 3.1.3: the most credits a customer may use and pay later (the overage; 0 = none) */
+                overage_max: number;
             }[];
             /** @description The plan of whoever has no subscription */
             is_default: boolean;
@@ -9210,7 +9846,9 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "message": "What can you do?"
+                 *       "message": "What can you do?",
+                 *       "tier": "standard",
+                 *       "sources": true
                  *     }
                  */
                 "application/json": {
@@ -9220,6 +9858,13 @@ export interface operations {
                     conversation_id?: string;
                     /** @description true: the answer comes in pieces (Server-Sent Events) */
                     stream?: boolean;
+                    /**
+                     * @description 3.1.4: the level of AI (default standard); advanced needs a plan that includes it (403 model_not_in_plan)
+                     * @enum {string}
+                     */
+                    tier?: "standard" | "advanced";
+                    /** @description 3.1.9: read the sources of my space too (default false; needs the module rag) */
+                    sources?: boolean;
                 };
             };
         };
@@ -9239,6 +9884,108 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "Chat with the assistant, with the memory of a conversation"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiConversations: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "My conversations, the last used first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "supplier-contract.pdf"
+                 *     }
+                 */
+                "application/json": {
+                    title?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "A new empty conversation of mine (a chat that starts with a file)"
                      *     }
                      */
                     "application/json": {
@@ -9280,7 +10027,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "One of my conversations and its messages (another one answers 404)"
+                     *       "info": "One of my conversations and its messages, or one shared with me (another one answers 404)"
                      *     }
                      */
                     "application/json": {
@@ -9294,6 +10041,623 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteAiConversationsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Delete one of my conversations for good, with its messages"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    patchAiConversationsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Refund policy"
+                 *     }
+                 */
+                "application/json": {
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Rename one of my conversations"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiConversationsByIdAttachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "The attachments of one of my conversations, the newest first"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversationsByIdAttachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "source": "supplier-contract.pdf",
+                 *       "text": "Late deliveries pay a penalty of 2% per day."
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The name of the file */
+                    source?: string;
+                    /** @description Its text (at most AI.LIMITS.MAX_DOCUMENT_CHARS) */
+                    text?: string;
+                    /** @description Instead of source and text: a finished text extraction */
+                    extraction_id?: number;
+                    title?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Attach a file to one of my conversations (only that conversation reads it, and it goes with it)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteAiConversationsByIdAttachmentsByAttachmentId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Remove an attachment of one of my conversations, for good"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversationsByIdAttachmentsByAttachmentIdSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Move an attachment to the sources of my space"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversationsByIdCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "5d2e7f10-3b4c-4a5d-9e6f-7a8b9c0d1e2f",
+                     *         "title": "Wholesale returns",
+                     *         "shared_with": "none",
+                     *         "created_date": "2026-12-13T15:04:05.000Z",
+                     *         "updated_date": "2026-12-13T15:04:05.000Z",
+                     *         "copied_from": "0b6f3c4e-2f7a-4d1e-9a51-3c2d8e7f6a10",
+                     *         "messages": 4
+                     *       },
+                     *       "info": "Go on in my own copy of a conversation (mine, or shared with me)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiConversationsByIdMessagesByMessageIdFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "useful": false,
+                 *       "reason": "incomplete",
+                 *       "comment": "It left out the restaurants."
+                 *     }
+                 */
+                "application/json": {
+                    useful: boolean;
+                    /** @description A key of AI.FEEDBACK.REASONS (only when useful is false) */
+                    reason?: string | null;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "message_id": 812,
+                     *         "conversation_id": "0b6f3c4e-2f7a-4d1e-9a51-3c2d8e7f6a10",
+                     *         "useful": false,
+                     *         "reason": "incomplete",
+                     *         "comment": "It left out the restaurants.",
+                     *         "updated_date": "2026-12-13T15:04:05.000Z"
+                     *       },
+                     *       "info": "Say whether an answer of the AI was useful"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteAiConversationsByIdMessagesByMessageIdFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "message_id": 812,
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Take back what I said of an answer"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiConversationsByIdShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "conversation_id": "0b6f3c4e-2f7a-4d1e-9a51-3c2d8e7f6a10",
+                     *         "audience": "people",
+                     *         "people": [
+                     *           {
+                     *             "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                     *             "name": "Marco Solís"
+                     *           }
+                     *         ],
+                     *         "shared_date": "2026-12-13T15:04:05.000Z"
+                     *       },
+                     *       "info": "Who reads one of my conversations"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiConversationsByIdShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "audience": "people",
+                 *       "user_ids": [
+                 *         "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    audience: "none" | "organization" | "people";
+                    /** @description The members, only for people */
+                    user_ids?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Share one of my conversations inside the organization, read only, or stop sharing it"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiConversationsShared: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "The conversations of others shared with me, the last shared first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -9349,6 +10713,513 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "plan": "free",
+                     *         "features": {
+                     *           "chat": "on",
+                     *           "attachments": "on",
+                     *           "agents": "not_in_plan",
+                     *           "complete": "on",
+                     *           "search": "on",
+                     *           "share": "on",
+                     *           "feedback": "on",
+                     *           "sources": "on"
+                     *         },
+                     *         "search_mode": "hybrid",
+                     *         "by_plan": [
+                     *           "agents",
+                     *           "complete",
+                     *           "share"
+                     *         ],
+                     *         "free_plan_paid_models": "packs"
+                     *       },
+                     *       "info": "The pieces of the AI I find, so the screens show only those"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiFeedback: {
+        parameters: {
+            query?: {
+                useful?: "true" | "false" | "any";
+                reason?: string;
+                prompt_key?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "What people said of the answers, with the comments, the newest first (the platform)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiFeedbackOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "reasons": [
+                     *           "incorrect",
+                     *           "incomplete",
+                     *           "ignored_instructions",
+                     *           "wrong_sources",
+                     *           "too_long",
+                     *           "unsafe",
+                     *           "other"
+                     *         ],
+                     *         "max_comment_chars": 1000
+                     *       },
+                     *       "info": "The reasons a person may pick for an answer that was not useful"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiFeedbackSummary: {
+        parameters: {
+            query?: {
+                scope?: "mine" | "organization" | "platform";
+                group_by?: "day" | "reason" | "tier" | "model" | "prompt";
+                from?: string;
+                to?: string;
+                user_id?: string;
+                prompt_key?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "scope": "platform",
+                     *         "group_by": "prompt",
+                     *         "from": "2026-12-01",
+                     *         "to": "2026-12-13",
+                     *         "prompt_key": "ai.chat",
+                     *         "totals": {
+                     *           "total": 50,
+                     *           "useful": 43,
+                     *           "not_useful": 7,
+                     *           "useful_percent": 86
+                     *         },
+                     *         "rows": [
+                     *           {
+                     *             "key": "ai.chat@4",
+                     *             "total": 40,
+                     *             "useful": 33,
+                     *             "not_useful": 7,
+                     *             "useful_percent": 82.5
+                     *           },
+                     *           {
+                     *             "key": "ai.chat@5",
+                     *             "total": 10,
+                     *             "useful": 10,
+                     *             "not_useful": 0,
+                     *             "useful_percent": 100
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "How many answers of a period were useful, grouped by day, reason, level, model or version of the prompt"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiForms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "key": "notification.template",
+                     *           "module": "notification",
+                     *           "description": "A notification sent to the users of the application",
+                     *           "fields": [
+                     *             {
+                     *               "name": "subject",
+                     *               "type": "text",
+                     *               "translatable": true,
+                     *               "max_length": 100
+                     *             },
+                     *             {
+                     *               "name": "notification_message",
+                     *               "type": "long_text",
+                     *               "translatable": true,
+                     *               "max_length": 800
+                     *             }
+                     *           ],
+                     *           "languages": [
+                     *             "en",
+                     *             "es",
+                     *             "pt-BR",
+                     *             "zh-CN",
+                     *             "ja"
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "info": "The forms I may fill with AI"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiFormsByIdComplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "description": "Tell the users that on Saturday the 14th from 2 to 4 a.m. the service is down for maintenance"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description What the form should say, in your words */
+                    description: string;
+                    /** @description The values already written, by field (a translatable one, by language) */
+                    values?: Record<string, never>;
+                    /**
+                     * @description The level of AI (standard by default)
+                     * @enum {string}
+                     */
+                    tier?: "standard" | "advanced";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "form": "notification.template",
+                     *         "proposal": {
+                     *           "subject": {
+                     *             "en": "Scheduled maintenance on Saturday",
+                     *             "es": "Mantenimiento programado el sábado"
+                     *           },
+                     *           "action_text": null
+                     *         },
+                     *         "filled": [
+                     *           "subject"
+                     *         ],
+                     *         "languages": [
+                     *           "en",
+                     *           "es"
+                     *         ],
+                     *         "attempts": 1,
+                     *         "usage": {
+                     *           "input_tokens": 412,
+                     *           "output_tokens": 96,
+                     *           "total_tokens": 508
+                     *         },
+                     *         "model": "llama3.1",
+                     *         "provider": "ollama",
+                     *         "prompt": {
+                     *           "key": "ai.form.complete",
+                     *           "version": 1
+                     *         }
+                     *       },
+                     *       "info": "A proposal of the AI for a form, from what I describe (it never saves)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiMargins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "credit_value_usd": 0.001,
+                     *         "cheapest_source": {
+                     *           "kind": "pack",
+                     *           "id": 3,
+                     *           "name": "Pack 10 000"
+                     *         },
+                     *         "unconverted_currencies": [],
+                     *         "min_margin_percent": 30,
+                     *         "plan_max_percent": 35,
+                     *         "worst_usd_per_credit": 0.0005,
+                     *         "trial_budget_usd": 2,
+                     *         "trial_credits_max": 4000,
+                     *         "models": [
+                     *           {
+                     *             "provider": "ollama",
+                     *             "model": "qwen2.5:7b-instruct",
+                     *             "local": true,
+                     *             "price": null,
+                     *             "price_stale": false,
+                     *             "rate": {
+                     *               "input_per_million": 1000,
+                     *               "output_per_million": 3000,
+                     *               "cached_input_per_million": null
+                     *             },
+                     *             "rate_source": "default",
+                     *             "margin_percent": 100,
+                     *             "min_rate": null,
+                     *             "status": "active",
+                     *             "reason": null
+                     *           },
+                     *           {
+                     *             "provider": "anthropic",
+                     *             "model": "claude-sonnet",
+                     *             "local": false,
+                     *             "price": {
+                     *               "input_per_million": 3,
+                     *               "output_per_million": 15,
+                     *               "cached_input_per_million": 0.3,
+                     *               "since": "2026-12-01"
+                     *             },
+                     *             "price_stale": false,
+                     *             "rate": {
+                     *               "input_per_million": 6000,
+                     *               "output_per_million": 30000,
+                     *               "cached_input_per_million": 600
+                     *             },
+                     *             "rate_source": "model",
+                     *             "margin_percent": 50,
+                     *             "min_rate": {
+                     *               "input_per_million": 4286,
+                     *               "output_per_million": 21429,
+                     *               "cached_input_per_million": 429
+                     *             },
+                     *             "status": "active",
+                     *             "reason": null
+                     *           }
+                     *         ],
+                     *         "plans": [
+                     *           {
+                     *             "plan_id": 2,
+                     *             "code": "pro",
+                     *             "name": "Pro",
+                     *             "price_id": 5,
+                     *             "currency": "USD",
+                     *             "lifetime": false,
+                     *             "price_usd": 29,
+                     *             "credits": 20000,
+                     *             "max_ai_cost_usd": 10,
+                     *             "percent": 34.5,
+                     *             "ok": true
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The margins of the AI: what a credit brings, the margin of each model and the AI cost of each plan (the platform)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -9696,6 +11567,78 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiSearch: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "query": "how much do we charge for shipping",
+                     *         "mode": "hybrid",
+                     *         "sources": [
+                     *           {
+                     *             "document_id": 12,
+                     *             "source": "shipping-policy.pdf",
+                     *             "title": "Shipping policy",
+                     *             "excerpt": "Delivery inside the city costs ₡2 500…",
+                     *             "from_agency": false,
+                     *             "matched_by": [
+                     *               "vectors"
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "conversations": [
+                     *           {
+                     *             "conversation_id": "0b6f3c4e-2f7a-4d1e-9a51-3c2d8e7f6a10",
+                     *             "title": "Email to the supplier",
+                     *             "message_id": 41,
+                     *             "role": "assistant",
+                     *             "excerpt": "…the transport is paid by the supplier…",
+                     *             "owner": null,
+                     *             "matched_by": [
+                     *               "keywords",
+                     *               "vectors"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The sources and the conversations I may read that are about a query, even in other words"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postAiStructured: {
         parameters: {
             query?: never;
@@ -9748,6 +11691,59 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiTiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "plan": "pro",
+                     *         "tiers": [
+                     *           {
+                     *             "tier": "standard",
+                     *             "available": true,
+                     *             "reason": null
+                     *           },
+                     *           {
+                     *             "tier": "advanced",
+                     *             "available": false,
+                     *             "reason": "not_in_plan"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The levels of AI my plan may use now"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getAiUsage: {
         parameters: {
             query?: {
@@ -9775,7 +11771,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "My use of the AI, the newest first (the super admin sees every user, or one with user_id)",
+                     *       "info": "My use of the AI, the newest first (the super admin sees every user, or one with user_id, and the cost)",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -9789,6 +11785,87 @@ export interface operations {
                         data: unknown;
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiUsageSummary: {
+        parameters: {
+            query?: {
+                scope?: "mine" | "organization" | "platform";
+                group_by?: "day" | "purpose" | "profile" | "tier" | "user" | "model" | "organization" | "prompt";
+                from?: string;
+                to?: string;
+                user_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "scope": "organization",
+                     *         "group_by": "user",
+                     *         "from": "2026-12-01",
+                     *         "to": "2026-12-13",
+                     *         "totals": {
+                     *           "calls": 41,
+                     *           "errors": 1,
+                     *           "input_tokens": 152000,
+                     *           "output_tokens": 34000,
+                     *           "total_tokens": 186000,
+                     *           "credits": 1240
+                     *         },
+                     *         "rows": [
+                     *           {
+                     *             "key": "0b6f3c4e-2f7a-4d1e-9a51-3c2d8e7f6a10",
+                     *             "label": "Lucía Mora",
+                     *             "calls": 18,
+                     *             "errors": 0,
+                     *             "input_tokens": 58000,
+                     *             "output_tokens": 13000,
+                     *             "total_tokens": 71000,
+                     *             "credits": 520
+                     *           },
+                     *           {
+                     *             "key": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                     *             "label": "Marco Solís",
+                     *             "calls": 23,
+                     *             "errors": 1,
+                     *             "input_tokens": 94000,
+                     *             "output_tokens": 21000,
+                     *             "total_tokens": 115000,
+                     *             "credits": 720
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The AI usage of a period grouped by day, purpose, profile, user, model, organization or version of the prompt"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
                     };
                 };
             };
@@ -15717,6 +17794,504 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeCreditsAutoPay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "setting": {
+                     *           "mode": "top_up",
+                     *           "is_active": true,
+                     *           "pack_id": 1,
+                     *           "threshold": 200,
+                     *           "max_per_month": 3,
+                     *           "overage_limit": 0,
+                     *           "owed": 0,
+                     *           "charges_this_month": 1,
+                     *           "charging": false,
+                     *           "paused": false,
+                     *           "paused_at": null,
+                     *           "pause_reason": null,
+                     *           "max_loss_usd": 0
+                     *         },
+                     *         "options": {
+                     *           "top_up": {
+                     *             "available": true,
+                     *             "max_per_month": 10
+                     *           },
+                     *           "overage": {
+                     *             "available": false,
+                     *             "plan_max": 0,
+                     *             "max_loss_usd": 0
+                     *           },
+                     *           "card": {
+                     *             "provider": "stripe",
+                     *             "brand": "visa",
+                     *             "last4": "4242",
+                     *             "chargeable": true
+                     *           }
+                     *         }
+                     *       },
+                     *       "info": "How my AI credits are paid by themselves when they run out (top-up or overage), and what I may choose"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditAutoPay"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putMeCreditsAutoPay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "mode": "top_up",
+                 *       "pack_id": 1,
+                 *       "threshold": 200,
+                 *       "max_per_month": 3
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "top_up" | "overage";
+                    pack_id: number;
+                    /** @description top_up (required): it buys when the available credits go below this */
+                    threshold?: number;
+                    /** @description top_up (required): the most purchases a month (up to CREDITS.AUTO_TOP_UP.MAX_PER_MONTH) */
+                    max_per_month?: number;
+                    /** @description overage (required): the most credits used and not paid yet (up to the overage_max of the plan) */
+                    overage_limit?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "setting": {
+                     *           "mode": "top_up",
+                     *           "is_active": true,
+                     *           "pack_id": 1,
+                     *           "threshold": 200,
+                     *           "max_per_month": 3,
+                     *           "overage_limit": 0,
+                     *           "owed": 0,
+                     *           "charges_this_month": 1,
+                     *           "charging": false,
+                     *           "paused": false,
+                     *           "paused_at": null,
+                     *           "pause_reason": null,
+                     *           "max_loss_usd": 0
+                     *         },
+                     *         "options": {
+                     *           "top_up": {
+                     *             "available": true,
+                     *             "max_per_month": 10
+                     *           },
+                     *           "overage": {
+                     *             "available": false,
+                     *             "plan_max": 0,
+                     *             "max_loss_usd": 0
+                     *           },
+                     *           "card": {
+                     *             "provider": "stripe",
+                     *             "brand": "visa",
+                     *             "last4": "4242",
+                     *             "chargeable": true
+                     *           }
+                     *         }
+                     *       },
+                     *       "info": "Choose how my AI credits are paid by themselves"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditAutoPay"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteMeCreditsAutoPay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "setting": {
+                     *           "mode": "top_up",
+                     *           "is_active": false,
+                     *           "pack_id": 1,
+                     *           "threshold": 200,
+                     *           "max_per_month": 3,
+                     *           "overage_limit": 0,
+                     *           "owed": 0,
+                     *           "charges_this_month": 1,
+                     *           "charging": false,
+                     *           "paused": false,
+                     *           "paused_at": null,
+                     *           "pause_reason": null,
+                     *           "max_loss_usd": 0
+                     *         },
+                     *         "options": {
+                     *           "top_up": {
+                     *             "available": true,
+                     *             "max_per_month": 10
+                     *           },
+                     *           "overage": {
+                     *             "available": false,
+                     *             "plan_max": 0,
+                     *             "max_loss_usd": 0
+                     *           },
+                     *           "card": {
+                     *             "provider": "stripe",
+                     *             "brand": "visa",
+                     *             "last4": "4242",
+                     *             "chargeable": true
+                     *           }
+                     *         }
+                     *       },
+                     *       "info": "Stop paying my AI credits by themselves (an overage owed is still charged when its month ends)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditAutoPay"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postMeCreditsAutoPayRetry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "payment": {
+                     *           "id": 0,
+                     *           "reference": "<reference>",
+                     *           "user_id": "<user_id>",
+                     *           "amount": 0,
+                     *           "amount_display": "<amount_display>",
+                     *           "currency": "<currency>",
+                     *           "status": "<status>",
+                     *           "flow": "<flow>",
+                     *           "provider": "<provider>",
+                     *           "purpose": "<purpose>",
+                     *           "plan_code": "<plan_code>",
+                     *           "quantity": 0,
+                     *           "subscription_id": 0,
+                     *           "amount_refunded": 0,
+                     *           "failure_reason": "<failure_reason>",
+                     *           "created_date": "2026-01-01T00:00:00.000Z",
+                     *           "succeeded_at": "2026-01-01T00:00:00.000Z",
+                     *           "next_action": {}
+                     *         },
+                     *         "auto_pay": {
+                     *           "setting": {
+                     *             "mode": "<mode>",
+                     *             "is_active": false,
+                     *             "pack_id": 0,
+                     *             "threshold": 0,
+                     *             "max_per_month": 0,
+                     *             "overage_limit": 0,
+                     *             "owed": 0,
+                     *             "charges_this_month": 0,
+                     *             "charging": false,
+                     *             "paused": false,
+                     *             "paused_at": "2026-01-01T00:00:00.000Z",
+                     *             "pause_reason": "<pause_reason>",
+                     *             "max_loss_usd": 0
+                     *           },
+                     *           "options": {
+                     *             "top_up": {
+                     *               "available": false,
+                     *               "max_per_month": 0
+                     *             },
+                     *             "overage": {
+                     *               "available": false,
+                     *               "plan_max": 0,
+                     *               "max_loss_usd": 0
+                     *             },
+                     *             "card": {
+                     *               "provider": "<provider>",
+                     *               "brand": "<brand>",
+                     *               "last4": "<last4>",
+                     *               "chargeable": false
+                     *             }
+                     *           }
+                     *         }
+                     *       },
+                     *       "info": "Charge again the automatic payment that failed (the pause ends when it succeeds)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditAutoPayRetry"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeCreditsCaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "enabled": true,
+                     *         "month": "2026-12",
+                     *         "resets_at": "2027-01-01T00:00:00.000Z",
+                     *         "mine": {
+                     *           "limit": null,
+                     *           "source": null,
+                     *           "used": 120
+                     *         },
+                     *         "wallet": {
+                     *           "limit": 2000,
+                     *           "used": 1240
+                     *         },
+                     *         "roles": [
+                     *           {
+                     *             "code": "sales",
+                     *             "name": "Sales",
+                     *             "level": 30,
+                     *             "monthly_credits": 300
+                     *           },
+                     *           {
+                     *             "code": "client",
+                     *             "name": "Client",
+                     *             "level": 10,
+                     *             "monthly_credits": 0
+                     *           }
+                     *         ],
+                     *         "people": [
+                     *           {
+                     *             "user_id": "6f1c2a52-8e3d-4b7a-9c1e-2d5f8a9b0c11",
+                     *             "name": "Lucía Mora",
+                     *             "email": "lucia@example.com",
+                     *             "role_code": "sales",
+                     *             "monthly_credits": 800,
+                     *             "used": 410
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "My monthly cap of AI credits; who manages the billing also sees the caps of the account, its roles and its people"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditCaps"];
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putMeCreditsCaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "role",
+                 *       "subject": "sales",
+                 *       "monthly_credits": 300
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "wallet" | "role" | "user";
+                    /** @description role: the code of the role; user: the id of the person; wallet: not used */
+                    subject?: string;
+                    /** @description The credits a month (0 = none); null removes the cap */
+                    monthly_credits: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "enabled": true,
+                     *         "month": "2026-12",
+                     *         "resets_at": "2027-01-01T00:00:00.000Z",
+                     *         "mine": {
+                     *           "limit": null,
+                     *           "source": null,
+                     *           "used": 120
+                     *         },
+                     *         "wallet": {
+                     *           "limit": 2000,
+                     *           "used": 1240
+                     *         },
+                     *         "roles": [
+                     *           {
+                     *             "code": "sales",
+                     *             "name": "Sales",
+                     *             "level": 30,
+                     *             "monthly_credits": 300
+                     *           },
+                     *           {
+                     *             "code": "client",
+                     *             "name": "Client",
+                     *             "level": 10,
+                     *             "monthly_credits": 0
+                     *           }
+                     *         ],
+                     *         "people": [
+                     *           {
+                     *             "user_id": "6f1c2a52-8e3d-4b7a-9c1e-2d5f8a9b0c11",
+                     *             "name": "Lucía Mora",
+                     *             "email": "lucia@example.com",
+                     *             "role_code": "sales",
+                     *             "monthly_credits": 800,
+                     *             "used": 410
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Set or remove one monthly cap of AI credits: the whole account, each person of a role, or one person"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: components["schemas"]["CreditCaps"];
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
@@ -25098,6 +27673,14 @@ export interface operations {
                     credits?: {
                         [key: string]: number;
                     };
+                    /** @description 3.1.3: credit type -> the most unused credits that pass to the next period, for example { "ai": 1000 } (up to twice a month of 1000); they are lost when the plan goes down or ends, and a free period never passes any. When sent it replaces them ({} = none) */
+                    credits_rollover?: {
+                        [key: string]: number;
+                    };
+                    /** @description 3.1.3: credit type -> the most credits a customer may use before paying them (the overage, with CREDITS.OVERAGE.ENABLED and a card), for example { "ai": 500 }. Each customer sets its own limit up to this. When sent it replaces them ({} = none) */
+                    credits_overage?: {
+                        [key: string]: number;
+                    };
                 };
             };
         };
@@ -25390,6 +27973,14 @@ export interface operations {
                     features?: string[];
                     /** @description credit type -> credits each period, for example { "ai": 100 }; when sent it replaces them */
                     credits?: {
+                        [key: string]: number;
+                    };
+                    /** @description 3.1.3: credit type -> the most unused credits that pass to the next period, for example { "ai": 1000 } (up to twice a month of 1000); they are lost when the plan goes down or ends, and a free period never passes any. When sent it replaces them ({} = none) */
+                    credits_rollover?: {
+                        [key: string]: number;
+                    };
+                    /** @description 3.1.3: credit type -> the most credits a customer may use before paying them (the overage, with CREDITS.OVERAGE.ENABLED and a card), for example { "ai": 500 }. Each customer sets its own limit up to this. When sent it replaces them ({} = none) */
+                    credits_overage?: {
                         [key: string]: number;
                     };
                 };
@@ -27000,7 +29591,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "My documents of the RAG, the newest first",
+                     *       "info": "The sources of my space, the newest first",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -27169,6 +29760,145 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    patchRagDocumentsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "shared_with_clients": true
+                 *     }
+                 */
+                "application/json": {
+                    shared_with_clients: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "An agency shares a source, read only, with its client workspaces (or stops sharing it)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getRagDocumentsByIdVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Who added each version of a source and when, the newest first"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getRagLimits: {
+        parameters: {
+            query?: {
+                chars?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Before an upload: my sources against my plan, the limits of one file, and what indexing a text costs"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postRagSearch: {
         parameters: {
             query?: never;
@@ -27215,6 +29945,58 @@ export interface operations {
                         status: components["schemas"]["ApiStatus"];
                         data: unknown;
                         info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getRagShared: {
+        parameters: {
+            query?: {
+                collection?: string;
+                status?: "queued" | "indexing" | "indexed" | "failed";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "The sources my agency shares with this client workspace (read only)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
                     };
                 };
             };

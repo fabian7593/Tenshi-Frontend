@@ -1,0 +1,75 @@
+{
+  "ai": {
+    "nav": {
+      "title": "AI"
+    },
+    "page": {
+      "title": "AI",
+      "body": "How much AI the company may use each month, and what happens when the credits run out.",
+      "capsOff": "Monthly caps are off on this platform: the company spends its credits without a cap."
+    },
+    "caps": {
+      "save": "Save",
+      "saved": "Cap saved",
+      "noCap": "No cap",
+      "invalid": "Type a whole number, or leave it empty for no cap.",
+      "company": {
+        "title": "Cap of the whole company",
+        "body": "The most AI credits the whole company may spend this month.",
+        "used": "{used} of {limit} credits used this month",
+        "usedNoCap": "{used} credits used this month, no cap",
+        "resets": "It starts again on {date}.",
+        "field": "Credits per month",
+        "hint": "Empty: no cap."
+      },
+      "roles": {
+        "title": "Cap of each person, by role",
+        "body": "How many credits each person of a role may spend this month. Only the roles below yours.",
+        "empty": "There are no roles below yours.",
+        "hint": "Credits per person. 0: no AI. Empty: no cap.",
+        "noAi": "No AI"
+      },
+      "people": {
+        "title": "Exceptions",
+        "body": "People with their own cap instead of the one of their role.",
+        "empty": "No one has an exception.",
+        "line": "{role} · {used} of {limit} used",
+        "remove": "Remove",
+        "who": "Person",
+        "whoPlaceholder": "Choose a person",
+        "search": "Search by name or email",
+        "noMatch": "No one matches.",
+        "credits": "Credits per month",
+        "creditsHint": "0: no AI.",
+        "invalid": "Choose a person and type a whole number.",
+        "add": "Add exception"
+      }
+    },
+    "whenOut": {
+      "title": "When the credits run out",
+      "on": "On",
+      "paused": "Paused",
+      "offBadge": "Off",
+      "off": "Nothing is bought by itself: when the credits run out, the AI stops until more are bought.",
+      "topUp": "When {threshold} are left, a pack of {credits} is bought by itself, at most {max} a month.",
+      "topUpNoPack": "When {threshold} are left, a pack is bought by itself, at most {max} a month.",
+      "overage": "The AI goes on and the extra is paid with the next bill, up to {limit} credits.",
+      "card": "Card ending in {last4}.",
+      "noOverage": "Paying the extra at the end of the month is not in your plan.",
+      "change": "Change it in Credits"
+    },
+    "level": {
+      "title": "Level of AI",
+      "standard": "Standard",
+      "advanced": "Advanced",
+      "advancedBody": "Your plan includes the advanced AI: the most capable models.",
+      "changePlan": "Change plan",
+      "reason": {
+        "not_in_plan": "The advanced AI is not in your plan.",
+        "paused": "The advanced AI is paused for now.",
+        "not_configured": "The advanced AI is not set up on this platform.",
+        "needs_pack": "The advanced AI is used with bought credits: buy a pack to use it."
+      }
+    }
+  }
+}

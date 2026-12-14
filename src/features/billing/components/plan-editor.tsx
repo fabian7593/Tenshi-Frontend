@@ -15,6 +15,7 @@ import {
 } from "@/lib/i18n/translations";
 import { savePlanAction, savePriceAction } from "../actions/plans";
 import { DEFAULT_CURRENCY, decimalSeparator, minorDigits } from "../money";
+import type { AiPlanPiece, MarginsView } from "../plan-ai";
 import {
   EMPTY_DRAFT,
   EMPTY_PRICE,
@@ -29,6 +30,7 @@ import {
 import { priceFor, trialNote, waysOf, type PlanView } from "../plan-rules";
 import type { SeatPricing } from "./charge-field";
 import { FormSection } from "./form-section";
+import { PlanAi } from "./plan-ai";
 import { PlanBasics } from "./plan-basics";
 import { PlanCredits, PlanFeatures, PlanLimits } from "./plan-limits";
 import { PayWaySwitch } from "./pay-way-switch";
@@ -57,6 +59,7 @@ export function PlanEditor({
   plan,
   trialMode,
   creditsOn,
+  ai,
   seats,
   languages,
   can,
@@ -66,6 +69,8 @@ export function PlanEditor({
   trialMode: TrialPaymentMethod;
   /** The module credits is on: the plan can give credits each period. */
   creditsOn: boolean;
+  /** The module ai is on: the section "Artificial intelligence" (`null`: it is off). */
+  ai: { pieces: readonly AiPlanPiece[]; ragOn: boolean; margins: MarginsView | null } | null;
   seats: SeatPricing;
   /** The active languages of the platform: the name and the description can be written in each one. */
   languages: readonly string[];
@@ -104,6 +109,16 @@ export function PlanEditor({
   const ways = waysOf([preview]);
   const [way, chooseWay] = useState<string | null>(null);
   const previewPrice = priceFor(preview, way);
+  // The price of one period in dollars for the worst case: free without a price; a saved plan, as the backend counts it
+  const main = prices[0];
+  const priceUsd =
+    main === undefined
+      ? 0
+      : ai?.margins?.plan !== null && ai?.margins?.plan !== undefined
+        ? ai.margins.plan.priceUsd
+        : main.currency === "USD"
+          ? main.amount / 10 ** minorDigits("USD")
+          : null;
 
   const save = () => {
     setNotice(undefined);
@@ -171,6 +186,22 @@ export function PlanEditor({
               <PlanCredits draft={draft} onChange={setDraft} issues={issues} />
             </FormSection>
           ) : null}
+          {ai === null ? null : (
+            <FormSection id="ai" title={t("ai.title")} description={t("ai.body")}>
+              <PlanAi
+                ai={draft.ai}
+                onChange={(next) => {
+                  setDraft({ ...draft, ai: next });
+                }}
+                issues={issues}
+                pieces={ai.pieces}
+                creditsOn={creditsOn}
+                ragOn={ai.ragOn}
+                margins={ai.margins}
+                priceUsd={priceUsd}
+              />
+            </FormSection>
+          )}
           {plan !== null ? (
             <FormSection id="prices" title={t("prices.title")}>
               <PricesSection

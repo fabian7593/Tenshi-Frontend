@@ -768,6 +768,50 @@
         "remove": "Quitar créditos",
         "add": "Agregar créditos"
       },
+      "ai": {
+        "title": "Inteligencia artificial",
+        "body": "Qué trae este plan de la IA y cuánto.",
+        "advanced": "IA avanzada",
+        "advancedHint": "Los modelos más capaces. Solo para planes pagos: un plan gratis usa solo los modelos que no cuestan nada.",
+        "credits": "Créditos de IA al mes",
+        "creditsHint": "Vacío: el plan no da créditos.",
+        "rollover": "Lo que sobra se guarda, hasta",
+        "rolloverHint": "Vacío o 0: se pierden al final del mes.",
+        "rolloverTimes": "Con lo guardado, hasta {times}× los créditos de un mes a la vez.",
+        "overage": "Extra a fin de mes, hasta",
+        "overageHint": "Créditos que se usan ahora y se pagan con la próxima factura. Vacío o 0: apagado.",
+        "documents": "Archivos de fuentes",
+        "storageMb": "Espacio de fuentes (MB)",
+        "noLimitHint": "Vacío: sin límite.",
+        "piecesHint": "La plataforma vende estas piezas por plan: un plan sin una muestra «Cambiar de plan».",
+        "piece": {
+          "attachments": "Archivos en el chat",
+          "agents": "Agentes",
+          "complete": "Completar con IA",
+          "search": "Búsqueda por significado",
+          "share": "Compartir conversaciones"
+        },
+        "pieceHint": {
+          "attachments": "Adjuntar archivos a una conversación para que la IA los lea.",
+          "agents": "Agentes que trabajan solos y piden permiso para lo importante.",
+          "complete": "El botón que llena un formulario con una descripción corta.",
+          "search": "Ctrl+K encuentra lo que quieres decir, no solo las palabras exactas.",
+          "share": "Compartir una conversación con la empresa, en solo lectura."
+        },
+        "risk": {
+          "title": "¿Este plan puede perder plata?",
+          "good": "Bien",
+          "high": "Muy alto",
+          "later": "Al guardar",
+          "none": "Este plan no da créditos de IA: no cuesta nada en IA.",
+          "free": "Un plan gratis usa solo los modelos que no cuestan nada, como el local.",
+          "lifetime": "Sus créditos pueden costar {cost} cada mes y el plan se paga una vez: vende su IA en paquetes.",
+          "unknownPrice": "Sus créditos pueden costar {cost}. Su precio se revisa al guardar, en dólares.",
+          "cost": "Lo máximo que puede costar su IA: {cost} de {price} ({percent}).",
+          "rule": "Si todos los créditos se gastan en el modelo más caro del plan. El tope es {max} % de su precio.",
+          "highBody": "Pasa del {max} % de su precio: el plan no se guardará. Da menos créditos o sube el precio."
+        }
+      },
       "prices": {
         "title": "Precios",
         "firstTitle": "Primer precio",
