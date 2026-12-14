@@ -1,6 +1,6 @@
 # Phase 3: AI (levels, caps, chat, sources, agents, complete with AI, search, usage, prompts)
 
-Status: **step 2 in progress**. The plan and its visual direction were approved by the owner on 2026-12-12 (decisions
+Status: **step 3 in progress** (steps 2 and 2b approved). The plan and its visual direction were approved by the owner on 2026-12-12 (decisions
 d1 to d18, in the sketches `bocetos-fase3/index.html`, outside the repository). Every step still ends in the owner gate:
 summary, how it works, the app running locally, approval.
 
@@ -35,7 +35,7 @@ level, and how much is left?").
 | Step | Screens | Backend |
 | ---- | ------- | ------- |
 | **2. Levels, plans and caps** | P1 company AI settings (`/org/ai`); P2 the AI of a plan in the plan editor | `GET/PUT /me/credits/caps`, `GET /ai/tiers`, `GET /me/credits/auto-pay`, `GET /ai/features`, `GET /ai/margins`, `/plan/edit` |
-| 3. Chat | live answer (SSE) with Stop, cost of each answer, conversations, "Another answer" | `/ai/chat`, `/ai/conversations` |
+| **3. Chat** | P3 live answer (SSE) with Stop, cost of each answer, conversations, "Another answer"; P4 the sheet of a cap used up | `/ai/chat`, `/ai/conversations`, `POST /ai/conversations/:id/regenerate` (3.1.15), feedback |
 | 4. Sources | the sources of each space, limits and cost before an upload | `/rag/*` |
 | 5. Sharing | share a conversation read only, continue in my copy | `/ai/conversations/:id/share` |
 | 6. Agents | runs, approvals, history | `/ai/runs` |
@@ -101,6 +101,47 @@ price: "A free plan uses only the models that cost nothing". Without the module 
   backend refusal shows its message.
 - Both: texts in the five languages, phone at 390 px without horizontal scroll, light and dark, keyboard path.
 
+## 4b. Step 3 in detail
+
+### P3. The chat (`/ai/chat`, `/ai/chat/<id>`)
+
+Menu **Chat** (area app, module `ai`, `ai.create`; with companies, only inside one). The page answers 404 without the
+module or with the piece `chat` off (`GET /ai/features`).
+
+| Part | Reads / writes | Notes |
+| ---- | -------------- | ----- |
+| Conversations | `GET /ai/conversations?size=50`, `PATCH` / `DELETE /ai/conversations/:id` | Today and Earlier; rename and delete from a menu (`ai.update`, `ai.delete`); a panel on a phone |
+| The conversation | `GET /ai/conversations/:id` | 404 when it is not mine nor shared with me; `read_only` hides the box and the votes |
+| Live answer | `POST /ai/chat/stream` of the web → `POST /ai/chat` with `stream: true` | the web passes the SSE on (`start`, `delta`, `done`, `error`), the token never reaches the browser; a new conversation takes its address with `history.replaceState` |
+| Stop | the browser aborts its request; the web aborts its call | the backend keeps what was written (`stopped`) and charges only that; the screen keeps the text and reads the conversation back once saved |
+| Cost | `credits` of `done` and of each message (3.1.15) | under each answer; the credits left (`GET /me/credits`) under the box |
+| Another answer | `POST /ai/conversations/:id/regenerate` (3.1.15) | only the last answer; the new one replaces the old (stored as `replaced`) |
+| Useful / Not useful | `PUT` / `DELETE /ai/conversations/:id/messages/:messageId/feedback`, `GET /ai/feedback/options` | a reason and a comment for "not useful"; only with the piece `feedback` on |
+| Level | `GET /ai/tiers` | a choice only when more than one level is available |
+
+Decision d3: a small hook of our own (`useChatStream`), not a chat library. The Markdown of an answer is drawn with
+React (paragraphs, lists, headings, code, bold, citations), never as HTML.
+
+### P4. The sheet of a cap used up
+
+A `402 credit_cap` leaves the note of the sheet like any other 402: `cap` (`wallet` or `person`), `limit`, `used` and
+`resets_at`. The sheet says which cap, the numbers with a bar and the day it starts again. Who manages the billing (with
+companies, `organization.billing` and the modules `ai` and `credits`) gets **Change the caps** (`/org/ai`); the others,
+whom to ask. Buying credits does not raise a cap, so it is not offered for this reason. The question goes back to the box.
+
+### Acceptance criteria (step 3)
+
+- P3: without the module `ai` or with the chat off there is no menu entry and the page is 404; a member without
+  `ai.create` does not see it.
+- P3: the first words arrive while the model writes; Stop ends it and what was written stays, marked "Stopped", with
+  its cost; a reload shows the same conversation as the backend has it.
+- P3: the cost of each answer equals the credits the backend charged; the credits left go down by it.
+- P3: "Another answer" only on the last answer of a conversation of mine; the new answer replaces the old one.
+- P3: a vote is saved and can be taken back; a "not useful" asks a reason of the list of the backend.
+- P4: a cap used up opens the sheet with its reason and numbers; the question is not lost.
+- Both: texts in the five languages, phone at 390 px without horizontal scroll (the box over the tab bar), light and
+  dark, keyboard path (Enter sends, Shift+Enter is a new line), axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.
@@ -115,3 +156,7 @@ price: "A free plan uses only the models that cost nothing". Without the module 
   purchases a month and the most it spends a month) or use now and pay at the end of the month (only when the plan
   lends). Both charge the principal card; without one they wait with a link to add it, and a failed charge pauses the
   AI until "Charge again". e2e: `e2e/auto-pay.spec.ts` with its own mock (`e2e/mock-backend/auto-pay.ts`).
+- 2026-12-13: step 3 built. The backend lacked two things of the sketch, added as 3.1.15: the credits of each answer
+  (`credits` in the answer and on each message) and "Another answer" (`POST /ai/conversations/:id/regenerate`). Checked
+  on the multi-company demo with the local model: live answer, Stop, Another answer and the credits left going down.
+  e2e: `e2e/chat.spec.ts` with the chat of the mock (`e2e/mock-backend/ai-chat.ts`, streamed replies).

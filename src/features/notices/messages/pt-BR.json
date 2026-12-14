@@ -66,6 +66,18 @@
         "title": "Você atingiu um limite por enquanto",
         "body": "Este limite recomeça em {date}. Nenhum plano o aumenta: você poderá tentar de novo nessa data.",
         "bodyNoDate": "Este limite recomeça mais tarde. Nenhum plano o aumenta: tente de novo daqui a pouco."
+      },
+      "cap": {
+        "title": "Você atingiu o teto de IA deste mês",
+        "wallet": "Sua empresa usou {used, number} de {limit, number} créditos de IA este mês.",
+        "walletAll": "Sua empresa usou todos os créditos de IA deste mês.",
+        "person": "Você usou {used, number} de {limit, number} créditos de IA este mês.",
+        "personAll": "Você usou todos os seus créditos de IA deste mês.",
+        "none": "Você não tem créditos de IA este mês.",
+        "resets": "O teto recomeça em {date}.",
+        "askOwner": "Peça ao proprietário ou a um administrador da empresa para aumentá-lo.",
+        "action": "Mudar os tetos",
+        "bar": "Créditos de IA usados este mês"
       }
     }
   }

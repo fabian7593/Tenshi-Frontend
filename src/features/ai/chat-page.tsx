@@ -1,0 +1,62 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { LoadError, PageHeader } from "@/components/ui";
+import { can, hasModule } from "@/lib/session";
+import { requireContext } from "@/features/auth/server";
+import { getMyCredits, hasWallet } from "@/features/credits/server";
+import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { CONVERSATION_ID } from "./chat-rules";
+import { ChatScreen } from "./components/chat-screen";
+import { getAiFeatures, getAiTiers } from "./dal/ai";
+import { getConversation, getFeedbackOptions, listConversations } from "./dal/chat";
+
+const HREF = "/ai/chat";
+/** The levels of AI in the order the chat offers them: the standard one first. */
+const TIER_ORDER = ["standard", "advanced"];
+
+/**
+ * `/ai/chat` and `/ai/chat/<id>`: the chat of the AI (P3). It exists only with the module `ai` and the chat on (404
+ * otherwise); the menu shows it to who may ask the AI. The backend decides again whose each conversation is.
+ */
+export async function ChatPage({ conversationId }: { conversationId: string | null }) {
+  const { context } = await requireContext();
+  if (!hasModule(context, "ai")) notFound();
+  const access = await openPage(HREF);
+  if (access === null) return <NoAccess />;
+  if (conversationId !== null && !CONVERSATION_ID.test(conversationId)) notFound();
+  const session = access.session;
+  const features = await getAiFeatures(session);
+  if (!features.ok) return <LoadError />;
+  if (features.value.pieces.chat !== "on") notFound();
+  const voting = features.value.pieces.feedback === "on";
+  const [t, rows, conversation, tiers, options, wallet] = await Promise.all([
+    getTranslations("ai.chat"),
+    listConversations(session),
+    conversationId === null ? Promise.resolve(null) : getConversation(session, conversationId),
+    getAiTiers(session),
+    voting ? getFeedbackOptions(session) : Promise.resolve(null),
+    hasWallet(context) ? getMyCredits(session) : Promise.resolve(null),
+  ]);
+  if (conversation !== null && !conversation.ok) {
+    if (conversation.error.kind === "http" && conversation.error.status === 404) notFound();
+    return <LoadError />;
+  }
+  if (!rows.ok) return <LoadError />;
+  const usable = tiers.ok
+    ? TIER_ORDER.filter((tier) => tiers.value.some((item) => item.tier === tier && item.available))
+    : [];
+  return (
+    <>
+      <PageHeader title={t("title")} crumbs={await pageCrumbs(HREF)} />
+      <ChatScreen
+        key={conversationId ?? "new"}
+        conversation={conversation?.value ?? null}
+        rows={rows.value}
+        tiers={usable.length === 0 ? ["standard"] : usable}
+        available={wallet?.ok === true ? wallet.value.available : null}
+        feedback={options?.ok === true ? options.value : null}
+        rights={{ rename: can(context, "ai.update"), remove: can(context, "ai.delete") }}
+      />
+    </>
+  );
+}

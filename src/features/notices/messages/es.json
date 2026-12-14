@@ -66,6 +66,18 @@
         "title": "Llegaste a un límite por ahora",
         "body": "Este límite se reinicia el {date}. Ningún plan lo sube: puedes intentarlo de nuevo entonces.",
         "bodyNoDate": "Este límite se reinicia más adelante. Ningún plan lo sube: inténtalo en un rato."
+      },
+      "cap": {
+        "title": "Llegaste al tope de IA de este mes",
+        "wallet": "Tu empresa usó {used, number} de {limit, number} créditos de IA este mes.",
+        "walletAll": "Tu empresa usó todos sus créditos de IA de este mes.",
+        "person": "Usaste {used, number} de {limit, number} créditos de IA este mes.",
+        "personAll": "Usaste todos tus créditos de IA de este mes.",
+        "none": "No tienes créditos de IA este mes.",
+        "resets": "El tope se reinicia el {date}.",
+        "askOwner": "Pídele al propietario o a un administrador de la empresa que lo suba.",
+        "action": "Cambiar los topes",
+        "bar": "Créditos de IA usados este mes"
       }
     }
   }

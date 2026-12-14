@@ -12,11 +12,18 @@ import { NeedSheetHost } from "./need-sheet-host";
 const leave = (need: Need) => {
   document.cookie = `${NEED_COOKIE}=${encodeURIComponent(encodeNeed(need))}; path=/`;
 };
-const host = (canBuy = true) => (
-  <NeedSheetHost canBuyCredits={canBuy} canChangePlan seatOffer={<p>One more seat</p>} />
+const host = (canBuy = true, canCaps = false) => (
+  <NeedSheetHost
+    canBuyCredits={canBuy}
+    canChangePlan
+    canChangeCaps={canCaps}
+    seatOffer={<p>One more seat</p>}
+  />
 );
-const draw = (options: { canBuy?: boolean } = {}, locale: "en" | "es" | "ja" = "en") =>
-  renderIntl(host(options.canBuy), { locale });
+const draw = (
+  options: { canBuy?: boolean; canCaps?: boolean } = {},
+  locale: "en" | "es" | "ja" = "en",
+) => renderIntl(host(options.canBuy, options.canCaps), { locale });
 
 beforeEach(() => {
   path.now = "/documents";
@@ -93,5 +100,49 @@ describe("the sheet of a 402 for a seat", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+  });
+});
+
+describe("the sheet of a cap of the AI that is used up (phase 3)", () => {
+  it("says it was the cap of the company, how much was used and when it starts again; who sets the caps may change them", async () => {
+    path.now = "/ai/chat";
+    leave({
+      kind: "cap",
+      cap: "wallet",
+      limit: 2000,
+      used: 2000,
+      resetsAt: "2027-01-01T12:00:00.000Z",
+    });
+    draw({ canCaps: true });
+    const dialog = await screen.findByRole("dialog", { name: "You reached this month's AI cap" });
+    expect(dialog).toHaveTextContent("Your company used 2,000 of 2,000 AI credits this month.");
+    expect(dialog).toHaveTextContent("The cap starts again on January 1, 2027.");
+    expect(screen.getByTestId("need-cap-bar")).toBeInTheDocument();
+    // Buying credits does not raise a cap: the action is the caps
+    expect(screen.getByRole("link", { name: "Change the caps" })).toHaveAttribute(
+      "href",
+      "/org/ai",
+    );
+  });
+
+  it("a person who reached their own cap is told whom to ask, in their language", async () => {
+    leave({ kind: "cap", cap: "person", limit: 30, used: 30, resetsAt: null });
+    draw({ canCaps: false }, "es");
+    const dialog = await screen.findByRole("dialog", {
+      name: "Llegaste al tope de IA de este mes",
+    });
+    expect(dialog).toHaveTextContent(
+      "Usaste 30 de 30 créditos de IA este mes. Pídele al propietario",
+    );
+    expect(screen.queryByTestId("need-action")).toBeNull();
+  });
+
+  it("a cap of 0 says there is no AI, without a bar", async () => {
+    leave({ kind: "cap", cap: "person", limit: 0, used: 0, resetsAt: null });
+    draw({ canCaps: false });
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "You have no AI credits this month.",
+    );
+    expect(screen.queryByTestId("need-cap-bar")).toBeNull();
   });
 });

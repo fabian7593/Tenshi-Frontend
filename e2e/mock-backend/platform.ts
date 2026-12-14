@@ -14,6 +14,16 @@ export interface Reply {
   headers?: Record<string, string>;
   /** A file, not JSON (the PDF of a receipt). */
   raw?: { type: string; bytes: Buffer; disposition?: string };
+  /**
+   * A live answer (Server-Sent Events): the pieces are written [delayMs] apart, then what [last] gives. [closed] hears
+   * how many pieces were written when the client closed first (the "Stop" of the chat).
+   */
+  stream?: {
+    pieces: string[];
+    delayMs: number;
+    last?: () => string;
+    closed?: (written: number) => void;
+  };
 }
 export interface Call {
   method: string;

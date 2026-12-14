@@ -66,6 +66,18 @@
         "title": "You reached a limit for now",
         "body": "This limit starts again on {date}. No plan raises it: you can try again then.",
         "bodyNoDate": "This limit starts again later. No plan raises it: try again in a while."
+      },
+      "cap": {
+        "title": "You reached this month's AI cap",
+        "wallet": "Your company used {used, number} of {limit, number} AI credits this month.",
+        "walletAll": "Your company used all its AI credits for this month.",
+        "person": "You used {used, number} of {limit, number} AI credits this month.",
+        "personAll": "You used all your AI credits for this month.",
+        "none": "You have no AI credits this month.",
+        "resets": "The cap starts again on {date}.",
+        "askOwner": "Ask the owner or an admin of the company to raise it.",
+        "action": "Change the caps",
+        "bar": "AI credits used this month"
       }
     }
   }

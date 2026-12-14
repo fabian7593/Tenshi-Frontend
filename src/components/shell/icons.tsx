@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Briefcase,
   Menu,
+  MessagesSquare,
   Palette,
   Settings,
   ScrollText,
@@ -43,6 +44,7 @@ const icons: Record<string, LucideIcon> = {
   briefcase: Briefcase,
   // The AI: the chat and the settings of the company
   sparkles: Sparkles,
+  chat: MessagesSquare,
 };
 
 export function iconFor(name: string): LucideIcon {

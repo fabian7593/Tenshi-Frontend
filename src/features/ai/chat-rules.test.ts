@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { blocksOf, inlineOf } from "./answer-blocks";
+import {
+  byDay,
+  lastAnswerIndex,
+  readSse,
+  titleOf,
+  withCitations,
+  type ChatMessage,
+} from "./chat-rules";
+
+const message = (role: ChatMessage["role"], content = "x"): ChatMessage => ({
+  id: 1,
+  role,
+  kind: "message",
+  content,
+  credits: 0,
+  citations: [],
+  feedback: null,
+});
+
+describe("the live answer (Server-Sent Events)", () => {
+  it("reads whole events and keeps a cut one for the next piece", () => {
+    const first = readSse(
+      'event: start\ndata: {"conversation_id":"c-1"}\n\nevent: delta\ndata: {"te',
+    );
+    expect(first.events).toEqual([{ event: "start", data: '{"conversation_id":"c-1"}' }]);
+    const second = readSse(`${first.rest}xt":"Hi"}\n\nevent: done\r\ndata: {}\r\n\r\n`);
+    expect(second.events).toEqual([
+      { event: "delta", data: '{"text":"Hi"}' },
+      { event: "done", data: "{}" },
+    ]);
+    expect(second.rest).toBe("");
+  });
+
+  it("ignores comments and events without data, and joins data of several lines", () => {
+    expect(readSse(": ping\n\nevent: x\n\ndata: a\ndata: b\n\n").events).toEqual([
+      { event: "message", data: "a\nb" },
+    ]);
+  });
+});
+
+describe("the list of conversations", () => {
+  it("puts the ones used today first and the ones of before after, each as it came", () => {
+    const now = new Date(2026, 11, 13, 15, 0);
+    const rows = [
+      { id: "a", title: "A", updatedAt: new Date(2026, 11, 13, 9, 0).toISOString() },
+      { id: "b", title: "B", updatedAt: new Date(2026, 11, 12, 23, 59).toISOString() },
+      { id: "c", title: "C", updatedAt: "not a date" },
+    ];
+    const { today, earlier } = byDay(rows, now);
+    expect(today.map((row) => row.id)).toEqual(["a"]);
+    expect(earlier.map((row) => row.id)).toEqual(["b", "c"]);
+  });
+
+  it("titles a new conversation with the beginning of its question", () => {
+    expect(titleOf("  How do\n we  return? ")).toBe("How do we return?");
+    expect(titleOf("x".repeat(250))).toHaveLength(200);
+  });
+});
+
+describe("an answer", () => {
+  it("shows as citations only the sources it really has", () => {
+    expect(withCitations("Seven days [1]. Fresh food [2], not [7].", [1, 2])).toEqual([
+      { text: "Seven days " },
+      { cite: 1 },
+      { text: ". Fresh food " },
+      { cite: 2 },
+      { text: ", not [7]." },
+    ]);
+    expect(withCitations("No sources [1].", [])).toEqual([{ text: "No sources [1]." }]);
+  });
+
+  it("may be asked again only when it is the last message and follows a question", () => {
+    expect(lastAnswerIndex([message("user"), message("assistant")])).toBe(1);
+    expect(lastAnswerIndex([message("user")])).toBeNull();
+    expect(lastAnswerIndex([message("assistant")])).toBeNull();
+    expect(lastAnswerIndex([])).toBeNull();
+  });
+});
+
+describe("the Markdown of an answer", () => {
+  it("reads paragraphs, headings, lists and code into blocks, never HTML", () => {
+    const text =
+      "# Returns\nWithin **7 days**.\nUnopened only.\n\n- one\n- two\n1. first\n2) second\n```\n<b>x</b>\n```";
+    expect(blocksOf(text)).toEqual([
+      { kind: "heading", text: "Returns" },
+      { kind: "paragraph", lines: ["Within **7 days**.", "Unopened only."] },
+      { kind: "list", ordered: false, items: ["one", "two"] },
+      { kind: "list", ordered: true, items: ["first", "second"] },
+      { kind: "code", text: "<b>x</b>" },
+    ]);
+  });
+
+  it("an open fence (the answer is still coming) is code up to the end", () => {
+    expect(blocksOf("Look:\n```js\nconst a = 1;")).toEqual([
+      { kind: "paragraph", lines: ["Look:"] },
+      { kind: "code", text: "const a = 1;" },
+    ]);
+  });
+
+  it("reads bold and code inside a line", () => {
+    expect(inlineOf("Use **npm** and `ci` now")).toEqual([
+      { text: "Use " },
+      { bold: "npm" },
+      { text: " and " },
+      { code: "ci" },
+      { text: " now" },
+    ]);
+    expect(inlineOf("plain")).toEqual([{ text: "plain" }]);
+  });
+});

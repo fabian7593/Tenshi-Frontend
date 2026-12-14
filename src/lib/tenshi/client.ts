@@ -176,7 +176,15 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
     }
     if (call.binary === true) headers.set("accept", "*/*");
 
-    const deadline = AbortSignal.timeout(timeoutMs);
+    // A live answer may last longer than any deadline: for it the deadline only covers the wait for the headers
+    const waiting = call.stream === true ? new AbortController() : null;
+    const timer =
+      waiting === null
+        ? null
+        : setTimeout(() => {
+            waiting.abort();
+          }, timeoutMs);
+    const deadline = waiting?.signal ?? AbortSignal.timeout(timeoutMs);
     const signal = call.signal ? AbortSignal.any([deadline, call.signal]) : deadline;
 
     let response: Response;
@@ -198,9 +206,27 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
         signal,
       });
     } catch (cause) {
+      if (timer !== null) clearTimeout(timer);
       if (deadline.aborted) return err({ kind: "timeout", requestId, timeoutMs });
       const message = cause instanceof Error ? cause.name : "network error";
       return err({ kind: "network", requestId, message });
+    }
+    if (timer !== null) clearTimeout(timer);
+
+    // A live answer: its body is handed over unread (the caller reads it as it comes, and its signal stops it)
+    if (call.stream === true && response.ok) {
+      if (response.body === null) {
+        return err({
+          kind: "invalid_response",
+          requestId,
+          message: "the live answer has no body",
+          status: response.status,
+        });
+      }
+      return ok({
+        body: response.body,
+        contentType: response.headers.get("content-type") ?? "",
+      } as Output<S>);
     }
 
     if (call.redirect === "manual" && response.status >= 301 && response.status <= 308) {

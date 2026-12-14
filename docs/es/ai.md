@@ -1,7 +1,7 @@
-# IA: niveles, planes y topes del mes
+# IA: chat, niveles, planes y topes del mes
 
 Cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la gasta dentro de la empresa. Esta página crece con
-la fase 3 (después vienen el chat, las fuentes, los agentes y el uso). Todo esto es **opcional**: una app sin el módulo
+la fase 3 (después vienen las fuentes, los agentes y el uso). Todo esto es **opcional**: una app sin el módulo
 `ai` no muestra nada de esto, sin menú vacío ni dirección muerta.
 
 | Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                  |
@@ -14,6 +14,8 @@ la fase 3 (después vienen el chat, las fuentes, los agentes y el uso). Todo est
 | `AI.FREE_PLAN_PAID_MODELS` = `packs`     | un plan gratis usa los modelos de pago solo con créditos comprados              | —                                                                 |
 | `AI.FREE_PLAN_PAID_MODELS` = `never`     | un plan gratis usa solo los modelos que no cuestan nada                         | —                                                                 |
 | `AI.MARGIN.PLAN_MAX_PERCENT` (35)        | lo máximo del precio de un plan que puede costar su IA en el peor caso          | el tope de la revisión en el editor de planes                     |
+| `AI.FEATURES.CHAT` = `false`             | sin chat                                                                        | sin **Chat** en el menú, `/ai/chat` da 404                        |
+| `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                 |
 
 La web no lee esto de su propia configuración: pregunta `GET /ai/features`, `GET /ai/tiers` y `GET /me/context`, y manda
 el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
@@ -21,6 +23,51 @@ el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
 > **¿Es estándar?** Sí. Créditos incluidos por plan, con lo que sobra guardado y extra pagado, es como OpenAI, Anthropic,
 > GitHub Copilot y Cursor venden IA a equipos; un tope por espacio de trabajo y por miembro está en ChatGPT Enterprise,
 > Notion AI y Slack AI; un modelo estándar y uno avanzado según el plan es la división de siempre.
+
+## El chat: `/ai/chat`
+
+Menú **Chat** (área Espacio de trabajo), para quien puede usar la IA (`ai.create`). Con empresas es el chat de la empresa
+en la que entraste: las conversaciones son tuyas, dentro de esa empresa.
+
+| Pieza                   | Qué hace                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversaciones          | **Nueva conversación**, las de **Hoy** y las de **Antes**. Cada una se renombra o se borra para siempre desde su menú (⋯). En el teléfono se abren desde **Conversaciones**. |
+| Respuesta en vivo       | La respuesta se escribe mientras llega; **Detener** la corta. Lo escrito se queda, marcado **Detenida**, y solo eso se cobra.                                                |
+| Costo de cada respuesta | Debajo de cada respuesta, los créditos que gastó («4 créditos»); debajo de la caja, los créditos que quedan en la billetera.                                                 |
+| Otra respuesta          | Solo en la última respuesta: la misma pregunta otra vez, y la respuesta nueva toma el lugar de la vieja. Se cobran las dos; la vieja ya no se muestra.                       |
+| Copiar                  | Copia la respuesta tal como se escribió (Markdown).                                                                                                                          |
+| Útil / No útil          | **No útil** pregunta por qué (los motivos de `AI.FEEDBACK.REASONS`) y un comentario opcional. Si vuelves a tocar el voto, lo quitas.                                         |
+| Citas                   | Cuando la respuesta usó las fuentes de la empresa: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes.                                                             |
+| Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae.                                                                                                    |
+
+Cómo funciona: el navegador le pide a la web (`POST /ai/chat/stream`); la web le pide al backend con el token de la
+sesión y pasa la respuesta tal como llega (Server-Sent Events), así el token nunca llega al navegador. Una conversación
+nueva toma su dirección (`/ai/chat/<id>`) con las primeras palabras de la respuesta, así una recarga la conserva. Una
+conversación compartida contigo es de solo lectura (llega con compartir, paso 5).
+
+### Cuando la IA se niega
+
+| Qué pasó                                                         | Qué ve la persona                                                                                                                                                                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Se acabó el tope de la empresa (`402 credit_cap`, `cap: wallet`) | La hoja «Llegaste al tope de IA de este mes»: lo usado y el tope, una barra y el día en que vuelve a empezar. Quien maneja la facturación ve **Cambiar los topes** (`/org/ai`); los demás, a quién pedírselo. |
+| Se acabó su propio tope (rol o excepción, `cap: person`)         | La misma hoja, sobre su propio tope del mes.                                                                                                                                                                  |
+| La billetera no tiene créditos (`402 insufficient_credits`)      | La hoja de los créditos, con **Comprar créditos** para quien paga.                                                                                                                                            |
+| Cualquier otra cosa (demasiadas preguntas, la IA no disponible)  | Un mensaje arriba de la caja.                                                                                                                                                                                 |
+
+En todos los casos la pregunta vuelve a la caja, así no se pierde nada de lo escrito. Con el tope de la empresa, el
+backend además le avisa a quien maneja la facturación. Comprar créditos nunca sube un tope: por eso quien maneja la
+facturación ve **Cambiar los topes** y no **Comprar créditos** cuando la razón es un tope.
+
+### ¿Cuál elijo? (preguntar otra vez)
+
+| Quieres                                          | Usa                               | Ejemplo                                |
+| ------------------------------------------------ | --------------------------------- | -------------------------------------- |
+| Otra versión de la última respuesta              | **Otra respuesta**                | la misma pregunta, mejor redactada     |
+| Otra cosa sobre el mismo tema                    | una pregunta nueva                | «¿Y para restaurantes?»                |
+| Cortar una respuesta larga que va por mal camino | **Detener**, y una pregunta nueva | una lista de 40 cosas cuando querías 5 |
+
+> **¿Es estándar?** Sí. Respuesta en vivo con Detener, generar de nuevo la última respuesta, pulgar arriba y abajo con un
+> motivo, y conversaciones por día que se renombran y se borran es como funcionan ChatGPT, Claude y Gemini.
 
 ## La IA de una empresa: `/org/ai`
 
@@ -91,10 +138,15 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Toda la IA: módulo `ai` apagado.
 - Los topes: `CREDITS.CAPS.ENABLED=false` (la pestaña lo dice).
 - Las piezas que se venden por plan: con `AI.PLAN_FEATURES` vacío no salen sus interruptores.
+- El chat (`AI.FEATURES.CHAT=false`) o solo sus votos (`AI.FEATURES.FEEDBACK=false`).
 
 ## Dónde mirar en el código
 
 - `src/features/ai/`: la pestaña **IA** (`ai-page.tsx`), sus llamadas (`dal/caps.ts`, `dal/ai.ts`), la acción de los
   topes (`actions/caps.ts`) y sus reglas (`rules.ts`).
+- `src/features/ai/chat-page.tsx`: el chat. Sus llamadas (`dal/chat.ts`), la ruta que pasa la respuesta en vivo
+  (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), los hooks de la respuesta en vivo y de una conversación
+  (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), sus acciones (`actions/chat.ts`) y sus reglas puras
+  (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML).
 - `src/features/billing/plan-ai.ts` y `components/plan-ai.tsx`: la sección de IA del editor de planes y el peor caso.
 - Spec: `specs/120-phase-3-ai.md`.

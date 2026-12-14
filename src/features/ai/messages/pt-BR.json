@@ -1,7 +1,8 @@
 {
   "ai": {
     "nav": {
-      "title": "IA"
+      "title": "IA",
+      "chat": "Chat"
     },
     "page": {
       "title": "IA",
@@ -70,6 +71,60 @@
         "not_configured": "A IA avançada não está configurada nesta plataforma.",
         "needs_pack": "A IA avançada é usada com créditos comprados: compre um pacote para usá-la."
       }
+    },
+    "chat": {
+      "title": "Chat",
+      "listLabel": "Conversas",
+      "new": "Nova conversa",
+      "empty": "Suas conversas vão ficar aqui.",
+      "today": "Hoje",
+      "earlier": "Antes",
+      "more": "Mais de {title}",
+      "rename": "Renomear",
+      "renameTitle": "Renomear a conversa",
+      "renameLabel": "Nome",
+      "renamed": "Conversa renomeada",
+      "delete": "Excluir",
+      "deleteTitle": "Excluir esta conversa?",
+      "deleteBody": "As perguntas e respostas são excluídas para sempre. Não dá para desfazer.",
+      "deleted": "Conversa excluída",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "tierLabel": "Nível de IA",
+      "tier": {
+        "standard": "IA padrão",
+        "advanced": "IA avançada"
+      },
+      "startTitle": "Pergunte à IA",
+      "startBody": "Escreva uma pergunta. A resposta chega enquanto é escrita, e você pode pará-la quando quiser.",
+      "placeholder": "Escreva sua pergunta…",
+      "send": "Enviar",
+      "stop": "Parar",
+      "thinking": "Pensando…",
+      "stopped": "Parada",
+      "credits": "{count, plural, one {# crédito} other {# créditos}}",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "another": "Outra resposta",
+      "useful": "Útil",
+      "notUseful": "Não útil",
+      "thanks": "Obrigado por nos contar",
+      "feedbackTitle": "O que estava errado na resposta?",
+      "feedbackReason": "Motivo",
+      "feedbackComment": "Comentário (opcional)",
+      "feedbackSend": "Enviar",
+      "reason": {
+        "incorrect": "Está errada",
+        "incomplete": "Está incompleta",
+        "ignored_instructions": "Não fez o que pedi",
+        "wrong_sources": "Usou as fontes erradas",
+        "too_long": "É longa demais",
+        "unsafe": "É perigosa ou ofensiva",
+        "other": "Outra coisa"
+      },
+      "noSources": "As fontes da empresa não têm nada sobre esta pergunta.",
+      "available": "{count, plural, one {Resta # crédito} other {Restam # créditos}}",
+      "readOnly": "Esta conversa foi compartilhada com você: dá para ler, não para continuar."
     }
   }
 }

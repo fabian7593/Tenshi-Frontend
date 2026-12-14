@@ -44,6 +44,12 @@ export interface RequestOptions<S extends z.ZodType | undefined = undefined> {
    * JSON. An error answer is read as always.
    */
   binary?: boolean;
+  /**
+   * The answer is live (Server-Sent Events, the chat of the AI): a good answer is returned as `{ body, contentType }` and
+   * is not read here; the deadline only covers the wait for its headers, so a long answer is never cut. An error answer is
+   * read as always.
+   */
+  stream?: boolean;
   /** Access token of the user, sent as Bearer. */
   accessToken?: string;
   /** IP of the visitor, forwarded in X-Forwarded-For so the backend limits per visitor. */

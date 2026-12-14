@@ -1,4 +1,5 @@
 import type { Call, Reply } from "./platform";
+import { createAiChatMock } from "./ai-chat";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -51,10 +52,12 @@ const isCount = (value: unknown, min: number): value is number =>
 export function createAiMock() {
   let on = false;
   const caps = new Map<string, Caps>();
+  const chat = createAiChatMock();
 
   const reset = () => {
     on = false;
     caps.clear();
+    chat.reset();
   };
 
   const capsOf = (key: string): Caps => {
@@ -139,13 +142,14 @@ export function createAiMock() {
           { tier: "advanced", available: false, reason: "not_in_plan" },
         ],
       });
-    return null;
+    // The conversations are of the person in the company entered (or in their account)
+    return chat.route(call, `${who.organizationId ?? "-"}:${who.user.email}`);
   };
 
-  /** `/__ai`: `on` turns the module on. */
+  /** `/__ai`: `on` turns the module on; `chat` (`ok`, `cap`, `slow`) says how the next questions are answered. */
   const control = (body: Record<string, unknown>) => {
     if (typeof body.on === "boolean") on = body.on;
-    return { on };
+    return { on, ...chat.control(body) };
   };
 
   return { reset, route, control, isOn: () => on };

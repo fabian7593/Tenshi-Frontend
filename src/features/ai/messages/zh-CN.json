@@ -1,7 +1,8 @@
 {
   "ai": {
     "nav": {
-      "title": "AI"
+      "title": "AI",
+      "chat": "聊天"
     },
     "page": {
       "title": "AI",
@@ -70,6 +71,60 @@
         "not_configured": "此平台尚未设置高级 AI。",
         "needs_pack": "高级 AI 需使用购买的积分：请购买积分包后使用。"
       }
+    },
+    "chat": {
+      "title": "聊天",
+      "listLabel": "对话",
+      "new": "新对话",
+      "empty": "你的对话会显示在这里。",
+      "today": "今天",
+      "earlier": "更早",
+      "more": "{title}的更多操作",
+      "rename": "重命名",
+      "renameTitle": "重命名对话",
+      "renameLabel": "名称",
+      "renamed": "对话已重命名",
+      "delete": "删除",
+      "deleteTitle": "删除这个对话？",
+      "deleteBody": "其中的问题和回答会被永久删除，无法撤销。",
+      "deleted": "对话已删除",
+      "save": "保存",
+      "cancel": "取消",
+      "tierLabel": "AI 级别",
+      "tier": {
+        "standard": "标准 AI",
+        "advanced": "高级 AI"
+      },
+      "startTitle": "向 AI 提问",
+      "startBody": "写下一个问题。回答会边写边显示，你可以随时停止。",
+      "placeholder": "写下你的问题…",
+      "send": "发送",
+      "stop": "停止",
+      "thinking": "思考中…",
+      "stopped": "已停止",
+      "credits": "{count} 积分",
+      "copy": "复制",
+      "copied": "已复制",
+      "another": "换个回答",
+      "useful": "有用",
+      "notUseful": "没用",
+      "thanks": "感谢你的反馈",
+      "feedbackTitle": "这个回答哪里不好？",
+      "feedbackReason": "原因",
+      "feedbackComment": "备注（可选）",
+      "feedbackSend": "发送",
+      "reason": {
+        "incorrect": "内容错误",
+        "incomplete": "不完整",
+        "ignored_instructions": "没有按我说的做",
+        "wrong_sources": "用错了资料来源",
+        "too_long": "太长",
+        "unsafe": "不安全或冒犯",
+        "other": "其他"
+      },
+      "noSources": "公司的资料来源中没有关于这个问题的内容。",
+      "available": "剩余 {count} 积分",
+      "readOnly": "这个对话是别人分享给你的：你可以阅读，但不能继续。"
     }
   }
 }

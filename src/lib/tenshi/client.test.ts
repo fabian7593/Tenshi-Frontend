@@ -111,6 +111,62 @@ describe("a resumable upload", () => {
   });
 });
 
+describe("a live answer (stream)", () => {
+  const sse = (chunks: string[], delayMs = 0) =>
+    new ReadableStream<Uint8Array>({
+      async start(controller) {
+        for (const chunk of chunks) {
+          if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
+          controller.enqueue(new TextEncoder().encode(chunk));
+        }
+        controller.close();
+      },
+    });
+
+  it("hands the body over unread, and the deadline never cuts it after the headers", async () => {
+    const { client } = setup(
+      () =>
+        new Response(sse(["event: delta\ndata: {}\n\n", "event: done\ndata: {}\n\n"], 30), {
+          headers: { "content-type": "text/event-stream" },
+        }),
+      { timeoutMs: 20 },
+    );
+    const result = await client.request({ method: "POST", path: "/ai/chat", stream: true });
+    if (!result.ok) throw new Error("expected a live answer");
+    const { body, contentType } = result.value as {
+      body: ReadableStream<Uint8Array>;
+      contentType: string;
+    };
+    expect(contentType).toBe("text/event-stream");
+    const text = await new Response(body).text();
+    expect(text).toContain("event: done");
+  });
+
+  it("reads a refusal as always, so the hook of refused calls hears it", async () => {
+    const onHttpError = vi.fn();
+    const { client } = setup(() => json({ data: { reason: "credit_cap" } }, { status: 402 }), {
+      onHttpError,
+    });
+    const result = await client.request({ method: "POST", path: "/ai/chat", stream: true });
+    expect(!result.ok && result.error.kind === "http" && result.error.status).toBe(402);
+    expect(onHttpError).toHaveBeenCalledTimes(1);
+  });
+
+  it("still answers a timeout when the headers never come", async () => {
+    const { client } = setup(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => {
+            reject(new DOMException("aborted", "AbortError"));
+          });
+        }),
+      { timeoutMs: 20 },
+    );
+    const result = await client.request({ method: "POST", path: "/ai/chat", stream: true });
+    expect(!result.ok && result.error.kind).toBe("timeout");
+  });
+});
+
 describe("manual redirects", () => {
   it("hands the Location over instead of failing, only for http(s) addresses", async () => {
     const redirect = (location: string | null) => () =>

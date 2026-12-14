@@ -12,6 +12,8 @@ import type { ApiError } from "../tenshi/types";
  *   more seat, with its price.
  * - `upgrade`: a quota, a limit or a feature of the plan (any other `402`): the sheet offers "Change plan".
  * - `wait`: a quota that no plan raises (`429 quota_exceeded`): the sheet only says when the count starts again.
+ * - `cap`: a monthly cap of the AI the owner set is used up (`402 credit_cap`, phase 3): of the whole company (`wallet`) or
+ *   of the person; the sheet says which, how much was used and when it starts again. Buying credits does not raise it.
  *
  * Pure module (the server writes the note, the browser reads it).
  */
@@ -19,7 +21,14 @@ export type Need =
   | { kind: "credits"; cost: number | null; available: number | null }
   | { kind: "seats" }
   | { kind: "upgrade"; metric: string | null }
-  | { kind: "wait"; metric: string | null; resetsAt: string | null };
+  | { kind: "wait"; metric: string | null; resetsAt: string | null }
+  | {
+      kind: "cap";
+      cap: "wallet" | "person";
+      limit: number | null;
+      used: number | null;
+      resetsAt: string | null;
+    };
 
 /** The cookie that carries the note from the server to the browser. It holds no secret and lives for two minutes. */
 export const NEED_COOKIE = "tenshi_need";
@@ -32,6 +41,7 @@ export const NEED_MAX_AGE_SECONDS = 120;
 const REASON_NO_CREDITS = "insufficient_credits";
 const REASON_QUOTA = "quota_exceeded";
 const REASON_SEATS = "seats_limit";
+const REASON_CAP = "credit_cap";
 
 const METRIC = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
 
@@ -45,6 +55,10 @@ const metricOf = (data: Record<string, unknown>): string | null =>
   typeof data.metric === "string" && METRIC.test(data.metric) ? data.metric : null;
 
 const isCost = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
+
+/** A count of credits of a cap (0 is a cap too: "no AI"). */
+const countOf = (value: unknown): number | null =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 
 /** What the refused action costs: only when the refusal names one (`data.action`), because the text says "This action costs". */
 const costOf = (data: Record<string, unknown>): number | null =>
@@ -82,6 +96,15 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
   if (error.status === 402) {
     if (reason === REASON_NO_CREDITS)
       return { kind: "credits", cost: costOf(data), available: availableOf(data) };
+    if (reason === REASON_CAP) {
+      return {
+        kind: "cap",
+        cap: data.cap === "wallet" ? "wallet" : "person",
+        limit: countOf(data.limit),
+        used: countOf(data.used),
+        resetsAt: resetsAtOf(data, null, now),
+      };
+    }
     if (reason === REASON_SEATS && data.per_seat === true) return { kind: "seats" };
     return { kind: "upgrade", metric: metricOf(data) };
   }
@@ -96,10 +119,12 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
 }
 
 /**
- * The note as text for the cookie: `credits~<cost>~<available>`, `seats`, `upgrade~<metric>` or `wait~<metric>~<date>`
- * (empty parts are kept).
+ * The note as text for the cookie: `credits~<cost>~<available>`, `seats`, `upgrade~<metric>`, `wait~<metric>~<date>` or
+ * `cap~<wallet|person>~<limit>~<used>~<date>` (empty parts are kept).
  */
 export function encodeNeed(need: Need): string {
+  if (need.kind === "cap")
+    return `cap~${need.cap}~${String(need.limit ?? "")}~${String(need.used ?? "")}~${need.resetsAt ?? ""}`;
   if (need.kind === "credits")
     return `credits~${String(need.cost ?? "")}~${String(need.available ?? "")}`;
   if (need.kind === "seats") return "seats";
@@ -110,8 +135,19 @@ export function encodeNeed(need: Need): string {
 /** Reads the cookie back; anything that is not a note this module wrote is ignored (`null`). */
 export function decodeNeed(value: string | null | undefined): Need | null {
   if (value === undefined || value === null || value === "") return null;
-  const [kind, metric = "", resetsAt = ""] = value.split("~");
+  const [kind, metric = "", resetsAt = "", ...rest] = value.split("~");
   const safeMetric = METRIC.test(metric) ? metric : null;
+  if (kind === "cap") {
+    const count = (text: string) => (/^\d{1,15}$/.test(text) ? Number(text) : null);
+    const time = Date.parse(rest[1] ?? "");
+    return {
+      kind: "cap",
+      cap: metric === "wallet" ? "wallet" : "person",
+      limit: count(resetsAt),
+      used: count(rest[0] ?? ""),
+      resetsAt: Number.isNaN(time) ? null : new Date(time).toISOString(),
+    };
+  }
   if (kind === "credits") {
     const whole = (text: string) => (/^\d{1,15}$/.test(text) ? Number(text) : null);
     const cost = whole(metric);

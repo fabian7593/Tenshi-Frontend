@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import { Button, Sheet } from "@/components/ui";
+import { Button, Progress, Sheet } from "@/components/ui";
 import { joinSentences } from "@/lib/i18n/format";
 import { NEED_COOKIE, needFromCookies, type Need } from "@/lib/need";
 
@@ -25,14 +25,19 @@ function takeNeed(): Need | null {
  * to ask the owner or an admin. The text is the web's, never the `info` of the backend. When the refused call is an action
  * with a price, the refusal says what it costs and what there is: "This action costs 5 credits and you have 2". When one
  * more person does not fit in a plan paid per person, the sheet holds the offer of one more seat (`seatOffer`, of billing).
+ * When a monthly cap of the AI is used up (phase 3), it says whose cap (the company's or the person's), how much was used and
+ * when it starts again; buying credits does not raise a cap, so it offers "Change the caps" to who sets them.
  */
 export function NeedSheetHost({
   canBuyCredits,
   canChangePlan,
+  canChangeCaps,
   seatOffer,
 }: {
   canBuyCredits: boolean;
   canChangePlan: boolean;
+  /** Who sets the monthly caps of the AI of the company (its AI tab). */
+  canChangeCaps: boolean;
   /** "Buy 1 more seat", with its price, or whom to ask: it reads by itself what the person may do. */
   seatOffer: ReactNode;
 }) {
@@ -107,6 +112,26 @@ export function NeedSheetHost({
     title = t("upgrade.title");
     body = canChangePlan ? t("upgrade.body") : t("upgrade.askOwner");
     action = canChangePlan ? { href: "/billing/plans", label: t("upgrade.action") } : null;
+  } else if (need?.kind === "cap") {
+    title = t("cap.title");
+    const counted = need.limit !== null && need.used !== null;
+    const used =
+      need.limit === 0
+        ? t("cap.none")
+        : counted
+          ? t(`cap.${need.cap}`, { used: need.used ?? 0, limit: need.limit ?? 0 })
+          : t(`cap.${need.cap}All`);
+    const resets =
+      need.resetsAt === null
+        ? null
+        : t("cap.resets", {
+            date: format.dateTime(new Date(need.resetsAt), { dateStyle: "long" }),
+          });
+    body = joinSentences(
+      [used, resets, canChangeCaps ? null : t("cap.askOwner")].filter((part) => part !== null),
+      locale,
+    );
+    action = canChangeCaps ? { href: "/org/ai", label: t("cap.action") } : null;
   } else if (need?.kind === "wait") {
     title = t("wait.title");
     body =
@@ -130,6 +155,11 @@ export function NeedSheetHost({
       description={body}
     >
       {need?.kind === "seats" ? <div className="pt-2">{seatOffer}</div> : null}
+      {need?.kind === "cap" && need.limit !== null && need.limit > 0 && need.used !== null ? (
+        <div className="pt-2" data-testid="need-cap-bar">
+          <Progress label={t("cap.bar")} value={(need.used / need.limit) * 100} />
+        </div>
+      ) : null}
       <div
         className="flex flex-wrap items-center gap-3 pt-2"
         data-testid={`need-sheet-${need?.kind ?? "none"}`}

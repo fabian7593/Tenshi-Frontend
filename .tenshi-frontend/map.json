@@ -62,14 +62,21 @@
   {
     "name": "ai",
     "routes": [
+      "/ai/chat",
+      "/ai/chat/[id]",
       "/org/ai"
     ],
     "permissions": [
+      "ai.create",
+      "ai.delete",
+      "ai.update",
       "organization.billing",
       "organization.member_read"
     ],
     "operations": [
+      "GET /ai/conversations",
       "GET /ai/features",
+      "GET /ai/feedback/options",
       "GET /ai/margins",
       "GET /ai/tiers",
       "GET /me/credits/caps",
@@ -77,6 +84,9 @@
     ],
     "tests": [
       "ai/actions/caps.test.ts",
+      "ai/chat-rules.test.ts",
+      "ai/chat-stream.test.ts",
+      "ai/components/chat-screen.test.tsx",
       "ai/rules.test.ts"
     ]
   },
@@ -357,7 +367,9 @@
   {
     "name": "notices",
     "routes": [],
-    "permissions": [],
+    "permissions": [
+      "organization.billing"
+    ],
     "operations": [],
     "tests": [
       "notices/components/need-sheet-host.test.tsx",

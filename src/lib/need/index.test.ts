@@ -85,6 +85,41 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
     });
   });
 
+  it("a cap of the AI that is used up says whose cap, how much was used and when it starts again (not a plan)", () => {
+    const capOf = (data: Record<string, unknown>) =>
+      needOf(http(402, { reason: "credit_cap", ...data }), NOW);
+    expect(
+      capOf({
+        cap: "wallet",
+        source: "wallet",
+        limit: 2000,
+        used: 2000,
+        resets_at: "2027-01-01T00:00:00.000Z",
+      }),
+    ).toEqual({
+      kind: "cap",
+      cap: "wallet",
+      limit: 2000,
+      used: 2000,
+      resetsAt: "2027-01-01T00:00:00.000Z",
+    });
+    // The cap of the person (of their role or their own); 0 is "no AI", still a cap
+    expect(capOf({ cap: "person", source: "role", limit: 0, used: 0 })).toEqual({
+      kind: "cap",
+      cap: "person",
+      limit: 0,
+      used: 0,
+      resetsAt: null,
+    });
+    expect(capOf({ cap: "other", limit: -1, used: "x", resets_at: "soon" })).toEqual({
+      kind: "cap",
+      cap: "person",
+      limit: null,
+      used: null,
+      resetsAt: null,
+    });
+  });
+
   it("a quota 429 says when the count starts again: resets_at of the backend, else Retry-After", () => {
     const quota = { reason: "quota_exceeded", metric: "exports", limit: 10 };
     expect(
@@ -125,6 +160,8 @@ describe("the note in the cookie", () => {
     { kind: "upgrade", metric: null },
     { kind: "wait", metric: "exports", resetsAt: "2026-12-09T00:00:00.000Z" },
     { kind: "wait", metric: null, resetsAt: null },
+    { kind: "cap", cap: "wallet", limit: 2000, used: 1990, resetsAt: "2027-01-01T00:00:00.000Z" },
+    { kind: "cap", cap: "person", limit: 0, used: 0, resetsAt: null },
   ];
 
   it("is written and read back the same", () => {
@@ -138,6 +175,13 @@ describe("the note in the cookie", () => {
       expect(decodeNeed(bad)).toEqual({ kind: "credits", cost: null, available: null });
     expect(decodeNeed("upgrade~../etc")).toEqual({ kind: "upgrade", metric: null });
     expect(decodeNeed("wait~~garbage")).toEqual({ kind: "wait", metric: null, resetsAt: null });
+    expect(decodeNeed("cap~x~-1~<b>~soon")).toEqual({
+      kind: "cap",
+      cap: "person",
+      limit: null,
+      used: null,
+      resetsAt: null,
+    });
   });
 
   it("is found among the other cookies of the page", () => {

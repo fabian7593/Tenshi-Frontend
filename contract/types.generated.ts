@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Chat with the assistant, with the memory of a conversation
-         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored.
+         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer.
          */
         post: operations["postAiChat"];
         delete?: never;
@@ -279,6 +279,26 @@ export interface paths {
          * @description 3.1.10: deleted false when there was nothing to take back.
          */
         delete: operations["deleteAiConversationsByIdMessagesByMessageIdFeedback"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Another answer to the last question of one of my conversations
+         * @description 3.1.15: the last question is asked again, with the history before it, and answers like POST /ai/chat (JSON, or live with stream true; Stop works the same). The new answer takes the place of the last one, which is no longer shown or sent to the model (it stays in the export of the account). Only the owner (another one answers 404); 400 when the conversation does not end with an answer of the chat (a run of agents, or no answer yet). It is charged like any question.
+         */
+        post: operations["postAiConversationsByIdRegenerate"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -9882,7 +9902,34 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "conversation_id": "da6c55a8-53af-4f9a-a370-c4a1c715d385",
+                     *         "message_id": 812,
+                     *         "answer": "Our refund policy gives 30 days [1].",
+                     *         "finish_reason": "stop",
+                     *         "usage": {
+                     *           "input_tokens": 412,
+                     *           "output_tokens": 38,
+                     *           "total_tokens": 450
+                     *         },
+                     *         "model": "fake-chat",
+                     *         "provider": "fake",
+                     *         "latency_ms": 640,
+                     *         "citations": [
+                     *           {
+                     *             "n": 1,
+                     *             "document_id": 41,
+                     *             "source": "policies/refunds.md",
+                     *             "title": "Refunds",
+                     *             "chunk_index": 0,
+                     *             "excerpt": "Refunds take 30 days...",
+                     *             "from_agency": false,
+                     *             "attachment": false
+                     *           }
+                     *         ],
+                     *         "grounded": true,
+                     *         "credits": 4
+                     *       },
                      *       "info": "Chat with the assistant, with the memory of a conversation"
                      *     }
                      */
@@ -10482,6 +10529,96 @@ export interface operations {
                      *         "deleted": true
                      *       },
                      *       "info": "Take back what I said of an answer"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversationsByIdRegenerate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "stream": true,
+                 *       "tier": "standard"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description true: the answer comes in pieces (Server-Sent Events) */
+                    stream?: boolean;
+                    /**
+                     * @description The level of AI (default standard)
+                     * @enum {string}
+                     */
+                    tier?: "standard" | "advanced";
+                    /** @description Read the sources of my space too (default false; needs the module rag) */
+                    sources?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "conversation_id": "da6c55a8-53af-4f9a-a370-c4a1c715d385",
+                     *         "message_id": 812,
+                     *         "answer": "Our refund policy gives 30 days [1].",
+                     *         "finish_reason": "stop",
+                     *         "usage": {
+                     *           "input_tokens": 412,
+                     *           "output_tokens": 38,
+                     *           "total_tokens": 450
+                     *         },
+                     *         "model": "fake-chat",
+                     *         "provider": "fake",
+                     *         "latency_ms": 640,
+                     *         "citations": [
+                     *           {
+                     *             "n": 1,
+                     *             "document_id": 41,
+                     *             "source": "policies/refunds.md",
+                     *             "title": "Refunds",
+                     *             "chunk_index": 0,
+                     *             "excerpt": "Refunds take 30 days...",
+                     *             "from_agency": false,
+                     *             "attachment": false
+                     *           }
+                     *         ],
+                     *         "grounded": true,
+                     *         "credits": 4
+                     *       },
+                     *       "info": "Another answer to the last question of one of my conversations"
                      *     }
                      */
                     "application/json": {

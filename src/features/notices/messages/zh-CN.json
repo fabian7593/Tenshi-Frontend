@@ -66,6 +66,18 @@
         "title": "你暂时达到了限额",
         "body": "此限额将于 {date} 重置。任何套餐都无法提高它，请届时再试。",
         "bodyNoDate": "此限额稍后会重置。任何套餐都无法提高它，请过一会儿再试。"
+      },
+      "cap": {
+        "title": "已达到本月的 AI 上限",
+        "wallet": "你的公司本月已使用 {used, number} / {limit, number} 个 AI 积分。",
+        "walletAll": "你的公司已用完本月的 AI 积分。",
+        "person": "你本月已使用 {used, number} / {limit, number} 个 AI 积分。",
+        "personAll": "你已用完本月的 AI 积分。",
+        "none": "你本月没有 AI 积分。",
+        "resets": "上限将于 {date} 重置。",
+        "askOwner": "请联系公司的所有者或管理员提高上限。",
+        "action": "更改上限",
+        "bar": "本月已使用的 AI 积分"
       }
     }
   }

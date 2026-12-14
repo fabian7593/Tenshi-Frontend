@@ -714,6 +714,33 @@ export function createMockBackend(options: MockOptions) {
         }
       }
       record.status = value.status;
+      if (value.stream !== undefined) {
+        const live = value.stream;
+        response.writeHead(value.status, {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache",
+        });
+        let written = 0;
+        let open = true;
+        response.on("close", () => {
+          if (!open) return;
+          open = false;
+          live.closed?.(written);
+        });
+        const next = () => {
+          if (!open) return;
+          if (written === live.pieces.length) {
+            open = false;
+            response.end(live.last?.() ?? "");
+            return;
+          }
+          response.write(live.pieces[written] ?? "");
+          written += 1;
+          setTimeout(next, live.delayMs);
+        };
+        next();
+        return;
+      }
       if (value.raw !== undefined) {
         response.writeHead(value.status, {
           "content-type": value.raw.type,

@@ -160,6 +160,12 @@ export const OWNER: MockRole = {
     "organization.client_read": "all",
     "organization.client_manage": "all",
     "organization.client_transfer": "all",
+    // The AI (phase 3): the backend gives it to the owner; the menu shows it only with the module `ai` on
+    "ai.create": "all",
+    "ai.get_all": "all",
+    "ai.get_by_id": "all",
+    "ai.update": "all",
+    "ai.delete": "all",
   },
   kind: "template",
   basedOn: null,

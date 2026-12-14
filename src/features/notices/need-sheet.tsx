@@ -2,6 +2,7 @@ import { loadBilling, requireFrameContext } from "@/features/auth/server";
 import { SeatOffer } from "@/features/billing";
 import { canManageBilling } from "@/features/billing/server";
 import { hasWallet } from "@/features/credits/server";
+import { can, hasModule } from "@/lib/session";
 import { NeedSheetHost } from "./components/need-sheet-host";
 
 /**
@@ -18,6 +19,13 @@ export async function NeedSheet() {
     <NeedSheetHost
       canBuyCredits={manage && hasWallet(context)}
       canChangePlan={manage && billing.available}
+      canChangeCaps={
+        context.tenancy === "multi" &&
+        context.organization !== null &&
+        hasModule(context, "ai") &&
+        hasModule(context, "credits") &&
+        can(context, "organization.billing")
+      }
       seatOffer={<SeatOffer bare />}
     />
   );
