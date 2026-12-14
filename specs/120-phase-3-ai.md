@@ -40,6 +40,8 @@ level, and how much is left?").
 | **3b. Chat polish** | the live answer at an even pace; the page follows its end, with "Go to the end"; "Why it cost this" (the tokens of each answer); "How the AI charges" on `/credits`; the chip of the top bar read again after an answer; the sheet of an own cap without "Change the caps" | `usage` of each message (3.1.16) |
 | 4. Sources and the context of a company | the sources of each space, limits and cost before an upload; the instructions of a company (or an agency, or a client space) and of each person, sent with every question, with what they add to each message (d21) | `/rag/*`; instructions of a company and of a person (new) |
 | 4b. The context of a chat | how full the context of a conversation is; "Summarize and go on", by hand and by itself near the limit, with its cost; no silent cut of the old messages (d22) | the summary of a conversation (new) |
+| 4c. What the AI may use | the company chooses, for its sources, the general knowledge of the model and the web: off, on, or the choice of each person (with its default); the chat shows the switches left to choose and a lock on the rest; what does not come from the sources says so; the web cited with its links (d25) | a policy of the company (new); a minimum score for the search of the sources; a web search provider (new) |
+| 4d. The rules of a company | the topic of the business, competitors, forbidden topics and words, no promises the sources do not make, harmful content; the message for a question out of bounds; the questions stopped, for the owner (d26) | the rules of a company (new), checked before and after the model as guardrails |
 | 5. Agents | the AI uses the app: the tools of the app with the person's own permissions, approval for what changes data, runs and their history | `/ai/runs`, tools (MCP) |
 | 6. Reports with AI | ask the data in words: a catalog of the tables, fields and relations each app opens to the AI (read only, the company and the permissions forced by Tenshi, d20); the answer as text, a table and a chart; save it as a dashboard that runs again live; export CSV, Excel, PDF or PowerPoint | catalog and query of reports, dashboards, exports (new) |
 | 7. Usage and spend | credits and tokens in one view; my cap; automatic payment | `/ai/usage/summary`, `/me/credits/auto-pay` |
@@ -71,6 +73,68 @@ level, and how much is left?").
   visible and deletable.
 - **d24, the order**: what each step needs first (the chat polished, the context, the agents that use the app, reports
   on top of the agents, then usage, platform and the rest).
+
+**Decisions approved on 2026-12-14** (after trying the sources in the chat: "it should not answer only from
+the sources", and "a business must keep its AI on its business"):
+
+- **d25, what the AI may use.** Three kinds of knowledge that combine: the **sources** (the files of the space and the
+  ones attached), the **general knowledge** of the model, and the **web**. Three levels decide, as Microsoft does (the
+  admin policy "Allow web search in Copilot", and the person's web toggle only while the admin allows it; per agent in
+  Copilot Studio, "Allow ungrounded responses" and "Web search"):
+  - the SaaS (configuration and plan): which ones exist; the web only with a search provider;
+  - the company (its AI page, `/org/ai`): each one **off**, **on**, or **each person chooses** (with its default);
+  - the person: the switches the company left to choose; the others show a lock ("Set by your company").
+
+  The choices, in words:
+
+  | Choice | Answers with | For |
+  | --- | --- | --- |
+  | Only our files | the sources; nothing found → "I don't know" (today's sources mode) | policies, prices, support |
+  | Our files first (proposed default) | the sources that pass a minimum score, cited; the rest from the model, marked "Not in your sources" | the daily work of a team |
+  | General knowledge only | the model (today with the switch off) | writing, ideas |
+  | Also the web | the above plus web results, cited with their link | news, prices of the market |
+
+  The web goes through a provider behind an interface: SearXNG (open source, run by the SaaS, free) for development and
+  small installs; a paid search API or the native search of a model provider when the SaaS configures one. A search
+  costs credits, and the web is off until the SaaS has a provider and the company turns it on. The search of the
+  sources gets a minimum score (today it has none), so "Our files first" adds no tokens when nothing is relevant.
+- **d26, the rules of a company.** Today every call has the guardrails of the backend (OWASP Top 10 for LLM
+  applications, on by default), the instructions of the company (free text the model follows, not a check) and the
+  safety of the model itself, which varies by model. New: rules with structure, as Amazon Bedrock Guardrails (denied
+  topics, word filters, content filters, a grounding check) and Salesforce Agentforce (topics with a scope) do:
+
+  | Rule | What it does | By default |
+  | --- | --- | --- |
+  | Topic of the business | one line on what the business does; the work of the team stays allowed (emails, summaries, translations); the rest gets the message for out of bounds | offered at the first setup |
+  | Competitors | names: never recommend, compare nor criticize them | the list empty |
+  | Speak well of the company | never criticizes the business nor its products | on |
+  | Forbidden topics | each with one line and an example | empty |
+  | Blocked words | exact words, in the question and the answer | empty |
+  | No promises | prices, discounts, refunds or deadlines only when a source says them | on |
+  | Harmful content | hate, sexual, violence, self-harm, crimes | always on; a company may only make it stricter |
+  | Message for out of bounds | the text the person reads, editable | "I can only help with <business>." |
+
+  Why these defaults: public cases of company chatbots, such as an airline held liable in 2024 for a refund policy its
+  chatbot made up, a car dealer's chatbot that "agreed" to sell a car for 1 dollar and wrote code, and a delivery
+  company's chatbot that criticized its own company.
+
+  How they are checked, in layers (the usual "defense in depth"):
+  1. a block of rules at the end of the system prompt, after the instructions of the company and of the person, which
+     cannot undo it (about 150 tokens a message);
+  2. before the model: the words in code (free); the topic, the forbidden topics and harmful content with a small
+     classifier (a local model such as Llama Guard with Ollama costs nothing; with a paid provider it costs a few tokens,
+     shown in "Why it cost this");
+  3. after the model: the words and the names of the competitors again; an answer that breaks a rule becomes the message
+     for out of bounds.
+
+  A question stopped is not charged (only the classifier, when it is paid) and is recorded without its text (rule,
+  person, date): the owner sees **Questions stopped** to tune the rules. Who edits them: who manages the AI of the
+  company; an agency may share its rules with its clients, as the instructions; the SaaS sets the floor and the defaults
+  (`AI.RULES`, asked by `tenshi-ai-setup`). They apply to the chat, the agents (step 5), the reports (step 6) and
+  Complete with AI (step 9).
+- **d27, the order with d25 and d26.** 4b the context of a chat, 4c what the AI may use, 4d the rules, then the agents,
+  which inherit both. A chat for the customers of a company (on its website, as Intercom Fin) is not in phase 3: it goes
+  to phase 4, with "Only our files" and the rules on by default.
 
 ## 4. Step 2 in detail
 

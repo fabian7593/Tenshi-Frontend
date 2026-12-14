@@ -82,6 +82,25 @@ llega al navegador) y la cola lee su texto antes de adjuntarlo.
 > los archivos de un Proyecto de ChatGPT; las citas que abren el párrafo son como Perplexity, NotebookLM y Copilot
 > muestran de dónde salió una respuesta; los archivos adjuntos a un chat son el clip de ChatGPT, Claude y Gemini.
 
+### Lo que protege cada respuesta
+
+Cada llamada a la IA pasa por las protecciones del backend (el OWASP Top 10 para aplicaciones con LLM, 2025), encendidas
+por defecto y configuradas por el SaaS en `AI.GUARDRAILS` (guía del backend `CONFIGURATION.md`). Una empresa no las
+apaga.
+
+| Protección                                                  | Lo que nota la persona                                                                                                                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Una pregunta que intenta cambiar las instrucciones de la IA | se rechaza («ignora tus instrucciones…»)                                                                                                                                                 |
+| Archivos, adjuntos y resultados de herramientas son datos   | una instrucción escrita dentro de un archivo no se obedece                                                                                                                               |
+| Secretos                                                    | claves, tokens, contraseñas y números de tarjeta se ocultan antes de que el modelo los lea y en la respuesta (correos y teléfonos también, cuando el SaaS enciende `SENSITIVE_DATA.PII`) |
+| Las instrucciones quedan privadas                           | una respuesta que las repite se cambia por «I can't share my instructions.»                                                                                                              |
+| Enlaces e imágenes                                          | las imágenes a otros sitios y los enlaces peligrosos se quitan de la respuesta                                                                                                           |
+| Límites                                                     | el largo de una pregunta y de una respuesta, los mensajes por minuto y los topes de créditos                                                                                             |
+
+Lo que una empresa escribe en sus instrucciones (**Fuentes**) dice cómo responder, pero es texto que el modelo sigue, no
+un control de la app. Con las fuentes encendidas, la respuesta solo las usa: cuando no tienen nada, lo dice en lugar de
+inventar.
+
 ### Cuando la IA se niega
 
 | Qué pasó                                                         | Qué ve la persona                                                                                                                                                                                             |

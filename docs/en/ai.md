@@ -81,6 +81,24 @@ reaches the browser) and its text is read by the queue before it is attached.
 > Copilot and the files of a ChatGPT Project; citations that open the passage are how Perplexity, NotebookLM and Copilot
 > show where an answer came from; files attached to one chat are the paperclip of ChatGPT, Claude and Gemini.
 
+### What protects every answer
+
+Every call to the AI goes through the guardrails of the backend (the OWASP Top 10 for LLM applications, 2025), on by
+default and set by the SaaS in `AI.GUARDRAILS` (backend guide `CONFIGURATION.md`). A company does not turn them off.
+
+| Protection                                                 | What the person notices                                                                                                                                                |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A question that tries to change the instructions of the AI | it is refused ("ignore your instructions…")                                                                                                                            |
+| Files, attachments and tool results are data               | an instruction written inside a file is not followed                                                                                                                   |
+| Secrets                                                    | keys, tokens, passwords and card numbers are hidden before the model reads them and in the answer (emails and phones too, when the SaaS turns `SENSITIVE_DATA.PII` on) |
+| The instructions stay private                              | an answer that repeats them becomes "I can't share my instructions."                                                                                                   |
+| Links and images                                           | images to other sites and dangerous links are removed from the answer                                                                                                  |
+| Limits                                                     | the length of a question and an answer, the messages per minute and the caps of credits                                                                                |
+
+What a company writes in its instructions (**Sources**) says how to answer, but it is text the model follows, not a
+check made by the app. With the sources on, the answer only uses them: when they have nothing, it says so instead of
+inventing.
+
 ### When the AI is refused
 
 | What happened                                                       | What the person sees                                                                                                                                                                 |
