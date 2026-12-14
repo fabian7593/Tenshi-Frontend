@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ErrorView } from "@/lib/api-error";
-import { readSse, type ChatAnswer, type ChatCitation } from "../chat-rules";
+import { readSse, revealStep, tokensOf, type ChatAnswer, type ChatCitation } from "../chat-rules";
 
 /** A question of the chat, or "Another answer" to the last question of a conversation. */
 export type ChatAsk =
@@ -51,6 +51,7 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     answer: textOf(data.answer) ?? "",
     finishReason: textOf(data.finish_reason) ?? "stop",
     credits: countOf(data.credits),
+    tokens: tokensOf(record(data.usage)),
     citations,
   };
 }
@@ -65,15 +66,71 @@ async function refusalOf(response: Response): Promise<ErrorView> {
   }
 }
 
+/** The longest an answer that already came waits for the even pace to show it all (a hidden tab draws no frames). */
+const CATCH_UP_MS = 2000;
+
+/** Show the text at an even pace, unless the person asked the system for less motion or there are no frames to draw. */
+const paced = () =>
+  typeof window.requestAnimationFrame === "function" &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /**
  * The live answer of the chat (decision d3: a small hook of our own, read top to bottom). `ask` sends a question or asks
- * for another answer through the route of the web and gives the text as it comes (`live`); it resolves with how the answer
- * ended. `stop` is the "Stop" of the person: the request is aborted, the model stops and what was written is kept.
- * [onStart] hears the conversation as soon as the backend says it (a new conversation has its id with the first piece).
+ * for another answer through the route of the web and gives the text as it comes (`live`), at an even pace (revealStep);
+ * it resolves with how the answer ended, once all of it is shown. `stop` is the "Stop" of the person: the request is
+ * aborted, the model stops and what was written is kept. [onStart] hears the conversation as soon as the backend says it
+ * (a new conversation has its id with the first piece).
  */
 export function useChatStream() {
   const [live, setLive] = useState<string | null>(null);
   const running = useRef<AbortController | null>(null);
+  // What came, how much of it is shown, the frame that shows more, and who waits for the end of it
+  const received = useRef("");
+  const shown = useRef(0);
+  const frame = useRef<number | null>(null);
+  const waiting = useRef<(() => void) | null>(null);
+
+  const halt = () => {
+    if (frame.current !== null) window.cancelAnimationFrame(frame.current);
+    frame.current = null;
+  };
+  const showAll = () => {
+    halt();
+    shown.current = received.current.length;
+    setLive(received.current);
+    waiting.current?.();
+    waiting.current = null;
+  };
+  const tick = () => {
+    frame.current = null;
+    shown.current = revealStep(shown.current, received.current);
+    setLive(received.current.slice(0, shown.current));
+    if (shown.current < received.current.length) frame.current = window.requestAnimationFrame(tick);
+    else {
+      waiting.current?.();
+      waiting.current = null;
+    }
+  };
+  const push = (text: string) => {
+    received.current = text;
+    if (!paced()) showAll();
+    else frame.current ??= window.requestAnimationFrame(tick);
+  };
+  /** Resolves when all that came is shown (at most CATCH_UP_MS later). */
+  const shownAll = () =>
+    new Promise<void>((resolve) => {
+      if (shown.current >= received.current.length) {
+        resolve();
+        return;
+      }
+      const timer = window.setTimeout(showAll, CATCH_UP_MS);
+      waiting.current = () => {
+        window.clearTimeout(timer);
+        resolve();
+      };
+    });
+
+  useEffect(() => halt, []);
 
   async function ask(
     request: ChatAsk,
@@ -84,6 +141,9 @@ export function useChatStream() {
     running.current = stopper;
     let conversationId = request.conversationId;
     let text = "";
+    halt();
+    received.current = "";
+    shown.current = 0;
     setLive("");
     try {
       const response = await fetch("/ai/chat/stream", {
@@ -112,8 +172,9 @@ export function useChatStream() {
             if (conversationId !== null) onStart?.(conversationId);
           } else if (event.event === "delta") {
             text += textOf(data.text) ?? "";
-            setLive(text);
+            push(text);
           } else if (event.event === "done") {
+            await shownAll();
             return { kind: "done", answer: answerOf(data) };
           } else if (event.event === "error") {
             return { kind: "failed", view: UNAVAILABLE, conversationId };
@@ -127,6 +188,7 @@ export function useChatStream() {
         : { kind: "failed", view: UNAVAILABLE, conversationId };
     } finally {
       if (running.current === stopper) running.current = null;
+      halt();
       setLive(null);
     }
   }

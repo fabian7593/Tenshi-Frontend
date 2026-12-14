@@ -26,7 +26,8 @@ function takeNeed(): Need | null {
  * with a price, the refusal says what it costs and what there is: "This action costs 5 credits and you have 2". When one
  * more person does not fit in a plan paid per person, the sheet holds the offer of one more seat (`seatOffer`, of billing).
  * When a monthly cap of the AI is used up (phase 3), it says whose cap (the company's or the person's), how much was used and
- * when it starts again; buying credits does not raise a cap, so it offers "Change the caps" to who sets them.
+ * when it starts again; buying credits does not raise a cap, so it offers "Change the caps" to who sets the cap of the
+ * company. A person's own cap is raised by someone above them, so the sheet says whom to ask.
  */
 export function NeedSheetHost({
   canBuyCredits,
@@ -114,6 +115,8 @@ export function NeedSheetHost({
     action = canChangePlan ? { href: "/billing/plans", label: t("upgrade.action") } : null;
   } else if (need?.kind === "cap") {
     title = t("cap.title");
+    // Only the cap of the company is raised by who manages the billing: nobody raises their own cap
+    const raises = canChangeCaps && need.cap === "wallet";
     const counted = need.limit !== null && need.used !== null;
     const used =
       need.limit === 0
@@ -128,10 +131,10 @@ export function NeedSheetHost({
             date: format.dateTime(new Date(need.resetsAt), { dateStyle: "long" }),
           });
     body = joinSentences(
-      [used, resets, canChangeCaps ? null : t("cap.askOwner")].filter((part) => part !== null),
+      [used, resets, raises ? null : t("cap.askOwner")].filter((part) => part !== null),
       locale,
     );
-    action = canChangeCaps ? { href: "/org/ai", label: t("cap.action") } : null;
+    action = raises ? { href: "/org/ai", label: t("cap.action") } : null;
   } else if (need?.kind === "wait") {
     title = t("wait.title");
     body =

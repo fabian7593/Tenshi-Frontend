@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { CREDITS_CHANGED } from "@/lib/credits-changed";
 import { loadChipAction } from "../actions/wallet";
 
 const REFRESH_MS = 60_000;
@@ -12,7 +13,8 @@ const REFRESH_MS = 60_000;
 /**
  * The balance chip of the top bar: the available credits, a link to the wallet. The server decides if it exists: with the
  * module off, no company entered or no right to read, the action answers `null` and nothing is drawn. It reads again when the
- * page changes and every minute while the tab is visible; a failed read keeps the last number.
+ * page changes, when the page says its credits changed (an answer of the AI) and every minute while the tab is visible; a
+ * failed read keeps the last number.
  */
 export function CreditsChip() {
   const t = useTranslations("credits.chip");
@@ -35,10 +37,12 @@ export function CreditsChip() {
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") refresh();
     }, REFRESH_MS);
+    window.addEventListener(CREDITS_CHANGED, refresh);
     return () => {
       alive = false;
       window.clearTimeout(first);
       window.clearInterval(timer);
+      window.removeEventListener(CREDITS_CHANGED, refresh);
     };
   }, [pathname]);
 

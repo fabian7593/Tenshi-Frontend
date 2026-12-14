@@ -146,7 +146,14 @@
         "refund": "Credits returned, for example after a refunded payment.",
         "adjust": "A manual correction made by the platform, always with a reason."
       },
-      "loadError": "The credits could not be loaded."
+      "loadError": "The credits could not be loaded.",
+      "aiCost": {
+        "title": "How the AI charges",
+        "tokens": "The AI charges for what it reads and what it writes, counted in tokens (pieces of words).",
+        "read": "What it reads is your question, the earlier part of the conversation and the instructions: each message of a long conversation costs more. Start a new one when you change topic.",
+        "hold": "Before it answers, a little more than it could cost is reserved; at the end the real cost is charged and the rest comes back (Reserve and Release in the history).",
+        "where": "Under each answer of the chat you see what it cost, and why."
+      }
     },
     "platform": {
       "packs": {
@@ -217,8 +224,8 @@
       "rates": {
         "metaTitle": "Credit rates",
         "title": "Credit rates",
-        "description": "How many credits each million tokens cost, per provider and model. Phase 3 (AI calls) uses these rates; today they are only stored and shown here.",
-        "notice": "These rates are used by the AI calls that arrive in phase 3. Changing them now does not move any balance.",
+        "description": "How many credits each million tokens cost, per provider and model. Every AI call is charged with the rate of its model.",
+        "notice": "A change applies to the next calls; what was already charged does not change.",
         "new": "New rate",
         "empty": "There are no rates yet.",
         "provider": "Provider",

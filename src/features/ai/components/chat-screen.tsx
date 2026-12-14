@@ -1,10 +1,10 @@
 "use client";
 
-import { MessagesSquare } from "lucide-react";
+import { ArrowDown, MessagesSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Button, cn, InlineAlert, Select, Sheet } from "@/components/ui";
+import { Button, cn, IconButton, InlineAlert, Select, Sheet } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { frontendConfig } from "../../../../tenshi-web.config";
 import { lastAnswerIndex, type ConversationRow, type ConversationView } from "../chat-rules";
@@ -13,6 +13,7 @@ import { Composer } from "./composer";
 import { ConversationList, type ListRights } from "./conversation-list";
 import type { FeedbackOptions } from "./feedback-buttons";
 import { useChatThread } from "./use-chat-thread";
+import { useStickToBottom } from "./use-stick-to-bottom";
 
 /**
  * On a phone the tab bar is fixed at the bottom: the box of the question stays over it (with the menu as tabs), and the
@@ -50,17 +51,19 @@ export function ChatScreen({
   const thread = useChatThread({ conversation, rows: firstRows, available: firstAvailable });
   const [tier, setTier] = useState(tiers[0] ?? "standard");
   const [panel, setPanel] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const stick = useStickToBottom(threadRef);
   const readOnly = conversation?.readOnly === true;
   const title =
     thread.rows.find((row) => row.id === thread.conversationId)?.title ??
     (thread.conversationId === null ? t("new") : "");
   const last = lastAnswerIndex(thread.messages);
 
-  // The newest text stays in sight while the answer comes
+  // A conversation opens at its end; while an answer comes the page follows it (useStickToBottom)
+  const { follow } = stick;
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [thread.messages.length, thread.live]);
+    follow();
+  }, [follow, thread.conversationId]);
 
   const list = (
     <ConversationList
@@ -124,7 +127,12 @@ export function ChatScreen({
             </span>
           )}
         </header>
-        <div className="flex flex-1 flex-col gap-4" aria-live="polite" data-testid="chat-thread">
+        <div
+          ref={threadRef}
+          className="flex flex-1 flex-col gap-4"
+          aria-live="polite"
+          data-testid="chat-thread"
+        >
           {thread.messages.length === 0 && thread.live === null ? (
             <div className="m-auto flex max-w-md flex-col items-center gap-2 py-10 text-center">
               <MessagesSquare className="size-8 text-accent" aria-hidden />
@@ -145,6 +153,7 @@ export function ChatScreen({
                 onAgain={
                   index === last && message.id !== null && !readOnly && !thread.busy
                     ? () => {
+                        stick.follow(true);
                         void thread.again(tier);
                       }
                     : null
@@ -153,7 +162,6 @@ export function ChatScreen({
             );
           })}
           {thread.live === null ? null : <LiveAnswer text={thread.live} onStop={thread.stop} />}
-          <div ref={end} />
         </div>
         {thread.error === null ? null : (
           <InlineAlert tone="danger">{errors.text(thread.error)}</InlineAlert>
@@ -162,11 +170,25 @@ export function ChatScreen({
           <p className="m-0 text-sm text-muted">{t("readOnly")}</p>
         ) : (
           <div className={cn("sticky bottom-0 flex flex-col gap-1 bg-bg pb-2 pt-1", OVER_TABS)}>
+            {stick.away ? (
+              <IconButton
+                label={t("toEnd")}
+                variant="filled"
+                className="absolute -top-12 left-1/2 -translate-x-1/2 rounded-full shadow-md"
+                onClick={() => {
+                  stick.follow(true);
+                }}
+                data-testid="chat-to-end"
+              >
+                <ArrowDown aria-hidden />
+              </IconButton>
+            ) : null}
             <Composer
               busy={thread.busy}
               disabled={false}
               draft={thread.draft}
               onSend={(message) => {
+                stick.follow(true);
                 void thread.send(message, tier);
               }}
             />

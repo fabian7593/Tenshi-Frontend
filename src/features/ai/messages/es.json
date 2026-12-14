@@ -124,7 +124,11 @@
       },
       "noSources": "Las fuentes de la empresa no tienen nada sobre esta pregunta.",
       "available": "{count, plural, one {Te queda # crédito} other {Te quedan # créditos}}",
-      "readOnly": "Esta conversación se compartió contigo: puedes leerla, no continuarla."
+      "readOnly": "Esta conversación se compartió contigo: puedes leerla, no continuarla.",
+      "toEnd": "Ir al final",
+      "costWhy": "Por qué costó esto",
+      "costHelp": "Leyó {input, number} tokens (tu pregunta, lo anterior de la conversación y las instrucciones) y escribió {output, number}. Cada token cuesta lo que dice la tarifa del modelo, y el total se redondea hacia arriba.",
+      "costLink": "Cómo cobra la IA"
     }
   }
 }

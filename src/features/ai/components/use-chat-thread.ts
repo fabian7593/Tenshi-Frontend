@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { ErrorView } from "@/lib/api-error";
+import { announceCreditsChanged } from "@/lib/credits-changed";
 import { reloadConversationAction } from "../actions/chat";
 import {
   lastAnswerIndex,
@@ -30,6 +31,7 @@ const stoppedMessage = (text: string): ChatMessage => ({
   kind: "stopped",
   content: text,
   credits: 0,
+  tokens: null,
   citations: [],
   feedback: null,
 });
@@ -40,6 +42,7 @@ const answerMessage = (answer: ChatAnswer, noSources: string): ChatMessage => ({
   kind: answer.finishReason === "stopped" ? "stopped" : "message",
   content: answer.finishReason === "no_sources" ? noSources : answer.answer,
   credits: answer.credits,
+  tokens: answer.tokens,
   citations: answer.citations,
   feedback: null,
 });
@@ -108,6 +111,7 @@ export function useChatThread({
       kind: "message",
       content: message,
       credits: 0,
+      tokens: null,
       citations: [],
       feedback: null,
     };
@@ -130,6 +134,7 @@ export function useChatThread({
     if (outcome.kind === "done") {
       setMessages([...before, question, answerMessage(outcome.answer, t("noSources"))]);
       charge(outcome.answer.credits);
+      announceCreditsChanged();
       if (outcome.answer.conversationId !== null)
         touch(outcome.answer.conversationId, titleOf(message));
       return;
@@ -140,6 +145,7 @@ export function useChatThread({
         setMessages([...before, question, stoppedMessage(outcome.text)]);
       else failed(outcome.view);
       await settle(outcome.conversationId, known);
+      announceCreditsChanged();
       return;
     }
     // Nothing reached the model: the question goes back to the box, nothing is lost
@@ -160,11 +166,13 @@ export function useChatThread({
       const answer = answerMessage(outcome.answer, t("noSources"));
       setMessages((list) => list.map((item, at) => (at === index ? answer : item)));
       charge(outcome.answer.credits);
+      announceCreditsChanged();
       touch(conversationId);
     } else if (outcome.kind === "stopped") {
       const kept = stoppedMessage(outcome.text);
       setMessages((list) => list.map((item, at) => (at === index ? kept : item)));
       await settle(conversationId, known);
+      announceCreditsChanged();
     } else failed(outcome.view);
   }
 

@@ -319,6 +319,7 @@
       "credits/actions/platform.test.ts",
       "credits/auto-pay.test.ts",
       "credits/components/action-prices.test.tsx",
+      "credits/components/credits-chip.test.tsx",
       "credits/dal/wallet.test.ts",
       "credits/rules.test.ts"
     ]

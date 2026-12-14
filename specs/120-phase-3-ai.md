@@ -1,6 +1,6 @@
 # Phase 3: AI (levels, caps, chat, sources, agents, complete with AI, search, usage, prompts)
 
-Status: **step 3 in progress** (steps 2 and 2b approved). The plan and its visual direction were approved by the owner on 2026-12-12 (decisions
+Status: **step 4 in progress** (steps 2, 2b, 3 and 3b approved; the order of the rest changed on 2026-12-14, section 3). The plan and its visual direction were approved by the owner on 2026-12-12 (decisions
 d1 to d18, in the sketches `bocetos-fase3/index.html`, outside the repository). Every step still ends in the owner gate:
 summary, how it works, the app running locally, approval.
 
@@ -13,8 +13,9 @@ Read first: [000-constitution.md](000-constitution.md), [030-roles-and-navigatio
 **Goal:** the AI of a Tenshi SaaS, usable and sold the way the big products do it, and never at a loss: who may use
 which level, how much each company, role and person may spend, and the screens where the AI is used.
 
-**Non-goals:** MCP screens (phase 4); a screen to pick models per call (the levels hide the models); any paid provider
-in the tests (the fake provider, and a real try only against a local model).
+**Non-goals:** MCP screens (phase 4); memory across conversations (phase 4, d23); any paid provider in the tests (the
+fake provider, and a real try only against a local model). Picking a model per call is not a default: the levels hide
+the models, and a list of models is an option of the SaaS (d19, step 8).
 
 ## 2. How it is turned on and off (constitution XIII)
 
@@ -36,15 +37,40 @@ level, and how much is left?").
 | ---- | ------- | ------- |
 | **2. Levels, plans and caps** | P1 company AI settings (`/org/ai`); P2 the AI of a plan in the plan editor | `GET/PUT /me/credits/caps`, `GET /ai/tiers`, `GET /me/credits/auto-pay`, `GET /ai/features`, `GET /ai/margins`, `/plan/edit` |
 | **3. Chat** | P3 live answer (SSE) with Stop, cost of each answer, conversations, "Another answer"; P4 the sheet of a cap used up | `/ai/chat`, `/ai/conversations`, `POST /ai/conversations/:id/regenerate` (3.1.15), feedback |
-| 4. Sources | the sources of each space, limits and cost before an upload | `/rag/*` |
-| 5. Sharing | share a conversation read only, continue in my copy | `/ai/conversations/:id/share` |
-| 6. Agents | runs, approvals, history | `/ai/runs` |
-| 7. Complete with AI | the button in the forms that turn it on | `/ai/forms` |
-| 8. Search | Ctrl+K by meaning, "Ask the AI" | `/ai/search` |
-| 9. Usage and spend | credits and tokens in one view; my cap; automatic payment | `/ai/usage/summary`, `/me/credits/auto-pay` |
-| 10. Platform AI | margins, models paused, prices | `/ai/margins`, `/ai_credit_rate` |
-| 11. Prompts | versions, A/B tests, state of the search by meaning | `/ai/prompts` |
+| **3b. Chat polish** | the live answer at an even pace; the page follows its end, with "Go to the end"; "Why it cost this" (the tokens of each answer); "How the AI charges" on `/credits`; the chip of the top bar read again after an answer; the sheet of an own cap without "Change the caps" | `usage` of each message (3.1.16) |
+| 4. Sources and the context of a company | the sources of each space, limits and cost before an upload; the instructions of a company (or an agency, or a client space) and of each person, sent with every question, with what they add to each message (d21) | `/rag/*`; instructions of a company and of a person (new) |
+| 4b. The context of a chat | how full the context of a conversation is; "Summarize and go on", by hand and by itself near the limit, with its cost; no silent cut of the old messages (d22) | the summary of a conversation (new) |
+| 5. Agents | the AI uses the app: the tools of the app with the person's own permissions, approval for what changes data, runs and their history | `/ai/runs`, tools (MCP) |
+| 6. Reports with AI | ask the data in words: a catalog of the tables, fields and relations each app opens to the AI (read only, the company and the permissions forced by Tenshi, d20); the answer as text, a table and a chart; save it as a dashboard that runs again live; export CSV, Excel, PDF or PowerPoint | catalog and query of reports, dashboards, exports (new) |
+| 7. Usage and spend | credits and tokens in one view; my cap; automatic payment | `/ai/usage/summary`, `/me/credits/auto-pay` |
+| 8. Platform AI and the model picker | margins, models paused, prices; the option to pick a level (default) or a model, each with what it costs (×1, ×4) (d19) | `/ai/margins`, `/ai_credit_rate`, the models a plan may use (new) |
+| 9. Search and Complete with AI | Ctrl+K by meaning, "Ask the AI"; the button in the forms that turn it on | `/ai/search`, `/ai/forms` |
+| 10. Sharing and prompts | share a conversation read only, continue in my copy; prompt versions, A/B tests, how useful each one is | `/ai/conversations/:id/share`, `/ai/prompts`, `/ai/feedback/summary` |
 | Closure | configuration, docs, languages, tests, demo | |
+| Later (phase 4) | memory across conversations: on or off per person, a switch per company, see and delete what it keeps (d23) | |
+
+**Decisions of 2026-12-14** (the owner, after trying step 3):
+
+- **d19, a model picker as an option.** `AI.CHAT.PICKER`: `tiers` (the default: Standard and Advanced, the models hidden,
+  as Notion AI or Intercom do) or `models` (the models the plan opens, each with what it costs, as Cursor or Perplexity
+  do). The skill `tenshi-ai-setup` asks it.
+- **d20, reports through a catalog, not raw access.** The AI never writes SQL nor walks the endpoints: each app declares
+  which tables, fields (with labels and which are sensitive) and relations may be asked about; the model answers with a
+  structured query (measures, groups, filters, order, limit) that Tenshi checks against the catalog and runs read only,
+  with the company and the permissions of the person forced and a cost cap. The industry calls it a semantic layer
+  (Looker, dbt, Cube, Power BI Copilot). A saved dashboard keeps the query, not the data, and runs again with the
+  permissions of whoever opens it. Files (CSV, Excel, PDF, PowerPoint) are drawn by Tenshi from a structured answer with
+  the brand of the company, never written by the model.
+- **d21, the context of a company.** Instructions of the company (or agency, or client space) and of each person, empty
+  by default, sent with every question; files go through the sources and are searched, not pasted whole into every
+  message. Their size is capped and the screen says what they add to each message.
+- **d22, the context of a chat.** The screen shows how full the context is, and "Summarize and go on" replaces the old
+  messages with a summary (by hand, or by itself near the limit), saying what it cost. Today the backend sends the last
+  20 messages and drops the rest without a word: that goes.
+- **d23, memory across conversations later** (phase 4): opt-in per person, a switch per company, everything it keeps
+  visible and deletable.
+- **d24, the order**: what each step needs first (the chat polished, the context, the agents that use the app, reports
+  on top of the agents, then usage, platform and the rest).
 
 ## 4. Step 2 in detail
 
@@ -160,3 +186,10 @@ whom to ask. Buying credits does not raise a cap, so it is not offered for this 
   (`credits` in the answer and on each message) and "Another answer" (`POST /ai/conversations/:id/regenerate`). Checked
   on the multi-company demo with the local model: live answer, Stop, Another answer and the credits left going down.
   e2e: `e2e/chat.spec.ts` with the chat of the mock (`e2e/mock-backend/ai-chat.ts`, streamed replies).
+- 2026-12-13: step 3 approved by the owner and committed as 3.3 (backend 3.1.15).
+- 2026-12-14: the owner tried step 3 on the demo. Found: the end of a long answer hid under the box (the page scrolled
+  to a mark that the sticky box covered), the chip of the top bar showed the balance with the hold still on (it read
+  again when the address changed in the middle of the answer), and nobody could tell why an answer cost what it cost.
+  Step 3b fixes them; the order of the rest changed (section 3, d19 to d24).
+- 2026-12-14: step 3b approved by the owner and committed as 3.3b (backend 3.1.16). The owner confirmed d20 as written:
+  the reports go through the catalog, the safest way, never raw SQL nor the endpoints.

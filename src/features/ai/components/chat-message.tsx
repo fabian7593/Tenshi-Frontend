@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, Copy, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Button, IconButton } from "@/components/ui";
+import { Button, IconButton, InfoTip } from "@/components/ui";
 import { useCopy } from "@/components/ui/use-copy";
 import { cn } from "@/components/ui/cn";
 import type { ChatMessage as Message } from "../chat-rules";
@@ -98,6 +99,21 @@ export function AnswerMessage({
         {message.kind === "stopped" && message.credits > 0 ? <span aria-hidden>·</span> : null}
         {message.credits > 0 ? (
           <span data-testid="chat-cost">{t("credits", { count: message.credits })}</span>
+        ) : null}
+        {message.credits > 0 && message.tokens !== null ? (
+          <InfoTip
+            label={t("costWhy")}
+            help={
+              <span className="flex flex-col gap-1" data-testid="chat-cost-why">
+                <span>
+                  {t("costHelp", { input: message.tokens.input, output: message.tokens.output })}
+                </span>
+                <Link href="/credits#ai-cost" className="text-accent underline">
+                  {t("costLink")}
+                </Link>
+              </span>
+            }
+          />
         ) : null}
         {message.content === "" ? null : <CopyAnswer text={message.content} />}
         {onAgain === null ? null : (

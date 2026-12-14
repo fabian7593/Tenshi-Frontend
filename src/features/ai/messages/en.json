@@ -124,7 +124,11 @@
       },
       "noSources": "The sources of the company have nothing about this question.",
       "available": "{count, plural, one {# credit left} other {# credits left}}",
-      "readOnly": "This conversation was shared with you: you can read it, not continue it."
+      "readOnly": "This conversation was shared with you: you can read it, not continue it.",
+      "toEnd": "Go to the end",
+      "costWhy": "Why it cost this",
+      "costHelp": "It read {input, number} tokens (your question, the earlier part of the conversation and the instructions) and wrote {output, number}. Each token costs what the rate of the model says, and the total is rounded up.",
+      "costLink": "How the AI charges"
     }
   }
 }

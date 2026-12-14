@@ -121,6 +121,22 @@ export async function CreditsPage({ searchParams }: { searchParams: Promise<Para
           </CardContent>
         </Card>
       )}
+      {hasModule(access.context, "ai") ? (
+        // How the AI charges (phase 3): the chat links here from the cost of each answer
+        <Card className="mt-6 scroll-mt-24" id="ai-cost" data-testid="ai-cost">
+          <CardHeader>
+            <CardTitle>{t("aiCost.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="m-0 flex list-disc flex-col gap-2 ps-5 text-sm">
+              <li>{t("aiCost.tokens")}</li>
+              <li>{t("aiCost.read")}</li>
+              <li>{t("aiCost.hold")}</li>
+              <li>{t("aiCost.where")}</li>
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
       <Card className="mt-6">
         <CardHeader>
           <CardTitle>{t("history.title")}</CardTitle>

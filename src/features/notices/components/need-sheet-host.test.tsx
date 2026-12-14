@@ -137,6 +137,14 @@ describe("the sheet of a cap of the AI that is used up (phase 3)", () => {
     expect(screen.queryByTestId("need-action")).toBeNull();
   });
 
+  it("nobody raises their own cap: who manages the billing is told whom to ask too", async () => {
+    leave({ kind: "cap", cap: "person", limit: 30, used: 30, resetsAt: null });
+    draw({ canCaps: true });
+    const dialog = await screen.findByRole("dialog", { name: "You reached this month's AI cap" });
+    expect(dialog).toHaveTextContent("Ask the owner or an admin of the company to raise it.");
+    expect(screen.queryByRole("link", { name: "Change the caps" })).toBeNull();
+  });
+
   it("a cap of 0 says there is no AI, without a bar", async () => {
     leave({ kind: "cap", cap: "person", limit: 0, used: 0, resetsAt: null });
     draw({ canCaps: false });

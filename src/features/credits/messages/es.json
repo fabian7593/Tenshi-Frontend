@@ -146,7 +146,14 @@
         "refund": "Créditos devueltos, por ejemplo tras un pago reembolsado.",
         "adjust": "Una corrección manual de la plataforma, siempre con un motivo."
       },
-      "loadError": "No se pudieron cargar los créditos."
+      "loadError": "No se pudieron cargar los créditos.",
+      "aiCost": {
+        "title": "Cómo cobra la IA",
+        "tokens": "La IA cobra por lo que lee y lo que escribe, contado en tokens (pedazos de palabras).",
+        "read": "Lo que lee es tu pregunta, lo anterior de la conversación y las instrucciones: cada mensaje de una conversación larga cuesta más. Empieza una nueva cuando cambies de tema.",
+        "hold": "Antes de responder se reserva un poco más de lo que podría costar; al terminar se cobra lo real y el resto vuelve (Reserva y Liberación en el historial).",
+        "where": "Debajo de cada respuesta del chat ves lo que costó, y por qué."
+      }
     },
     "platform": {
       "packs": {
@@ -217,8 +224,8 @@
       "rates": {
         "metaTitle": "Tarifas de créditos",
         "title": "Tarifas de créditos",
-        "description": "Cuántos créditos cuesta cada millón de tokens, por proveedor y modelo. La fase 3 (llamadas de IA) usa estas tarifas; hoy solo se guardan y se muestran aquí.",
-        "notice": "Estas tarifas las usarán las llamadas de IA que llegan en la fase 3. Cambiarlas ahora no mueve ningún saldo.",
+        "description": "Cuántos créditos cuesta cada millón de tokens, por proveedor y modelo. Cada llamada de IA se cobra con la tarifa de su modelo.",
+        "notice": "Un cambio vale para las próximas llamadas; lo ya cobrado no cambia.",
         "new": "Nueva tarifa",
         "empty": "Todavía no hay tarifas.",
         "provider": "Proveedor",

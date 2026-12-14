@@ -6,6 +6,10 @@ import {
   readSse,
   titleOf,
   withCitations,
+  revealStep,
+  tokensOf,
+  REVEAL_CATCH_UP_FRAMES,
+  REVEAL_MIN_CHARS,
   type ChatMessage,
 } from "./chat-rules";
 
@@ -15,6 +19,7 @@ const message = (role: ChatMessage["role"], content = "x"): ChatMessage => ({
   kind: "message",
   content,
   credits: 0,
+  tokens: null,
   citations: [],
   feedback: null,
 });
@@ -108,5 +113,43 @@ describe("the Markdown of an answer", () => {
       { text: " now" },
     ]);
     expect(inlineOf("plain")).toEqual([{ text: "plain" }]);
+  });
+});
+
+describe("the even pace of a live answer", () => {
+  it("moves at least a little each frame and stops at the end of a word", () => {
+    const text = "Bread needs flour, water and time.";
+    const next = revealStep(0, text);
+    expect(next).toBeGreaterThanOrEqual(REVEAL_MIN_CHARS);
+    expect(text.slice(0, next)).toBe("Bread");
+  });
+
+  it("catches up with a long piece within a third of a second", () => {
+    const text = "word ".repeat(200);
+    let shown = 0;
+    for (let frame = 0; frame < REVEAL_CATCH_UP_FRAMES * 4; frame++)
+      shown = revealStep(shown, text);
+    expect(shown).toBe(text.length);
+    // The first frame of a long piece already moves a twentieth of it, not two letters
+    expect(revealStep(0, text)).toBeGreaterThanOrEqual(text.length / REVEAL_CATCH_UP_FRAMES);
+  });
+
+  it("never goes past what came, nor back", () => {
+    expect(revealStep(5, "Hello")).toBe(5);
+    expect(revealStep(9, "Hello")).toBe(5);
+  });
+
+  it("cuts a word only when no space is near", () => {
+    const text = "a".repeat(40);
+    expect(revealStep(0, text)).toBe(REVEAL_MIN_CHARS);
+  });
+});
+
+describe("the tokens of an answer", () => {
+  it("reads what the model read and wrote, and nothing when there is none", () => {
+    expect(tokensOf({ input_tokens: 412, output_tokens: 38 })).toEqual({ input: 412, output: 38 });
+    expect(tokensOf({ input_tokens: 0, output_tokens: 0 })).toBeNull();
+    expect(tokensOf(null)).toBeNull();
+    expect(tokensOf({ input_tokens: -3, output_tokens: "9" })).toBeNull();
   });
 });

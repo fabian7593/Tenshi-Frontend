@@ -29,28 +29,33 @@ the backend wins. The tab **AI** needs companies (`TENANCY.MODE=multi`).
 Menu **Chat** (Workspace area), for whoever may use the AI (`ai.create`). With companies it is the chat of the company
 entered: the conversations are yours, inside that company.
 
-| Piece               | What it does                                                                                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Conversations       | **New conversation**, the ones of **Today** and **Earlier**. Each one is renamed or deleted for good from its menu (⋯). On a phone they open from **Conversations**. |
-| Live answer         | The answer is written as it comes; **Stop** ends it. What was written stays, marked **Stopped**, and only that is charged.                                           |
-| Cost of each answer | Under each answer, the credits it took ("4 credits"); under the box, the credits left in the wallet.                                                                 |
-| Another answer      | Only on the last answer: the same question again, and the new answer takes the place of the old one. Both are charged; the old one is no longer shown.               |
-| Copy                | Copies the answer as it was written (Markdown).                                                                                                                      |
-| Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                       |
-| Citations           | When the answer used the sources of the company: small numbers (`[1]`) in the text and, under it, the list of sources.                                               |
-| Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                              |
+| Piece               | What it does                                                                                                                                                                                                                                                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversations       | **New conversation**, the ones of **Today** and **Earlier**. Each one is renamed or deleted for good from its menu (⋯). On a phone they open from **Conversations**.                                                                                                                                                                                        |
+| Live answer         | The answer is written as it comes, at an even pace (a few words at a time, never far behind what came), and the page follows its end; scrolling up to read stops that, and **Go to the end** (↓) comes back. **Stop** ends it: what was written stays, marked **Stopped**, and only that is charged.                                                        |
+| Cost of each answer | Under each answer, the credits it took ("4 credits") and **Why it cost this** (i): the tokens the model read (the question, the earlier part of the conversation and the instructions) and wrote, with a link to **How the AI charges** on `/credits`. Under the box, the credits left; the chip of the top bar reads them again when an answer is charged. |
+| Another answer      | Only on the last answer: the same question again, and the new answer takes the place of the old one. Both are charged; the old one is no longer shown.                                                                                                                                                                                                      |
+| Copy                | Copies the answer as it was written (Markdown).                                                                                                                                                                                                                                                                                                             |
+| Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                                                                                                                                                                                                              |
+| Citations           | When the answer used the sources of the company: small numbers (`[1]`) in the text and, under it, the list of sources.                                                                                                                                                                                                                                      |
+| Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                                                                                                                                                                                                                     |
 
 How it works: the browser asks the web (`POST /ai/chat/stream`); the web asks the backend with the token of the session
 and passes the answer on as it comes (Server-Sent Events), so the token never reaches the browser. A new conversation
 takes its address (`/ai/chat/<id>`) with the first words of the answer, so a reload keeps it. A conversation shared with
 you is read only (it comes with sharing, step 5).
 
+The even pace is `revealStep` in `chat-rules.ts` (at least 2 characters a frame, all that came within about a third of a
+second, cut at the end of a word); with "reduce motion" in the system the text shows as it comes. Following the end is
+`useStickToBottom`: the page scrolls, not a box inside it, so the end of the page is where the box of the question sits
+under the last answer. The tokens of each answer come from the backend (`usage` of each message, backend 3.1.16).
+
 ### When the AI is refused
 
 | What happened                                                       | What the person sees                                                                                                                                                                 |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The cap of the company is used up (`402 credit_cap`, `cap: wallet`) | The sheet "You reached this month's AI cap": used and cap, a bar and the day it starts again. Who manages the billing gets **Change the caps** (`/org/ai`); the others, whom to ask. |
-| Their own cap is used up (role or exception, `cap: person`)         | The same sheet, about their own monthly cap.                                                                                                                                         |
+| Their own cap is used up (role or exception, `cap: person`)         | The same sheet, about their own monthly cap, and whom to ask: nobody raises their own cap, not even who manages the billing.                                                         |
 | The wallet has no credits (`402 insufficient_credits`)              | The sheet of the credits, with **Buy credits** for who pays.                                                                                                                         |
 | Anything else (too many questions, the AI not available)            | A message above the box.                                                                                                                                                             |
 

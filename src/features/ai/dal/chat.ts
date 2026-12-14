@@ -3,7 +3,13 @@ import { z } from "zod";
 import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
-import type { ChatCitation, ChatMessage, ConversationRow, ConversationView } from "../chat-rules";
+import {
+  tokensOf,
+  type ChatCitation,
+  type ChatMessage,
+  type ConversationRow,
+  type ConversationView,
+} from "../chat-rules";
 
 /**
  * The chat of the AI (phase 3, step 3): my conversations, one conversation with its messages, renaming and deleting one,
@@ -26,6 +32,9 @@ const messageWire = z.object({
   kind: z.string(),
   content: z.string(),
   credits: z.number().nullish(),
+  usage: z
+    .object({ input_tokens: z.number().nullish(), output_tokens: z.number().nullish() })
+    .nullish(),
   citations: z.array(citationWire).nullish(),
   feedback: z.object({ useful: z.boolean(), reason: z.string().nullish() }).nullish(),
 });
@@ -53,6 +62,7 @@ function messageOf(wire: z.infer<typeof messageWire>): ChatMessage | null {
     kind: wire.kind,
     content: wire.content,
     credits: wire.credits ?? 0,
+    tokens: wire.role === "assistant" ? tokensOf(wire.usage) : null,
     citations: (wire.citations ?? []).map(citationOf),
     feedback:
       wire.feedback === null || wire.feedback === undefined

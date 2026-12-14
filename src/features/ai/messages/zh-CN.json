@@ -124,7 +124,11 @@
       },
       "noSources": "公司的资料来源中没有关于这个问题的内容。",
       "available": "剩余 {count} 积分",
-      "readOnly": "这个对话是别人分享给你的：你可以阅读，但不能继续。"
+      "readOnly": "这个对话是别人分享给你的：你可以阅读，但不能继续。",
+      "toEnd": "跳到最新",
+      "costWhy": "为什么花费这些",
+      "costHelp": "读取了 {input, number} 个 token（你的问题、之前的对话和指令），写出了 {output, number} 个。每个 token 按模型的费率计费，总数向上取整。",
+      "costLink": "AI 如何计费"
     }
   }
 }

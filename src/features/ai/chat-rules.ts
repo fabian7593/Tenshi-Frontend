@@ -19,6 +19,12 @@ export interface ChatFeedback {
 }
 
 /** One message of a conversation. A question that was just sent has no id of the backend yet (`null`). */
+/** What the model read (the question, the history sent with it and the instructions) and wrote for one answer. */
+export interface ChatTokens {
+  input: number;
+  output: number;
+}
+
 export interface ChatMessage {
   id: number | null;
   role: "user" | "assistant";
@@ -27,6 +33,8 @@ export interface ChatMessage {
   content: string;
   /** The AI credits the answer was charged (0 for a question, or when nothing was charged). */
   credits: number;
+  /** Why it cost that (3.1.16); null for a question, or when the backend did not say. */
+  tokens: ChatTokens | null;
   citations: readonly ChatCitation[];
   feedback: ChatFeedback | null;
 }
@@ -53,6 +61,7 @@ export interface ChatAnswer {
   /** stop, length, no_sources (nothing was found in the sources)... */
   finishReason: string;
   credits: number;
+  tokens: ChatTokens | null;
   citations: readonly ChatCitation[];
 }
 
@@ -142,4 +151,39 @@ export function lastAnswerIndex(messages: readonly ChatMessage[]): number | null
 /** A short title for a new conversation, as the backend makes it: the beginning of its first question. */
 export function titleOf(message: string): string {
   return message.replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
+/** The tokens of an answer as the backend sends them (`usage`), or null when there are none. */
+export function tokensOf(
+  usage: { input_tokens?: unknown; output_tokens?: unknown } | null | undefined,
+): ChatTokens | null {
+  const count = (value: unknown) =>
+    typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
+  const input = count(usage?.input_tokens);
+  const output = count(usage?.output_tokens);
+  return input === 0 && output === 0 ? null : { input, output };
+}
+
+/** The least a live answer moves in one frame (about 60 a second), and the frames it takes to catch up with what came. */
+export const REVEAL_MIN_CHARS = 2;
+export const REVEAL_CATCH_UP_FRAMES = 20;
+/** How far it looks for the end of a word before cutting one. */
+const WORD_REACH = 12;
+
+/**
+ * How much of a live answer to show in the next frame. The text comes in pieces of several words; shown at an even pace it
+ * reads like writing instead of jumps. It moves at least REVEAL_MIN_CHARS a frame, catches up with what came within about
+ * REVEAL_CATCH_UP_FRAMES frames (a third of a second), so it never falls far behind, and stops at the end of a word.
+ */
+export function revealStep(shown: number, received: string): number {
+  const backlog = received.length - shown;
+  if (backlog <= 0) return received.length;
+  const next = Math.min(
+    received.length,
+    shown + Math.max(REVEAL_MIN_CHARS, Math.ceil(backlog / REVEAL_CATCH_UP_FRAMES)),
+  );
+  for (let at = next; at < Math.min(received.length, next + WORD_REACH); at++) {
+    if (/\s/.test(received.charAt(at))) return at;
+  }
+  return next;
 }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CREDITS_CHANGED } from "@/lib/credits-changed";
 import { renderIntl } from "../../../../test/render";
 import type { ChatMessage, ConversationView } from "../chat-rules";
 
@@ -52,6 +53,7 @@ const message = (over: Partial<ChatMessage>): ChatMessage => ({
   kind: "message",
   content: "",
   credits: 0,
+  tokens: null,
   citations: [],
   feedback: null,
   ...over,
@@ -112,11 +114,14 @@ describe("the chat", () => {
             answer: "Fresh bread has no returns.",
             finish_reason: "stop",
             credits: 3,
+            usage: { input_tokens: 412, output_tokens: 38, total_tokens: 450 },
             citations: [],
           },
         ],
       ]),
     );
+    const changed = vi.fn();
+    window.addEventListener(CREDITS_CHANGED, changed);
     draw();
     expect(screen.getByText("Ask the AI")).toBeInTheDocument();
     ask("Can fresh bread be returned?");
@@ -124,6 +129,9 @@ describe("the chat", () => {
     expect(answer).toHaveTextContent("Fresh bread has no returns.");
     expect(screen.getByTestId("chat-cost")).toHaveTextContent("3 credits");
     expect(screen.getByTestId("chat-available")).toHaveTextContent("47 credits left");
+    // The chip of the top bar reads the credits again once the answer is charged
+    expect(changed).toHaveBeenCalledTimes(1);
+    window.removeEventListener(CREDITS_CHANGED, changed);
     expect(window.location.pathname).toBe("/ai/chat/c-9");
     expect(screen.getByTestId("chat-row")).toHaveTextContent("Can fresh bread be returned?");
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -232,6 +240,35 @@ describe("the chat", () => {
       conversationId: "c-1",
       tier: "standard",
     });
+  });
+
+  it("says why an answer cost what it cost: what the model read and wrote", async () => {
+    draw({
+      conversation: conversation({
+        messages: [
+          message({ id: 1, content: "Which returns apply?" }),
+          message({
+            id: 2,
+            role: "assistant",
+            content: "Within 7 days.",
+            credits: 2,
+            tokens: { input: 412, output: 38 },
+          }),
+          message({ id: 3, content: "And for cakes?" }),
+          message({ id: 4, role: "assistant", content: "The same.", credits: 1 }),
+        ],
+      }),
+    });
+    // Only an answer that knows its tokens explains them
+    expect(screen.getAllByRole("button", { name: "Why it cost this" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Why it cost this" }));
+    const note = await screen.findByTestId("chat-cost-why");
+    expect(note).toHaveTextContent("It read 412 tokens");
+    expect(note).toHaveTextContent("and wrote 38");
+    expect(within(note).getByRole("link", { name: "How the AI charges" })).toHaveAttribute(
+      "href",
+      "/credits#ai-cost",
+    );
   });
 
   it("shows the citations of an answer and the sources it used", () => {

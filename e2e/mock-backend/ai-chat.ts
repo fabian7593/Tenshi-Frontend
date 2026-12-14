@@ -5,7 +5,7 @@ import type { Call, Reply } from "./platform";
  * (`GET /ai/features`), my conversations (list, read, rename, delete), the live answer of `POST /ai/chat` and of
  * `POST /ai/conversations/:id/regenerate` (Server-Sent Events: `start`, `delta`, `done`), "Stop" (what was written is
  * kept, as `stopped`, and charged 1 credit), "useful / not useful" and its reasons. `chat` of `/__ai` makes the next
- * questions refused by a monthly cap (`cap`) or written slowly (`slow`, to press "Stop"). Test-only.
+ * questions refused by a monthly cap of the company (`cap`) or written slowly (`slow`, to press "Stop"). Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -38,6 +38,8 @@ interface Message {
   kind: "message" | "stopped" | "replaced";
   content: string;
   credits: number;
+  /** What the model read and wrote (3.1.16): a question reads nothing; an answer, the question with its history. */
+  usage: { input_tokens: number; output_tokens: number; total_tokens: number };
   citations: typeof CITATIONS;
   feedback: { useful: boolean; reason: string | null } | null;
 }
@@ -85,6 +87,10 @@ export function createAiChatMock() {
     kind,
     content,
     credits,
+    usage:
+      role === "assistant" && credits > 0
+        ? { input_tokens: 120, output_tokens: content.length, total_tokens: 120 + content.length }
+        : { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
     citations: role === "assistant" && content.includes("[1]") ? CITATIONS : [],
     feedback: null,
   });
@@ -114,6 +120,7 @@ export function createAiChatMock() {
             answer: text,
             finish_reason: "stop",
             credits,
+            usage: answer.usage,
             citations: answer.citations,
           });
         },
@@ -133,8 +140,8 @@ export function createAiChatMock() {
         status: 402,
         body: envelope(402, "Payment Required", {
           reason: "credit_cap",
-          cap: "person",
-          source: "role",
+          cap: "wallet",
+          source: "wallet",
           limit: 100,
           used: 100,
           resets_at: next.toISOString(),

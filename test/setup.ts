@@ -18,6 +18,8 @@ if (isDom) {
   }
   globalThis.ResizeObserver ??= ResizeObserverStub;
   Element.prototype.scrollIntoView ??= () => undefined;
+  // jsdom only says "not implemented": the chat follows the end of the page with it
+  window.scrollTo = () => undefined;
   Element.prototype.hasPointerCapture ??= () => false;
   Element.prototype.setPointerCapture ??= () => undefined;
   Element.prototype.releasePointerCapture ??= () => undefined;

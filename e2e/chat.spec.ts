@@ -67,10 +67,13 @@ test.describe("the chat of the AI (/ai/chat)", () => {
     await expect(page).toHaveURL(/\/ai\/chat\/conv-1$/);
     await expect(page.getByTestId("chat-row")).toHaveText("Can fresh bread be returned?");
 
-    // Read again from the backend: the same conversation, with its cost
+    // Read again from the backend: the same conversation, with its cost and why it cost that
     await page.reload();
     await expect(page.getByTestId("chat-answer")).toContainText("Fresh bread has no returns.");
     await expect(page.getByTestId("chat-cost")).toHaveText("3 credits");
+    await page.getByRole("button", { name: "Why it cost this" }).click();
+    await expect(page.getByTestId("chat-cost-why")).toContainText("It read 120 tokens");
+    await page.keyboard.press("Escape");
     await expect(page.getByTestId("chat-row")).toHaveAttribute("aria-current", "page");
   });
 

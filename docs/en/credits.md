@@ -92,6 +92,11 @@ A short list with the name, one line of explanation and the credits of each acti
 (`GET /me/credits/prices`): «Export to PDF · Turns a document into a PDF · 5 credits». An action that is free is not in the
 list, and when no action charges the card does not appear. So nobody has to press a button to find out its price.
 
+With the module `ai` on, the card **How the AI charges** (`#ai-cost`) follows: the AI charges for the tokens it reads (the
+question, the earlier part of the conversation and the instructions) and writes; a long conversation costs more per message;
+a little more is reserved before an answer and the rest comes back (**Reserve** and **Release** in the history); and under
+each answer of the chat, **Why it cost this** says its tokens. It has no numbers on purpose: the rates are the platform's.
+
 ### 5. The history
 
 Every movement of the wallet, newest first (`GET /me/credits/history`, by id, so a purchase and the spend of the same second

@@ -92,6 +92,11 @@ Una lista corta con el nombre, una línea de explicación y los créditos de cad
 (`GET /me/credits/prices`): «Exportar a PDF · Convierte un documento en PDF · 5 créditos». Una acción gratis no sale en la lista
 y, si ninguna acción cobra, la tarjeta no aparece. Así nadie tiene que pulsar un botón para saber su precio.
 
+Con el módulo `ai` encendido, sigue la tarjeta **Cómo cobra la IA** (`#ai-cost`): la IA cobra por los tokens que lee (la
+pregunta, lo anterior de la conversación y las instrucciones) y escribe; una conversación larga cuesta más por mensaje;
+antes de una respuesta se reserva un poco más y el resto vuelve (**Reserva** y **Liberación** en el historial); y debajo de
+cada respuesta del chat, **Por qué costó esto** dice sus tokens. No lleva números a propósito: las tarifas son de la plataforma.
+
 ### 5. El historial
 
 Cada movimiento de la billetera, el más nuevo primero (`GET /me/credits/history`, por id, así una compra y el gasto del
