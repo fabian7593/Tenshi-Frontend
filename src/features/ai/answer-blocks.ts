@@ -9,13 +9,14 @@ export type Inline = { text: string } | { bold: string } | { code: string };
 export type Block =
   | { kind: "paragraph"; lines: string[] }
   | { kind: "heading"; text: string }
-  | { kind: "list"; ordered: boolean; items: string[] }
+  /** `start`: the number of the first item of a numbered list that does not start at 1 ("2. Tasks" after a list of points) */
+  | { kind: "list"; ordered: boolean; items: string[]; start?: number }
   | { kind: "code"; text: string };
 
 const FENCE = /^\s*```/;
 const HEADING = /^#{1,6}\s+(.+)$/;
 const BULLET = /^\s*[-*•]\s+(.+)$/;
-const NUMBERED = /^\s*\d{1,3}[.)]\s+(.+)$/;
+const NUMBERED = /^\s*(\d{1,3})[.)]\s+(.+)$/;
 
 /** The blocks of [text], in order. */
 export function blocksOf(text: string): Block[] {
@@ -26,10 +27,10 @@ export function blocksOf(text: string): Block[] {
     if (paragraph.length > 0) blocks.push({ kind: "paragraph", lines: paragraph });
     paragraph = [];
   };
-  const addItem = (ordered: boolean, item: string) => {
+  const addItem = (ordered: boolean, item: string, start = 1) => {
     const last = blocks[blocks.length - 1];
     if (last?.kind === "list" && last.ordered === ordered) last.items.push(item);
-    else blocks.push({ kind: "list", ordered, items: [item] });
+    else blocks.push({ kind: "list", ordered, items: [item], ...(start === 1 ? {} : { start }) });
   };
   for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
     if (code !== null) {
@@ -54,9 +55,10 @@ export function blocksOf(text: string): Block[] {
     } else if (bullet?.[1] !== undefined) {
       closeParagraph();
       addItem(false, bullet[1].trim());
-    } else if (numbered?.[1] !== undefined) {
+    } else if (numbered?.[2] !== undefined) {
       closeParagraph();
-      addItem(true, numbered[1].trim());
+      // As in Markdown, a numbered list starts at the number of its first item
+      addItem(true, numbered[2].trim(), Number(numbered[1]));
     } else paragraph.push(line.trim());
   }
   closeParagraph();

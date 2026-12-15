@@ -1,7 +1,7 @@
 # IA: chat, niveles, planes y topes del mes
 
 Cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la gasta dentro de la empresa. Esta página crece con
-la fase 3 (después vienen los agentes y el uso). Todo esto es **opcional**: una app sin el módulo
+la fase 3 (después viene el uso). Todo esto es **opcional**: una app sin el módulo
 `ai` no muestra nada de esto, sin menú vacío ni dirección muerta.
 
 | Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                  |
@@ -331,6 +331,56 @@ se guarda.
 > Bedrock Guardrails; los temas con un alcance son Salesforce Agentforce; revisar antes y después del modelo es la
 > «defensa en profundidad» habitual del OWASP Top 10 para aplicaciones con LLM.
 
+## Los agentes: `/ai/agents` y `/ai/runs`
+
+Un agente hace solo una tarea de varios pasos: lee y busca lo que necesita, y **te pregunta antes de cambiar algo**.
+Cada vez que lo arrancas es una **ejecución**: trabaja en el servidor, así que puedes cerrar la página y volver. La
+plantilla trae dos de muestra (`AI.AGENTS.SAMPLES`):
+
+| Agente                        | Lo que le das                | Lo que hace                                                                 |
+| ----------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| **Hacer una tarea en la app** | la tarea con tus palabras    | usa las herramientas de la app (los miembros, los roles, invitar a alguien) |
+| **Resumir una reunión**       | las notas o la transcripción | los acuerdos, y las tareas con quién y para cuándo                          |
+
+**Agentes** (`/ai/agents`) muestra los que puedes arrancar, cada uno con cuántos créditos usa más o menos y si pide
+aprobación. **Usar** abre su formulario: los campos del agente y el **Tope** de esta ejecución (50 créditos para
+empezar, vacío para no tener tope). Cuando la ejecución llega a su tope, se pausa y te pregunta: **Seguir con N más** le
+da el mismo tope otra vez (o lo que necesita su próximo paso, si es más), **Terminar aquí** se queda con lo que hizo. Se
+pausa **antes** de un paso que pasaría el tope, así que puede pausarse habiendo usado 0: la tarjeta dice entonces cuánto
+necesita su próximo paso.
+
+**Ejecuciones** (`/ai/runs`) tiene tus ejecuciones, primero las que te esperan; la pestaña dice cuántas esperan. Una
+ejecución muestra sus pasos en vivo, cada uno con lo que hizo y sus créditos, y cuando espera:
+
+| Espera                  | Lo que ves                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| tu aprobación           | exactamente lo que va a hacer: la acción, sus valores y su ruta; **Rechazar** o **Aprobar** |
+| una respuesta           | su pregunta y una caja para responder                                                       |
+| su tope                 | **Seguir con N más** o **Terminar aquí**                                                    |
+| tus créditos, un límite | **Seguir** o **Terminar aquí**                                                              |
+
+El resultado se dibuja como el chat dibuja una respuesta (listas, negrita), nunca como HTML, con **Copiar**. Una llamada
+que rechazaste dice **No aprobaste** en los pasos. **Cancelar ejecución** la termina con lo que hizo. Una ejecución que
+falló dice por qué y ofrece **Reintentar**: lo que
+ya hizo no se hace ni se cobra otra vez. Las reglas de la empresa valen también para los agentes: una tarea que va
+contra ellas no arranca, y el formulario muestra el mensaje de la empresa.
+
+Quién ve qué: **Agentes** necesita `ai.create`, **Ejecuciones** `ai.get_all`, y decidir (aprobar, responder, seguir,
+cancelar, reintentar) `ai.update`. Cada persona ve solo sus ejecuciones. Un agente usa solo las herramientas de la app
+que la persona puede usar, y cada llamada pasa por los permisos y la auditoría de su propia ruta.
+
+### ¿Cuál elijo? (tope de una ejecución)
+
+| Quieres                                           | Tope                                                      |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| Una tarea corta que nunca te sorprenda            | el de siempre (50): se pausa antes de gastar más          |
+| Una tarea larga que vas a mirar                   | un tope más alto, o **Seguir con N más** cuando se pause  |
+| Una tarea de confianza, con topes del mes puestos | vacío: sin tope de la ejecución, los topes del mes siguen |
+
+> **¿Es estándar?** Sí. Una aprobación humana antes de una acción con efectos es "human in the loop" (OWASP LLM06,
+> "agencia excesiva"); las ejecuciones que se pausan y siguen son como funcionan el Agents SDK de OpenAI y LangGraph; un
+> presupuesto por ejecución está en Devin, los agentes de fondo de Cursor y el agente de código de GitHub Copilot.
+
 ## La IA de un plan (editor de planes)
 
 Con el módulo `ai`, el editor de planes (`/platform/plans/new` y `/platform/plans/{id}`) tiene una sección **Inteligencia
@@ -376,6 +426,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Solo los adjuntos (`AI.FEATURES.ATTACHMENTS=false`): sin **Adjuntar un archivo**.
 - La revisión del tema de las reglas (`AI.RULES.CHECK.ENABLED=false`): solo se revisan las palabras y los competidores,
   y la tarjeta lo dice. Las reglas en sí se quedan.
+- Los agentes: `agents` en `AI.PLAN_FEATURES` los vende por plan (un plan sin ellos muestra **Los agentes no están en
+  tu plan**); un `AI.AGENTS.SAMPLES` vacío no deja ningún agente para arrancar.
 
 ## Dónde mirar en el código
 
@@ -391,6 +443,10 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Las reglas de la IA (4d): las reglas puras (`company-rules.ts`), las llamadas (`dal/rules.ts`), las acciones
   (`actions/rules.ts`), las tarjetas de `/org/ai` (`components/rules-editor.tsx`, `rules-parts.tsx`, `stopped-list.tsx`) y
   la nota fuera de las reglas en el chat (`chat-message.tsx`).
+- Los agentes (5): las páginas (`agents-page.tsx`), las reglas puras (`agents-rules.ts`), las llamadas (`dal/agents.ts`),
+  las acciones (`actions/agents.ts`), la ruta que pasa los pasos en vivo (`run-events.ts`,
+  `src/app/(shell)/ai/runs/[id]/events/route.ts`), el formulario (`components/agent-form.tsx`), la lista (`run-list.tsx`)
+  y una ejecución en vivo (`run-live.tsx`, `run-decision.tsx`, `use-run-stream.ts`).
 - Las fuentes en el chat: la barra sobre la caja (`components/chat-context-bar.tsx`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
   `chat-attachment-upload.ts` y `upload-file.ts`, compartida con **Fuentes**), una cita abierta (`citation-dialog.tsx`) y
   la nota cuando no se encontró nada (`NoSourcesNote` en `chat-message.tsx`).

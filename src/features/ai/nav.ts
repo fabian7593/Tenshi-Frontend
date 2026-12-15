@@ -12,6 +12,10 @@ export const AI_CHAT_ID = "app.ai-chat";
 /** What the AI follows and reads (step 4): the instructions and the sources of the space. */
 export const AI_SOURCES_ID = "app.ai-sources";
 
+/** The agents (step 5): the catalog of the agents the person may start, and their runs (a tab of the same page). */
+export const AI_AGENTS_ID = "app.ai-agents";
+export const AI_RUNS_ID = "app.ai-runs";
+
 /**
  * A tab under the company (`org.home`), where the module `ai` is on. It needs `ai.knowledge` (what the AI may use, 4c),
  * `ai.rules` (its rules, 4d) or `organization.billing` (the caps, which count credits: only with the module `credits`), the permissions the backend
@@ -43,6 +47,32 @@ export const aiNav: NavEntry[] = [
     visible: (context) => context.tenancy === "single" || context.organization !== null,
     order: 11,
     mobile: "more",
+  },
+  {
+    id: AI_AGENTS_ID,
+    area: "app",
+    labelKey: "ai.nav.agents",
+    icon: "bot",
+    href: "/ai/agents",
+    module: "ai",
+    // Starting an agent is creating with the AI; whether the plan has the agents, the page asks (GET /ai/features)
+    requires: { anyOf: ["ai.create"] },
+    visible: (context) => context.tenancy === "single" || context.organization !== null,
+    order: 12,
+    mobile: "more",
+  },
+  {
+    id: AI_RUNS_ID,
+    area: "app",
+    labelKey: "ai.nav.runs",
+    icon: "history",
+    href: "/ai/runs",
+    module: "ai",
+    requires: { anyOf: ["ai.get_all"] },
+    visible: (context) => context.tenancy === "single" || context.organization !== null,
+    order: 13,
+    mobile: "more",
+    parent: AI_AGENTS_ID,
   },
   {
     id: AI_TAB_ID,

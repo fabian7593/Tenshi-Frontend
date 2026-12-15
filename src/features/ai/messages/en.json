@@ -3,7 +3,9 @@
     "nav": {
       "title": "AI",
       "chat": "Chat",
-      "sources": "Sources"
+      "sources": "Sources",
+      "agents": "Agents",
+      "runs": "Runs"
     },
     "page": {
       "title": "AI",
@@ -453,6 +455,172 @@
           "answer": "in the answer"
         },
         "more": "More"
+      }
+    },
+    "agents": {
+      "title": "Agents",
+      "subtitle": "They do several steps alone and ask you before they change anything.",
+      "tabs": {
+        "label": "Agents and their runs",
+        "agents": "Agents",
+        "runs": "Runs",
+        "waiting": "Runs, {count, plural, one {# waits for you} other {# wait for you}}"
+      },
+      "about": "About {credits, plural, one {# credit} other {# credits}}",
+      "asksApproval": "Asks for approval",
+      "use": "Use",
+      "useLabel": "Use {title}",
+      "empty": {
+        "title": "No agents yet",
+        "description": "When your team adds agents, you will find them here."
+      },
+      "notInPlan": {
+        "title": "Agents are not in your plan",
+        "description": "With a plan that has them, an agent does tasks of several steps for you."
+      },
+      "start": {
+        "cap": "Cap",
+        "capHint": "The credits this run may spend. When it gets there, it pauses and asks you.",
+        "capNone": "No cap",
+        "capUnit": "credits",
+        "capInvalid": "Write a whole number from 1 to {max}.",
+        "submit": "Start",
+        "approvalNote": "It reads and searches alone. Before it changes anything, it asks you.",
+        "failed": "The agent could not start. Try again.",
+        "outOfBounds": "Your company's rules stopped this task.",
+        "problem": {
+          "required": "Fill this in.",
+          "too_long": "At most {max} characters.",
+          "out_of_range": "From {min} to {max}.",
+          "invalid": "Check this value."
+        }
+      }
+    },
+    "runs": {
+      "title": "Runs",
+      "subtitle": "What your agents did, and what waits for you.",
+      "caption": "The runs of your agents, the ones that wait for you first",
+      "columns": {
+        "agent": "Agent",
+        "state": "State",
+        "credits": "Credits",
+        "started": "Started"
+      },
+      "state": {
+        "working": "Working",
+        "waiting": "Waits for you",
+        "done": "Done",
+        "failed": "Failed",
+        "canceled": "Canceled",
+        "closed": "Finished early"
+      },
+      "waiting": {
+        "approval": "Waits for your approval",
+        "user": "Has a question",
+        "budget": "Reached a cap",
+        "stalled": "Stopped working",
+        "limit": "Reached a limit"
+      },
+      "failedBecause": "Failed: {error}",
+      "failedPlain": "It could not finish.",
+      "retry": "Retry",
+      "retryHint": "What it already did is not done nor charged again.",
+      "open": "Open {title}",
+      "empty": {
+        "title": "No runs yet",
+        "description": "Start an agent and its run shows here.",
+        "action": "See the agents"
+      },
+      "live": {
+        "capUsed": "{credits} of {cap} credits of the cap",
+        "creditsUsed": "{credits, plural, one {# credit} other {# credits}}",
+        "capLabel": "Credits of the cap used",
+        "steps": "Steps",
+        "starting": "Starting…",
+        "reconnecting": "Connection lost. Reconnecting…",
+        "step": {
+          "credits": "{credits, plural, one {# credit} other {# credits}}",
+          "thought": "Thought and wrote",
+          "waiting": "Waits for your approval",
+          "working": "Working…",
+          "used": "Used: {tools}",
+          "rejected": "You did not approve: {tools}",
+          "asked": "Asked you a question",
+          "limit": "Reached a limit",
+          "checked": "Checked the work",
+          "routed": "Chose the way"
+        },
+        "stepState": {
+          "ok": "Done",
+          "awaiting_approval": "Waits for you",
+          "paused": "Paused",
+          "running": "Working",
+          "failed": "Failed",
+          "rejected": "Rejected"
+        },
+        "approval": {
+          "title": "It needs your approval",
+          "text": "This is exactly what it will do:",
+          "action": "Action",
+          "route": "Route",
+          "approve": "Approve",
+          "reject": "Reject"
+        },
+        "question": {
+          "title": "It has a question",
+          "answer": "Your answer",
+          "send": "Send"
+        },
+        "cap": {
+          "title": "It reached the cap of this run",
+          "text": "It used {used} of {cap} credits.",
+          "needs": "Its next step needs about {needed}.",
+          "more": "Go on with {more} more",
+          "finish": "Finish here"
+        },
+        "budget": {
+          "title": "Paused by your credits",
+          "text": "Go on, or finish here with what it did."
+        },
+        "stalled": {
+          "title": "It stopped working",
+          "text": "Nothing moved for a while. Go on from its last step, or finish here."
+        },
+        "limit": {
+          "title": "It reached a limit",
+          "text": "Go on, or finish here with what it did."
+        },
+        "continue": "Go on",
+        "finish": "Finish here",
+        "cancel": "Cancel run",
+        "result": "Result",
+        "partial": "Partial result",
+        "copy": "Copy",
+        "copied": "Copied",
+        "failed": "It failed",
+        "canceled": "It was canceled",
+        "closed": "It finished early",
+        "cancelRequested": "It stops at its next step."
+      },
+      "tools": {
+        "organization_members": "List the members",
+        "organization_roles": "List the roles",
+        "organization_invite": "Invite a member",
+        "rag_documents": "List the sources",
+        "rag_search": "Search the sources"
+      },
+      "args": {
+        "email": "Email",
+        "role_code": "Role",
+        "q": "Search",
+        "query": "Search"
+      },
+      "errors": {
+        "not_failed": "This run did not fail.",
+        "not_paused": "This run no longer waits for a decision.",
+        "finished": "This run already ended.",
+        "insufficient_credits": "There are not enough credits to go on.",
+        "credit_cap": "A monthly cap of credits was reached."
       }
     }
   }

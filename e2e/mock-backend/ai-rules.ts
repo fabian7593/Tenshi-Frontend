@@ -160,13 +160,15 @@ export function createAiRulesMock() {
     return ok({ ...view(space, canEdit), changed: true });
   };
 
-  /** A question that breaks the rules of [space]: `done` with the message, not stored; null when it may go on. */
-  const check = (
+  /**
+   * Step 5 too: a text that breaks the rules of [space] (a blocked word or a competitor) is recorded as a stop, and the
+   * message for out of bounds is given back; null when it may go on.
+   */
+  const stopOf = (
     space: string | null,
     message: string,
-    conversationId: string | null,
     person: { id: string; name: string },
-  ): Reply | null => {
+  ): { rule: string; message: string } | null => {
     const own = rulesOf(space);
     const word = own.blocked_words.find((item) => hasWord(message, item));
     const competitor =
@@ -180,6 +182,22 @@ export function createAiRulesMock() {
       { id: next++, rule, detail, stage: "question", date: new Date().toISOString(), person },
     ]);
     return {
+      rule,
+      message: own.message === "" ? "I can only help with matters of the company." : own.message,
+    };
+  };
+
+  /** A question that breaks the rules of [space]: `done` with the message, not stored; null when it may go on. */
+  const check = (
+    space: string | null,
+    message: string,
+    conversationId: string | null,
+    person: { id: string; name: string },
+  ): Reply | null => {
+    const stop = stopOf(space, message, person);
+    if (stop === null) return null;
+    const rule = stop.rule;
+    return {
       status: 200,
       body: null,
       stream: {
@@ -189,8 +207,7 @@ export function createAiRulesMock() {
           sse("done", {
             conversation_id: conversationId,
             message_id: null,
-            answer:
-              own.message === "" ? "I can only help with matters of the company." : own.message,
+            answer: stop.message,
             finish_reason: "out_of_bounds",
             credits: CHECK_CREDITS,
             usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
@@ -204,5 +221,5 @@ export function createAiRulesMock() {
     };
   };
 
-  return { reset, route, check };
+  return { reset, route, check, stopOf };
 }

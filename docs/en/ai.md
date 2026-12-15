@@ -1,7 +1,7 @@
 # AI: chat, levels, plans and monthly caps
 
 How much AI a company may use, what each plan brings of it, and who in the company spends it. This page grows with
-phase 3 (the agents and the usage come next). Everything here is **optional**: an app without
+phase 3 (the usage comes next). Everything here is **optional**: an app without
 the module `ai` shows none of it, with no empty menu and no dead address.
 
 | Switch (backend)                     | What it turns on                                                       | Menu and screens                                               |
@@ -322,6 +322,54 @@ rule, what matched and whether it was before the model or in the answer. The tex
 > Bedrock Guardrails; topics with a scope are Salesforce Agentforce; checking before and after the model is the usual
 > "defense in depth" of the OWASP Top 10 for LLM applications.
 
+## The agents: `/ai/agents` and `/ai/runs`
+
+An agent does a task of several steps alone: it reads and searches what it needs, and **asks you before it changes
+anything**. Each start is a **run**: it works on the server, so you may close the page and come back. Two samples come
+with the template (`AI.AGENTS.SAMPLES`):
+
+| Agent                    | What you give it            | What it does                                                       |
+| ------------------------ | --------------------------- | ------------------------------------------------------------------ |
+| **Do a task in the app** | the task in your words      | uses the tools of the app (the members, the roles, invite someone) |
+| **Summarize a meeting**  | the notes or the transcript | the agreements, and the tasks with who and by when                 |
+
+**Agents** (`/ai/agents`) lists the ones you may start, each with about how many credits it uses and whether it asks
+for approval. **Use** opens its form: the fields of the agent and the **Cap** of this run (50 credits to start, empty for
+no cap). When the run gets to its cap, it pauses and asks you: **Go on with N more** gives it the same cap again (or what
+its next step needs, when that is more), **Finish here** keeps what it did. It pauses **before** a step that would pass the
+cap, so it may pause having used 0: the card then says how much its next step needs.
+
+**Runs** (`/ai/runs`) has your runs, the ones that wait for you first; the tab says how many wait. A run shows its steps
+live, each with what it did and its credits, and when it waits:
+
+| It waits for          | What you see                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| your approval         | exactly what it will do: the action, its values and its route; **Reject** or **Approve** |
+| an answer             | its question and a box to answer                                                         |
+| its cap               | **Go on with N more** or **Finish here**                                                 |
+| your credits, a limit | **Go on** or **Finish here**                                                             |
+
+The result is drawn as the chat draws an answer (lists, bold), never as HTML, with **Copy**. A call you rejected reads
+**You did not approve** in the steps. **Cancel run** ends it with what it did. A failed run says why and offers **Retry**: what it already did is not done
+nor charged again. The rules of the company apply to the agents too: a task against them does not start, and the form
+shows the message of the company.
+
+Who sees what: **Agents** needs `ai.create`, **Runs** `ai.get_all`, and deciding (approve, answer, go on, cancel, retry)
+`ai.update`. A person sees only their own runs. An agent uses only the tools of the app the person may use, and each
+call goes through the permissions and the audit of its own route.
+
+### Which one do I choose? (cap of a run)
+
+| You want                                | Cap                                                         |
+| --------------------------------------- | ----------------------------------------------------------- |
+| A short task that never surprises you   | the default (50): it pauses before it spends more           |
+| A long task you will watch              | a higher cap, or **Go on with N more** when it pauses       |
+| A task you trust, with monthly caps set | empty: no cap of the run, the caps of the month still apply |
+
+> **Is this standard?** Yes. A human approval before an action with effects is "human in the loop" (OWASP LLM06,
+> "excessive agency"); runs that pause and resume are how OpenAI's Agents SDK and LangGraph work; a budget per run is in
+> Devin, Cursor's background agents and GitHub Copilot's coding agent.
+
 ## The AI of a plan (plan editor)
 
 With the module `ai`, the plan editor (`/platform/plans/new` and `/platform/plans/{id}`) has a section **Artificial
@@ -367,6 +415,8 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The attachments only (`AI.FEATURES.ATTACHMENTS=false`): no **Attach a file**.
 - The check of the topic of the rules (`AI.RULES.CHECK.ENABLED=false`): only the words and the competitors are checked,
   and the card says so. The rules themselves stay.
+- The agents: `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
+  plan**); an empty `AI.AGENTS.SAMPLES` leaves no agent to start.
 
 ## Where to look in the code
 
@@ -382,6 +432,10 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The rules of the AI (4d): the pure rules (`company-rules.ts`), the calls (`dal/rules.ts`), the actions
   (`actions/rules.ts`), the cards of `/org/ai` (`components/rules-editor.tsx`, `rules-parts.tsx`, `stopped-list.tsx`) and
   the note out of bounds in the chat (`chat-message.tsx`).
+- The agents (5): the pages (`agents-page.tsx`), the pure rules (`agents-rules.ts`), the calls (`dal/agents.ts`), the
+  actions (`actions/agents.ts`), the route that passes the steps on live (`run-events.ts`,
+  `src/app/(shell)/ai/runs/[id]/events/route.ts`), the form (`components/agent-form.tsx`), the list (`run-list.tsx`) and
+  a run live (`run-live.tsx`, `run-decision.tsx`, `use-run-stream.ts`).
 - The sources in the chat: the bar over the box (`components/chat-context-bar.tsx`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
   `chat-attachment-upload.ts` and `upload-file.ts`, shared with **Sources**), a citation opened (`citation-dialog.tsx`)
   and the note when nothing was found (`NoSourcesNote` in `chat-message.tsx`).

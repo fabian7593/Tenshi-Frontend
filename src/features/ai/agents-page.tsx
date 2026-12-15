@@ -1,0 +1,242 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Bot } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  EmptyState,
+  LoadError,
+  PageHeader,
+  TabNav,
+} from "@/components/ui";
+import { can, hasModule } from "@/lib/session";
+import type { SessionData } from "@/lib/session/payload";
+import { requireContext } from "@/features/auth/server";
+import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { AGENT_NAME, RUN_ID, RUNS_PAGE, waitingFirst } from "./agents-rules";
+import { AgentForm } from "./components/agent-form";
+import { RunList } from "./components/run-list";
+import { RunLive } from "./components/run-live";
+import { getAiFeatures } from "./dal/ai";
+import { getAgentCatalog, getRun, listRuns } from "./dal/agents";
+
+/**
+ * Step 5, the agents (P10 to P13 of the approved sketch): the catalog (`/ai/agents`), the form of one agent
+ * (`/ai/agents/<name>`), its run live (`/ai/runs/<id>`) and the runs of the person (`/ai/runs`), the ones that wait for
+ * them first. The agents are a piece of the plan (`GET /ai/features`): without it the catalog says so; the runs already
+ * made stay readable. The backend checks every call again.
+ */
+
+const AGENTS_HREF = "/ai/agents";
+const RUNS_HREF = "/ai/runs";
+
+/** The tabs of the section: the agents and the runs, with how many runs wait for the person. */
+async function sectionTabs(waiting: number) {
+  const t = await getTranslations("ai.agents.tabs");
+  return (
+    <TabNav
+      label={t("label")}
+      items={[
+        { href: AGENTS_HREF, label: t("agents") },
+        {
+          href: RUNS_HREF,
+          label: t("runs"),
+          ...(waiting > 0
+            ? { badge: { count: waiting, label: t("waiting", { count: waiting }) } }
+            : {}),
+        },
+      ]}
+    />
+  );
+}
+
+/** How many runs wait for the person (for the badge of the tab); 0 when they cannot be read. */
+async function waitingCount(session: SessionData): Promise<number> {
+  const runs = await listRuns(session, RUNS_PAGE);
+  return runs.ok ? runs.value.rows.filter((run) => run.status === "paused").length : 0;
+}
+
+/** Opens a page of the section: the module, the menu entry and whether the plan has the agents. */
+async function openSection(href: string) {
+  const { context } = await requireContext();
+  if (!hasModule(context, "ai")) notFound();
+  const access = await openPage(href);
+  if (access === null) return null;
+  const features = await getAiFeatures(access.session);
+  if (!features.ok) return { access, pieces: null };
+  if (features.value.pieces.agents === "off") notFound();
+  return { access, pieces: features.value.pieces };
+}
+
+/** P10 · `/ai/agents`: a card per agent with what it does, about how many credits, whether it asks, and "Use". */
+export async function AgentsPage() {
+  const opened = await openSection(AGENTS_HREF);
+  if (opened === null) return <NoAccess />;
+  const t = await getTranslations("ai.agents");
+  const header = (
+    <PageHeader
+      title={t("title")}
+      description={t("subtitle")}
+      crumbs={await pageCrumbs(AGENTS_HREF)}
+    />
+  );
+  if (opened.pieces === null)
+    return (
+      <>
+        {header}
+        <LoadError />
+      </>
+    );
+  const session = opened.access.session;
+  if (opened.pieces.agents === "not_in_plan") {
+    return (
+      <>
+        {header}
+        {await sectionTabs(await waitingCount(session))}
+        <EmptyState
+          icon={Bot}
+          title={t("notInPlan.title")}
+          description={t("notInPlan.description")}
+        />
+      </>
+    );
+  }
+  const [catalog, waiting] = await Promise.all([getAgentCatalog(session), waitingCount(session)]);
+  return (
+    <>
+      {header}
+      {await sectionTabs(waiting)}
+      {!catalog.ok ? (
+        <LoadError />
+      ) : catalog.value.agents.length === 0 ? (
+        <EmptyState icon={Bot} title={t("empty.title")} description={t("empty.description")} />
+      ) : (
+        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2" data-testid="ai-agents">
+          {catalog.value.agents.map((agent) => (
+            <li key={agent.name} className="flex">
+              <Card className="flex w-full flex-col" data-testid={`ai-agent-${agent.name}`}>
+                <CardContent className="flex flex-1 flex-col gap-3">
+                  <h2 className="m-0 text-base font-semibold">{agent.title}</h2>
+                  <p className="m-0 flex-1 text-sm text-muted">{agent.description}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge>{t("about", { credits: agent.estimateCredits })}</Badge>
+                    {agent.asksApproval ? <Badge tone="warning">{t("asksApproval")}</Badge> : null}
+                    <Button asChild variant="primary" size="sm" className="ms-auto">
+                      <Link
+                        href={`${AGENTS_HREF}/${encodeURIComponent(agent.name)}`}
+                        aria-label={t("useLabel", { title: agent.title })}
+                      >
+                        {t("use")}
+                      </Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** P11 · `/ai/agents/<name>`: the form of the agent and the cap of this run; "Start" opens the run. */
+export async function AgentStartPage({ name }: { name: string }) {
+  if (!AGENT_NAME.test(name)) notFound();
+  const opened = await openSection(AGENTS_HREF);
+  if (opened === null) return <NoAccess />;
+  if (opened.pieces === null) return <LoadError />;
+  if (opened.pieces.agents !== "on") notFound();
+  const catalog = await getAgentCatalog(opened.access.session);
+  if (!catalog.ok) return <LoadError />;
+  const agent = catalog.value.agents.find((item) => item.name === name);
+  if (agent === undefined) notFound();
+  return (
+    <>
+      <PageHeader
+        title={agent.title}
+        description={agent.description}
+        crumbs={await pageCrumbs(AGENTS_HREF, agent.title)}
+      />
+      <AgentForm agent={agent} caps={catalog.value.maxCredits} />
+    </>
+  );
+}
+
+/** P13 · `/ai/runs`: the runs of the person, the ones that wait for them first; a failed one offers "Retry". */
+export async function RunsPage() {
+  const { context } = await requireContext();
+  if (!hasModule(context, "ai")) notFound();
+  const access = await openPage(RUNS_HREF);
+  if (access === null) return <NoAccess />;
+  const t = await getTranslations("ai.runs");
+  const session = access.session;
+  const [runs, catalog] = await Promise.all([
+    listRuns(session, RUNS_PAGE),
+    getAgentCatalog(session),
+  ]);
+  const rows = runs.ok ? waitingFirst(runs.value.rows) : [];
+  const header = (
+    <PageHeader
+      title={t("title")}
+      description={t("subtitle")}
+      crumbs={await pageCrumbs(RUNS_HREF)}
+    />
+  );
+  return (
+    <>
+      {header}
+      {await sectionTabs(rows.filter((run) => run.status === "paused").length)}
+      {!runs.ok ? (
+        <LoadError />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={Bot}
+          title={t("empty.title")}
+          description={t("empty.description")}
+          action={
+            <Button asChild variant="secondary">
+              <Link href={AGENTS_HREF}>{t("empty.action")}</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <RunList
+          rows={rows}
+          agents={catalog.ok ? catalog.value.agents : []}
+          canRetry={can(context, "ai.update")}
+        />
+      )}
+    </>
+  );
+}
+
+/** P12 · `/ai/runs/<id>`: one run live, its steps with their credits, and what it waits for. */
+export async function RunPage({ id }: { id: string }) {
+  if (!RUN_ID.test(id)) notFound();
+  const { context } = await requireContext();
+  if (!hasModule(context, "ai")) notFound();
+  const access = await openPage(RUNS_HREF);
+  if (access === null) return <NoAccess />;
+  const session = access.session;
+  const [run, catalog] = await Promise.all([getRun(session, id), getAgentCatalog(session)]);
+  if (!run.ok) {
+    if (run.error.kind === "http" && run.error.status === 404) notFound();
+    return <LoadError />;
+  }
+  const agents = catalog.ok ? catalog.value.agents : [];
+  const title = agents.find((agent) => agent.name === run.value.name)?.title ?? run.value.name;
+  return (
+    <>
+      <PageHeader title={title} crumbs={await pageCrumbs(RUNS_HREF, title)} />
+      <RunLive
+        initial={run.value}
+        maxCredits={catalog.ok ? catalog.value.maxCredits.max : 2_147_483_647}
+        canDecide={can(context, "ai.update")}
+      />
+    </>
+  );
+}

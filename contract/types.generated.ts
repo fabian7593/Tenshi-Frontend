@@ -104,6 +104,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The agents I may start: title, what it does, its form, about how many credits and whether it asks for approval
+         * @description 3.1.22: in the language of the person. max_credits: the cap a run gets when it says none, and the highest one.
+         */
+        get: operations["getAiAgents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/chat": {
         parameters: {
             query?: never;
@@ -720,7 +740,7 @@ export interface paths {
         put?: never;
         /**
          * A paused run goes on from its last step
-         * @description The pause says what it needs: approve (true or false) for an approval, answer for a question. 402 with the credits when none are left.
+         * @description The pause says what it needs: approve (true or false) for an approval, answer for a question, max_credits (more than it used) at the cap of the run. 402 with the credits when none are left.
          */
         post: operations["postAiRunsByIdContinue"];
         delete?: never;
@@ -743,6 +763,26 @@ export interface paths {
         get: operations["getAiRunsByIdEvents"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/runs/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A failed run is queued again: the steps it finished are not done nor charged again
+         * @description 3.1.22: 409 not_failed when the run did not fail.
+         */
+        post: operations["postAiRunsByIdRetry"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9987,6 +10027,45 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiAgents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "The agents I may start: title, what it does, its form, about how many credits and whether it asks for approval"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postAiChat: {
         parameters: {
             query?: never;
@@ -12294,23 +12373,22 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "agent": "draft-verify-refine",
+                 *       "agent": "meeting-summary",
                  *       "input": {
-                 *         "text": "Our refund policy: refunds take 30 days.",
-                 *         "max_words": 20,
-                 *         "keywords": [
-                 *           "refund"
-                 *         ]
-                 *       }
+                 *         "notes": "Ana sends the quote on Friday. We keep the Sunday hours."
+                 *       },
+                 *       "max_credits": 20
                  *     }
                  */
                 "application/json": {
-                    /** @description The name of the agent run (draft-verify-refine in the sample) */
+                    /** @description The name of the agent run (GET /ai/agents lists the catalog) */
                     agent: string;
-                    /** @description The input of that agent run */
+                    /** @description The input of that agent run (the fields of its form) */
                     input?: Record<string, never>;
                     /** @description A conversation of the user to write the run in (a new one by default) */
                     conversation_id?: string;
+                    /** @description 3.1.22: the cap of credits of this run (default AI.AGENTS.DEFAULT_MAX_CREDITS); before the call that would pass it, it pauses */
+                    max_credits?: number;
                 };
             };
         };
@@ -12494,6 +12572,7 @@ export interface operations {
                 "application/json": {
                     approve?: boolean;
                     answer?: string;
+                    max_credits?: number;
                 };
             };
         };
@@ -12558,6 +12637,49 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "The progress of a run as Server-Sent Events"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiRunsByIdRetry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "A failed run is queued again: the steps it finished are not done nor charged again"
                      *     }
                      */
                     "application/json": {
@@ -19824,15 +19946,7 @@ export interface operations {
     };
     postMeInvitationsByIdAccept: {
         parameters: {
-            query?: {
-                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -23510,15 +23624,7 @@ export interface operations {
     };
     postOrganizationInvitationByIdResend: {
         parameters: {
-            query?: {
-                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -23595,15 +23701,7 @@ export interface operations {
     };
     postOrganizationInvitationAccept: {
         parameters: {
-            query?: {
-                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -23657,15 +23755,7 @@ export interface operations {
     };
     postOrganizationInvitationAdd: {
         parameters: {
-            query?: {
-                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -23743,15 +23833,7 @@ export interface operations {
     };
     deleteOrganizationInvitationDelete: {
         parameters: {
-            query?: {
-                sort?: "id" | "email" | "role_code" | "status" | "expires_at" | "created_date";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -23798,7 +23880,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -23948,16 +24029,7 @@ export interface operations {
     };
     postOrganizationMemberByIdTransferOwnership: {
         parameters: {
-            query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                user_id?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;
@@ -24025,16 +24097,7 @@ export interface operations {
     };
     postOrganizationMemberAdd: {
         parameters: {
-            query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                user_id?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -24109,16 +24172,7 @@ export interface operations {
     };
     deleteOrganizationMemberDelete: {
         parameters: {
-            query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                user_id?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -24163,7 +24217,6 @@ export interface operations {
                     };
                 };
             };
-            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -24172,16 +24225,7 @@ export interface operations {
     };
     putOrganizationMemberEdit: {
         parameters: {
-            query?: {
-                sort?: "id" | "user_id" | "role_code" | "status" | "last_used_at" | "created_date" | "name" | "email";
-                order?: "asc" | "desc";
-                q?: string;
-                role_code?: string;
-                status?: string;
-                user_id?: string;
-                created_date_from?: string;
-                created_date_to?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;

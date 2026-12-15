@@ -62,14 +62,20 @@
   {
     "name": "ai",
     "routes": [
+      "/ai/agents",
+      "/ai/agents/[name]",
       "/ai/chat",
       "/ai/chat/[id]",
+      "/ai/runs",
+      "/ai/runs/[id]",
       "/ai/sources",
       "/org/ai"
     ],
     "permissions": [
       "ai.create",
       "ai.delete",
+      "ai.get_all",
+      "ai.get_by_id",
       "ai.knowledge",
       "ai.rules",
       "ai.update",
@@ -81,6 +87,7 @@
       "rag.manage"
     ],
     "operations": [
+      "GET /ai/agents",
       "GET /ai/conversations",
       "GET /ai/features",
       "GET /ai/feedback/options",
@@ -89,10 +96,12 @@
       "GET /ai/margins",
       "GET /ai/rules",
       "GET /ai/rules/stopped",
+      "GET /ai/runs",
       "GET /ai/tiers",
       "GET /me/credits/caps",
       "GET /rag/limits",
       "POST /ai/conversations",
+      "POST /ai/runs",
       "POST /extractions",
       "POST /rag/documents",
       "POST /uploads/files",
@@ -103,6 +112,7 @@
     ],
     "tests": [
       "ai/actions/caps.test.ts",
+      "ai/agents-rules.test.ts",
       "ai/chat-rules.test.ts",
       "ai/chat-stream.test.ts",
       "ai/company-rules.test.ts",

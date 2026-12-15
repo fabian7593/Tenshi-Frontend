@@ -3,7 +3,9 @@
     "nav": {
       "title": "IA",
       "chat": "Chat",
-      "sources": "Fuentes"
+      "sources": "Fuentes",
+      "agents": "Agentes",
+      "runs": "Ejecuciones"
     },
     "page": {
       "title": "IA",
@@ -453,6 +455,172 @@
           "answer": "en la respuesta"
         },
         "more": "Más"
+      }
+    },
+    "agents": {
+      "title": "Agentes",
+      "subtitle": "Hacen varios pasos solos y te preguntan antes de cambiar algo.",
+      "tabs": {
+        "label": "Agentes y sus ejecuciones",
+        "agents": "Agentes",
+        "runs": "Ejecuciones",
+        "waiting": "Ejecuciones, {count, plural, one {# te espera} other {# te esperan}}"
+      },
+      "about": "Unos {credits, plural, one {# crédito} other {# créditos}}",
+      "asksApproval": "Pide aprobación",
+      "use": "Usar",
+      "useLabel": "Usar {title}",
+      "empty": {
+        "title": "Todavía no hay agentes",
+        "description": "Cuando tu equipo agregue agentes, los vas a encontrar aquí."
+      },
+      "notInPlan": {
+        "title": "Los agentes no están en tu plan",
+        "description": "Con un plan que los tenga, un agente hace por ti tareas de varios pasos."
+      },
+      "start": {
+        "cap": "Tope",
+        "capHint": "Los créditos que puede gastar esta ejecución. Al llegar, se pausa y te pregunta.",
+        "capNone": "Sin tope",
+        "capUnit": "créditos",
+        "capInvalid": "Escribe un número entero de 1 a {max}.",
+        "submit": "Empezar",
+        "approvalNote": "Lee y busca solo. Antes de cambiar algo, te pregunta.",
+        "failed": "El agente no pudo empezar. Inténtalo de nuevo.",
+        "outOfBounds": "Las reglas de tu empresa frenaron esta tarea.",
+        "problem": {
+          "required": "Llena este campo.",
+          "too_long": "Como máximo {max} caracteres.",
+          "out_of_range": "De {min} a {max}.",
+          "invalid": "Revisa este valor."
+        }
+      }
+    },
+    "runs": {
+      "title": "Ejecuciones",
+      "subtitle": "Lo que hicieron tus agentes y lo que te espera.",
+      "caption": "Las ejecuciones de tus agentes, primero las que te esperan",
+      "columns": {
+        "agent": "Agente",
+        "state": "Estado",
+        "credits": "Créditos",
+        "started": "Inició"
+      },
+      "state": {
+        "working": "Trabajando",
+        "waiting": "Te espera",
+        "done": "Terminada",
+        "failed": "Falló",
+        "canceled": "Cancelada",
+        "closed": "Terminada antes"
+      },
+      "waiting": {
+        "approval": "Espera tu aprobación",
+        "user": "Tiene una pregunta",
+        "budget": "Llegó a un tope",
+        "stalled": "Dejó de trabajar",
+        "limit": "Llegó a un límite"
+      },
+      "failedBecause": "Falló: {error}",
+      "failedPlain": "No pudo terminar.",
+      "retry": "Reintentar",
+      "retryHint": "Lo que ya hizo no se repite ni se cobra otra vez.",
+      "open": "Abrir {title}",
+      "empty": {
+        "title": "Todavía no hay ejecuciones",
+        "description": "Empieza un agente y su ejecución aparece aquí.",
+        "action": "Ver los agentes"
+      },
+      "live": {
+        "capUsed": "{credits} de {cap} créditos del tope",
+        "creditsUsed": "{credits, plural, one {# crédito} other {# créditos}}",
+        "capLabel": "Créditos del tope usados",
+        "steps": "Pasos",
+        "starting": "Empezando…",
+        "reconnecting": "Se perdió la conexión. Reconectando…",
+        "step": {
+          "credits": "{credits, plural, one {# crédito} other {# créditos}}",
+          "thought": "Pensó y escribió",
+          "waiting": "Espera tu aprobación",
+          "working": "Trabajando…",
+          "used": "Usó: {tools}",
+          "rejected": "No aprobaste: {tools}",
+          "asked": "Te hizo una pregunta",
+          "limit": "Llegó a un límite",
+          "checked": "Revisó el trabajo",
+          "routed": "Eligió el camino"
+        },
+        "stepState": {
+          "ok": "Listo",
+          "awaiting_approval": "Te espera",
+          "paused": "En pausa",
+          "running": "Trabajando",
+          "failed": "Falló",
+          "rejected": "Rechazado"
+        },
+        "approval": {
+          "title": "Necesita tu aprobación",
+          "text": "Esto es exactamente lo que va a hacer:",
+          "action": "Acción",
+          "route": "Ruta",
+          "approve": "Aprobar",
+          "reject": "Rechazar"
+        },
+        "question": {
+          "title": "Tiene una pregunta",
+          "answer": "Tu respuesta",
+          "send": "Enviar"
+        },
+        "cap": {
+          "title": "Llegó al tope de esta ejecución",
+          "text": "Usó {used} de {cap} créditos.",
+          "needs": "Su próximo paso necesita unos {needed}.",
+          "more": "Seguir con {more} más",
+          "finish": "Terminar aquí"
+        },
+        "budget": {
+          "title": "En pausa por tus créditos",
+          "text": "Sigue, o termina aquí con lo que hizo."
+        },
+        "stalled": {
+          "title": "Dejó de trabajar",
+          "text": "Nada avanzó por un rato. Sigue desde su último paso, o termina aquí."
+        },
+        "limit": {
+          "title": "Llegó a un límite",
+          "text": "Sigue, o termina aquí con lo que hizo."
+        },
+        "continue": "Seguir",
+        "finish": "Terminar aquí",
+        "cancel": "Cancelar ejecución",
+        "result": "Resultado",
+        "partial": "Resultado parcial",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "failed": "Falló",
+        "canceled": "Se canceló",
+        "closed": "Terminó antes",
+        "cancelRequested": "Se detiene en su próximo paso."
+      },
+      "tools": {
+        "organization_members": "Listar los miembros",
+        "organization_roles": "Listar los roles",
+        "organization_invite": "Invitar a un miembro",
+        "rag_documents": "Listar las fuentes",
+        "rag_search": "Buscar en las fuentes"
+      },
+      "args": {
+        "email": "Correo",
+        "role_code": "Rol",
+        "q": "Búsqueda",
+        "query": "Búsqueda"
+      },
+      "errors": {
+        "not_failed": "Esta ejecución no falló.",
+        "not_paused": "Esta ejecución ya no espera una decisión.",
+        "finished": "Esta ejecución ya terminó.",
+        "insufficient_credits": "No hay créditos suficientes para seguir.",
+        "credit_cap": "Se llegó a un tope mensual de créditos."
       }
     }
   }

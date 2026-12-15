@@ -1,4 +1,5 @@
 import type { Call, Reply } from "./platform";
+import { createAiAgentsMock } from "./ai-agents";
 import { createAiChatMock } from "./ai-chat";
 import { createAiKnowledgeMock } from "./ai-knowledge";
 import { createAiRulesMock } from "./ai-rules";
@@ -62,6 +63,10 @@ export function createAiMock(
   const knowledge = createAiKnowledgeMock();
   const rules = createAiRulesMock();
   const sources = createAiSourcesMock(finishedUpload);
+  // Step 5: the agents; `agents` of `/__ai` says whether the plan has them (`not_in_plan` by default, as before)
+  let agentsPiece: "on" | "off" | "not_in_plan" = "not_in_plan";
+  let agentsSpace: string | null = null;
+  const agents = createAiAgentsMock((text, person) => rules.stopOf(agentsSpace, text, person));
 
   const reset = () => {
     on = false;
@@ -70,6 +75,8 @@ export function createAiMock(
     knowledge.reset();
     rules.reset();
     sources.reset();
+    agents.reset();
+    agentsPiece = "not_in_plan";
   };
 
   const capsOf = (key: string): Caps => {
@@ -186,14 +193,32 @@ export function createAiMock(
       if (stopped !== null) return stopped;
     }
     const use = resolved?.use ?? { sources: true, general: true, web: false };
+    const owner = `${who.organizationId ?? "-"}:${who.user.email}`;
+    if (path === "/ai/agents" || path === "/ai/runs" || path.startsWith("/ai/runs/")) {
+      agentsSpace = who.organizationId;
+      return agents.route(call, owner, { id: who.user.email, name: who.user.name });
+    }
     // The conversations are of the person in the company entered (or in their account)
-    return chat.route(call, `${who.organizationId ?? "-"}:${who.user.email}`, use);
+    const reply = chat.route(call, owner, use);
+    if (reply !== null && method === "GET" && path === "/ai/features") {
+      const data = (reply.body as { data: { features: Record<string, string> } }).data;
+      data.features.agents = agentsPiece;
+    }
+    return reply;
   };
 
   /** `/__ai`: `on` turns the module on; `chat` (`ok`, `cap`, `slow`) says how the next questions are answered. */
   const control = (body: Record<string, unknown>) => {
     if (typeof body.on === "boolean") on = body.on;
-    return { on, ...chat.control(body), ...knowledge.control(body) };
+    if (body.agents === "on" || body.agents === "off" || body.agents === "not_in_plan")
+      agentsPiece = body.agents;
+    return {
+      on,
+      agents: agentsPiece,
+      invited: agents.invited(),
+      ...chat.control(body),
+      ...knowledge.control(body),
+    };
   };
 
   return { reset, route, control, isOn: () => on };

@@ -448,6 +448,78 @@ adds the credits of the check of the rules. A question stopped before the model 
 - The refusal of LLM07 and the message for out of bounds come in the language of the person.
 - Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
 
+## 4g. Step 5 in detail (the agents use the app)
+
+An agent does several steps alone (read, search, calculate, write) and pauses when it is about to change something or
+reaches its cap. Each SaaS programs its agents; the web lists them, starts them and follows them (P10–P13 of the
+approved sketch, with the decision "what asks for approval": everything that changes something asks; reading and
+searching do not).
+
+Backend 3.1.22:
+
+- **The catalog.** An agent run declares, besides its name: its title and description (texts of the area "ai", in the
+  five languages), its form (`fields`: text, long text, number or a choice, each required or not, with its limit), about
+  how many credits it costs, whether it uses the app, and an optional permission. `GET /ai/agents` lists the ones the
+  person may start, in their language.
+- **The tools of the app.** An agent that uses the app gets the tools the modules declare (`mcpTools`, the same ones
+  the MCP server offers) that the person may use: their role has the permission of each one. A tool runs its route in
+  process **as the person** (`requestInProcess`), so the permissions, the company, the credits and the audit are the
+  ones of any request. A tool that only reads runs alone; any other pauses the run first with exactly what it will
+  do (the tool, its route and its arguments) until the person approves or rejects it. The tools of `/ai` itself are
+  not offered (no agent inside an agent), and a module keeps one for MCP clients only with `forAgents: false`. Each
+  call goes through the audit of its own route, like any request.
+- **More tools.** The built-in modules offer: the members of the company, the roles, the sources (read), and invite a
+  member (changes: asks).
+- **Two sample agents** (`AI.AGENTS.SAMPLES`, both on by default; a SaaS turns them off or writes its own): "Do a task
+  in the app" (the person says what to do in words; it uses the tools above) and "Summarize a meeting" (agreements and
+  tasks with an owner and a date; no tools).
+- **A cap per run.** `POST /ai/runs` takes `max_credits` (default `AI.AGENTS.DEFAULT_MAX_CREDITS`); before the call
+  that would pass it, the run pauses with the reason `budget` and `{ used, cap }`. `continue` with a higher
+  `max_credits` goes on; `close` keeps the partial result.
+- **Retry.** `POST /ai/runs/:id/retry` queues a failed run again: the steps already done come from their checkpoints
+  and are not charged again.
+- **The rules apply** (d27): the input of a run passes the rules of the company before it is queued (out of bounds:
+  `422 out_of_bounds` with the message, recorded in Questions stopped), the block of the rules goes at the end of the
+  system prompt of each agent, and the final output is checked after it.
+
+### P10. Agents (`/ai/agents`)
+
+A card per agent: its title, what it does, "About N credits", "Asks for approval" when it may change something, and
+**Use**. The item **Agents** of the menu shows when the agents are on for the person (`GET /ai/features`).
+
+### P11. Start an agent (`/ai/agents/<name>`)
+
+A form made from the fields of the agent, plus **Cap**: the credits this run may spend ("when it gets there, it pauses
+and asks you"). **Start** opens the run.
+
+### P12. A run, live (`/ai/runs/<id>`)
+
+The title, the state and "22 of 50 credits of the cap". Each step arrives live with what it did and its credits. When
+it waits:
+
+- an approval: a card with exactly what it will do (the tool and its arguments, in words), **Reject** and
+  **Approve**;
+- a question: a box to answer;
+- the cap: **Go on with N more** or **Finish here**.
+
+**Cancel** ends it with the partial result. At the end, the result with **Copy**. If the connection drops, it goes on
+from the last step it saw.
+
+### P13. Runs (`/ai/runs`)
+
+A list with the agent, the state, the credits and when it started; the ones waiting for me first. A failed run says
+why and offers **Retry**, which does not charge again what was done.
+
+### Acceptance criteria (step 5)
+
+- "Do a task in the app" lists the members with no approval, and pauses before inviting one with the exact email and
+  role; approving invites them, rejecting does not.
+- A person without the permission of a tool never gets that tool.
+- The cap pauses a run before the call that would pass it; going on with more continues it.
+- A failed run retried does not charge again its finished steps.
+- A run whose input breaks the rules of the company is not started and shows in Questions stopped.
+- Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.

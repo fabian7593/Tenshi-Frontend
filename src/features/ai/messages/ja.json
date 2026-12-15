@@ -3,7 +3,9 @@
     "nav": {
       "title": "AI",
       "chat": "チャット",
-      "sources": "ソース"
+      "sources": "ソース",
+      "agents": "エージェント",
+      "runs": "実行"
     },
     "page": {
       "title": "AI",
@@ -453,6 +455,172 @@
           "answer": "回答で"
         },
         "more": "さらに表示"
+      }
+    },
+    "agents": {
+      "title": "エージェント",
+      "subtitle": "いくつもの手順を自分で進め、何かを変更する前に必ず確認します。",
+      "tabs": {
+        "label": "エージェントとその実行",
+        "agents": "エージェント",
+        "runs": "実行",
+        "waiting": "実行（{count, plural, other {#件があなたを待っています}}）"
+      },
+      "about": "約{credits, plural, other {#クレジット}}",
+      "asksApproval": "承認が必要",
+      "use": "使う",
+      "useLabel": "{title}を使う",
+      "empty": {
+        "title": "まだエージェントはありません",
+        "description": "チームがエージェントを追加すると、ここに表示されます。"
+      },
+      "notInPlan": {
+        "title": "エージェントはご利用のプランに含まれていません",
+        "description": "エージェントを含むプランなら、いくつもの手順が必要な作業を代わりに進めます。"
+      },
+      "start": {
+        "cap": "上限",
+        "capHint": "この実行で使えるクレジットです。上限に達すると一時停止して確認します。",
+        "capNone": "上限なし",
+        "capUnit": "クレジット",
+        "capInvalid": "1から{max}までの整数を入力してください。",
+        "submit": "開始",
+        "approvalNote": "読み取りと検索は自動で行います。何かを変更する前には確認します。",
+        "failed": "エージェントを開始できませんでした。もう一度お試しください。",
+        "outOfBounds": "会社のルールにより、この作業は止められました。",
+        "problem": {
+          "required": "入力してください。",
+          "too_long": "{max}文字以内で入力してください。",
+          "out_of_range": "{min}から{max}までで入力してください。",
+          "invalid": "この値を確認してください。"
+        }
+      }
+    },
+    "runs": {
+      "title": "実行",
+      "subtitle": "エージェントが行ったことと、あなたを待っていること。",
+      "caption": "エージェントの実行（あなたを待っているものが先頭）",
+      "columns": {
+        "agent": "エージェント",
+        "state": "状態",
+        "credits": "クレジット",
+        "started": "開始"
+      },
+      "state": {
+        "working": "作業中",
+        "waiting": "あなたを待っています",
+        "done": "完了",
+        "failed": "失敗",
+        "canceled": "キャンセル済み",
+        "closed": "途中で終了"
+      },
+      "waiting": {
+        "approval": "承認を待っています",
+        "user": "質問があります",
+        "budget": "上限に達しました",
+        "stalled": "作業が止まりました",
+        "limit": "制限に達しました"
+      },
+      "failedBecause": "失敗：{error}",
+      "failedPlain": "最後まで完了できませんでした。",
+      "retry": "再試行",
+      "retryHint": "すでに終えた手順は繰り返さず、再度請求もされません。",
+      "open": "{title}を開く",
+      "empty": {
+        "title": "まだ実行はありません",
+        "description": "エージェントを開始すると、その実行がここに表示されます。",
+        "action": "エージェントを見る"
+      },
+      "live": {
+        "capUsed": "上限{cap}クレジットのうち{credits}クレジット",
+        "creditsUsed": "{credits, plural, other {#クレジット}}",
+        "capLabel": "使用した上限のクレジット",
+        "steps": "手順",
+        "starting": "開始しています…",
+        "reconnecting": "接続が切れました。再接続しています…",
+        "step": {
+          "credits": "{credits, plural, other {#クレジット}}",
+          "thought": "考えて書きました",
+          "waiting": "あなたの承認を待っています",
+          "working": "作業中…",
+          "used": "使用：{tools}",
+          "rejected": "承認しませんでした：{tools}",
+          "asked": "質問しました",
+          "limit": "制限に達しました",
+          "checked": "作業を確認しました",
+          "routed": "進め方を選びました"
+        },
+        "stepState": {
+          "ok": "完了",
+          "awaiting_approval": "あなたを待っています",
+          "paused": "一時停止",
+          "running": "作業中",
+          "failed": "失敗",
+          "rejected": "却下"
+        },
+        "approval": {
+          "title": "承認が必要です",
+          "text": "実行する内容は次のとおりです：",
+          "action": "操作",
+          "route": "ルート",
+          "approve": "承認",
+          "reject": "却下"
+        },
+        "question": {
+          "title": "質問があります",
+          "answer": "あなたの回答",
+          "send": "送信"
+        },
+        "cap": {
+          "title": "この実行の上限に達しました",
+          "text": "{cap}クレジットのうち{used}クレジットを使用しました。",
+          "needs": "次のステップには約 {needed} 必要です。",
+          "more": "さらに{more}クレジットで続ける",
+          "finish": "ここで終了"
+        },
+        "budget": {
+          "title": "クレジットのため一時停止しました",
+          "text": "続けるか、ここまでの内容で終了してください。"
+        },
+        "stalled": {
+          "title": "作業が止まりました",
+          "text": "しばらく進んでいません。最後の手順から続けるか、ここで終了してください。"
+        },
+        "limit": {
+          "title": "制限に達しました",
+          "text": "続けるか、ここまでの内容で終了してください。"
+        },
+        "continue": "続ける",
+        "finish": "ここで終了",
+        "cancel": "実行をキャンセル",
+        "result": "結果",
+        "partial": "途中までの結果",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "failed": "失敗しました",
+        "canceled": "キャンセルされました",
+        "closed": "途中で終了しました",
+        "cancelRequested": "次の手順で停止します。"
+      },
+      "tools": {
+        "organization_members": "メンバーを一覧表示",
+        "organization_roles": "ロールを一覧表示",
+        "organization_invite": "メンバーを招待",
+        "rag_documents": "ソースを一覧表示",
+        "rag_search": "ソースを検索"
+      },
+      "args": {
+        "email": "メールアドレス",
+        "role_code": "ロール",
+        "q": "検索",
+        "query": "検索"
+      },
+      "errors": {
+        "not_failed": "この実行は失敗していません。",
+        "not_paused": "この実行はもう判断を待っていません。",
+        "finished": "この実行はすでに終了しています。",
+        "insufficient_credits": "続けるためのクレジットが足りません。",
+        "credit_cap": "月間のクレジット上限に達しました。"
       }
     }
   }

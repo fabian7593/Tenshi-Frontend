@@ -3,7 +3,9 @@
     "nav": {
       "title": "AI",
       "chat": "聊天",
-      "sources": "资料来源"
+      "sources": "资料来源",
+      "agents": "智能体",
+      "runs": "运行记录"
     },
     "page": {
       "title": "AI",
@@ -453,6 +455,172 @@
           "answer": "在回答中"
         },
         "more": "更多"
+      }
+    },
+    "agents": {
+      "title": "智能体",
+      "subtitle": "它们会自行完成多个步骤，并在更改任何内容之前先征求你的同意。",
+      "tabs": {
+        "label": "智能体及其运行记录",
+        "agents": "智能体",
+        "runs": "运行记录",
+        "waiting": "运行记录（{count, plural, other {# 个在等你}}）"
+      },
+      "about": "约 {credits, plural, other {# 个积分}}",
+      "asksApproval": "需要批准",
+      "use": "使用",
+      "useLabel": "使用{title}",
+      "empty": {
+        "title": "还没有智能体",
+        "description": "你的团队添加智能体后，会显示在这里。"
+      },
+      "notInPlan": {
+        "title": "你的套餐不包含智能体",
+        "description": "换成包含智能体的套餐后，智能体可以替你完成多步骤的任务。"
+      },
+      "start": {
+        "cap": "上限",
+        "capHint": "本次运行最多可使用的积分。达到上限时会暂停并询问你。",
+        "capNone": "无上限",
+        "capUnit": "积分",
+        "capInvalid": "请输入 1 到 {max} 之间的整数。",
+        "submit": "开始",
+        "approvalNote": "读取和搜索会自动进行。更改任何内容之前都会先问你。",
+        "failed": "智能体无法开始。请重试。",
+        "outOfBounds": "你公司的规则阻止了这项任务。",
+        "problem": {
+          "required": "请填写此项。",
+          "too_long": "最多 {max} 个字符。",
+          "out_of_range": "请输入 {min} 到 {max} 之间的值。",
+          "invalid": "请检查此值。"
+        }
+      }
+    },
+    "runs": {
+      "title": "运行记录",
+      "subtitle": "你的智能体做了什么，以及什么在等你处理。",
+      "caption": "你的智能体的运行记录，等你处理的排在前面",
+      "columns": {
+        "agent": "智能体",
+        "state": "状态",
+        "credits": "积分",
+        "started": "开始时间"
+      },
+      "state": {
+        "working": "进行中",
+        "waiting": "等你处理",
+        "done": "已完成",
+        "failed": "失败",
+        "canceled": "已取消",
+        "closed": "提前结束"
+      },
+      "waiting": {
+        "approval": "等待你的批准",
+        "user": "有一个问题",
+        "budget": "已达到上限",
+        "stalled": "已停止工作",
+        "limit": "已达到限制"
+      },
+      "failedBecause": "失败：{error}",
+      "failedPlain": "未能完成。",
+      "retry": "重试",
+      "retryHint": "已完成的部分不会重做，也不会再次扣费。",
+      "open": "打开{title}",
+      "empty": {
+        "title": "还没有运行记录",
+        "description": "启动一个智能体后，它的运行记录会显示在这里。",
+        "action": "查看智能体"
+      },
+      "live": {
+        "capUsed": "已用上限 {cap} 积分中的 {credits} 积分",
+        "creditsUsed": "{credits, plural, other {# 个积分}}",
+        "capLabel": "已使用的上限积分",
+        "steps": "步骤",
+        "starting": "正在开始…",
+        "reconnecting": "连接已断开，正在重新连接…",
+        "step": {
+          "credits": "{credits, plural, other {# 个积分}}",
+          "thought": "思考并撰写",
+          "waiting": "等待你的批准",
+          "working": "正在处理…",
+          "used": "使用了：{tools}",
+          "rejected": "你没有批准：{tools}",
+          "asked": "向你提了一个问题",
+          "limit": "达到了限制",
+          "checked": "检查了结果",
+          "routed": "选择了处理方式"
+        },
+        "stepState": {
+          "ok": "完成",
+          "awaiting_approval": "等你处理",
+          "paused": "已暂停",
+          "running": "进行中",
+          "failed": "失败",
+          "rejected": "已拒绝"
+        },
+        "approval": {
+          "title": "需要你的批准",
+          "text": "它将执行的操作如下：",
+          "action": "操作",
+          "route": "路由",
+          "approve": "批准",
+          "reject": "拒绝"
+        },
+        "question": {
+          "title": "有一个问题",
+          "answer": "你的回答",
+          "send": "发送"
+        },
+        "cap": {
+          "title": "已达到本次运行的上限",
+          "text": "已使用 {cap} 积分中的 {used} 积分。",
+          "needs": "下一步大约需要 {needed}。",
+          "more": "再用 {more} 积分继续",
+          "finish": "到此结束"
+        },
+        "budget": {
+          "title": "因积分而暂停",
+          "text": "继续，或以目前的结果到此结束。"
+        },
+        "stalled": {
+          "title": "已停止工作",
+          "text": "一段时间没有进展。从最后一步继续，或到此结束。"
+        },
+        "limit": {
+          "title": "已达到限制",
+          "text": "继续，或以目前的结果到此结束。"
+        },
+        "continue": "继续",
+        "finish": "到此结束",
+        "cancel": "取消运行",
+        "result": "结果",
+        "partial": "部分结果",
+        "copy": "复制",
+        "copied": "已复制",
+        "failed": "失败了",
+        "canceled": "已取消",
+        "closed": "提前结束了",
+        "cancelRequested": "将在下一步停止。"
+      },
+      "tools": {
+        "organization_members": "列出成员",
+        "organization_roles": "列出角色",
+        "organization_invite": "邀请成员",
+        "rag_documents": "列出资料来源",
+        "rag_search": "搜索资料来源"
+      },
+      "args": {
+        "email": "邮箱",
+        "role_code": "角色",
+        "q": "搜索",
+        "query": "搜索"
+      },
+      "errors": {
+        "not_failed": "此运行没有失败。",
+        "not_paused": "此运行已不再等待决定。",
+        "finished": "此运行已经结束。",
+        "insufficient_credits": "积分不足，无法继续。",
+        "credit_cap": "已达到每月积分上限。"
       }
     }
   }

@@ -53,12 +53,14 @@ export function holderOf(mark: string | null): Holder | null {
 }
 
 /**
- * The routes of the app that answer a file instead of a page. A page draws itself for whoever is signed in; a file says
- * nothing of whom it belongs to, so its address must bring the mark (`FileLink`). A test fails when a new route of this
- * kind is not here.
+ * The routes of the app that answer a file (or a stream of data) instead of a page. A page draws itself for whoever is
+ * signed in; a file says nothing of whom it belongs to, so its address must bring the mark (`FileLink`, or the header
+ * that `fetch` adds). A test fails when a new route of this kind is not here.
  */
 const FILE_ROUTES: readonly RegExp[] = [
   /^\/account\/privacy\/export$/,
+  // The steps of a run of an agent, live (step 5): the screen asks with `fetch`, which brings the mark
+  /^\/ai\/runs\/[^/]+\/events$/,
   /^\/billing\/receipts\/[^/]+\/pdf$/,
   /^\/platform\/metrics\/csv$/,
   /^\/platform\/payments\/[^/]+\/receipt$/,

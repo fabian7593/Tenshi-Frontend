@@ -118,6 +118,17 @@ describe("the Markdown of an answer", () => {
     ]);
   });
 
+  it("a numbered list after a list of points goes on from its own number, as in Markdown", () => {
+    expect(
+      blocksOf("1. **Agreements:**\n- open at 7\n2. **Tasks:**\n- Ana sends the quote"),
+    ).toEqual([
+      { kind: "list", ordered: true, items: ["**Agreements:**"] },
+      { kind: "list", ordered: false, items: ["open at 7"] },
+      { kind: "list", ordered: true, items: ["**Tasks:**"], start: 2 },
+      { kind: "list", ordered: false, items: ["Ana sends the quote"] },
+    ]);
+  });
+
   it("an open fence (the answer is still coming) is code up to the end", () => {
     expect(blocksOf("Look:\n```js\nconst a = 1;")).toEqual([
       { kind: "paragraph", lines: ["Look:"] },

@@ -131,6 +131,7 @@ export function AnswerText({
             <List
               key={index}
               className={`m-0 ps-5 ${block.ordered ? "list-decimal" : "list-disc"}`}
+              {...(block.ordered && block.start !== undefined ? { start: block.start } : {})}
             >
               {block.items.map((item, at) => (
                 <li key={at}>
