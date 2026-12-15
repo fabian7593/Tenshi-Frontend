@@ -593,6 +593,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The rules of the AI here: what it talks about and what it never does
+         * @description 3.1.21: rules (the ones of the company, or the defaults AI.RULES.DEFAULTS when it never wrote its own: custom false), agency (the rules an agency shares with this client workspace, read only; else null), platform (the forbidden topics and blocked words of the platform, which apply in every company; null in single mode), scope company or platform (single mode, read only), can_edit (ai.rules), can_see_stopped, shared_with_clients (null outside an agency), default_message (the text for out of bounds of Tenshi in my language), check.enabled (the check before the model), tokens (about what the block of rules adds to each question) and limits.
+         */
+        get: operations["getAiRules"];
+        /**
+         * Set the rules of the AI of the company
+         * @description 3.1.21: needs the permission ai.rules (403) and companies (409 in single mode). Every rule is sent (a missing one is empty or off). Lists without empty items nor repeats; longer texts or lists answer 400 (too_long). shared_with_clients only for an agency. Audited (ai_rules.updated, only the shape) when they change. Answers the view of GET /ai/rules.
+         */
+        put: operations["putAiRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/rules/stopped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The questions and answers the rules of the AI stopped here
+         * @description 3.1.21: needs the permission ai.rules (403). The last days (30 by default), the newest first: the rule (blocked_word, competitor, off_topic, forbidden_topic, harmful), what of the rules it matched (the word, the name, the topic), the stage (question: before the model, not charged; answer: after it) and the person. The text is never kept.
+         */
+        get: operations["getAiRulesStopped"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/runs": {
         parameters: {
             query?: never;
@@ -11936,6 +11980,254 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "scope": "company",
+                     *         "custom": true,
+                     *         "can_edit": true,
+                     *         "can_see_stopped": true,
+                     *         "rules": {
+                     *           "business": "A bakery in San José: bread, cakes, orders and deliveries",
+                     *           "competitors": [
+                     *             "Pan Dorado"
+                     *           ],
+                     *           "speak_well": true,
+                     *           "forbidden_topics": [
+                     *             {
+                     *               "name": "Politics",
+                     *               "example": "Who should I vote for?"
+                     *             }
+                     *           ],
+                     *           "blocked_words": [
+                     *             "discount code"
+                     *           ],
+                     *           "no_promises": true,
+                     *           "harmful": "standard",
+                     *           "message": ""
+                     *         },
+                     *         "agency": null,
+                     *         "platform": {
+                     *           "forbidden_topics": [],
+                     *           "blocked_words": []
+                     *         },
+                     *         "shared_with_clients": null,
+                     *         "default_message": "I can only help with matters of Panadería Luna.",
+                     *         "check": {
+                     *           "enabled": true
+                     *         },
+                     *         "tokens": 160,
+                     *         "limits": {
+                     *           "business_chars": 300,
+                     *           "message_chars": 300,
+                     *           "competitors": 30,
+                     *           "competitor_chars": 80,
+                     *           "topics": 20,
+                     *           "topic_name_chars": 120,
+                     *           "topic_example_chars": 200,
+                     *           "words": 100,
+                     *           "word_chars": 60
+                     *         },
+                     *         "updated_by": {
+                     *           "id": "c1a7e0de-5b0f-4c55-9f43-0f2b8d0b3c11",
+                     *           "name": "Lucía Mora"
+                     *         },
+                     *         "updated_date": "2026-12-14T15:20:00.000Z"
+                     *       },
+                     *       "info": "The rules of the AI here: what it talks about and what it never does"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "business": "A bakery in San José: bread, cakes, orders and deliveries",
+                 *       "competitors": [
+                 *         "Pan Dorado"
+                 *       ],
+                 *       "speak_well": true,
+                 *       "forbidden_topics": [
+                 *         {
+                 *           "name": "Politics",
+                 *           "example": "Who should I vote for?"
+                 *         }
+                 *       ],
+                 *       "blocked_words": [
+                 *         "discount code"
+                 *       ],
+                 *       "no_promises": true,
+                 *       "harmful": "standard",
+                 *       "message": ""
+                 *     }
+                 */
+                "application/json": {
+                    /** @description One line on what the business does (empty: any topic) */
+                    business?: string;
+                    /** @description Never recommended, compared nor criticized */
+                    competitors?: string[];
+                    /** @description Never criticize the business nor its products */
+                    speak_well?: boolean;
+                    /** @description Topics the AI never talks about */
+                    forbidden_topics?: {
+                        name: string;
+                        example?: string;
+                    }[];
+                    /** @description Exact words or phrases, in the question and the answer */
+                    blocked_words?: string[];
+                    /** @description Prices, discounts, refunds or deadlines only when a source says them */
+                    no_promises?: boolean;
+                    /**
+                     * @description strict: also checked before the model
+                     * @enum {string}
+                     */
+                    harmful?: "standard" | "strict";
+                    /** @description The text for out of bounds (empty: the one of Tenshi, in the language of the person) */
+                    message?: string;
+                    /** @description Only an agency: its client workspaces follow them too */
+                    shared_with_clients?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Set the rules of the AI of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiRulesStopped: {
+        parameters: {
+            query?: {
+                days?: number;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "days": 30,
+                     *         "total": 3,
+                     *         "by_rule": {
+                     *           "blocked_word": 0,
+                     *           "competitor": 1,
+                     *           "off_topic": 2,
+                     *           "forbidden_topic": 0,
+                     *           "harmful": 0
+                     *         },
+                     *         "items": [
+                     *           {
+                     *             "id": "41",
+                     *             "rule": "off_topic",
+                     *             "detail": null,
+                     *             "stage": "question",
+                     *             "date": "2026-12-14T15:31:00.000Z",
+                     *             "person": {
+                     *               "id": "c1a7e0de-5b0f-4c55-9f43-0f2b8d0b3c11",
+                     *               "name": "Lucía Mora"
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The questions and answers the rules of the AI stopped here"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };

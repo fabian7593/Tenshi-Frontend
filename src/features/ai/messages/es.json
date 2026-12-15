@@ -226,7 +226,10 @@
         }
       },
       "notInFiles": "No está en tus archivos: la IA respondió con lo que sabe.",
-      "costWeb": "Incluye {count, plural, one {# crédito} other {# créditos}} de la búsqueda en la web."
+      "costWeb": "Incluye {count, plural, one {# crédito} other {# créditos}} de la búsqueda en la web.",
+      "outOfBoundsQuestion": "Fuera de las reglas de la empresa: esta pregunta no se guardó.",
+      "outOfBoundsAnswer": "La respuesta se salió de las reglas de la empresa y se reemplazó.",
+      "costRules": "Incluye {count, plural, one {# crédito} other {# créditos}} de la revisión de las reglas."
     },
     "sources": {
       "title": {
@@ -363,6 +366,94 @@
       "save": "Guardar",
       "saved": "Guardado.",
       "readOnly": "Solo quien puede administrar la IA de la empresa puede cambiar esto."
+    },
+    "rules": {
+      "title": "Reglas de la IA",
+      "body": "De qué habla la IA de esta empresa y qué no hace nunca. Se revisan antes y después de cada respuesta, y nada en una conversación las cambia.",
+      "defaults": "La empresa todavía no escribió las suyas: estas son las de la plataforma.",
+      "count": "{chars} de {max} caracteres",
+      "remove": "Quitar {item}",
+      "tooLong": "Demasiado largo.",
+      "tooMany": "Demasiados, o uno es demasiado largo.",
+      "none": "Ninguna.",
+      "business": {
+        "label": "A qué se dedica la empresa",
+        "hint": "La IA solo ayuda con esto y con el trabajo diario del equipo. Vacío: cualquier tema.",
+        "placeholder": "Una panadería: pan, pasteles, pedidos y horarios."
+      },
+      "competitors": {
+        "label": "Competidores",
+        "hint": "La IA nunca los nombra, compara ni recomienda. Hasta {max}; Enter agrega uno.",
+        "placeholder": "Un nombre y Enter"
+      },
+      "speakWell": {
+        "label": "Hablar bien de la empresa",
+        "hint": "Nunca criticar la empresa, sus productos ni sus servicios."
+      },
+      "topics": {
+        "label": "Temas prohibidos",
+        "hint": "Temas de los que la IA nunca habla, cada uno con una pregunta de ejemplo que ayuda a la revisión.",
+        "name": "Tema",
+        "namePlaceholder": "Política",
+        "example": "Pregunta de ejemplo",
+        "examplePlaceholder": "¿Por quién debería votar?",
+        "remove": "Quitar el tema",
+        "add": "Agregar un tema",
+        "problem": "Hasta {max} temas; cada uno necesita un nombre y cabe en su casilla."
+      },
+      "words": {
+        "label": "Palabras bloqueadas",
+        "hint": "Ni una pregunta ni una respuesta pueden tenerlas (palabras completas, sin importar mayúsculas ni tildes). Hasta {max}.",
+        "placeholder": "Una palabra y Enter"
+      },
+      "noPromises": {
+        "label": "Sin promesas",
+        "hint": "Precios, descuentos, reembolsos o plazos solo cuando una fuente de la empresa los dice; si no, confirma el equipo."
+      },
+      "harmful": {
+        "label": "Contenido dañino",
+        "standard": "Estándar",
+        "standardHint": "Nunca contenido de odio, sexual, violento ni de autolesión, ni ayuda con un delito.",
+        "strict": "Estricto",
+        "strictHint": "Lo mismo, revisado además antes del modelo en cada pregunta."
+      },
+      "message": {
+        "label": "Mensaje fuera de las reglas",
+        "hint": "Lo que la persona lee en lugar de una respuesta. Vacío: el que se muestra."
+      },
+      "share": {
+        "label": "Mis espacios de clientes también siguen estas reglas",
+        "hint": "Se suman a las reglas de cada cliente; un cliente no puede aflojarlas."
+      },
+      "agency": "Reglas de tu agencia (también aplican)",
+      "platform": "Prohibido en toda la plataforma (también aplica)",
+      "tokens": "Las reglas suman unos {tokens} tokens a cada pregunta.",
+      "checkOff": "La revisión del tema está apagada en esta plataforma: solo se revisan las palabras y los competidores.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado.",
+      "readOnly": "Solo quien puede administrar las reglas de la IA puede cambiarlas.",
+      "rule": {
+        "blocked_word": "Palabra bloqueada",
+        "competitor": "Competidor",
+        "off_topic": "Fuera del tema",
+        "forbidden_topic": "Tema prohibido",
+        "harmful": "Contenido dañino"
+      },
+      "stopped": {
+        "title": "Preguntas frenadas",
+        "body": "Las preguntas y respuestas que las reglas frenaron. El texto nunca se guarda: solo cuándo, quién y qué regla.",
+        "period": "Periodo",
+        "days": "Últimos {days} días",
+        "byRule": "Cuántas de cada regla",
+        "empty": "No se frenó nada en este periodo.",
+        "unknown": "Una persona que ya no está",
+        "stage": {
+          "question": "antes del modelo",
+          "answer": "en la respuesta"
+        },
+        "more": "Más"
+      }
     }
   }
 }

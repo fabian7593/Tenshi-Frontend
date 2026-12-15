@@ -12,9 +12,13 @@ import { CapsEditor } from "./components/caps-editor";
 import type { MemberOption } from "./components/exceptions";
 import { WhenOut } from "./components/when-out";
 import { KnowledgeEditor } from "./components/knowledge-editor";
+import { RulesEditor } from "./components/rules-editor";
+import { StoppedList } from "./components/stopped-list";
 import { getAiTiers } from "./dal/ai";
 import { getCaps } from "./dal/caps";
 import { getKnowledge } from "./dal/knowledge";
+import { getRules, getStopped } from "./dal/rules";
+import { STOPPED_DAYS, STOPPED_PAGE } from "./company-rules";
 import { advancedOf } from "./rules";
 
 const HREF = "/org/ai";
@@ -22,8 +26,8 @@ const HREF = "/org/ai";
 const MEMBER_PAGE = { page: 1, size: 100 };
 
 /**
- * `/org/ai`: the AI of the company. What the AI may use (4c, `ai.knowledge`; read only for who manages the billing), and
- * for who manages its billing (with the module `credits`): the monthly caps (company, role, person), a summary of what
+ * `/org/ai`: the AI of the company. What the AI may use (4c, `ai.knowledge`; read only for who manages the billing), its
+ * rules and the questions they stopped (4d, `ai.rules`; the rules read only for the others), and for who manages its billing (with the module `credits`): the monthly caps (company, role, person), a summary of what
  * happens when the credits run out, and the level of AI the plan gives. It exists only with companies and the module
  * `ai` (404 otherwise); the backend checks every call again.
  */
@@ -35,9 +39,14 @@ export async function OrgAiPage() {
   if (access === null || context.organization === null) return <NoAccess />;
   const session = access.session;
   const billing = hasModule(context, "credits") && can(context, "organization.billing");
-  const [t, knowledge, caps, tiers, autoPay, packs, members] = await Promise.all([
+  const rulesManager = can(context, "ai.rules");
+  const [t, knowledge, rules, stopped, caps, tiers, autoPay, packs, members] = await Promise.all([
     getTranslations("ai.page"),
     getKnowledge(session),
+    getRules(session),
+    rulesManager
+      ? getStopped(session, { days: STOPPED_DAYS[1], limit: STOPPED_PAGE, offset: 0 })
+      : Promise.resolve(null),
     billing ? getCaps(session) : Promise.resolve(null),
     billing ? getAiTiers(session) : Promise.resolve(null),
     billing ? getAutoPay(session) : Promise.resolve(null),
@@ -50,6 +59,12 @@ export async function OrgAiPage() {
     <OrgFrame href={HREF} context={context}>
       <div className="flex flex-col gap-4">
         {knowledge.ok ? <KnowledgeEditor initial={knowledge.value} /> : <LoadError />}
+        {rules.ok ? <RulesEditor initial={rules.value} /> : <LoadError />}
+        {stopped === null ? null : stopped.ok ? (
+          <StoppedList initial={stopped.value} />
+        ) : (
+          <LoadError />
+        )}
         {caps === null || tiers === null || autoPay === null || packs === null ? null : (
           <CreditsPart
             body={t("body")}

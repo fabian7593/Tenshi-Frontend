@@ -96,6 +96,8 @@ function messageOf(wire: z.infer<typeof messageWire>): ChatMessage | null {
         : { useful: wire.feedback.useful, reason: wire.feedback.reason ?? null },
     knowledge: knowledgeOf(wire.knowledge),
     webCredits: 0,
+    rulesCredits: 0,
+    outOfBounds: null,
   };
 }
 

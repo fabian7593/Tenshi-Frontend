@@ -393,6 +393,61 @@ add the price of its web search.
 - The web costs its credits, and its citations link out with `rel="noopener noreferrer"`.
 - Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
 
+## 4f. Step 4d in detail (d26)
+
+Backend 3.1.21 (and 3.1.20 before it: only the routes that call a model count against `AI.RATE_LIMIT`; reading
+`/ai/*` no longer spends the 30 requests a minute):
+
+- `GET /ai/rules`: the rules of the company entered, the ones its agency shares (read only), the floor of the platform,
+  the default message in the language of the person, whether the check of the topic is on, about how many tokens the
+  block adds to each question, the limits, and whether I may change them and see the questions stopped (`ai.rules`).
+- `PUT /ai/rules`: multi-tenant only (409 in single mode), `ai.rules`, audited as `ai_rules.updated` (only the shape).
+  An agency may share them with its client workspaces (`shared_with_clients`); they add up and a client cannot loosen
+  them.
+- `GET /ai/rules/stopped?days=&limit=&offset=`: how many of each rule and, newest first, when, who, which rule, what of
+  it matched and the stage (`question`, before the model; `answer`, after it). Never the text.
+- A question stopped before the model answers only `done`, with `finish_reason: "out_of_bounds"`, the message,
+  `stopped: { rule, stage }` and `rules_credits` (the check, when it is paid). It is not stored and nothing else is
+  charged. An answer that breaks a rule after the model is stored as the message, with the same `finish_reason`.
+
+### P13. The rules of the AI (`/org/ai`)
+
+A card **Rules of the AI** under "What the AI may use":
+
+- what the company does (one line; empty: any topic);
+- competitors (chips; Enter adds one);
+- speak well of the company (on by default);
+- forbidden topics, each with a name and an example question (added and removed one by one);
+- blocked words (chips);
+- no promises (on by default);
+- harmful content: **Standard** or **Strict**;
+- the message outside the rules, with the default as placeholder;
+- an agency: "My client workspaces follow these rules too".
+
+Below, read only: the rules of the agency of a client workspace and what the platform forbids everywhere. A line says
+about how many tokens the rules add to each question, and when the check of the topic is off on the platform. A text
+too long or a topic without a name cannot be saved. Without `ai.rules` the card is read only. The tab **AI** now also
+opens with `ai.rules`.
+
+### P14. Questions stopped (`/org/ai`, `ai.rules`)
+
+A card **Questions stopped**: the period (7, 30 or 90 days), a count per rule, and the list with the date, the person,
+the rule, what matched and the stage; **More** reads the next page. It never shows the text of a question.
+
+### In the chat
+
+An answer out of bounds shows the message with a note: "Outside the rules of the company: this question was not saved"
+(stopped before the model) or "The answer went outside the rules of the company and was replaced". "Why it cost this"
+adds the credits of the check of the rules. A question stopped before the model leaves a new conversation unsaved.
+
+### Acceptance criteria (step 4d)
+
+- The rules saved on `/org/ai` stop the next question of the chat that names a competitor or a blocked word, and it
+  shows in **Questions stopped** without its text.
+- A question stopped before the model is not stored and costs only the check.
+- The refusal of LLM07 and the message for out of bounds come in the language of the person.
+- Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.
@@ -437,3 +492,8 @@ add the price of its web search.
   blended prompt now tells the model to answer the rest instead of stopping at "the sources do not say", and the web
   leaves out a citation marker that points to no source. The web search was checked with the mock only: the demo has no
   SearXNG. All the routes `/ai/*` share the limit of the AI (`AI.RATE_LIMIT`, reads included): to look at.
+- 2026-12-14: step 4d (d26) built (backend 3.1.20 and 3.1.21). The routes that only read `/ai/*` no longer count against
+  the limit of the AI. The rules of a company: a block at the end of the system prompt, the words and competitors in
+  code before and after the model, and a short check of the topic with the model of the chat (a Llama Guard profile is
+  optional). The web: P13 and P14 on `/org/ai`, the note out of bounds and the credits of the check in the chat. e2e:
+  `e2e/chat-rules.spec.ts` with its mock (`e2e/mock-backend/ai-rules.ts`).

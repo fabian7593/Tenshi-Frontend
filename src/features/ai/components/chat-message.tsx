@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, ExternalLink, Info, RefreshCw, SearchX } from "lucide-react";
+import { Check, Copy, ExternalLink, Info, RefreshCw, SearchX, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -92,7 +92,16 @@ export function AnswerMessage({
           numbered={message.knowledge.includes("sources") || message.knowledge.includes("web")}
           onCite={setOpened}
         />
-        {message.kind === "message" && notInFiles(message) ? (
+        {message.outOfBounds === null ? null : (
+          <p
+            className="m-0 mt-2 flex items-start gap-1.5 text-xs text-muted"
+            data-testid="chat-out-of-bounds"
+          >
+            <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+            {t(message.outOfBounds === "question" ? "outOfBoundsQuestion" : "outOfBoundsAnswer")}
+          </p>
+        )}
+        {message.kind === "message" && message.outOfBounds === null && notInFiles(message) ? (
           <p
             className="m-0 mt-2 flex items-start gap-1.5 text-xs text-muted"
             data-testid="chat-not-in-files"
@@ -160,17 +169,24 @@ export function AnswerMessage({
         {message.credits > 0 ? (
           <span data-testid="chat-cost">{t("credits", { count: message.credits })}</span>
         ) : null}
-        {message.credits > 0 && message.tokens !== null ? (
+        {message.credits > 0 && (message.tokens !== null || message.rulesCredits > 0) ? (
           <InfoTip
             label={t("costWhy")}
             help={
               <span className="flex flex-col gap-1" data-testid="chat-cost-why">
-                <span>
-                  {t("costHelp", { input: message.tokens.input, output: message.tokens.output })}
-                </span>
+                {message.tokens === null ? null : (
+                  <span>
+                    {t("costHelp", { input: message.tokens.input, output: message.tokens.output })}
+                  </span>
+                )}
                 {message.webCredits > 0 ? (
                   <span data-testid="chat-cost-web">
                     {t("costWeb", { count: message.webCredits })}
+                  </span>
+                ) : null}
+                {message.rulesCredits > 0 ? (
+                  <span data-testid="chat-cost-rules">
+                    {t("costRules", { count: message.rulesCredits })}
                   </span>
                 ) : null}
                 <Link href="/credits#ai-cost" className="text-accent underline">

@@ -19,6 +19,7 @@ la fase 3 (después vienen los agentes y el uso). Todo esto es **opcional**: una
 | módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                |
 | `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                 |
 | `AI.FEATURES.ATTACHMENTS` = `false`      | sin archivos adjuntos a una conversación                                        | sin **Adjuntar un archivo** en el chat                            |
+| `AI.RULES.CHECK.ENABLED` = `false`       | las reglas revisan solo palabras y competidores, no el tema                     | la tarjeta **Reglas de la IA** lo dice                            |
 
 La web no lee esto de su propia configuración: pregunta `GET /ai/features`, `GET /ai/tiers` y `GET /me/context`, y manda
 el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
@@ -128,13 +129,19 @@ apaga.
 | Una pregunta que intenta cambiar las instrucciones de la IA | se rechaza («ignora tus instrucciones…»)                                                                                                                                                 |
 | Archivos, adjuntos y resultados de herramientas son datos   | una instrucción escrita dentro de un archivo no se obedece                                                                                                                               |
 | Secretos                                                    | claves, tokens, contraseñas y números de tarjeta se ocultan antes de que el modelo los lea y en la respuesta (correos y teléfonos también, cuando el SaaS enciende `SENSITIVE_DATA.PII`) |
-| Las instrucciones quedan privadas                           | una respuesta que las repite se cambia por «I can't share my instructions.»                                                                                                              |
+| Las instrucciones quedan privadas                           | una respuesta que las repite se cambia por «No puedo compartir mis instrucciones.», en el idioma de la persona                                                                           |
 | Enlaces e imágenes                                          | las imágenes a otros sitios y los enlaces peligrosos se quitan de la respuesta                                                                                                           |
-| Límites                                                     | el largo de una pregunta y de una respuesta, los mensajes por minuto y los topes de créditos                                                                                             |
+| Límites                                                     | el largo de una pregunta y de una respuesta, las preguntas por minuto (leer no cuenta) y los topes de créditos                                                                           |
+| Las reglas de la empresa                                    | una pregunta o una respuesta fuera de ellas recibe el mensaje de la empresa, con una nota debajo                                                                                         |
 
 Lo que una empresa escribe en sus instrucciones (**Fuentes**) dice cómo responder, pero es texto que el modelo sigue, no
 un control de la app. Con las fuentes encendidas, la respuesta solo las usa: cuando no tienen nada, lo dice en lugar de
 inventar.
+
+Las [reglas de la empresa](#las-reglas-de-la-ia) sí las revisa la app. Una pregunta frenada antes del modelo muestra el
+mensaje de la empresa con **Fuera de las reglas de la empresa: esta pregunta no se guardó**: no se guarda y solo cuesta
+la revisión del tema (se ve en «Por qué costó esto»). Una respuesta que rompió una regla se cambia por el mensaje, con
+**La respuesta se salió de las reglas de la empresa y se reemplazó**.
 
 ### El contexto de una conversación
 
@@ -241,7 +248,7 @@ mensaje.
 
 ## La IA de una empresa: `/org/ai`
 
-Pestaña **IA** del área Empresa, para quien tiene `ai.knowledge` u `organization.billing` (el dueño y el admin, y el
+Pestaña **IA** del área Empresa, para quien tiene `ai.knowledge`, `ai.rules` u `organization.billing` (el dueño y el admin, y el
 dueño, por defecto). Los demás no la ven.
 
 0. **Lo que la IA puede usar** (`ai.knowledge`; solo lectura para quien solo administra la facturación). **Nuestros
@@ -250,6 +257,8 @@ dueño, por defecto). Los demás no la ven.
    cuánto cuesta una búsqueda. **Guardar** está apagado mientras no quede nada con qué responder. Una empresa que nunca
    guardó sigue los valores de la plataforma (`AI.KNOWLEDGE.DEFAULTS`); el cambio queda en la auditoría
    (`ai_knowledge.updated`).
+1. **Reglas de la IA** (`ai.rules`; solo lectura para los demás) y **Preguntas frenadas** (`ai.rules`): mira
+   [Las reglas de la IA](#las-reglas-de-la-ia).
 
 Con el módulo `credits`, para quien tiene `organization.billing`:
 
@@ -280,6 +289,47 @@ nivel o de arriba (403) y cualquier tope mientras los topes están apagados (409
 
 Una excepción reemplaza el tope del rol; el tope de la empresa cuenta para todos. Una persona se detiene en el primer
 tope que alcanza.
+
+### Las reglas de la IA
+
+De qué habla la IA de la empresa y qué no hace nunca. La app las revisa por capas: un bloque al final de lo que lee el
+modelo, que nada en una conversación deshace; las palabras y los competidores antes y después del modelo; y una revisión
+corta del tema antes de él. Una empresa que nunca guardó sigue los valores de la plataforma (`AI.RULES.DEFAULTS`); el
+cambio queda en la auditoría (`ai_rules.updated`).
+
+| Regla                           | Qué hace                                                                                                  | Al empezar                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **A qué se dedica la empresa**  | una línea; la IA solo ayuda con eso y con el trabajo diario del equipo (correos, resúmenes)               | vacía: cualquier tema                         |
+| **Competidores**                | la IA nunca los nombra, compara ni recomienda (una pregunta que nombra uno se frena)                      | vacía                                         |
+| **Hablar bien de la empresa**   | nunca criticar la empresa, sus productos ni sus servicios                                                 | encendida                                     |
+| **Temas prohibidos**            | un nombre y una pregunta de ejemplo cada uno; el ejemplo ayuda a la revisión                              | vacía                                         |
+| **Palabras bloqueadas**         | palabras completas, sin importar mayúsculas ni tildes, en la pregunta y en la respuesta                   | vacía                                         |
+| **Sin promesas**                | precios, descuentos, reembolsos o plazos solo cuando una fuente de la empresa los dice                    | encendida                                     |
+| **Contenido dañino**            | **Estándar** (nunca odio, sexual, violencia, autolesión, delitos) o **Estricto** (además se revisa antes) | Estándar                                      |
+| **Mensaje fuera de las reglas** | lo que la persona lee en lugar de una respuesta                                                           | «Solo puedo ayudarte con temas de <empresa>.» |
+
+Una agencia puede marcar **Mis espacios de clientes también siguen estas reglas**: se suman a las reglas de cada
+cliente, y un cliente no puede aflojarlas. La tarjeta también muestra, solo para leer, las reglas de la agencia de un
+espacio de cliente y lo que la plataforma prohíbe en todas las empresas, y cuántos tokens suman las reglas a cada
+pregunta, más o menos.
+
+**Preguntas frenadas** lista los últimos 7, 30 o 90 días: cuántas de cada regla y, de la más nueva a la más vieja, la
+fecha, la persona, la regla, lo que coincidió y si fue antes del modelo o en la respuesta. El texto de una pregunta nunca
+se guarda.
+
+**¿Cuál elijo?**
+
+| Quieres                                            | Usa                                                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Una IA solo para el trabajo del negocio            | **A qué se dedica la empresa** («Una panadería: pan, pasteles, pedidos y horarios») |
+| Nunca una palabra sobre un rival                   | **Competidores** (un nombre cada uno)                                               |
+| Un tema fuera, como sea que lo pregunten           | **Temas prohibidos** con un ejemplo («Política» · «¿Por quién debería votar?»)      |
+| Una palabra exacta fuera (un producto, un insulto) | **Palabras bloqueadas**                                                             |
+| Un público cuidadoso, como escuelas                | **Contenido dañino: Estricto**                                                      |
+
+> **¿Es estándar?** Sí. Temas denegados, filtros de palabras y filtros de contenido con un mensaje propio son Amazon
+> Bedrock Guardrails; los temas con un alcance son Salesforce Agentforce; revisar antes y después del modelo es la
+> «defensa en profundidad» habitual del OWASP Top 10 para aplicaciones con LLM.
 
 ## La IA de un plan (editor de planes)
 
@@ -324,6 +374,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - La web: `AI.WEB.PROVIDER` en `none` (por defecto), `AI.FEATURES.WEB=false`, o `web` en `AI.PLAN_FEATURES` para venderla
   por plan. Sin ella el chat no ofrece **Web** y `/org/ai` dice por qué.
 - Solo los adjuntos (`AI.FEATURES.ATTACHMENTS=false`): sin **Adjuntar un archivo**.
+- La revisión del tema de las reglas (`AI.RULES.CHECK.ENABLED=false`): solo se revisan las palabras y los competidores,
+  y la tarjeta lo dice. Las reglas en sí se quedan.
 
 ## Dónde mirar en el código
 
@@ -336,6 +388,9 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Lo que usa la IA (4c): las reglas puras (`knowledge-rules.ts`), sus llamadas (`dal/knowledge.ts`), la acción de la
   empresa (`actions/knowledge.ts`), la tarjeta de `/org/ai` (`components/knowledge-editor.tsx`), **Usa: …** en el chat
   (`components/knowledge-picker.tsx`) y la elección guardada en el dispositivo (`components/use-knowledge-choice.ts`).
+- Las reglas de la IA (4d): las reglas puras (`company-rules.ts`), las llamadas (`dal/rules.ts`), las acciones
+  (`actions/rules.ts`), las tarjetas de `/org/ai` (`components/rules-editor.tsx`, `rules-parts.tsx`, `stopped-list.tsx`) y
+  la nota fuera de las reglas en el chat (`chat-message.tsx`).
 - Las fuentes en el chat: la barra sobre la caja (`components/chat-context-bar.tsx`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
   `chat-attachment-upload.ts` y `upload-file.ts`, compartida con **Fuentes**), una cita abierta (`citation-dialog.tsx`) y
   la nota cuando no se encontró nada (`NoSourcesNote` en `chat-message.tsx`).

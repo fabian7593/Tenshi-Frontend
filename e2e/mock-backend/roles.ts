@@ -170,6 +170,8 @@ export const OWNER: MockRole = {
     "ai.instructions": "all",
     // What the AI may use (4c): the files, the general knowledge and the web
     "ai.knowledge": "all",
+    // The rules of the AI and the questions they stopped (4d)
+    "ai.rules": "all",
     "rag.create": "all",
     "rag.get_all": "all",
     "rag.get_by_id": "all",

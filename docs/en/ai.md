@@ -19,6 +19,7 @@ the module `ai` shows none of it, with no empty menu and no dead address.
 | module `rag` on                      | the files of a company the AI reads (its sources)                      | menu **Sources**, with the files                               |
 | `AI.FEATURES.INSTRUCTIONS` = `false` | no instructions for the AI                                             | **Sources** without the instructions                           |
 | `AI.FEATURES.ATTACHMENTS` = `false`  | no files attached to a conversation                                    | no **Attach a file** in the chat                               |
+| `AI.RULES.CHECK.ENABLED` = `false`   | the rules check only words and competitors, not the topic              | the card **Rules of the AI** says so                           |
 
 The web does not read these from its own settings: it asks `GET /ai/features`, `GET /ai/tiers` and `GET /me/context`, and
 the backend wins. The tab **AI** needs companies (`TENANCY.MODE=multi`).
@@ -125,13 +126,19 @@ default and set by the SaaS in `AI.GUARDRAILS` (backend guide `CONFIGURATION.md`
 | A question that tries to change the instructions of the AI | it is refused ("ignore your instructions…")                                                                                                                            |
 | Files, attachments and tool results are data               | an instruction written inside a file is not followed                                                                                                                   |
 | Secrets                                                    | keys, tokens, passwords and card numbers are hidden before the model reads them and in the answer (emails and phones too, when the SaaS turns `SENSITIVE_DATA.PII` on) |
-| The instructions stay private                              | an answer that repeats them becomes "I can't share my instructions."                                                                                                   |
+| The instructions stay private                              | an answer that repeats them becomes "I can't share my instructions.", in the language of the person                                                                    |
 | Links and images                                           | images to other sites and dangerous links are removed from the answer                                                                                                  |
-| Limits                                                     | the length of a question and an answer, the messages per minute and the caps of credits                                                                                |
+| Limits                                                     | the length of a question and an answer, the questions per minute (reading does not count) and the caps of credits                                                      |
+| The rules of the company                                   | a question or an answer outside them gets the message of the company, with a note under it                                                                             |
 
 What a company writes in its instructions (**Sources**) says how to answer, but it is text the model follows, not a
 check made by the app. With the sources on, the answer only uses them: when they have nothing, it says so instead of
 inventing.
+
+The [rules of the company](#the-rules-of-the-ai) are checked by the app. A question stopped before the model shows the
+message of the company with **Outside the rules of the company: this question was not saved**: it is not stored, and it
+costs only the check of the topic (shown in "Why it cost this"). An answer that broke a rule is replaced by the message,
+with **The answer went outside the rules of the company and was replaced**.
 
 ### The context of a conversation
 
@@ -236,7 +243,7 @@ the paragraphs that help are sent. A price list pasted into the instructions wou
 
 ## The AI of a company: `/org/ai`
 
-Tab **AI** of the Company area, for whoever holds `ai.knowledge` or `organization.billing` (the owner and the admin, and
+Tab **AI** of the Company area, for whoever holds `ai.knowledge`, `ai.rules` or `organization.billing` (the owner and the admin, and
 the owner, by default). Others do not see it.
 
 0. **What the AI may use** (`ai.knowledge`; read only for who only manages the billing). **Our files**, **General
@@ -244,6 +251,8 @@ the owner, by default). Others do not see it.
    or the plan does not have shows off, with why; the web says what a search costs. **Save** is off while nothing is
    left to answer with. A company that never saved follows the defaults of the platform (`AI.KNOWLEDGE.DEFAULTS`); the
    change is in the audit (`ai_knowledge.updated`).
+1. **Rules of the AI** (`ai.rules`; read only for the others) and **Questions stopped** (`ai.rules`): see
+   [The rules of the AI](#the-rules-of-the-ai).
 
 With the module `credits`, for who holds `organization.billing`:
 
@@ -273,6 +282,45 @@ or above (403) and any cap while the caps are off (409).
 
 An exception replaces the cap of the role; the cap of the company counts for everyone. A person stops at the first cap
 reached.
+
+### The rules of the AI
+
+What the AI of the company talks about and what it never does. The app checks them in layers: a block at the end of
+what the model reads, which nothing in a conversation can undo; the words and the competitors before and after the
+model; and a short check of the topic before it. A company that never saved follows the defaults of the platform
+(`AI.RULES.DEFAULTS`); the change is in the audit (`ai_rules.updated`).
+
+| Rule                          | What it does                                                                                      | To start                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **What the company does**     | one line; the AI helps only with it and with the daily work of the team (emails, summaries)       | empty: any topic                             |
+| **Competitors**               | the AI never names, compares nor recommends them (a question that names one is stopped)           | empty                                        |
+| **Speak well of the company** | never criticize the company, its products or its services                                         | on                                           |
+| **Forbidden topics**          | a name and an example question each; the example helps the check                                  | empty                                        |
+| **Blocked words**             | whole words, case and accents aside, in the question and the answer                               | empty                                        |
+| **No promises**               | prices, discounts, refunds or deadlines only when a source of the company says them               | on                                           |
+| **Harmful content**           | **Standard** (never hate, sexual, violence, self-harm, crimes) or **Strict** (also checked first) | Standard                                     |
+| **Message outside the rules** | what the person reads instead of an answer                                                        | "I can only help with matters of <company>." |
+
+An agency may tick **My client workspaces follow these rules too**: they add to the rules of each client, and a client
+cannot loosen them. The card also shows, read only, the rules of the agency of a client workspace and what the platform
+forbids in every company, and about how many tokens the rules add to each question.
+
+**Questions stopped** lists the last 7, 30 or 90 days: a count per rule and, newest first, the date, the person, the
+rule, what matched and whether it was before the model or in the answer. The text of a question is never kept.
+
+**Which one do I choose?**
+
+| You want                                   | Use                                                                          |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| An AI only for the work of the business    | **What the company does** ("A bakery: bread, cakes, orders and hours")       |
+| Never a word about a rival                 | **Competitors** (a name each)                                                |
+| A topic out, however it is asked           | **Forbidden topics** with an example ("Politics" · "Who should I vote for?") |
+| An exact word out (a product name, a slur) | **Blocked words**                                                            |
+| A careful public, such as schools          | **Harmful content: Strict**                                                  |
+
+> **Is this standard?** Yes. Denied topics, word filters and content filters with a message of your own are Amazon
+> Bedrock Guardrails; topics with a scope are Salesforce Agentforce; checking before and after the model is the usual
+> "defense in depth" of the OWASP Top 10 for LLM applications.
 
 ## The AI of a plan (plan editor)
 
@@ -317,6 +365,8 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The web: `AI.WEB.PROVIDER` `none` (the default), `AI.FEATURES.WEB=false`, or `web` in `AI.PLAN_FEATURES` to sell it by
   plan. Without it the chat does not offer **Web** and `/org/ai` says why.
 - The attachments only (`AI.FEATURES.ATTACHMENTS=false`): no **Attach a file**.
+- The check of the topic of the rules (`AI.RULES.CHECK.ENABLED=false`): only the words and the competitors are checked,
+  and the card says so. The rules themselves stay.
 
 ## Where to look in the code
 
@@ -329,6 +379,9 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - What the AI uses (4c): the pure rules (`knowledge-rules.ts`), its calls (`dal/knowledge.ts`), the action of the
   company (`actions/knowledge.ts`), the card of `/org/ai` (`components/knowledge-editor.tsx`), **Uses: …** in the chat
   (`components/knowledge-picker.tsx`) and the choice kept on the device (`components/use-knowledge-choice.ts`).
+- The rules of the AI (4d): the pure rules (`company-rules.ts`), the calls (`dal/rules.ts`), the actions
+  (`actions/rules.ts`), the cards of `/org/ai` (`components/rules-editor.tsx`, `rules-parts.tsx`, `stopped-list.tsx`) and
+  the note out of bounds in the chat (`chat-message.tsx`).
 - The sources in the chat: the bar over the box (`components/chat-context-bar.tsx`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
   `chat-attachment-upload.ts` and `upload-file.ts`, shared with **Sources**), a citation opened (`citation-dialog.tsx`)
   and the note when nothing was found (`NoSourcesNote` in `chat-message.tsx`).

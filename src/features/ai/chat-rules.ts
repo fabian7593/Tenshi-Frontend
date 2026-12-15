@@ -102,7 +102,14 @@ export interface ChatMessage {
   knowledge: readonly KnowledgeKind[];
   /** 4c: the credits of its search of the web, part of [credits] (0 when none, or not known). */
   webCredits: number;
+  /** 4d: the credits of the check of the rules, part of [credits] (0 when none, or not known). */
+  rulesCredits: number;
+  /** 4d: the answer is the message for out of bounds; question: not saved (stopped before the model). */
+  outOfBounds: OutOfBounds | null;
 }
+
+/** 4d: where the rules of the company stopped a question: before the model (not saved) or its answer after it. */
+export type OutOfBounds = "question" | "answer";
 
 /** One conversation of the list, without its messages. */
 export interface ConversationRow {
@@ -193,6 +200,9 @@ export interface ChatAnswer {
   /** 4c: what the answer used and the credits of its search of the web. */
   knowledge: readonly KnowledgeKind[];
   webCredits: number;
+  /** 4d: the credits of the check of the rules, and where they stopped the question (null: they did not). */
+  rulesCredits: number;
+  outOfBounds: OutOfBounds | null;
 }
 
 /** One event of a live answer. */

@@ -10,6 +10,7 @@ import {
   tokensOf,
   type ChatAnswer,
   type ChatCitation,
+  type OutOfBounds,
 } from "../chat-rules";
 import type { KnowledgeChoice } from "../knowledge-rules";
 
@@ -76,7 +77,15 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     summarized: typeof data.summary === "object" && data.summary !== null,
     knowledge: knowledgeOf(data.knowledge),
     webCredits: countOf(data.web_credits),
+    rulesCredits: countOf(data.rules_credits),
+    outOfBounds: outOfBoundsOf(data),
   };
+}
+
+/** 4d: where the rules stopped the question (`stopped.stage`), when the answer is the message for out of bounds. */
+function outOfBoundsOf(data: Record<string, unknown>): OutOfBounds | null {
+  if (data.finish_reason !== "out_of_bounds") return null;
+  return record(data.stopped).stage === "question" ? "question" : "answer";
 }
 
 /** The view of a refusal the route of the web answered as JSON (`{ view }`). */

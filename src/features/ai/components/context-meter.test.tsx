@@ -36,6 +36,8 @@ const message = (over: Partial<ChatMessage>): ChatMessage => ({
   feedback: null,
   knowledge: [],
   webCredits: 0,
+  rulesCredits: 0,
+  outOfBounds: null,
   ...over,
 });
 

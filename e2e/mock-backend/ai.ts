@@ -1,6 +1,7 @@
 import type { Call, Reply } from "./platform";
 import { createAiChatMock } from "./ai-chat";
 import { createAiKnowledgeMock } from "./ai-knowledge";
+import { createAiRulesMock } from "./ai-rules";
 import { createAiSourcesMock } from "./ai-sources";
 import { USERS, type MockUser } from "./users";
 
@@ -59,6 +60,7 @@ export function createAiMock(
   const caps = new Map<string, Caps>();
   const chat = createAiChatMock();
   const knowledge = createAiKnowledgeMock();
+  const rules = createAiRulesMock();
   const sources = createAiSourcesMock(finishedUpload);
 
   const reset = () => {
@@ -66,6 +68,7 @@ export function createAiMock(
     caps.clear();
     chat.reset();
     knowledge.reset();
+    rules.reset();
     sources.reset();
   };
 
@@ -166,6 +169,22 @@ export function createAiMock(
       (path === "/ai/chat" || /^\/ai\/conversations\/[^/]+\/regenerate$/.test(path));
     const resolved = asking ? knowledge.resolve(who.organizationId, body) : null;
     if (resolved !== null && "refused" in resolved) return resolved.refused;
+    // 4d: the rules of the company; a question out of bounds answers only `done`, not stored
+    const ruled = rules.route(
+      method,
+      path,
+      call.query,
+      body,
+      who.organizationId,
+      who.can("ai.rules"),
+    );
+    if (ruled !== null) return ruled;
+    if (method === "POST" && path === "/ai/chat" && typeof body.message === "string") {
+      const conversationId = typeof body.conversation_id === "string" ? body.conversation_id : null;
+      const person = { id: who.user.email, name: who.user.name };
+      const stopped = rules.check(who.organizationId, body.message, conversationId, person);
+      if (stopped !== null) return stopped;
+    }
     const use = resolved?.use ?? { sources: true, general: true, web: false };
     // The conversations are of the person in the company entered (or in their account)
     return chat.route(call, `${who.organizationId ?? "-"}:${who.user.email}`, use);

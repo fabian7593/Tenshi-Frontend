@@ -27,6 +27,8 @@ const message = (role: ChatMessage["role"], content = "x"): ChatMessage => ({
   feedback: null,
   knowledge: [],
   webCredits: 0,
+  rulesCredits: 0,
+  outOfBounds: null,
 });
 
 describe("the live answer (Server-Sent Events)", () => {
@@ -197,6 +199,8 @@ describe("the context of a conversation (4b)", () => {
     feedback: null,
     knowledge: [],
     webCredits: 0,
+    rulesCredits: 0,
+    outOfBounds: null,
   });
 
   it("is near 10 points before the summary, and only with something to summarize", () => {

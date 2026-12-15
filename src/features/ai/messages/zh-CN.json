@@ -226,7 +226,10 @@
         }
       },
       "notInFiles": "不在你的文件中：AI 根据自己的知识回答。",
-      "costWeb": "包含网络搜索的 {count} 积分。"
+      "costWeb": "包含网络搜索的 {count} 积分。",
+      "outOfBoundsQuestion": "超出公司的规则：此问题未保存。",
+      "outOfBoundsAnswer": "回答超出了公司的规则，已被替换。",
+      "costRules": "包含规则检查的 {count} 积分。"
     },
     "sources": {
       "title": {
@@ -363,6 +366,94 @@
       "save": "保存",
       "saved": "已保存。",
       "readOnly": "只有可以管理公司 AI 的人才能更改。"
+    },
+    "rules": {
+      "title": "AI 的规则",
+      "body": "这家公司的 AI 谈论什么、绝不做什么。每次回答前后都会检查，对话中的任何内容都无法更改它们。",
+      "defaults": "公司还没有编写自己的规则：这些是平台的规则。",
+      "count": "{chars} / {max} 个字符",
+      "remove": "移除 {item}",
+      "tooLong": "太长了。",
+      "tooMany": "太多了，或者有一项太长。",
+      "none": "无。",
+      "business": {
+        "label": "公司的业务",
+        "hint": "AI 只帮助处理这些内容和团队的日常工作。留空：任何话题。",
+        "placeholder": "一家面包店：面包、蛋糕、订单和营业时间。"
+      },
+      "competitors": {
+        "label": "竞争对手",
+        "hint": "AI 绝不提及、比较或推荐它们。最多 {max} 个；按 Enter 添加。",
+        "placeholder": "输入名称后按 Enter"
+      },
+      "speakWell": {
+        "label": "说公司的好话",
+        "hint": "绝不批评公司、其产品或服务。"
+      },
+      "topics": {
+        "label": "禁止的话题",
+        "hint": "AI 绝不谈论的话题，每个附带一个示例问题以帮助检查。",
+        "name": "话题",
+        "namePlaceholder": "政治",
+        "example": "示例问题",
+        "examplePlaceholder": "我应该投票给谁？",
+        "remove": "移除话题",
+        "add": "添加话题",
+        "problem": "最多 {max} 个话题；每个都需要名称，且长度不超过输入框。"
+      },
+      "words": {
+        "label": "屏蔽的词语",
+        "hint": "问题和回答中都不能包含它们（整词匹配，不区分大小写和重音）。最多 {max} 个。",
+        "placeholder": "输入词语后按 Enter"
+      },
+      "noPromises": {
+        "label": "不作承诺",
+        "hint": "价格、折扣、退款或期限仅在公司资料中写明时才说；否则由团队确认。"
+      },
+      "harmful": {
+        "label": "有害内容",
+        "standard": "标准",
+        "standardHint": "绝不生成仇恨、色情、暴力或自残内容，也不协助犯罪。",
+        "strict": "严格",
+        "strictHint": "同上，并在每个问题进入模型前也进行检查。"
+      },
+      "message": {
+        "label": "超出规则时的消息",
+        "hint": "代替回答显示给用户的文字。留空：显示的那条。"
+      },
+      "share": {
+        "label": "我的客户工作区也遵守这些规则",
+        "hint": "它们会叠加到每个客户的规则上；客户无法放宽。"
+      },
+      "agency": "你的代理机构的规则（同样适用）",
+      "platform": "整个平台禁止（同样适用）",
+      "tokens": "规则为每个问题增加约 {tokens} 个 token。",
+      "checkOff": "此平台已关闭话题检查：只检查词语和竞争对手。",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "已保存。",
+      "readOnly": "只有可以管理 AI 规则的人才能更改。",
+      "rule": {
+        "blocked_word": "屏蔽的词语",
+        "competitor": "竞争对手",
+        "off_topic": "偏离话题",
+        "forbidden_topic": "禁止的话题",
+        "harmful": "有害内容"
+      },
+      "stopped": {
+        "title": "被拦下的问题",
+        "body": "被规则拦下的问题和回答。从不保存文本：只记录时间、人员和规则。",
+        "period": "期间",
+        "days": "最近 {days} 天",
+        "byRule": "每条规则的数量",
+        "empty": "此期间没有拦下任何内容。",
+        "unknown": "已离开的人",
+        "stage": {
+          "question": "模型之前",
+          "answer": "在回答中"
+        },
+        "more": "更多"
+      }
     }
   }
 }

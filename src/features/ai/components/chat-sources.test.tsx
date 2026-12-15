@@ -255,6 +255,38 @@ describe("the sources in the chat", () => {
     expect(screen.queryByTestId("chat-no-sources")).not.toBeInTheDocument();
   });
 
+  it("4d: shows the message out of bounds as not saved, with what the check of the rules cost", async () => {
+    fetchMock.mockImplementationOnce(
+      liveAnswer([
+        [
+          "done",
+          {
+            conversation_id: null,
+            message_id: null,
+            answer: "I can only help with matters of Bakery.",
+            finish_reason: "out_of_bounds",
+            credits: 1,
+            rules_credits: 1,
+            citations: [],
+            knowledge: [],
+            stopped: { rule: "off_topic", stage: "question" },
+          },
+        ],
+      ]),
+    );
+    draw({ sources: SOURCES });
+    ask("Who won the match?");
+    const answer = await screen.findByTestId("chat-answer");
+    expect(answer).toHaveTextContent("I can only help with matters of Bakery.");
+    expect(within(answer).getByTestId("chat-out-of-bounds")).toHaveTextContent(
+      "Outside the rules of the company: this question was not saved.",
+    );
+    expect(within(answer).queryByTestId("chat-not-in-files")).not.toBeInTheDocument();
+    expect(within(answer).getByTestId("chat-cost")).toHaveTextContent("1 credit");
+    // Nothing was stored: the address stays the one of a new conversation
+    expect(window.location.pathname).toBe("/ai/chat");
+  });
+
   it("offers no general answer when the company keeps it off", async () => {
     fetchMock.mockImplementationOnce(liveAnswer(NOTHING_FOUND));
     draw({
@@ -309,6 +341,8 @@ describe("the sources in the chat", () => {
             feedback: null,
             knowledge: [],
             webCredits: 0,
+            rulesCredits: 0,
+            outOfBounds: null,
           },
           {
             id: 2,
@@ -332,6 +366,8 @@ describe("the sources in the chat", () => {
             feedback: null,
             knowledge: ["sources", "general", "web"],
             webCredits: 1,
+            rulesCredits: 0,
+            outOfBounds: null,
           },
         ],
       },
@@ -367,6 +403,8 @@ describe("the sources in the chat", () => {
             feedback: null,
             knowledge: [],
             webCredits: 0,
+            rulesCredits: 0,
+            outOfBounds: null,
           },
           {
             id: 2,
@@ -390,6 +428,8 @@ describe("the sources in the chat", () => {
             feedback: null,
             knowledge: ["sources"],
             webCredits: 0,
+            rulesCredits: 0,
+            outOfBounds: null,
           },
         ],
       },

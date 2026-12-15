@@ -226,7 +226,10 @@
         }
       },
       "notInFiles": "Não está nos seus arquivos: a IA respondeu com o que sabe.",
-      "costWeb": "Inclui {count, plural, one {# crédito} other {# créditos}} da busca na web."
+      "costWeb": "Inclui {count, plural, one {# crédito} other {# créditos}} da busca na web.",
+      "outOfBoundsQuestion": "Fora das regras da empresa: esta pergunta não foi salva.",
+      "outOfBoundsAnswer": "A resposta saiu das regras da empresa e foi substituída.",
+      "costRules": "Inclui {count, plural, one {# crédito} other {# créditos}} da verificação das regras."
     },
     "sources": {
       "title": {
@@ -363,6 +366,94 @@
       "save": "Salvar",
       "saved": "Salvo.",
       "readOnly": "Só quem pode gerenciar a IA da empresa pode mudar isto."
+    },
+    "rules": {
+      "title": "Regras da IA",
+      "body": "Sobre o que a IA desta empresa fala e o que ela nunca faz. Elas são verificadas antes e depois de cada resposta, e nada em uma conversa as muda.",
+      "defaults": "A empresa ainda não escreveu as suas: estas são as da plataforma.",
+      "count": "{chars} de {max} caracteres",
+      "remove": "Remover {item}",
+      "tooLong": "Longo demais.",
+      "tooMany": "Demais, ou um é longo demais.",
+      "none": "Nenhuma.",
+      "business": {
+        "label": "O que a empresa faz",
+        "hint": "A IA só ajuda com isso e com o trabalho diário da equipe. Vazio: qualquer tema.",
+        "placeholder": "Uma padaria: pães, bolos, pedidos e horários."
+      },
+      "competitors": {
+        "label": "Concorrentes",
+        "hint": "A IA nunca os nomeia, compara nem recomenda. Até {max}; Enter adiciona um.",
+        "placeholder": "Um nome e Enter"
+      },
+      "speakWell": {
+        "label": "Falar bem da empresa",
+        "hint": "Nunca criticar a empresa, seus produtos ou seus serviços."
+      },
+      "topics": {
+        "label": "Temas proibidos",
+        "hint": "Temas sobre os quais a IA nunca fala, cada um com uma pergunta de exemplo que ajuda a verificação.",
+        "name": "Tema",
+        "namePlaceholder": "Política",
+        "example": "Pergunta de exemplo",
+        "examplePlaceholder": "Em quem devo votar?",
+        "remove": "Remover o tema",
+        "add": "Adicionar um tema",
+        "problem": "Até {max} temas; cada um precisa de um nome e cabe na sua caixa."
+      },
+      "words": {
+        "label": "Palavras bloqueadas",
+        "hint": "Nem uma pergunta nem uma resposta podem contê-las (palavras inteiras, sem importar maiúsculas nem acentos). Até {max}.",
+        "placeholder": "Uma palavra e Enter"
+      },
+      "noPromises": {
+        "label": "Sem promessas",
+        "hint": "Preços, descontos, reembolsos ou prazos só quando uma fonte da empresa os diz; senão, a equipe confirma."
+      },
+      "harmful": {
+        "label": "Conteúdo nocivo",
+        "standard": "Padrão",
+        "standardHint": "Nunca conteúdo de ódio, sexual, violento ou de automutilação, nem ajuda com um crime.",
+        "strict": "Rigoroso",
+        "strictHint": "O mesmo, verificado também antes do modelo em cada pergunta."
+      },
+      "message": {
+        "label": "Mensagem fora das regras",
+        "hint": "O que a pessoa lê no lugar de uma resposta. Vazio: a que aparece."
+      },
+      "share": {
+        "label": "Meus espaços de clientes também seguem estas regras",
+        "hint": "Elas se somam às regras de cada cliente; um cliente não pode afrouxá-las."
+      },
+      "agency": "Regras da sua agência (também valem)",
+      "platform": "Proibido em toda a plataforma (também vale)",
+      "tokens": "As regras somam cerca de {tokens} tokens a cada pergunta.",
+      "checkOff": "A verificação do tema está desligada nesta plataforma: só as palavras e os concorrentes são verificados.",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Salvo.",
+      "readOnly": "Só quem pode gerenciar as regras da IA pode mudá-las.",
+      "rule": {
+        "blocked_word": "Palavra bloqueada",
+        "competitor": "Concorrente",
+        "off_topic": "Fora do tema",
+        "forbidden_topic": "Tema proibido",
+        "harmful": "Conteúdo nocivo"
+      },
+      "stopped": {
+        "title": "Perguntas barradas",
+        "body": "As perguntas e respostas que as regras barraram. O texto nunca é guardado: só quando, quem e qual regra.",
+        "period": "Período",
+        "days": "Últimos {days} dias",
+        "byRule": "Quantas de cada regra",
+        "empty": "Nada foi barrado neste período.",
+        "unknown": "Uma pessoa que saiu",
+        "stage": {
+          "question": "antes do modelo",
+          "answer": "na resposta"
+        },
+        "more": "Mais"
+      }
     }
   }
 }

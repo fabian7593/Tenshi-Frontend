@@ -37,6 +37,8 @@ const stoppedMessage = (text: string): ChatMessage => ({
   feedback: null,
   knowledge: [],
   webCredits: 0,
+  rulesCredits: 0,
+  outOfBounds: null,
 });
 
 const answerMessage = (answer: ChatAnswer): ChatMessage => ({
@@ -50,6 +52,8 @@ const answerMessage = (answer: ChatAnswer): ChatMessage => ({
   feedback: null,
   knowledge: answer.knowledge,
   webCredits: answer.webCredits,
+  rulesCredits: answer.rulesCredits,
+  outOfBounds: answer.outOfBounds,
 });
 
 /** Whether a question that found nothing searched the sources (the backend says it; before 4c, what it asked). */
@@ -158,6 +162,8 @@ export function useChatThread({
       feedback: null,
       knowledge: [],
       webCredits: 0,
+      rulesCredits: 0,
+      outOfBounds: null,
     };
     const before = kept;
     const known = idsOf(before);

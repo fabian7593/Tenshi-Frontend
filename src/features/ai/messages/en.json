@@ -226,7 +226,10 @@
         }
       },
       "notInFiles": "Not in your files: the AI answered with what it knows.",
-      "costWeb": "Includes {count, plural, one {# credit} other {# credits}} of the search of the web."
+      "costWeb": "Includes {count, plural, one {# credit} other {# credits}} of the search of the web.",
+      "outOfBoundsQuestion": "Outside the rules of the company: this question was not saved.",
+      "outOfBoundsAnswer": "The answer went outside the rules of the company and was replaced.",
+      "costRules": "Includes {count, plural, one {# credit} other {# credits}} of the check of the rules."
     },
     "sources": {
       "title": {
@@ -363,6 +366,94 @@
       "save": "Save",
       "saved": "Saved.",
       "readOnly": "Only who may manage the AI of the company can change this."
+    },
+    "rules": {
+      "title": "Rules of the AI",
+      "body": "What the AI of this company talks about and what it never does. They are checked before and after each answer, and nothing in a conversation can change them.",
+      "defaults": "The company has not written its own yet: these are the ones of the platform.",
+      "count": "{chars} of {max} characters",
+      "remove": "Remove {item}",
+      "tooLong": "Too long.",
+      "tooMany": "Too many, or one is too long.",
+      "none": "None.",
+      "business": {
+        "label": "What the company does",
+        "hint": "The AI only helps with this and with the daily work of the team. Empty: any topic.",
+        "placeholder": "A bakery: bread, cakes, orders and opening hours."
+      },
+      "competitors": {
+        "label": "Competitors",
+        "hint": "The AI never names, compares nor recommends them. Up to {max}; Enter adds one.",
+        "placeholder": "A name and Enter"
+      },
+      "speakWell": {
+        "label": "Speak well of the company",
+        "hint": "Never criticize the company, its products or its services."
+      },
+      "topics": {
+        "label": "Forbidden topics",
+        "hint": "Topics the AI never talks about, each with an example question that helps the check.",
+        "name": "Topic",
+        "namePlaceholder": "Politics",
+        "example": "Example question",
+        "examplePlaceholder": "Who should I vote for?",
+        "remove": "Remove the topic",
+        "add": "Add a topic",
+        "problem": "Up to {max} topics; each one needs a name and fits in its box."
+      },
+      "words": {
+        "label": "Blocked words",
+        "hint": "Neither a question nor an answer may contain them (whole words, case and accents aside). Up to {max}.",
+        "placeholder": "A word and Enter"
+      },
+      "noPromises": {
+        "label": "No promises",
+        "hint": "Prices, discounts, refunds or deadlines only when a source of the company says them; else the team confirms."
+      },
+      "harmful": {
+        "label": "Harmful content",
+        "standard": "Standard",
+        "standardHint": "Never hateful, sexual, violent or self-harm content, nor help with a crime.",
+        "strict": "Strict",
+        "strictHint": "The same, also checked before the model on every question."
+      },
+      "message": {
+        "label": "Message outside the rules",
+        "hint": "What the person reads instead of an answer. Empty: the one shown."
+      },
+      "share": {
+        "label": "My client workspaces follow these rules too",
+        "hint": "They add to the rules of each client; a client cannot loosen them."
+      },
+      "agency": "Rules of your agency (they also apply)",
+      "platform": "Forbidden on the whole platform (they also apply)",
+      "tokens": "The rules add about {tokens} tokens to each question.",
+      "checkOff": "The check of the topic is off on this platform: only the words and the competitors are checked.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "readOnly": "Only who may manage the rules of the AI can change them.",
+      "rule": {
+        "blocked_word": "Blocked word",
+        "competitor": "Competitor",
+        "off_topic": "Off topic",
+        "forbidden_topic": "Forbidden topic",
+        "harmful": "Harmful content"
+      },
+      "stopped": {
+        "title": "Questions stopped",
+        "body": "The questions and answers the rules stopped. The text is never kept: only when, who and which rule.",
+        "period": "Period",
+        "days": "Last {days} days",
+        "byRule": "How many of each rule",
+        "empty": "Nothing was stopped in this period.",
+        "unknown": "A person who left",
+        "stage": {
+          "question": "before the model",
+          "answer": "in the answer"
+        },
+        "more": "More"
+      }
     }
   }
 }
