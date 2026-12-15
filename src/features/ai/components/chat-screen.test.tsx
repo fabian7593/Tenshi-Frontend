@@ -61,6 +61,8 @@ const message = (over: Partial<ChatMessage>): ChatMessage => ({
   tokens: null,
   citations: [],
   feedback: null,
+  knowledge: [],
+  webCredits: 0,
   ...over,
 });
 
@@ -147,7 +149,7 @@ describe("the chat", () => {
       message: "Can fresh bread be returned?",
       conversationId: null,
       tier: "standard",
-      sources: false,
+      use: {},
     });
   });
 
@@ -246,7 +248,7 @@ describe("the chat", () => {
       regenerate: true,
       conversationId: "c-1",
       tier: "standard",
-      sources: false,
+      use: {},
     });
   });
 
@@ -296,6 +298,8 @@ describe("the chat", () => {
                 excerpt: "Sealed products: 7 days.",
                 fromAgency: false,
                 attachment: false,
+                web: false,
+                url: null,
               },
             ],
           }),

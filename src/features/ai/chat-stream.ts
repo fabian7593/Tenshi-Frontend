@@ -4,7 +4,8 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { CONTEXT_FULL, CONVERSATION_ID, MESSAGE_MAX } from "./chat-rules";
-import { openChatStream } from "./dal/chat";
+import { WEB_FAILED } from "./knowledge-rules";
+import { openChatStream, webFailed } from "./dal/chat";
 
 /**
  * `POST /ai/chat/stream` of the web: the live answer of the chat goes through the web, so the token never reaches the
@@ -15,19 +16,25 @@ import { openChatStream } from "./dal/chat";
  */
 
 const tier = z.enum(["standard", "advanced"]);
+/** 4c: what the question uses; only the kinds the person may choose are sent (a missing one takes its default). */
+const use = z
+  .object({ sources: z.boolean(), general: z.boolean(), web: z.boolean() })
+  .partial()
+  .strict()
+  .default({});
 const bodySchema = z.discriminatedUnion("regenerate", [
   z.object({
     regenerate: z.literal(false),
     message: z.string().trim().min(1).max(MESSAGE_MAX),
     conversationId: z.string().regex(CONVERSATION_ID).nullable(),
     tier,
-    sources: z.boolean().default(false),
+    use,
   }),
   z.object({
     regenerate: z.literal(true),
     conversationId: z.string().regex(CONVERSATION_ID),
     tier,
-    sources: z.boolean().default(false),
+    use,
   }),
 ]);
 
@@ -47,13 +54,16 @@ export async function handleChatStream(request: Request): Promise<Response> {
   }
   const parsed = bodySchema.safeParse(raw);
   if (!parsed.success) return refused(400, { kind: "refused" });
-  // The sources are the module rag: without it the question is asked without them (the backend would refuse it)
-  if (parsed.data.sources && !hasModule(context, "rag")) parsed.data.sources = false;
+  // The sources are the module rag: without it the question does not ask for them (the backend would refuse it)
+  if (!hasModule(context, "rag")) delete parsed.data.use.sources;
   const result = await openChatStream(session, parsed.data, request.signal);
   if (!result.ok) {
     const status = result.error.kind === "http" ? result.error.status : 503;
     // 4b: the only 409 of the chat: the question does not fit in the room of the model, even after a summary
     if (status === 409) return refused(409, { kind: "refused", reason: CONTEXT_FULL });
+    // 4c: the search of the web failed (a 503 the person can act on: ask again, or without the web)
+    if (status === 503 && webFailed(result.error))
+      return refused(503, { kind: "unavailable", reason: WEB_FAILED });
     return refused(status, errorViewOf(result.error));
   }
   return new Response(result.value, {

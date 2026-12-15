@@ -129,11 +129,6 @@
       "costWhy": "Por que custou isso",
       "costHelp": "Leu {input, number} tokens (sua pergunta, a parte anterior da conversa e as instruções) e escreveu {output, number}. Cada token custa o que diz a tarifa do modelo, e o total é arredondado para cima.",
       "costLink": "Como a IA cobra",
-      "sources": {
-        "label": "Usar as fontes",
-        "on": "A IA lê os arquivos da empresa e os cita.",
-        "off": "A IA responde sem os arquivos da empresa."
-      },
       "attach": {
         "button": "Anexar um arquivo",
         "list": "Arquivos desta conversa",
@@ -153,15 +148,20 @@
         "agency": "da agência",
         "noExcerpt": "O trecho não está disponível.",
         "help": "Este é o trecho que a IA leu para escrever a resposta.",
-        "open": "Ver as fontes"
+        "open": "Ver as fontes",
+        "web": "da web",
+        "helpWeb": "Isto é o que a busca na web encontrou. Abra a página para ler tudo.",
+        "openWeb": "Abrir a página",
+        "newTab": "(abre em outra aba)"
       },
       "missed": {
         "title": "Não há nada sobre isso nas fontes",
         "titleFiles": "Não há nada sobre isso nos arquivos anexados",
-        "body": "Nada foi cobrado. Pergunte sem as fontes, ou adicione o arquivo que tem a resposta.",
+        "body": "Nada foi cobrado. Deixe a IA responder com o que sabe, ou adicione o arquivo que tem a resposta.",
         "bodyFiles": "Nada foi cobrado. Se um arquivo ainda está sendo lido, pergunte de novo quando estiver pronto.",
-        "without": "Perguntar sem as fontes",
-        "addFile": "Adicionar um arquivo"
+        "addFile": "Adicionar um arquivo",
+        "bodyLocked": "Nada foi cobrado. Adicione o arquivo que tem a resposta.",
+        "general": "Responder com o que sabe"
       },
       "context": {
         "label": "Contexto desta conversa: {percent} usado",
@@ -191,7 +191,42 @@
         "dividerCost": "{count, plural, one {# crédito} other {# créditos}}",
         "show": "Ver o resumo",
         "hide": "Ocultar o resumo"
-      }
+      },
+      "knowledge": {
+        "uses": "Usa: {mix}",
+        "mix": {
+          "filesFirst": "Primeiro os arquivos",
+          "onlyFiles": "Só os arquivos",
+          "general": "Conhecimento geral",
+          "onlyWeb": "Só a web"
+        },
+        "plusWeb": "{mix} + web",
+        "kind": {
+          "sources": {
+            "title": "Nossos arquivos",
+            "body": "Responde com os arquivos e os cita."
+          },
+          "general": {
+            "title": "Conhecimento geral",
+            "body": "O que o modelo sabe."
+          },
+          "web": {
+            "title": "Web",
+            "body": "Busca na web e coloca o link das páginas.",
+            "cost": "Busca na web: {count, plural, one {# crédito} other {# créditos}} por busca."
+          }
+        },
+        "lockedCompany": "Definido pela sua empresa",
+        "lockedPlatform": "Definido pela plataforma",
+        "needOne": "A IA precisa de pelo menos um para responder.",
+        "error": {
+          "knowledge_locked": "Sua empresa mudou o que a IA pode usar. Recarregue a página e pergunte de novo.",
+          "nothing_to_use": "Ligue algo para a IA usar: seus arquivos, o conhecimento geral ou a web.",
+          "web_failed": "A busca na web não respondeu. Pergunte de novo ou desligue a web."
+        }
+      },
+      "notInFiles": "Não está nos seus arquivos: a IA respondeu com o que sabe.",
+      "costWeb": "Inclui {count, plural, one {# crédito} other {# créditos}} da busca na web."
     },
     "sources": {
       "title": {
@@ -293,6 +328,41 @@
         "yes": "Remover",
         "no": "Cancelar"
       }
+    },
+    "knowledge": {
+      "title": "O que a IA pode usar",
+      "body": "Escolha o que a IA pode usar para responder nesta empresa: seus arquivos, o que o modelo sabe e a web. Cada um pode ficar desligado, ligado ou a critério de cada pessoa.",
+      "kind": {
+        "sources": {
+          "title": "Nossos arquivos",
+          "body": "Os arquivos da empresa e os anexados a uma conversa. As respostas os citam."
+        },
+        "general": {
+          "title": "Conhecimento geral",
+          "body": "O que o modelo sabe. Com os arquivos ligados, responde primeiro com eles e diz quando algo não vem deles."
+        },
+        "web": {
+          "title": "Web",
+          "body": "Resultados de uma busca na web, citados com o link. A pergunta vai para os buscadores."
+        }
+      },
+      "webCost": "{count, plural, one {# crédito} other {# créditos}} por busca.",
+      "unavailable": {
+        "no_rag": "Precisa das fontes da IA, que estão desligadas nesta plataforma.",
+        "no_provider": "A plataforma não tem busca na web configurada.",
+        "not_in_plan": "Seu plano não inclui."
+      },
+      "mode": {
+        "off": "Desligado",
+        "on": "Ligado",
+        "choice": "Cada pessoa escolhe"
+      },
+      "startOn": "Ligado ao começar",
+      "startOnHint": "Cada pessoa pode mudar no chat.",
+      "nothing": "Ligue pelo menos um, ou deixe cada pessoa escolher: a IA precisa de algo para responder.",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "readOnly": "Só quem pode gerenciar a IA da empresa pode mudar isto."
     }
   }
 }

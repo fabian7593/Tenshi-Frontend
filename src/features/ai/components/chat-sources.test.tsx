@@ -2,7 +2,8 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
-import { SOURCES_CHOICE_KEY, type ChatAttachment, type ConversationView } from "../chat-rules";
+import type { ChatAttachment, ConversationView } from "../chat-rules";
+import { KNOWLEDGE_CHOICE_KEY, type KnowledgeRule, type KnowledgeView } from "../knowledge-rules";
 import type { ChatSources } from "./chat-screen";
 
 const { attachments } = vi.hoisted(() => ({
@@ -64,6 +65,7 @@ const NOTHING_FOUND: [string, unknown][] = [
       finish_reason: "no_sources",
       credits: 0,
       citations: [],
+      knowledge: ["sources"],
     },
   ],
 ];
@@ -84,15 +86,44 @@ const ANSWERED: [string, unknown][] = [
   ],
 ];
 
+const choose = (over: Partial<KnowledgeRule> = {}): KnowledgeRule => ({
+  mode: "choice",
+  default: true,
+  available: true,
+  unavailableReason: null,
+  locked: false,
+  value: true,
+  ...over,
+});
+
+/** "Files first", each kind left to the person; the web off to start, 1 credit a search. */
+const KNOWLEDGE: KnowledgeView = {
+  rules: {
+    sources: choose(),
+    general: choose(),
+    web: choose({ default: false, value: false }),
+  },
+  scope: "company",
+  custom: false,
+  canEdit: false,
+  webCredits: 1,
+  updatedAt: null,
+};
+
 const SOURCES: ChatSources = {
-  on: true,
   attachments: true,
   canSave: true,
   href: "/ai/sources",
   attached: [],
 };
 
-const draw = (props: { sources?: ChatSources; conversation?: ConversationView | null } = {}) =>
+const draw = (
+  props: {
+    sources?: ChatSources;
+    conversation?: ConversationView | null;
+    knowledge?: KnowledgeView | null;
+  } = {},
+) =>
   renderIntl(
     <ChatScreen
       conversation={props.conversation ?? null}
@@ -102,6 +133,7 @@ const draw = (props: { sources?: ChatSources; conversation?: ConversationView | 
       feedback={null}
       rights={{ rename: true, remove: true }}
       {...(props.sources === undefined ? {} : { sources: props.sources })}
+      knowledge={props.knowledge === undefined ? KNOWLEDGE : props.knowledge}
     />,
   );
 
@@ -129,32 +161,80 @@ afterEach(() => {
 });
 
 describe("the sources in the chat", () => {
-  it("has no switch nor attach without the module rag", () => {
-    draw();
+  it("shows nothing over the box without what the AI may use nor attachments", () => {
+    draw({ knowledge: null });
     expect(screen.queryByTestId("chat-context")).not.toBeInTheDocument();
   });
 
-  it("asks without the sources until the person turns them on, and remembers it on this device", async () => {
+  it("uses the files first by default, lets the person add the web, and remembers it on this device", async () => {
     fetchMock.mockImplementation(liveAnswer(ANSWERED));
     draw({ sources: SOURCES });
-    const toggle = screen.getByRole("switch", { name: "Use the sources" });
-    expect(toggle).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByTestId("chat-sources-note")).toHaveTextContent(
-      "The AI answers without the files of the company.",
-    );
+    const toggle = screen.getByTestId("chat-knowledge");
+    expect(toggle).toHaveTextContent("Uses: Files first");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(window.localStorage.getItem(SOURCES_CHOICE_KEY)).toBe("on");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByTestId("chat-knowledge-panel");
+    expect(panel).toHaveTextContent("1 credit per search");
+    const web = within(panel).getByRole("switch", { name: "Web" });
+    expect(web).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(web);
+    expect(web).toHaveAttribute("aria-checked", "true");
+    expect(toggle).toHaveTextContent("Uses: Files first + web");
+    expect(JSON.parse(window.localStorage.getItem(KNOWLEDGE_CHOICE_KEY) ?? "{}")).toEqual({
+      web: true,
+    });
     ask("Hello?");
     await screen.findByTestId("chat-answer");
-    expect(sentBody(0)).toMatchObject({ message: "Hello?", sources: true });
+    expect(sentBody(0)).toMatchObject({
+      message: "Hello?",
+      use: { sources: true, general: true, web: true },
+    });
   });
 
-  it("says when the sources have nothing, charges nothing, and asks again without them", async () => {
-    window.localStorage.setItem(SOURCES_CHOICE_KEY, "on");
+  it("shows a lock on what the company decides, hides what does not exist, and keeps one kind on", async () => {
+    fetchMock.mockImplementation(liveAnswer(ANSWERED));
+    draw({
+      sources: SOURCES,
+      knowledge: {
+        ...KNOWLEDGE,
+        rules: {
+          sources: choose(),
+          general: choose({ mode: "off", default: false, locked: true, value: false }),
+          web: choose({
+            mode: "off",
+            available: false,
+            unavailableReason: "no_provider",
+            locked: true,
+            value: false,
+          }),
+        },
+      },
+    });
+    const toggle = screen.getByTestId("chat-knowledge");
+    expect(toggle).toHaveTextContent("Uses: Only the files");
+    fireEvent.click(toggle);
+    const panel = screen.getByTestId("chat-knowledge-panel");
+    expect(within(panel).queryByRole("switch", { name: "Web" })).not.toBeInTheDocument();
+    const general = within(panel).getByRole("switch", { name: "General knowledge" });
+    expect(general).toBeDisabled();
+    expect(
+      within(screen.getByTestId("chat-knowledge-general")).getByText("Set by your company"),
+    ).toBeInTheDocument();
+    // The last kind on cannot be turned off
+    expect(within(panel).getByRole("switch", { name: "Our files" })).toBeDisabled();
+    ask("Hello?");
+    await screen.findByTestId("chat-answer");
+    // Only the kinds the person may choose are sent: a value against a lock is refused by the backend
+    expect(sentBody(0).use).toEqual({ sources: true });
+  });
+
+  it("says when the files have nothing, charges nothing, and lets the AI answer with what it knows", async () => {
+    window.localStorage.setItem(KNOWLEDGE_CHOICE_KEY, JSON.stringify({ general: false }));
     fetchMock.mockImplementationOnce(liveAnswer(NOTHING_FOUND));
     fetchMock.mockImplementationOnce(liveAnswer(ANSWERED));
     draw({ sources: SOURCES });
+    expect(screen.getByTestId("chat-knowledge")).toHaveTextContent("Uses: Only the files");
     ask("Who won the match?");
     const note = await screen.findByTestId("chat-no-sources");
     expect(note).toHaveTextContent("Nothing about this in the sources");
@@ -164,12 +244,106 @@ describe("the sources in the chat", () => {
       "href",
       "/ai/sources",
     );
-    fireEvent.click(within(note).getByTestId("chat-ask-without"));
+    fireEvent.click(within(note).getByTestId("chat-ask-general"));
     await screen.findByTestId("chat-answer");
-    expect(sentBody(1)).toMatchObject({ message: "Who won the match?", sources: false });
+    expect(sentBody(1)).toMatchObject({
+      message: "Who won the match?",
+      use: { sources: true, general: true, web: false },
+    });
     // The question shows once: the one that found nothing was never stored
     expect(screen.getAllByTestId("chat-question")).toHaveLength(1);
     expect(screen.queryByTestId("chat-no-sources")).not.toBeInTheDocument();
+  });
+
+  it("offers no general answer when the company keeps it off", async () => {
+    fetchMock.mockImplementationOnce(liveAnswer(NOTHING_FOUND));
+    draw({
+      sources: SOURCES,
+      knowledge: {
+        ...KNOWLEDGE,
+        rules: {
+          ...KNOWLEDGE.rules,
+          general: choose({ mode: "off", default: false, locked: true, value: false }),
+        },
+      },
+    });
+    ask("Who won the match?");
+    const note = await screen.findByTestId("chat-no-sources");
+    expect(note).toHaveTextContent("Nothing was charged. Add the file that has the answer.");
+    expect(within(note).queryByTestId("chat-ask-general")).not.toBeInTheDocument();
+  });
+
+  it("says when the search of the web failed", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({ view: { kind: "unavailable", reason: "web_failed" } }, { status: 503 }),
+      ),
+    );
+    draw({ sources: SOURCES });
+    ask("Prices today?");
+    expect(
+      await screen.findByText(
+        "The search of the web did not answer. Ask again, or turn the web off.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says an answer is not in the files, and opens a page of the web in a new tab", () => {
+    draw({
+      sources: SOURCES,
+      conversation: {
+        id: "c-2",
+        title: "Prices",
+        updatedAt: new Date().toISOString(),
+        readOnly: false,
+        summary: null,
+        messages: [
+          {
+            id: 1,
+            role: "user",
+            kind: "message",
+            content: "Croissant prices?",
+            credits: 0,
+            tokens: null,
+            citations: [],
+            feedback: null,
+            knowledge: [],
+            webCredits: 0,
+          },
+          {
+            id: 2,
+            role: "assistant",
+            kind: "message",
+            content: "Around 1 500 colones [1].",
+            credits: 3,
+            tokens: { input: 200, output: 40 },
+            citations: [
+              {
+                n: 1,
+                title: "Bakery prices",
+                source: "example.com",
+                excerpt: "A croissant costs 1 500 colones.",
+                fromAgency: false,
+                attachment: false,
+                web: true,
+                url: "https://example.com/prices",
+              },
+            ],
+            feedback: null,
+            knowledge: ["sources", "general", "web"],
+            webCredits: 1,
+          },
+        ],
+      },
+    });
+    expect(screen.getByTestId("chat-not-in-files")).toHaveTextContent(
+      "Not in your files: the AI answered with what it knows.",
+    );
+    const link = screen.getByTestId("chat-source-web");
+    expect(link).toHaveAttribute("href", "https://example.com/prices");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).toHaveTextContent("Bakery prices · example.com");
   });
 
   it("opens the passage a citation read", () => {
@@ -191,6 +365,8 @@ describe("the sources in the chat", () => {
             tokens: null,
             citations: [],
             feedback: null,
+            knowledge: [],
+            webCredits: 0,
           },
           {
             id: 2,
@@ -207,9 +383,13 @@ describe("the sources in the chat", () => {
                 excerpt: "Sealed products may be returned within 7 days.",
                 fromAgency: true,
                 attachment: false,
+                web: false,
+                url: null,
               },
             ],
             feedback: null,
+            knowledge: ["sources"],
+            webCredits: 0,
           },
         ],
       },

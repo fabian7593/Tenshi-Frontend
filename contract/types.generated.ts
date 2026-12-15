@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Chat with the assistant, with the memory of a conversation
-         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer.
+         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer. 3.1.19, what it uses (GET /ai/knowledge): sources, general and web, each one true or false; a missing one takes the default of the company, one against a lock answers 403 (reason knowledge_locked, kind) and nothing left 400 (reason nothing_to_use). The sources read only the chunks found by meaning with AI.RAG.MIN_SIMILARITY. With general false the answer uses only the sources and the web (nothing found: no_sources); with it true the model answers what they do not cover and says so. The web is the credit action ai.web_search (402 without credits; web_credits says its part of credits), its results are numbered after the files and their citations have web true and url. A search that fails answers 503 (reason web_failed). knowledge: what the answer used.
          */
         post: operations["postAiChat"];
         delete?: never;
@@ -414,7 +414,7 @@ export interface paths {
         };
         /**
          * The pieces of the AI I find, so the screens show only those
-         * @description 3.1.14: each piece is on, off (AI.FEATURES: its routes answer 404 and the screens hide it) or not_in_plan (AI.PLAN_FEATURES: the plan of the owner must have the feature ai_<piece>; its routes answer 403, the screens offer a better plan). sources is the module rag. search_mode: hybrid with the module embeddings, else keywords. by_plan: the pieces a plan must include (the editor of plans shows a switch for their features). free_plan_paid_models: packs (a free plan uses the models that cost money only with the credits it bought) or never.
+         * @description 3.1.14: each piece is on, off (AI.FEATURES: its routes answer 404 and the screens hide it) or not_in_plan (AI.PLAN_FEATURES: the plan of the owner must have the feature ai_<piece>; its routes answer 403, the screens offer a better plan). web (3.1.19) is off while the platform has no search provider (AI.WEB.PROVIDER). sources is the module rag. search_mode: hybrid with the module embeddings, else keywords. by_plan: the pieces a plan must include (the editor of plans shows a switch for their features). free_plan_paid_models: packs (a free plan uses the models that cost money only with the credits it bought) or never.
          */
         get: operations["getAiFeatures"];
         put?: never;
@@ -542,6 +542,30 @@ export interface paths {
          * @description 3.1.17: scope space needs the permission ai.instructions (403) and companies (409 in single mode); scope person writes my own. At most AI.INSTRUCTIONS.SPACE_MAX_CHARS or PERSON_MAX_CHARS characters. shared_with_clients: an agency only, whether the client workspaces it still owns follow them too (left as it was when missing). Those of the space are audited (ai_instructions.updated) when they change. Answers the view of GET /ai/instructions.
          */
         put: operations["putAiInstructions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the AI may use here: the sources, the general knowledge of the model and the web
+         * @description 3.1.19: for each kind, the policy (mode off, on or choice, and its default for choice), whether it is available (unavailable_reason: no_rag, no_provider or not_in_plan), locked (I may not change it in the chat) and value (what a question uses when it does not say). scope: company, or platform in single mode (AI.KNOWLEDGE.DEFAULTS); custom: the company chose its own; can_edit: I may change it (ai.knowledge); web_credits: what a search of the web costs.
+         */
+        get: operations["getAiKnowledge"];
+        /**
+         * Decide what the AI may use in the company
+         * @description 3.1.19: needs the permission ai.knowledge (403) and companies (409 in single mode). Each kind: mode off, on or choice (each person chooses, starting with default). A kind that is not available must be off, and at least one must stay on or be a choice (400, reasons knowledge_unavailable and nothing_to_use). Audited (ai_knowledge.updated) when it changes. Answers the view of GET /ai/knowledge.
+         */
+        put: operations["putAiKnowledge"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9932,7 +9956,8 @@ export interface operations {
                  * @example {
                  *       "message": "What can you do?",
                  *       "tier": "standard",
-                 *       "sources": true
+                 *       "sources": true,
+                 *       "general": true
                  *     }
                  */
                 "application/json": {
@@ -9947,8 +9972,12 @@ export interface operations {
                      * @enum {string}
                      */
                     tier?: "standard" | "advanced";
-                    /** @description 3.1.9: read the sources of my space too (default false; needs the module rag) */
+                    /** @description 3.1.9: read the sources of my space too (3.1.19: default of the company; needs the module rag) */
                     sources?: boolean;
+                    /** @description 3.1.19: the model may answer with what it knows (default of the company) */
+                    general?: boolean;
+                    /** @description 3.1.19: search the web too (default of the company; needs a search provider and costs ai.web_search) */
+                    web?: boolean;
                 };
             };
         };
@@ -9988,12 +10017,19 @@ export interface operations {
                      *             "chunk_index": 0,
                      *             "excerpt": "Refunds take 30 days...",
                      *             "from_agency": false,
-                     *             "attachment": false
+                     *             "attachment": false,
+                     *             "web": false,
+                     *             "url": null
                      *           }
                      *         ],
                      *         "grounded": true,
                      *         "credits": 4,
-                     *         "summary": null
+                     *         "web_credits": 0,
+                     *         "summary": null,
+                     *         "knowledge": [
+                     *           "sources",
+                     *           "general"
+                     *         ]
                      *       },
                      *       "info": "Chat with the assistant, with the memory of a conversation"
                      *     }
@@ -10007,9 +10043,11 @@ export interface operations {
             };
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
         };
     };
     getAiConversations: {
@@ -10699,8 +10737,12 @@ export interface operations {
                      * @enum {string}
                      */
                     tier?: "standard" | "advanced";
-                    /** @description Read the sources of my space too (default false; needs the module rag) */
+                    /** @description Read the sources of my space too (3.1.19: default of the company; needs the module rag) */
                     sources?: boolean;
+                    /** @description 3.1.19: the model may answer with what it knows (default of the company) */
+                    general?: boolean;
+                    /** @description 3.1.19: search the web too (default of the company) */
+                    web?: boolean;
                 };
             };
         };
@@ -10740,12 +10782,19 @@ export interface operations {
                      *             "chunk_index": 0,
                      *             "excerpt": "Refunds take 30 days...",
                      *             "from_agency": false,
-                     *             "attachment": false
+                     *             "attachment": false,
+                     *             "web": false,
+                     *             "url": null
                      *           }
                      *         ],
                      *         "grounded": true,
                      *         "credits": 4,
-                     *         "summary": null
+                     *         "web_credits": 0,
+                     *         "summary": null,
+                     *         "knowledge": [
+                     *           "sources",
+                     *           "general"
+                     *         ]
                      *       },
                      *       "info": "Another answer to the last question of one of my conversations"
                      *     }
@@ -11103,6 +11152,7 @@ export interface operations {
                      *           "share": "on",
                      *           "feedback": "on",
                      *           "instructions": "on",
+                     *           "web": "off",
                      *           "sources": "on"
                      *         },
                      *         "search_mode": "hybrid",
@@ -11566,6 +11616,200 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "Write the instructions of the space or my own (an empty text removes them)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiKnowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "sources": {
+                     *           "mode": "choice",
+                     *           "default": true,
+                     *           "available": true,
+                     *           "unavailable_reason": null,
+                     *           "locked": false,
+                     *           "value": true
+                     *         },
+                     *         "general": {
+                     *           "mode": "on",
+                     *           "default": true,
+                     *           "available": true,
+                     *           "unavailable_reason": null,
+                     *           "locked": true,
+                     *           "value": true
+                     *         },
+                     *         "web": {
+                     *           "mode": "off",
+                     *           "default": false,
+                     *           "available": false,
+                     *           "unavailable_reason": "no_provider",
+                     *           "locked": true,
+                     *           "value": false
+                     *         },
+                     *         "scope": "company",
+                     *         "custom": true,
+                     *         "can_edit": true,
+                     *         "web_credits": 1,
+                     *         "updated_by": {
+                     *           "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                     *           "name": "Lucía Mora"
+                     *         },
+                     *         "updated_date": "2026-12-14T15:04:05.000Z"
+                     *       },
+                     *       "info": "What the AI may use here: the sources, the general knowledge of the model and the web"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiKnowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "sources": {
+                 *         "mode": "choice",
+                 *         "default": true
+                 *       },
+                 *       "general": {
+                 *         "mode": "on"
+                 *       },
+                 *       "web": {
+                 *         "mode": "off"
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    sources: {
+                        /**
+                         * @description off, on, or each person chooses
+                         * @enum {string}
+                         */
+                        mode: "off" | "on" | "choice";
+                        /** @description For choice: on to start (default false) */
+                        default?: boolean;
+                    };
+                    general: {
+                        /**
+                         * @description off, on, or each person chooses
+                         * @enum {string}
+                         */
+                        mode: "off" | "on" | "choice";
+                        /** @description For choice: on to start (default false) */
+                        default?: boolean;
+                    };
+                    web: {
+                        /**
+                         * @description off, on, or each person chooses
+                         * @enum {string}
+                         */
+                        mode: "off" | "on" | "choice";
+                        /** @description For choice: on to start (default false) */
+                        default?: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "sources": {
+                     *           "mode": "choice",
+                     *           "default": true,
+                     *           "available": true,
+                     *           "unavailable_reason": null,
+                     *           "locked": false,
+                     *           "value": true
+                     *         },
+                     *         "general": {
+                     *           "mode": "on",
+                     *           "default": true,
+                     *           "available": true,
+                     *           "unavailable_reason": null,
+                     *           "locked": true,
+                     *           "value": true
+                     *         },
+                     *         "web": {
+                     *           "mode": "off",
+                     *           "default": false,
+                     *           "available": false,
+                     *           "unavailable_reason": "no_provider",
+                     *           "locked": true,
+                     *           "value": false
+                     *         },
+                     *         "scope": "company",
+                     *         "custom": true,
+                     *         "can_edit": true,
+                     *         "web_credits": 1,
+                     *         "updated_by": {
+                     *           "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                     *           "name": "Lucía Mora"
+                     *         },
+                     *         "updated_date": "2026-12-14T15:04:05.000Z"
+                     *       },
+                     *       "info": "Decide what the AI may use in the company"
                      *     }
                      */
                     "application/json": {

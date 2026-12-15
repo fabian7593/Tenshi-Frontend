@@ -15,6 +15,7 @@ import {
   listConversations,
 } from "./dal/chat";
 import { getConversationContext } from "./dal/context";
+import { getKnowledge } from "./dal/knowledge";
 import { addsSources } from "./sources-rights";
 
 const HREF = "/ai/chat";
@@ -40,7 +41,7 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
   // Step 4: the sources are the module rag; the attachments are a piece of the AI that lives in the sources
   const rag = hasModule(context, "rag");
   const attaching = rag && features.value.pieces.attachments === "on";
-  const [t, rows, conversation, tiers, options, wallet, attached] = await Promise.all([
+  const [t, rows, conversation, tiers, options, wallet, attached, knowledge] = await Promise.all([
     getTranslations("ai.chat"),
     listConversations(session),
     conversationId === null ? Promise.resolve(null) : getConversation(session, conversationId),
@@ -50,6 +51,8 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
     attaching && conversationId !== null
       ? listAttachments(session, conversationId)
       : Promise.resolve(null),
+    // 4c: what the AI may use for me (without it the chat sends no choice and the backend uses its defaults)
+    getKnowledge(session),
   ]);
   if (conversation !== null && !conversation.ok) {
     if (conversation.error.kind === "http" && conversation.error.status === 404) notFound();
@@ -74,11 +77,11 @@ export async function ChatPage({ conversationId }: { conversationId: string | nu
         rows={rows.value}
         tiers={levels}
         context={measured?.ok === true ? measured.value : null}
+        knowledge={knowledge.ok ? knowledge.value : null}
         available={wallet?.ok === true ? wallet.value.available : null}
         feedback={options?.ok === true ? options.value : null}
         rights={{ rename: can(context, "ai.update"), remove: can(context, "ai.delete") }}
         sources={{
-          on: rag,
           attachments: attaching && conversation?.value.readOnly !== true,
           canSave: rag && addsSources(context),
           href: rag && can(context, "rag.get_all") ? SOURCES_HREF : null,

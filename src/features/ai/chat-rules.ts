@@ -4,6 +4,8 @@
  * may be asked again. Pure; the DAL fills these views from the backend and the hook of the chat reads the live answer.
  */
 
+import { KNOWLEDGE_KINDS, type KnowledgeChoice, type KnowledgeKind } from "./knowledge-rules";
+
 /** A source an answer cites as `[n]` (sources and attachments, module rag). */
 export interface ChatCitation {
   n: number;
@@ -15,6 +17,9 @@ export interface ChatCitation {
   fromAgency: boolean;
   /** A file attached to this conversation, not one of the sources. */
   attachment: boolean;
+  /** 4c: a result of the web; [url] is its page (always http or https). */
+  web: boolean;
+  url: string | null;
 }
 
 /** A file attached to one conversation (`/ai/conversations/:id/attachments`): only that conversation reads it. */
@@ -28,16 +33,42 @@ export interface ChatAttachment {
 /** A question the sources had nothing about: shown with its way out, never stored by the backend. */
 export interface MissedQuestion {
   message: string;
-  /** Whether it was asked with the sources (else only the attachments of the conversation were read). */
+  /** Whether it searched the sources (else only the attachments of the conversation were read). */
   sources: boolean;
+  /** 4c: what it was asked with, to ask it again with the general knowledge. */
+  use: Partial<KnowledgeChoice>;
 }
-
-/** Where this device remembers whether the chat asks with the sources (the choice of the person, not of the company). */
-export const SOURCES_CHOICE_KEY = "tenshi.ai.chat.sources";
 
 /** Whether an attachment may still change (the chat asks again until it is ready or failed). */
 export const attachmentPending = (attachment: ChatAttachment) =>
   attachment.status === "queued" || attachment.status === "indexing";
+
+/** 4c: the page of a citation of the web, only `http` or `https` (anything else is never a link). */
+export function safeUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 4c: what an answer used, from the backend (unknown kinds are left out). */
+export const knowledgeOf = (value: unknown): KnowledgeKind[] =>
+  Array.isArray(value) ? KNOWLEDGE_KINDS.filter((kind) => (value as unknown[]).includes(kind)) : [];
+
+/**
+ * 4c: an answer that searched the files with the general knowledge on and cites no file came from the model: the
+ * screen says "Not in your files".
+ */
+export const notInFiles = (message: {
+  knowledge: readonly KnowledgeKind[];
+  citations: readonly ChatCitation[];
+}) =>
+  message.knowledge.includes("sources") &&
+  message.knowledge.includes("general") &&
+  !message.citations.some((citation) => !citation.web);
 
 /** The name a citation shows: the title of the file, else its name. */
 export const citationName = (citation: ChatCitation) => citation.title ?? citation.source ?? "";
@@ -67,6 +98,10 @@ export interface ChatMessage {
   tokens: ChatTokens | null;
   citations: readonly ChatCitation[];
   feedback: ChatFeedback | null;
+  /** 4c: what the answer used (empty for a question, or an answer from before). */
+  knowledge: readonly KnowledgeKind[];
+  /** 4c: the credits of its search of the web, part of [credits] (0 when none, or not known). */
+  webCredits: number;
 }
 
 /** One conversation of the list, without its messages. */
@@ -155,6 +190,9 @@ export interface ChatAnswer {
   citations: readonly ChatCitation[];
   /** 4b: the older messages were summarized before this answer. */
   summarized: boolean;
+  /** 4c: what the answer used and the credits of its search of the web. */
+  knowledge: readonly KnowledgeKind[];
+  webCredits: number;
 }
 
 /** One event of a live answer. */
@@ -213,16 +251,31 @@ export function byDay(
 /** A piece of a line of an answer: text, or the number of a source it cites (`[1]`). */
 export type CitedPiece = { text: string } | { cite: number };
 
-/** Splits [text] into its text and the citations `[n]` of sources it really has (a `[7]` without source 7 is text). */
-export function withCitations(text: string, sources: readonly number[]): CitedPiece[] {
+/**
+ * Splits [text] into its text and the citations `[n]` of sources it really has. A `[7]` without source 7 is text, unless
+ * the answer read numbered sources ([numbered]): then a marker after a space that points to no source (`[7]`, `[1-4]`,
+ * `[1, 2]`) is left out, with its space, as the big chats do.
+ */
+export function withCitations(
+  text: string,
+  sources: readonly number[],
+  numbered = false,
+): CitedPiece[] {
   const pieces: CitedPiece[] = [];
   let last = 0;
-  for (const match of text.matchAll(/\[(\d{1,3})\]/g)) {
-    const n = Number(match[1]);
-    if (!sources.includes(n)) continue;
-    if (match.index > last) pieces.push({ text: text.slice(last, match.index) });
-    pieces.push({ cite: n });
-    last = match.index + match[0].length;
+  for (const match of text.matchAll(/(\s?)\[(\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)\]/g)) {
+    const space = match[1] ?? "";
+    const n = /^\d+$/.test(match[2] ?? "") ? Number(match[2]) : null;
+    const end = match.index + match[0].length;
+    if (n !== null && sources.includes(n)) {
+      if (match.index + space.length > last)
+        pieces.push({ text: text.slice(last, match.index + space.length) });
+      pieces.push({ cite: n });
+      last = end;
+    } else if (numbered && (space !== "" || match.index === 0)) {
+      if (match.index > last) pieces.push({ text: text.slice(last, match.index) });
+      last = end;
+    }
   }
   if (last < text.length) pieces.push({ text: text.slice(last) });
   return pieces;

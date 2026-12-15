@@ -70,6 +70,7 @@
     "permissions": [
       "ai.create",
       "ai.delete",
+      "ai.knowledge",
       "ai.update",
       "organization.billing",
       "organization.member_read",
@@ -83,6 +84,7 @@
       "GET /ai/features",
       "GET /ai/feedback/options",
       "GET /ai/instructions",
+      "GET /ai/knowledge",
       "GET /ai/margins",
       "GET /ai/tiers",
       "GET /me/credits/caps",
@@ -92,6 +94,7 @@
       "POST /rag/documents",
       "POST /uploads/files",
       "PUT /ai/instructions",
+      "PUT /ai/knowledge",
       "PUT /me/credits/caps"
     ],
     "tests": [
@@ -102,6 +105,8 @@
       "ai/components/chat-sources.test.tsx",
       "ai/components/context-meter.test.tsx",
       "ai/components/instructions-editor.test.tsx",
+      "ai/components/knowledge-editor.test.tsx",
+      "ai/knowledge-rules.test.ts",
       "ai/rules.test.ts",
       "ai/sources-rules.test.ts"
     ]

@@ -25,6 +25,8 @@ const message = (role: ChatMessage["role"], content = "x"): ChatMessage => ({
   tokens: null,
   citations: [],
   feedback: null,
+  knowledge: [],
+  webCredits: 0,
 });
 
 describe("the live answer (Server-Sent Events)", () => {
@@ -77,6 +79,20 @@ describe("an answer", () => {
       { text: ", not [7]." },
     ]);
     expect(withCitations("No sources [1].", [])).toEqual([{ text: "No sources [1]." }]);
+  });
+
+  it("leaves out the markers that point to no source, when it read numbered sources", () => {
+    expect(withCitations("Not in the files [1-4]. Bake at 230 °C [5].", [], true)).toEqual([
+      { text: "Not in the files" },
+      { text: ". Bake at 230 °C" },
+      { text: "." },
+    ]);
+    expect(withCitations("Seven days [1], see [1, 3] and a[7].", [1], true)).toEqual([
+      { text: "Seven days " },
+      { cite: 1 },
+      { text: ", see" },
+      { text: " and a[7]." },
+    ]);
   });
 
   it("may be asked again only when it is the last message and follows a question", () => {
@@ -179,6 +195,8 @@ describe("the context of a conversation (4b)", () => {
     tokens: null,
     citations: [],
     feedback: null,
+    knowledge: [],
+    webCredits: 0,
   });
 
   it("is near 10 points before the summary, and only with something to summarize", () => {

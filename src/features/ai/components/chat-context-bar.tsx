@@ -3,12 +3,33 @@
 import { BookPlus, FileText, Loader2, Paperclip, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
-import { Button, ConfirmDialog, IconButton, Switch } from "@/components/ui";
+import { Button, ConfirmDialog, IconButton } from "@/components/ui";
 import { attachmentPending, type ChatAttachment } from "../chat-rules";
+import type { KnowledgeChoice, KnowledgeKind, KnowledgeView } from "../knowledge-rules";
 import { SOURCE_ACCEPT } from "../sources-rules";
+import { KnowledgePicker } from "./knowledge-picker";
 import type { useChatAttachments } from "./use-chat-attachments";
 
 type Attachments = ReturnType<typeof useChatAttachments>;
+
+/** What the chat may read besides the conversation (step 4). */
+export interface ChatSources {
+  /** The piece `attachments` (with the module rag): "Attach a file" shows. */
+  attachments: boolean;
+  /** Who may fill the sources: "Save in the sources" on a ready attachment. */
+  canSave: boolean;
+  /** The page of the sources, when the person may open it. */
+  href: string | null;
+  /** The files of the conversation opened. */
+  attached: readonly ChatAttachment[];
+}
+
+export const NO_SOURCES: ChatSources = {
+  attachments: false,
+  canSave: false,
+  href: null,
+  attached: [],
+};
 
 /** One attached file: its name, its state in words, "Save in the sources" once it is ready, and remove. */
 function AttachmentChip({
@@ -75,21 +96,22 @@ function AttachmentChip({
 }
 
 /**
- * Over the box of the question: "Use the sources" (the choice of the person, kept on this device), "Attach a file" and
- * the files attached to this conversation. Each part shows only when it is on (the module rag; the piece `attachments`).
+ * Over the box of the question: what the chat uses (4c: the files, the general knowledge, the web; the choice of the
+ * person, kept on this device), "Attach a file" and the files attached to this conversation. Each part shows only when
+ * it is on (what the AI may use was read; the piece `attachments`).
  */
 export function ChatContextBar({
-  sourcesOn,
-  useSources,
-  onUseSources,
+  knowledge,
+  choice,
+  onChoose,
   attachmentsOn,
   attachments,
   canSave,
   busy,
 }: {
-  sourcesOn: boolean;
-  useSources: boolean;
-  onUseSources: (on: boolean) => void;
+  knowledge: KnowledgeView | null;
+  choice: KnowledgeChoice | null;
+  onChoose: (kind: KnowledgeKind, on: boolean) => void;
   attachmentsOn: boolean;
   attachments: Attachments;
   canSave: boolean;
@@ -97,23 +119,14 @@ export function ChatContextBar({
 }) {
   const t = useTranslations("ai.chat");
   const input = useRef<HTMLInputElement>(null);
-  if (!sourcesOn && !attachmentsOn) return null;
+  const picking = knowledge !== null && choice !== null;
+  if (!picking && !attachmentsOn) return null;
   const { list, adding, cost } = attachments;
   return (
     <div className="flex flex-col gap-2" data-testid="chat-context">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {sourcesOn ? (
-          <div className="flex items-center gap-2">
-            <Switch
-              checked={useSources}
-              onCheckedChange={onUseSources}
-              label={t("sources.label")}
-              disabled={busy}
-            />
-            <span className="text-sm" aria-hidden>
-              {t("sources.label")}
-            </span>
-          </div>
+        {picking ? (
+          <KnowledgePicker view={knowledge} choice={choice} onChoose={onChoose} busy={busy} />
         ) : null}
         {attachmentsOn ? (
           <>
@@ -142,11 +155,6 @@ export function ChatContextBar({
               }}
             />
           </>
-        ) : null}
-        {sourcesOn ? (
-          <p className="m-0 basis-full text-xs text-muted" data-testid="chat-sources-note">
-            {useSources ? t("sources.on") : t("sources.off")}
-          </p>
         ) : null}
       </div>
       {list.length > 0 || adding !== null ? (

@@ -11,12 +11,19 @@ import {
   CONTEXT_FULL,
   lastAnswerIndex,
   summaryIndex,
-  type ChatAttachment,
   type ChatContext,
   type ConversationRow,
   type ConversationView,
 } from "../chat-rules";
-import { ChatContextBar } from "./chat-context-bar";
+import {
+  KNOWLEDGE_LOCKED,
+  NOTHING_TO_USE,
+  WEB_FAILED,
+  askOf,
+  isOpen,
+  type KnowledgeView,
+} from "../knowledge-rules";
+import { ChatContextBar, NO_SOURCES, type ChatSources } from "./chat-context-bar";
 import { ContextMeter, ContextNote, SummaryDivider } from "./context-meter";
 import { AnswerMessage, LiveAnswer, NoSourcesNote, QuestionBubble } from "./chat-message";
 import { Composer } from "./composer";
@@ -25,34 +32,17 @@ import type { FeedbackOptions } from "./feedback-buttons";
 import { useChatAttachments } from "./use-chat-attachments";
 import { useChatContext } from "./use-chat-context";
 import { useChatThread } from "./use-chat-thread";
-import { useSourcesChoice } from "./use-sources-choice";
+import { useKnowledgeChoice } from "./use-knowledge-choice";
 import { useStickToBottom } from "./use-stick-to-bottom";
+
+export type { ChatSources } from "./chat-context-bar";
 
 /**
  * On a phone the tab bar is fixed at the bottom: the box of the question stays over it (with the menu as tabs), and the
  * strip under the box hides the text that scrolls behind.
  */
-/** What the chat may read besides the conversation (step 4). */
-export interface ChatSources {
-  /** The module rag: "Use the sources" shows. */
-  on: boolean;
-  /** The piece `attachments` (with the module rag): "Attach a file" shows. */
-  attachments: boolean;
-  /** Who may fill the sources: "Save in the sources" on a ready attachment. */
-  canSave: boolean;
-  /** The page of the sources, when the person may open it. */
-  href: string | null;
-  /** The files of the conversation opened. */
-  attached: readonly ChatAttachment[];
-}
-
-const NO_SOURCES: ChatSources = {
-  on: false,
-  attachments: false,
-  canSave: false,
-  href: null,
-  attached: [],
-};
+/** 4c: the refusals about what the chat uses, written by the chat (the shared errors do not know them). */
+const KNOWLEDGE_REASONS: readonly string[] = [KNOWLEDGE_LOCKED, NOTHING_TO_USE, WEB_FAILED];
 
 const OVER_TABS =
   frontendConfig.LAYOUT.MOBILE_NAVIGATION === "tabs"
@@ -62,8 +52,9 @@ const OVER_TABS =
 /**
  * P3, the chat of the AI: my conversations on one side (a panel on a phone) and the conversation on the other, with the
  * level of AI, the live answer with "Stop", what each answer cost, "Another answer", "Copy" and "Useful / Not useful".
- * The credits left are under the box. A conversation shared with me is read only (step 5). Over the box, "Use the
- * sources" and the files attached to the conversation (step 4); a citation opens the passage it read.
+ * The credits left are under the box. A conversation shared with me is read only (step 5). Over the box, what the chat
+ * uses (4c: the files, the general knowledge, the web) and the files attached to the conversation (step 4); a citation
+ * opens the passage it read.
  */
 export function ChatScreen({
   conversation,
@@ -74,6 +65,7 @@ export function ChatScreen({
   rights,
   sources = NO_SOURCES,
   context: firstContext = null,
+  knowledge = null,
 }: {
   conversation: ConversationView | null;
   rows: readonly ConversationRow[];
@@ -85,13 +77,19 @@ export function ChatScreen({
   sources?: ChatSources;
   /** 4b: how full the conversation opened is (read with the page). */
   context?: ChatContext | null;
+  /** 4c: what the AI may use for me (null: not read; the backend uses its defaults). */
+  knowledge?: KnowledgeView | null;
 }) {
   const t = useTranslations("ai.chat");
   const errors = useErrorText();
   const router = useRouter();
   const thread = useChatThread({ conversation, rows: firstRows, available: firstAvailable });
-  const [chosen, choose] = useSourcesChoice();
-  const useSources = sources.on && chosen;
+  const [choice, choose] = useKnowledgeChoice(knowledge);
+  const use = askOf(knowledge, choice);
+  const errorText = (view: NonNullable<typeof thread.error>) =>
+    view.reason !== undefined && KNOWLEDGE_REASONS.includes(view.reason)
+      ? t(`knowledge.error.${view.reason}`)
+      : errors.text(view);
   const attachments = useChatAttachments({
     conversationId: thread.conversationId,
     initial: sources.attached,
@@ -239,7 +237,7 @@ export function ChatScreen({
                   index === last && message.id !== null && !readOnly && !thread.busy
                     ? () => {
                         stick.follow(true);
-                        void thread.again(tier, useSources);
+                        void thread.again(tier, use);
                       }
                     : null
                 }
@@ -252,16 +250,20 @@ export function ChatScreen({
               sources={thread.missed.sources}
               busy={thread.busy}
               sourcesHref={sources.href}
-              onWithout={() => {
-                stick.follow(true);
-                void thread.withoutSources(tier);
-              }}
+              onGeneral={
+                knowledge === null || isOpen(knowledge.rules.general)
+                  ? () => {
+                      stick.follow(true);
+                      void thread.withGeneral(tier);
+                    }
+                  : null
+              }
             />
           )}
           {thread.live === null ? null : <LiveAnswer text={thread.live} onStop={thread.stop} />}
         </div>
         {thread.error === null || full ? null : (
-          <InlineAlert tone="danger">{errors.text(thread.error)}</InlineAlert>
+          <InlineAlert tone="danger">{errorText(thread.error)}</InlineAlert>
         )}
         {meter.error === null || meter.error.reason === "nothing_to_summarize" ? null : (
           <InlineAlert tone="danger">{errors.text(meter.error)}</InlineAlert>
@@ -290,9 +292,9 @@ export function ChatScreen({
               onSummarize={summarize}
             />
             <ChatContextBar
-              sourcesOn={sources.on}
-              useSources={useSources}
-              onUseSources={choose}
+              knowledge={knowledge}
+              choice={choice}
+              onChoose={choose}
               attachmentsOn={sources.attachments}
               attachments={attachments}
               canSave={sources.canSave}
@@ -304,7 +306,7 @@ export function ChatScreen({
               draft={thread.draft}
               onSend={(message) => {
                 stick.follow(true);
-                void thread.send(message, tier, useSources);
+                void thread.send(message, tier, use);
               }}
             />
             {thread.available === null ? null : (

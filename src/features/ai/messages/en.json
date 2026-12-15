@@ -129,11 +129,6 @@
       "costWhy": "Why it cost this",
       "costHelp": "It read {input, number} tokens (your question, the earlier part of the conversation and the instructions) and wrote {output, number}. Each token costs what the rate of the model says, and the total is rounded up.",
       "costLink": "How the AI charges",
-      "sources": {
-        "label": "Use the sources",
-        "on": "The AI reads the files of the company and cites them.",
-        "off": "The AI answers without the files of the company."
-      },
       "attach": {
         "button": "Attach a file",
         "list": "Files of this conversation",
@@ -153,15 +148,20 @@
         "agency": "from the agency",
         "noExcerpt": "The passage is not available.",
         "help": "This is the passage the AI read to write the answer.",
-        "open": "See the sources"
+        "open": "See the sources",
+        "web": "from the web",
+        "helpWeb": "This is what the search of the web found. Open the page to read all of it.",
+        "openWeb": "Open the page",
+        "newTab": "(opens in a new tab)"
       },
       "missed": {
         "title": "Nothing about this in the sources",
         "titleFiles": "Nothing about this in the attached files",
-        "body": "Nothing was charged. Ask it without the sources, or add the file that has the answer.",
+        "body": "Nothing was charged. Let the AI answer with what it knows, or add the file that has the answer.",
         "bodyFiles": "Nothing was charged. If a file is still being read, ask again when it is ready.",
-        "without": "Ask without the sources",
-        "addFile": "Add a file"
+        "addFile": "Add a file",
+        "bodyLocked": "Nothing was charged. Add the file that has the answer.",
+        "general": "Answer with what it knows"
       },
       "context": {
         "label": "Context of this conversation: {percent} used",
@@ -191,7 +191,42 @@
         "dividerCost": "{count, plural, one {# credit} other {# credits}}",
         "show": "See the summary",
         "hide": "Hide the summary"
-      }
+      },
+      "knowledge": {
+        "uses": "Uses: {mix}",
+        "mix": {
+          "filesFirst": "Files first",
+          "onlyFiles": "Only the files",
+          "general": "General knowledge",
+          "onlyWeb": "Only the web"
+        },
+        "plusWeb": "{mix} + web",
+        "kind": {
+          "sources": {
+            "title": "Our files",
+            "body": "Answers from the files and cites them."
+          },
+          "general": {
+            "title": "General knowledge",
+            "body": "What the model knows."
+          },
+          "web": {
+            "title": "Web",
+            "body": "Searches the web and links the pages.",
+            "cost": "Searches the web: {count, plural, one {# credit} other {# credits}} per search."
+          }
+        },
+        "lockedCompany": "Set by your company",
+        "lockedPlatform": "Set by the platform",
+        "needOne": "The AI needs at least one to answer.",
+        "error": {
+          "knowledge_locked": "Your company changed what the AI may use. Reload the page and ask again.",
+          "nothing_to_use": "Turn on something for the AI to use: your files, the general knowledge or the web.",
+          "web_failed": "The search of the web did not answer. Ask again, or turn the web off."
+        }
+      },
+      "notInFiles": "Not in your files: the AI answered with what it knows.",
+      "costWeb": "Includes {count, plural, one {# credit} other {# credits}} of the search of the web."
     },
     "sources": {
       "title": {
@@ -293,6 +328,41 @@
         "yes": "Remove",
         "no": "Cancel"
       }
+    },
+    "knowledge": {
+      "title": "What the AI may use",
+      "body": "Choose what the AI may use to answer in this company: your files, what the model knows and the web. Each one can be off, on, or left to each person.",
+      "kind": {
+        "sources": {
+          "title": "Our files",
+          "body": "The files of the company and the ones attached to a conversation. The answers cite them."
+        },
+        "general": {
+          "title": "General knowledge",
+          "body": "What the model knows. With the files on, it answers from them first and says when something does not come from them."
+        },
+        "web": {
+          "title": "Web",
+          "body": "Results of a search of the web, cited with their link. The question goes to the search engines."
+        }
+      },
+      "webCost": "{count, plural, one {# credit} other {# credits}} per search.",
+      "unavailable": {
+        "no_rag": "Needs the sources of the AI, which are off on this platform.",
+        "no_provider": "The platform has no web search set up.",
+        "not_in_plan": "Your plan does not include it."
+      },
+      "mode": {
+        "off": "Off",
+        "on": "On",
+        "choice": "Each person chooses"
+      },
+      "startOn": "On to start",
+      "startOnHint": "Each person can change it in the chat.",
+      "nothing": "Turn on at least one, or let each person choose it: the AI needs something to answer with.",
+      "save": "Save",
+      "saved": "Saved.",
+      "readOnly": "Only who may manage the AI of the company can change this."
     }
   }
 }

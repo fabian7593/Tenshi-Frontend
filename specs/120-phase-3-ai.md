@@ -329,6 +329,70 @@ stays on screen. A 409 of a question shows "This conversation is full…" over t
 - Nothing is cut in silence: the backend sends every message after the summary, or refuses.
 - Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
 
+## 4e. Step 4c in detail (d25)
+
+Backend 3.1.19:
+
+- `GET /ai/knowledge`: what the AI may use here. For the sources, the general knowledge and the web it gives:
+  - the mode: `off`, `on` or `choice`;
+  - the default, for `choice`;
+  - whether the kind is available, and why not ("no_rag", "no_provider", "not_in_plan").
+
+  It also gives the price of a web search in credits and whether I may change the policy (`ai.knowledge`).
+- `PUT /ai/knowledge`:
+  - multi-tenant only (409 in single mode), and audited;
+  - refuses a policy that leaves nothing to answer with;
+  - refuses the web while it is not available.
+- A company that never chose follows `AI.KNOWLEDGE.DEFAULTS`. In single mode those defaults are the policy.
+- The chat takes `sources`, `general` and `web`:
+  - a field that is missing takes the default;
+  - a value against a lock is a 403 `knowledge_locked`;
+  - nothing left to answer with is a 400.
+- The search of the files keeps only the hits found by meaning with at least `AI.RAG.MIN_SIMILARITY`, so a question
+  about something else adds no tokens.
+- The web goes through `AI.WEB.PROVIDER` (`searxng`, or `none`). Each search is the credit action `ai.web_search`.
+  - The results go to the model fenced as data, numbered after the files.
+  - Their citations carry the link (http or https only).
+- An answer says what it used: `knowledge`, a list of `sources`, `general` and `web`.
+
+### P11. What the AI may use (`/org/ai`)
+
+A card **What the AI may use** with three rows: the files of the company, the general knowledge of the model and the
+web.
+
+- Each row offers **Off**, **On** or **Each person chooses**. "Each person chooses" adds the switch "On to start".
+- A row that is not available is disabled and says why:
+  - no files without the module `rag`;
+  - the platform has no web search;
+  - the plan does not include it.
+- The web row says what a search costs.
+- Saving is refused when everything is off.
+- Without `ai.knowledge` the card is read only.
+- The tab **AI** now opens with `ai.knowledge` (owner and admin) or `organization.billing`, also without the module
+  `credits`. The caps, what happens when the credits run out and the level of AI stay for `organization.billing` with
+  the module `credits`.
+
+### P12. The choice in the chat
+
+Over the box, **Uses: …** names the mix in words: "Files first", "Only the files", "General knowledge", "+ web". It opens
+three switches, one per kind.
+
+- A locked kind shows a lock and "Set by your company".
+- The last kind on cannot be turned off.
+- The choice of the person is kept on the device.
+
+An answer that searched the files or the web without citing them, while the general knowledge was on, says **Not in
+your files: the AI answered with what it knows**. A web citation opens its link in a new tab. The credits of an answer
+add the price of its web search.
+
+### Acceptance criteria (step 4c)
+
+- The policy saved on `/org/ai` is the one the chat shows on the next visit. A locked kind cannot be sent: the backend
+  refuses it too.
+- "Files first" with nothing relevant answers from the model with the note, and the request carries no sources.
+- The web costs its credits, and its citations link out with `rel="noopener noreferrer"`.
+- Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.
@@ -367,3 +431,9 @@ stays on screen. A 409 of a question shows "This conversation is full…" over t
   from the sources with its citation opened, a question with nothing in the sources (no charge, "Ask without the
   sources"), and a chat that starts with a contract attached and cites it as attached. e2e:
   `e2e/chat-sources.spec.ts` with the chat of the mock (sources, `no_sources` and attachments).
+- 2026-12-14: step 4c (d25) approved by the owner and committed as 3.4c (backend 3.1.19). Checked on the multi-company
+  demo with the local model: the card of the company, the lock in the chat with only the files, and "Files first"
+  answering from the model with the note (5 of 6 tries with the 7B model; the miss cited a file for what it knew). The
+  blended prompt now tells the model to answer the rest instead of stopping at "the sources do not say", and the web
+  leaves out a citation marker that points to no source. The web search was checked with the mock only: the demo has no
+  SearXNG. All the routes `/ai/*` share the limit of the AI (`AI.RATE_LIMIT`, reads included): to look at.

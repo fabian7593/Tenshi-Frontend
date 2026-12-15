@@ -14,6 +14,7 @@ const passageOf = (excerpt: string) => {
 /**
  * P8, a citation opened: the file an answer used and the passage it read there, so the person checks the answer against
  * its source. A file of the sources links to the page of the sources; an attachment belongs to this conversation only.
+ * 4c: a result of the web shows what the search found and opens its page in a new tab.
  */
 export function CitationDialog({
   citation,
@@ -26,7 +27,13 @@ export function CitationDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("ai.chat.cite");
-  const tag = citation.attachment ? t("attachment") : citation.fromAgency ? t("agency") : null;
+  const tag = citation.web
+    ? t("web")
+    : citation.attachment
+      ? t("attachment")
+      : citation.fromAgency
+        ? t("agency")
+        : null;
   return (
     <Dialog
       open
@@ -54,8 +61,20 @@ export function CitationDialog({
             {passageOf(citation.excerpt)}
           </blockquote>
         )}
-        <p className="m-0 text-xs text-muted">{t("help")}</p>
-        {sourcesHref === null || citation.attachment ? null : (
+        <p className="m-0 text-xs text-muted">{citation.web ? t("helpWeb") : t("help")}</p>
+        {citation.web && citation.url !== null ? (
+          <a
+            href={citation.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-accent underline [overflow-wrap:anywhere]"
+            data-testid="chat-cite-open-web"
+          >
+            {t("openWeb")}
+            <span className="sr-only"> {t("newTab")}</span>
+          </a>
+        ) : null}
+        {sourcesHref === null || citation.attachment || citation.web ? null : (
           <Link href={sourcesHref} className="text-sm text-accent underline">
             {t("open")}
           </Link>

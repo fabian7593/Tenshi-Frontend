@@ -179,7 +179,7 @@ test.describe("the credits of the platform", () => {
     await expect(page.getByTestId("admin-pack-list")).toContainText("Mega");
 
     await open(page, "/platform/credit-rates");
-    await expect(page.getByTestId("rates-notice")).toContainText("phase 3");
+    await expect(page.getByTestId("rates-notice")).toContainText("applies to the next calls");
     await expect(page.getByTestId("rate-row").first()).toBeVisible();
   });
 

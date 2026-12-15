@@ -129,11 +129,6 @@
       "costWhy": "为什么花费这些",
       "costHelp": "读取了 {input, number} 个 token（你的问题、之前的对话和指令），写出了 {output, number} 个。每个 token 按模型的费率计费，总数向上取整。",
       "costLink": "AI 如何计费",
-      "sources": {
-        "label": "使用资料来源",
-        "on": "AI 会阅读公司的文件并引用它们。",
-        "off": "AI 不使用公司的文件来回答。"
-      },
       "attach": {
         "button": "添加附件",
         "list": "此对话的文件",
@@ -153,15 +148,20 @@
         "agency": "来自代理机构",
         "noExcerpt": "该段落不可用。",
         "help": "这是 AI 为写出回答而阅读的段落。",
-        "open": "查看资料来源"
+        "open": "查看资料来源",
+        "web": "来自网络",
+        "helpWeb": "这是网络搜索找到的内容。打开网页可阅读全文。",
+        "openWeb": "打开网页",
+        "newTab": "（在新标签页中打开）"
       },
       "missed": {
         "title": "资料来源中没有相关内容",
         "titleFiles": "附件中没有相关内容",
-        "body": "没有收取任何费用。可以不使用资料来源再问一次，或添加包含答案的文件。",
+        "body": "没有收取任何费用。让 AI 用它知道的内容回答，或添加包含答案的文件。",
         "bodyFiles": "没有收取任何费用。如果文件仍在读取中，请在它就绪后再问。",
-        "without": "不使用资料来源提问",
-        "addFile": "添加文件"
+        "addFile": "添加文件",
+        "bodyLocked": "没有收取任何费用。请添加包含答案的文件。",
+        "general": "用它知道的内容回答"
       },
       "context": {
         "label": "此对话的上下文：已用 {percent}",
@@ -191,7 +191,42 @@
         "dividerCost": "{count} 积分",
         "show": "查看摘要",
         "hide": "隐藏摘要"
-      }
+      },
+      "knowledge": {
+        "uses": "使用：{mix}",
+        "mix": {
+          "filesFirst": "文件优先",
+          "onlyFiles": "仅文件",
+          "general": "通用知识",
+          "onlyWeb": "仅网络"
+        },
+        "plusWeb": "{mix} + 网络",
+        "kind": {
+          "sources": {
+            "title": "我们的文件",
+            "body": "根据文件回答并引用。"
+          },
+          "general": {
+            "title": "通用知识",
+            "body": "模型所知道的内容。"
+          },
+          "web": {
+            "title": "网络",
+            "body": "搜索网络并链接到网页。",
+            "cost": "搜索网络：每次 {count} 积分。"
+          }
+        },
+        "lockedCompany": "由你的公司设定",
+        "lockedPlatform": "由平台设定",
+        "needOne": "AI 至少需要一项才能回答。",
+        "error": {
+          "knowledge_locked": "你的公司更改了 AI 可以使用的内容。请刷新页面后再问一次。",
+          "nothing_to_use": "请开启一项供 AI 使用：你的文件、通用知识或网络。",
+          "web_failed": "网络搜索没有响应。请再问一次，或关闭网络。"
+        }
+      },
+      "notInFiles": "不在你的文件中：AI 根据自己的知识回答。",
+      "costWeb": "包含网络搜索的 {count} 积分。"
     },
     "sources": {
       "title": {
@@ -293,6 +328,41 @@
         "yes": "删除",
         "no": "取消"
       }
+    },
+    "knowledge": {
+      "title": "AI 可以使用的内容",
+      "body": "选择 AI 在这家公司回答时可以使用什么：公司的文件、模型的知识和网络。每一项都可以关闭、开启或由每个人自己选择。",
+      "kind": {
+        "sources": {
+          "title": "我们的文件",
+          "body": "公司的文件以及对话中附加的文件。回答会引用它们。"
+        },
+        "general": {
+          "title": "通用知识",
+          "body": "模型所知道的内容。开启文件时，会先根据文件回答，并说明哪些内容不是来自文件。"
+        },
+        "web": {
+          "title": "网络",
+          "body": "网络搜索的结果，附链接引用。问题会发送给搜索引擎。"
+        }
+      },
+      "webCost": "每次搜索 {count} 积分。",
+      "unavailable": {
+        "no_rag": "需要 AI 的资料来源，但本平台已关闭。",
+        "no_provider": "本平台没有设置网络搜索。",
+        "not_in_plan": "你的套餐不包含此项。"
+      },
+      "mode": {
+        "off": "关闭",
+        "on": "开启",
+        "choice": "每个人自己选"
+      },
+      "startOn": "默认开启",
+      "startOnHint": "每个人都可以在聊天中更改。",
+      "nothing": "请至少开启一项，或让每个人自己选择：AI 需要有可用来回答的内容。",
+      "save": "保存",
+      "saved": "已保存。",
+      "readOnly": "只有可以管理公司 AI 的人才能更改。"
     }
   }
 }

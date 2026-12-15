@@ -1,5 +1,6 @@
 import type { Call, Reply } from "./platform";
 import { createAiChatMock } from "./ai-chat";
+import { createAiKnowledgeMock } from "./ai-knowledge";
 import { createAiSourcesMock } from "./ai-sources";
 import { USERS, type MockUser } from "./users";
 
@@ -57,12 +58,14 @@ export function createAiMock(
   let on = false;
   const caps = new Map<string, Caps>();
   const chat = createAiChatMock();
+  const knowledge = createAiKnowledgeMock();
   const sources = createAiSourcesMock(finishedUpload);
 
   const reset = () => {
     on = false;
     caps.clear();
     chat.reset();
+    knowledge.reset();
     sources.reset();
   };
 
@@ -155,14 +158,23 @@ export function createAiMock(
       can: who.can,
     });
     if (fromSources !== null) return fromSources;
+    // 4c: what the AI may use, per company; a question of the chat uses what it resolves to (or is refused)
+    if (path === "/ai/knowledge")
+      return knowledge.route(method, body, who.organizationId, who.can("ai.knowledge"));
+    const asking =
+      method === "POST" &&
+      (path === "/ai/chat" || /^\/ai\/conversations\/[^/]+\/regenerate$/.test(path));
+    const resolved = asking ? knowledge.resolve(who.organizationId, body) : null;
+    if (resolved !== null && "refused" in resolved) return resolved.refused;
+    const use = resolved?.use ?? { sources: true, general: true, web: false };
     // The conversations are of the person in the company entered (or in their account)
-    return chat.route(call, `${who.organizationId ?? "-"}:${who.user.email}`);
+    return chat.route(call, `${who.organizationId ?? "-"}:${who.user.email}`, use);
   };
 
   /** `/__ai`: `on` turns the module on; `chat` (`ok`, `cap`, `slow`) says how the next questions are answered. */
   const control = (body: Record<string, unknown>) => {
     if (typeof body.on === "boolean") on = body.on;
-    return { on, ...chat.control(body) };
+    return { on, ...chat.control(body), ...knowledge.control(body) };
   };
 
   return { reset, route, control, isOn: () => on };

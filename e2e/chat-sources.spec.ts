@@ -17,19 +17,15 @@ test.beforeEach(async ({ request }) => {
 });
 
 test.describe("the sources in the chat (/ai/chat)", () => {
-  test("the person turns the sources on, a citation opens its passage, and nothing found offers to ask without them", async ({
+  test("the files come first, a citation opens its passage, and with only the files nothing found offers the general knowledge", async ({
     page,
     request,
   }) => {
     await aiOn(request);
     await signIn(page, USERS.owner);
     await open(page, "/ai/chat");
-    const toggle = page.getByRole("switch", { name: "Use the sources" });
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
-    await toggle.click();
-    await expect(page.getByTestId("chat-sources-note")).toHaveText(
-      "The AI reads the files of the company and cites them.",
-    );
+    const uses = page.getByTestId("chat-knowledge");
+    await expect(uses).toHaveText("Uses: Files first");
 
     await ask(page, "Which returns apply?");
     const answer = page.getByTestId("chat-answer");
@@ -41,22 +37,25 @@ test.describe("the sources in the chat (/ai/chat)", () => {
     await page.keyboard.press("Escape");
     await expect(passage).toHaveCount(0);
 
-    // Nothing in the sources: no answer, nothing charged, and the way out
+    // Only the files: nothing in them is no answer, nothing charged, and the way out
+    await uses.click();
+    await page.getByRole("switch", { name: "General knowledge" }).click();
+    await expect(uses).toHaveText("Uses: Only the files");
     await ask(page, "Is there nothing about the weather?");
     const note = page.getByTestId("chat-no-sources");
     await expect(note).toContainText("Nothing about this in the sources");
     await expect(page.getByTestId("chat-answer")).toHaveCount(1);
     await expectNoViolations(page, "chat nothing found");
-    await note.getByRole("button", { name: "Ask without the sources" }).click();
+    await note.getByRole("button", { name: "Answer with what it knows" }).click();
     await expect(page.getByTestId("chat-answer")).toHaveCount(2);
     await expect(page.getByTestId("chat-no-sources")).toHaveCount(0);
+    await expect(page.getByTestId("chat-not-in-files")).toHaveText(
+      "Not in your files: the AI answered with what it knows.",
+    );
 
     // The choice is kept on this device
     await page.reload();
-    await expect(page.getByRole("switch", { name: "Use the sources" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    await expect(page.getByTestId("chat-knowledge")).toHaveText("Uses: Only the files");
   });
 
   test("a file attached starts a conversation, becomes ready, and can be saved in the sources", async ({

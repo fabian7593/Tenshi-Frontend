@@ -59,14 +59,14 @@ backend (`usage` de cada mensaje, backend 3.1.16).
 
 Con el módulo `rag`, sobre la caja de la pregunta:
 
-| Pieza                      | Qué hace                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Usar las fuentes**       | Un interruptor: encendido, la pregunta también lee los archivos de la empresa (`/ai/sources`) y la respuesta los cita. Es la elección de cada persona, guardada en este dispositivo, y empieza apagado: una pregunta que no necesita archivos (escribir un correo, ideas) gasta menos tokens sin ellos.                                                                                                                                |
-| Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                                           |
-| Nada en las fuentes        | Cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Preguntar sin las fuentes** (la misma pregunta, leyendo solo la conversación) y **Agregar un archivo** (`/ai/sources`).                                                                                                                                                                           |
-| **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, con el interruptor encendido o apagado. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
-| **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                                            |
-| Quitar (×)                 | Quita un adjunto para siempre (la conversación conserva sus respuestas).                                                                                                                                                                                                                                                                                                                                                               |
+| Pieza                      | Qué hace                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Usa: …**                 | Lo que usa la pregunta: **Nuestros archivos** (las fuentes de la empresa, citadas), **Conocimiento general** (lo que sabe el modelo) y **Web** (una búsqueda en la web, citada con su enlace). Abre tres interruptores; mira [Lo que usa la IA](#lo-que-usa-la-ia).                                                                                                                                                    |
+| Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                           |
+| Nada en las fuentes        | Con **Solo los archivos**, cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Responder con lo que sabe** (la misma pregunta con el conocimiento general; no cuando la empresa lo mantiene apagado) y **Agregar un archivo** (`/ai/sources`).                                                                                        |
+| **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, use lo que use el chat. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
+| **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                            |
+| Quitar (×)                 | Quita un adjunto para siempre (la conversación conserva sus respuestas).                                                                                                                                                                                                                                                                                                                                               |
 
 Un PDF o un Word sube por la web (`POST /ai/chat/attachments`, con los mismos controles que **Fuentes**: el token nunca
 llega al navegador) y la cola lee su texto antes de adjuntarlo.
@@ -79,9 +79,43 @@ llega al navegador) y la cola lee su texto antes de adjuntarlo.
 | Sirve para una conversación             | **Adjuntar un archivo**    | el contrato de un proveedor que revisas hoy      |
 | Lo adjuntaste y resultó útil para todos | **Guardar en las fuentes** | el contrato, ahora que se firmó                  |
 
-> **¿Es estándar?** Sí. Un interruptor para el conocimiento del espacio es el «Trabajo / Web» de Microsoft 365 Copilot y
-> los archivos de un Proyecto de ChatGPT; las citas que abren el párrafo son como Perplexity, NotebookLM y Copilot
-> muestran de dónde salió una respuesta; los archivos adjuntos a un chat son el clip de ChatGPT, Claude y Gemini.
+> **¿Es estándar?** Sí. Las citas que abren el párrafo son como Perplexity, NotebookLM y Copilot muestran de dónde salió
+> una respuesta; los archivos adjuntos a un chat son el clip de ChatGPT, Claude y Gemini.
+
+### Lo que usa la IA
+
+**Usa: Primero los archivos** sobre la caja abre tres interruptores. Cada tipo es una de tres cosas, que decide la empresa
+en [`/org/ai`](#la-ia-de-una-empresa-orgai): apagado, encendido o a elección de cada persona (con cómo empieza). Un tipo
+que decide la empresa muestra un candado y **Lo decide tu empresa**; un tipo que la plataforma o el plan no tienen (la web
+sin búsqueda configurada) no se ofrece. El último tipo encendido no se puede apagar. La elección se guarda en este
+dispositivo.
+
+**¿Cuál elijo?**
+
+| Usa                                    | Nuestros archivos | General    | La respuesta                                                                 | Para                           |
+| -------------------------------------- | ----------------- | ---------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| **Primero los archivos** (por defecto) | encendido         | encendido  | con los archivos que sirven, citados; lo demás del modelo, que lo dice       | el trabajo diario de un equipo |
+| **Solo los archivos**                  | encendido         | apagado    | solo los archivos; si no encuentra nada → no se llama al modelo y no se paga | políticas, precios, soporte    |
+| **Conocimiento general**               | apagado           | encendido  | solo el modelo                                                               | escribir un correo, ideas      |
+| **… + web**                            | cualquiera        | cualquiera | lo anterior más resultados de la web, citados con su enlace                  | noticias, los precios del día  |
+
+- **No está en tus archivos.** Con primero los archivos, una respuesta que no cita ningún archivo vino del modelo: debajo
+  dice «No está en tus archivos: la IA respondió con lo que sabe». El backend manda solo los párrafos que sirven a la
+  pregunta (`AI.RAG.MIN_SIMILARITY`, con el módulo `embeddings`; una búsqueda solo por palabras deja lo que encuentra),
+  así una pregunta sobre otra cosa no gasta tokens de archivos. Un número de cita que no apunta a ninguna fuente (`[5]`
+  con cuatro, `[1-4]`) no se muestra. Un modelo local pequeño todavía puede citar un archivo para lo que sabe: un modelo
+  más grande, o la búsqueda por significado, hacen la nota más estable.
+- **La web.** Una cita de la web es un enlace que abre su página en otra pestaña (`rel="noopener noreferrer"`); abierta
+  como número muestra lo que encontró la búsqueda y **Abrir la página**. Cada búsqueda cuesta créditos (`ai.web_search`,
+  1 por defecto): el interruptor dice cuántos, y el costo de la respuesta los incluye («Incluye 1 crédito de la búsqueda
+  en la web»). La pregunta va a los buscadores de la plataforma: la empresa enciende la web sabiéndolo.
+- **Rechazos.** Una elección contra un candado (la empresa lo cambió con la página abierta) pide recargar; una búsqueda en
+  la web que falló pide volver a preguntar o apagar la web. La pregunta vuelve a la caja.
+
+> **¿Es estándar?** Sí. Microsoft 365 Copilot tiene la política de administrador «Allow web search in Copilot» y un
+> interruptor de web para cada persona mientras está permitido; Copilot Studio tiene «Allow ungrounded responses». ChatGPT y
+> Claude encienden la búsqueda en la web por chat y citan las páginas; NotebookLM responde solo con las fuentes. «Primero
+> los archivos» es lo que la mayoría usa por defecto para un equipo.
 
 ### Lo que protege cada respuesta
 
@@ -134,12 +168,14 @@ conversación compartida contigo no tiene medidor: se lee, no se continúa.
 
 ### Cuando la IA se niega
 
-| Qué pasó                                                         | Qué ve la persona                                                                                                                                                                                             |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Se acabó el tope de la empresa (`402 credit_cap`, `cap: wallet`) | La hoja «Llegaste al tope de IA de este mes»: lo usado y el tope, una barra y el día en que vuelve a empezar. Quien maneja la facturación ve **Cambiar los topes** (`/org/ai`); los demás, a quién pedírselo. |
-| Se acabó su propio tope (rol o excepción, `cap: person`)         | La misma hoja, sobre su propio tope del mes, y a quién pedírselo: nadie se sube su propio tope, ni siquiera quien maneja la facturación.                                                                      |
-| La billetera no tiene créditos (`402 insufficient_credits`)      | La hoja de los créditos, con **Comprar créditos** para quien paga.                                                                                                                                            |
-| Cualquier otra cosa (demasiadas preguntas, la IA no disponible)  | Un mensaje arriba de la caja.                                                                                                                                                                                 |
+| Qué pasó                                                           | Qué ve la persona                                                                                                                                                                                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Se acabó el tope de la empresa (`402 credit_cap`, `cap: wallet`)   | La hoja «Llegaste al tope de IA de este mes»: lo usado y el tope, una barra y el día en que vuelve a empezar. Quien maneja la facturación ve **Cambiar los topes** (`/org/ai`); los demás, a quién pedírselo. |
+| Se acabó su propio tope (rol o excepción, `cap: person`)           | La misma hoja, sobre su propio tope del mes, y a quién pedírselo: nadie se sube su propio tope, ni siquiera quien maneja la facturación.                                                                      |
+| La billetera no tiene créditos (`402 insufficient_credits`)        | La hoja de los créditos, con **Comprar créditos** para quien paga.                                                                                                                                            |
+| La empresa cambió lo que la IA puede usar (`403 knowledge_locked`) | «Tu empresa cambió lo que la IA puede usar. Recarga la página y vuelve a preguntar.»                                                                                                                          |
+| La búsqueda en la web falló (`503 web_failed`)                     | «La búsqueda en la web no respondió. Vuelve a preguntar o apaga la web.»                                                                                                                                      |
+| Cualquier otra cosa (demasiadas preguntas, la IA no disponible)    | Un mensaje arriba de la caja.                                                                                                                                                                                 |
 
 En todos los casos la pregunta vuelve a la caja, así no se pierde nada de lo escrito. Con el tope de la empresa, el
 backend además le avisa a quien maneja la facturación. Comprar créditos nunca sube un tope: por eso quien maneja la
@@ -205,7 +241,17 @@ mensaje.
 
 ## La IA de una empresa: `/org/ai`
 
-Pestaña **IA** del área Empresa, para quien tiene `organization.billing` (el dueño, por defecto). Los demás no la ven.
+Pestaña **IA** del área Empresa, para quien tiene `ai.knowledge` u `organization.billing` (el dueño y el admin, y el
+dueño, por defecto). Los demás no la ven.
+
+0. **Lo que la IA puede usar** (`ai.knowledge`; solo lectura para quien solo administra la facturación). **Nuestros
+   archivos**, **Conocimiento general** y **Web**, cada uno **Apagado**, **Encendido** o **Cada persona elige** (con
+   **Encendido al empezar**). Un tipo que la plataforma o el plan no tienen sale apagado, con el porqué; la web dice
+   cuánto cuesta una búsqueda. **Guardar** está apagado mientras no quede nada con qué responder. Una empresa que nunca
+   guardó sigue los valores de la plataforma (`AI.KNOWLEDGE.DEFAULTS`); el cambio queda en la auditoría
+   (`ai_knowledge.updated`).
+
+Con el módulo `credits`, para quien tiene `organization.billing`:
 
 1. **Tope de toda la empresa.** Lo máximo en créditos que puede gastar la empresa este mes, lo usado, una barra
    (amarilla desde el 80 %, roja en el tope) y el día en que vuelve a empezar (el primer día del mes siguiente, UTC).
@@ -274,7 +320,9 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Las piezas que se venden por plan: con `AI.PLAN_FEATURES` vacío no salen sus interruptores.
 - El chat (`AI.FEATURES.CHAT=false`) o solo sus votos (`AI.FEATURES.FEEDBACK=false`).
 - Las instrucciones (`AI.FEATURES.INSTRUCTIONS=false`) o los archivos (módulo `rag` apagado): **Fuentes** muestra lo que
-  queda, y sin ninguno sale del menú. Sin el módulo `rag` el chat no tiene **Usar las fuentes** ni adjuntos.
+  queda, y sin ninguno sale del menú. Sin el módulo `rag` el chat no ofrece **Nuestros archivos** ni adjuntos.
+- La web: `AI.WEB.PROVIDER` en `none` (por defecto), `AI.FEATURES.WEB=false`, o `web` en `AI.PLAN_FEATURES` para venderla
+  por plan. Sin ella el chat no ofrece **Web** y `/org/ai` dice por qué.
 - Solo los adjuntos (`AI.FEATURES.ATTACHMENTS=false`): sin **Adjuntar un archivo**.
 
 ## Dónde mirar en el código
@@ -285,8 +333,10 @@ módulo `credits` y el super admin (`GET /ai/margins`).
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), los hooks de la respuesta en vivo y de una conversación
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), sus acciones (`actions/chat.ts`) y sus reglas puras
   (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML).
-- Las fuentes en el chat: la barra sobre la caja (`components/chat-context-bar.tsx`), la elección guardada en el
-  dispositivo (`use-sources-choice.ts`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
+- Lo que usa la IA (4c): las reglas puras (`knowledge-rules.ts`), sus llamadas (`dal/knowledge.ts`), la acción de la
+  empresa (`actions/knowledge.ts`), la tarjeta de `/org/ai` (`components/knowledge-editor.tsx`), **Usa: …** en el chat
+  (`components/knowledge-picker.tsx`) y la elección guardada en el dispositivo (`components/use-knowledge-choice.ts`).
+- Las fuentes en el chat: la barra sobre la caja (`components/chat-context-bar.tsx`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
   `chat-attachment-upload.ts` y `upload-file.ts`, compartida con **Fuentes**), una cita abierta (`citation-dialog.tsx`) y
   la nota cuando no se encontró nada (`NoSourcesNote` en `chat-message.tsx`).
 - El contexto de una conversación: el medidor, la nota y la línea del resumen (`components/context-meter.tsx`), el hook

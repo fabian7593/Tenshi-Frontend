@@ -1,3 +1,4 @@
+import { WEB_CREDITS, type Kind, type Use } from "./ai-knowledge";
 import type { Call, Reply } from "./platform";
 
 /**
@@ -10,7 +11,9 @@ import type { Call, Reply } from "./platform";
  * files attached to a conversation (`/ai/conversations/:id/attachments`, ready the second time they are listed).
  * Step 4b: how full a conversation is (`/ai/conversations/:id/context`) and its summary (`/summarize`, and by itself
  * before a question near the limit); `context` of `/__ai` makes each message weigh `small` (150 tokens) or `big` (900),
- * or every question too big (`full`, 409). Test-only.
+ * or every question too big (`full`, 409). Step 4c: a question uses what the company and the person chose (`use`, from
+ * the knowledge of the mock): only the files and "nothing" finds nothing; with the general knowledge, "nothing" answers
+ * without citing a file ("Not in your files"); with the web, the answer cites a page and costs 1 credit more. Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -33,7 +36,17 @@ const SLOW = Array.from(
   { length: 40 },
   (_, index) => `Line ${String(index + 1)} of a long answer. `,
 );
-const CITATIONS = [
+interface Citation {
+  n: number;
+  title: string;
+  source: string;
+  excerpt: string;
+  from_agency: boolean;
+  attachment: boolean;
+  web: boolean;
+  url: string | null;
+}
+const CITATIONS: Citation[] = [
   {
     n: 1,
     title: "Returns policy",
@@ -41,8 +54,27 @@ const CITATIONS = [
     excerpt: "Sealed products may be returned within 7 days with the receipt.",
     from_agency: false,
     attachment: false,
+    web: false,
+    url: null,
   },
 ];
+/** 4c: the answer without the files, the one that is not in them, and the result of the web it cites. */
+const GENERAL = ["Sealed products ", "are usually returned ", "within a week."];
+const NOT_IN_FILES = [
+  "Your files say nothing ",
+  "about the weather, ",
+  "but spring is usually mild.",
+];
+const webCitation = (n: number): Citation => ({
+  n,
+  title: "Return rules for shops",
+  source: "example.com",
+  excerpt: "Most shops accept returns within 14 days.",
+  from_agency: false,
+  attachment: false,
+  web: true,
+  url: "https://example.com/returns",
+});
 
 interface Attachment {
   id: number;
@@ -60,8 +92,9 @@ interface Message {
   credits: number;
   /** What the model read and wrote (3.1.16): a question reads nothing; an answer, the question with its history. */
   usage: { input_tokens: number; output_tokens: number; total_tokens: number };
-  citations: typeof CITATIONS;
+  citations: Citation[];
   feedback: { useful: boolean; reason: string | null } | null;
+  knowledge: Kind[];
 }
 interface Summary {
   text: string;
@@ -175,6 +208,7 @@ export function createAiChatMock() {
     content: string,
     kind: Message["kind"] = "message",
     credits = 0,
+    extra: { citations?: Citation[]; knowledge?: Kind[] } = {},
   ): Message => ({
     id: nextId++,
     role,
@@ -185,8 +219,10 @@ export function createAiChatMock() {
       role === "assistant" && credits > 0
         ? { input_tokens: 120, output_tokens: content.length, total_tokens: 120 + content.length }
         : { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
-    citations: role === "assistant" && content.includes("[1]") ? CITATIONS : [],
+    citations:
+      extra.citations ?? (role === "assistant" && content.includes("[1]") ? CITATIONS : []),
     feedback: null,
+    knowledge: extra.knowledge ?? [],
   });
 
   /** A live answer: [save] keeps it when it ends, with what was written and whether it was stopped. */
@@ -196,6 +232,7 @@ export function createAiChatMock() {
     credits: number,
     save: (text: string, stopped: boolean) => Message,
     summary: Summary | null = null,
+    webCredits = 0,
   ): Reply => {
     const text = pieces.join("");
     const written: string[] = [sse("start", { conversation_id: conversationId })];
@@ -218,6 +255,8 @@ export function createAiChatMock() {
             usage: answer.usage,
             citations: answer.citations,
             summary,
+            knowledge: answer.knowledge,
+            web_credits: webCredits,
           });
         },
         closed: (count: number) => {
@@ -229,7 +268,7 @@ export function createAiChatMock() {
   };
 
   /** The sources had nothing: only `done`, no model, nothing stored nor charged. */
-  const nothingFound = (conversationId: string | null): Reply => ({
+  const nothingFound = (conversationId: string | null, knowledge: Kind[]): Reply => ({
     status: 200,
     body: null,
     stream: {
@@ -245,6 +284,8 @@ export function createAiChatMock() {
           usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
           citations: [],
           grounded: false,
+          knowledge,
+          web_credits: knowledge.includes("web") ? WEB_CREDITS : 0,
         }),
     },
   });
@@ -292,7 +333,11 @@ export function createAiChatMock() {
     return null;
   };
 
-  const ask = (owner: string, body: Record<string, unknown>): Reply => {
+  /** 4c: the kinds a question used, as the backend lists them. */
+  const usedOf = (use: Use): Kind[] =>
+    (["sources", "general", "web"] as const).filter((kind) => use[kind]);
+
+  const ask = (owner: string, body: Record<string, unknown>, use: Use): Reply => {
     if (mode === "cap") {
       const next = new Date();
       next.setUTCMonth(next.getUTCMonth() + 1, 1);
@@ -311,8 +356,12 @@ export function createAiChatMock() {
     const text = typeof body.message === "string" ? body.message.trim() : "";
     if (text === "")
       return { status: 400, body: envelope(400, "Bad Request", { field: "message" }) };
-    if (body.sources === true && text.toLowerCase().includes("nothing"))
-      return nothingFound(typeof body.conversation_id === "string" ? body.conversation_id : null);
+    const nothing = text.toLowerCase().includes("nothing");
+    if (use.sources && !use.general && nothing)
+      return nothingFound(
+        typeof body.conversation_id === "string" ? body.conversation_id : null,
+        usedOf(use),
+      );
     let item =
       typeof body.conversation_id === "string"
         ? conversations.get(body.conversation_id)
@@ -341,10 +390,18 @@ export function createAiChatMock() {
     const perMessage = weight === "big" ? 900 : 150;
     const made =
       measured.used + perMessage * 2 > (ROOM * SUMMARY_AT) / 100 ? summarize(conversation) : null;
+    // What the answer says and cites: the files ([1]), the model alone, and the web after the files
+    const base = mode === "slow" ? SLOW : nothing ? NOT_IN_FILES : use.sources ? ANSWER : GENERAL;
+    const cited = !nothing && use.sources && mode !== "slow" ? CITATIONS : [];
+    const web = use.web && mode !== "slow" ? webCitation(cited.length + 1) : null;
+    const pieces =
+      web === null ? base : [...base, ` Most shops give **14 days** [${String(web.n)}].`];
+    const citations = web === null ? cited : [...cited, web];
+    const extra = web === null ? 0 : WEB_CREDITS;
     return live(
       conversation.id,
-      mode === "slow" ? SLOW : ANSWER,
-      3,
+      pieces,
+      3 + extra,
       (answer, stopped) => {
         // The question first, as the backend keeps them: the ids go in the order of the conversation
         const question = message("user", text);
@@ -352,29 +409,43 @@ export function createAiChatMock() {
           "assistant",
           answer,
           stopped ? "stopped" : "message",
-          stopped ? 1 : 3,
+          stopped ? 1 : 3 + extra,
+          { citations: stopped ? [] : citations, knowledge: usedOf(use) },
         );
         conversation.messages.push(question, stored);
         conversation.updated = new Date().toISOString();
         return stored;
       },
       made,
+      extra,
     );
   };
 
-  const again = (conversation: Conversation): Reply => {
+  const again = (conversation: Conversation, use: Use): Reply => {
     const last = conversation.messages.filter((item) => item.kind !== "replaced").at(-1);
     if (last?.role !== "assistant")
       return { status: 400, body: envelope(400, "Bad Request", { field: "regenerate" }) };
+    const question = conversation.messages.filter((item) => item.role === "user").at(-1);
+    if (use.sources && !use.general && question?.content.toLowerCase().includes("nothing"))
+      return nothingFound(conversation.id, usedOf(use));
     return live(conversation.id, mode === "slow" ? SLOW : AGAIN, 2, (answer, stopped) => {
-      const stored = message("assistant", answer, stopped ? "stopped" : "message", stopped ? 1 : 2);
+      const stored = message(
+        "assistant",
+        answer,
+        stopped ? "stopped" : "message",
+        stopped ? 1 : 2,
+        {
+          knowledge: usedOf(use),
+        },
+      );
       last.kind = "replaced";
       conversation.messages.push(stored);
       return stored;
     });
   };
 
-  const route = (call: Call, owner: string): Reply | null => {
+  /** [use]: what a question of the chat or "Another answer" uses (4c). */
+  const route = (call: Call, owner: string, use: Use): Reply | null => {
     const { method, path, body } = call;
     if (method === "GET" && path === "/ai/features")
       return ok({
@@ -395,7 +466,7 @@ export function createAiChatMock() {
       });
     if (method === "GET" && path === "/ai/feedback/options")
       return ok({ reasons: ["incorrect", "incomplete", "other"], max_comment_chars: 1000 });
-    if (method === "POST" && path === "/ai/chat") return ask(owner, body);
+    if (method === "POST" && path === "/ai/chat") return ask(owner, body, use);
     if (method === "POST" && path === "/ai/conversations") {
       const item: Conversation = {
         id: `conv-${String(nextConversation++)}`,
@@ -431,7 +502,7 @@ export function createAiChatMock() {
     if (one === null) return null;
     const item = conversations.get(one[1] ?? "");
     if (item === undefined || item.owner !== owner) return notFound;
-    if (one[2] === "/regenerate" && method === "POST") return again(item);
+    if (one[2] === "/regenerate" && method === "POST") return again(item, use);
     if (one[2] === "/context" && method === "GET") return ok(contextOf(item));
     if (one[2] === "/summarize" && method === "POST") {
       const made = summarize(item);

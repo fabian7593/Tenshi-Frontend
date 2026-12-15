@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { E2E } from "./env";
 import { expectNoViolations } from "./axe";
-import { THEMES, USERS, mockCalls, open, resetMock, signIn, useTheme, visible } from "./helpers";
+import { THEMES, USERS, inLanguage, mockCalls, open, resetMock, signIn, useTheme } from "./helpers";
 
 const ACCOUNTS = {
   owner: USERS.owner,
@@ -130,9 +130,7 @@ test.describe("roles of the company", () => {
     await expect(page.getByTestId("group-project")).toContainText("Project");
     await expect(page.getByTestId("group-organizations")).toContainText("Company");
     await expect(page.getByTestId("permission-project.get_all")).toContainText("See the projects");
-    await visible(page, "button", "Language").click();
-    await page.getByRole("menuitemradio", { name: "Español" }).click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await inLanguage(page, "Español", "es");
     await expect
       .poll(async () =>
         (await mockCalls(request)).some(

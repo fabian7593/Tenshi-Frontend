@@ -14,10 +14,12 @@ type OnCite = ((n: number) => void) | undefined;
 function Line({
   text,
   citations,
+  numbered,
   onCite,
 }: {
   text: string;
   citations: readonly ChatCitation[];
+  numbered: boolean;
   onCite: OnCite;
 }) {
   const numbers = citations.map((citation) => citation.n);
@@ -33,7 +35,7 @@ function Line({
           );
         return (
           <Fragment key={index}>
-            {withCitations(piece.text, numbers).map((part, at) => {
+            {withCitations(piece.text, numbers, numbered).map((part, at) => {
               if ("text" in part) return <Fragment key={at}>{part.text}</Fragment>;
               const source = citations.find((citation) => citation.n === part.cite);
               const name = source?.title ?? source?.source ?? undefined;
@@ -80,12 +82,15 @@ function Line({
 export function AnswerText({
   text,
   citations = [],
+  numbered = false,
   plain = false,
   cursor = false,
   onCite,
 }: {
   text: string;
   citations?: readonly ChatCitation[];
+  /** The answer read numbered sources: a marker `[n]` that points to none is left out */
+  numbered?: boolean;
   plain?: boolean;
   cursor?: boolean;
   onCite?: (n: number) => void;
@@ -106,7 +111,7 @@ export function AnswerText({
         if (block.kind === "heading")
           return (
             <p key={index} className="m-0 font-semibold">
-              <Line text={block.text} citations={citations} onCite={onCite} />
+              <Line text={block.text} citations={citations} numbered={numbered} onCite={onCite} />
               {tail(index)}
             </p>
           );
@@ -129,7 +134,7 @@ export function AnswerText({
             >
               {block.items.map((item, at) => (
                 <li key={at}>
-                  <Line text={item} citations={citations} onCite={onCite} />
+                  <Line text={item} citations={citations} numbered={numbered} onCite={onCite} />
                   {at === block.items.length - 1 ? tail(index) : null}
                 </li>
               ))}
@@ -141,7 +146,7 @@ export function AnswerText({
             {block.lines.map((line, at) => (
               <Fragment key={at}>
                 {at > 0 ? <br /> : null}
-                <Line text={line} citations={citations} onCite={onCite} />
+                <Line text={line} citations={citations} numbered={numbered} onCite={onCite} />
               </Fragment>
             ))}
             {tail(index)}

@@ -2,7 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ErrorView } from "@/lib/api-error";
-import { readSse, revealStep, tokensOf, type ChatAnswer, type ChatCitation } from "../chat-rules";
+import {
+  knowledgeOf,
+  readSse,
+  revealStep,
+  safeUrl,
+  tokensOf,
+  type ChatAnswer,
+  type ChatCitation,
+} from "../chat-rules";
+import type { KnowledgeChoice } from "../knowledge-rules";
 
 /** A question of the chat, or "Another answer" to the last question of a conversation. */
 export type ChatAsk =
@@ -11,9 +20,10 @@ export type ChatAsk =
       message: string;
       conversationId: string | null;
       tier: string;
-      sources: boolean;
+      /** 4c: what the question uses (only the kinds the person may choose). */
+      use: Partial<KnowledgeChoice>;
     }
-  | { regenerate: true; conversationId: string; tier: string; sources: boolean };
+  | { regenerate: true; conversationId: string; tier: string; use: Partial<KnowledgeChoice> };
 
 /** How a live answer ended. */
 export type ChatOutcome =
@@ -52,6 +62,8 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
       excerpt: textOf(item.excerpt),
       fromAgency: item.from_agency === true,
       attachment: item.attachment === true,
+      web: item.web === true,
+      url: item.web === true ? safeUrl(item.url) : null,
     }));
   return {
     conversationId: textOf(data.conversation_id),
@@ -62,6 +74,8 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     tokens: tokensOf(record(data.usage)),
     citations,
     summarized: typeof data.summary === "object" && data.summary !== null,
+    knowledge: knowledgeOf(data.knowledge),
+    webCredits: countOf(data.web_credits),
   };
 }
 

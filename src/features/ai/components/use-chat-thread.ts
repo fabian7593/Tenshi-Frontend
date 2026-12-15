@@ -13,6 +13,7 @@ import {
   type ConversationView,
   type MissedQuestion,
 } from "../chat-rules";
+import type { KnowledgeChoice } from "../knowledge-rules";
 import { useChatStream, type ChatOutcome } from "./use-chat-stream";
 
 /** A refusal the sheet of the app already explains (no credits, a cap used up): the chat does not repeat it. */
@@ -34,6 +35,8 @@ const stoppedMessage = (text: string): ChatMessage => ({
   tokens: null,
   citations: [],
   feedback: null,
+  knowledge: [],
+  webCredits: 0,
 });
 
 const answerMessage = (answer: ChatAnswer): ChatMessage => ({
@@ -45,7 +48,13 @@ const answerMessage = (answer: ChatAnswer): ChatMessage => ({
   tokens: answer.tokens,
   citations: answer.citations,
   feedback: null,
+  knowledge: answer.knowledge,
+  webCredits: answer.webCredits,
 });
+
+/** Whether a question that found nothing searched the sources (the backend says it; before 4c, what it asked). */
+const searchedSources = (answer: ChatAnswer, use: Partial<KnowledgeChoice>) =>
+  answer.knowledge.length > 0 ? answer.knowledge.includes("sources") : use.sources !== false;
 
 /** The sources had nothing about the question: the model was not called, nothing was stored nor charged. */
 const NO_SOURCES = "no_sources";
@@ -133,7 +142,7 @@ export function useChatThread({
     window.history.replaceState(null, "", `/ai/chat/${id}`);
   };
 
-  async function send(message: string, tier: string, sources: boolean) {
+  async function send(message: string, tier: string, use: Partial<KnowledgeChoice>) {
     setError(null);
     // A question the sources had nothing about was never stored: a new question takes its place
     const kept = missed !== null && !missed.again ? messages.slice(0, -1) : messages;
@@ -147,6 +156,8 @@ export function useChatThread({
       tokens: null,
       citations: [],
       feedback: null,
+      knowledge: [],
+      webCredits: 0,
     };
     const before = kept;
     const known = idsOf(before);
@@ -155,7 +166,7 @@ export function useChatThread({
     const seen = { started: false };
     const isNew = conversationId === null;
     const outcome: ChatOutcome = await stream.ask(
-      { regenerate: false, message, conversationId, tier, sources },
+      { regenerate: false, message, conversationId, tier, use },
       (id) => {
         seen.started = true;
         if (!isNew) return;
@@ -166,7 +177,7 @@ export function useChatThread({
     );
     if (outcome.kind === "done" && outcome.answer.finishReason === NO_SOURCES) {
       setMessages([...before, question]);
-      setMissed({ message, sources, again: false });
+      setMissed({ message, sources: searchedSources(outcome.answer, use), use, again: false });
       return;
     }
     if (outcome.kind === "done") {
@@ -196,19 +207,24 @@ export function useChatThread({
     if (outcome.kind === "failed") failed(outcome.view);
   }
 
-  async function again(tier: string, sources: boolean) {
+  async function again(tier: string, use: Partial<KnowledgeChoice>) {
     const index = lastAnswerIndex(messages);
     if (index === null || conversationId === null) return;
     setError(null);
     setMissed(null);
     const known = idsOf(messages);
     setReplacing(index);
-    const outcome = await stream.ask({ regenerate: true, conversationId, tier, sources });
+    const outcome = await stream.ask({ regenerate: true, conversationId, tier, use });
     setReplacing(null);
     if (outcome.kind === "done" && outcome.answer.finishReason === NO_SOURCES) {
       // Nothing was stored: the answer that was there stays
       const question = messages[index - 1]?.content ?? "";
-      setMissed({ message: question, sources, again: true });
+      setMissed({
+        message: question,
+        sources: searchedSources(outcome.answer, use),
+        use,
+        again: true,
+      });
       return;
     }
     if (outcome.kind === "done") {
@@ -228,11 +244,12 @@ export function useChatThread({
     } else failed(outcome.view);
   }
 
-  /** "Ask without the sources": the question the sources had nothing about, asked again reading only the chat. */
-  async function withoutSources(tier: string) {
+  /** 4c, "Answer with what it knows": the question the sources had nothing about, asked again with the general knowledge. */
+  async function withGeneral(tier: string) {
     if (missed === null) return;
-    if (missed.again) await again(tier, false);
-    else await send(missed.message, tier, false);
+    const use = { ...missed.use, general: true };
+    if (missed.again) await again(tier, use);
+    else await send(missed.message, tier, use);
   }
 
   return {
@@ -256,7 +273,7 @@ export function useChatThread({
     adopt,
     send,
     again,
-    withoutSources,
+    withGeneral,
     stop: stream.stop,
   };
 }

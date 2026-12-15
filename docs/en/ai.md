@@ -58,14 +58,14 @@ under the last answer. The tokens of each answer come from the backend (`usage` 
 
 With the module `rag`, over the box of the question:
 
-| Piece                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Use the sources**     | A switch: on, the question also reads the files of the company (`/ai/sources`) and the answer cites them. It is the choice of each person, kept on this device, and it starts off: a question that needs no file (write an email, ideas) costs fewer tokens without them.                                                                                                                                                         |
-| A citation opened       | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                               |
-| Nothing in the sources  | When the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Ask without the sources** (the same question, reading only the conversation) and **Add a file** (`/ai/sources`).                                                                                                                                                                           |
-| **Attach a file**       | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, with the switch on or off. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
-| **Save in the sources** | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                     |
-| Remove (×)              | Removes an attached file for good (the conversation keeps its answers).                                                                                                                                                                                                                                                                                                                                                           |
+| Piece                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Uses: …**             | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
+| A citation opened       | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
+| Nothing in the sources  | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
+| **Attach a file**       | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
+| **Save in the sources** | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
+| Remove (×)              | Removes an attached file for good (the conversation keeps its answers).                                                                                                                                                                                                                                                                                                                                                        |
 
 A PDF or Word file goes up through the web (`POST /ai/chat/attachments`, the same checks as **Sources**: the token never
 reaches the browser) and its text is read by the queue before it is attached.
@@ -78,9 +78,42 @@ reaches the browser) and its text is read by the queue before it is attached.
 | Matters for one conversation                     | **Attach a file**       | a supplier's contract you review today |
 | Was attached and turned out useful for everybody | **Save in the sources** | the contract, now that it was signed   |
 
-> **Is this standard?** Yes. A switch for the knowledge of the workspace is the "Work / Web" toggle of Microsoft 365
-> Copilot and the files of a ChatGPT Project; citations that open the passage are how Perplexity, NotebookLM and Copilot
-> show where an answer came from; files attached to one chat are the paperclip of ChatGPT, Claude and Gemini.
+> **Is this standard?** Yes. Citations that open the passage are how Perplexity, NotebookLM and Copilot show where an
+> answer came from; files attached to one chat are the paperclip of ChatGPT, Claude and Gemini.
+
+### What the AI uses
+
+**Uses: Files first** over the box opens three switches. Each kind is one of three things, decided by the company in
+[`/org/ai`](#the-ai-of-a-company-orgai): off, on, or the choice of each person (with what it starts with). A kind the
+company decides shows a lock and **Set by your company**; a kind the platform or the plan does not have (the web without
+a search set up) is not offered. The last kind on cannot be turned off. The choice is kept on this device.
+
+**Which one do I pick?**
+
+| Uses                      | Our files | General | The answer                                                                  | For                         |
+| ------------------------- | --------- | ------- | --------------------------------------------------------------------------- | --------------------------- |
+| **Files first** (default) | on        | on      | from the files that fit, cited; the rest from the model, which says so      | the daily work of a team    |
+| **Only the files**        | on        | off     | only the files; nothing found → the model is not called and nothing is paid | policies, prices, support   |
+| **General knowledge**     | off       | on      | the model alone                                                             | write an email, ideas       |
+| **… + web**               | any       | any     | the above plus results of the web, cited with their link                    | news, the prices of the day |
+
+- **Not in your files.** With the files first, an answer that cites no file came from the model: under it, "Not in your
+  files: the AI answered with what it knows". The backend sends only the passages that fit the question
+  (`AI.RAG.MIN_SIMILARITY`, with the module `embeddings`; a search by words alone keeps what it finds), so a question
+  about something else costs no tokens of files. A citation number that points to no source (`[5]` with four, `[1-4]`)
+  is left out of the text. A small local model may still cite a file for what it knows: a bigger model, or the search by
+  meaning, makes the note steadier.
+- **The web.** A citation of the web is a link that opens its page in a new tab (`rel="noopener noreferrer"`); opened as a
+  number it shows what the search found and **Open the page**. Each search costs credits (`ai.web_search`, 1 by
+  default): the switch says how many, and the cost of the answer includes them ("Includes 1 credit of the search of the
+  web"). The question goes to the search engines of the platform: the company turns the web on knowing it.
+- **Refused.** A choice against a lock (the company changed it while the page was open) asks to reload; a search of the
+  web that failed asks to ask again or turn the web off. The question goes back to the box.
+
+> **Is this standard?** Yes. Microsoft 365 Copilot has the admin policy "Allow web search in Copilot" and a web switch for
+> each person while it is allowed; Copilot Studio has "Allow ungrounded responses". ChatGPT and Claude turn the search of
+> the web on per chat and cite the pages; NotebookLM answers only from the sources. "Files first" is the default of most
+> of them for a team.
 
 ### What protects every answer
 
@@ -137,6 +170,8 @@ level changes. A conversation shared with you has no meter: it is read, not cont
 | The cap of the company is used up (`402 credit_cap`, `cap: wallet`) | The sheet "You reached this month's AI cap": used and cap, a bar and the day it starts again. Who manages the billing gets **Change the caps** (`/org/ai`); the others, whom to ask. |
 | Their own cap is used up (role or exception, `cap: person`)         | The same sheet, about their own monthly cap, and whom to ask: nobody raises their own cap, not even who manages the billing.                                                         |
 | The wallet has no credits (`402 insufficient_credits`)              | The sheet of the credits, with **Buy credits** for who pays.                                                                                                                         |
+| The company changed what the AI may use (`403 knowledge_locked`)    | "Your company changed what the AI may use. Reload the page and ask again."                                                                                                           |
+| The search of the web failed (`503 web_failed`)                     | "The search of the web did not answer. Ask again, or turn the web off."                                                                                                              |
 | Anything else (too many questions, the AI not available)            | A message above the box.                                                                                                                                                             |
 
 In every case the question goes back to the box, so nothing written is lost. For the cap of the company, the backend also
@@ -201,7 +236,16 @@ the paragraphs that help are sent. A price list pasted into the instructions wou
 
 ## The AI of a company: `/org/ai`
 
-Tab **AI** of the Company area, for whoever holds `organization.billing` (the owner by default). Others do not see it.
+Tab **AI** of the Company area, for whoever holds `ai.knowledge` or `organization.billing` (the owner and the admin, and
+the owner, by default). Others do not see it.
+
+0. **What the AI may use** (`ai.knowledge`; read only for who only manages the billing). **Our files**, **General
+   knowledge** and **Web**, each **Off**, **On** or **Each person chooses** (with **On to start**). A kind the platform
+   or the plan does not have shows off, with why; the web says what a search costs. **Save** is off while nothing is
+   left to answer with. A company that never saved follows the defaults of the platform (`AI.KNOWLEDGE.DEFAULTS`); the
+   change is in the audit (`ai_knowledge.updated`).
+
+With the module `credits`, for who holds `organization.billing`:
 
 1. **Cap of the whole company.** The most credits the company may spend this month, what is used, a bar (yellow from 80 %,
    red at the cap) and the day it starts again (the first day of the next month, UTC). Empty: no cap.
@@ -269,7 +313,9 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The pieces sold by plan: an empty `AI.PLAN_FEATURES` hides their switches.
 - The chat (`AI.FEATURES.CHAT=false`) or only its votes (`AI.FEATURES.FEEDBACK=false`).
 - The instructions (`AI.FEATURES.INSTRUCTIONS=false`) or the files (module `rag` off): **Sources** shows what is left,
-  and with neither it leaves the menu. Without the module `rag` the chat has no **Use the sources** nor attachments.
+  and with neither it leaves the menu. Without the module `rag` the chat does not offer **Our files** nor attachments.
+- The web: `AI.WEB.PROVIDER` `none` (the default), `AI.FEATURES.WEB=false`, or `web` in `AI.PLAN_FEATURES` to sell it by
+  plan. Without it the chat does not offer **Web** and `/org/ai` says why.
 - The attachments only (`AI.FEATURES.ATTACHMENTS=false`): no **Attach a file**.
 
 ## Where to look in the code
@@ -280,8 +326,10 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), the hooks of the live answer and of a conversation
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), its actions (`actions/chat.ts`) and its pure
   rules (`chat-rules.ts`, `answer-blocks.ts`: the Markdown of an answer drawn with React, never as HTML).
-- The sources in the chat: the bar over the box (`components/chat-context-bar.tsx`), the choice kept on the device
-  (`use-sources-choice.ts`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
+- What the AI uses (4c): the pure rules (`knowledge-rules.ts`), its calls (`dal/knowledge.ts`), the action of the
+  company (`actions/knowledge.ts`), the card of `/org/ai` (`components/knowledge-editor.tsx`), **Uses: …** in the chat
+  (`components/knowledge-picker.tsx`) and the choice kept on the device (`components/use-knowledge-choice.ts`).
+- The sources in the chat: the bar over the box (`components/chat-context-bar.tsx`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
   `chat-attachment-upload.ts` and `upload-file.ts`, shared with **Sources**), a citation opened (`citation-dialog.tsx`)
   and the note when nothing was found (`NoSourcesNote` in `chat-message.tsx`).
 - The context of a conversation: the meter, the note and the line of the summary (`components/context-meter.tsx`), the

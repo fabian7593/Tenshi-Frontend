@@ -4,6 +4,8 @@ import { envelope, listEnvelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import {
+  knowledgeOf,
+  safeUrl,
   tokensOf,
   type ChatAttachment,
   type ChatCitation,
@@ -12,6 +14,7 @@ import {
   type ConversationRow,
   type ConversationView,
 } from "../chat-rules";
+import { WEB_FAILED, type KnowledgeChoice } from "../knowledge-rules";
 
 /**
  * The chat of the AI (phase 3, step 3): my conversations, one conversation with its messages, renaming and deleting one,
@@ -26,6 +29,8 @@ const citationWire = z.object({
   excerpt: z.string().nullish(),
   from_agency: z.boolean().nullish(),
   attachment: z.boolean().nullish(),
+  web: z.boolean().nullish(),
+  url: z.string().nullish(),
 });
 
 const rowWire = z.object({ id: z.string(), title: z.string(), updated_date: z.string() });
@@ -41,6 +46,7 @@ const messageWire = z.object({
     .nullish(),
   citations: z.array(citationWire).nullish(),
   feedback: z.object({ useful: z.boolean(), reason: z.string().nullish() }).nullish(),
+  knowledge: z.array(z.string()).nullish(),
 });
 
 const summaryWire = z.object({
@@ -67,6 +73,8 @@ const citationOf = (wire: z.infer<typeof citationWire>): ChatCitation => ({
   excerpt: wire.excerpt ?? null,
   fromAgency: wire.from_agency === true,
   attachment: wire.attachment === true,
+  web: wire.web === true,
+  url: wire.web === true ? safeUrl(wire.url) : null,
 });
 
 /** The messages of the chat (questions and answers, also a stopped one); the moments of a run of agents are step 6. */
@@ -86,6 +94,8 @@ function messageOf(wire: z.infer<typeof messageWire>): ChatMessage | null {
       wire.feedback === null || wire.feedback === undefined
         ? null
         : { useful: wire.feedback.useful, reason: wire.feedback.reason ?? null },
+    knowledge: knowledgeOf(wire.knowledge),
+    webCredits: 0,
   };
 }
 
@@ -208,9 +218,16 @@ export type ChatRequest =
       message: string;
       conversationId: string | null;
       tier: string;
-      sources: boolean;
+      use: Partial<KnowledgeChoice>;
     }
-  | { regenerate: true; conversationId: string; tier: string; sources: boolean };
+  | { regenerate: true; conversationId: string; tier: string; use: Partial<KnowledgeChoice> };
+
+/** 4c: the 503 of a search of the web that failed (`reason: "web_failed"`), not of the whole AI. */
+export function webFailed(error: ApiError): boolean {
+  if (error.kind !== "http") return false;
+  const body = error.body as { data?: { reason?: unknown } } | null | undefined;
+  return body?.data?.reason === WEB_FAILED;
+}
 
 /**
  * How long the web waits for the first piece of a live answer: a local model may take a while to start, and near the
@@ -232,12 +249,12 @@ export async function openChatStream(
     path: request.regenerate ? `${pathOf(request.conversationId)}/regenerate` : "/ai/chat",
     accessToken: session.at,
     body: request.regenerate
-      ? { stream: true, tier: request.tier, ...(request.sources ? { sources: true } : {}) }
+      ? { stream: true, tier: request.tier, ...request.use }
       : {
           message: request.message,
           stream: true,
           tier: request.tier,
-          ...(request.sources ? { sources: true } : {}),
+          ...request.use,
           ...(request.conversationId === null ? {} : { conversation_id: request.conversationId }),
         },
     stream: true,

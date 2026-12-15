@@ -1,6 +1,9 @@
-import { hasModule, type NavEntry } from "@/lib/session";
+import { can, hasModule, type NavEntry } from "@/lib/session";
 
-/** The tab "AI" of the company page: the monthly caps, what happens when the credits run out and the level of AI. */
+/**
+ * The tab "AI" of the company page: what the AI may use (4c), and the monthly caps, what happens when the credits run
+ * out and the level of AI.
+ */
 export const AI_TAB_ID = "org.ai";
 
 /** The chat of the AI (step 3): for everybody who may use the AI, in their company (or their account without companies). */
@@ -10,9 +13,9 @@ export const AI_CHAT_ID = "app.ai-chat";
 export const AI_SOURCES_ID = "app.ai-sources";
 
 /**
- * A tab under the company (`org.home`), only where the modules `ai` and `credits` are on (the caps count credits). It
- * needs `organization.billing`, the same
- * permission the backend asks to set the caps; the page and the backend check it again.
+ * A tab under the company (`org.home`), where the module `ai` is on. It needs `ai.knowledge` (what the AI may use, 4c)
+ * or `organization.billing` (the caps, which count credits: only with the module `credits`), the permissions the backend
+ * asks; the page and the backend check them again.
  */
 export const aiNav: NavEntry[] = [
   {
@@ -48,9 +51,11 @@ export const aiNav: NavEntry[] = [
     icon: "sparkles",
     href: "/org/ai",
     module: "ai",
-    requires: { anyOf: ["organization.billing"] },
+    requires: { anyOf: ["ai.knowledge", "organization.billing"] },
     visible: (context) =>
-      context.tenancy === "multi" && context.organization !== null && hasModule(context, "credits"),
+      context.tenancy === "multi" &&
+      context.organization !== null &&
+      (can(context, "ai.knowledge") || hasModule(context, "credits")),
     order: 50,
     mobile: "more",
     parent: "org.home",
