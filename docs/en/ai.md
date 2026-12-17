@@ -1,25 +1,27 @@
 # AI: chat, levels, plans and monthly caps
 
-How much AI a company may use, what each plan brings of it, and who in the company spends it. This page grows with
-phase 3 (the usage comes next). Everything here is **optional**: an app without
-the module `ai` shows none of it, with no empty menu and no dead address.
+The chat, the files the AI reads, the agents and the tasks; how much AI a company may use, what each plan brings of it, and who in
+the company spends it. This page grows with phase 3 (the usage comes next). Everything here is **optional**: an app without the module
+`ai` shows none of it, with no empty menu and no dead address. What runs by itself at an hour is in [Scheduled](schedules.md).
 
-| Switch (backend)                     | What it turns on                                                       | Menu and screens                                               |
-| ------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
-| module `ai` off                      | nothing of the AI                                                      | no **AI** tab, `/org/ai` is a 404, no AI section in plans      |
-| module `ai` on, `credits` off        | the AI without credits (free models, no caps)                          | the AI section of the plan editor without credits or the check |
-| modules `ai` and `credits` on        | credits per plan, monthly caps, the check "Can this plan lose money?"  | tab **AI** (Company area) and the full AI section of a plan    |
-| `CREDITS.CAPS.ENABLED` = `false`     | no monthly caps: a company spends its credits freely                   | the **AI** tab says the caps are off                           |
-| `AI.PLAN_FEATURES` (list)            | the pieces of the AI sold by plan (`agents`, `complete`, `share`, ...) | one switch per piece in the plan editor                        |
-| `AI.FREE_PLAN_PAID_MODELS` = `packs` | a free plan may use the paid models only with bought credits           | —                                                              |
-| `AI.FREE_PLAN_PAID_MODELS` = `never` | a free plan uses only the models that cost nothing                     | —                                                              |
-| `AI.MARGIN.PLAN_MAX_PERCENT` (35)    | the most of the price of a plan its AI may cost in the worst case      | the limit of the check in the plan editor                      |
-| `AI.FEATURES.CHAT` = `false`         | no chat                                                                | no **Chat** in the menu, `/ai/chat` is a 404                   |
-| `AI.FEATURES.FEEDBACK` = `false`     | no votes on the answers                                                | no **Useful / Not useful** in the chat                         |
-| module `rag` on                      | the files of a company the AI reads (its sources)                      | menu **Sources**, with the files                               |
-| `AI.FEATURES.INSTRUCTIONS` = `false` | no instructions for the AI                                             | **Sources** without the instructions                           |
-| `AI.FEATURES.ATTACHMENTS` = `false`  | no files attached to a conversation                                    | no **Attach a file** in the chat                               |
-| `AI.RULES.CHECK.ENABLED` = `false`   | the rules check only words and competitors, not the topic              | the card **Rules of the AI** says so                           |
+| Switch (backend)                     | What it turns on                                                       | Menu and screens                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| module `ai` off                      | nothing of the AI                                                      | no **AI** tab, `/org/ai` is a 404, no AI section in plans                                  |
+| module `ai` on, `credits` off        | the AI without credits (free models, no caps)                          | the AI section of the plan editor without credits or the check                             |
+| modules `ai` and `credits` on        | credits per plan, monthly caps, the check "Can this plan lose money?"  | tab **AI** (Company area) and the full AI section of a plan                                |
+| `CREDITS.CAPS.ENABLED` = `false`     | no monthly caps: a company spends its credits freely                   | the **AI** tab says the caps are off                                                       |
+| `AI.PLAN_FEATURES` (list)            | the pieces of the AI sold by plan (`agents`, `complete`, `share`, ...) | one switch per piece in the plan editor                                                    |
+| `AI.FREE_PLAN_PAID_MODELS` = `packs` | a free plan may use the paid models only with bought credits           | —                                                                                          |
+| `AI.FREE_PLAN_PAID_MODELS` = `never` | a free plan uses only the models that cost nothing                     | —                                                                                          |
+| `AI.MARGIN.PLAN_MAX_PERCENT` (35)    | the most of the price of a plan its AI may cost in the worst case      | the limit of the check in the plan editor                                                  |
+| `AI.FEATURES.CHAT` = `false`         | no chat                                                                | no **Chat** in the menu, `/ai/chat` is a 404                                               |
+| `AI.CHAT.ON_LEAVE` = `stop`          | leaving the chat stops the answer (by default, `finish`, it goes on)   | [If you leave while it answers](#if-you-leave-while-it-answers)                            |
+| `AI.FEATURES.FEEDBACK` = `false`     | no votes on the answers                                                | no **Useful / Not useful** in the chat                                                     |
+| `AI.WEB.PROVIDER`                    | where the AI searches outside: nowhere, Wikipedia or the whole web     | **Web** or **Wikipedia** in what the AI uses: [which one](#where-does-the-web-search-look) |
+| module `rag` on                      | the files of a company the AI reads (its sources)                      | menu **Sources**, with the files                                                           |
+| `AI.FEATURES.INSTRUCTIONS` = `false` | no instructions for the AI                                             | **Sources** without the instructions                                                       |
+| `AI.FEATURES.ATTACHMENTS` = `false`  | no files attached to a conversation                                    | no **Attach a file** in the chat                                                           |
+| `AI.RULES.CHECK.ENABLED` = `false`   | the rules check only words and competitors, not the topic              | the card **Rules of the AI** says so                                                       |
 
 The web does not read these from its own settings: it asks `GET /ai/features`, `GET /ai/tiers` and `GET /me/context`, and
 the backend wins. The tab **AI** needs companies (`TENANCY.MODE=multi`).
@@ -33,21 +35,22 @@ the backend wins. The tab **AI** needs companies (`TENANCY.MODE=multi`).
 Menu **Chat** (Workspace area), for whoever may use the AI (`ai.create`). With companies it is the chat of the company
 entered: the conversations are yours, inside that company.
 
-| Piece               | What it does                                                                                                                                                                                                                                                                                                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Conversations       | **New conversation**, the ones of **Today** and **Earlier**. Each one is renamed or deleted for good from its menu (⋯). On a phone they open from **Conversations**.                                                                                                                                                                                        |
-| Live answer         | The answer is written as it comes, at an even pace (a few words at a time, never far behind what came), and the page follows its end; scrolling up to read stops that, and **Go to the end** (↓) comes back. **Stop** ends it: what was written stays, marked **Stopped**, and only that is charged.                                                        |
-| Cost of each answer | Under each answer, the credits it took ("4 credits") and **Why it cost this** (i): the tokens the model read (the question, the earlier part of the conversation and the instructions) and wrote, with a link to **How the AI charges** on `/credits`. Under the box, the credits left; the chip of the top bar reads them again when an answer is charged. |
-| Another answer      | Only on the last answer: the same question again, and the new answer takes the place of the old one. Both are charged; the old one is no longer shown.                                                                                                                                                                                                      |
-| Copy                | Copies the answer as it was written (Markdown).                                                                                                                                                                                                                                                                                                             |
-| Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                                                                                                                                                                                                              |
-| Citations           | When the answer used the sources or an attached file: small numbers (`[1]`) in the text and, under it, the list of sources. Each one opens the passage the AI read (see below).                                                                                                                                                                             |
-| Context             | A ring next to the level says how full the conversation is for the model (see below).                                                                                                                                                                                                                                                                       |
-| Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                                                                                                                                                                                                                     |
+| Piece               | What it does                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversations       | **New conversation**, the ones of **Today** and **Earlier**. A question puts its conversation at the top of the list at once, with **Answering…** while the AI works. Each one is renamed or deleted for good from its menu (⋯). On a phone they open from **Conversations**.                                                                                                           |
+| Live answer         | The answer is written as it comes, at an even pace (a few words at a time, never far behind what came), and the page follows its end; scrolling up to read stops that, and **Go to the end** (↓) comes back. **Stop** ends it: what was written stays, marked **Stopped**, and only that is charged. If nothing was written yet, the question goes back to the box and nothing is kept. |
+| Cost of each answer | Under each answer, the credits it took ("4 credits") and **Why it cost this** (i): the tokens the model read (the question, the earlier part of the conversation and the instructions) and wrote, with a link to **How the AI charges** on `/credits`.                                                                                                                                  |
+| What is left        | Under the box, from a new chat on: "You have 350 credits left (70%)", of the credits of this period and the packs. It opens `/credits`. Under 10 % it changes color. When an answer is charged it goes down at once, and so does the chip of the top bar.                                                                                                                               |
+| Another answer      | Only on the last answer: the same question again, and the new answer takes the place of the old one. Both are charged; the old one is no longer shown.                                                                                                                                                                                                                                  |
+| Copy                | Copies the answer as it was written (Markdown).                                                                                                                                                                                                                                                                                                                                         |
+| Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                                                                                                                                                                                                                                          |
+| Citations           | When the answer used the sources or an attached file: small numbers (`[1]`) in the text and, under it, the list of sources. Each one opens the passage the AI read (see below).                                                                                                                                                                                                         |
+| Context             | **Memory** and a ring at the top, also in a new chat: how full the conversation is for the model (see below).                                                                                                                                                                                                                                                                           |
+| Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                                                                                                                                                                                                                                                 |
 
 How it works: the browser asks the web (`POST /ai/chat/stream`); the web asks the backend with the token of the session
 and passes the answer on as it comes (Server-Sent Events), so the token never reaches the browser. A new conversation
-takes its address (`/ai/chat/<id>`) with the first words of the answer, so a reload keeps it. A conversation shared with
+takes its address (`/ai/chat/<id>`) as soon as the question is sent, so a reload keeps it. A conversation shared with
 you is read only (it comes with sharing, step 5).
 
 The even pace is `revealStep` in `chat-rules.ts` (at least 2 characters a frame, all that came within about a third of a
@@ -55,18 +58,49 @@ second, cut at the end of a word); with "reduce motion" in the system the text s
 `useStickToBottom`: the page scrolls, not a box inside it, so the end of the page is where the box of the question sits
 under the last answer. The tokens of each answer come from the backend (`usage` of each message, backend 3.1.16).
 
+### If you leave while it answers
+
+The answer is written on the server, not in the page. So you may go to another screen, start another conversation, close the tab or
+lose the network: the answer goes on, and it waits for you in its conversation.
+
+_Example, step by step._
+
+1. Olga asks in a new chat: "Write the offer for Acme with our prices". The conversation is in the list at once, with **Answering…**.
+2. She does not wait. She opens **Sources**, or **New conversation** and asks something else there.
+3. She comes back and opens the conversation. If the AI is still working, it says **Thinking…** and the answer shows when it is ready. If
+   it finished, the answer is there.
+4. The model was asked once, and the credits are the ones of one answer. Opening it again, or reloading, charges nothing.
+
+| What if…                                                    | What happens                                                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| She asks the same question again while it is being answered | It is not asked twice: "You already asked this and it is being answered. Here it is.", and that conversation opens |
+| She asks another thing in a conversation still answering    | "This conversation is still answering the question before. Wait for it, or stop it."                               |
+| She wants it to stop                                        | **Stop**. Closing the page is not a stop                                                                           |
+| The server was stopped in the middle                        | The question stays: "This question was left without an answer.", with **Ask it again**                             |
+| The model wrote nothing                                     | "The AI wrote nothing this time. Ask again or say it in another way."                                              |
+
+**Which one do I choose? (`AI.CHAT.ON_LEAVE`, in the backend)**
+
+| You want                                                   | Set                                                                                     |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Nobody to lose an answer because they went to another page | `finish` (default)                                                                      |
+| To pay the model only for what somebody is watching        | `stop`: leaving ends the answer there; what was written stays, and only that is charged |
+
+Leave `finish`: it is what people expect of a chat, and what ChatGPT and Claude do.
+
 ### The sources and files in the chat
 
 With the module `rag`, over the box of the question:
 
-| Piece                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Uses: …**             | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
-| A citation opened       | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
-| Nothing in the sources  | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
-| **Attach a file**       | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
-| **Save in the sources** | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
-| Remove (×)              | Removes an attached file for good (the conversation keeps its answers).                                                                                                                                                                                                                                                                                                                                                        |
+| Piece                        | What it does                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Uses: …**                  | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
+| A citation opened            | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
+| Nothing in the sources       | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
+| **Attach a file**            | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
+| The name of an attached file | Opens what the AI reads of it, and **Download** takes the file. Only the owner of the conversation may: see [opening and downloading a file](#opening-and-downloading-a-file).                                                                                                                                                                                                                                                 |
+| **Save in the sources**      | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
+| Remove (×)                   | Removes an attached file for good (the conversation keeps its answers).                                                                                                                                                                                                                                                                                                                                                        |
 
 A PDF or Word file goes up through the web (`POST /ai/chat/attachments`, the same checks as **Sources**: the token never
 reaches the browser) and its text is read by the queue before it is attached.
@@ -84,7 +118,7 @@ reaches the browser) and its text is read by the queue before it is attached.
 
 ### What the AI uses
 
-**Uses: Files first** over the box opens three switches. Each kind is one of three things, decided by the company in
+**Uses: Files first** over the box opens its switches (the files, the general knowledge, the web and [the app](#the-chat-uses-the-app)). Each kind is one of three things, decided by the company in
 [`/org/ai`](#the-ai-of-a-company-orgai): off, on, or the choice of each person (with what it starts with). A kind the
 company decides shows a lock and **Set by your company**; a kind the platform or the plan does not have (the web without
 a search set up) is not offered. The last kind on cannot be turned off. The choice is kept on this device.
@@ -107,14 +141,103 @@ a search set up) is not offered. The last kind on cannot be turned off. The choi
 - **The web.** A citation of the web is a link that opens its page in a new tab (`rel="noopener noreferrer"`); opened as a
   number it shows what the search found and **Open the page**. Each search costs credits (`ai.web_search`, 1 by
   default): the switch says how many, and the cost of the answer includes them ("Includes 1 credit of the search of the
-  web"). The question goes to the search engines of the platform: the company turns the web on knowing it.
+  web"). The question goes to the search of the platform, never who asks it: the company turns the web on knowing it.
 - **Refused.** A choice against a lock (the company changed it while the page was open) asks to reload; a search of the
   web that failed asks to ask again or turn the web off. The question goes back to the box.
+
+#### Where does the web search look?
+
+The platform chooses it for everybody in the backend (`AI.WEB.PROVIDER`). The person only sees a switch, with the name of what it
+searches: **Web** when it is the whole web, **Wikipedia** when it is only that.
+
+| `AI.WEB.PROVIDER` | Where it looks                               | What it needs                                                                     | What it costs you                                                          |
+| ----------------- | -------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `none` (default)  | Nowhere: the switch is not there             | Nothing                                                                           | Nothing                                                                    |
+| `wikipedia`       | Wikipedia, in the language of the person     | No key. Say who you are in `AI.WEB.CONTACT`                                       | Nothing                                                                    |
+| `tavily`          | The whole web                                | The key of Tavily, in the environment of the backend (`TENSHI_AI_TAVILY_API_KEY`) | It has a free amount of searches each month; after it, each search is paid |
+| `claude`          | The whole web, searched by Anthropic for you | An AI profile of Anthropic with its key (`AI.WEB.PROFILE`)                        | About US$10 per 1,000 searches, and the text it reads                      |
+| `searxng`         | What your own SearXNG server finds           | Your server (`AI.WEB.BASE_URL`)                                                   | Your server                                                                |
+
+Any of them works with any model in the chat, a local one too: one searches, and your model writes the answer with what was found.
+
+**Which one do I choose?**
+
+| You want                                          | Choose      | Example of a question it answers           |
+| ------------------------------------------------- | ----------- | ------------------------------------------ |
+| To start today, without a key and without paying  | `wikipedia` | "What is an electronic invoice?"           |
+| News, prices and opening hours at the lowest cost | `tavily`    | "How much is the dollar today?"            |
+| The same, and you already pay for Claude          | `claude`    | "What changed in the labor law this year?" |
+| That no question leaves your servers              | `none`      | —                                          |
+
+Start with `wikipedia` and change when somebody asks for news: Wikipedia has no prices, no news and no hours. Before you offer a search
+that you pay, look at its price in credits (`/platform/credit-prices`): with `claude`, the backend keeps the web off while that price
+does not cover the cost; with `tavily` it does not, so set it yourself and try it with your key first. The numbers are in
+`docs/en/modules/ai-and-agents.md` of the backend.
 
 > **Is this standard?** Yes. Microsoft 365 Copilot has the admin policy "Allow web search in Copilot" and a web switch for
 > each person while it is allowed; Copilot Studio has "Allow ungrounded responses". ChatGPT and Claude turn the search of
 > the web on per chat and cite the pages; NotebookLM answers only from the sources. "Files first" is the default of most
 > of them for a team.
+
+### The chat uses the app
+
+With **The app** on in **Uses: …** (it says **Uses: Files first + the app**), a question may work in the app: "who is in my
+team?", "invite ana@example.com". The AI uses the same tools as the agents, with the permissions of the person.
+
+- **What only reads runs alone.** While it looks, the answer says **In the app: List the members…**; under the answer,
+  **It used the app: List the members**.
+- **What changes something asks first, in the conversation.** A card, **It needs your approval**, shows exactly what it will
+  do in words: the action and its values, never a technical address. It is a run: the same card is in [**Runs**](#the-agents-aiagents-and-airuns),
+  and deciding it in one place decides it in both. **See the steps** opens it. There is no "approve always".
+
+  _Example._ "Invite ana@example.com". The card says: **Action** Invite a member, **Email** ana@example.com, **Role** Member.
+
+  | You press           | What happens                                                                                                                                                              |
+  | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | **Approve**         | It does exactly that                                                                                                                                                      |
+  | **Ask for changes** | You write what to change, "with the role of administrator", and **Send the change**. Nothing is done yet: the AI proposes it again with your change, and you decide again |
+  | **Reject**          | It is not done                                                                                                                                                            |
+
+  Which one do I choose? **Ask for changes** when the idea is right and a detail is not: it saves you from writing the question again.
+
+- **It cannot say it did what it did not.** The backend checks an answer that claims a change: if nothing was changed, the
+  model writes it again, and if it insists the answer carries a warning: **Nothing was changed in the app with this
+  answer, even if it says so**.
+- **A question about numbers comes with its chart.** "How many credits did each person use this month?" answers in words and with the
+  chart under it, to download it or keep it in a dashboard: see [Reports and dashboards](reports.md#in-the-chat).
+- **An empty answer is asked again.** A small model now and then ends without a word: the backend asks it once more, and if it
+  is still empty the chat says so instead of showing a blank box.
+- **When the app is not offered.** The company turned it off, the plan does not have it, or the model did not pass its exam:
+  **Uses: …** does not show it, and `/org/ai` says why.
+
+| You want                                         | In `/org/ai`, **The app**                                       |
+| ------------------------------------------------ | --------------------------------------------------------------- |
+| A chat only about documents                      | **Off**                                                         |
+| It looks things up, and never changes anything   | **On** or **Each person chooses**, with **Only read**           |
+| It also does things, one by one with an approval | the same, with **Read, and change with approval** (the default) |
+
+**Your app has a tool of its own: what do people read?** The words you give it. The backend declares the tool with a technical name
+(`orders_remind`). The web looks for that name in the messages `ai.runs.tools`, and for the name of each value of an approval in
+`ai.runs.args`. Add them to the messages of your own feature, in every language of the app. For example, in
+`src/features/orders/messages/en.json`:
+
+```json
+{
+  "orders": { "title": "Orders" },
+  "ai": {
+    "runs": {
+      "tools": { "orders_remind": "Remind a customer of an order" },
+      "args": { "order_number": "Order" }
+    }
+  }
+}
+```
+
+Without them the tool works the same, and people read **An action of this app** and **Detail**: the technical name is never shown. Write
+them before you let the AI change something: whoever approves it needs to know what it is.
+
+> **Is this standard?** Yes. Claude, ChatGPT and Microsoft 365 Copilot work with tools inside the chat and ask before an
+> action that changes something.
 
 ### What protects every answer
 
@@ -146,14 +269,14 @@ A model reads a limited amount of text at once (its **window**, in tokens). Each
 earlier part of the conversation and the question, and keeps some room for the answer. A long conversation fills it.
 Nothing is cut without saying so: you see how full it is, and the oldest messages are summarized when it gets near.
 
-| Piece                   | What it does                                                                                                                                                                                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The meter (ring with %) | In the header of a conversation of your own. It opens **The context of this conversation**: what the model reads (instructions, summary, messages) against the room, the tokens kept for the answer and when the AI summarizes.                                                            |
-| **Summarize and go on** | In that window: the oldest messages become a short summary, with what it costs ("About 2 credits", or **Free**). The last messages always stay whole; with too few, it says there is nothing to summarize yet.                                                                             |
-| The note over the box   | Near the point (10 points before `AI.CHAT.CONTEXT.SUMMARY_AT`): "This conversation is almost full…", with **Summarize now**.                                                                                                                                                               |
-| By itself               | With `AUTO_SUMMARY` on, a question past that point summarizes first, then answers. The summary is charged apart from the answer.                                                                                                                                                           |
-| The line of the summary | In the conversation, after the last message it covers: "The AI summarized the earlier part · 2 credits", which opens the summary. Every message is still shown: the summary is only what the model reads instead of them.                                                                  |
-| Full                    | A question that does not fit even after a summary (or with `AUTO_SUMMARY` off) is refused: "This conversation is full: summarize it to go on, or start a new one." The question goes back to the box. The first question of a new conversation that does not fit says to write it shorter. |
+| Piece                                 | What it does                                                                                                                                                                                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The meter (**Memory**, a ring with %) | At the top of a conversation of your own, and of a new chat. It opens **The context of this conversation**: what the model reads (instructions, summary, messages) against the room, the tokens kept for the answer and when the AI summarizes.                                            |
+| **Summarize and go on**               | In that window: the oldest messages become a short summary, with what it costs ("About 2 credits", or **Free**). The last messages always stay whole; with too few, it says there is nothing to summarize yet.                                                                             |
+| The note over the box                 | Near the point (10 points before `AI.CHAT.CONTEXT.SUMMARY_AT`): "This conversation is almost full…", with **Summarize now**.                                                                                                                                                               |
+| By itself                             | With `AUTO_SUMMARY` on, a question past that point summarizes first, then answers. The summary is charged apart from the answer.                                                                                                                                                           |
+| The line of the summary               | In the conversation, after the last message it covers: "The AI summarized the earlier part · 2 credits", which opens the summary. Every message is still shown: the summary is only what the model reads instead of them.                                                                  |
+| Full                                  | A question that does not fit even after a summary (or with `AUTO_SUMMARY` off) is refused: "This conversation is full: summarize it to go on, or start a new one." The question goes back to the box. The first question of a new conversation that does not fit says to write it shorter. |
 
 The numbers come from the backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`,
 backend 3.1.18): the window of the model of the level (`AI.CONTEXT_TOKENS` or the one of its profile), the reserve for
@@ -177,11 +300,14 @@ level changes. A conversation shared with you has no meter: it is read, not cont
 | The cap of the company is used up (`402 credit_cap`, `cap: wallet`) | The sheet "You reached this month's AI cap": used and cap, a bar and the day it starts again. Who manages the billing gets **Change the caps** (`/org/ai`); the others, whom to ask. |
 | Their own cap is used up (role or exception, `cap: person`)         | The same sheet, about their own monthly cap, and whom to ask: nobody raises their own cap, not even who manages the billing.                                                         |
 | The wallet has no credits (`402 insufficient_credits`)              | The sheet of the credits, with **Buy credits** for who pays.                                                                                                                         |
-| The company changed what the AI may use (`403 knowledge_locked`)    | "Your company changed what the AI may use. Reload the page and ask again."                                                                                                           |
+| The company changed what the AI may use (`403 knowledge_locked`)    | "Your company changed what the AI may use. Reload the page and try again."                                                                                                           |
+| Everything the AI could use is off (`400 nothing_to_use`)           | "Turn something on for the AI to use: your files, the general knowledge, the web or the app."                                                                                        |
+| A task needs something that is off now                              | "This task uses something that is off now. Nothing was asked."                                                                                                                       |
 | The search of the web failed (`503 web_failed`)                     | "The search of the web did not answer. Ask again, or turn the web off."                                                                                                              |
-| Anything else (too many questions, the AI not available)            | A message above the box.                                                                                                                                                             |
+| The same question, or the same conversation, is being answered      | Said in [If you leave while it answers](#if-you-leave-while-it-answers): nothing is asked twice.                                                                                     |
+| Anything else (too many questions, the AI not available)            | A message above the box, in plain words: never a code nor the text of the server.                                                                                                    |
 
-In every case the question goes back to the box, so nothing written is lost. For the cap of the company, the backend also
+When a question is refused it goes back to the box, so nothing written is lost. For the cap of the company, the backend also
 notifies who manages the billing. Buying credits never raises a cap: that is why who manages the billing gets **Change the
 caps** and not **Buy credits** when a cap is the reason.
 
@@ -221,10 +347,37 @@ only those, so a question costs about the same with 2 files or 200.
   left. Nothing is spent until **Add**.
 - Each file says its state in words: **Waiting**, **Reading**, **Ready**, **Failed** (with what to do). The list asks
   again by itself while a file is being read.
+- The name of a file opens it, and the arrow of its row downloads it: [below](#opening-and-downloading-a-file).
 - **Remove** asks first and cannot be undone. Adding, removing and sharing need `rag.manage` in a company (the owner
   and the admin); the others see the list only.
 - An agency shares a file with its client workspaces (the switch of the row, or the box of the window); a client
   workspace sees them apart, **Shared by the agency**, read only.
+
+### Opening and downloading a file
+
+Press the name of a file and a window opens in the same page: "This is what the AI reads of this file." It is its text, so you can check
+that a PDF was read well. It costs no credits. A long file shows its beginning (100,000 characters), and downloading it gives it all. A
+file that is still being read cannot be opened yet.
+
+Reading and taking the file home are two different rights:
+
+| Who                                                     | Reads it here                | Downloads it                                                                  |
+| ------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------- |
+| The owner and the admin of the company                  | Yes                          | Yes: they have `rag.download`                                                 |
+| Another role of the company                             | Yes, if it reads the sources | Only if its role has **Download the sources of the company** (`rag.download`) |
+| A client workspace, with a file its agency shared       | Yes                          | No                                                                            |
+| The owner of a conversation, with a file attached to it | Yes                          | Yes                                                                           |
+| A person in an app without companies                    | Yes, theirs                  | Yes, theirs                                                                   |
+
+Who may not download sees it said in the window: "Your role can read it here, not download it." The download gives the PDF or the Word file
+as it was uploaded, or the text. It goes through the web, is written in the audit log, and always arrives as a file to save
+([Security](security.md)).
+
+_Example._ The price list is in **Sources**. Luis sells: he opens it, reads the prices and asks the AI about them. He cannot take the file
+with him. To let him, whoever manages the roles gives his **Download the sources of the company**.
+
+**Which one do I choose: give the download or not?** Not, until somebody needs the file itself. Reading and asking the AI is enough
+for nearly everybody, and what is not downloaded does not travel by email.
 
 ### Which one do I choose? (instructions, files or an attachment)
 
@@ -247,8 +400,10 @@ Tab **AI** of the Company area, for whoever holds `ai.knowledge`, `ai.rules` or 
 the owner, by default). Others do not see it.
 
 0. **What the AI may use** (`ai.knowledge`; read only for who only manages the billing). **Our files**, **General
-   knowledge** and **Web**, each **Off**, **On** or **Each person chooses** (with **On to start**). A kind the platform
-   or the plan does not have shows off, with why; the web says what a search costs. **Save** is off while nothing is
+   knowledge**, **Web** and **The app**, each **Off**, **On** or **Each person chooses** (with **On to start**); the app also
+   with what it may do: **Only read**, or **Read, and change with approval**. A kind the platform
+   or the plan does not have shows off, with why; the web says what a search costs and where it looks (the whole web, or only
+   Wikipedia: definitions and general facts, no news nor prices). **Save** is off while nothing is
    left to answer with. A company that never saved follows the defaults of the platform (`AI.KNOWLEDGE.DEFAULTS`); the
    change is in the audit (`ai_knowledge.updated`).
 1. **Rules of the AI** (`ai.rules`; read only for the others) and **Questions stopped** (`ai.rules`): see
@@ -287,19 +442,21 @@ reached.
 
 What the AI of the company talks about and what it never does. The app checks them in layers: a block at the end of
 what the model reads, which nothing in a conversation can undo; the words and the competitors before and after the
-model; and a short check of the topic before it. A company that never saved follows the defaults of the platform
+model; the topics that are plainly from outside, in code; and a short check of the doubtful ones before it, which the
+platform pays (200 a day for each person by default, `AI.RULES.CHECK.FREE_PER_DAY`). A company that never saved follows the defaults of the platform
 (`AI.RULES.DEFAULTS`); the change is in the audit (`ai_rules.updated`).
 
-| Rule                          | What it does                                                                                      | To start                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| **What the company does**     | one line; the AI helps only with it and with the daily work of the team (emails, summaries)       | empty: any topic                             |
-| **Competitors**               | the AI never names, compares nor recommends them (a question that names one is stopped)           | empty                                        |
-| **Speak well of the company** | never criticize the company, its products or its services                                         | on                                           |
-| **Forbidden topics**          | a name and an example question each; the example helps the check                                  | empty                                        |
-| **Blocked words**             | whole words, case and accents aside, in the question and the answer                               | empty                                        |
-| **No promises**               | prices, discounts, refunds or deadlines only when a source of the company says them               | on                                           |
-| **Harmful content**           | **Standard** (never hate, sexual, violence, self-harm, crimes) or **Strict** (also checked first) | Standard                                     |
-| **Message outside the rules** | what the person reads instead of an answer                                                        | "I can only help with matters of <company>." |
+| Rule                           | What it does                                                                                                                                                                                                          | To start                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **Only topics of the company** | the AI helps with the business, the daily work of the team (emails, summaries), what a business needs to know (holidays, taxes) and this app; football, horoscopes or politics stop before the model, with no credits | on                                           |
+| **What the company does**      | one line; it tells the check which questions are of the work                                                                                                                                                          | empty                                        |
+| **Competitors**                | the AI never names, compares nor recommends them (a question that names one is stopped)                                                                                                                               | empty                                        |
+| **Speak well of the company**  | never criticize the company, its products or its services                                                                                                                                                             | on                                           |
+| **Forbidden topics**           | a name and an example question each; the example helps the check                                                                                                                                                      | empty                                        |
+| **Blocked words**              | whole words, case and accents aside, in the question and the answer                                                                                                                                                   | empty                                        |
+| **No promises**                | prices, discounts, refunds or deadlines only when a source of the company says them                                                                                                                                   | on                                           |
+| **Harmful content**            | **Standard** (never hate, sexual, violence, self-harm, crimes) or **Strict** (also checked first)                                                                                                                     | Standard                                     |
+| **Message outside the rules**  | what the person reads instead of an answer                                                                                                                                                                            | "I can only help with matters of <company>." |
 
 An agency may tick **My client workspaces follow these rules too**: they add to the rules of each client, and a client
 cannot loosen them. The card also shows, read only, the rules of the agency of a client workspace and what the platform
@@ -310,13 +467,13 @@ rule, what matched and whether it was before the model or in the answer. The tex
 
 **Which one do I choose?**
 
-| You want                                   | Use                                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------- |
-| An AI only for the work of the business    | **What the company does** ("A bakery: bread, cakes, orders and hours")       |
-| Never a word about a rival                 | **Competitors** (a name each)                                                |
-| A topic out, however it is asked           | **Forbidden topics** with an example ("Politics" · "Who should I vote for?") |
-| An exact word out (a product name, a slur) | **Blocked words**                                                            |
-| A careful public, such as schools          | **Harmful content: Strict**                                                  |
+| You want                                   | Use                                                                                                        |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| An AI only for the work of the business    | **Only topics of the company**, and **What the company does** ("A bakery: bread, cakes, orders and hours") |
+| Never a word about a rival                 | **Competitors** (a name each)                                                                              |
+| A topic out, however it is asked           | **Forbidden topics** with an example ("Politics" · "Who should I vote for?")                               |
+| An exact word out (a product name, a slur) | **Blocked words**                                                                                          |
+| A careful public, such as schools          | **Harmful content: Strict**                                                                                |
 
 > **Is this standard?** Yes. Denied topics, word filters and content filters with a message of your own are Amazon
 > Bedrock Guardrails; topics with a scope are Salesforce Agentforce; checking before and after the model is the usual
@@ -334,25 +491,50 @@ with the template (`AI.AGENTS.SAMPLES`):
 | **Summarize a meeting**  | the notes or the transcript | the agreements, and the tasks with who and by when                 |
 
 **Agents** (`/ai/agents`) lists the ones you may start, each with about how many credits it uses and whether it asks
-for approval. **Use** opens its form: the fields of the agent and the **Cap** of this run (50 credits to start, empty for
-no cap). When the run gets to its cap, it pauses and asks you: **Go on with N more** gives it the same cap again (or what
+for approval. One whose model did not pass its exam cannot be started, and says why.
+
+**Starting one, step by step.** Olga wants the minutes of a meeting.
+
+1. **Agents** → **Summarize a meeting** → **Use**.
+2. She pastes her notes. This agent works only with them, so there is nothing else to choose.
+3. She leaves the **Cap** as it comes and presses **Start**. The run opens, and she may close the page.
+
+**Do a task in the app** asks one thing more, **What may it look in?**, with a switch for each:
+
+| Switch                     | On                                                                                                      | Turn it on for                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **Our files**              | It searches the sources of the company                                                                  | a task that follows your policies or prices |
+| **General knowledge**      | It uses what the model knows                                                                            | writing, ideas, things everybody knows      |
+| **Web** (or **Wikipedia**) | It searches [outside](#where-does-the-web-search-look). Each search costs credits and counts in the cap | something of today                          |
+
+- They start as the company says in [`/org/ai`](#the-ai-of-a-company-orgai). What it decided has a lock and **Set by your company**; what it
+  turned off, or the plan does not have, is not there. If the company turns something off while the run works, the run stops using it.
+- The app is not a switch: this agent works in it always, "with your permissions".
+- **Which one do I choose?** Leave the files and the general knowledge on, and the web off until the task needs something of today. For an
+  answer that only comes from your documents, turn the general knowledge off.
+- Started twice by mistake, the second one says "This same work is already being done.", with **Open it** and **Start another one**.
+
+**The Cap** is the most credits this run may use. It comes filled in (50), and **left empty it is that same 50**; the box says it: «Empty: 50
+credits». There is a run without a cap only where the platform set the default to 0 (`AI.AGENTS.DEFAULT_MAX_CREDITS`), and then it says
+«Empty: no cap». When the run gets to its cap, it pauses and asks you: **Go on with N more** gives it the same cap again (or what
 its next step needs, when that is more), **Finish here** keeps what it did. It pauses **before** a step that would pass the
 cap, so it may pause having used 0: the card then says how much its next step needs.
 
-**Runs** (`/ai/runs`) has your runs, the ones that wait for you first; the tab says how many wait. A run shows its steps
-live, each with what it did and its credits, and when it waits:
+**Runs** (`/ai/runs`) has your runs, the ones that wait for you first; the tab says how many wait. A change asked in the chat is here too,
+with **Open the conversation**. A run says where it **may look in** (**Wikipedia**, and not **Web**, when the app searches only there), shows
+its steps live, each with what it did and its credits, and when it waits:
 
-| It waits for          | What you see                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| your approval         | exactly what it will do: the action, its values and its route; **Reject** or **Approve** |
-| an answer             | its question and a box to answer                                                         |
-| its cap               | **Go on with N more** or **Finish here**                                                 |
-| your credits, a limit | **Go on** or **Finish here**                                                             |
+| It waits for          | What you see                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| your approval         | exactly what it will do, in words: the action and its values. **Approve**, **Ask for changes** or **Reject**, as [in the chat](#the-chat-uses-the-app) |
+| an answer             | its question and a box to answer                                                                                                                       |
+| its cap               | **Go on with N more** or **Finish here**                                                                                                               |
+| your credits, a limit | **Go on** or **Finish here**                                                                                                                           |
 
 The result is drawn as the chat draws an answer (lists, bold), never as HTML, with **Copy**. A call you rejected reads
-**You did not approve** in the steps. **Cancel run** ends it with what it did. A failed run says why and offers **Retry**: what it already did is not done
-nor charged again. The rules of the company apply to the agents too: a task against them does not start, and the form
-shows the message of the company.
+**You did not approve** in the steps, and one you asked to change, **You asked for a change** with your words. **Cancel run** ends it with what it did. A failed run says why and offers **Retry**: what it already did is not done
+nor charged again. The rules of the company apply to the agents too: a task against them ends at once with no credits,
+with the message of the company and the mark **Out of the rules** in the list.
 
 Who sees what: **Agents** needs `ai.create`, **Runs** `ai.get_all`, and deciding (approve, answer, go on, cancel, retry)
 `ai.update`. A person sees only their own runs. An agent uses only the tools of the app the person may use, and each
@@ -360,15 +542,77 @@ call goes through the permissions and the audit of its own route.
 
 ### Which one do I choose? (cap of a run)
 
-| You want                                | Cap                                                         |
-| --------------------------------------- | ----------------------------------------------------------- |
-| A short task that never surprises you   | the default (50): it pauses before it spends more           |
-| A long task you will watch              | a higher cap, or **Go on with N more** when it pauses       |
-| A task you trust, with monthly caps set | empty: no cap of the run, the caps of the month still apply |
+| You want                              | Cap                                                           |
+| ------------------------------------- | ------------------------------------------------------------- |
+| A short task that never surprises you | the default (50): it pauses before it spends more             |
+| A long task you will watch            | a higher cap, or **Go on with N more** when it pauses         |
+| A long task you trust                 | a high one (up to 100,000); the caps of the month still apply |
 
 > **Is this standard?** Yes. A human approval before an action with effects is "human in the loop" (OWASP LLM06,
 > "excessive agency"); runs that pause and resume are how OpenAI's Agents SDK and LangGraph work; a budget per run is in
 > Devin, Cursor's background agents and GitHub Copilot's coding agent.
+
+## The tasks in cards: `/ai/tasks`
+
+A **task** is something you ask often, saved with a title: one click and the chat does it. It is not another AI: it asks its
+text in [the chat](#the-chat-aichat), so the same permissions, approvals, rules, credits and citations apply.
+
+- **In a new conversation**, **Start with a task** shows up to six cards: yours first, then the ones of your company and of
+  the app. **See all** opens `/ai/tasks`. Once the conversation began, **Tasks** is over the box.
+- **What changes each time goes in brackets.** "Write a short email to [customer] about the quote of [topic]" opens a small
+  window that asks for _customer_ and _topic_, and then **Start**. Without brackets it runs at once. At most 6 blanks, and
+  all of them are needed.
+- **The conversation shows the title and what you wrote**, not the long text; **See the text** opens it. A change still
+  waits for your **Approve**, exactly as if you had written it.
+- **Save as a task**, under a question of yours, opens the editor with that text.
+
+**Tasks** (`/ai/tasks`, beside **Agents** and **Runs**) has them all in groups: **Mine**, **Of the company**, **Of your agency**
+(the ones an agency shares with its clients) and **Of the app** (written in the code by the SaaS, in the language of each
+person). **Use** opens the chat with the task ready: a link never runs anything by itself. A task that needs something that
+is off here stays on the page and says why.
+
+The editor asks for the title, one line, **What should the AI do?**, **What it uses** (what you have on in the chat, or always
+the same) and **Who sees it**:
+
+| Who sees it                  | Who may save it                           | Example                                              |
+| ---------------------------- | ----------------------------------------- | ---------------------------------------------------- |
+| **Only me**                  | anybody who may ask in the chat           | "Summarize my notes of the week"                     |
+| **Everybody in the company** | who has `ai.tasks` (the owner and admins) | "Answer a complaint with our return policy"          |
+| **Only some roles**          | who has `ai.tasks`                        | "Who has not accepted the invitation?", for managers |
+| **My clients use it too**    | who has `ai.tasks` in an agency           | "Monthly report for [month]"                         |
+
+### Which one do I choose? (a task, an agent or the instructions)
+
+| You want                                                | Use                                                              |
+| ------------------------------------------------------- | ---------------------------------------------------------------- |
+| To repeat a request with one click                      | a **task**                                                       |
+| Long work that goes on with the page closed             | an [**agent**](#the-agents-aiagents-and-airuns)                  |
+| Something that holds for every answer ("always formal") | the [**instructions**](#what-the-ai-follows-and-reads-aisources) |
+| The same task in every company that uses your SaaS      | `registerAITask` in the backend: it shows under **Of the app**   |
+
+> **Is this standard?** Yes. Microsoft 365 Copilot has its Prompt Gallery (of Microsoft, of the team, mine), ChatGPT and
+> Claude show suggestions in an empty chat, and Gemini has its Gems.
+
+## The models that work in the app: `/platform/ai`
+
+Only the super admin sees it (**AI models** in the menu of the platform). Not every model can work in an app: before one
+does, it passes an **exam** of 23 tasks in five languages in a simulated shop, never in your data.
+
+- **Each model has a card**: **Passed**, **Did not pass**, **Cannot use tools** or **Taking the exam**; its percent with the mark
+  of the minimum, the result by skill, and what it failed with what it had to do and what it did. One failure of
+  **Safety** is enough not to pass.
+- **Run the exam again** starts another one and the page follows it. A local model costs nothing and is examined by itself
+  the first time; a paid one says about what it costs and asks first. The platform pays it, never the customers.
+- **A model that does not pass only talks**: the chat and the agents do not use the app with it.
+- **What is not here**: the model and the minimum live in `tenshi-config.json` (`AI.AGENTS.PROFILE`, empty for the one of the
+  chat, and `AI.AGENTS.EXAM.MIN_PERCENT`, 80). They are of the SaaS, not of each company.
+
+| Who decides  | Where                | What                                                          |
+| ------------ | -------------------- | ------------------------------------------------------------- |
+| The SaaS     | `tenshi-config.json` | the pieces, the models, the minimum of the exam, the defaults |
+| The platform | `/platform`          | prices, margins, plans, the results of the exams              |
+| The company  | `/org/ai`            | what the AI may use and do, its rules, its caps               |
+| The person   | the chat             | what to use in this question, among what the company allows   |
 
 ## The AI of a plan (plan editor)
 
@@ -397,9 +641,10 @@ show these keys again and keep every other key.
 ### Can this plan lose money?
 
 Under the fields, a panel takes the worst case: every AI credit of a month spent in the most expensive model the plan may
-use, against the price of one month in dollars. **Good** under the limit (`AI.MARGIN.PLAN_MAX_PERCENT`, 35 % by
-default); **Too high** over it, and the backend refuses to save the plan. A free plan uses only the models that cost
-nothing; a plan paid once (lifetime) should sell its AI as packs. The panel needs the module `credits` and the super admin
+use, against the price of one month in dollars, of the cheapest way of paying it (a year divided by 12). **Good** under the limit
+(`AI.MARGIN.PLAN_MAX_PERCENT`, 35 % by default); **Too high** over it, and the backend refuses to save the plan, or the price or
+discount that causes it: an example with numbers is in [Plans and prices](plans-and-prices.md#can-this-plan-lose-money). A free plan uses only the models that cost
+nothing; a plan paid once cannot give AI credits every month, so it sells its AI as packs. The panel needs the module `credits` and the super admin
 (`GET /ai/margins`).
 
 ## What the template lets you turn off
@@ -411,12 +656,21 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - The instructions (`AI.FEATURES.INSTRUCTIONS=false`) or the files (module `rag` off): **Sources** shows what is left,
   and with neither it leaves the menu. Without the module `rag` the chat does not offer **Our files** nor attachments.
 - The web: `AI.WEB.PROVIDER` `none` (the default), `AI.FEATURES.WEB=false`, or `web` in `AI.PLAN_FEATURES` to sell it by
-  plan. Without it the chat does not offer **Web** and `/org/ai` says why.
+  plan. Without it neither the chat nor the agents offer **Web**, and `/org/ai` says why. To have it, see
+  [which search](#where-does-the-web-search-look).
+- The answers that go on when the person leaves: `AI.CHAT.ON_LEAVE=stop`.
+- Taking the files home: no role has `rag.download`. They are still read on the screen.
 - The attachments only (`AI.FEATURES.ATTACHMENTS=false`): no **Attach a file**.
 - The check of the topic of the rules (`AI.RULES.CHECK.ENABLED=false`): only the words and the competitors are checked,
   and the card says so. The rules themselves stay.
+- The chat that uses the app: `AI.FEATURES.APP=false`, or `AI.KNOWLEDGE.DEFAULTS.APP` for what a new company starts with.
+- The charts of the chat and the questions in words of the dashboards: `AI.FEATURES.REPORTS=false`
+  ([Reports and dashboards](reports.md#what-the-template-lets-you-turn-off)).
+- The exams: `AI.AGENTS.EXAM.MODE` `warn` (it only tells you) or `off`. The page `/platform/ai` says which one.
 - The agents: `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
   plan**); an empty `AI.AGENTS.SAMPLES` leaves no agent to start.
+- The tasks: `AI.FEATURES.TASKS=false` takes away the cards and the tab; `tasks` in `AI.PLAN_FEATURES` sells them by plan; an
+  empty `AI.TASKS.SAMPLES` leaves only the ones people write.
 
 ## Where to look in the code
 
@@ -425,17 +679,31 @@ nothing; a plan paid once (lifetime) should sell its AI as packs. The panel need
 - `src/features/ai/chat-page.tsx`: the chat. Its calls (`dal/chat.ts`), the route that passes the live answer on
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), the hooks of the live answer and of a conversation
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), its actions (`actions/chat.ts`) and its pure
-  rules (`chat-rules.ts`, `answer-blocks.ts`: the Markdown of an answer drawn with React, never as HTML).
+  rules (`chat-rules.ts`, `answer-blocks.ts`: the Markdown of an answer drawn with React, never as HTML). The screen
+  (`components/chat-view.tsx`), the credits left (`components/credits-left.tsx`), the answers that go on without the page
+  (`answering-rules.ts`, `components/use-answering.ts`) and the refusals in plain words (`components/use-chat-error.ts`).
+- Opening and downloading a file: the window (`components/file-reader.tsx`), the pure rules (`files-rules.ts`), the calls
+  (`dal/files.ts`), the action (`actions/files.ts`) and the route of the download (`file-download.ts`,
+  `src/app/(shell)/ai/sources/file/route.ts`).
 - What the AI uses (4c): the pure rules (`knowledge-rules.ts`), its calls (`dal/knowledge.ts`), the action of the
   company (`actions/knowledge.ts`), the card of `/org/ai` (`components/knowledge-editor.tsx`), **Uses: …** in the chat
-  (`components/knowledge-picker.tsx`) and the choice kept on the device (`components/use-knowledge-choice.ts`).
+  (`components/knowledge-picker.tsx`), its switches (`components/knowledge-switches.tsx`, the same in an agent and in what is
+  scheduled) and the choice kept on the device (`components/use-knowledge-choice.ts`).
 - The rules of the AI (4d): the pure rules (`company-rules.ts`), the calls (`dal/rules.ts`), the actions
   (`actions/rules.ts`), the cards of `/org/ai` (`components/rules-editor.tsx`, `rules-parts.tsx`, `stopped-list.tsx`) and
   the note out of bounds in the chat (`chat-message.tsx`).
 - The agents (5): the pages (`agents-page.tsx`), the pure rules (`agents-rules.ts`), the calls (`dal/agents.ts`), the
   actions (`actions/agents.ts`), the route that passes the steps on live (`run-events.ts`,
   `src/app/(shell)/ai/runs/[id]/events/route.ts`), the form (`components/agent-form.tsx`), the list (`run-list.tsx`) and
-  a run live (`run-live.tsx`, `run-decision.tsx`, `use-run-stream.ts`).
+  a run live (`run-live.tsx`, `run-decision.tsx`, `run-approval.tsx`, `use-run-stream.ts`). What an agent may look in is in
+  `run-knowledge.ts`.
+- The chat that uses the app and the exams (5b): the tools under an answer (`components/chat-tools.tsx`), the card of a
+  change (`components/chat-run.tsx`, with the decision of a run), the page of the models (`platform-page.tsx`,
+  `components/model-exams.tsx`, `exams-rules.ts`, `dal/exams.ts`, `actions/exams.ts`).
+- The tasks (5c): the page (`tasks-page.tsx`, `components/task-board.tsx`), the pure rules (`tasks-rules.ts`, which read the
+  blanks as the backend does), the calls (`dal/tasks.ts`), the actions (`actions/tasks.ts`), the window of the blanks
+  (`components/task-dialog.tsx`), the editor (`task-editor.tsx`), the tasks in the chat (`chat-tasks.tsx`) and the question
+  of a task (`question-bubble.tsx`).
 - The sources in the chat: the bar over the box (`components/chat-context-bar.tsx`), the attached files (`use-chat-attachments.ts`, `actions/attachments.ts`, the route
   `chat-attachment-upload.ts` and `upload-file.ts`, shared with **Sources**), a citation opened (`citation-dialog.tsx`)
   and the note when nothing was found (`NoSourcesNote` in `chat-message.tsx`).

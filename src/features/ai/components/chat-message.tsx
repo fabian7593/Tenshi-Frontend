@@ -1,14 +1,16 @@
 "use client";
 
 import { Check, Copy, ExternalLink, Info, RefreshCw, SearchX, ShieldAlert } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, IconButton, InfoTip } from "@/components/ui";
 import { useCopy } from "@/components/ui/use-copy";
 import { cn } from "@/components/ui/cn";
-import { citationName, notInFiles, type ChatMessage as Message } from "../chat-rules";
+import { ReportCard } from "@/features/reports";
+import { citationName, notInFiles, type ChatMessage as Message, type ToolUse } from "../chat-rules";
 import { AnswerText } from "./answer-text";
+import { LiveTools, NothingChanged, UsedTools } from "./chat-tools";
 import { CitationDialog } from "./citation-dialog";
 import { FeedbackButtons, type FeedbackOptions } from "./feedback-buttons";
 
@@ -28,23 +30,24 @@ function CopyAnswer({ text }: { text: string }) {
   );
 }
 
-/** A question of the person: on the end side, in a soft bubble. */
-export function QuestionBubble({ text }: { text: string }) {
-  return (
-    <div className="flex justify-end" data-testid="chat-question">
-      <div className="max-w-[85%] rounded-lg bg-accent-soft px-3 py-2 text-text">
-        <AnswerText text={text} plain />
-      </div>
-    </div>
-  );
-}
-
-/** The answer that is being written now, with "Stop" under it. */
-export function LiveAnswer({ text, onStop }: { text: string; onStop: () => void }) {
+/** The answer that is being written now (5b: with what it is doing in the app), and "Stop" under it. */
+export function LiveAnswer({
+  text,
+  tools = [],
+  stopping = false,
+  onStop,
+}: {
+  text: string;
+  tools?: readonly ToolUse[];
+  /** "Stop" was pressed: the answer is about to end. */
+  stopping?: boolean;
+  onStop: () => void;
+}) {
   const t = useTranslations("ai.chat");
   return (
     <div className="flex flex-col gap-2" data-testid="chat-live" aria-busy>
       <div className="rounded-lg border border-border bg-surface px-3 py-2">
+        {tools.length === 0 ? null : <LiveTools tools={tools} />}
         {text === "" ? (
           <p className="m-0 text-muted">{t("thinking")}</p>
         ) : (
@@ -52,10 +55,34 @@ export function LiveAnswer({ text, onStop }: { text: string; onStop: () => void 
         )}
       </div>
       <div>
-        <Button variant="secondary" size="sm" onClick={onStop} data-testid="chat-stop">
-          {t("stop")}
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={stopping}
+          onClick={onStop}
+          data-testid="chat-stop"
+        >
+          {t(stopping ? "stopping" : "stop")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** 3.1.27: a question without an answer (the server stopped, or it could not be answered), and "Ask it again". */
+export function Unanswered({ note, onAgain }: { note: string | null; onAgain: () => void }) {
+  const t = useTranslations("ai.chat");
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted"
+      data-testid="chat-unanswered"
+    >
+      <Info className="size-4 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">{note ?? t("unanswered")}</span>
+      <Button variant="secondary" size="sm" onClick={onAgain} data-testid="chat-ask-again">
+        <RefreshCw aria-hidden />
+        {t("askAgain")}
+      </Button>
     </div>
   );
 }
@@ -83,15 +110,24 @@ export function AnswerMessage({
   const [opened, setOpened] = useState<number | null>(null);
   const sources = message.citations.filter((citation) => citationName(citation) !== "");
   const open = message.citations.find((citation) => citation.n === opened) ?? null;
+  // A small model may end without a word: the chat says so instead of an empty box
+  const empty =
+    message.kind === "message" && message.content.trim() === "" && message.cards.length === 0;
   return (
     <div className="flex flex-col gap-1" data-testid="chat-answer">
       <div className="rounded-lg border border-border bg-surface px-3 py-2">
-        <AnswerText
-          text={message.content}
-          citations={message.citations}
-          numbered={message.knowledge.includes("sources") || message.knowledge.includes("web")}
-          onCite={setOpened}
-        />
+        {empty ? (
+          <p className="m-0 text-sm text-muted" data-testid="chat-empty-answer">
+            {t("emptyAnswer")}
+          </p>
+        ) : (
+          <AnswerText
+            text={message.content}
+            citations={message.citations}
+            numbered={message.knowledge.includes("sources") || message.knowledge.includes("web")}
+            onCite={setOpened}
+          />
+        )}
         {message.outOfBounds === null ? null : (
           <p
             className="m-0 mt-2 flex items-start gap-1.5 text-xs text-muted"
@@ -101,7 +137,10 @@ export function AnswerMessage({
             {t(message.outOfBounds === "question" ? "outOfBoundsQuestion" : "outOfBoundsAnswer")}
           </p>
         )}
-        {message.kind === "message" && message.outOfBounds === null && notInFiles(message) ? (
+        {!empty &&
+        message.kind === "message" &&
+        message.outOfBounds === null &&
+        notInFiles(message) ? (
           <p
             className="m-0 mt-2 flex items-start gap-1.5 text-xs text-muted"
             data-testid="chat-not-in-files"
@@ -110,6 +149,8 @@ export function AnswerMessage({
             {t("notInFiles")}
           </p>
         ) : null}
+        {message.tools.length === 0 ? null : <UsedTools tools={message.tools} />}
+        {message.unconfirmed ? <NothingChanged /> : null}
         {sources.length > 0 ? (
           <ol
             className="m-0 mt-2 flex flex-col gap-0.5 border-t border-border ps-0 pt-2 text-xs text-muted"
@@ -151,6 +192,9 @@ export function AnswerMessage({
           </ol>
         ) : null}
       </div>
+      {message.cards.map((card, index) => (
+        <ReportCard key={index} query={card.query} />
+      ))}
       {open === null ? null : (
         <CitationDialog
           citation={open}

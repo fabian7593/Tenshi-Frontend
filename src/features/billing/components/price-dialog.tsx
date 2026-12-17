@@ -25,6 +25,7 @@ export function PriceDialog({
   hasSubscribers,
   seats,
   agency,
+  people,
   onSaved,
 }: {
   open: boolean;
@@ -37,6 +38,7 @@ export function PriceDialog({
   hasSubscribers: boolean;
   seats: SeatPricing;
   agency: boolean;
+  people: number | null;
   onSaved: () => void;
 }) {
   const t = useTranslations("billing.price");
@@ -123,6 +125,7 @@ export function PriceDialog({
         currency={currency}
         seats={seats}
         agency={agency}
+        people={people}
         idPrefix="dialog-price"
       />
     </Dialog>

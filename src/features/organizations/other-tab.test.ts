@@ -13,10 +13,11 @@ const here = vi.hoisted((): { session: unknown; context: unknown } => ({
 const enterCompany = vi.hoisted(() => vi.fn());
 const endSupportVisit = vi.hoisted(() => vi.fn());
 const writeSessionCookie = vi.hoisted(() => vi.fn());
+const closedHere = vi.hoisted(() => vi.fn());
 const guardSameSite = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/session/server", () => ({ readSession: () => Promise.resolve(here.session) }));
-vi.mock("@/lib/session/write", () => ({ writeSessionCookie }));
+vi.mock("@/lib/session/write", () => ({ writeSessionCookie, closedHere }));
 vi.mock("@/features/site/server", () => ({ guardSameSite }));
 vi.mock("@/features/auth/server", () => ({
   enterCompany,
@@ -68,8 +69,17 @@ describe("who is signed in now", () => {
   it("tells that nobody is signed in, and that it does not know", async () => {
     here.context = { ok: false, error: { kind: "timeout" } };
     expect(await (await handleWhoIsSignedIn(ask(acme))).json()).toEqual({ kind: "unknown" });
+  });
+
+  it("says whether the session was closed from this browser, or ended in another way", async () => {
     here.session = null;
-    expect(await (await handleWhoIsSignedIn(ask(acme))).json()).toEqual({ kind: "signed_out" });
+    for (const closed of [true, false]) {
+      closedHere.mockResolvedValue(closed);
+      expect(await (await handleWhoIsSignedIn(ask(acme))).json()).toEqual({
+        kind: "signed_out",
+        here: closed,
+      });
+    }
   });
 });
 

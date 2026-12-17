@@ -17,6 +17,8 @@ export const planDraftSchema: z.ZodType<PlanDraft> = z.object({
   isPublic: z.boolean(),
   isDefault: z.boolean(),
   features: z.array(text(200)).max(200),
+  members: text(20),
+  clientWorkspaces: text(20),
   limits: z
     .array(z.object({ name: text(200), period: z.enum(METRIC_PERIODS), limit: text(20) }))
     .max(200),

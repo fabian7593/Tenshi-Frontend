@@ -729,7 +729,7 @@ export function planFeature(
     '"use client";',
     "",
     'import { useTranslations } from "next-intl";',
-    'import Link from "next/link";',
+    'import Link from "@/components/ui/link";',
     "import { useActionState" + (stateful.length > 0 ? ", useState" : "") + ' } from "react";',
     'import { useErrorText } from "@/lib/api-error/use-error-text";',
     ...(capFields.some(offersLanguages)
@@ -879,7 +879,7 @@ export function planFeature(
   const crudPages = L(
     HEADER.trimEnd(),
     detailOn ? 'import { Fragment } from "react";' : "",
-    canEdit ? 'import Link from "next/link";' : "",
+    canEdit ? 'import Link from "@/components/ui/link";' : "",
     detailOn ? 'import { notFound } from "next/navigation";' : "",
     `import { ${detailOn && rowFields.some((f) => (props[f]?.format ?? "") === "date-time") ? "getFormatter, " : ""}getTranslations } from "next-intl/server";`,
     ...(detailOn ? (spec.detailActions ?? []) : []).map(
@@ -1175,7 +1175,7 @@ export function planFeature(
     {
       path: `${dir}/components/${spec.module}-table.generated.tsx`,
       overwrite: true,
-      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "next/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\nimport { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => String(row.${idField})}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
+      content: `${HEADER}"use client";\n\nimport { Inbox${canCreate ? ", Plus" : ""} } from "lucide-react";\n${canCreate || detailOn ? 'import Link from "@/components/ui/link";\n' : ""}import { ${needsFormat ? "useFormatter, " : ""}useTranslations } from "next-intl";\nimport { ${spec.protectedWhen === undefined ? "" : "Badge, "}${canCreate ? "Button, " : ""}${detailOn ? "DropdownMenuItem, " : ""}DataTable, type DataColumn } from "@/components/ui";\nimport type { TableState } from "@/lib/table";\nimport { ${U}_TABLE, type ${P}Row } from "../schemas.generated";\n\n/** The ${spec.module} list with the standard table. */\nexport function ${P}Table({\n  rows,\n  total,\n  state,\n  error,${canKeys.length > 0 ? "\n  can," : ""}\n}: {\n  rows: readonly ${P}Row[];\n  total: number;\n  state: TableState;\n  error?: boolean;${canKeys.length > 0 ? `\n  can: ${tableCanType};` : ""}\n}) {\n  const t = useTranslations("${spec.module}");\n${needsFormat ? "  const format = useFormatter();\n" : ""}  const columns: DataColumn<${P}Row>[] = [\n${tableColumns}\n  ];\n  return (\n    <DataTable\n      label={t("title")}\n      rows={rows}\n      total={total}\n      state={state}\n      spec={${U}_TABLE}\n      rowId={(row) => String(row.${idField})}\n      rowLabel={(row) => String(row.${idField})}\n      columns={columns}\n      filters={[]}\n      searchPlaceholder={t("search")}\n      error={error}${tableExtras === "" ? "" : `\n${tableExtras}`}\n      empty={{ icon: Inbox, title: t("empty.title"), description: t("empty.body") }}\n    />\n  );\n}\n`,
     },
     {
       path: `${dir}/pages.generated.tsx`,

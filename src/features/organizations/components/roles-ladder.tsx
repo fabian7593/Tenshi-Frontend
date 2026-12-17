@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 import { Badge, Button } from "@/components/ui";
 import { humanizeCode, type CompanyRole } from "../roles-rules";

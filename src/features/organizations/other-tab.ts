@@ -12,7 +12,7 @@ import {
 } from "@/lib/drawn-for";
 import { createSessionData, type SessionData } from "@/lib/session/payload";
 import { readSession } from "@/lib/session/server";
-import { writeSessionCookie } from "@/lib/session/write";
+import { closedHere, writeSessionCookie } from "@/lib/session/write";
 import { endSupportVisit } from "./dal/console";
 
 /**
@@ -32,7 +32,7 @@ export async function handleWhoIsSignedIn(request: Request): Promise<Response> {
   if (mark === markOf(session)) return status(204);
   const answer = (change: Change) =>
     Response.json(change, { headers: { "cache-control": "private, no-store" } });
-  if (session === null) return answer({ kind: "signed_out" });
+  if (session === null) return answer({ kind: "signed_out", here: await closedHere() });
   const [page, now] = [holderOf(mark), holderOf(markOf(session))];
   const context = await loadSessionContext(session);
   if (!context.ok || page === null || now === null) return answer({ kind: "unknown" });

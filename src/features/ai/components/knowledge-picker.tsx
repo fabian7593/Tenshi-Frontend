@@ -1,23 +1,22 @@
 "use client";
 
-import { ChevronDown, Library, Lock } from "lucide-react";
+import { ChevronDown, Library } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { cn, Switch } from "@/components/ui";
+import { cn } from "@/components/ui";
 import {
   KNOWLEDGE_KINDS,
-  canTurnOff,
-  isOpen,
   isShown,
   mixOf,
   type KnowledgeChoice,
   type KnowledgeKind,
   type KnowledgeView,
 } from "../knowledge-rules";
+import { KnowledgeSwitches } from "./knowledge-switches";
 
 /**
- * P12, what the chat uses (4c, d25): "Uses: Files first" over the box, and under it the files, the general knowledge and
- * the web, each with its switch. A kind the company decides shows a lock; the last kind on cannot be turned off; a kind
+ * P12, what the chat uses (4c, d25): "Uses: Files first + the app" over the box, and under it the files, the general
+ * knowledge, the web and the app (5b), each with its switch. A kind the company decides shows a lock; the last kind on cannot be turned off; a kind
  * the platform or the plan does not have is not offered. The choice is kept on this device.
  */
 export function KnowledgePicker({
@@ -35,7 +34,15 @@ export function KnowledgePicker({
   const [open, setOpen] = useState(false);
   const panel = useId();
   const mix = mixOf(choice);
-  const name = mix.web ? t("plusWeb", { mix: t(`mix.${mix.name}`) }) : t(`mix.${mix.name}`);
+  const name = mix.extras.reduce(
+    (text, extra) =>
+      extra === "web" && view.webSource === "wikipedia"
+        ? t("plus.wikipedia", { mix: text })
+        : t(`plus.${extra}`, { mix: text }),
+    mix.name === "onlyWeb" && view.webSource === "wikipedia"
+      ? t("mix.onlyWikipedia")
+      : t(`mix.${mix.name}`),
+  );
   const kinds = KNOWLEDGE_KINDS.filter((kind) => isShown(view.rules[kind]));
   return (
     <>
@@ -62,46 +69,14 @@ export function KnowledgePicker({
         className="order-last basis-full rounded-lg border border-border bg-surface p-3"
         data-testid="chat-knowledge-panel"
       >
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {kinds.map((kind) => {
-            const rule = view.rules[kind];
-            const locked = !isOpen(rule);
-            const title = t(`kind.${kind}.title`);
-            return (
-              <li
-                key={kind}
-                className="flex items-start gap-3"
-                data-testid={`chat-knowledge-${kind}`}
-              >
-                <Switch
-                  checked={choice[kind]}
-                  onCheckedChange={(on) => {
-                    onChoose(kind, on);
-                  }}
-                  label={title}
-                  disabled={busy || locked || !canTurnOff(choice, kind)}
-                />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-sm font-medium" aria-hidden>
-                    {title}
-                  </span>
-                  {locked ? (
-                    <span className="flex items-center gap-1 text-xs text-muted">
-                      <Lock className="size-3 shrink-0" aria-hidden />
-                      {view.scope === "company" ? t("lockedCompany") : t("lockedPlatform")}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-muted">
-                      {kind === "web" && view.webCredits > 0
-                        ? t("kind.web.cost", { count: view.webCredits })
-                        : t(`kind.${kind}.body`)}
-                    </span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <KnowledgeSwitches
+          view={view}
+          kinds={kinds}
+          choice={choice}
+          onChoose={onChoose}
+          busy={busy}
+          testId="chat-knowledge"
+        />
         <p className="m-0 mt-3 text-xs text-muted">{t("needOne")}</p>
       </div>
     </>

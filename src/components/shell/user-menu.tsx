@@ -1,7 +1,7 @@
 "use client";
 
 import { Languages, LogOut, LogOutIcon, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {

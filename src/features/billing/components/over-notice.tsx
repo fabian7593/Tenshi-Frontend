@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { cn } from "@/components/ui";
 import { excessOf, fixHref, type PlanOver } from "../plan-fit-rules";
 import { useMetricName } from "./use-metric-name";

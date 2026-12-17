@@ -27,6 +27,12 @@ export const PLAN_CODE = /^[a-z0-9][a-z0-9_-]{0,49}$/;
 /** A metric, a feature or a credit type (`KEY` of the backend): letters, digits, "_" and ".", at most 100. */
 export const KEY = /^[A-Za-z][A-Za-z0-9_.]{0,99}$/;
 export const LIMIT_MAX = 4_294_967_295;
+/** The metric that makes a plan an agency plan: how many client workspaces the company may have. */
+export const AGENCY_METRIC = "client_workspaces";
+/** The metric of the people a company may have (a price per person counts the seats it bought instead). */
+export const PEOPLE_METRIC = "members";
+const isCompanyLimit = (metric: string): boolean =>
+  metric === AGENCY_METRIC || metric === PEOPLE_METRIC;
 
 /** The periods a limit can have: the backend reads the period from the end of the metric (`_per_week`); else `lifetime`. */
 export const METRIC_PERIODS = LIMIT_PERIODS;
@@ -52,6 +58,11 @@ export interface PlanDraft {
   isPublic: boolean;
   isDefault: boolean;
   features: string[];
+  /** The most people a company may have; empty: no maximum. */
+  members: string;
+  /** The client workspaces of an agency; empty: the plan is not for agencies. */
+  clientWorkspaces: string;
+  /** Every other limit. */
   limits: LimitRow[];
   credits: CreditRow[];
   /** The section "Artificial intelligence": its keys are not in the lists above. */
@@ -65,6 +76,8 @@ export const EMPTY_DRAFT: PlanDraft = {
   isPublic: true,
   isDefault: false,
   features: [],
+  members: "",
+  clientWorkspaces: "",
   limits: [],
   credits: [],
   ai: EMPTY_AI,
@@ -72,6 +85,10 @@ export const EMPTY_DRAFT: PlanDraft = {
 
 /** The draft of an existing plan. */
 export function draftOf(plan: PlanView): PlanDraft {
+  const limitText = (metric: string): string => {
+    const found = plan.limits.find((limit) => limit.metric === metric);
+    return found === undefined ? "" : String(found.limit);
+  };
   return {
     name: plan.name,
     code: plan.code,
@@ -79,8 +96,10 @@ export function draftOf(plan: PlanView): PlanDraft {
     isPublic: plan.isPublic,
     isDefault: plan.isDefault,
     features: plan.features.filter((feature) => !isAiFeature(feature)),
+    members: limitText(PEOPLE_METRIC),
+    clientWorkspaces: limitText(AGENCY_METRIC),
     limits: plan.limits
-      .filter((limit) => !isAiLimit(limit.metric))
+      .filter((limit) => !isAiLimit(limit.metric) && !isCompanyLimit(limit.metric))
       .map((limit) => ({
         name: metricBase(limit.metric, limit.period),
         period: limit.period,
@@ -102,6 +121,22 @@ export function draftOf(plan: PlanView): PlanDraft {
 export const metricOf = (row: Pick<LimitRow, "name" | "period">): string =>
   row.period === "lifetime" ? row.name.trim() : `${row.name.trim()}_per_${row.period}`;
 
+/** The limits that have a field of their own, as the backend names them; one left empty is not sent. */
+function companyLimits(
+  draft: Pick<PlanDraft, "members" | "clientWorkspaces">,
+): Record<string, number> {
+  const typed = [
+    [PEOPLE_METRIC, draft.members],
+    [AGENCY_METRIC, draft.clientWorkspaces],
+  ] as const;
+  const limits: Record<string, number> = {};
+  for (const [metric, text] of typed) {
+    const value = readWhole(text, 0, LIMIT_MAX);
+    if (text.trim() !== "" && value !== null) limits[metric] = value;
+  }
+  return limits;
+}
+
 const issue = (field: string, code: string, params?: ApiIssue["params"]): ApiIssue => ({
   field,
   code,
@@ -122,6 +157,14 @@ export function draftIssues(draft: PlanDraft, creating: boolean): ApiIssue[] {
   }
   if (draft.description.length > PLAN_DESCRIPTION_MAX)
     issues.push(issue("description", "too_long", { max: PLAN_DESCRIPTION_MAX }));
+  for (const [field, least] of [
+    ["members", 1],
+    ["clientWorkspaces", 0],
+  ] as const) {
+    const text = draft[field];
+    if (text.trim() !== "" && readWhole(text, least, LIMIT_MAX) === null)
+      issues.push(issue(field, "invalid"));
+  }
   const metrics = draft.limits.map(metricOf);
   const badLimit = draft.limits.some(
     (row, index) => !KEY.test(metrics[index] ?? "") || readWhole(row.limit, 0, LIMIT_MAX) === null,
@@ -136,9 +179,10 @@ export function draftIssues(draft: PlanDraft, creating: boolean): ApiIssue[] {
     issues.push(issue("credits", "duplicate"));
   if (draft.features.some((feature) => !KEY.test(feature)))
     issues.push(issue("features", "invalid"));
-  // A key of the AI typed in a generic list: the section "Artificial intelligence" owns it
+  // A key typed in a generic list that has its own field: the people, the client workspaces and the ones of the AI
   if (draft.features.some(isAiFeature)) issues.push(issue("features", "duplicate"));
-  if (metrics.some(isAiLimit)) issues.push(issue("limits", "duplicate"));
+  if (metrics.some((metric) => isAiLimit(metric) || isCompanyLimit(metric)))
+    issues.push(issue("limits", "duplicate"));
   if (draft.credits.some((row) => isAiCredit(row.type.trim())))
     issues.push(issue("credits", "duplicate"));
   issues.push(...aiIssues(draft.ai));
@@ -166,16 +210,13 @@ export function planBody(draft: PlanDraft, creating: boolean): Record<string, un
     description: draft.description.trim() === "" ? null : draft.description.trim(),
     is_public: draft.isPublic,
     is_default: draft.isDefault,
-    limits: { ...limits, ...ai.limits },
+    limits: { ...companyLimits(draft), ...limits, ...ai.limits },
     features: [...draft.features, ...ai.features],
     credits: { ...credits, ...ai.credits },
     credits_rollover: { ...rollover, ...ai.rollover },
     credits_overage: { ...overage, ...ai.overage },
   };
 }
-
-/** The metric that makes a plan an agency plan: how many client workspaces the company may have. */
-export const AGENCY_METRIC = "client_workspaces";
 
 /** The limits say it is a plan for agencies: a price per person would apply to each of their clients too. */
 export const isAgencyPlan = (limits: readonly { metric: string }[]): boolean =>
@@ -200,12 +241,19 @@ export function previewOf(
     status: "active",
     prices: prices.filter((price) => price.currency === currency),
     features: [...draft.features, ...aiBody(draft.ai).features],
-    limits: draft.limits.flatMap((row) => {
-      const value = readWhole(row.limit, 0, LIMIT_MAX);
-      return value === null || row.name.trim() === ""
-        ? []
-        : [{ metric: metricOf(row), limit: value, period: row.period }];
-    }),
+    limits: [
+      ...Object.entries(companyLimits(draft)).map(([metric, limit]) => ({
+        metric,
+        limit,
+        period: "lifetime" as const,
+      })),
+      ...draft.limits.flatMap((row) => {
+        const value = readWhole(row.limit, 0, LIMIT_MAX);
+        return value === null || row.name.trim() === ""
+          ? []
+          : [{ metric: metricOf(row), limit: value, period: row.period }];
+      }),
+    ],
     credits: draft.credits
       .flatMap((row) => {
         const value = readWhole(row.credits, 0, 2 ** 31);

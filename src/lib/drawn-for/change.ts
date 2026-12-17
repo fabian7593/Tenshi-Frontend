@@ -15,7 +15,8 @@ export type Change =
   | { kind: "no_company" }
   /** Another account. */
   | { kind: "account"; person: string }
-  | { kind: "signed_out" }
+  /** There is no session. `here`: it was closed from this browser; otherwise it ran out or was closed elsewhere. */
+  | { kind: "signed_out"; here: boolean }
   /** The server could not say what. */
   | { kind: "unknown" };
 

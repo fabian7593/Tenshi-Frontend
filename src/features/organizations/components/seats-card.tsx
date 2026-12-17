@@ -2,7 +2,7 @@
 
 import { UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useId, type ReactNode } from "react";
 import { Button, Card, InlineAlert } from "@/components/ui";
 import { seatBar, seatLevel, type SeatUsage } from "../seat-meter";

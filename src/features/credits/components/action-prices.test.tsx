@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
 import { CREDIT_PERMISSIONS as P } from "../state";
@@ -15,9 +15,9 @@ import { PricesAdmin } from "./prices-admin";
 
 const price = (patch: Partial<ActionPriceAdminView> = {}): ActionPriceAdminView => ({
   id: 1,
-  code: "export_pdf",
-  name: "Export to PDF",
-  description: "A report as a PDF file",
+  code: "product_description",
+  name: "Write a product description",
+  description: "The AI writes the text of a product for your store",
   credits: 5,
   isActive: true,
   declared: true,
@@ -51,9 +51,9 @@ describe("the prices of the actions in the platform", () => {
         ]}
       />,
     );
-    const paid = screen.getByTestId("price-row-export_pdf");
-    expect(paid).toHaveTextContent("Export to PDF");
-    expect(paid).toHaveTextContent("export_pdf");
+    const paid = screen.getByTestId("price-row-product_description");
+    expect(paid).toHaveTextContent("Write a product description");
+    expect(paid).toHaveTextContent("product_description");
     expect(within(paid).getByText("5")).toBeInTheDocument();
     expect(within(paid).getByText("Charges")).toBeInTheDocument();
     expect(within(screen.getByTestId("price-row-share_link")).getByText("Free")).toBeVisible();
@@ -65,12 +65,30 @@ describe("the prices of the actions in the platform", () => {
     expect(screen.queryByRole("button", { name: /new|delete/i })).toBeNull();
   });
 
+  it("names an action in the language of who looks, or with the original when it has no translation", () => {
+    renderIntl(
+      <PricesAdmin
+        languages={LANGS}
+        permissions={ALL}
+        prices={[
+          price({ translations: { es: { name: "Escribir la descripción de un producto" } } }),
+          price({ id: 2, code: "share_link", name: "Share a link" }),
+        ]}
+      />,
+      { locale: "es" },
+    );
+    expect(screen.getByTestId("price-row-product_description")).toHaveTextContent(
+      "Escribir la descripción de un producto",
+    );
+    expect(screen.getByTestId("price-row-share_link")).toHaveTextContent("Share a link");
+  });
+
   it("changes what an action costs, its name and whether it charges", async () => {
     const { user } = renderIntl(
       <PricesAdmin languages={LANGS} permissions={ALL} prices={[price()]} />,
     );
     await user.click(screen.getByRole("button", { name: "Edit" }));
-    const credits = screen.getByLabelText(/Credits it costs/);
+    const credits = screen.getByLabelText("Credits it costs");
     await user.clear(credits);
     expect(screen.getByText("Enter a whole number, 0 or more.")).toBeInTheDocument();
     expect(screen.getByTestId("price-save")).toBeDisabled();
@@ -79,14 +97,14 @@ describe("the prices of the actions in the platform", () => {
     await user.clear(name);
     expect(screen.getByText("Write a name.")).toBeInTheDocument();
     expect(screen.getByTestId("price-save")).toBeDisabled();
-    await user.type(name, "Download a PDF");
+    await user.type(name, "Describe a product");
     await user.click(screen.getByRole("switch", { name: "Charge for this action" }));
     await user.click(screen.getByTestId("price-save"));
     expect(save).toHaveBeenCalledWith(
       1,
       {
-        name: "Download a PDF",
-        description: "A report as a PDF file",
+        name: "Describe a product",
+        description: "The AI writes the text of a product for your store",
         credits: 8,
         isActive: false,
       },
@@ -97,7 +115,9 @@ describe("the prices of the actions in the platform", () => {
   });
 
   it("translates the texts in one tab per language and sends only what changed", async () => {
-    const translations = { es: { name: "Exportar a PDF", description: "Un informe" } };
+    const translations = {
+      es: { name: "Escribir la descripción de un producto", description: "Un texto de venta" },
+    };
     const { user } = renderIntl(
       <PricesAdmin languages={LANGS} permissions={ALL} prices={[price({ translations })]} />,
     );
@@ -105,16 +125,36 @@ describe("the prices of the actions in the platform", () => {
     // An empty tab says so, and what people read meanwhile
     await user.click(screen.getByRole("tab", { name: "日本語 (not translated)" }));
     expect(
-      screen.getByText("Empty: people read the original, “Export to PDF”."),
+      screen.getByText("Empty: people read the original, “Write a product description”."),
     ).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Name (日本語)"), "PDFに書き出す");
+    await user.type(screen.getByLabelText("Name (日本語)"), "商品説明を書く");
     await user.click(screen.getByRole("tab", { name: "Español" }));
     await user.clear(screen.getByLabelText("Description (Español)"));
     await user.click(screen.getByTestId("price-save"));
     expect(save).toHaveBeenCalledWith(1, expect.anything(), {
-      ja: { name: "PDFに書き出す" },
+      ja: { name: "商品説明を書く" },
       es: { description: null },
     });
+  });
+
+  it("says what each field is for, and where the actions come from", async () => {
+    const { user } = renderIntl(
+      <PricesAdmin languages={LANGS} permissions={ALL} prices={[price()]} />,
+    );
+    await user.click(screen.getByRole("button", { name: "More about the actions" }));
+    expect(screen.getByRole("note")).toHaveTextContent("such as “Write a product description”");
+    expect(screen.getByRole("note")).toHaveTextContent("Downloading a report");
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    // The dialog opens on the price, ready to write over it, and not on its (i)
+    await waitFor(() => {
+      expect(screen.getByLabelText("Credits it costs")).toHaveFocus();
+    });
+    expect(screen.queryByRole("note")).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^About / })).toHaveLength(4);
+    await user.click(screen.getByRole("button", { name: "About Charge for this action" }));
+    expect(screen.getByRole("note")).toHaveTextContent("charged like any other use of the AI");
+    await user.click(screen.getByRole("button", { name: "About Name" }));
+    expect(screen.getByRole("note")).toHaveTextContent("Example: Write a product description");
   });
 
   it("has nothing to translate with one language", async () => {
@@ -151,13 +191,13 @@ describe("what the person sees of the prices", () => {
   it("lists each action with its text and what it costs, in the words of the language", () => {
     const prices = [price(), price({ code: "one", name: "One", description: null, credits: 1 })];
     const { unmount } = renderIntl(<ActionPrices prices={prices} />);
-    expect(screen.getByTestId("action-price-export_pdf")).toHaveTextContent(
-      "Export to PDFA report as a PDF file5 credits",
+    expect(screen.getByTestId("action-price-product_description")).toHaveTextContent(
+      "Write a product descriptionThe AI writes the text of a product for your store5 credits",
     );
     expect(screen.getByTestId("action-price-one")).toHaveTextContent("One1 credit");
     unmount();
     renderIntl(<ActionPrices prices={prices} />, { locale: "ja" });
-    expect(screen.getByTestId("action-price-export_pdf")).toHaveTextContent("5クレジット");
+    expect(screen.getByTestId("action-price-product_description")).toHaveTextContent("5クレジット");
   });
 
   it("the history names the action, or says its code when it has no price today", () => {
@@ -186,7 +226,7 @@ describe("what the person sees of the prices", () => {
         prices={[price()]}
         page={{
           rows: [
-            row({ id: 1, action: "export_pdf", reason: "export_pdf" }),
+            row({ id: 1, action: "product_description", reason: "product_description" }),
             row({ id: 2, action: "old_report" }),
             row({ id: 3, reason: "Starter pack" }),
             row({ id: 4 }),
@@ -198,8 +238,8 @@ describe("what the person sees of the prices", () => {
       />,
     );
     const [named, coded, plain] = screen.getAllByTestId("history-row");
-    expect(named).toHaveTextContent("Export to PDF");
-    expect(named).not.toHaveTextContent("export_pdf");
+    expect(named).toHaveTextContent("Write a product description");
+    expect(named).not.toHaveTextContent("product_description");
     expect(coded).toHaveTextContent("old_report");
     expect(plain).toHaveTextContent("Starter pack");
   });

@@ -8,7 +8,8 @@ import type { ChatContext } from "../chat-rules";
 
 /**
  * 4b: how full the room of the model is for the conversation opened, read again when the level changes and after
- * each answer ([version]), and "Summarize and go on" by hand. Nothing while there is no conversation.
+ * each answer ([version]), and "Summarize and go on" by hand. A chat not started yet has its own: what goes with every
+ * question.
  */
 export function useChatContext({
   conversationId,
@@ -34,7 +35,7 @@ export function useChatContext({
   const first = useRef(initial !== null);
 
   useEffect(() => {
-    if (!enabled || conversationId === null) return;
+    if (!enabled) return;
     if (first.current) {
       first.current = false;
       return;
@@ -75,7 +76,7 @@ export function useChatContext({
   }
 
   return {
-    context: conversationId === null ? null : context,
+    context: enabled ? context : null,
     working,
     error,
     summarize,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Badge, Field, Input, Switch } from "@/components/ui";
+import { Badge, Field, Input } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { formatMoney } from "../money";
@@ -11,37 +11,16 @@ import {
   type AiPlanPiece,
   type MarginsView,
   type PlanAiDraft,
+  type PlanMoney,
 } from "../plan-ai";
-
-/** A switch with its title and help at the left, as the other switches of the editor. */
-function SwitchRow({
-  title,
-  hint,
-  checked,
-  onChange,
-  testId,
-}: {
-  title: string;
-  hint: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  testId: string;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4" data-testid={testId}>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-semibold">{title}</span>
-        <span className="text-[13px] text-muted">{hint}</span>
-      </div>
-      <Switch label={title} checked={checked} onCheckedChange={onChange} />
-    </div>
-  );
-}
+import { SwitchRow } from "./switch-row";
+import { useFieldHelp, type FieldHelp } from "./use-field-help";
 
 /** A whole number typed as text; empty has its own meaning, told by the hint. */
 function WholeField({
   label,
   hint,
+  help,
   value,
   onChange,
   issue,
@@ -49,6 +28,7 @@ function WholeField({
 }: {
   label: string;
   hint: string;
+  help: FieldHelp;
   value: string;
   onChange: (value: string) => void;
   issue: ApiIssue | undefined;
@@ -59,6 +39,7 @@ function WholeField({
     <Field
       label={label}
       hint={hint}
+      {...help}
       error={issue === undefined ? undefined : errors.issueText(issue, label)}
     >
       {(control) => (
@@ -79,29 +60,31 @@ function WholeField({
 
 /**
  * "Can this plan lose money?" (decision d15): the credits of a period all spent in the most expensive model the plan may
- * use, against its price. It moves while the person types; the backend refuses the plan anyway when it is over the limit.
+ * use, against its price. It moves while the person types; the backend refuses the change anyway when it is over the limit.
  */
 function LossCheck({
   ai,
   margins,
-  priceUsd,
+  money,
 }: {
   ai: PlanAiDraft;
   margins: MarginsView;
-  priceUsd: number | null;
+  money: PlanMoney;
 }) {
   const t = useTranslations("billing.editor.ai.risk");
   const format = useFormatter();
   const locale = useLocale();
   // Dollars to cents, and the one writer of money of the project
   const usd = (value: number) => formatMoney(Math.round(value * 100), "USD", locale);
-  const result = worstCase(ai, margins, priceUsd);
+  const result = worstCase(ai, margins, money);
   const line = (() => {
     switch (result.kind) {
       case "none":
         return t("none");
       case "free":
         return t("free");
+      case "no_cost":
+        return t("noCost");
       case "lifetime":
         return t("lifetime", { cost: usd(result.costUsd) });
       case "unknown_price":
@@ -117,8 +100,7 @@ function LossCheck({
         });
     }
   })();
-  const good =
-    result.kind === "none" || result.kind === "free" || (result.kind === "checked" && result.ok);
+  const refused = result.kind === "lifetime" || (result.kind === "checked" && !result.ok);
   const unknown = result.kind === "unknown_price";
   return (
     <div
@@ -127,15 +109,15 @@ function LossCheck({
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold">{t("title")}</span>
-        <Badge tone={good ? "success" : unknown ? "warning" : "danger"}>
-          {good ? t("good") : unknown ? t("later") : t("high")}
+        <Badge tone={refused ? "danger" : unknown ? "warning" : "success"}>
+          {refused ? t("high") : unknown ? t("later") : t("good")}
         </Badge>
       </div>
       <p className="m-0 text-sm">{line}</p>
       <p className="m-0 text-[13px] text-muted">
-        {result.kind === "checked" && !result.ok
-          ? t("highBody", { max: result.maxPercent })
-          : t("rule", { max: margins.planMaxPercent })}
+        {result.kind === "lifetime"
+          ? t("lifetimeBody")
+          : t(refused ? "highBody" : "rule", { max: margins.planMaxPercent })}
       </p>
     </div>
   );
@@ -154,7 +136,7 @@ export function PlanAi({
   creditsOn,
   ragOn,
   margins,
-  priceUsd,
+  money,
 }: {
   ai: PlanAiDraft;
   onChange: (next: PlanAiDraft) => void;
@@ -165,14 +147,15 @@ export function PlanAi({
   ragOn: boolean;
   /** `null`: the margins are not known (the module credits is off, or the backend did not answer). */
   margins: MarginsView | null;
-  /** The price of one period in dollars (0: free; `null`: not known yet). */
-  priceUsd: number | null;
+  /** What the plan charges, with the discounts that are being typed. */
+  money: PlanMoney;
 }) {
   const t = useTranslations("billing.editor.ai");
   const issueOf = (field: string) => issues.find((item) => item.field === field);
   const set = <K extends keyof PlanAiDraft>(key: K, value: PlanAiDraft[K]) => {
     onChange({ ...ai, [key]: value });
   };
+  const help = useFieldHelp("ai");
   const times = rolloverTimes(ai);
   return (
     <div className="flex flex-col gap-4" data-testid="plan-ai">
@@ -180,6 +163,7 @@ export function PlanAi({
         testId="plan-ai-advanced"
         title={t("advanced")}
         hint={t("advancedHint")}
+        help={help("advanced", t("advanced"))}
         checked={ai.advanced}
         onChange={(value) => {
           set("advanced", value);
@@ -190,6 +174,7 @@ export function PlanAi({
           <WholeField
             testId="plan-ai-credits"
             label={t("credits")}
+            help={help("credits", t("credits"))}
             hint={t("creditsHint")}
             value={ai.credits}
             issue={issueOf("ai.credits")}
@@ -200,6 +185,7 @@ export function PlanAi({
           <WholeField
             testId="plan-ai-rollover"
             label={t("rollover")}
+            help={help("rollover", t("rollover"))}
             hint={times === null ? t("rolloverHint") : t("rolloverTimes", { times })}
             value={ai.rollover}
             issue={issueOf("ai.rollover")}
@@ -210,6 +196,7 @@ export function PlanAi({
           <WholeField
             testId="plan-ai-overage"
             label={t("overage")}
+            help={help("overage", t("overage"))}
             hint={t("overageHint")}
             value={ai.overage}
             issue={issueOf("ai.overage")}
@@ -224,6 +211,7 @@ export function PlanAi({
           <WholeField
             testId="plan-ai-documents"
             label={t("documents")}
+            help={help("documents", t("documents"))}
             hint={t("noLimitHint")}
             value={ai.documents}
             issue={issueOf("ai.documents")}
@@ -234,6 +222,7 @@ export function PlanAi({
           <WholeField
             testId="plan-ai-storage"
             label={t("storageMb")}
+            help={help("storageMb", t("storageMb"))}
             hint={t("noLimitHint")}
             value={ai.storageMb}
             issue={issueOf("ai.storageMb")}
@@ -252,6 +241,7 @@ export function PlanAi({
               testId={`plan-ai-piece-${piece}`}
               title={t(`piece.${piece}`)}
               hint={t(`pieceHint.${piece}`)}
+              help={help(piece, t(`piece.${piece}`))}
               checked={ai.pieces.includes(piece)}
               onChange={(value) => {
                 set(
@@ -263,9 +253,7 @@ export function PlanAi({
           ))}
         </div>
       )}
-      {creditsOn && margins !== null ? (
-        <LossCheck ai={ai} margins={margins} priceUsd={priceUsd} />
-      ) : null}
+      {creditsOn && margins !== null ? <LossCheck ai={ai} margins={margins} money={money} /> : null}
     </div>
   );
 }

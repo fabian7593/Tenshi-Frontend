@@ -162,7 +162,8 @@
       "lifetime_plan": "Você já tem este plano para sempre: não há nada a pagar.",
       "no_payment_method": "Para pagar sozinho é preciso um cartão principal que possa ser cobrado. Adicione um nos seus métodos de pagamento.",
       "auto_pay_unavailable": "Esta forma de pagamento não está disponível no seu plano.",
-      "payment_failed": "O cartão foi recusado. Confira ou use outro."
+      "payment_failed": "O cartão foi recusado. Confira ou use outro.",
+      "ai_at_a_loss": "Com este preço, a IA do plano poderia custar mais do que ele deixa. Aumente o preço, reduza o desconto ou dê menos créditos."
     },
     "changedTitle": "Você mudou de empresa ou de conta em outra aba",
     "changedBody": "Este arquivo é da outra. Abra-o de novo na página dele."

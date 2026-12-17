@@ -255,7 +255,7 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
     // A file (a PDF): the bytes of a good answer are handed over as they are; an error answer is read as text below
     if (call.binary === true && response.ok) {
       try {
-        const bytes = await readBytesLimited(response, maxBytes);
+        const bytes = await readBytesLimited(response, call.maxResponseBytes ?? maxBytes);
         if (bytes === null)
           return err({
             kind: "invalid_response",

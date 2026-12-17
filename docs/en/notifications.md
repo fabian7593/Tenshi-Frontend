@@ -1,28 +1,35 @@
 # Notifications: the bell and the texts you write
 
 What the app sends to a person: a line in the **bell** and, when the notification asks for it, an **email**. This guide has
-two parts: the notices about money that arrive by themselves, and the notifications your platform writes, with **one version
+two parts: the notices that arrive by themselves, and the notifications your platform writes, with **one version
 for each language**. The screens exist only where the backend has the module **notification** on.
 
 ## The bell
 
 The bell of the top bar shows the newest notices, and **Account > Notifications** (`/account/notifications`) the whole list. Each notice has an
 icon of its kind and opens the page where you can act on it: the backend sends the address with the notice, so the web never
-guesses. A notice without an address is only read.
+guesses. A notice without an address is only read. Someone can be in several companies, so a notice about one of them (its plan,
+its credits, its domain) opens **that** company first and then the page.
 
 ### The notices about the plan
 
 They arrive in the bell and by email, in the language of each person, to whoever can act on them:
 
-| Notice                         | When it arrives                                                             | It opens                     |
-| ------------------------------ | --------------------------------------------------------------------------- | ---------------------------- |
-| **Your plan is active**        | A plan was bought, or a free trial became a paid plan                       | Billing                      |
-| **Your plan changed**          | It went up today, or a smaller plan was chosen for a later day              | Billing                      |
-| **Your plan ends on…**         | Someone canceled it: it says until when you keep it                         | Billing, where it is undone  |
-| **Your plan goes on**          | The cancellation was undone                                                 | Billing                      |
-| **Your plan ended**            | The day arrived: the account is back on the default plan                    | Billing                      |
-| **We refunded…**               | The platform gave money back                                                | Billing                      |
-| **Paused because of the plan** | Something did not fit a smaller plan, or the access of a person is on pause | The plans, or your companies |
+| Notice                                     | When it arrives                                                                        | It opens                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------- |
+| **Your plan is active**                    | A plan was bought, or a free trial became a paid plan                                  | Billing                       |
+| **Your plan changed**                      | It went up today, or a smaller plan was chosen for a later day                         | Billing                       |
+| **Your plan ends on…**                     | Someone canceled it: it says until when you keep it                                    | Billing, where it is undone   |
+| **Your plan goes on**                      | The cancellation was undone                                                            | Billing                       |
+| **Your plan ended**                        | The day arrived: the account is back on the default plan                               | Billing                       |
+| **We refunded…**                           | The platform gave money back                                                           | Billing                       |
+| **Your plan renews on…**                   | A plan of 6 months or more will be charged by itself: the day, the amount and the card | Billing, where it is canceled |
+| **Your plan ends on…, and does not renew** | It was paid in advance and the time is running out                                     | The plans                     |
+| **Pay your plan before…**                  | You pay each period by hand, and the next one is near                                  | Billing                       |
+| **We could not charge your plan**          | A charge failed: until when the plan works                                             | Billing                       |
+| **We received your transfer**              | The platform approved it                                                               | Billing                       |
+| **We could not confirm your transfer**     | The platform rejected it: the reason and what to do                                    | Billing                       |
+| **Paused because of the plan**             | Something did not fit a smaller plan, or the access of a person is on pause            | The plans, or your companies  |
 
 One notice for each fact: canceling right now sends only «ended», and a plan replaced by another one sends nothing about the
 old one.
@@ -34,6 +41,28 @@ can), so nobody gets two emails about the same thing.
 
 **Is this the same as the banner?** No. The [banner](notices.md) is what is true **now** and asks for something (a payment
 that failed). The bell is the **history** of what happened. A failed payment shows in both, and that is fine.
+
+### The notices about your access, the credits and the platform
+
+| Notice                                   | When it arrives                                                    | To whom                                  | It opens                          |
+| ---------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------- | --------------------------------- |
+| **You now have access to…**              | Somebody added you to a company without an invitation              | you                                      | Your companies                    |
+| **Your access to… is on pause**          | Somebody put it on pause                                           | you                                      | Your companies                    |
+| **You have access to… again**            | It is back                                                         | you                                      | Your companies                    |
+| **You no longer have access to…**        | Somebody took you out of the company                               | you                                      | Your companies                    |
+| **You are now the owner of…**            | The company was handed over to you                                 | the new owner                            | Your companies                    |
+| **You are no longer the owner of…**      | The company has another owner                                      | the one before                           | Your companies                    |
+| **… ran out of AI credits**              | A call did not fit. Once, until more come in                       | the owners and admins of the company     | Credits                           |
+| **… AI credits expire on…**              | Credits that were bought are about to expire                       | who pays                                 | Credits                           |
+| **… sent a transfer of…: review it**     | A customer uploaded the receipt                                    | who manages the payments of the platform | The payment                       |
+| **The payment… needs you to look at it** | A wrong amount, or a refund the provider refused                   | who manages the payments of the platform | The payment                       |
+| **The AI of… is not answering**          | The provider refuses the key, or your account there has no balance | the super admins                         | nothing: the text says what to do |
+
+_Example._ Acme has 3 credits left and Ana asks for something that needs 12. Ana sees the [sheet](credits.md) at that moment. Luis, the owner, is in another company of his: the bell tells him «Acme ran out of AI credits», and the button takes him to the credits of Acme.
+
+**And the security ones?** «Your password was changed», a new email, 2FA turned off or a locked account go **only by email**, never in the bell: if somebody else got in, the bell is the first thing they would see and clear. Nobody can turn them off.
+
+**Can a person choose which ones to receive?** Yes, in the backend (`notification_channels` in `PUT /me/preferences`, by notice and by channel). The template has **no screen** for it yet: if your customers ask for it, build one on that route. The complete list, with the setting of each notice, is in the guide «Notifications and email» of the backend, under «Which notices does your SaaS send?».
 
 ## The notifications of your platform
 

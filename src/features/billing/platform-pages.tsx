@@ -142,6 +142,7 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
           margins?.ok === true
             ? {
                 worstUsdPerCredit: margins.value.worstUsdPerCredit,
+                worstUsdPerCreditStandard: margins.value.worstUsdPerCreditStandard,
                 planMaxPercent: margins.value.planMaxPercent,
                 plan: plan === null ? null : (margins.value.plans.get(plan.id) ?? null),
               }
@@ -164,6 +165,7 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
         creditsOn={creditsOn}
         ai={ai}
         seats={!saas.companies ? "none" : saas.seats ? "on" : "off"}
+        agencies={saas.companies && saas.subAccounts}
         languages={capabilityList(capabilities, "languages")}
         can={{
           create: can(context, "plan.create"),

@@ -11,6 +11,8 @@ import { createAutoPayMock } from "./auto-pay";
 import { createCreditsMock } from "./credits";
 import { createPaymentMethodsMock } from "./payment-methods";
 import { createMetricsMock } from "./metrics";
+import { createReportsMock } from "./reports";
+import { createSchedulesMock } from "./schedules";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
 import { enforce } from "./plan-fit";
@@ -124,6 +126,8 @@ export function createMockBackend(options: MockOptions) {
   const autoPay = createAutoPayMock();
   const methods = createPaymentMethodsMock();
   const metrics = createMetricsMock();
+  const reports = createReportsMock();
+  const schedules = createSchedulesMock(ai.taskTitle);
   const plans = createPlansMock(payments.providers, () => config.languages);
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability, () => config.languages);
@@ -328,7 +332,11 @@ export function createMockBackend(options: MockOptions) {
               reason: visit.reason,
               organization_id: visit.organizationId,
             },
-      permissions: Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
+      permissions: [
+        ...Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
+        ...(reports.uses(session.user.email) ? [{ key: "report.use", scope: "all" }] : []),
+        ...(schedules.isOn() ? [{ key: "schedule.use", scope: "own" }] : []),
+      ],
       ...intents.context(session.user.email),
       ui: session.user.ui,
       modules: [
@@ -337,6 +345,8 @@ export function createMockBackend(options: MockOptions) {
         ),
         // The AI and its sources (the module rag) go together in the mock
         ...(ai.isOn() ? ["ai", "rag"] : []),
+        ...(reports.isOn() ? ["reports"] : []),
+        ...(schedules.isOn() ? ["schedules"] : []),
       ],
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },
@@ -378,6 +388,8 @@ export function createMockBackend(options: MockOptions) {
       methods.reset();
       credits.reset();
       ai.reset();
+      reports.reset();
+      schedules.reset();
       autoPay.reset();
       metrics.reset();
       intents.reset();
@@ -460,6 +472,16 @@ export function createMockBackend(options: MockOptions) {
     if (path === "/__ai") {
       const body = await readBody(request);
       return send(response, 200, ai.control(body));
+    }
+    // The reports and the dashboards (`on`): off until a test turns them on
+    if (path === "/__reports") {
+      const body = await readBody(request);
+      return send(response, 200, reports.control(body));
+    }
+    // What runs by itself (`on`): off until a test turns it on
+    if (path === "/__schedules") {
+      const body = await readBody(request);
+      return send(response, 200, schedules.control(body));
     }
     // What a wallet does when the credits run out (`card`, `overage`, `pause`, `fail`)
     if (path === "/__auto-pay") {
@@ -723,16 +745,13 @@ export function createMockBackend(options: MockOptions) {
           "cache-control": "no-cache",
         });
         let written = 0;
-        let open = true;
-        response.on("close", () => {
-          if (!open) return;
-          open = false;
-          live.closed?.(written);
-        });
         const next = () => {
-          if (!open) return;
+          // (a write after the client left is ignored: the answer goes on to its end)
+          if (live.stopped?.() === true) {
+            response.end(live.ended?.(written) ?? "");
+            return;
+          }
           if (written === live.pieces.length) {
-            open = false;
             response.end(live.last?.() ?? "");
             return;
           }
@@ -1066,6 +1085,21 @@ export function createMockBackend(options: MockOptions) {
           )?.role ?? null,
     });
     if (aiReply !== null) return reply(aiReply);
+    const member = companies.store
+      .members()
+      .find((one) => one.email === session.user.email && one.organizationId === session.org);
+    const reportReply = reports.route(method, path, call.body, {
+      email: session.user.email,
+      organizationId: session.org,
+      role: member?.role ?? null,
+      manages: session.org !== null && company().permissions["ai.tasks"] !== undefined,
+    });
+    if (reportReply !== null) return reply(reportReply);
+    const scheduleReply = schedules.route(method, path, call.body, {
+      email: session.user.email,
+      organizationId: session.org,
+    });
+    if (scheduleReply !== null) return reply(scheduleReply);
     const autoPayReply = autoPay.route(
       call,
       {

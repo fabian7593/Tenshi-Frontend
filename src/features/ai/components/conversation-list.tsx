@@ -1,7 +1,7 @@
 "use client";
 
-import { MoreHorizontal, Plus } from "lucide-react";
-import Link from "next/link";
+import { LoaderCircle, MoreHorizontal, Plus } from "lucide-react";
+import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -50,12 +50,18 @@ function Row({
         aria-current={current ? "page" : undefined}
         onClick={onOpen}
         className={cn(
-          "min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-sm text-text no-underline hover:bg-surface-2",
+          "flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-text no-underline hover:bg-surface-2",
           current && "bg-accent-soft font-semibold text-accent",
         )}
         data-testid="chat-row"
       >
-        {row.title}
+        <span className="min-w-0 flex-1 truncate">{row.title}</span>
+        {row.answering ? (
+          <span className="shrink-0 text-accent" data-testid="chat-row-answering">
+            <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden />
+            <span className="sr-only">{t("answering")}</span>
+          </span>
+        ) : null}
       </Link>
       {rights.rename || rights.remove ? (
         <DropdownMenu>
@@ -106,6 +112,7 @@ export function ConversationList({
   onRenamed,
   onDeleted,
   onOpen,
+  onNew,
 }: {
   rows: readonly ConversationRow[];
   currentId: string | null;
@@ -113,6 +120,7 @@ export function ConversationList({
   onRenamed: (id: string, title: string) => void;
   onDeleted: (id: string) => void;
   onOpen: () => void;
+  onNew: () => void;
 }) {
   const t = useTranslations("ai.chat");
   const errors = useErrorText();
@@ -172,7 +180,14 @@ export function ConversationList({
   return (
     <nav aria-label={t("listLabel")} className="flex flex-col gap-3" data-testid="chat-list">
       <Button asChild variant="primary">
-        <Link href="/ai/chat" onClick={onOpen} data-testid="chat-new">
+        <Link
+          href="/ai/chat"
+          onClick={() => {
+            onOpen();
+            onNew();
+          }}
+          data-testid="chat-new"
+        >
           <Plus aria-hidden />
           {t("new")}
         </Link>

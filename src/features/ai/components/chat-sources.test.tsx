@@ -14,6 +14,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/ai/chat",
 }));
 vi.mock("../actions/chat", () => ({
+  conversationsAction: vi.fn(() => Promise.resolve({ ok: false })),
+  stopAnswerAction: vi.fn(() => Promise.resolve({ ok: true, stopped: true })),
   reloadConversationAction: vi.fn(),
   renameConversationAction: vi.fn(),
   deleteConversationAction: vi.fn(),
@@ -97,16 +99,27 @@ const choose = (over: Partial<KnowledgeRule> = {}): KnowledgeRule => ({
 });
 
 /** "Files first", each kind left to the person; the web off to start, 1 credit a search. */
+/** The app has its own test (chat-app.test.tsx): here its model is not fit. */
+const NO_APP: KnowledgeRule = choose({
+  available: false,
+  unavailableReason: "model_not_fit",
+  locked: true,
+  value: false,
+});
 const KNOWLEDGE: KnowledgeView = {
   rules: {
     sources: choose(),
     general: choose(),
     web: choose({ default: false, value: false }),
+    app: NO_APP,
   },
+  appLevel: "approve",
+  appTiers: {},
   scope: "company",
   custom: false,
   canEdit: false,
   webCredits: 1,
+  webSource: "web",
   updatedAt: null,
 };
 
@@ -208,6 +221,7 @@ describe("the sources in the chat", () => {
             locked: true,
             value: false,
           }),
+          app: NO_APP,
         },
       },
     });
@@ -327,6 +341,7 @@ describe("the sources in the chat", () => {
         id: "c-2",
         title: "Prices",
         updatedAt: new Date().toISOString(),
+        answering: false,
         readOnly: false,
         summary: null,
         messages: [
@@ -343,6 +358,12 @@ describe("the sources in the chat", () => {
             webCredits: 0,
             rulesCredits: 0,
             outOfBounds: null,
+            tools: [],
+            cards: [],
+            unconfirmed: false,
+            runId: null,
+            run: null,
+            task: null,
           },
           {
             id: 2,
@@ -368,6 +389,12 @@ describe("the sources in the chat", () => {
             webCredits: 1,
             rulesCredits: 0,
             outOfBounds: null,
+            tools: [],
+            cards: [],
+            unconfirmed: false,
+            runId: null,
+            run: null,
+            task: null,
           },
         ],
       },
@@ -389,6 +416,7 @@ describe("the sources in the chat", () => {
         id: "c-1",
         title: "Returns",
         updatedAt: new Date().toISOString(),
+        answering: false,
         readOnly: false,
         summary: null,
         messages: [
@@ -405,6 +433,12 @@ describe("the sources in the chat", () => {
             webCredits: 0,
             rulesCredits: 0,
             outOfBounds: null,
+            tools: [],
+            cards: [],
+            unconfirmed: false,
+            runId: null,
+            run: null,
+            task: null,
           },
           {
             id: 2,
@@ -430,6 +464,12 @@ describe("the sources in the chat", () => {
             webCredits: 0,
             rulesCredits: 0,
             outOfBounds: null,
+            tools: [],
+            cards: [],
+            unconfirmed: false,
+            runId: null,
+            run: null,
+            task: null,
           },
         ],
       },
@@ -455,6 +495,7 @@ describe("the sources in the chat", () => {
         id: "c-1",
         title: "Contract",
         updatedAt: new Date().toISOString(),
+        answering: false,
         readOnly: false,
         summary: null,
         messages: [],
@@ -489,6 +530,7 @@ describe("the sources in the chat", () => {
         id: "c-1",
         title: "Contract",
         updatedAt: new Date().toISOString(),
+        answering: false,
         readOnly: false,
         summary: null,
         messages: [],

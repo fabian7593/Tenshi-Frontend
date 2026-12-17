@@ -179,6 +179,7 @@ const walletWire = z.object({
   balance: z.number().int(),
   reserved: z.number().int(),
   available: z.number().int(),
+  total: z.number().int(),
   expiring_soon: z.array(z.object({ credits: z.number().int(), expires_at: z.string() })),
 });
 

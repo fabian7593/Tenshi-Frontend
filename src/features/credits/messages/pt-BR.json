@@ -195,7 +195,7 @@
         "description": "Quantos créditos custa cada ação do app.",
         "where": "De onde vêm estas ações?",
         "tipLabel": "Mais sobre as ações",
-        "tip": "O código do app decide quais ações existem. Aqui você só muda quanto custa cada uma, o nome ou se ela cobra.",
+        "tip": "O código do app decide quais ações existem: trabalho da IA vendido a um preço fixo, como “Escrever a descrição de um produto”. Aqui você só muda quanto custa cada uma, o nome ou se ela cobra. Baixar um relatório ou abrir um painel nunca custa créditos.",
         "empty": "Nenhuma ação do app custa créditos.",
         "action": "Ação",
         "credits": "Créditos",
@@ -280,6 +280,71 @@
         "done": "O ajuste foi feito. O novo saldo é de {balance} créditos ({available} disponíveis).",
         "loadError": "Não foi possível carregar a carteira.",
         "retryNote": "Se a conexão falhar, pressione Ajustar de novo: a mesma tentativa nunca é aplicada duas vezes."
+      }
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Exemplo",
+      "pack": {
+        "name": {
+          "text": "O que o cliente lê ao escolher e pagar o pacote. Os créditos aparecem ao lado, então basta uma palavra curta.",
+          "example": "Inicial"
+        },
+        "credits": {
+          "text": "O que é somado ao saldo do cliente quando o pagamento é confirmado. Com as tarifas que o Tenshi traz, uma pergunta normal à IA gasta cerca de 2.",
+          "example": "500"
+        },
+        "price": {
+          "text": "É pago uma vez, não todo mês. Não é possível salvar um pacote que venda os créditos por menos do que a IA custa para você."
+        },
+        "currency": {
+          "text": "A moeda com que o cliente paga. Seu provedor de pagamentos precisa aceitá-la."
+        },
+        "sortOrder": {
+          "text": "O lugar do pacote na lista que o cliente vê. O normal é ir do menor para o maior."
+        },
+        "isActive": {
+          "text": "Ligado: os clientes podem comprá-lo. Desligado: ele sai da lista, e quem já comprou mantém os créditos."
+        }
+      },
+      "price": {
+        "credits": {
+          "text": "O que cada uso desconta do saldo do cliente, sempre o mesmo valor. Defina acima do que a IA custa para você naquela vez; se a ação falhar, nada é cobrado.",
+          "example": "5"
+        },
+        "isActive": {
+          "text": "Ligado: cada uso custa este preço. Desligado: este preço não é cobrado, e a IA que a ação usa é cobrada como qualquer outro uso da IA."
+        },
+        "name": {
+          "text": "O que o cliente lê na lista de preços e no histórico de créditos.",
+          "example": "Escrever a descrição de um produto"
+        },
+        "description": {
+          "text": "Uma linha abaixo do nome: o que o cliente recebe por esses créditos.",
+          "example": "A IA escreve o texto de um produto para sua loja"
+        }
+      },
+      "rate": {
+        "provider": {
+          "text": "A empresa que oferece o modelo de IA, escrita como na configuração de IA do seu app. Uma tarifa com o nome exato vale mais que uma com *.",
+          "example": "anthropic"
+        },
+        "model": {
+          "text": "O nome exato do modelo nesse provedor. Dê uma tarifa própria a um modelo que custe mais que os outros para você; os demais usam a tarifa padrão.",
+          "example": "claude-opus-4-5"
+        },
+        "input": {
+          "text": "O que a IA lê: a pergunta, a conversa e os arquivos. Um token é um pedaço de palavra, e cada chamada cobra só os que usou.",
+          "example": "250"
+        },
+        "output": {
+          "text": "O que a IA escreve. Custa mais para você do que ler, então este número costuma ser várias vezes o de entrada.",
+          "example": "1250"
+        },
+        "cached": {
+          "text": "O que a IA já tinha lido há pouco, como o início de uma conversa longa. Muitos provedores cobram menos por isso, e aqui você pode repassar esse desconto ao cliente.",
+          "example": "25"
+        }
       }
     }
   }

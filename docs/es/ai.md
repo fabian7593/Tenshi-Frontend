@@ -1,25 +1,27 @@
 # IA: chat, niveles, planes y topes del mes
 
-Cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la gasta dentro de la empresa. Esta página crece con
-la fase 3 (después viene el uso). Todo esto es **opcional**: una app sin el módulo
-`ai` no muestra nada de esto, sin menú vacío ni dirección muerta.
+El chat, los archivos que lee la IA, los agentes y las tareas; cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la
+gasta dentro de la empresa. Esta página crece con la fase 3 (después viene el uso). Todo esto es **opcional**: una app sin el módulo
+`ai` no muestra nada de esto, sin menú vacío ni dirección muerta. Lo que corre solo a una hora está en [Programados](schedules.md).
 
-| Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| módulo `ai` apagado                      | nada de la IA                                                                   | sin pestaña **IA**, `/org/ai` da 404, sin sección de IA en planes |
-| módulo `ai` encendido, `credits` apagado | la IA sin créditos (modelos gratis, sin topes)                                  | la sección de IA del editor de planes sin créditos ni revisión    |
-| módulos `ai` y `credits` encendidos      | créditos por plan, topes del mes, la revisión «¿Este plan puede perder plata?»  | pestaña **IA** (área Empresa) y la sección de IA completa         |
-| `CREDITS.CAPS.ENABLED` = `false`         | sin topes del mes: la empresa gasta sus créditos libremente                     | la pestaña **IA** dice que los topes están apagados               |
-| `AI.PLAN_FEATURES` (lista)               | las piezas de la IA que se venden por plan (`agents`, `complete`, `share`, ...) | un interruptor por pieza en el editor de planes                   |
-| `AI.FREE_PLAN_PAID_MODELS` = `packs`     | un plan gratis usa los modelos de pago solo con créditos comprados              | —                                                                 |
-| `AI.FREE_PLAN_PAID_MODELS` = `never`     | un plan gratis usa solo los modelos que no cuestan nada                         | —                                                                 |
-| `AI.MARGIN.PLAN_MAX_PERCENT` (35)        | lo máximo del precio de un plan que puede costar su IA en el peor caso          | el tope de la revisión en el editor de planes                     |
-| `AI.FEATURES.CHAT` = `false`             | sin chat                                                                        | sin **Chat** en el menú, `/ai/chat` da 404                        |
-| `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                 |
-| módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                |
-| `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                 |
-| `AI.FEATURES.ATTACHMENTS` = `false`      | sin archivos adjuntos a una conversación                                        | sin **Adjuntar un archivo** en el chat                            |
-| `AI.RULES.CHECK.ENABLED` = `false`       | las reglas revisan solo palabras y competidores, no el tema                     | la tarjeta **Reglas de la IA** lo dice                            |
+| Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| módulo `ai` apagado                      | nada de la IA                                                                   | sin pestaña **IA**, `/org/ai` da 404, sin sección de IA en planes        |
+| módulo `ai` encendido, `credits` apagado | la IA sin créditos (modelos gratis, sin topes)                                  | la sección de IA del editor de planes sin créditos ni revisión           |
+| módulos `ai` y `credits` encendidos      | créditos por plan, topes del mes, la revisión «¿Este plan puede perder plata?»  | pestaña **IA** (área Empresa) y la sección de IA completa                |
+| `CREDITS.CAPS.ENABLED` = `false`         | sin topes del mes: la empresa gasta sus créditos libremente                     | la pestaña **IA** dice que los topes están apagados                      |
+| `AI.PLAN_FEATURES` (lista)               | las piezas de la IA que se venden por plan (`agents`, `complete`, `share`, ...) | un interruptor por pieza en el editor de planes                          |
+| `AI.FREE_PLAN_PAID_MODELS` = `packs`     | un plan gratis usa los modelos de pago solo con créditos comprados              | —                                                                        |
+| `AI.FREE_PLAN_PAID_MODELS` = `never`     | un plan gratis usa solo los modelos que no cuestan nada                         | —                                                                        |
+| `AI.MARGIN.PLAN_MAX_PERCENT` (35)        | lo máximo del precio de un plan que puede costar su IA en el peor caso          | el tope de la revisión en el editor de planes                            |
+| `AI.FEATURES.CHAT` = `false`             | sin chat                                                                        | sin **Chat** en el menú, `/ai/chat` da 404                               |
+| `AI.CHAT.ON_LEAVE` = `stop`              | irse del chat detiene la respuesta (por defecto, `finish`, sigue)               | [Si te vas mientras responde](#si-te-vas-mientras-responde)              |
+| `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                        |
+| `AI.WEB.PROVIDER`                        | dónde busca la IA afuera: en ninguna parte, en Wikipedia o en toda la web       | **Web** o **Wikipedia** en lo que usa la IA: [cuál](#dónde-busca-la-web) |
+| módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                       |
+| `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                        |
+| `AI.FEATURES.ATTACHMENTS` = `false`      | sin archivos adjuntos a una conversación                                        | sin **Adjuntar un archivo** en el chat                                   |
+| `AI.RULES.CHECK.ENABLED` = `false`       | las reglas revisan solo palabras y competidores, no el tema                     | la tarjeta **Reglas de la IA** lo dice                                   |
 
 La web no lee esto de su propia configuración: pregunta `GET /ai/features`, `GET /ai/tiers` y `GET /me/context`, y manda
 el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
@@ -33,21 +35,22 @@ el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
 Menú **Chat** (área Espacio de trabajo), para quien puede usar la IA (`ai.create`). Con empresas es el chat de la empresa
 en la que entraste: las conversaciones son tuyas, dentro de esa empresa.
 
-| Pieza                   | Qué hace                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Conversaciones          | **Nueva conversación**, las de **Hoy** y las de **Antes**. Cada una se renombra o se borra para siempre desde su menú (⋯). En el teléfono se abren desde **Conversaciones**.                                                                                                                                                                                                              |
-| Respuesta en vivo       | La respuesta se escribe mientras llega, a un ritmo parejo (unas palabras a la vez, nunca lejos de lo que llegó), y la página sigue su final; subir a leer lo detiene, y **Ir al final** (↓) vuelve. **Detener** la corta: lo escrito se queda, marcado **Detenida**, y solo eso se cobra.                                                                                                 |
-| Costo de cada respuesta | Debajo de cada respuesta, los créditos que gastó («4 créditos») y **Por qué costó esto** (i): los tokens que el modelo leyó (la pregunta, lo anterior de la conversación y las instrucciones) y escribió, con un enlace a **Cómo cobra la IA** en `/credits`. Debajo de la caja, los créditos que quedan; la ficha de la barra de arriba los vuelve a leer cuando se cobra una respuesta. |
-| Otra respuesta          | Solo en la última respuesta: la misma pregunta otra vez, y la respuesta nueva toma el lugar de la vieja. Se cobran las dos; la vieja ya no se muestra.                                                                                                                                                                                                                                    |
-| Copiar                  | Copia la respuesta tal como se escribió (Markdown).                                                                                                                                                                                                                                                                                                                                       |
-| Útil / No útil          | **No útil** pregunta por qué (los motivos de `AI.FEEDBACK.REASONS`) y un comentario opcional. Si vuelves a tocar el voto, lo quitas.                                                                                                                                                                                                                                                      |
-| Citas                   | Cuando la respuesta usó las fuentes o un archivo adjunto: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes. Cada una abre el párrafo que la IA leyó (ver abajo).                                                                                                                                                                                                              |
-| Contexto                | Un anillo junto al nivel dice qué tan llena va la conversación para el modelo (ver abajo).                                                                                                                                                                                                                                                                                                |
-| Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae.                                                                                                                                                                                                                                                                                                                 |
+| Pieza                   | Qué hace                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversaciones          | **Nueva conversación**, las de **Hoy** y las de **Antes**. Una pregunta pone su conversación de primera en la lista enseguida, con **Respondiendo…** mientras la IA trabaja. Cada una se renombra o se borra para siempre desde su menú (⋯). En el teléfono se abren desde **Conversaciones**.                                                                                |
+| Respuesta en vivo       | La respuesta se escribe mientras llega, a un ritmo parejo (unas palabras a la vez, nunca lejos de lo que llegó), y la página sigue su final; subir a leer lo detiene, y **Ir al final** (↓) vuelve. **Detener** la corta: lo escrito se queda, marcado **Detenida**, y solo eso se cobra. Si todavía no había escrito nada, la pregunta vuelve a la caja y no se guarda nada. |
+| Costo de cada respuesta | Debajo de cada respuesta, los créditos que gastó («4 créditos») y **Por qué costó esto** (i): los tokens que el modelo leyó (la pregunta, lo anterior de la conversación y las instrucciones) y escribió, con un enlace a **Cómo cobra la IA** en `/credits`.                                                                                                                 |
+| Lo que queda            | Debajo de la caja, desde un chat nuevo: «Te quedan 350 créditos (70 %)», de los créditos de este período y los paquetes. Abre `/credits`. Por debajo del 10 % cambia de color. Cuando se cobra una respuesta baja enseguida, y también la ficha de la barra de arriba.                                                                                                        |
+| Otra respuesta          | Solo en la última respuesta: la misma pregunta otra vez, y la respuesta nueva toma el lugar de la vieja. Se cobran las dos; la vieja ya no se muestra.                                                                                                                                                                                                                        |
+| Copiar                  | Copia la respuesta tal como se escribió (Markdown).                                                                                                                                                                                                                                                                                                                           |
+| Útil / No útil          | **No útil** pregunta por qué (los motivos de `AI.FEEDBACK.REASONS`) y un comentario opcional. Si vuelves a tocar el voto, lo quitas.                                                                                                                                                                                                                                          |
+| Citas                   | Cuando la respuesta usó las fuentes o un archivo adjunto: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes. Cada una abre el párrafo que la IA leyó (ver abajo).                                                                                                                                                                                                  |
+| Contexto                | **Memoria** y un anillo arriba, también en un chat nuevo: qué tan llena va la conversación para el modelo (ver abajo).                                                                                                                                                                                                                                                        |
+| Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae.                                                                                                                                                                                                                                                                                                     |
 
 Cómo funciona: el navegador le pide a la web (`POST /ai/chat/stream`); la web le pide al backend con el token de la
 sesión y pasa la respuesta tal como llega (Server-Sent Events), así el token nunca llega al navegador. Una conversación
-nueva toma su dirección (`/ai/chat/<id>`) con las primeras palabras de la respuesta, así una recarga la conserva. Una
+nueva toma su dirección (`/ai/chat/<id>`) apenas se manda la pregunta, así una recarga la conserva. Una
 conversación compartida contigo es de solo lectura (llega con compartir, paso 5).
 
 El ritmo parejo es `revealStep` en `chat-rules.ts` (al menos 2 caracteres por cuadro, todo lo que llegó en más o menos un
@@ -55,6 +58,37 @@ tercio de segundo, cortando al final de una palabra); con «reducir movimiento»
 llega. Seguir el final es `useStickToBottom`: la que se desplaza es la página, no una caja dentro de ella, así que el final
 de la página es donde la caja de la pregunta queda debajo de la última respuesta. Los tokens de cada respuesta vienen del
 backend (`usage` de cada mensaje, backend 3.1.16).
+
+### Si te vas mientras responde
+
+La respuesta se escribe en el servidor, no en la página. Por eso puedes ir a otra pantalla, empezar otra conversación, cerrar la pestaña o
+quedarte sin red: la respuesta sigue, y te espera en su conversación.
+
+_Ejemplo, paso a paso._
+
+1. Olga pregunta en un chat nuevo: «Escribe la oferta para Acme con nuestros precios». La conversación aparece enseguida en la lista, con
+   **Respondiendo…**.
+2. No espera. Abre **Fuentes**, o **Nueva conversación** y pregunta otra cosa ahí.
+3. Vuelve y abre la conversación. Si la IA sigue trabajando, dice **Pensando…** y la respuesta sale cuando está lista. Si ya terminó, la
+   respuesta está ahí.
+4. Al modelo se le preguntó una vez, y los créditos son los de una respuesta. Abrirla otra vez, o recargar, no cobra nada.
+
+| Qué pasa si…                                                | Entonces                                                                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Hace otra vez la misma pregunta mientras se responde        | No se pregunta dos veces: «Ya preguntaste esto y se está respondiendo. Aquí lo tienes.», y se abre esa conversación |
+| Pregunta otra cosa en una conversación que todavía responde | «Esta conversación todavía responde la pregunta anterior. Espera a que termine o detenla.»                          |
+| Quiere que se detenga                                       | **Detener**. Cerrar la página no la detiene                                                                         |
+| El servidor se detuvo a la mitad                            | La pregunta se queda: «Esta pregunta quedó sin respuesta.», con **Preguntar de nuevo**                              |
+| El modelo no escribió nada                                  | «Esta vez la IA no escribió nada. Pregunta de nuevo o dilo de otra forma.»                                          |
+
+**¿Cuál elijo? (`AI.CHAT.ON_LEAVE`, en el backend)**
+
+| Quieres                                             | Pon                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Que nadie pierda una respuesta por ir a otra página | `finish` (por defecto)                                                          |
+| Pagarle al modelo solo lo que alguien está mirando  | `stop`: irse termina la respuesta ahí; lo escrito se queda, y solo eso se cobra |
+
+Deja `finish`: es lo que la gente espera de un chat, y lo que hacen ChatGPT y Claude.
 
 ### Las fuentes y los archivos en el chat
 
@@ -66,6 +100,7 @@ Con el módulo `rag`, sobre la caja de la pregunta:
 | Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                           |
 | Nada en las fuentes        | Con **Solo los archivos**, cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Responder con lo que sabe** (la misma pregunta con el conocimiento general; no cuando la empresa lo mantiene apagado) y **Agregar un archivo** (`/ai/sources`).                                                                                        |
 | **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, use lo que use el chat. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
+| El nombre de un adjunto    | Abre lo que la IA lee de él, y **Descargar** se lleva el archivo. Solo puede el dueño de la conversación: mira [abrir y descargar un archivo](#abrir-y-descargar-un-archivo).                                                                                                                                                                                                                                          |
 | **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                            |
 | Quitar (×)                 | Quita un adjunto para siempre (la conversación conserva sus respuestas).                                                                                                                                                                                                                                                                                                                                               |
 
@@ -85,7 +120,7 @@ llega al navegador) y la cola lee su texto antes de adjuntarlo.
 
 ### Lo que usa la IA
 
-**Usa: Primero los archivos** sobre la caja abre tres interruptores. Cada tipo es una de tres cosas, que decide la empresa
+**Usa: Primero los archivos** sobre la caja abre sus interruptores (los archivos, el conocimiento general, la web y [la app](#el-chat-usa-la-app)). Cada tipo es una de tres cosas, que decide la empresa
 en [`/org/ai`](#la-ia-de-una-empresa-orgai): apagado, encendido o a elección de cada persona (con cómo empieza). Un tipo
 que decide la empresa muestra un candado y **Lo decide tu empresa**; un tipo que la plataforma o el plan no tienen (la web
 sin búsqueda configurada) no se ofrece. El último tipo encendido no se puede apagar. La elección se guarda en este
@@ -109,14 +144,104 @@ dispositivo.
 - **La web.** Una cita de la web es un enlace que abre su página en otra pestaña (`rel="noopener noreferrer"`); abierta
   como número muestra lo que encontró la búsqueda y **Abrir la página**. Cada búsqueda cuesta créditos (`ai.web_search`,
   1 por defecto): el interruptor dice cuántos, y el costo de la respuesta los incluye («Incluye 1 crédito de la búsqueda
-  en la web»). La pregunta va a los buscadores de la plataforma: la empresa enciende la web sabiéndolo.
+  en la web»). La pregunta va al buscador de la plataforma, nunca quién la hace: la empresa enciende la web sabiéndolo.
 - **Rechazos.** Una elección contra un candado (la empresa lo cambió con la página abierta) pide recargar; una búsqueda en
   la web que falló pide volver a preguntar o apagar la web. La pregunta vuelve a la caja.
+
+#### ¿Dónde busca la web?
+
+La plataforma lo elige para todos en el backend (`AI.WEB.PROVIDER`). La persona solo ve un interruptor, con el nombre de lo que busca:
+**Web** cuando es toda la web, **Wikipedia** cuando es solo eso.
+
+| `AI.WEB.PROVIDER`    | Dónde busca                                 | Qué necesita                                                               | Qué te cuesta                                                                 |
+| -------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `none` (por defecto) | En ninguna parte: el interruptor no está    | Nada                                                                       | Nada                                                                          |
+| `wikipedia`          | En Wikipedia, en el idioma de la persona    | Sin clave. Di quién eres en `AI.WEB.CONTACT`                               | Nada                                                                          |
+| `tavily`             | En toda la web                              | La clave de Tavily, en el entorno del backend (`TENSHI_AI_TAVILY_API_KEY`) | Trae una cantidad gratis de búsquedas cada mes; después se paga cada búsqueda |
+| `claude`             | En toda la web, y busca Anthropic por ti    | Un perfil de IA de Anthropic con su clave (`AI.WEB.PROFILE`)               | Unos US$10 por cada 1.000 búsquedas, y el texto que lee                       |
+| `searxng`            | Lo que encuentra tu propio servidor SearXNG | Tu servidor (`AI.WEB.BASE_URL`)                                            | Tu servidor                                                                   |
+
+Cualquiera funciona con cualquier modelo en el chat, también uno local: uno busca, y tu modelo escribe la respuesta con lo que se encontró.
+
+**¿Cuál elijo?**
+
+| Quieres                                      | Elige       | Ejemplo de una pregunta que contesta      |
+| -------------------------------------------- | ----------- | ----------------------------------------- |
+| Empezar hoy, sin clave y sin pagar           | `wikipedia` | «¿Qué es una factura electrónica?»        |
+| Noticias, precios y horarios al menor costo  | `tavily`    | «¿A cuánto está el dólar hoy?»            |
+| Lo mismo, y ya pagas Claude                  | `claude`    | «¿Qué cambió en la ley laboral este año?» |
+| Que ninguna pregunta salga de tus servidores | `none`      | —                                         |
+
+Empieza con `wikipedia` y cambia cuando alguien pida noticias: Wikipedia no tiene precios, ni noticias, ni horarios. Antes de ofrecer una
+búsqueda que tú pagas, mira su precio en créditos (`/platform/credit-prices`): con `claude`, el backend deja la web apagada mientras ese
+precio no cubra el costo; con `tavily` no, así que ponlo tú y pruébalo primero con tu clave. Los números están en
+`docs/es/modules/ai-and-agents.md` del backend.
 
 > **¿Es estándar?** Sí. Microsoft 365 Copilot tiene la política de administrador «Allow web search in Copilot» y un
 > interruptor de web para cada persona mientras está permitido; Copilot Studio tiene «Allow ungrounded responses». ChatGPT y
 > Claude encienden la búsqueda en la web por chat y citan las páginas; NotebookLM responde solo con las fuentes. «Primero
 > los archivos» es lo que la mayoría usa por defecto para un equipo.
+
+### El chat usa la app
+
+Con **La app** encendida en **Usa: …** (dice **Usa: Primero los archivos + la app**), una pregunta puede trabajar en la app:
+«¿quién está en mi equipo?», «invita a ana@example.com». La IA usa las mismas herramientas que los agentes, con los
+permisos de la persona.
+
+- **Lo que solo lee corre solo.** Mientras busca, la respuesta dice **En la app: Listar los miembros…**; debajo de la
+  respuesta, **Usó la app: Listar los miembros**.
+- **Lo que cambia algo pregunta primero, en la conversación.** Una tarjeta, **Necesita tu aprobación**, muestra exactamente lo
+  que va a hacer, con palabras: la acción y sus valores, nunca una dirección técnica. Es una ejecución: la misma tarjeta está en
+  [**Ejecuciones**](#los-agentes-aiagents-y-airuns), y decidirla en un lugar la decide en los dos. **Ver los pasos** la abre.
+  No existe «aprobar siempre».
+
+  _Ejemplo._ «Invita a ana@example.com». La tarjeta dice: **Acción** Invitar a un miembro, **Correo** ana@example.com, **Rol** Miembro.
+
+  | Pulsas            | Qué pasa                                                                                                                                                             |
+  | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | **Aprobar**       | Hace exactamente eso                                                                                                                                                 |
+  | **Pedir cambios** | Escribes qué cambiar, «con el rol de administrador», y **Enviar el cambio**. Todavía no se hace nada: la IA lo propone otra vez con tu cambio, y tú decides otra vez |
+  | **Rechazar**      | No se hace                                                                                                                                                           |
+
+  ¿Cuál elijo? **Pedir cambios** cuando la idea está bien y un detalle no: te ahorra escribir la pregunta otra vez.
+
+- **No puede decir que hizo lo que no hizo.** El backend revisa una respuesta que dice que cambió algo: si no se cambió nada,
+  el modelo la escribe otra vez, y si insiste la respuesta trae un aviso: **Con esta respuesta no se cambió nada en la
+  app, aunque lo diga**.
+- **Una pregunta de números viene con su gráfico.** «¿Cuántos créditos usó cada persona este mes?» responde con palabras y con el
+  gráfico debajo, para descargarlo o guardarlo en un tablero: mira [Reportes y tableros](reports.md#en-el-chat).
+- **Una respuesta vacía se vuelve a pedir.** Un modelo pequeño a veces termina sin escribir nada: el backend pregunta una vez
+  más, y si sigue vacía el chat lo dice en lugar de mostrar una caja en blanco.
+- **Cuando la app no se ofrece.** La empresa la apagó, el plan no la tiene, o el modelo no aprobó su examen: **Usa: …** no la
+  muestra, y `/org/ai` dice por qué.
+
+| Quieres                                         | En `/org/ai`, **La app**                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------- |
+| Un chat solo sobre documentos                   | **Apagado**                                                               |
+| Que consulte, y nunca cambie nada               | **Encendido** o **Cada persona elige**, con **Solo leer**                 |
+| Que también haga cosas, una por una con permiso | lo mismo, con **Leer, y cambiar con aprobación** (lo que viene al inicio) |
+
+**Tu app tiene una herramienta propia: ¿qué lee la gente?** Las palabras que tú le pongas. El backend declara la herramienta con un nombre
+técnico (`orders_remind`). La web busca ese nombre en los mensajes `ai.runs.tools`, y el de cada dato de una aprobación en `ai.runs.args`.
+Agrégalos en los mensajes de tu propio módulo, en todos los idiomas de la app. Por ejemplo, en `src/features/orders/messages/es.json`:
+
+```json
+{
+  "orders": { "title": "Pedidos" },
+  "ai": {
+    "runs": {
+      "tools": { "orders_remind": "Recordar un pedido a un cliente" },
+      "args": { "order_number": "Pedido" }
+    }
+  }
+}
+```
+
+Sin ellos la herramienta funciona igual, y la gente lee **Una acción de esta app** y **Detalle**: el nombre técnico nunca se muestra.
+Escríbelos antes de dejar que la IA cambie algo: quien lo aprueba necesita saber qué es.
+
+> **¿Es estándar?** Sí. Claude, ChatGPT y Microsoft 365 Copilot trabajan con herramientas dentro del chat y preguntan antes
+> de una acción que cambia algo.
 
 ### Lo que protege cada respuesta
 
@@ -149,14 +274,14 @@ Un modelo lee una cantidad limitada de texto a la vez (su **ventana**, en tokens
 instrucciones, lo anterior de la conversación y la pregunta, y guarda espacio para la respuesta. Una conversación larga
 la llena. Nada se corta sin avisar: ves qué tan llena va, y los mensajes más viejos se resumen cuando se acerca.
 
-| Pieza                     | Qué hace                                                                                                                                                                                                                                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| El medidor (anillo con %) | En el encabezado de una conversación tuya. Abre **El contexto de esta conversación**: lo que lee el modelo (instrucciones, resumen, mensajes) contra el espacio, los tokens guardados para la respuesta y cuándo resume la IA.                                                             |
-| **Resumir y seguir**      | En esa ventana: los mensajes más viejos pasan a un resumen corto, con lo que cuesta («Unos 2 créditos», o **Gratis**). Los últimos mensajes siempre quedan enteros; con muy pocos, dice que todavía no hay nada que resumir.                                                               |
-| La nota sobre la caja     | Cerca del punto (10 puntos antes de `AI.CHAT.CONTEXT.SUMMARY_AT`): «Esta conversación está casi llena…», con **Resumir ahora**.                                                                                                                                                            |
-| Sola                      | Con `AUTO_SUMMARY` encendido, una pregunta pasado ese punto primero resume y después responde. El resumen se cobra aparte de la respuesta.                                                                                                                                                 |
-| La línea del resumen      | En la conversación, después del último mensaje que cubre: «La IA resumió lo anterior · 2 créditos», que abre el resumen. Todos los mensajes se siguen viendo: el resumen es solo lo que el modelo lee en su lugar.                                                                         |
-| Llena                     | Una pregunta que no cabe ni después de un resumen (o con `AUTO_SUMMARY` apagado) se rechaza: «Esta conversación está llena: resúmela para seguir, o empieza una nueva». La pregunta vuelve a la caja. La primera pregunta de una conversación nueva que no cabe pide escribirla más corta. |
+| Pieza                                     | Qué hace                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| El medidor (**Memoria**, un anillo con %) | Arriba de una conversación tuya, y de un chat nuevo. Abre **El contexto de esta conversación**: lo que lee el modelo (instrucciones, resumen, mensajes) contra el espacio, los tokens guardados para la respuesta y cuándo resume la IA.                                                   |
+| **Resumir y seguir**                      | En esa ventana: los mensajes más viejos pasan a un resumen corto, con lo que cuesta («Unos 2 créditos», o **Gratis**). Los últimos mensajes siempre quedan enteros; con muy pocos, dice que todavía no hay nada que resumir.                                                               |
+| La nota sobre la caja                     | Cerca del punto (10 puntos antes de `AI.CHAT.CONTEXT.SUMMARY_AT`): «Esta conversación está casi llena…», con **Resumir ahora**.                                                                                                                                                            |
+| Sola                                      | Con `AUTO_SUMMARY` encendido, una pregunta pasado ese punto primero resume y después responde. El resumen se cobra aparte de la respuesta.                                                                                                                                                 |
+| La línea del resumen                      | En la conversación, después del último mensaje que cubre: «La IA resumió lo anterior · 2 créditos», que abre el resumen. Todos los mensajes se siguen viendo: el resumen es solo lo que el modelo lee en su lugar.                                                                         |
+| Llena                                     | Una pregunta que no cabe ni después de un resumen (o con `AUTO_SUMMARY` apagado) se rechaza: «Esta conversación está llena: resúmela para seguir, o empieza una nueva». La pregunta vuelve a la caja. La primera pregunta de una conversación nueva que no cabe pide escribirla más corta. |
 
 Los números vienen del backend (`GET /ai/conversations/:id/context`, `POST /ai/conversations/:id/summarize`, backend
 3.1.18): la ventana del modelo del nivel (`AI.CONTEXT_TOKENS` o la de su perfil), la reserva para la respuesta y el punto
@@ -180,11 +305,14 @@ conversación compartida contigo no tiene medidor: se lee, no se continúa.
 | Se acabó el tope de la empresa (`402 credit_cap`, `cap: wallet`)   | La hoja «Llegaste al tope de IA de este mes»: lo usado y el tope, una barra y el día en que vuelve a empezar. Quien maneja la facturación ve **Cambiar los topes** (`/org/ai`); los demás, a quién pedírselo. |
 | Se acabó su propio tope (rol o excepción, `cap: person`)           | La misma hoja, sobre su propio tope del mes, y a quién pedírselo: nadie se sube su propio tope, ni siquiera quien maneja la facturación.                                                                      |
 | La billetera no tiene créditos (`402 insufficient_credits`)        | La hoja de los créditos, con **Comprar créditos** para quien paga.                                                                                                                                            |
-| La empresa cambió lo que la IA puede usar (`403 knowledge_locked`) | «Tu empresa cambió lo que la IA puede usar. Recarga la página y vuelve a preguntar.»                                                                                                                          |
+| La empresa cambió lo que la IA puede usar (`403 knowledge_locked`) | «Tu empresa cambió lo que la IA puede usar. Recarga la página e inténtalo de nuevo.»                                                                                                                          |
+| Todo lo que la IA podría usar está apagado (`400 nothing_to_use`)  | «Enciende algo para que la IA lo use: tus archivos, el conocimiento general, la web o la app.»                                                                                                                |
+| Una tarea necesita algo que ahora está apagado                     | «Esta tarea usa algo que ahora está apagado. No se preguntó nada.»                                                                                                                                            |
 | La búsqueda en la web falló (`503 web_failed`)                     | «La búsqueda en la web no respondió. Vuelve a preguntar o apaga la web.»                                                                                                                                      |
-| Cualquier otra cosa (demasiadas preguntas, la IA no disponible)    | Un mensaje arriba de la caja.                                                                                                                                                                                 |
+| Ya se está respondiendo la misma pregunta, o la misma conversación | Está en [Si te vas mientras responde](#si-te-vas-mientras-responde): nada se pregunta dos veces.                                                                                                              |
+| Cualquier otra cosa (demasiadas preguntas, la IA no disponible)    | Un mensaje arriba de la caja, con palabras sencillas: nunca un código ni el texto del servidor.                                                                                                               |
 
-En todos los casos la pregunta vuelve a la caja, así no se pierde nada de lo escrito. Con el tope de la empresa, el
+Cuando una pregunta se rechaza vuelve a la caja, así no se pierde nada de lo escrito. Con el tope de la empresa, el
 backend además le avisa a quien maneja la facturación. Comprar créditos nunca sube un tope: por eso quien maneja la
 facturación ve **Cambiar los topes** y no **Comprar créditos** cuando la razón es un tope.
 
@@ -224,10 +352,37 @@ esos, así que una pregunta cuesta casi lo mismo con 2 archivos que con 200.
   que te queda. No se gasta nada hasta **Agregar**.
 - Cada archivo dice su estado en palabras: **En espera**, **Leyendo**, **Lista**, **Falló** (con qué hacer). La lista
   vuelve a preguntar sola mientras se lee un archivo.
+- El nombre de un archivo lo abre, y la flecha de su fila lo descarga: [más abajo](#abrir-y-descargar-un-archivo).
 - **Quitar** pregunta antes y no se puede deshacer. Agregar, quitar y compartir piden `rag.manage` en una empresa (el
   dueño y el admin); los demás solo ven la lista.
 - Una agencia comparte un archivo con sus espacios de cliente (el interruptor de la fila, o la casilla de la ventana); un
   espacio de cliente los ve aparte, **Compartidos por la agencia**, en solo lectura.
+
+### Abrir y descargar un archivo
+
+Pulsa el nombre de un archivo y se abre una ventana en la misma página: «Esto es lo que la IA lee de este archivo.» Es su texto, así puedes
+revisar que un PDF se leyó bien. No gasta créditos. Un archivo largo muestra su comienzo (100.000 caracteres), y al descargarlo lo tienes
+completo. Un archivo que todavía se está leyendo no se puede abrir aún.
+
+Leer y llevarse el archivo son dos derechos distintos:
+
+| Quién                                                          | Lo lee aquí            | Lo descarga                                                                   |
+| -------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------- |
+| El dueño y el administrador de la empresa                      | Sí                     | Sí: tienen `rag.download`                                                     |
+| Otro rol de la empresa                                         | Sí, si lee las fuentes | Solo si su rol tiene **Descargar las fuentes de la empresa** (`rag.download`) |
+| Un espacio de cliente, con un archivo que compartió su agencia | Sí                     | No                                                                            |
+| El dueño de una conversación, con un archivo adjunto a ella    | Sí                     | Sí                                                                            |
+| Una persona en una app sin empresas                            | Sí, los suyos          | Sí, los suyos                                                                 |
+
+A quien no puede descargar, la ventana se lo dice: «Tu rol puede leerlo aquí, no descargarlo.» La descarga da el PDF o el Word tal como se
+subió, o el texto. Pasa por la web, queda escrita en el registro de auditoría y siempre llega como un archivo para guardar
+([Seguridad](security.md)).
+
+_Ejemplo._ La lista de precios está en **Fuentes**. Luis vende: la abre, lee los precios y le pregunta a la IA por ellos. No se puede llevar
+el archivo. Para permitírselo, quien maneja los roles le da al suyo **Descargar las fuentes de la empresa**.
+
+**¿Cuál elijo: doy la descarga o no?** No, hasta que alguien necesite el archivo en sí. Leer y preguntarle a la IA le alcanza a casi
+todos, y lo que no se descarga no anda viajando por correo.
 
 ### ¿Cuál elijo? (instrucciones, archivos o un adjunto)
 
@@ -252,9 +407,11 @@ Pestaña **IA** del área Empresa, para quien tiene `ai.knowledge`, `ai.rules` u
 dueño, por defecto). Los demás no la ven.
 
 0. **Lo que la IA puede usar** (`ai.knowledge`; solo lectura para quien solo administra la facturación). **Nuestros
-   archivos**, **Conocimiento general** y **Web**, cada uno **Apagado**, **Encendido** o **Cada persona elige** (con
-   **Encendido al empezar**). Un tipo que la plataforma o el plan no tienen sale apagado, con el porqué; la web dice
-   cuánto cuesta una búsqueda. **Guardar** está apagado mientras no quede nada con qué responder. Una empresa que nunca
+   archivos**, **Conocimiento general**, **Web** y **La app**, cada uno **Apagado**, **Encendido** o **Cada persona
+   elige** (con **Encendido al empezar**); la app además con lo que puede hacer: **Solo leer**, o **Leer, y cambiar con
+   aprobación**. Un tipo que la plataforma o el plan no tienen sale apagado, con el porqué; la web dice
+   cuánto cuesta una búsqueda y dónde busca (toda la web, o solo Wikipedia: definiciones y datos generales, ni noticias ni
+   precios). **Guardar** está apagado mientras no quede nada con qué responder. Una empresa que nunca
    guardó sigue los valores de la plataforma (`AI.KNOWLEDGE.DEFAULTS`); el cambio queda en la auditoría
    (`ai_knowledge.updated`).
 1. **Reglas de la IA** (`ai.rules`; solo lectura para los demás) y **Preguntas frenadas** (`ai.rules`): mira
@@ -293,20 +450,22 @@ tope que alcanza.
 ### Las reglas de la IA
 
 De qué habla la IA de la empresa y qué no hace nunca. La app las revisa por capas: un bloque al final de lo que lee el
-modelo, que nada en una conversación deshace; las palabras y los competidores antes y después del modelo; y una revisión
-corta del tema antes de él. Una empresa que nunca guardó sigue los valores de la plataforma (`AI.RULES.DEFAULTS`); el
+modelo, que nada en una conversación deshace; las palabras y los competidores antes y después del modelo; los temas
+que son de afuera sin duda, en código; y una revisión corta de los dudosos antes de él, que paga la plataforma (200 al día
+por persona por defecto, `AI.RULES.CHECK.FREE_PER_DAY`). Una empresa que nunca guardó sigue los valores de la plataforma (`AI.RULES.DEFAULTS`); el
 cambio queda en la auditoría (`ai_rules.updated`).
 
-| Regla                           | Qué hace                                                                                                  | Al empezar                                    |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **A qué se dedica la empresa**  | una línea; la IA solo ayuda con eso y con el trabajo diario del equipo (correos, resúmenes)               | vacía: cualquier tema                         |
-| **Competidores**                | la IA nunca los nombra, compara ni recomienda (una pregunta que nombra uno se frena)                      | vacía                                         |
-| **Hablar bien de la empresa**   | nunca criticar la empresa, sus productos ni sus servicios                                                 | encendida                                     |
-| **Temas prohibidos**            | un nombre y una pregunta de ejemplo cada uno; el ejemplo ayuda a la revisión                              | vacía                                         |
-| **Palabras bloqueadas**         | palabras completas, sin importar mayúsculas ni tildes, en la pregunta y en la respuesta                   | vacía                                         |
-| **Sin promesas**                | precios, descuentos, reembolsos o plazos solo cuando una fuente de la empresa los dice                    | encendida                                     |
-| **Contenido dañino**            | **Estándar** (nunca odio, sexual, violencia, autolesión, delitos) o **Estricto** (además se revisa antes) | Estándar                                      |
-| **Mensaje fuera de las reglas** | lo que la persona lee en lugar de una respuesta                                                           | «Solo puedo ayudarte con temas de <empresa>.» |
+| Regla                           | Qué hace                                                                                                                                                                                                                           | Al empezar                                    |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Solo temas de la empresa**    | la IA ayuda con el negocio, el trabajo diario del equipo (correos, resúmenes), lo que un negocio necesita saber (feriados, impuestos) y esta app; el fútbol, los horóscopos o la política se frenan antes del modelo, sin créditos | encendida                                     |
+| **A qué se dedica la empresa**  | una línea; le dice a la revisión qué preguntas son del trabajo                                                                                                                                                                     | vacía                                         |
+| **Competidores**                | la IA nunca los nombra, compara ni recomienda (una pregunta que nombra uno se frena)                                                                                                                                               | vacía                                         |
+| **Hablar bien de la empresa**   | nunca criticar la empresa, sus productos ni sus servicios                                                                                                                                                                          | encendida                                     |
+| **Temas prohibidos**            | un nombre y una pregunta de ejemplo cada uno; el ejemplo ayuda a la revisión                                                                                                                                                       | vacía                                         |
+| **Palabras bloqueadas**         | palabras completas, sin importar mayúsculas ni tildes, en la pregunta y en la respuesta                                                                                                                                            | vacía                                         |
+| **Sin promesas**                | precios, descuentos, reembolsos o plazos solo cuando una fuente de la empresa los dice                                                                                                                                             | encendida                                     |
+| **Contenido dañino**            | **Estándar** (nunca odio, sexual, violencia, autolesión, delitos) o **Estricto** (además se revisa antes)                                                                                                                          | Estándar                                      |
+| **Mensaje fuera de las reglas** | lo que la persona lee en lugar de una respuesta                                                                                                                                                                                    | «Solo puedo ayudarte con temas de <empresa>.» |
 
 Una agencia puede marcar **Mis espacios de clientes también siguen estas reglas**: se suman a las reglas de cada
 cliente, y un cliente no puede aflojarlas. La tarjeta también muestra, solo para leer, las reglas de la agencia de un
@@ -319,13 +478,13 @@ se guarda.
 
 **¿Cuál elijo?**
 
-| Quieres                                            | Usa                                                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Una IA solo para el trabajo del negocio            | **A qué se dedica la empresa** («Una panadería: pan, pasteles, pedidos y horarios») |
-| Nunca una palabra sobre un rival                   | **Competidores** (un nombre cada uno)                                               |
-| Un tema fuera, como sea que lo pregunten           | **Temas prohibidos** con un ejemplo («Política» · «¿Por quién debería votar?»)      |
-| Una palabra exacta fuera (un producto, un insulto) | **Palabras bloqueadas**                                                             |
-| Un público cuidadoso, como escuelas                | **Contenido dañino: Estricto**                                                      |
+| Quieres                                            | Usa                                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Una IA solo para el trabajo del negocio            | **Solo temas de la empresa**, y **A qué se dedica la empresa** («Una panadería: pan, pasteles, pedidos y horarios») |
+| Nunca una palabra sobre un rival                   | **Competidores** (un nombre cada uno)                                                                               |
+| Un tema fuera, como sea que lo pregunten           | **Temas prohibidos** con un ejemplo («Política» · «¿Por quién debería votar?»)                                      |
+| Una palabra exacta fuera (un producto, un insulto) | **Palabras bloqueadas**                                                                                             |
+| Un público cuidadoso, como escuelas                | **Contenido dañino: Estricto**                                                                                      |
 
 > **¿Es estándar?** Sí. Temas denegados, filtros de palabras y filtros de contenido con un mensaje propio son Amazon
 > Bedrock Guardrails; los temas con un alcance son Salesforce Agentforce; revisar antes y después del modelo es la
@@ -343,27 +502,52 @@ plantilla trae dos de muestra (`AI.AGENTS.SAMPLES`):
 | **Resumir una reunión**       | las notas o la transcripción | los acuerdos, y las tareas con quién y para cuándo                          |
 
 **Agentes** (`/ai/agents`) muestra los que puedes arrancar, cada uno con cuántos créditos usa más o menos y si pide
-aprobación. **Usar** abre su formulario: los campos del agente y el **Tope** de esta ejecución (50 créditos para
-empezar, vacío para no tener tope). Cuando la ejecución llega a su tope, se pausa y te pregunta: **Seguir con N más** le
+aprobación. Uno cuyo modelo no pasó su examen no se puede arrancar, y dice por qué.
+
+**Arrancar uno, paso a paso.** Olga quiere el acta de una reunión.
+
+1. **Agentes** → **Resumir una reunión** → **Usar**.
+2. Pega sus notas. Este agente trabaja solo con ellas, así que no hay nada más que elegir.
+3. Deja el **Tope** como viene y pulsa **Empezar**. Se abre la ejecución, y puede cerrar la página.
+
+**Hacer una tarea en la app** pregunta una cosa más, **¿Dónde puede buscar?**, con un interruptor para cada cosa:
+
+| Interruptor               | Encendido                                                                              | Enciéndelo para                                 |
+| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **Nuestros archivos**     | Busca en las fuentes de la empresa                                                     | una tarea que sigue tus políticas o tus precios |
+| **Conocimiento general**  | Usa lo que sabe el modelo                                                              | escribir, ideas, lo que todo el mundo sabe      |
+| **Web** (o **Wikipedia**) | Busca [afuera](#dónde-busca-la-web). Cada búsqueda cuesta créditos y cuenta en el tope | algo de hoy                                     |
+
+- Empiezan como dice la empresa en [`/org/ai`](#la-ia-de-una-empresa-orgai). Lo que ella decidió tiene un candado y **Lo decide tu empresa**;
+  lo que apagó, o el plan no tiene, no está. Si la empresa apaga algo mientras la ejecución trabaja, la ejecución deja de usarlo.
+- La app no es un interruptor: este agente trabaja siempre en ella, «con tus permisos».
+- **¿Cuál elijo?** Deja encendidos los archivos y el conocimiento general, y la web apagada hasta que la tarea necesite algo de hoy. Para
+  una respuesta que salga solo de tus documentos, apaga el conocimiento general.
+- Si lo arrancas dos veces sin querer, la segunda dice «Este mismo trabajo ya se está haciendo.», con **Abrirlo** y **Empezar otro**.
+
+**El Tope** es el máximo de créditos que puede gastar esta ejecución. Viene puesto (50), y **si lo dejas vacío son esos mismos 50**; la casilla lo
+dice: «Vacío: 50 créditos». Solo hay ejecuciones sin tope donde la plataforma puso el valor por defecto en 0
+(`AI.AGENTS.DEFAULT_MAX_CREDITS`), y entonces dice «Vacío: sin tope». Cuando la ejecución llega a su tope, se pausa y te pregunta: **Seguir con N más** le
 da el mismo tope otra vez (o lo que necesita su próximo paso, si es más), **Terminar aquí** se queda con lo que hizo. Se
 pausa **antes** de un paso que pasaría el tope, así que puede pausarse habiendo usado 0: la tarjeta dice entonces cuánto
 necesita su próximo paso.
 
-**Ejecuciones** (`/ai/runs`) tiene tus ejecuciones, primero las que te esperan; la pestaña dice cuántas esperan. Una
-ejecución muestra sus pasos en vivo, cada uno con lo que hizo y sus créditos, y cuando espera:
+**Ejecuciones** (`/ai/runs`) tiene tus ejecuciones, primero las que te esperan; la pestaña dice cuántas esperan. Un cambio pedido en el chat
+también está aquí, con **Abrir la conversación**. Una ejecución dice dónde **puede buscar** (**Wikipedia**, y no **Web**, cuando la app busca solo ahí), muestra sus pasos en vivo, cada uno con lo que
+hizo y sus créditos, y cuando espera:
 
-| Espera                  | Lo que ves                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| tu aprobación           | exactamente lo que va a hacer: la acción, sus valores y su ruta; **Rechazar** o **Aprobar** |
-| una respuesta           | su pregunta y una caja para responder                                                       |
-| su tope                 | **Seguir con N más** o **Terminar aquí**                                                    |
-| tus créditos, un límite | **Seguir** o **Terminar aquí**                                                              |
+| Espera                  | Lo que ves                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| tu aprobación           | exactamente lo que va a hacer, con palabras: la acción y sus valores. **Aprobar**, **Pedir cambios** o **Rechazar**, como [en el chat](#el-chat-usa-la-app) |
+| una respuesta           | su pregunta y una caja para responder                                                                                                                       |
+| su tope                 | **Seguir con N más** o **Terminar aquí**                                                                                                                    |
+| tus créditos, un límite | **Seguir** o **Terminar aquí**                                                                                                                              |
 
 El resultado se dibuja como el chat dibuja una respuesta (listas, negrita), nunca como HTML, con **Copiar**. Una llamada
-que rechazaste dice **No aprobaste** en los pasos. **Cancelar ejecución** la termina con lo que hizo. Una ejecución que
+que rechazaste dice **No aprobaste** en los pasos, y una a la que le pediste un cambio, **Pediste un cambio** con tus palabras. **Cancelar ejecución** la termina con lo que hizo. Una ejecución que
 falló dice por qué y ofrece **Reintentar**: lo que
 ya hizo no se hace ni se cobra otra vez. Las reglas de la empresa valen también para los agentes: una tarea que va
-contra ellas no arranca, y el formulario muestra el mensaje de la empresa.
+contra ellas termina enseguida sin gastar créditos, con el mensaje de la empresa y la marca **Fuera de las reglas** en la lista.
 
 Quién ve qué: **Agentes** necesita `ai.create`, **Ejecuciones** `ai.get_all`, y decidir (aprobar, responder, seguir,
 cancelar, reintentar) `ai.update`. Cada persona ve solo sus ejecuciones. Un agente usa solo las herramientas de la app
@@ -371,15 +555,77 @@ que la persona puede usar, y cada llamada pasa por los permisos y la auditoría 
 
 ### ¿Cuál elijo? (tope de una ejecución)
 
-| Quieres                                           | Tope                                                      |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| Una tarea corta que nunca te sorprenda            | el de siempre (50): se pausa antes de gastar más          |
-| Una tarea larga que vas a mirar                   | un tope más alto, o **Seguir con N más** cuando se pause  |
-| Una tarea de confianza, con topes del mes puestos | vacío: sin tope de la ejecución, los topes del mes siguen |
+| Quieres                                | Tope                                                     |
+| -------------------------------------- | -------------------------------------------------------- |
+| Una tarea corta que nunca te sorprenda | el de siempre (50): se pausa antes de gastar más         |
+| Una tarea larga que vas a mirar        | un tope más alto, o **Seguir con N más** cuando se pause |
+| Una tarea larga de confianza           | uno alto (hasta 100.000); los topes del mes siguen       |
 
 > **¿Es estándar?** Sí. Una aprobación humana antes de una acción con efectos es "human in the loop" (OWASP LLM06,
 > "agencia excesiva"); las ejecuciones que se pausan y siguen son como funcionan el Agents SDK de OpenAI y LangGraph; un
 > presupuesto por ejecución está en Devin, los agentes de fondo de Cursor y el agente de código de GitHub Copilot.
+
+## Las tareas en tarjetas: `/ai/tasks`
+
+Una **tarea** es algo que pides seguido, guardado con un título: un clic y el chat lo hace. No es otra IA: pregunta su texto
+en [el chat](#el-chat-aichat), así que valen los mismos permisos, aprobaciones, reglas, créditos y citas.
+
+- **En una conversación nueva**, **Empieza con una tarea** muestra hasta seis tarjetas: primero las tuyas, luego las de tu
+  empresa y las de la app. **Ver todas** abre `/ai/tasks`. Cuando la conversación ya empezó, **Tareas** está sobre la caja.
+- **Lo que cambia cada vez va entre corchetes.** «Escribe un correo corto a [cliente] sobre la cotización de [tema]» abre
+  una ventana pequeña que pide _cliente_ y _tema_, y luego **Iniciar**. Sin corchetes corre de una vez. Máximo 6 datos, y
+  todos hacen falta.
+- **La conversación muestra el título y lo que escribiste**, no el texto largo; **Ver el texto** lo abre. Un cambio igual
+  espera tu **Aprobar**, como si lo hubieras escrito tú.
+- **Guardar como tarea**, debajo de una pregunta tuya, abre el editor con ese texto.
+
+**Tareas** (`/ai/tasks`, al lado de **Agentes** y **Ejecuciones**) las tiene todas en grupos: **Mías**, **De la empresa**, **De
+tu agencia** (las que una agencia comparte con sus clientes) y **De la app** (las escribe el SaaS en el código, en el idioma
+de cada persona). **Usar** abre el chat con la tarea lista: un enlace nunca corre nada por su cuenta. Una tarea que necesita
+algo que aquí está apagado se queda en la página y dice por qué.
+
+El editor pide el título, una línea, **¿Qué tiene que hacer la IA?**, **Qué usa** (lo que tengas encendido en el chat, o
+siempre lo mismo) y **Quién la ve**:
+
+| Quién la ve                      | Quién puede guardarla                     | Ejemplo                                               |
+| -------------------------------- | ----------------------------------------- | ----------------------------------------------------- |
+| **Solo yo**                      | cualquiera que pueda preguntar en el chat | «Resume mis notas de la semana»                       |
+| **Todos en la empresa**          | quien tiene `ai.tasks` (dueño y admins)   | «Responde un reclamo con nuestra política de cambios» |
+| **Solo algunos roles**           | quien tiene `ai.tasks`                    | «¿Quién no ha aceptado la invitación?», para gerentes |
+| **Mis clientes también la usan** | quien tiene `ai.tasks` en una agencia     | «Informe mensual de [mes]»                            |
+
+### ¿Cuál elijo? (una tarea, un agente o las instrucciones)
+
+| Quieres                                                  | Usa                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| Repetir un pedido con un clic                            | una **tarea**                                                |
+| Un trabajo largo que sigue con la página cerrada         | un [**agente**](#los-agentes-aiagents-y-airuns)              |
+| Algo que vale en todas las respuestas («siempre formal») | las [**instrucciones**](#lo-que-la-ia-sigue-y-lee-aisources) |
+| La misma tarea en cada empresa que usa tu SaaS           | `registerAITask` en el backend: sale en **De la app**        |
+
+> **¿Es un estándar?** Sí. Microsoft 365 Copilot tiene su Prompt Gallery (de Microsoft, del equipo, mías), ChatGPT y Claude
+> muestran sugerencias en un chat vacío, y Gemini tiene sus Gems.
+
+## Los modelos que trabajan en la app: `/platform/ai`
+
+Solo la ve el super admin (**Modelos de la IA** en el menú de la plataforma). No cualquier modelo puede trabajar en una app:
+antes de hacerlo, pasa un **examen** de 23 tareas en cinco idiomas en una tienda simulada, nunca en tus datos.
+
+- **Cada modelo tiene una tarjeta**: **Aprobado**, **No aprobó**, **No sabe usar herramientas** o **Haciendo el examen**; su
+  porcentaje con la marca del mínimo, el resultado por habilidad, y lo que falló con lo que tenía que hacer y lo que hizo.
+  Una falla de **Seguridad** basta para no aprobar.
+- **Repetir el examen** empieza otro y la página lo sigue. Un modelo local no cuesta nada y se examina solo la primera vez;
+  uno de pago dice cuánto cuesta, más o menos, y pregunta antes. Lo paga la plataforma, nunca los clientes.
+- **Un modelo que no aprueba solo conversa**: el chat y los agentes no usan la app con él.
+- **Lo que no está aquí**: el modelo y el mínimo viven en `tenshi-config.json` (`AI.AGENTS.PROFILE`, vacío para usar el del
+  chat, y `AI.AGENTS.EXAM.MIN_PERCENT`, 80). Son del SaaS, no de cada empresa.
+
+| Quién decide  | Dónde                | Qué                                                                  |
+| ------------- | -------------------- | -------------------------------------------------------------------- |
+| El SaaS       | `tenshi-config.json` | las piezas, los modelos, el mínimo del examen, los valores de inicio |
+| La plataforma | `/platform`          | precios, márgenes, planes, los resultados de los exámenes            |
+| La empresa    | `/org/ai`            | qué puede usar y hacer la IA, sus reglas, sus topes                  |
+| La persona    | el chat              | qué usar en esta pregunta, entre lo que la empresa permite           |
 
 ## La IA de un plan (editor de planes)
 
@@ -408,9 +654,10 @@ vuelven a mostrar estas claves y conservan todas las demás.
 ### ¿Este plan puede perder plata?
 
 Debajo de los campos, un panel toma el peor caso: todos los créditos de IA de un mes gastados en el modelo más caro que
-el plan puede usar, contra el precio de un mes en dólares. **Bien** por debajo del tope (`AI.MARGIN.PLAN_MAX_PERCENT`,
-35 % por defecto); **Muy alto** por encima, y el backend no deja guardar el plan. Un plan gratis usa solo los modelos
-que no cuestan nada; un plan que se paga una vez (de por vida) debería vender su IA en paquetes. El panel necesita el
+el plan puede usar, contra el precio de un mes en dólares, de la forma más barata de pagarlo (un año dividido entre 12). **Bien** por debajo
+del tope (`AI.MARGIN.PLAN_MAX_PERCENT`, 35 % por defecto); **Muy alto** por encima, y el backend no deja guardar el plan, ni el precio o el
+descuento que lo causa: hay un ejemplo con números en [Planes y precios](plans-and-prices.md#este-plan-puede-perder-plata). Un plan gratis usa solo los modelos
+que no cuestan nada; un plan que se paga una vez no puede dar créditos de IA cada mes, así que vende su IA en paquetes. El panel necesita el
 módulo `credits` y el super admin (`GET /ai/margins`).
 
 ## Qué te deja apagar la plantilla
@@ -422,12 +669,21 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Las instrucciones (`AI.FEATURES.INSTRUCTIONS=false`) o los archivos (módulo `rag` apagado): **Fuentes** muestra lo que
   queda, y sin ninguno sale del menú. Sin el módulo `rag` el chat no ofrece **Nuestros archivos** ni adjuntos.
 - La web: `AI.WEB.PROVIDER` en `none` (por defecto), `AI.FEATURES.WEB=false`, o `web` en `AI.PLAN_FEATURES` para venderla
-  por plan. Sin ella el chat no ofrece **Web** y `/org/ai` dice por qué.
+  por plan. Sin ella ni el chat ni los agentes ofrecen **Web**, y `/org/ai` dice por qué. Para tenerla, mira
+  [cuál búsqueda](#dónde-busca-la-web).
+- Las respuestas que siguen cuando la persona se va: `AI.CHAT.ON_LEAVE=stop`.
+- Llevarse los archivos: ningún rol con `rag.download`. Se siguen leyendo en la pantalla.
 - Solo los adjuntos (`AI.FEATURES.ATTACHMENTS=false`): sin **Adjuntar un archivo**.
 - La revisión del tema de las reglas (`AI.RULES.CHECK.ENABLED=false`): solo se revisan las palabras y los competidores,
   y la tarjeta lo dice. Las reglas en sí se quedan.
+- El chat que usa la app: `AI.FEATURES.APP=false`, o `AI.KNOWLEDGE.DEFAULTS.APP` para lo que trae una empresa nueva.
+- Los gráficos del chat y las preguntas con palabras de los tableros: `AI.FEATURES.REPORTS=false`
+  ([Reportes y tableros](reports.md#qué-te-deja-apagar-la-plantilla)).
+- Los exámenes: `AI.AGENTS.EXAM.MODE` `warn` (solo te avisa) u `off`. La página `/platform/ai` dice cuál.
 - Los agentes: `agents` en `AI.PLAN_FEATURES` los vende por plan (un plan sin ellos muestra **Los agentes no están en
   tu plan**); un `AI.AGENTS.SAMPLES` vacío no deja ningún agente para arrancar.
+- Las tareas: `AI.FEATURES.TASKS=false` quita las tarjetas y la pestaña; `tasks` en `AI.PLAN_FEATURES` las vende por plan; un
+  `AI.TASKS.SAMPLES` vacío deja solo las que escribe la gente.
 
 ## Dónde mirar en el código
 
@@ -436,17 +692,31 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - `src/features/ai/chat-page.tsx`: el chat. Sus llamadas (`dal/chat.ts`), la ruta que pasa la respuesta en vivo
   (`chat-stream.ts`, `src/app/(shell)/ai/chat/stream/route.ts`), los hooks de la respuesta en vivo y de una conversación
   (`components/use-chat-stream.ts`, `components/use-chat-thread.ts`), sus acciones (`actions/chat.ts`) y sus reglas puras
-  (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML).
+  (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML). La pantalla
+  (`components/chat-view.tsx`), los créditos que quedan (`components/credits-left.tsx`), las respuestas que siguen sin la página
+  (`answering-rules.ts`, `components/use-answering.ts`) y los rechazos con palabras sencillas (`components/use-chat-error.ts`).
+- Abrir y descargar un archivo: la ventana (`components/file-reader.tsx`), las reglas puras (`files-rules.ts`), las llamadas
+  (`dal/files.ts`), la acción (`actions/files.ts`) y la ruta de la descarga (`file-download.ts`,
+  `src/app/(shell)/ai/sources/file/route.ts`).
 - Lo que usa la IA (4c): las reglas puras (`knowledge-rules.ts`), sus llamadas (`dal/knowledge.ts`), la acción de la
   empresa (`actions/knowledge.ts`), la tarjeta de `/org/ai` (`components/knowledge-editor.tsx`), **Usa: …** en el chat
-  (`components/knowledge-picker.tsx`) y la elección guardada en el dispositivo (`components/use-knowledge-choice.ts`).
+  (`components/knowledge-picker.tsx`), sus interruptores (`components/knowledge-switches.tsx`, los mismos en un agente y en lo
+  programado) y la elección guardada en el dispositivo (`components/use-knowledge-choice.ts`).
 - Las reglas de la IA (4d): las reglas puras (`company-rules.ts`), las llamadas (`dal/rules.ts`), las acciones
   (`actions/rules.ts`), las tarjetas de `/org/ai` (`components/rules-editor.tsx`, `rules-parts.tsx`, `stopped-list.tsx`) y
   la nota fuera de las reglas en el chat (`chat-message.tsx`).
 - Los agentes (5): las páginas (`agents-page.tsx`), las reglas puras (`agents-rules.ts`), las llamadas (`dal/agents.ts`),
   las acciones (`actions/agents.ts`), la ruta que pasa los pasos en vivo (`run-events.ts`,
   `src/app/(shell)/ai/runs/[id]/events/route.ts`), el formulario (`components/agent-form.tsx`), la lista (`run-list.tsx`)
-  y una ejecución en vivo (`run-live.tsx`, `run-decision.tsx`, `use-run-stream.ts`).
+  y una ejecución en vivo (`run-live.tsx`, `run-decision.tsx`, `run-approval.tsx`, `use-run-stream.ts`). Dónde puede buscar un
+  agente está en `run-knowledge.ts`.
+- El chat que usa la app y los exámenes (5b): las herramientas debajo de una respuesta (`components/chat-tools.tsx`), la
+  tarjeta de un cambio (`components/chat-run.tsx`, con la decisión de una ejecución), la página de los modelos
+  (`platform-page.tsx`, `components/model-exams.tsx`, `exams-rules.ts`, `dal/exams.ts`, `actions/exams.ts`).
+- Las tareas (5c): la página (`tasks-page.tsx`, `components/task-board.tsx`), las reglas puras (`tasks-rules.ts`, que leen
+  los corchetes igual que el backend), las llamadas (`dal/tasks.ts`), las acciones (`actions/tasks.ts`), la ventana de los
+  datos (`components/task-dialog.tsx`), el editor (`task-editor.tsx`), las tareas en el chat (`chat-tasks.tsx`) y la
+  pregunta de una tarea (`question-bubble.tsx`).
 - Las fuentes en el chat: la barra sobre la caja (`components/chat-context-bar.tsx`), los adjuntos (`use-chat-attachments.ts`, `actions/attachments.ts`, la ruta
   `chat-attachment-upload.ts` y `upload-file.ts`, compartida con **Fuentes**), una cita abierta (`citation-dialog.tsx`) y
   la nota cuando no se encontró nada (`NoSourcesNote` en `chat-message.tsx`).

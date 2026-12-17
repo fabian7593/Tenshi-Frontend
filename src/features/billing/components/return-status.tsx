@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Clock, Loader2, ShieldAlert, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";

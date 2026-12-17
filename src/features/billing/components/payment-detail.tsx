@@ -2,7 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, DescriptionList, InlineAlert } from "@/components/ui";

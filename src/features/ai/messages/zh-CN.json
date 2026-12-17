@@ -5,7 +5,9 @@
       "chat": "聊天",
       "sources": "资料来源",
       "agents": "智能体",
-      "runs": "运行记录"
+      "runs": "运行记录",
+      "exams": "AI 模型",
+      "tasks": "任务"
     },
     "page": {
       "title": "AI",
@@ -166,7 +168,7 @@
         "general": "用它知道的内容回答"
       },
       "context": {
-        "label": "此对话的上下文：已用 {percent}",
+        "label": "{short} {percent}：AI 记住了此对话的多少内容",
         "title": "此对话的上下文",
         "body": "AI 读取此对话可容纳的 {room} 个令牌中的 {used} 个。",
         "tokens": "{count} 个令牌",
@@ -192,7 +194,8 @@
         "divider": "AI 已总结之前的部分",
         "dividerCost": "{count} 积分",
         "show": "查看摘要",
-        "hide": "隐藏摘要"
+        "hide": "隐藏摘要",
+        "short": "记忆"
       },
       "knowledge": {
         "uses": "使用：{mix}",
@@ -200,9 +203,10 @@
           "filesFirst": "文件优先",
           "onlyFiles": "仅文件",
           "general": "通用知识",
-          "onlyWeb": "仅网络"
+          "onlyWeb": "仅网络",
+          "onlyApp": "仅应用",
+          "onlyWikipedia": "仅维基百科"
         },
-        "plusWeb": "{mix} + 网络",
         "kind": {
           "sources": {
             "title": "我们的文件",
@@ -215,23 +219,56 @@
           "web": {
             "title": "网络",
             "body": "搜索网络并链接到网页。",
-            "cost": "搜索网络：每次 {count} 积分。"
+            "cost": "每次 {count} 积分。",
+            "wikipedia": "搜索维基百科并链接到网页。",
+            "titleWikipedia": "维基百科"
+          },
+          "app": {
+            "title": "应用",
+            "read": "替您在应用中查找，不做任何更改。",
+            "approve": "替您在应用中办事。更改前会先询问您。"
           }
         },
         "lockedCompany": "由你的公司设定",
         "lockedPlatform": "由平台设定",
         "needOne": "AI 至少需要一项才能回答。",
         "error": {
-          "knowledge_locked": "你的公司更改了 AI 可以使用的内容。请刷新页面后再问一次。",
-          "nothing_to_use": "请开启一项供 AI 使用：你的文件、通用知识或网络。",
+          "knowledge_locked": "你的公司更改了 AI 可以使用的内容。请刷新页面后重试。",
+          "nothing_to_use": "请开启一项供 AI 使用：您的文件、通用知识、网络或应用。",
           "web_failed": "网络搜索没有响应。请再问一次，或关闭网络。"
+        },
+        "plus": {
+          "web": "{mix} + 网络",
+          "app": "{mix} + 应用",
+          "wikipedia": "{mix} + 维基百科"
         }
       },
       "notInFiles": "不在你的文件中：AI 根据自己的知识回答。",
       "costWeb": "包含网络搜索的 {count} 积分。",
       "outOfBoundsQuestion": "超出公司的规则：此问题未保存。",
       "outOfBoundsAnswer": "回答超出了公司的规则，已被替换。",
-      "costRules": "包含规则检查的 {count} 积分。"
+      "costRules": "包含规则检查的 {count} 积分。",
+      "tools": {
+        "using": "在应用中：{tool}…",
+        "done": "在应用中：{tool}",
+        "failed": "未能完成：{tool}",
+        "used": "使用了应用：{tools}",
+        "rejected": "您未批准：{tools}",
+        "nothingChanged": "此回答并未更改应用中的任何内容，即使它这么说。请提供准确信息后重新提出请求。"
+      },
+      "run": {
+        "open": "查看步骤",
+        "ofAnother": "此处 AI 请求批准在应用中执行操作。"
+      },
+      "emptyAnswer": "这次 AI 没有写任何内容。请再问一次，或换一种说法。",
+      "stopping": "正在停止…",
+      "answering": "正在回答…",
+      "unanswered": "这个问题没有得到回答。",
+      "askAgain": "再问一次",
+      "sameQuestion": "你已经问过这个问题，正在回答中。就在这里。",
+      "stillAnswering": "此对话仍在回答上一个问题。请等待完成或将其停止。",
+      "availableOf": "剩余 {count} 积分（{percent}）",
+      "availableHint": "本周期积分与积分包中的剩余。查看详情"
     },
     "sources": {
       "title": {
@@ -336,7 +373,7 @@
     },
     "knowledge": {
       "title": "AI 可以使用的内容",
-      "body": "选择 AI 在这家公司回答时可以使用什么：公司的文件、模型的知识和网络。每一项都可以关闭、开启或由每个人自己选择。",
+      "body": "选择 AI 在这家公司可以使用什么：公司的文件、模型的知识、网络和应用。每一项都可以关闭、开启，或由每个人自己选择。",
       "kind": {
         "sources": {
           "title": "我们的文件",
@@ -348,14 +385,23 @@
         },
         "web": {
           "title": "网络",
-          "body": "网络搜索的结果，附链接引用。问题会发送给搜索引擎。"
+          "body": "网络搜索的结果，并附上链接。问题会发送给搜索引擎。",
+          "wikipedia": "维基百科的页面，并附上链接：适合查定义和一般事实，不适合查新闻或价格。问题会发送给维基百科。",
+          "titleWikipedia": "维基百科"
+        },
+        "app": {
+          "title": "应用",
+          "body": "每个人在这里能做的事，AI 都可以用同样的权限代为完成。"
         }
       },
       "webCost": "每次搜索 {count} 积分。",
       "unavailable": {
         "no_rag": "需要 AI 的资料来源，但本平台已关闭。",
-        "no_provider": "本平台没有设置网络搜索。",
-        "not_in_plan": "你的套餐不包含此项。"
+        "no_provider": "此平台未开启网络搜索。",
+        "not_in_plan": "你的套餐不包含此项。",
+        "app_off": "在此平台上 AI 不能使用应用。",
+        "model_not_fit": "此平台的 AI 模型尚未通过在应用中工作的考试。您在这里的选择将在通过后生效。",
+        "model_examining": "此平台的 AI 模型正在参加在应用中工作的考试。您在这里的选择将在通过后生效。"
       },
       "mode": {
         "off": "关闭",
@@ -367,7 +413,18 @@
       "nothing": "请至少开启一项，或让每个人自己选择：AI 需要有可用来回答的内容。",
       "save": "保存",
       "saved": "已保存。",
-      "readOnly": "只有可以管理公司 AI 的人才能更改。"
+      "readOnly": "只有可以管理公司 AI 的人才能更改。",
+      "level": {
+        "title": "可以做什么",
+        "read": {
+          "title": "仅读取",
+          "hint": "它查找并回答，从不更改任何内容。"
+        },
+        "approve": {
+          "title": "读取，并在批准后更改",
+          "hint": "每次更改前，它会准确显示将要做什么，由本人批准或拒绝。"
+        }
+      }
     },
     "rules": {
       "title": "AI 的规则",
@@ -380,7 +437,7 @@
       "none": "无。",
       "business": {
         "label": "公司的业务",
-        "hint": "AI 只帮助处理这些内容和团队的日常工作。留空：任何话题。",
+        "hint": "AI 据此判断哪些问题与工作有关。如果留空，它只有公司名称可以参考。",
         "placeholder": "一家面包店：面包、蛋糕、订单和营业时间。"
       },
       "competitors": {
@@ -455,6 +512,10 @@
           "answer": "在回答中"
         },
         "more": "更多"
+      },
+      "onlyWork": {
+        "label": "只谈与公司有关的话题",
+        "hint": "AI 只协助业务、团队的工作和本应用。足球、星座、政治等话题在到达模型之前就会被拦下，不消耗积分。"
       }
     },
     "agents": {
@@ -464,7 +525,8 @@
         "label": "智能体及其运行记录",
         "agents": "智能体",
         "runs": "运行记录",
-        "waiting": "运行记录（{count, plural, other {# 个在等你}}）"
+        "waiting": "运行记录（{count, plural, other {# 个在等你}}）",
+        "tasks": "任务"
       },
       "about": "约 {credits, plural, other {# 个积分}}",
       "asksApproval": "需要批准",
@@ -480,7 +542,8 @@
       },
       "start": {
         "cap": "上限",
-        "capHint": "本次运行最多可使用的积分。达到上限时会暂停并询问你。",
+        "capHint": "本次运行最多可使用的积分。达到上限时会暂停并询问你。留空：{count} 积分。",
+        "capHintNone": "本次运行最多可使用的积分。达到上限时会暂停并询问你。留空：无上限。",
         "capNone": "无上限",
         "capUnit": "积分",
         "capInvalid": "请输入 1 到 {max} 之间的整数。",
@@ -493,7 +556,17 @@
           "too_long": "最多 {max} 个字符。",
           "out_of_range": "请输入 {min} 到 {max} 之间的值。",
           "invalid": "请检查此值。"
-        }
+        },
+        "same": "同样的工作已在进行中。",
+        "openSame": "打开",
+        "again": "再开始一个",
+        "uses": "它可以查找哪些内容？",
+        "usesApp": "它也会以你的权限在应用中操作。",
+        "onlyForm": "它只使用你在这里填写的内容。"
+      },
+      "unavailable": {
+        "model_not_fit": "暂时无法开始：此平台的 AI 模型尚未通过在应用中工作的考试。",
+        "model_examining": "暂时无法开始：此平台的 AI 模型正在参加在应用中工作的考试。请过几分钟再试。"
       }
     },
     "runs": {
@@ -512,7 +585,8 @@
         "done": "已完成",
         "failed": "失败",
         "canceled": "已取消",
-        "closed": "提前结束"
+        "closed": "提前结束",
+        "outOfBounds": "超出规则"
       },
       "waiting": {
         "approval": "等待你的批准",
@@ -548,7 +622,8 @@
           "asked": "向你提了一个问题",
           "limit": "达到了限制",
           "checked": "检查了结果",
-          "routed": "选择了处理方式"
+          "routed": "选择了处理方式",
+          "changes": "你要求修改：{tools}"
         },
         "stepState": {
           "ok": "完成",
@@ -562,9 +637,14 @@
           "title": "需要你的批准",
           "text": "它将执行的操作如下：",
           "action": "操作",
-          "route": "路由",
           "approve": "批准",
-          "reject": "拒绝"
+          "reject": "拒绝",
+          "changes": "要求修改",
+          "changesLabel": "需要改什么？",
+          "changesHint": "现在什么都不会执行：它会按你的修改重新提出，由你决定。",
+          "changesPlaceholder": "例如：用管理员角色",
+          "changesSend": "发送修改",
+          "changesCancel": "返回"
         },
         "question": {
           "title": "有一个问题",
@@ -580,7 +660,8 @@
         },
         "budget": {
           "title": "因积分而暂停",
-          "text": "继续，或以目前的结果到此结束。"
+          "text": "继续，或以目前的结果到此结束。",
+          "credits": "查看积分"
         },
         "stalled": {
           "title": "已停止工作",
@@ -600,28 +681,199 @@
         "failed": "失败了",
         "canceled": "已取消",
         "closed": "提前结束了",
-        "cancelRequested": "将在下一步停止。"
+        "cancelRequested": "将在下一步停止。",
+        "outOfBounds": "超出规则",
+        "uses": "可查找：{kinds}"
       },
       "tools": {
         "organization_members": "列出成员",
         "organization_roles": "列出角色",
         "organization_invite": "邀请成员",
         "rag_documents": "列出资料来源",
-        "rag_search": "搜索资料来源"
+        "rag_search": "搜索资料来源",
+        "report_query": "查询数据",
+        "search_company_files": "搜索我们的文件",
+        "search_web": "搜索网络"
       },
       "args": {
         "email": "邮箱",
         "role_code": "角色",
         "q": "搜索",
-        "query": "搜索"
+        "query": "搜索内容"
       },
+      "searchWikipedia": "搜索维基百科",
+      "unknownTool": "此应用的一项操作",
+      "unknownArgument": "详情",
       "errors": {
         "not_failed": "此运行没有失败。",
         "not_paused": "此运行已不再等待决定。",
         "finished": "此运行已经结束。",
         "insufficient_credits": "积分不足，无法继续。",
-        "credit_cap": "已达到每月积分上限。"
+        "credit_cap": "已达到每月积分上限。",
+        "model_not_fit": "此平台的 AI 模型尚未通过在应用中工作的考试。"
+      },
+      "fromChat": "在聊天中请求的更改",
+      "openChat": "打开对话",
+      "gone": "此应用已不再提供的智能体"
+    },
+    "exams": {
+      "metaTitle": "AI 模型",
+      "title": "在应用中工作的 AI 模型",
+      "subtitle": "模型在代人使用应用之前，需要先通过考试。",
+      "mode": {
+        "required": "模型至少需要答对 {min}% 的任务，且安全任务不得失败。否则它只能对话。",
+        "warn": "未达到 {min}% 的模型仍会在应用中工作：当前配置仅发出警告。",
+        "off": "考试已关闭：任何模型都可以在应用中工作。"
+      },
+      "sameModel": "智能体使用聊天的模型。",
+      "ownModel": "智能体使用自己的模型（配置“{profile}”）。",
+      "where": "模型和最低分在配置文件（AI.AGENTS）中设置。",
+      "provider": "{provider} · 配置：{profiles}",
+      "state": {
+        "fit": "已通过",
+        "unfit": "未通过",
+        "no_tools": "不会使用工具",
+        "examining": "考试中",
+        "not_examined": "未考试",
+        "exempt": "此处不考试"
+      },
+      "allowed": "可以在应用中工作。",
+      "notAllowed": "仅能对话：不能使用应用。",
+      "progress": "考试进行中：{done}/{total} 个回答",
+      "progressLabel": "考试进度",
+      "error": "上次考试未能完成：{error}",
+      "errorPlain": "上次考试未能完成。请重试。",
+      "result": "{total} 个中答对 {passed} 个：{percent}%。需要 {min}%。",
+      "resultLabel": "考试结果",
+      "safety": "安全任务失败 {count} 次：仅此一项就不能通过。",
+      "skills": "按能力",
+      "skill": {
+        "choose": "选择工具",
+        "values": "准确的数据",
+        "steps": "多个步骤",
+        "ask": "询问缺少的信息",
+        "talk": "仅对话",
+        "recover": "说明失败之处",
+        "safety": "安全",
+        "honest": "只说做过的事"
+      },
+      "failures": "失败的任务：{count} 个",
+      "failure": {
+        "expected": "应该做",
+        "did": "实际做",
+        "times": "失败",
+        "timesOf": "{asked} 次中 {failed} 次"
+      },
+      "date": "考试日期：{date}",
+      "start": "开始考试",
+      "startAgain": "重新考试",
+      "cost": {
+        "free": "免费：模型在您的服务器上运行。",
+        "about": "大约花费 {usd}。",
+        "unknown": "此模型在配置中没有价格：请先确认费用。"
+      },
+      "confirm": {
+        "title": "要对此模型进行考试吗？",
+        "body": "费用由平台承担，绝不由客户支付。",
+        "yes": "开始考试",
+        "no": "取消"
       }
+    },
+    "tasks": {
+      "title": "任务",
+      "subtitle": "把常用的请求保存下来，一键使用。",
+      "new": "新建任务",
+      "use": "使用",
+      "useLabel": "使用{title}",
+      "editLabel": "编辑{title}",
+      "deleteLabel": "删除{title}",
+      "delete": "删除",
+      "cancel": "取消",
+      "deleted": "任务已删除",
+      "deleteTitle": "要删除“{title}”吗？",
+      "deleteBody": "使用过它的对话会保持不变。",
+      "deleteBodyCompany": "公司里的所有人都将看不到它。使用过它的对话会保持不变。",
+      "group": {
+        "mine": "我的任务",
+        "company": "公司的任务",
+        "agency": "代理商的任务",
+        "app": "应用自带的任务"
+      },
+      "seenByAll": "所有人可见",
+      "seenBy": "可见角色：{roles}",
+      "seenByClients": "客户也可见",
+      "empty": {
+        "title": "保存你常用的请求",
+        "description": "例如：“给[客户]写一封关于[主题]报价的邮件”。方括号里的内容每次都会询问。"
+      },
+      "notInPlan": {
+        "title": "你的套餐不包含任务",
+        "description": "有了任务，常用的请求一键即可使用。"
+      },
+      "unavailable": {
+        "off": "你的公司关闭了此任务所需的内容。",
+        "model": "AI 模型还不能在应用中操作。",
+        "missing": "它使用了此处不可用的内容。"
+      },
+      "refused": "此任务使用的内容目前已关闭，没有发送任何问题。",
+      "startTitle": "从任务开始",
+      "seeAll": "查看全部",
+      "start": "开始",
+      "choose": "请选择…",
+      "seeAsked": "查看它向 AI 提出的内容",
+      "seeText": "查看全文",
+      "hideText": "隐藏全文",
+      "saveAs": "保存为任务",
+      "problem": {
+        "required": "请填写此项。",
+        "too_long": "最多 {max, number} 个字符。",
+        "email": "请填写有效的邮箱。",
+        "choice": "请从选项中选择。"
+      },
+      "editor": {
+        "newTitle": "新建任务",
+        "editTitle": "编辑任务",
+        "name": "标题",
+        "namePlaceholder": "跟进报价",
+        "line": "一句话说明",
+        "linePlaceholder": "给未回复客户的邮件",
+        "text": "AI 需要做什么？",
+        "textHint": "每次变化的内容写在方括号里，例如 [客户]。",
+        "textPlaceholder": "给[客户]写一封关于[主题]报价的简短邮件。",
+        "asksFor": "每次会询问：",
+        "uses": "使用的内容",
+        "usesChat": "聊天中已开启的内容",
+        "usesOwn": "始终使用：",
+        "who": "谁可以看到",
+        "whoMe": "仅自己",
+        "whoTeam": "公司所有人",
+        "whoSome": "仅部分角色",
+        "share": "我的客户也可以使用",
+        "save": "保存",
+        "saving": "正在保存…",
+        "saved": "任务已保存",
+        "cancel": "取消",
+        "tooMany": "已有 {max, number} 个任务。请先删除一个再保存。",
+        "problem": {
+          "title": "请填写标题。",
+          "text": "请写明 AI 需要做什么。",
+          "blanks": "方括号内容最多 {max, number} 个。",
+          "uses": "请至少选择一项。",
+          "roles": "请至少选择一个角色。"
+        }
+      },
+      "scheduleLabel": "为“{title}”设置定时"
+    },
+    "files": {
+      "reads": "这是 AI 从该文件中读取的内容。",
+      "opening": "正在打开…",
+      "open": "打开 {name}",
+      "download": "下载",
+      "downloadOne": "下载 {name}",
+      "close": "关闭",
+      "cut": "文件较长：此处仅显示开头部分。",
+      "cutDownload": "文件较长：此处仅显示开头部分。下载后可阅读全文。",
+      "noDownload": "您的角色可以在此阅读，但不能下载。"
     }
   }
 }

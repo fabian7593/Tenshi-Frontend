@@ -6,6 +6,7 @@ import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import {
   FIELD_KINDS,
+  RUN_ID,
   RUN_STATES,
   type AgentCatalog,
   type PauseReason,
@@ -13,6 +14,7 @@ import {
   type RunStepView,
   type RunView,
 } from "../agents-rules";
+import { runKindsOf, type RunKind } from "../run-knowledge";
 
 /**
  * Step 5, the agents (backend 3.1.22): the catalog (`GET /ai/agents`), the runs of the person (`GET /ai/runs`, `GET
@@ -41,6 +43,8 @@ const catalogWire = z.object({
       estimate_credits: z.number(),
       uses_app: z.boolean(),
       asks_approval: z.boolean(),
+      knowledge: z.array(z.string()).nullish(),
+      unavailable_reason: z.enum(["model_not_fit", "model_examining"]).nullish(),
     }),
   ),
   max_credits: z.object({ default: z.number().nullish(), max: z.number() }),
@@ -62,9 +66,10 @@ const pauseWire = z.object({
   detail: z.record(z.string(), z.unknown()).nullish(),
 });
 
-const runWire = z.object({
+export const runWire = z.object({
   id: z.string(),
   name: z.string(),
+  conversation_id: z.string().nullish(),
   status: z.enum(RUN_STATES),
   pause: pauseWire.nullish(),
   is_partial: z.boolean().nullish(),
@@ -72,10 +77,12 @@ const runWire = z.object({
   cancel_requested: z.boolean().nullish(),
   output: z.string().nullish(),
   output_preview: z.string().nullish(),
-  error_message: z.string().nullish(),
+  /** Why it failed, in the language of the person ([message]); [code] is for programs (3.1.27). */
+  error: z.object({ code: z.string(), message: z.string() }).nullish(),
   steps_count: z.number().nullish(),
   max_credits: z.number().nullish(),
   credits: z.number().nullish(),
+  knowledge: z.array(z.string()).nullish(),
   created_date: z.string(),
   finished_date: z.string().nullish(),
   steps: z.array(stepWire).nullish(),
@@ -102,6 +109,7 @@ export function runOf(wire: z.infer<typeof runWire>): RunView {
   return {
     id: wire.id,
     name: wire.name,
+    conversationId: wire.conversation_id ?? null,
     status: wire.status,
     pause:
       wire.pause && reason !== undefined && PAUSE_REASONS.includes(reason)
@@ -112,10 +120,11 @@ export function runOf(wire: z.infer<typeof runWire>): RunView {
     cancelRequested: wire.cancel_requested ?? false,
     output: wire.output ?? null,
     outputPreview: wire.output_preview ?? null,
-    error: wire.error_message ?? null,
+    error: wire.error?.message ?? null,
     stepsCount: wire.steps_count ?? 0,
     maxCredits: wire.max_credits ?? null,
     credits: wire.credits ?? 0,
+    knowledge: wire.knowledge == null ? null : runKindsOf(wire.knowledge),
     createdDate: wire.created_date,
     finishedDate: wire.finished_date ?? null,
     steps: (wire.steps ?? []).map(stepOf),
@@ -154,6 +163,8 @@ export async function getAgentCatalog(
       estimateCredits: agent.estimate_credits,
       usesApp: agent.uses_app,
       asksApproval: agent.asks_approval,
+      knowledge: runKindsOf(agent.knowledge ?? []),
+      unavailable: agent.unavailable_reason ?? null,
     })),
     maxCredits: { default: wire.max_credits.default ?? null, max: wire.max_credits.max },
   });
@@ -187,18 +198,29 @@ export async function getRun(session: SessionData, id: string): Promise<Result<R
   return result.ok ? ok(runOf(result.value.data)) : result;
 }
 
-/** `POST /ai/runs`: starts [agent] with [input] and its cap (`null`: the default of the platform). */
+/**
+ * `POST /ai/runs`: starts [agent] with [input], its cap (`null`: the default of the platform) and what it may look in
+ * ([uses]; a kind that is not there goes as the company says).
+ */
 export async function startRun(
   session: SessionData,
   agent: string,
   input: Record<string, string | number>,
   maxCredits: number | null,
+  again = false,
+  uses: Partial<Record<RunKind, boolean>> = {},
 ): Promise<Result<RunView, ApiError>> {
   const result = await tenshi().request({
     method: "POST",
     path: "/ai/runs",
     accessToken: session.at,
-    body: { agent, input, ...(maxCredits === null ? {} : { max_credits: maxCredits }) },
+    body: {
+      agent,
+      input,
+      ...(maxCredits === null ? {} : { max_credits: maxCredits }),
+      ...(again ? { again: true } : {}),
+      ...uses,
+    },
     schema: envelope(runWire),
   });
   return result.ok ? ok(runOf(result.value.data)) : result;
@@ -218,9 +240,25 @@ export function outOfBoundsMessage(error: ApiError): string | undefined {
 
 const OUT_OF_BOUNDS = z.object({ data: z.object({ message: z.string().min(1).max(2000) }) });
 
-/** What a paused run needs to go on: an approval, an answer or a higher cap. */
+const SAME_RUN = z.object({
+  data: z.object({ reason: z.literal("same_run"), run_id: z.string() }),
+});
+
+/** 3.1.27: the run that does this same work now (409 `same_run`): starting it twice would pay twice. */
+export function sameRunOf(error: ApiError): string | undefined {
+  if (error.kind !== "http" || error.status !== 409) return undefined;
+  const parsed = SAME_RUN.safeParse(error.body);
+  return parsed.success && RUN_ID.test(parsed.data.data.run_id)
+    ? parsed.data.data.run_id
+    : undefined;
+}
+
+/** What a paused run needs to go on: an approval (or what to change in it), an answer or a higher cap. */
 export type RunDecision =
-  { approve: boolean } | { answer: string } | { max_credits: number } | Record<string, never>;
+  | { approve: boolean; changes?: string }
+  | { answer: string }
+  | { max_credits: number }
+  | Record<string, never>;
 
 /** `POST /ai/runs/:id/continue`, `/close`, `/cancel` or `/retry`. */
 export async function actOnRun(

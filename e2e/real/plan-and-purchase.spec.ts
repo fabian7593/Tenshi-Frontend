@@ -33,12 +33,12 @@ test("the super admin makes a paid plan with a monthly and a yearly price, and i
 
   await open(page, "/platform/plans/new");
   await page.getByLabel("Name", { exact: true }).fill(name);
-  await page.getByLabel("Code").fill(code);
+  await page.getByLabel("Code", { exact: true }).fill(code);
   await page
     .getByLabel("Description", { exact: true })
     .fill("A paid plan made by the end-to-end tests.");
   // The monthly price, with seven days of free trial
-  await page.getByLabel("Amount").fill("12.00");
+  await page.getByLabel("Amount", { exact: true }).fill("12.00");
   await expect(page.getByText(/It will be saved as \$12/)).toBeVisible();
   await page.getByLabel("Free trial (days)").fill("7");
   await page.getByRole("button", { name: "Create plan" }).click();
@@ -53,7 +53,7 @@ test("the super admin makes a paid plan with a monthly and a yearly price, and i
   // The yearly price, with no trial
   await page.getByRole("button", { name: "Add a price" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Amount").fill("120");
+  await dialog.getByLabel("Amount", { exact: true }).fill("120");
   await dialog.getByRole("combobox", { name: "Period" }).click();
   await page.getByRole("option", { name: "Year" }).click();
   await dialog.getByRole("button", { name: "Add price" }).click();

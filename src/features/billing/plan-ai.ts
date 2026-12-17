@@ -1,4 +1,5 @@
 import type { ApiIssue } from "@/lib/api-error";
+import { monthsOf, type PriceView } from "./plan-rules";
 
 /**
  * The AI of a plan (phase 3, step 2): the parts of a plan the section "Artificial intelligence" of the editor shows, read
@@ -136,10 +137,59 @@ export function rolloverTimes(ai: Pick<PlanAiDraft, "credits" | "rollover">): nu
   return Math.round(((credits + kept) / credits) * 10) / 10;
 }
 
+const onSale = (prices: readonly PriceView[]) =>
+  prices.filter((price) => price.status === "active");
+
+/** What a month of the cheapest price leaves, in minor units; `null` when no price is paid again. */
+function cheapestMonth(prices: readonly PriceView[]): number | null {
+  const months = onSale(prices)
+    .filter((price) => price.type !== "lifetime")
+    .map((price) => price.amount / Math.max(1, monthsOf(price) ?? price.periodCount ?? 1));
+  return months.length === 0 ? null : Math.min(...months);
+}
+
+/**
+ * What each month of the cheapest price leaves, in dollars: the credits are given every month, also in a year paid at once.
+ * 0 without a price (a free plan); `null` with a price in another currency, whose rate only the backend knows.
+ */
+export function cheapestMonthUsd(prices: readonly PriceView[]): number | null {
+  if (onSale(prices).some((price) => price.currency !== "USD")) return null;
+  return (cheapestMonth(prices) ?? 0) / 100;
+}
+
+/** What a plan charges, for the worst case of its AI. */
+export interface PlanMoney {
+  /** What a month of the cheapest price leaves, in dollars (0: free; `null`: a currency whose rate is not known here). */
+  monthUsd: number | null;
+  /** One of its prices is paid once: the credits would be given every month and paid only the first time. */
+  lifetime: boolean;
+}
+
+/**
+ * The money of a plan: the prices it sells, plus the discounts the person is typing ([typed], not on sale yet). A plan
+ * that exists starts from what the backend says of it ([saved]), which knows the rate of every currency.
+ */
+export function planMoney(
+  prices: readonly PriceView[],
+  typed: readonly PriceView[],
+  saved: MarginsView["plan"],
+): PlanMoney {
+  const lifetime = onSale(prices).some((price) => price.type === "lifetime" && price.amount > 0);
+  if (saved === null) return { monthUsd: cheapestMonthUsd([...prices, ...typed]), lifetime };
+  const [now, next] = [cheapestMonth(prices), cheapestMonth(typed)];
+  const cheaper = now === null || now <= 0 || next === null ? 1 : Math.min(1, next / now);
+  return {
+    monthUsd: saved.priceUsd === null ? null : saved.priceUsd * cheaper,
+    lifetime: lifetime || saved.lifetime,
+  };
+}
+
 /** What `GET /ai/margins` says that the worst case of a plan needs. */
 export interface MarginsView {
   /** US dollars a credit may cost in the most expensive model that is not blocked. */
   worstUsdPerCredit: number;
+  /** The same without the models that only the advanced level reaches. */
+  worstUsdPerCreditStandard: number;
   /** The most of the price of a period its AI may cost (35 by default). */
   planMaxPercent: number;
   /** The entry of this plan, when it is saved and has a price. */
@@ -156,6 +206,9 @@ export interface MarginsView {
 export type WorstCase =
   | { kind: "none" }
   | { kind: "free" }
+  /** Every model in use costs nothing. */
+  | { kind: "no_cost" }
+  /** Paid once, with credits every month: the backend refuses it. */
   | { kind: "lifetime"; costUsd: number }
   | { kind: "unknown_price"; costUsd: number }
   | {
@@ -170,24 +223,24 @@ export type WorstCase =
 /**
  * Rule 4 of "never at a loss" (decision d15), as the backend checks it: the credits of a period, all spent in the most
  * expensive model the plan may use, against the price of that period. A free plan only uses models that cost nothing.
- * `priceUsd`: the price of one period in dollars (0: free; `null`: not known yet, a currency without a rate).
  */
-export function worstCase(
-  ai: PlanAiDraft,
-  margins: MarginsView,
-  priceUsd: number | null,
-): WorstCase {
+export function worstCase(ai: PlanAiDraft, margins: MarginsView, money: PlanMoney): WorstCase {
   const credits = optionalWhole(ai.credits, MAX_WHOLE);
   if (typeof credits !== "number" || credits === 0) return { kind: "none" };
   const saved = margins.plan;
-  if (priceUsd === 0 || saved?.freeModelsOnly === true) return { kind: "free" };
-  // The saved plan tells the cost of a credit for its level; with another level, the worst of all
+  const priceUsd = money.monthUsd;
+  // Before the free plan: a price paid once leaves nothing for the months that come, so its month is also 0
+  if (!money.lifetime && (priceUsd === 0 || saved?.freeModelsOnly === true))
+    return { kind: "free" };
+  // The saved plan tells the cost of a credit for its level; with another level, the worst one of that level
   const perCredit =
     saved !== null && saved.credits > 0 && saved.advancedAi === ai.advanced
       ? saved.maxAiCostUsd / saved.credits
-      : margins.worstUsdPerCredit;
+      : ai.advanced
+        ? margins.worstUsdPerCredit
+        : margins.worstUsdPerCreditStandard;
   const costUsd = credits * perCredit;
-  if (saved?.lifetime === true) return { kind: "lifetime", costUsd };
+  if (money.lifetime) return costUsd === 0 ? { kind: "no_cost" } : { kind: "lifetime", costUsd };
   if (priceUsd === null || priceUsd < 0) return { kind: "unknown_price", costUsd };
   const percent = (costUsd / priceUsd) * 100;
   return {

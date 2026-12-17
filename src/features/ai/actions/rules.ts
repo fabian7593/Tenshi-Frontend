@@ -28,6 +28,7 @@ const INVALID: ErrorView = { kind: "refused" };
 const draftSchema = z.object({
   rules: z.object({
     business: z.string().max(2000),
+    onlyWork: z.boolean(),
     competitors: z.array(z.string().max(500)).max(200),
     speakWell: z.boolean(),
     forbiddenTopics: z

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge, Button, Card, CardContent, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { retryRunAction } from "../actions/agents";
-import { titleOf, type AgentView, type RunView } from "../agents-rules";
+import { CHAT_RUN, titleOf, type AgentView, type RunView } from "../agents-rules";
 import { useRunErrorText } from "./run-texts";
 
 type Tone = "neutral" | "accent" | "success" | "warning" | "danger";
@@ -26,6 +26,8 @@ export function useRunState() {
       };
     if (run.status === "completed") {
       if (run.closeReason === "canceled") return { label: t("state.canceled"), tone: "neutral" };
+      if (run.closeReason === "out_of_bounds")
+        return { label: t("state.outOfBounds"), tone: "neutral" };
       if (run.closeReason === "closed") return { label: t("state.closed"), tone: "neutral" };
       return { label: t("state.done"), tone: "success" };
     }
@@ -77,7 +79,8 @@ export function RunList({
           data-testid="ai-runs"
         >
           {rows.map((run) => {
-            const title = titleOf(run.name, agents);
+            const title =
+              run.name === CHAT_RUN ? t("fromChat") : (titleOf(run.name, agents) ?? t("gone"));
             const state = stateOf(run);
             return (
               <li

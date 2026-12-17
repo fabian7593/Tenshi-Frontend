@@ -77,7 +77,8 @@ describe("the window of a tab that fell behind", () => {
         "You signed in as marta@example.com in another tab",
         ["Continue"],
       ],
-      [{ kind: "signed_out" }, "Acme", "Your session was closed", ["Sign in"]],
+      [{ kind: "signed_out", here: true }, "Acme", "Your session was closed", ["Sign in"]],
+      [{ kind: "signed_out", here: false }, "Acme", "Your session ended", ["Sign in"]],
       [{ kind: "unknown" }, "Acme", "This page is out of date", ["Reload"]],
     ];
     for (const [change, page, title, ways] of cases) {
@@ -87,6 +88,18 @@ describe("the window of a tab that fell behind", () => {
       expect(buttons()).toEqual(ways);
       unmount();
     }
+  });
+
+  it("only says another tab closed the session when that is known", () => {
+    const another = /in another tab of this browser/;
+    changed({ kind: "signed_out", here: true });
+    const { unmount } = renderIntl(<OtherTabDialog companyName="Acme" />);
+    expect(screen.getByText(another)).toBeVisible();
+    unmount();
+    changed({ kind: "signed_out", here: false });
+    renderIntl(<OtherTabDialog companyName="Acme" />);
+    expect(screen.queryByText(another)).toBeNull();
+    expect(screen.getByText("Sign in again to go on.")).toBeVisible();
   });
 
   it("speaks every language", () => {

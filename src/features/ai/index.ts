@@ -1,6 +1,10 @@
-/** The AI of the app (phase 3): the menu entries and the pages. */
+/** The AI of the app (phase 3): what other features draw of it in the browser. The pages are in `server.ts`. */
 export { aiNav } from "./nav";
-export { OrgAiPage } from "./ai-page";
-export { ChatPage } from "./chat-page";
-export { SourcesPage } from "./sources-page";
-export { AgentsPage, AgentStartPage, RunPage, RunsPage } from "./agents-page";
+/** The blanks of a task, to schedule it: each one with its control, and the rules that read them. */
+export { TaskFields } from "./components/task-fields";
+export { blanksOf, readTaskValues } from "./tasks-rules";
+export type { TaskField, TaskProblem } from "./tasks-rules";
+/** What the AI may use, with its switches: what a person writes to run by itself chooses it too. */
+export { KnowledgeSwitches } from "./components/knowledge-switches";
+export { KNOWLEDGE_KINDS, askOf, effectiveChoice, isShown, viewForTier } from "./knowledge-rules";
+export type { KnowledgeChoice, KnowledgeView } from "./knowledge-rules";

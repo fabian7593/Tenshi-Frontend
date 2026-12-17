@@ -44,6 +44,8 @@ export interface RequestOptions<S extends z.ZodType | undefined = undefined> {
    * JSON. An error answer is read as always.
    */
   binary?: boolean;
+  /** The largest answer of this call, when it is a file bigger than the client takes by itself. */
+  maxResponseBytes?: number;
   /**
    * The answer is live (Server-Sent Events, the chat of the AI): a good answer is returned as `{ body, contentType }` and
    * is not read here; the deadline only covers the wait for its headers, so a long answer is never cut. An error answer is

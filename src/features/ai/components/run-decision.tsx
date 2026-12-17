@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "@/components/ui/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button, Card, CardContent, Field, Textarea } from "@/components/ui";
 import { closeRunAction, continueRunAction, type RunState as ActionState } from "../actions/agents";
@@ -12,11 +13,10 @@ import {
   runCapOf,
   type RunView,
 } from "../agents-rules";
-import { useToolText } from "./run-texts";
+import { RunApproval } from "./run-approval";
 
 /**
- * What a paused run waits for, with its buttons: an approval shows exactly what it will do (the tool, its arguments and
- * its route) with "Reject" and "Approve"; a question, a box to answer; the cap of the run, "Go on with N more" or
+ * What a paused run waits for, with its buttons: an approval shows exactly what it will do (`RunApproval`); a question, a box to answer; the cap of the run, "Go on with N more" or
  * "Finish here"; any other pause (credits, a limit, a run that stopped working), "Go on" or "Finish here".
  */
 export function RunDecision({
@@ -32,7 +32,6 @@ export function RunDecision({
 }) {
   const t = useTranslations("ai.runs.live");
   const format = useFormatter();
-  const toolText = useToolText();
   const [answer, setAnswer] = useState("");
   const call = pendingCallOf(run.pause);
   const question = questionOf(run.pause);
@@ -45,53 +44,7 @@ export function RunDecision({
     <Card data-testid="ai-run-decision">
       <CardContent className="flex flex-col gap-3">
         {call !== null ? (
-          <>
-            <h2 className="m-0 text-base font-semibold">{t("approval.title")}</h2>
-            <p className="m-0 text-sm text-muted">{t("approval.text")}</p>
-            <dl
-              className="m-0 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]"
-              data-testid="ai-run-call"
-            >
-              <dt className="text-muted">{t("approval.action")}</dt>
-              <dd className="m-0 font-medium">{toolText.tool(call.tool)}</dd>
-              {call.lines.map((line) => (
-                <div key={line.name} className="contents">
-                  <dt className="text-muted">{toolText.argument(line.name)}</dt>
-                  <dd className="m-0 [overflow-wrap:anywhere]">{line.value}</dd>
-                </div>
-              ))}
-              {call.operation === null ? null : (
-                <>
-                  <dt className="text-muted">{t("approval.route")}</dt>
-                  <dd className="m-0 font-mono text-xs [overflow-wrap:anywhere]">
-                    {call.operation}
-                  </dd>
-                </>
-              )}
-            </dl>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                disabled={pending}
-                onClick={() => {
-                  act(() => continueRunAction(run.id, { approve: false }));
-                }}
-                data-testid="ai-run-reject"
-              >
-                {t("approval.reject")}
-              </Button>
-              <Button
-                variant="primary"
-                loading={pending}
-                onClick={() => {
-                  act(() => continueRunAction(run.id, { approve: true }));
-                }}
-                data-testid="ai-run-approve"
-              >
-                {t("approval.approve")}
-              </Button>
-            </div>
-          </>
+          <RunApproval runId={run.id} call={call} pending={pending} act={act} />
         ) : question !== null ? (
           <form
             className="flex flex-col gap-3"
@@ -188,6 +141,15 @@ export function RunDecision({
               >
                 {t("finish")}
               </Button>
+              {run.pause?.reason === "budget" && atCap === null ? (
+                <Link
+                  href="/credits"
+                  className="self-center text-sm text-accent underline"
+                  data-testid="ai-run-buy"
+                >
+                  {t("budget.credits")}
+                </Link>
+              ) : null}
             </div>
           </>
         )}

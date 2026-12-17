@@ -24,6 +24,13 @@ export const CLOSING_HIDDEN_COOKIE = "tenshi_closing_hidden";
  */
 export const ENDED_COOKIE = "tenshi_ended";
 export const ENDED_MAX_AGE_SECONDS = 5 * 60;
+/**
+ * "1" when the session was closed from this browser (sign out, leaving the company, deleting the account), until a new
+ * one starts: an old tab can then say that another tab did it. Without it, the session ran out or was closed from
+ * somewhere else. It holds no secret.
+ */
+export const SIGNED_OUT_COOKIE = "tenshi_signed_out";
+export const SIGNED_OUT_MAX_AGE_SECONDS = 24 * 60 * 60;
 /** Preference cookies (language, theme) last a year; they hold no secret. */
 export const PREFERENCE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 

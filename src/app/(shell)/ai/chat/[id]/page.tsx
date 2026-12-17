@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ChatPage } from "@/features/ai";
+import { ChatPage } from "@/features/ai/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("ai.chat"))("title") };

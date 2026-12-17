@@ -57,7 +57,7 @@ function ChangedDialog({
       case "account":
         return t("title.account", { person: change.person });
       case "signed_out":
-        return t("title.signedOut");
+        return change.here ? t("title.signedOut") : t("title.sessionEnded");
       case "no_company":
         return page === null ? t("title.unknown") : t("title.noCompany", { name: page });
       case "unknown":
@@ -89,6 +89,9 @@ function ChangedDialog({
         </>
       }
     >
+      {change.kind === "signed_out" ? (
+        <p className="m-0 text-sm">{change.here ? t("signedOutWhy") : t("sessionEndedWhy")}</p>
+      ) : null}
       {refused ? <p className="m-0 text-sm">{t("nothingDone")}</p> : null}
       {failed ? (
         <InlineAlert tone="danger">{t("backFailed", { name: page ?? "" })}</InlineAlert>

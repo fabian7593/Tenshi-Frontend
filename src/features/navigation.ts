@@ -11,6 +11,8 @@ import { metricsNav } from "./metrics/nav";
 import { aiNav } from "./ai/nav";
 import { brandingNav } from "./branding/nav";
 import { agencyNav } from "./agency/nav";
+import { reportsNav } from "./reports/nav";
+import { schedulesNav } from "./schedules/nav";
 
 /** Menu entries of every feature. The generator appends the entries of the modules here (phase 1c). */
 export const allNav = [
@@ -25,6 +27,8 @@ export const allNav = [
   ...creditsNav,
   ...metricsNav,
   ...brandingNav,
+  ...reportsNav,
   ...aiNav,
+  ...schedulesNav,
   ...agencyNav,
 ];

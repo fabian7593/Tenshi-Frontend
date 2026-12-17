@@ -24,11 +24,15 @@ const VIEW: KnowledgeView = {
     sources: rule(),
     general: rule(),
     web: rule({ default: false, value: false }),
+    app: rule(),
   },
+  appLevel: "approve",
+  appTiers: { standard: true },
   scope: "company",
   custom: false,
   canEdit: true,
   webCredits: 1,
+  webSource: "web",
   updatedAt: null,
 };
 
@@ -37,6 +41,15 @@ afterEach(() => {
 });
 
 describe("what the AI may use, for the company (P11)", () => {
+  it("says where the search looks: the web, or only Wikipedia", () => {
+    const { unmount } = renderIntl(<KnowledgeEditor initial={VIEW} />);
+    expect(screen.getByTestId("ai-knowledge-web")).toHaveTextContent("goes to the search engine");
+    unmount();
+    renderIntl(<KnowledgeEditor initial={{ ...VIEW, webSource: "wikipedia" }} />);
+    expect(screen.getByTestId("ai-knowledge-web")).toHaveTextContent("not for news nor prices");
+    expect(screen.getByTestId("ai-knowledge-web")).toHaveTextContent("goes to Wikipedia");
+  });
+
   it("saves each kind with its mode and its default", async () => {
     save.mockImplementation((policy: unknown) =>
       Promise.resolve({
@@ -66,6 +79,7 @@ describe("what the AI may use, for the company (P11)", () => {
         sources: { mode: "choice", default: true },
         general: { mode: "off", default: true },
         web: { mode: "choice", default: false },
+        app: { mode: "choice", default: true, level: "approve" },
       });
     });
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
@@ -91,7 +105,7 @@ describe("what the AI may use, for the company (P11)", () => {
       />,
     );
     const web = screen.getByTestId("ai-knowledge-web");
-    expect(web).toHaveTextContent("The platform has no web search set up.");
+    expect(web).toHaveTextContent("The platform has no search of the web turned on.");
     expect(within(web).getByRole("radio", { name: "Off" })).toBeChecked();
     expect(within(web).getByRole("radio", { name: "On" })).toBeDisabled();
     expect(screen.queryByTestId("ai-knowledge-web-cost")).not.toBeInTheDocument();
@@ -99,7 +113,7 @@ describe("what the AI may use, for the company (P11)", () => {
 
   it("refuses to save with nothing to answer with", () => {
     renderIntl(<KnowledgeEditor initial={VIEW} />);
-    for (const kind of ["sources", "general", "web"]) {
+    for (const kind of ["sources", "general", "web", "app"]) {
       fireEvent.click(
         within(screen.getByTestId(`ai-knowledge-${kind}`)).getByRole("radio", { name: "Off" }),
       );
@@ -119,5 +133,49 @@ describe("what the AI may use, for the company (P11)", () => {
     expect(
       within(screen.getByTestId("ai-knowledge-sources")).getByRole("radio", { name: "On" }),
     ).toBeDisabled();
+  });
+
+  it("the app: what it may do, saved with the rest (5b)", async () => {
+    save.mockResolvedValue({ ok: true, knowledge: { ...VIEW, appLevel: "read" } });
+    renderIntl(<KnowledgeEditor initial={VIEW} />);
+    const level = screen.getByTestId("ai-knowledge-app-level");
+    expect(within(level).getByRole("radio", { name: /Read, and change/ })).toBeChecked();
+    fireEvent.click(within(level).getByRole("radio", { name: /Only read/ }));
+    fireEvent.click(screen.getByTestId("ai-knowledge-save"));
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({ app: { mode: "choice", default: true, level: "read" } }),
+      );
+    });
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    // Off: what it may do is not asked
+    const off = within(screen.getByTestId("ai-knowledge-app")).getByRole("radio", { name: "Off" });
+    await waitFor(() => {
+      expect(off).toBeEnabled();
+    });
+    fireEvent.click(off);
+    expect(screen.queryByTestId("ai-knowledge-app-level")).not.toBeInTheDocument();
+  });
+
+  it("the app while its model has not passed the exam: the company decides, and it says why it waits", () => {
+    renderIntl(
+      <KnowledgeEditor
+        initial={{
+          ...VIEW,
+          rules: {
+            ...VIEW.rules,
+            app: rule({
+              available: false,
+              unavailableReason: "model_not_fit",
+              locked: true,
+              value: false,
+            }),
+          },
+        }}
+      />,
+    );
+    const app = screen.getByTestId("ai-knowledge-app");
+    expect(app).toHaveTextContent("has not passed the exam to work in the app yet");
+    expect(within(app).getByRole("radio", { name: "On" })).toBeEnabled();
   });
 });

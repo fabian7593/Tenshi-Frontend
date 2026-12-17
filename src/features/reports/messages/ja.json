@@ -1,0 +1,277 @@
+{
+  "reports": {
+    "nav": "ダッシュボード",
+    "currency": "通貨",
+    "count": "件数",
+    "rows": "一覧",
+    "none": "値なし",
+    "yes": "はい",
+    "no": "いいえ",
+    "by": "{by}別の{what}",
+    "filterCount": "条件{count}件",
+    "before": "前の期間：{value}",
+    "beforeChange": "前の期間：{value}（{change}）",
+    "moreInTable": "ほか{count}件は表にあります",
+    "truncated": "最初の{count}件だけを表示しています。残りを見るには、期間を短くするか条件を追加してください。",
+    "empty": "この期間のデータはありません。",
+    "asTable": "表で見る",
+    "operation": {
+      "sum": "合計：{field}",
+      "avg": "平均：{field}",
+      "min": "最小：{field}",
+      "max": "最大：{field}",
+      "distinct": "種類の数：{field}"
+    },
+    "grain": {
+      "day": "{field}（日別）",
+      "week": "{field}（週別）",
+      "month": "{field}（月別）",
+      "year": "{field}（年別）"
+    },
+    "range": {
+      "until": "{day}まで",
+      "since": "{day}から"
+    },
+    "period": {
+      "each": "各グラフの設定どおり",
+      "today": "今日",
+      "yesterday": "昨日",
+      "this_week": "今週",
+      "last_week": "先週",
+      "last_7_days": "過去7日間",
+      "last_30_days": "過去30日間",
+      "this_month": "今月",
+      "last_month": "先月",
+      "last_12_months": "過去12か月",
+      "this_year": "今年",
+      "last_year": "昨年",
+      "all": "全期間",
+      "custom": "日付を指定",
+      "fromLabel": "開始日",
+      "toLabel": "終了日",
+      "rolling": "直近の…",
+      "countLabel": "数",
+      "countHint": "現在の分も含みます。",
+      "unitLabel": "単位",
+      "unit": {
+        "days": "日",
+        "weeks": "週",
+        "months": "か月",
+        "years": "年"
+      }
+    },
+    "shape": {
+      "auto": "自動",
+      "number": "数値",
+      "line": "折れ線",
+      "bar": "棒",
+      "table": "表"
+    },
+    "problem": {
+      "invalid": "このグラフの内容はもう存在しません。変更するか削除してください。",
+      "no_access": "このデータを見る権限がありません。",
+      "too_slow": "時間がかかりすぎました。期間を短くしてみてください。",
+      "failed": "このグラフを読み込めませんでした。少ししてからもう一度お試しください。",
+      "tooMany": "ダッシュボードはすでに{max}件あります。追加するには1件削除してください。"
+    },
+    "boards": {
+      "title": "ダッシュボード",
+      "subtitle": "開くたびに最新になる、数字のグラフです。",
+      "new": "新しいダッシュボード",
+      "group": {
+        "mine": "自分用",
+        "company": "会社",
+        "agency": "代理店",
+        "app": "すぐに使えるもの"
+      },
+      "charts": "{count, plural, =0 {グラフはまだありません} other {グラフ#件}}",
+      "seenByAll": "全員が見られます",
+      "seenBy": "見られる人：{roles}",
+      "seenByClients": "クライアントも見られます",
+      "empty": {
+        "title": "最初のダッシュボードを作りましょう",
+        "description": "見たいことを伝えると、グラフになります。"
+      },
+      "noData": {
+        "title": "表示できるデータはまだありません",
+        "description": "あなたの役割では、グラフにできるデータを見られません。会社の管理者に確認してください。"
+      }
+    },
+    "board": {
+      "newTitle": "新しいダッシュボード",
+      "editTitle": "ダッシュボードの詳細",
+      "name": "タイトル",
+      "nameMissing": "タイトルを入力してください。",
+      "namePlaceholder": "例：今月のまとめ",
+      "line": "用途",
+      "linePlaceholder": "短い1行（任意）",
+      "who": "見られる人",
+      "whoMe": "自分だけ",
+      "whoTeam": "チーム全員",
+      "whoSome": "一部の役割だけ",
+      "rolesMissing": "役割を1つ以上選んでください。",
+      "share": "クライアントの会社にも見せる",
+      "whoNote": "それぞれの人に見えるのは、役割で許可されたデータだけです。",
+      "cancel": "キャンセル",
+      "create": "作成",
+      "save": "保存",
+      "onlyMineNote": "あなただけが見られます。チームと共有するには、コピーを作って誰に見せるか選んでください。"
+    },
+    "screen": {
+      "addChart": "グラフを追加",
+      "more": "その他の操作",
+      "edit": "詳細を変更",
+      "copy": "コピーを作成",
+      "copyOf": "{title}（コピー）",
+      "copied": "コピーしました。これはあなた専用です",
+      "saved": "保存しました",
+      "added": "グラフを追加しました",
+      "changed": "グラフを保存しました",
+      "period": "期間",
+      "delete": "削除",
+      "deleted": "ダッシュボードを削除しました",
+      "deleteTitle": "「{title}」を削除しますか？",
+      "deleteBody": "グラフも一緒に削除されます。データはそのまま残ります。",
+      "deleteBodyCompany": "会社の全員が見られなくなります。データはそのまま残ります。",
+      "remove": "外す",
+      "removeTitle": "「{title}」を外しますか？",
+      "removeBody": "このダッシュボードからグラフがなくなります。データはそのまま残ります。",
+      "cancel": "キャンセル",
+      "empty": {
+        "title": "このダッシュボードにはまだグラフがありません",
+        "ask": "次の質問から始めましょう：",
+        "description": "上のボタンで最初のグラフを追加してください。",
+        "other": "作成した人がまだ追加していません。"
+      },
+      "schedule": "スケジュール"
+    },
+    "widget": {
+      "menu": "「{title}」の操作",
+      "onlyMine": "自分の分のみ",
+      "edit": "変更",
+      "size": "サイズ",
+      "sizes": {
+        "small": "小",
+        "medium": "行の半分",
+        "wide": "行全体"
+      },
+      "before": "前へ移動",
+      "after": "後ろへ移動",
+      "remove": "外す"
+    },
+    "download": {
+      "title": "ダウンロード",
+      "xlsx": "Excel",
+      "pdf": "PDF",
+      "pptx": "PowerPoint",
+      "csv": "CSV",
+      "done": "ファイルをダウンロードしました"
+    },
+    "chart": {
+      "newTitle": "何を見たいですか？",
+      "editTitle": "グラフを変更",
+      "ask": "自分の言葉で伝えてください",
+      "askAgain": "変更を頼む",
+      "askPlaceholder": "例：毎月何人が参加したか",
+      "askAgainPlaceholder": "例：先月だけ",
+      "askHint": "質問ごとにAIクレジットを少し使います。",
+      "askButton": "頼む",
+      "asking": "考えています…",
+      "examplesLabel": "例",
+      "drawing": "グラフを準備しています…",
+      "title": "グラフのタイトル",
+      "byHand": "手動で変更",
+      "startByHand": "手動で選ぶ",
+      "reason": {
+        "not_in_data": "それはアプリのデータにありません。例を試すか、手動で選んでください。",
+        "not_understood": "質問を理解できませんでした。別の言い方にするか、手動で選んでください。"
+      },
+      "cancel": "キャンセル",
+      "add": "ダッシュボードに追加",
+      "save": "保存",
+      "saving": "保存しています…"
+    },
+    "examples": {
+      "members": "毎月何人がチームに参加しましたか？",
+      "invitations": "まだ返事のない招待はどれですか？",
+      "ai_usage": "今月AIクレジットを一番使ったのは誰ですか？",
+      "payments": "毎月いくら支払いましたか？",
+      "companies": "毎月何社が登録しましたか？",
+      "accounts": "毎月いくつのアカウントが作られましたか？",
+      "subscriptions": "プランごとの契約数は？",
+      "payments_all": "毎月の入金額は？",
+      "ai_usage_all": "AIクレジットを一番使う会社は？",
+      "activity": "今週一番変更をした人は？",
+      "other": "件数は？{label}"
+    },
+    "hand": {
+      "dataset": "データ",
+      "show": "表示するもの",
+      "showCount": "数値",
+      "showList": "一覧",
+      "measures": "数えるもの",
+      "addMeasure": "数値を追加",
+      "groups": "分け方",
+      "addGroup": "分け方を追加",
+      "columns": "列",
+      "addColumn": "列を追加",
+      "filters": "条件",
+      "addFilter": "条件を追加",
+      "filterField": "項目",
+      "filterHow": "比較",
+      "filterValue": "値",
+      "op": {
+        "is": "が次と同じ",
+        "is_not": "が次と違う",
+        "contains": "が次を含む",
+        "gt": "が次より大きい",
+        "gte": "が次以上",
+        "lt": "が次より小さい",
+        "lte": "が次以下",
+        "empty": "が空",
+        "not_empty": "が空でない"
+      },
+      "opDate": {
+        "is": "が次の日",
+        "is_not": "が次の日以外",
+        "contains": "が次を含む",
+        "gt": "が次より後",
+        "gte": "が次以降",
+        "lt": "が次より前",
+        "lte": "が次以前",
+        "empty": "の日付なし",
+        "not_empty": "の日付あり"
+      },
+      "period": "期間",
+      "shape": "形",
+      "orderLabel": "並び順",
+      "order": {
+        "auto": "標準",
+        "desc": "{name}：大きい順",
+        "asc": "{name}：小さい順"
+      },
+      "limit": "表示件数",
+      "limitAll": "すべて",
+      "limitFirst": "最初の{count}件",
+      "remove": "{name}を外す"
+    },
+    "card": {
+      "label": "グラフ",
+      "again": "もう一度",
+      "save": "ダッシュボードに保存"
+    },
+    "save": {
+      "title": "ダッシュボードに保存",
+      "chartTitle": "グラフのタイトル",
+      "where": "ダッシュボード",
+      "new": "新しく作る",
+      "newName": "新しいダッシュボードのタイトル",
+      "newPlaceholder": "例：今月のまとめ",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "saved": "ダッシュボードに保存しました。",
+      "open": "ダッシュボードを開く",
+      "close": "閉じる"
+    }
+  }
+}

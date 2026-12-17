@@ -20,6 +20,7 @@ const balanceWire = z.object({
   balance: z.number().int(),
   reserved: z.number().int(),
   available: z.number().int(),
+  total: z.number().int(),
   expiring_soon: z.array(z.object({ credits: z.number().int(), expires_at: z.string() })),
 });
 type BalanceWire = z.infer<typeof balanceWire>;
@@ -30,6 +31,7 @@ export const toWallet = (wire: BalanceWire): WalletView => ({
   balance: wire.balance,
   reserved: wire.reserved,
   available: wire.available,
+  total: wire.total,
   expiringSoon: wire.expiring_soon.map((item) => ({
     credits: item.credits,
     expiresAt: item.expires_at,

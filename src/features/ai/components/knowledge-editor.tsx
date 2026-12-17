@@ -17,10 +17,13 @@ import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { saveKnowledgeAction } from "../actions/knowledge";
 import {
+  APP_LEVELS,
   KNOWLEDGE_KINDS,
   KNOWLEDGE_MODES,
+  isDecidable,
   policyOf,
   policyUsable,
+  type AppLevel,
   type KnowledgeKind,
   type KnowledgeMode,
   type KnowledgePolicy,
@@ -29,16 +32,20 @@ import {
 
 const isMode = (value: string): value is KnowledgeMode =>
   (KNOWLEDGE_MODES as readonly string[]).includes(value);
+const isLevel = (value: string): value is AppLevel =>
+  (APP_LEVELS as readonly string[]).includes(value);
 
 const same = (a: KnowledgePolicy, b: KnowledgePolicy) =>
+  a.app.level === b.app.level &&
   KNOWLEDGE_KINDS.every(
     (kind) => a[kind].mode === b[kind].mode && a[kind].default === b[kind].default,
   );
 
 /**
- * P11, what the AI may use (4c, d25): the files of the company, the general knowledge of the model and the web, each
- * off, on, or the choice of each person (with "On to start"). A kind the platform or the plan does not have is shown off
- * with why. Saving is refused while nothing is left to answer with; without `ai.knowledge` the card is read only.
+ * P11, what the AI may use (4c, d25): the files of the company, the general knowledge of the model, the web and (5b,
+ * P15) the app, each off, on, or the choice of each person (with "On to start"). The app also says what it may do there:
+ * only read, or change with the approval of the person. A kind the platform or the plan does not have is shown off with
+ * why; while the model of the app is not fit, the company decides and it counts when it is. Saving is refused while nothing is left to answer with; without `ai.knowledge` the card is read only.
  */
 export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
   const t = useTranslations("ai.knowledge");
@@ -52,7 +59,7 @@ export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
   const changed = !same(policy, policyOf(view));
   const editable = view.canEdit && !pending;
 
-  const change = (kind: KnowledgeKind, next: Partial<KnowledgePolicy[KnowledgeKind]>) => {
+  const change = (kind: KnowledgeKind, next: Partial<KnowledgePolicy["app"]>) => {
     setSaved(false);
     setError(null);
     setPolicy((current) => ({ ...current, [kind]: { ...current[kind], ...next } }));
@@ -67,6 +74,10 @@ export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
       } else setError(result.view);
     });
   };
+  const titleOf = (kind: KnowledgeKind) =>
+    kind === "web" && view.webSource === "wikipedia"
+      ? t("kind.web.titleWikipedia")
+      : t(`kind.${kind}.title`);
   const errorText = (shown: ErrorView) =>
     shown.reason === "nothing_to_use" ? t("nothing") : errors.text(shown);
 
@@ -80,6 +91,7 @@ export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
         {KNOWLEDGE_KINDS.map((kind) => {
           const rule = view.rules[kind];
           const chosen = policy[kind];
+          const decidable = isDecidable(rule);
           return (
             <section
               key={kind}
@@ -88,9 +100,13 @@ export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
               data-testid={`ai-knowledge-${kind}`}
             >
               <h3 id={`ai-knowledge-${kind}-title`} className="m-0 text-sm font-semibold">
-                {t(`kind.${kind}.title`)}
+                {titleOf(kind)}
               </h3>
-              <p className="m-0 text-sm text-muted">{t(`kind.${kind}.body`)}</p>
+              <p className="m-0 text-sm text-muted">
+                {kind === "web" && view.webSource === "wikipedia"
+                  ? t("kind.web.wikipedia")
+                  : t(`kind.${kind}.body`)}
+              </p>
               {kind === "web" && rule.available && view.webCredits > 0 ? (
                 <p className="m-0 text-sm" data-testid="ai-knowledge-web-cost">
                   {t("webCost", { count: view.webCredits })}
@@ -106,7 +122,7 @@ export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
                 </p>
               )}
               <RadioGroup
-                label={t(`kind.${kind}.title`)}
+                label={titleOf(kind)}
                 name={`ai-knowledge-${kind}`}
                 value={chosen.mode}
                 onValueChange={(value) => {
@@ -114,9 +130,30 @@ export function KnowledgeEditor({ initial }: { initial: KnowledgeView }) {
                 }}
                 options={KNOWLEDGE_MODES.map((mode) => ({ value: mode, label: t(`mode.${mode}`) }))}
                 orientation="horizontal"
-                disabled={!editable || !rule.available}
+                disabled={!editable || !decidable}
               />
-              {chosen.mode === "choice" && rule.available ? (
+              {kind === "app" && decidable && chosen.mode !== "off" ? (
+                <div className="flex flex-col gap-1" data-testid="ai-knowledge-app-level">
+                  <p className="m-0 mt-1 text-sm font-medium" aria-hidden>
+                    {t("level.title")}
+                  </p>
+                  <RadioGroup
+                    label={t("level.title")}
+                    name="ai-knowledge-app-level"
+                    value={policy.app.level}
+                    onValueChange={(value) => {
+                      if (isLevel(value)) change("app", { level: value });
+                    }}
+                    options={APP_LEVELS.map((level) => ({
+                      value: level,
+                      label: t(`level.${level}.title`),
+                      hint: t(`level.${level}.hint`),
+                    }))}
+                    disabled={!editable}
+                  />
+                </div>
+              ) : null}
+              {chosen.mode === "choice" && decidable ? (
                 <Checkbox
                   label={t("startOn")}
                   hint={t("startOnHint")}

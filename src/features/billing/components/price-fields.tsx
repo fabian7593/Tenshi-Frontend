@@ -8,6 +8,7 @@ import { decimalSeparator, formatMoney, minorDigits, toMinorUnits } from "../mon
 import { isPerSeat, type PriceDraft } from "../plan-draft";
 import { INTERVALS, PRICE_TYPES, type PriceType } from "../plan-rules";
 import { ChargeField, type SeatPricing } from "./charge-field";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * The fields of one price: its type (with a line that says what each one is), the amount in decimals, how often it
@@ -21,6 +22,7 @@ export function PriceFields({
   currency,
   seats,
   agency,
+  people,
   idPrefix,
 }: {
   draft: PriceDraft;
@@ -30,11 +32,14 @@ export function PriceFields({
   seats: SeatPricing;
   /** The limits of the plan say it is for agencies. */
   agency: boolean;
+  /** The most people a company may have with the plan; `null`: no maximum. */
+  people: number | null;
   /** Keeps the fields of two forms on one page apart. */
   idPrefix: string;
 }) {
   const t = useTranslations("billing.price");
   const errors = useErrorText();
+  const help = useFieldHelp("price");
   const locale = useLocale();
   const set = <K extends keyof PriceDraft>(key: K, value: PriceDraft[K]) => {
     onChange({ ...draft, [key]: value });
@@ -50,7 +55,7 @@ export function PriceFields({
 
   return (
     <div className="flex flex-col gap-4" data-testid={`${idPrefix}-fields`}>
-      <Field label={t("type")}>
+      <Field label={t("type")} {...help("type", t("type"))}>
         {(control) => (
           <RadioGroup
             {...control}
@@ -70,6 +75,7 @@ export function PriceFields({
       </Field>
       <Field
         label={amountLabel}
+        {...help("amount", amountLabel)}
         required
         hint={
           minor !== null && minor > 0
@@ -95,7 +101,7 @@ export function PriceFields({
       </Field>
       {renews ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("interval")}>
+          <Field label={t("interval")} {...help("interval", t("interval"))}>
             {(control) => (
               <Select
                 id={control.id}
@@ -109,7 +115,11 @@ export function PriceFields({
               />
             )}
           </Field>
-          <Field label={t("every")} error={errorOf("interval_count", t("every"))}>
+          <Field
+            label={t("every")}
+            {...help("every", t("every"))}
+            error={errorOf("interval_count", t("every"))}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -128,6 +138,7 @@ export function PriceFields({
       {draft.type === "prepaid" ? (
         <Field
           label={t("periods")}
+          {...help("periods", t("periods"))}
           hint={t("periodsHint")}
           error={errorOf("period_count", t("periods"))}
         >
@@ -155,12 +166,18 @@ export function PriceFields({
           currency={currency}
           seats={seats}
           agency={agency}
+          people={people}
           error={errorOf("per_seat", t("charge.label"))}
           name={`${idPrefix}-charge`}
         />
       )}
       {draft.type === "recurring" ? (
-        <Field label={t("trial")} hint={t("trialHint")} error={errorOf("trial_days", t("trial"))}>
+        <Field
+          label={t("trial")}
+          {...help("trial", t("trial"))}
+          hint={t("trialHint")}
+          error={errorOf("trial_days", t("trial"))}
+        >
           {(control) => (
             <Input
               {...control}

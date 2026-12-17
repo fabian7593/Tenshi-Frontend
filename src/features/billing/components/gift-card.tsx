@@ -1,6 +1,6 @@
 import { Gift } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 

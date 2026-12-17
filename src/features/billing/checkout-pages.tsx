@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, SearchX } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Button, EmptyState, InlineAlert, LoadError, PageHeader } from "@/components/ui";
 import { loadBilling } from "@/features/auth/server";
 import { NoAccess, pageCrumbs } from "@/features/home";

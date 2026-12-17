@@ -81,6 +81,16 @@ test.describe("what the AI follows and reads (/ai/sources)", () => {
     await expect(row.getByText("Ready")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("1 of 5")).toBeVisible();
 
+    // 3.1.27: it opens to read, and who may take it downloads the file itself
+    await row.getByRole("button", { name: "Open Catalog 2027.pdf" }).click();
+    const reader = page.getByRole("dialog", { name: "Catalog 2027.pdf" });
+    await expect(reader.getByTestId("ai-file-text")).toContainText("The text of Catalog 2027.pdf");
+    const taken = page.waitForEvent("download");
+    await reader.getByTestId("ai-file-download").click();
+    expect((await taken).suggestedFilename()).toBe("Catalog 2027.pdf");
+    await reader.getByRole("button", { name: "Close" }).first().click();
+    await expect(reader).toHaveCount(0);
+
     await row.getByRole("button", { name: "Remove Catalog 2027.pdf" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
     await expect(page.getByText("Catalog 2027.pdf was removed.").first()).toBeVisible();

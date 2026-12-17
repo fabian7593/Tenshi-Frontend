@@ -3,7 +3,7 @@
 import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/api-error/use-error-text";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useActionState } from "react";
 import {
   Button,

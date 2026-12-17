@@ -79,7 +79,7 @@ test.describe("the price page", () => {
     const monthly = page.getByRole("button", { name: "Monthly" });
     const yearly = page.getByRole("button", { name: "Yearly" });
     await expect(monthly).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText(/Save up to 16% with the yearly price/)).toBeVisible();
+    await expect(page.getByText(/Save up to 16% paying several months/)).toBeVisible();
     await yearly.click();
     await expect(yearly).toHaveAttribute("aria-pressed", "true");
     await expect(card(page, "pro").getByTestId("price-amount")).toHaveText("$190");

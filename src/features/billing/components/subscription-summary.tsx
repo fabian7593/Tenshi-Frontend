@@ -1,5 +1,5 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import {
   Button,
   Card,

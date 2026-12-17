@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { AdminPaymentRow } from "../payments-admin-rules";
 
 type Payer = Pick<AdminPaymentRow, "userId" | "company" | "payer">;

@@ -24,6 +24,10 @@ const noUiLibrary = ban(
   ],
   "Only src/components/ui may import the UI library (constitution VI.2).",
 );
+const noNextLink = ban(
+  ["next/link"],
+  "Use '@/components/ui/link': the one of Next asks the backend for every page with a link on the screen.",
+);
 const noFeatures = ban(
   ["@/features", "@/features/*", "**/features/*"],
   "lib/ and components/ui must not depend on features/ (layers: app -> features -> components/ui and lib).",
@@ -98,14 +102,21 @@ export default tseslint.config(
   },
   {
     files: ["src/components/ui/**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/link.tsx"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: [noFeatures, noApp, noLibTenshi] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [noFeatures, noApp, noLibTenshi, noNextLink] },
+      ],
     },
   },
   {
     files: ["src/components/shell/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: [noUiLibrary, noApp, noLibTenshi] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [noUiLibrary, noApp, noLibTenshi, noNextLink] },
+      ],
     },
   },
   {
@@ -114,7 +125,7 @@ export default tseslint.config(
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [noUiLibrary, noApp, noLibTenshi, featureInternals] },
+        { patterns: [noUiLibrary, noApp, noLibTenshi, noNextLink, featureInternals] },
       ],
     },
   },
@@ -129,7 +140,7 @@ export default tseslint.config(
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [noUiLibrary, noLibTenshi, featureInternals] },
+        { patterns: [noUiLibrary, noLibTenshi, noNextLink, featureInternals] },
       ],
     },
   },

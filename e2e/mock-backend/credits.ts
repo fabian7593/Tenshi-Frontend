@@ -96,9 +96,9 @@ const SEED_PRICES = (): ActionPrice[] =>
   [
     {
       id: 1,
-      code: "export_pdf",
-      name: "Export to PDF",
-      description: "A report as a PDF file",
+      code: "product_description",
+      name: "Write a product description",
+      description: "The AI writes the text of a product for your store",
       credits: 5,
       is_active: true,
       declared: true,
@@ -238,6 +238,7 @@ export function createCreditsMock(
       balance: wallet.balance,
       reserved: wallet.reserved,
       available: wallet.balance - wallet.reserved,
+      total: Math.max(wallet.balance, 50),
       expiring_soon: wallet.expiring.map((item) => ({
         credits: item.credits,
         expires_at: new Date(Date.now() + item.days * DAY).toISOString(),

@@ -1,0 +1,277 @@
+{
+  "reports": {
+    "nav": "看板",
+    "currency": "币种",
+    "count": "数量",
+    "rows": "列表",
+    "none": "无数据",
+    "yes": "是",
+    "no": "否",
+    "by": "{what}（按{by}）",
+    "filterCount": "{count} 个条件",
+    "before": "上一时段：{value}",
+    "beforeChange": "上一时段：{value}（{change}）",
+    "moreInTable": "另有 {count} 项，请查看表格",
+    "truncated": "仅显示前 {count} 项：缩短时段或添加条件即可查看其余内容。",
+    "empty": "此时段没有数据。",
+    "asTable": "以表格查看",
+    "operation": {
+      "sum": "合计：{field}",
+      "avg": "平均：{field}",
+      "min": "最小：{field}",
+      "max": "最大：{field}",
+      "distinct": "不同数量：{field}"
+    },
+    "grain": {
+      "day": "{field}（按日）",
+      "week": "{field}（按周）",
+      "month": "{field}（按月）",
+      "year": "{field}（按年）"
+    },
+    "range": {
+      "until": "截至 {day}",
+      "since": "自 {day} 起"
+    },
+    "period": {
+      "each": "按各图表的设置",
+      "today": "今天",
+      "yesterday": "昨天",
+      "this_week": "本周",
+      "last_week": "上周",
+      "last_7_days": "最近 7 天",
+      "last_30_days": "最近 30 天",
+      "this_month": "本月",
+      "last_month": "上个月",
+      "last_12_months": "最近 12 个月",
+      "this_year": "今年",
+      "last_year": "去年",
+      "all": "全部时间",
+      "custom": "自定义日期",
+      "fromLabel": "从",
+      "toLabel": "到",
+      "rolling": "最近…",
+      "countLabel": "数量",
+      "countHint": "包含当前这一个。",
+      "unitLabel": "单位",
+      "unit": {
+        "days": "天",
+        "weeks": "周",
+        "months": "个月",
+        "years": "年"
+      }
+    },
+    "shape": {
+      "auto": "自动选择",
+      "number": "数字",
+      "line": "折线",
+      "bar": "条形",
+      "table": "表格"
+    },
+    "problem": {
+      "invalid": "此图表查询的内容已不存在。请修改或移除它。",
+      "no_access": "你没有权限查看这些数据。",
+      "too_slow": "查询耗时过长。请试试更短的时段。",
+      "failed": "无法读取此图表。请稍后重试。",
+      "tooMany": "看板已达 {max} 个。删除一个才能再添加。"
+    },
+    "boards": {
+      "title": "看板",
+      "subtitle": "用图表查看你的数据，每次打开都是最新的。",
+      "new": "新建看板",
+      "group": {
+        "mine": "我的",
+        "company": "公司",
+        "agency": "代理商",
+        "app": "开箱即用"
+      },
+      "charts": "{count, plural, =0 {还没有图表} other {# 个图表}}",
+      "seenByAll": "所有人可见",
+      "seenBy": "可见角色：{roles}",
+      "seenByClients": "客户可见",
+      "empty": {
+        "title": "创建你的第一个看板",
+        "description": "说出你想看的内容，它就会变成图表。"
+      },
+      "noData": {
+        "title": "这里还没有可供你查看的数据",
+        "description": "你的角色无法查看任何可制成图表的数据。请联系公司管理员。"
+      }
+    },
+    "board": {
+      "newTitle": "新建看板",
+      "editTitle": "看板详情",
+      "name": "标题",
+      "nameMissing": "请输入标题。",
+      "namePlaceholder": "例如：本月概况",
+      "line": "用途",
+      "linePlaceholder": "一句话说明（可选）",
+      "who": "谁可以看到",
+      "whoMe": "仅自己",
+      "whoTeam": "整个团队",
+      "whoSome": "仅部分角色",
+      "rolesMissing": "请至少选择一个角色。",
+      "share": "客户的公司也可以看到",
+      "whoNote": "每个人只能看到其角色有权查看的数据。",
+      "cancel": "取消",
+      "create": "创建",
+      "save": "保存",
+      "onlyMineNote": "只有你能看到。要与团队共享，请制作副本并选择谁可以看到。"
+    },
+    "screen": {
+      "addChart": "添加图表",
+      "more": "更多选项",
+      "edit": "修改详情",
+      "copy": "创建副本",
+      "copyOf": "{title}（副本）",
+      "copied": "副本已创建：这是你自己的看板",
+      "saved": "已保存",
+      "added": "图表已添加",
+      "changed": "图表已保存",
+      "period": "时段",
+      "delete": "删除",
+      "deleted": "看板已删除",
+      "deleteTitle": "删除“{title}”？",
+      "deleteBody": "其中的图表会一并删除。数据保持不变。",
+      "deleteBodyCompany": "公司所有人都将无法再看到它。数据保持不变。",
+      "remove": "移除",
+      "removeTitle": "移除“{title}”？",
+      "removeBody": "图表将从此看板移除。数据保持不变。",
+      "cancel": "取消",
+      "empty": {
+        "title": "此看板还没有图表",
+        "ask": "从下面的问题开始：",
+        "description": "点击上方按钮添加第一个图表。",
+        "other": "创建者尚未添加图表。"
+      },
+      "schedule": "设置定时"
+    },
+    "widget": {
+      "menu": "“{title}”的选项",
+      "onlyMine": "仅你的数据",
+      "edit": "修改",
+      "size": "大小",
+      "sizes": {
+        "small": "小",
+        "medium": "半行",
+        "wide": "整行"
+      },
+      "before": "前移",
+      "after": "后移",
+      "remove": "移除"
+    },
+    "download": {
+      "title": "下载",
+      "xlsx": "Excel",
+      "pdf": "PDF",
+      "pptx": "PowerPoint",
+      "csv": "CSV",
+      "done": "文件已下载"
+    },
+    "chart": {
+      "newTitle": "你想看什么？",
+      "editTitle": "修改图表",
+      "ask": "用你自己的话说",
+      "askAgain": "提出修改",
+      "askPlaceholder": "例如：每个月有多少人加入",
+      "askAgainPlaceholder": "例如：只看上个月",
+      "askHint": "每次提问会消耗少量 AI 积分。",
+      "askButton": "提问",
+      "asking": "思考中…",
+      "examplesLabel": "示例",
+      "drawing": "正在准备图表…",
+      "title": "图表标题",
+      "byHand": "手动修改",
+      "startByHand": "我想手动选择",
+      "reason": {
+        "not_in_data": "应用的数据中没有这项内容。试试示例，或手动选择。",
+        "not_understood": "没有理解这个问题。换一种说法，或手动选择。"
+      },
+      "cancel": "取消",
+      "add": "添加到看板",
+      "save": "保存",
+      "saving": "正在保存…"
+    },
+    "examples": {
+      "members": "每个月有多少人加入团队？",
+      "invitations": "哪些邀请仍在等待？",
+      "ai_usage": "本月谁使用的 AI 积分最多？",
+      "payments": "我们每个月付了多少钱？",
+      "companies": "每个月有多少公司注册？",
+      "accounts": "每个月创建了多少个账户？",
+      "subscriptions": "每个方案有多少订阅？",
+      "payments_all": "每个月收入多少？",
+      "ai_usage_all": "哪些公司使用的 AI 积分最多？",
+      "activity": "本周谁做的更改最多？",
+      "other": "有多少？{label}"
+    },
+    "hand": {
+      "dataset": "数据",
+      "show": "显示内容",
+      "showCount": "数字",
+      "showList": "列表",
+      "measures": "统计内容",
+      "addMeasure": "再加一个数字",
+      "groups": "分组依据",
+      "addGroup": "添加分组",
+      "columns": "列",
+      "addColumn": "再加一列",
+      "filters": "条件",
+      "addFilter": "添加条件",
+      "filterField": "字段",
+      "filterHow": "比较方式",
+      "filterValue": "值",
+      "op": {
+        "is": "等于",
+        "is_not": "不等于",
+        "contains": "包含",
+        "gt": "大于",
+        "gte": "至少",
+        "lt": "小于",
+        "lte": "至多",
+        "empty": "为空",
+        "not_empty": "不为空"
+      },
+      "opDate": {
+        "is": "是",
+        "is_not": "不是",
+        "contains": "包含",
+        "gt": "晚于",
+        "gte": "不早于",
+        "lt": "早于",
+        "lte": "不晚于",
+        "empty": "没有日期",
+        "not_empty": "有日期"
+      },
+      "period": "时段",
+      "shape": "图形",
+      "orderLabel": "排序",
+      "order": {
+        "auto": "默认",
+        "desc": "{name}：从高到低",
+        "asc": "{name}：从低到高"
+      },
+      "limit": "显示数量",
+      "limitAll": "全部",
+      "limitFirst": "前 {count} 项",
+      "remove": "移除 {name}"
+    },
+    "card": {
+      "label": "图表",
+      "again": "重试",
+      "save": "保存到看板"
+    },
+    "save": {
+      "title": "保存到看板",
+      "chartTitle": "图表标题",
+      "where": "看板",
+      "new": "新建一个",
+      "newName": "新看板的标题",
+      "newPlaceholder": "例如：本月概况",
+      "cancel": "取消",
+      "save": "保存",
+      "saved": "已保存到看板。",
+      "open": "打开看板",
+      "close": "关闭"
+    }
+  }
+}

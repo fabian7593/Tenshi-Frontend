@@ -34,6 +34,7 @@ const field = (over: Partial<AgentFieldView>): AgentFieldView => ({
 const run = (over: Partial<RunView> = {}): RunView => ({
   id: "r-1",
   name: "app-task",
+  conversationId: null,
   status: "running",
   pause: null,
   isPartial: false,
@@ -45,6 +46,7 @@ const run = (over: Partial<RunView> = {}): RunView => ({
   stepsCount: 0,
   maxCredits: 50,
   credits: 0,
+  knowledge: null,
   createdDate: "2026-12-14T10:00:00.000Z",
   finishedDate: null,
   steps: [],
@@ -230,12 +232,30 @@ describe("the runs and their steps", () => {
     );
     expect(pendingCallOf(paused.pause)).toEqual({
       tool: "organization_invite",
-      operation: "POST /organization_invitation/add",
       lines: [{ name: "email", value: "ana@example.com" }],
     });
+    // Why it failed, in the words of the backend for the person
+    const why = { code: "ai_unavailable", message: "The AI did not answer." };
+    expect(runFromEvent({ id: "r-1", status: "failed", error: why }, current).error).toBe(
+      "The AI did not answer.",
+    );
     // Another run, or a state the web does not know: nothing changes
     expect(runFromEvent({ id: "r-2", status: "completed" }, current)).toBe(current);
     expect(runFromEvent({ id: "r-1", status: "sleeping" }, current)).toBe(current);
+  });
+
+  it("a code is shown as a person reads it, also the one the model left out", () => {
+    const linesOf = (detail: Record<string, unknown>) =>
+      pendingCallOf({ reason: "approval", message: "", detail: { tool: "x", ...detail } })?.lines;
+    const texts = { role_code: "Collaborator" };
+    expect(linesOf({ arguments: { email: "a@b.co", role_code: "CUSTOMER" }, texts })).toEqual([
+      { name: "email", value: "a@b.co" },
+      { name: "role_code", value: "Collaborator" },
+    ]);
+    expect(linesOf({ arguments: { email: "a@b.co" }, texts })).toHaveLength(2);
+    expect(linesOf({ arguments: { role_code: "X" }, texts: { role_code: 3 } })).toEqual([
+      { name: "role_code", value: "X" },
+    ]);
   });
 
   it("what a call that waits will do, and the question of a run, in words", () => {
@@ -247,7 +267,6 @@ describe("the runs and their steps", () => {
       }),
     ).toEqual({
       tool: "x",
-      operation: null,
       lines: [
         { name: "list", value: "a, b" },
         { name: "nested", value: '{"a":1}' },
@@ -267,6 +286,7 @@ describe("the runs and their steps", () => {
     expect(titleOf("app-task", [{ name: "app-task", title: "Do a task in the app" }])).toBe(
       "Do a task in the app",
     );
-    expect(titleOf("gone", [])).toBe("gone");
+    // Its technical name is never shown: the screen says that the app no longer has it
+    expect(titleOf("gone", [])).toBeNull();
   });
 });

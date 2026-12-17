@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { reasonOfError } from "@/lib/api-error";
+import { errorViewOf, reasonOfError, type ErrorView } from "@/lib/api-error";
+import { safeReturnTo } from "@/lib/security/return-to";
 import { readSession } from "@/lib/session/server";
 import { enterCompany } from "../dal/enter-company";
 
@@ -22,4 +23,24 @@ export async function switchOrganizationAction(organizationId: string): Promise<
   if (!entered.ok && reasonOfError(entered.error) === "workspace_paused")
     return redirect(PAUSED_SWITCH_HREF);
   return redirect("/app");
+}
+
+/**
+ * The button of `/open`: enters the company a link belongs to and opens its page ([to], only a page of this web). It
+ * answers only when it could not, and then nothing changed.
+ */
+export async function openInCompanyAction(
+  organizationId: string,
+  to: string,
+): Promise<{ view: ErrorView }> {
+  const parsed = z
+    .object({ id: z.string().min(1).max(64), to: z.string().max(512) })
+    .safeParse({ id: organizationId, to });
+  const session = await readSession();
+  if (session === null) return redirect("/sign-in");
+  if (!parsed.success) return { view: { kind: "notFound" } };
+  const entered = await enterCompany(session, parsed.data.id);
+  if (entered.ok) return redirect(safeReturnTo(parsed.data.to));
+  if (reasonOfError(entered.error) === "workspace_paused") return redirect(PAUSED_SWITCH_HREF);
+  return { view: errorViewOf(entered.error) };
 }

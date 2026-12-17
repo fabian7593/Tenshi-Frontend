@@ -16,6 +16,12 @@ export const AI_SOURCES_ID = "app.ai-sources";
 export const AI_AGENTS_ID = "app.ai-agents";
 export const AI_RUNS_ID = "app.ai-runs";
 
+/** The tasks in cards (step 5c): a tab of the same page. */
+export const AI_TASKS_ID = "app.ai-tasks";
+
+/** The models of the agents and their exams (5b): only for the super admin. */
+export const AI_PLATFORM_ID = "platform.ai";
+
 /**
  * A tab under the company (`org.home`), where the module `ai` is on. It needs `ai.knowledge` (what the AI may use, 4c),
  * `ai.rules` (its rules, 4d) or `organization.billing` (the caps, which count credits: only with the module `credits`), the permissions the backend
@@ -62,6 +68,20 @@ export const aiNav: NavEntry[] = [
     mobile: "more",
   },
   {
+    id: AI_TASKS_ID,
+    area: "app",
+    labelKey: "ai.nav.tasks",
+    icon: "clipboard",
+    href: "/ai/tasks",
+    module: "ai",
+    // Using a task is asking the AI; whether the plan has them, the page asks (GET /ai/features)
+    requires: { anyOf: ["ai.create"] },
+    visible: (context) => context.tenancy === "single" || context.organization !== null,
+    order: 12,
+    mobile: "more",
+    parent: AI_AGENTS_ID,
+  },
+  {
     id: AI_RUNS_ID,
     area: "app",
     labelKey: "ai.nav.runs",
@@ -89,5 +109,17 @@ export const aiNav: NavEntry[] = [
     order: 50,
     mobile: "more",
     parent: "org.home",
+  },
+  {
+    id: AI_PLATFORM_ID,
+    area: "platform",
+    labelKey: "ai.nav.exams",
+    icon: "bot",
+    href: "/platform/ai",
+    module: "ai",
+    // The backend answers only the super admin (GET /ai/exams)
+    visible: (context) => context.role.systemKey === "super_admin",
+    order: 88,
+    mobile: "more",
   },
 ];

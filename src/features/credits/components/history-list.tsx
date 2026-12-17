@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
@@ -69,7 +69,7 @@ export function HistoryList({
       {page.rows.length === 0 ? (
         <EmptyState title={t(type === null ? "emptyAll" : "empty")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border">
           <table
             className="w-full min-w-[40rem] border-collapse text-sm"
             data-testid="history-table"

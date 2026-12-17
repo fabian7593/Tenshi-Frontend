@@ -172,11 +172,14 @@ export const OWNER: MockRole = {
     "ai.knowledge": "all",
     // The rules of the AI and the questions they stopped (4d)
     "ai.rules": "all",
+    // The tasks in cards of the company (5c)
+    "ai.tasks": "all",
     "rag.create": "all",
     "rag.get_all": "all",
     "rag.get_by_id": "all",
     "rag.delete": "all",
     "rag.manage": "all",
+    "rag.download": "all",
   },
   kind: "template",
   basedOn: null,

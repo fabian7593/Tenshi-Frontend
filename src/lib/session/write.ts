@@ -15,6 +15,8 @@ import {
   PLAN_INTENT_MAX_AGE_SECONDS,
   PREFERENCE_MAX_AGE_SECONDS,
   SESSION_COOKIE,
+  SIGNED_OUT_COOKIE,
+  SIGNED_OUT_MAX_AGE_SECONDS,
   sealedCookieOptions,
   THEME_COOKIE,
 } from "./cookies";
@@ -33,20 +35,37 @@ import {
 export async function writeSessionCookie(data: SessionData): Promise<void> {
   const config = getConfig();
   const now = Date.now();
-  (await cookies()).set(
+  const jar = await cookies();
+  jar.set(
     cookieName(SESSION_COOKIE, config.secureOrigin),
     sealSession(data, config.sessionKeys, now),
     sealedCookieOptions(config.secureOrigin, cookieLifetimeSeconds(data, now)),
   );
+  const signedOut = cookieName(SIGNED_OUT_COOKIE, config.secureOrigin);
+  if (jar.get(signedOut) !== undefined)
+    jar.set(signedOut, "", clearingCookieOptions(config.secureOrigin));
 }
 
+/** Closes the session of this browser and leaves the mark that it was closed from here (`closedHere`). */
 export async function clearSessionCookie(): Promise<void> {
   const config = getConfig();
-  (await cookies()).set(
+  const jar = await cookies();
+  jar.set(
     cookieName(SESSION_COOKIE, config.secureOrigin),
     "",
     clearingCookieOptions(config.secureOrigin),
   );
+  jar.set(
+    cookieName(SIGNED_OUT_COOKIE, config.secureOrigin),
+    "1",
+    sealedCookieOptions(config.secureOrigin, SIGNED_OUT_MAX_AGE_SECONDS),
+  );
+}
+
+/** Whether the last session of this browser was closed from it. `false`: it ran out, or it was closed elsewhere. */
+export async function closedHere(): Promise<boolean> {
+  const name = cookieName(SIGNED_OUT_COOKIE, getConfig().secureOrigin);
+  return (await cookies()).get(name)?.value === "1";
 }
 
 /** Keeps the 2FA challenge for five minutes, sealed. No password and no code. */

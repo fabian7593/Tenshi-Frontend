@@ -1,9 +1,11 @@
 import type { Call, Reply } from "./platform";
 import { createAiAgentsMock } from "./ai-agents";
 import { createAiChatMock } from "./ai-chat";
+import { createAiExamsMock } from "./ai-exams";
 import { createAiKnowledgeMock } from "./ai-knowledge";
 import { createAiRulesMock } from "./ai-rules";
 import { createAiSourcesMock } from "./ai-sources";
+import { createAiTasksMock, type TaskWho } from "./ai-tasks";
 import { USERS, type MockUser } from "./users";
 
 /**
@@ -59,7 +61,6 @@ export function createAiMock(
 ) {
   let on = false;
   const caps = new Map<string, Caps>();
-  const chat = createAiChatMock();
   const knowledge = createAiKnowledgeMock();
   const rules = createAiRulesMock();
   const sources = createAiSourcesMock(finishedUpload);
@@ -67,6 +68,9 @@ export function createAiMock(
   let agentsPiece: "on" | "off" | "not_in_plan" = "not_in_plan";
   let agentsSpace: string | null = null;
   const agents = createAiAgentsMock((text, person) => rules.stopOf(agentsSpace, text, person));
+  const chat = createAiChatMock(agents);
+  const exams = createAiExamsMock();
+  const tasks = createAiTasksMock();
 
   const reset = () => {
     on = false;
@@ -76,6 +80,8 @@ export function createAiMock(
     rules.reset();
     sources.reset();
     agents.reset();
+    exams.reset();
+    tasks.reset();
     agentsPiece = "not_in_plan";
   };
 
@@ -168,9 +174,34 @@ export function createAiMock(
       can: who.can,
     });
     if (fromSources !== null) return fromSources;
+    // 5b: the models of the agents and their exams, only for the super admin
+    if (path === "/ai/exams")
+      return exams.route(method, body, who.user.role.system_key === "super_admin");
     // 4c: what the AI may use, per company; a question of the chat uses what it resolves to (or is refused)
     if (path === "/ai/knowledge")
       return knowledge.route(method, body, who.organizationId, who.can("ai.knowledge"));
+    // 5c: the tasks; using one is a question the backend writes
+    const tasker: TaskWho = {
+      email: who.user.email,
+      organizationId: who.organizationId,
+      role: who.roleOf(who.user.email),
+      manages: who.organizationId !== null && who.can("ai.tasks"),
+      app: knowledge.usesApp(who.organizationId),
+    };
+    const fromTasks = tasks.route(method, path, body, tasker);
+    if (fromTasks !== null) return fromTasks;
+    if (method === "POST" && path === "/ai/chat" && body.task !== undefined) {
+      const prepared = tasks.prepare(body.task, tasker);
+      if ("status" in prepared) return prepared;
+      Object.assign(body, prepared.uses, { message: prepared.message });
+      chat.keepTask(prepared.message, prepared.used);
+    }
+    // 3.1.27: what an agent may look in, with the policy of the company
+    if (method === "POST" && path === "/ai/runs") {
+      const looks = knowledge.resolveRun(who.organizationId, body, agents.knowledgeOf(body.agent));
+      if ("refused" in looks) return looks.refused;
+      Object.assign(body, { knowledge: looks.use });
+    }
     const asking =
       method === "POST" &&
       (path === "/ai/chat" || /^\/ai\/conversations\/[^/]+\/regenerate$/.test(path));
@@ -192,7 +223,7 @@ export function createAiMock(
       const stopped = rules.check(who.organizationId, body.message, conversationId, person);
       if (stopped !== null) return stopped;
     }
-    const use = resolved?.use ?? { sources: true, general: true, web: false };
+    const use = resolved?.use ?? { sources: true, general: true, web: false, app: false };
     const owner = `${who.organizationId ?? "-"}:${who.user.email}`;
     if (path === "/ai/agents" || path === "/ai/runs" || path.startsWith("/ai/runs/")) {
       agentsSpace = who.organizationId;
@@ -203,6 +234,7 @@ export function createAiMock(
     if (reply !== null && method === "GET" && path === "/ai/features") {
       const data = (reply.body as { data: { features: Record<string, string> } }).data;
       data.features.agents = agentsPiece;
+      data.features.tasks = tasks.piece();
     }
     return reply;
   };
@@ -218,8 +250,9 @@ export function createAiMock(
       invited: agents.invited(),
       ...chat.control(body),
       ...knowledge.control(body),
+      ...tasks.control(body),
     };
   };
 
-  return { reset, route, control, isOn: () => on };
+  return { reset, route, control, isOn: () => on, taskTitle: tasks.titleOf };
 }

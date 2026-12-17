@@ -213,6 +213,8 @@ export function createPaymentsMock(extras: Extras) {
   const wire = (record: PaymentRecord) => ({
     id: record.id,
     reference: record.reference,
+    // Here the owner is the company (`org-1`) or the email of a person without companies
+    organization_id: record.owner.includes("@") ? null : record.owner,
     amount: record.amount,
     currency: record.currency,
     status: record.status,

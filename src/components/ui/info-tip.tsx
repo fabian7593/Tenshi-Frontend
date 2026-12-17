@@ -108,7 +108,9 @@ export function InfoTip({
           onMouseEnter={show}
           onMouseLeave={hideSoon}
           className={cn(
-            "z-[80] flex w-64 max-w-[min(16rem,calc(100vw-1.5rem))] flex-col gap-1 rounded-sm border border-border",
+            "z-[80] flex w-72 max-w-[calc(100vw-1.5rem)] flex-col gap-1 rounded-sm border border-border",
+            // A long word wraps and a long text scrolls: the note never goes past the screen nor widens the page
+            "max-h-[var(--radix-popover-content-available-height)] overflow-y-auto [overflow-wrap:anywhere]",
             "bg-surface-2 px-3 py-2 text-xs font-normal text-text shadow-card outline-none",
             "animate-[tw-fade-in_var(--duration)_var(--ease)]",
           )}

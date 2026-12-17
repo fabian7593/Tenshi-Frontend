@@ -149,6 +149,9 @@ describe("safeReturnTo", () => {
     expect(safeReturnTo("/app")).toBe("/app");
     expect(safeReturnTo("/platform/users?page=2&q=a")).toBe("/platform/users?page=2&q=a");
     expect(safeReturnTo("/org/members/5")).toBe("/org/members/5");
+    // A link of an email: the page it opens goes in the query, with its slashes written either way
+    for (const to of ["/reports/7%3Fperiod%3Dtoday", "%2Freports%2F7"])
+      expect(safeReturnTo(`/open?company=3&to=${to}`)).toBe(`/open?company=3&to=${to}`);
     expect(safeReturnTo("/account")).toBe("/account");
   });
 
@@ -184,6 +187,14 @@ describe("safeReturnTo", () => {
   it("refuses an unparseable path and supports other prefixes", () => {
     expect(safeReturnTo("/app?x=%", "/z")).toBe("/app?x=%");
     expect(safeReturnTo("/docs/a", "/z", ["/docs"])).toBe("/docs/a");
+  });
+
+  it("keeps the page a link of an email was going to, with its company", () => {
+    const link = "/open?company=7&to=/reports/team%3Fperiod%3Dlast_month";
+    expect(safeReturnTo(link)).toBe(link);
+    expect(safeReturnTo("/ai/chat/12")).toBe("/ai/chat/12");
+    expect(safeReturnTo("/schedules?new=task:write-email")).toBe("/schedules?new=task:write-email");
+    expect(safeReturnTo("/opener")).toBe("/app");
   });
 
   it("builds the sign-in path", () => {

@@ -2,7 +2,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useActionState, useState } from "react";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { languageName } from "@/lib/i18n/languages";

@@ -525,6 +525,7 @@
         "noCompany": "{name}のメンバーではなくなりました",
         "account": "別のタブで{person}としてログインしました",
         "signedOut": "ログアウトしました",
+        "sessionEnded": "セッションが終了しました",
         "unknown": "このページは最新ではありません"
       },
       "stillShows": "このタブにはまだ {name} が表示されています",
@@ -535,7 +536,19 @@
       "leaveSupport": "サポートを終了",
       "backFailed": "{name} に戻れませんでした",
       "signIn": "ログイン",
-      "reload": "再読み込み"
+      "reload": "再読み込み",
+      "signedOutWhy": "このブラウザの別のタブで終了しました。続けるにはログインしてください。",
+      "sessionEndedWhy": "続けるには、もう一度ログインしてください。"
+    },
+    "open": {
+      "metaTitle": "開く",
+      "title": "{name}のページです",
+      "titleOther": "別の会社のページです",
+      "body": "現在は{current}で作業中です。表示するには、その会社に切り替えてください。",
+      "enter": "{name}に切り替えて開く",
+      "enterOther": "その会社に切り替えて開く",
+      "stay": "このまま続ける",
+      "notYours": "その会社に所属していないか、現在は入れません。"
     }
   }
 }

@@ -258,7 +258,12 @@ test.describe("the sheet of a refused call", () => {
       request,
       profile({
         status: 402,
-        data: { reason: "insufficient_credits", action: "export_pdf", credits: 5, available: 3 },
+        data: {
+          reason: "insufficient_credits",
+          action: "product_description",
+          credits: 5,
+          available: 3,
+        },
       }),
     );
     await expect(page.getByTestId("need-sheet-credits")).toBeVisible();

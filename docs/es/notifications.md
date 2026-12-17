@@ -1,28 +1,35 @@
 # Notificaciones: la campana y los textos que escribes
 
 Lo que la app le envía a una persona: una línea en la **campana** y, cuando la notificación lo pide, un **correo**. Esta guía
-tiene dos partes: los avisos de dinero que llegan solos, y las notificaciones que escribe tu plataforma, con **una versión por
+tiene dos partes: los avisos que llegan solos, y las notificaciones que escribe tu plataforma, con **una versión por
 cada idioma**. Las pantallas existen solo donde el backend tiene encendido el módulo **notification**.
 
 ## La campana
 
 La campana de la barra superior muestra los avisos más nuevos, y **Cuenta > Notificaciones** (`/account/notifications`) la lista completa. Cada
 aviso tiene el ícono de su tipo y abre la página donde se resuelve: el backend manda la dirección con el aviso, así que la web
-nunca adivina. Un aviso sin dirección solo se lee.
+nunca adivina. Un aviso sin dirección solo se lee. Alguien puede estar en varias empresas, así que un aviso sobre una
+de ellas (su plan, sus créditos, su dominio) abre primero **esa** empresa y después la página.
 
 ### Los avisos del plan
 
 Llegan a la campana y por correo, en el idioma de cada persona, a quien puede hacer algo con ellos:
 
-| Aviso                    | Cuándo llega                                                                | Qué abre                      |
-| ------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
-| **Tu plan está activo**  | Se compró un plan, o una prueba gratis pasó a plan pagado                   | Facturación                   |
-| **Tu plan cambió**       | Subió hoy, o se eligió un plan más chico para un día futuro                 | Facturación                   |
-| **Tu plan termina el…**  | Alguien lo canceló: dice hasta cuándo se conserva                           | Facturación, donde se deshace |
-| **Tu plan sigue**        | Se deshizo la cancelación                                                   | Facturación                   |
-| **Tu plan terminó**      | Llegó el día: la cuenta volvió al plan por defecto                          | Facturación                   |
-| **Te devolvimos…**       | La plataforma devolvió dinero                                               | Facturación                   |
-| **En pausa por el plan** | Algo no cupo en un plan más chico, o el acceso de una persona está en pausa | Los planes, o tus empresas    |
+| Aviso                                     | Cuándo llega                                                                | Qué abre                      |
+| ----------------------------------------- | --------------------------------------------------------------------------- | ----------------------------- |
+| **Tu plan está activo**                   | Se compró un plan, o una prueba gratis pasó a plan pagado                   | Facturación                   |
+| **Tu plan cambió**                        | Subió hoy, o se eligió un plan más chico para un día futuro                 | Facturación                   |
+| **Tu plan termina el…**                   | Alguien lo canceló: dice hasta cuándo se conserva                           | Facturación, donde se deshace |
+| **Tu plan sigue**                         | Se deshizo la cancelación                                                   | Facturación                   |
+| **Tu plan terminó**                       | Llegó el día: la cuenta volvió al plan por defecto                          | Facturación                   |
+| **Te devolvimos…**                        | La plataforma devolvió dinero                                               | Facturación                   |
+| **Tu plan se renueva el…**                | Un plan de 6 meses o más se va a cobrar solo: el día, el monto y la tarjeta | Facturación, donde se cancela |
+| **Tu plan termina el…, y no se renueva**  | Se pagó por adelantado y el tiempo se acaba                                 | Los planes                    |
+| **Paga tu plan antes del…**               | Pagas cada período a mano, y el próximo está cerca                          | Facturación                   |
+| **No pudimos cobrar tu plan**             | Un cobro falló: hasta cuándo funciona el plan                               | Facturación                   |
+| **Recibimos tu transferencia**            | La plataforma la aprobó                                                     | Facturación                   |
+| **No pudimos confirmar tu transferencia** | La plataforma la rechazó: el motivo y qué hacer                             | Facturación                   |
+| **En pausa por el plan**                  | Algo no cupo en un plan más chico, o el acceso de una persona está en pausa | Los planes, o tus empresas    |
 
 Un aviso por cada hecho: cancelar ya mismo manda solo «terminó», y un plan reemplazado por otro no manda nada del viejo.
 
@@ -33,6 +40,28 @@ que nadie reciba dos correos de lo mismo.
 
 **¿Es lo mismo que el banner?** No. El [banner](notices.md) es lo que es cierto **ahora** y pide algo (un pago que falló). La
 campana es la **historia** de lo que pasó. Un pago fallido sale en los dos, y está bien.
+
+### Los avisos de tu acceso, de los créditos y de la plataforma
+
+| Aviso                                       | Cuándo llega                                                     | A quién                                       | Qué abre                      |
+| ------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------- | ----------------------------- |
+| **Ya tienes acceso a…**                     | Alguien te agregó a una empresa sin invitación                   | a ti                                          | Tus empresas                  |
+| **Tu acceso a… está en pausa**              | Alguien lo puso en pausa                                         | a ti                                          | Tus empresas                  |
+| **Vuelves a tener acceso a…**               | Volvió                                                           | a ti                                          | Tus empresas                  |
+| **Ya no tienes acceso a…**                  | Alguien te sacó de la empresa                                    | a ti                                          | Tus empresas                  |
+| **Ahora eres el dueño de…**                 | La empresa pasó a tus manos                                      | al dueño nuevo                                | Tus empresas                  |
+| **Ya no eres el dueño de…**                 | La empresa tiene otro dueño                                      | al anterior                                   | Tus empresas                  |
+| **… se quedó sin créditos de IA**           | Una llamada no alcanzó. Una vez, hasta que entren más            | a los dueños y admins de la empresa           | Créditos                      |
+| **… créditos de IA vencen el…**             | Los créditos comprados están por vencer                          | a quien paga                                  | Créditos                      |
+| **… envió una transferencia de…: revísala** | Un cliente subió el comprobante                                  | a quien administra los pagos de la plataforma | El pago                       |
+| **El pago… necesita que lo revises**        | Un monto equivocado, o una devolución que el proveedor no aceptó | a quien administra los pagos de la plataforma | El pago                       |
+| **La IA de… no responde**                   | El proveedor rechaza la clave, o tu cuenta con él no tiene saldo | a los súper admins                            | nada: el texto dice qué hacer |
+
+_Ejemplo._ A Acme le quedan 3 créditos y Ana pide algo que necesita 12. Ana ve la [hoja](credits.md) en ese momento. Luis, el dueño, está en otra empresa suya: la campana le dice «Acme se quedó sin créditos de IA», y el botón lo lleva a los créditos de Acme.
+
+**¿Y los de seguridad?** «Tu contraseña cambió», un correo nuevo, 2FA apagado o una cuenta bloqueada van **solo por correo**, nunca en la campana: si entró alguien más, la campana es lo primero que vería y limpiaría. Nadie puede apagarlos.
+
+**¿Una persona puede elegir cuáles recibir?** Sí, en el backend (`notification_channels` en `PUT /me/preferences`, por aviso y por canal). La plantilla todavía **no tiene una pantalla** para eso: si tus clientes la piden, hazla sobre esa ruta. La lista completa, con el ajuste de cada aviso, está en la guía «Notificaciones y correo» del backend, en «¿Qué avisos manda tu SaaS?».
 
 ## Las notificaciones de tu plataforma
 

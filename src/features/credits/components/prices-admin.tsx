@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   Badge,
@@ -29,6 +29,8 @@ import {
   type ActionPriceAdminView,
 } from "../rules";
 import { useCreditsAction } from "./use-credits-action";
+import { useFieldHelp } from "./use-field-help";
+import { useFirstField } from "./use-first-field";
 
 function PriceDialog({
   price,
@@ -40,6 +42,9 @@ function PriceDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("credits.platform.prices.form");
+  const help = useFieldHelp("price");
+  const charges = help("isActive", t("isActive"));
+  const first = useFirstField();
   const [texts, setTexts] = useState<TranslationsDraft>(
     translationsDraft(price.translations, languages),
   );
@@ -89,12 +94,14 @@ function PriceDialog({
       {/* The price is what people come to change: it goes first */}
       <Field
         label={t("credits")}
+        {...help("credits", t("credits"))}
         hint={t("creditsHint")}
         error={amount === null ? t("invalidCredits") : undefined}
       >
         {(control) => (
           <Input
             {...control}
+            ref={first}
             inputMode="numeric"
             value={credits}
             onChange={(event) => {
@@ -105,13 +112,17 @@ function PriceDialog({
       </Field>
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-sm font-semibold">{t("isActive")}</span>
+          <span className="flex items-center gap-1.5">
+            <span className="text-sm font-semibold">{t("isActive")}</span>
+            <InfoTip label={charges.helpLabel} help={charges.help} />
+          </span>
           <span className="text-[13px] text-muted">{t("isActiveHint")}</span>
         </div>
         <Switch label={t("isActive")} checked={isActive} onCheckedChange={setIsActive} />
       </div>
       <Field
         label={t("name")}
+        {...help("name", t("name"))}
         hint={t("nameHint")}
         error={nameMissing ? t("invalidName") : undefined}
       >
@@ -126,7 +137,7 @@ function PriceDialog({
           />
         )}
       </Field>
-      <Field label={t("description")}>
+      <Field label={t("description")} {...help("description", t("description"))}>
         {(control) => (
           <Textarea
             {...control}
@@ -170,6 +181,8 @@ export function PricesAdmin({
 }) {
   const t = useTranslations("credits.platform.prices");
   const format = useFormatter();
+  // The code of the app names its actions in English: who looks reads them in their language, and edits the original
+  const locale = useLocale();
   const [editing, setEditing] = useState<ActionPriceAdminView | null>(null);
   const canEdit = permissions.includes(P.priceUpdate);
   return (
@@ -184,7 +197,7 @@ export function PricesAdmin({
       {prices.length === 0 ? (
         <EmptyState title={t("empty")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border">
           <table className="w-full border-collapse text-sm" data-testid="prices-table">
             <thead>
               <tr className="border-b border-border bg-surface text-left text-[13px] text-muted">
@@ -213,7 +226,7 @@ export function PricesAdmin({
                 >
                   <td className="px-3 py-2">
                     <span className="block font-semibold [overflow-wrap:anywhere]">
-                      {price.name}
+                      {price.translations[locale]?.name || price.name}
                     </span>
                     <code className="block text-xs text-muted [overflow-wrap:anywhere]">
                       {price.code}

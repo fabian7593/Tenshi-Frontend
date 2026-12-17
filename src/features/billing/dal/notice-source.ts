@@ -17,6 +17,7 @@ export interface BillingNoticeSource {
     status: string;
     failureReason: string | null;
     createdAt: string | null;
+    organizationId: string | null;
   }[];
 }
 
@@ -27,7 +28,7 @@ export async function loadBillingNoticeSource(
   const [mine, payments] = await Promise.all([
     getMySubscription(session),
     options.payments
-      ? listMyPayments(session, { sort: "created_date", order: "desc", size: 5 })
+      ? listMyPayments(session, { sort: "created_date", order: "desc", size: 10 })
       : Promise.resolve(null),
   ]);
   return {
@@ -36,6 +37,7 @@ export async function loadBillingNoticeSource(
       payments !== null && payments.ok
         ? payments.value.rows.map((row) => ({
             id: row.id,
+            organizationId: row.organizationId ?? null,
             flow: row.flow,
             status: row.status,
             // `rejected` stays readable by the rules of the notices; the note a person wrote is never copied

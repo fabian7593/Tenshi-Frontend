@@ -16,7 +16,7 @@ function ChartTable({ caption, children }: { caption: string; children: ReactNod
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-medium">{t("showTable")}</summary>
-      <div className="mt-2 overflow-x-auto">
+      <div className="relative mt-2 overflow-x-auto">
         <table className="w-full min-w-[20rem] border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           {children}

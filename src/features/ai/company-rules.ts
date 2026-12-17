@@ -17,6 +17,8 @@ export type HarmfulLevel = (typeof HARMFUL_LEVELS)[number];
 /** The rules of a company, as they are saved. */
 export interface CompanyRules {
   business: string;
+  /** The AI helps only with the business, the everyday work of the team and the app (backend 3.1.25). */
+  onlyWork: boolean;
   competitors: string[];
   speakWell: boolean;
   forbiddenTopics: ForbiddenTopic[];

@@ -69,7 +69,9 @@
       "/ai/runs",
       "/ai/runs/[id]",
       "/ai/sources",
-      "/org/ai"
+      "/ai/tasks",
+      "/org/ai",
+      "/platform/ai"
     ],
     "permissions": [
       "ai.create",
@@ -83,12 +85,15 @@
       "organization.member_read",
       "rag.create",
       "rag.delete",
+      "rag.download",
       "rag.get_all",
+      "rag.get_by_id",
       "rag.manage"
     ],
     "operations": [
       "GET /ai/agents",
       "GET /ai/conversations",
+      "GET /ai/exams",
       "GET /ai/features",
       "GET /ai/feedback/options",
       "GET /ai/instructions",
@@ -97,10 +102,12 @@
       "GET /ai/rules",
       "GET /ai/rules/stopped",
       "GET /ai/runs",
+      "GET /ai/tasks",
       "GET /ai/tiers",
       "GET /me/credits/caps",
       "GET /rag/limits",
       "POST /ai/conversations",
+      "POST /ai/exams",
       "POST /ai/runs",
       "POST /extractions",
       "POST /rag/documents",
@@ -116,15 +123,23 @@
       "ai/chat-rules.test.ts",
       "ai/chat-stream.test.ts",
       "ai/company-rules.test.ts",
+      "ai/components/agent-form.test.tsx",
+      "ai/components/chat-app.test.tsx",
       "ai/components/chat-screen.test.tsx",
       "ai/components/chat-sources.test.tsx",
+      "ai/components/chat-tasks.test.tsx",
       "ai/components/context-meter.test.tsx",
       "ai/components/instructions-editor.test.tsx",
       "ai/components/knowledge-editor.test.tsx",
+      "ai/components/model-exams.test.tsx",
       "ai/components/rules-editor.test.tsx",
+      "ai/components/run-live.test.tsx",
+      "ai/components/source-files.test.tsx",
+      "ai/components/task-board.test.tsx",
       "ai/knowledge-rules.test.ts",
       "ai/rules.test.ts",
-      "ai/sources-rules.test.ts"
+      "ai/sources-rules.test.ts",
+      "ai/tasks-rules.test.ts"
     ]
   },
   {
@@ -269,8 +284,10 @@
       "billing/components/paid-by.test.tsx",
       "billing/components/pay-way-switch.test.tsx",
       "billing/components/payment-detail.test.tsx",
+      "billing/components/plan-fields.test.tsx",
       "billing/components/plan-fit.test.tsx",
       "billing/components/plan-grid.test.tsx",
+      "billing/components/plan-prices.test.tsx",
       "billing/components/provider-panels.test.tsx",
       "billing/components/return-status.test.tsx",
       "billing/components/seats.test.tsx",
@@ -304,6 +321,7 @@
       "billing/route-handlers.test.ts",
       "billing/seat-rules.test.ts",
       "billing/subscription-rules.test.ts",
+      "billing/term-rules.test.ts",
       "billing/usage-rules.test.ts"
     ]
   },
@@ -357,6 +375,8 @@
       "credits/auto-pay.test.ts",
       "credits/components/action-prices.test.tsx",
       "credits/components/credits-chip.test.tsx",
+      "credits/components/pack-dialog.test.tsx",
+      "credits/components/rates-admin.test.tsx",
       "credits/dal/wallet.test.ts",
       "credits/rules.test.ts"
     ]
@@ -459,6 +479,7 @@
     "name": "organizations",
     "routes": [
       "/account/companies",
+      "/open",
       "/org",
       "/org/invitations",
       "/org/members",
@@ -502,6 +523,30 @@
     ]
   },
   {
+    "name": "reports",
+    "routes": [
+      "/reports",
+      "/reports/[id]"
+    ],
+    "permissions": [
+      "report.use"
+    ],
+    "operations": [
+      "GET /reports/catalog",
+      "GET /reports/dashboards",
+      "POST /reports/draft",
+      "POST /reports/export",
+      "POST /reports/query",
+      "POST /reports/results"
+    ],
+    "tests": [
+      "reports/components/period-fields.test.tsx",
+      "reports/components/report-card.test.tsx",
+      "reports/rules.test.ts",
+      "reports/server-side.test.ts"
+    ]
+  },
+  {
     "name": "roles",
     "routes": [
       "/platform/roles",
@@ -515,6 +560,23 @@
     "operations": [],
     "tests": [
       "roles/components/roles.test.tsx"
+    ]
+  },
+  {
+    "name": "schedules",
+    "routes": [
+      "/schedules"
+    ],
+    "permissions": [
+      "ai.create",
+      "schedule.use"
+    ],
+    "operations": [
+      "GET /schedules"
+    ],
+    "tests": [
+      "schedules/components/schedule-board.test.tsx",
+      "schedules/rules.test.ts"
     ]
   },
   {

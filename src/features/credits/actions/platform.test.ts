@@ -22,7 +22,12 @@ vi.mock("@/lib/session", async (original) => ({
 
 import { saveActionPriceAction } from "./platform";
 
-const draft = { name: " Export to PDF ", description: "", credits: 8, isActive: true };
+const draft = {
+  name: " Write a product description ",
+  description: "",
+  credits: 8,
+  isActive: true,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -32,8 +37,8 @@ beforeEach(() => {
     value: {
       data: {
         id: 1,
-        code: "export_pdf",
-        name: "Export to PDF",
+        code: "product_description",
+        name: "Write a product description",
         description: null,
         credits: 8,
         is_active: true,
@@ -52,18 +57,23 @@ describe("saveActionPriceAction", () => {
         method: "PUT",
         path: "/credit_action_price/edit",
         query: { id: 1 },
-        body: { name: "Export to PDF", description: null, credits: 8, is_active: true },
+        body: {
+          name: "Write a product description",
+          description: null,
+          credits: 8,
+          is_active: true,
+        },
       }),
     );
   });
 
   it("sends the texts of other languages only when they changed, and refuses anything else", async () => {
-    const patch = { ja: { name: "PDFに書き出す" }, es: null };
+    const patch = { ja: { name: "商品説明を書く" }, es: null };
     expect(await saveActionPriceAction(1, draft, patch)).toEqual({ ok: true });
     expect(mocks.request).toHaveBeenCalledWith(
       expect.objectContaining({
         body: {
-          name: "Export to PDF",
+          name: "Write a product description",
           description: null,
           credits: 8,
           is_active: true,

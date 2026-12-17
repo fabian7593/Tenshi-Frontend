@@ -9,8 +9,12 @@ only the owner of the wallet changes (the account, or the company).
 > **What is a credit wallet?** A prepaid balance: the customer buys credits first and spends them later. It is the standard
 > way to sell metered work such as AI calls (OpenAI, Anthropic and most AI products charge this way): the customer never
 > gets a surprise bill, and you never run a call nobody paid for. Credits are spent in two ways: an **action** of your app
-> with a fixed price («Export to PDF: 5 credits», ready today) and the **AI calls**, priced by tokens, that arrive in
-> phase 3.
+> with a fixed price («Write a product description: 5 credits») and the **AI calls**, such as the chat, priced by tokens.
+
+**What is charged, and what never is.** Credits pay for work of the AI. A price per action is for the AI work your app sells at
+a fixed price, the same every time («Write a product description: 5 credits»). Downloading a report (PDF, Excel, PowerPoint or
+CSV) or a receipt, and opening a dashboard, are **never charged**: the code writes them without calling the AI. Asking for a
+[chart in words](reports.md#a-chart-in-words-or-by-hand) does spend credits, by tokens, because there the AI works.
 
 ## The customer's wallet: `/credits`
 
@@ -89,8 +93,9 @@ with a limit) do the same.
 ### 4. What each action costs
 
 A short list with the name, one line of explanation and the credits of each action that charges today
-(`GET /me/credits/prices`): «Export to PDF · Turns a document into a PDF · 5 credits». An action that is free is not in the
-list, and when no action charges the card does not appear. So nobody has to press a button to find out its price.
+(`GET /me/credits/prices`): «Write a product description · The AI writes the text of a product for your store · 5 credits». An
+action that is free is not in the list, and when no action charges the card does not appear. So nobody has to press a button to
+find out its price.
 
 With the module `ai` on, the card **How the AI charges** (`#ai-cost`) follows: the AI charges for the tokens it reads (the
 question, the earlier part of the conversation and the instructions) and writes; a long conversation costs more per message;
@@ -151,7 +156,7 @@ its credits, price, order and state. **New pack** asks for a name, the credits, 
 `7.00`, saved as minor units) and the currency (three letters). **After a pack exists, its credits, price and currency never
 change** (the backend only lets you edit the name, whether it is on sale and the order): if a price changes, deactivate the pack
 and create another one, so old receipts keep saying what the customer really bought. A pack that was sold cannot be deleted;
-deactivate it.
+deactivate it. Each field has an **(i)** that says what it is for, with an example when it helps.
 
 **Its name in other languages.** With two or more active languages the form has a tab per language: «Starter» can be «Inicial»
 for who reads in Portuguese. Where you leave it empty, people read the original. The rules, and when it is worth it, are the ones
@@ -160,31 +165,36 @@ of the [plans](plans-and-prices.md#the-texts-in-other-languages).
 ### The price of each action: `/platform/credit-prices`
 
 Menu: **Action prices**, next to **Credit packs**. Needs `credit_action_price.get_all` to see and `credit_action_price.update` to
-change. One table: the action, its price in credits and whether it charges or is free. This is how Clay, Apollo or Midjourney sell: one
+change. One table: the action (in your language, when it has a translation), its price in credits and whether it charges or is free. This is how Clay, Apollo or Midjourney sell: one
 balance, and a visible price for each thing you can do with it.
 
 **Who does what:**
 
 - **The code declares the action.** The programmer writes it once in the backend (`declareCreditAction`, with a first price) and
   protects the route that does the work. That is why there is no «New» button here: an action that no code charges would mean
-  nothing. The (i) at the top of the screen says it.
+  nothing. The (i) at the top of the screen says it. The price takes the place of the tokens: the programmer says it in
+  each AI call of the action (`free: coveredByAction(res)`), or the customer pays twice.
 - **The platform changes the price**, the name and the line people read (also [in each language](plans-and-prices.md#the-texts-in-other-languages)),
-  or turns it off. The new price is used by the next charge; one that is already running keeps the price it started with.
+  or turns it off. The new price is used by the next charge; one that is already running keeps the price it started with. Each
+  field has its (i) here too. Set the price above what the AI costs you each time: nothing checks it for the actions
+  of your app.
 - **The customer sees** the price in the wallet, in the history and in the notice when the balance is short.
 
-An action that is **off** or costs **0** is **free**, and the table says «Free». A row that says «No longer in the app»
+An action that is **off** or costs **0** has no price, and the table says «Free». If it uses the AI, what it uses is charged
+then by its tokens, like the chat; to give it away for real, the programmer writes `free: true` in its AI call, and the platform
+pays the model. A row that says «No longer in the app»
 stays only so the old rows of the history keep their name.
 
 **What the customer pays.** The credits are held before the work, charged only if it finished well and given back if it failed:
-nobody pays for an export that never arrived.
+nobody pays for a description that never arrived.
 
 **Which one do I choose? A price per action or a limit of the plan.**
 
-| You want…                                                             | Use                                                  | Example                           |
-| --------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------- |
-| Each use to cost something, and that who uses more pays more          | A **price per action**, here                         | «Export to PDF: 5 credits»        |
-| A number included in each plan, so people move up when they need more | A **limit of the plan** (Plans, see the plans guide) | «Pro: up to 10 people»            |
-| To let people try it freely and charge later                          | The action, with the switch off or at 0              | A new tool during its first month |
+| You want…                                                             | Use                                                                      | Example                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------- |
+| Each use to cost something, and that who uses more pays more          | A **price per action**, here                                             | «Write a product description: 5 credits» |
+| A number included in each plan, so people move up when they need more | A **limit of the plan** (Plans, see the plans guide)                     | «Pro: up to 10 people»                   |
+| To let people try it freely and charge later                          | The action, with the switch off or at 0, and `free: true` in its AI call | A new tool during its first month        |
 
 When in doubt, start with limits of the plan: they are easier to understand. Add credits when a use costs you real money (AI,
 emails, searches in other services). Both at once is fine and common.
@@ -192,9 +202,13 @@ emails, searches in other services). Both at once is fine and common.
 ### Credit rates: `/platform/credit-rates`
 
 Needs `ai_credit_rate.get_all` / `ai_credit_rate.update`. A rate says how many credits a million tokens cost, per provider and
-model (input, output and, optionally, cached input). **The rates are used by the AI calls of phase 3: today they are only stored
-and shown here, and the screen says so.** The default rate (`*` provider, `*` model) always exists and cannot be deleted: it is
-what any model without its own rate costs.
+model (input, output and, optionally, cached input). **Every AI call is charged with the rate of its model.** A change applies to
+the next calls; what was already charged does not change, and the screen says so. The default rate (`*` provider, `*` model) always
+exists and cannot be deleted: it is what any model without its own rate costs. Each field has an **(i)** that says what it is, with
+an example: input is what the AI reads, output what it writes, and cached input what it had already read a moment ago.
+
+**Which one do I choose?** One rate is enough while you use one cheap model: edit the default one. Add a rate when a model costs you
+more than the rest, with its exact name; a rate that sells a model for less than it costs you cannot be saved.
 
 ### Adjusting a wallet
 

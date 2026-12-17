@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/ai/chat",
 }));
 vi.mock("../actions/chat", () => ({
+  conversationsAction: vi.fn(() => Promise.resolve({ ok: false })),
+  stopAnswerAction: vi.fn(() => Promise.resolve({ ok: true, stopped: true })),
   reloadConversationAction: actions.reload,
   renameConversationAction: vi.fn(),
   deleteConversationAction: vi.fn(),
@@ -38,6 +40,12 @@ const message = (over: Partial<ChatMessage>): ChatMessage => ({
   webCredits: 0,
   rulesCredits: 0,
   outOfBounds: null,
+  tools: [],
+  cards: [],
+  unconfirmed: false,
+  runId: null,
+  run: null,
+  task: null,
   ...over,
 });
 
@@ -66,6 +74,7 @@ const conversation = (over: Partial<ConversationView> = {}): ConversationView =>
   id: "c-1",
   title: "Returns",
   updatedAt: new Date().toISOString(),
+  answering: false,
   readOnly: false,
   summary: null,
   messages: [
@@ -113,7 +122,9 @@ describe("the meter of the context", () => {
     );
     const meter = screen.getByTestId("chat-context-meter");
     expect(meter).toHaveTextContent("27%");
-    expect(meter).toHaveAccessibleName("Context of this conversation: 27% used");
+    expect(meter).toHaveAccessibleName(
+      "Memory 27%: how much of this conversation the AI is keeping in mind",
+    );
     fireEvent.click(meter);
     const detail = screen.getByTestId("chat-context-detail");
     expect(detail).toHaveTextContent("The AI reads 1,920 of the 7,168 tokens");

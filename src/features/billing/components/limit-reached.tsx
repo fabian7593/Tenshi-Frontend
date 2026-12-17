@@ -1,5 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Button, InlineAlert } from "@/components/ui";
 import type { QuotaNotice } from "../quota";
 import { useMetricName } from "./use-metric-name";

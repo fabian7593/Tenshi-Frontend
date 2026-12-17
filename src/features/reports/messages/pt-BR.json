@@ -1,0 +1,277 @@
+{
+  "reports": {
+    "nav": "Painéis",
+    "currency": "Moeda",
+    "count": "Quantos há",
+    "rows": "A lista",
+    "none": "Sem valor",
+    "yes": "Sim",
+    "no": "Não",
+    "by": "{what}, por {by}",
+    "filterCount": "{count, plural, one {# condição} other {# condições}}",
+    "before": "Antes: {value}",
+    "beforeChange": "Antes: {value} ({change})",
+    "moreInTable": "{count, plural, one {Há mais # na tabela} other {Há mais # na tabela}}",
+    "truncated": "Só os primeiros {count} aparecem: escolha um período menor ou adicione uma condição para ver o resto.",
+    "empty": "Não há nada neste período.",
+    "asTable": "Ver como tabela",
+    "operation": {
+      "sum": "Total: {field}",
+      "avg": "Média: {field}",
+      "min": "Mínimo: {field}",
+      "max": "Máximo: {field}",
+      "distinct": "Quantos diferentes: {field}"
+    },
+    "grain": {
+      "day": "{field} (por dia)",
+      "week": "{field} (por semana)",
+      "month": "{field} (por mês)",
+      "year": "{field} (por ano)"
+    },
+    "range": {
+      "until": "Até {day}",
+      "since": "Desde {day}"
+    },
+    "period": {
+      "each": "O de cada gráfico",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "this_week": "Esta semana",
+      "last_week": "Semana passada",
+      "last_7_days": "Últimos 7 dias",
+      "last_30_days": "Últimos 30 dias",
+      "this_month": "Este mês",
+      "last_month": "Mês passado",
+      "last_12_months": "Últimos 12 meses",
+      "this_year": "Este ano",
+      "last_year": "Ano passado",
+      "all": "Desde o início",
+      "custom": "Entre dois dias",
+      "fromLabel": "De",
+      "toLabel": "Até",
+      "rolling": "Os últimos…",
+      "countLabel": "Quantos",
+      "countHint": "O atual também conta.",
+      "unitLabel": "De quê",
+      "unit": {
+        "days": "Dias",
+        "weeks": "Semanas",
+        "months": "Meses",
+        "years": "Anos"
+      }
+    },
+    "shape": {
+      "auto": "A que ficar melhor",
+      "number": "Um número",
+      "line": "Uma linha",
+      "bar": "Barras",
+      "table": "Uma tabela"
+    },
+    "problem": {
+      "invalid": "O que este gráfico pede não existe mais. Altere-o ou remova-o.",
+      "no_access": "Você não tem permissão para ver estes dados.",
+      "too_slow": "Isto demorou demais. Tente um período menor.",
+      "failed": "Não foi possível ler este gráfico. Tente de novo daqui a pouco.",
+      "tooMany": "Já existem {max} painéis. Exclua um para adicionar outro."
+    },
+    "boards": {
+      "title": "Painéis",
+      "subtitle": "Seus números em gráficos, atualizados sempre que você os abre.",
+      "new": "Novo painel",
+      "group": {
+        "mine": "Meus",
+        "company": "Da empresa",
+        "agency": "Da agência",
+        "app": "Prontos para usar"
+      },
+      "charts": "{count, plural, =0 {Ainda sem gráficos} one {# gráfico} other {# gráficos}}",
+      "seenByAll": "Toda a equipe vê",
+      "seenBy": "Visto por: {roles}",
+      "seenByClients": "Os clientes veem",
+      "empty": {
+        "title": "Crie seu primeiro painel",
+        "description": "Peça o que quer ver e vira um gráfico."
+      },
+      "noData": {
+        "title": "Ainda não há dados para você aqui",
+        "description": "Seu papel não vê nenhum dos dados que podem virar gráfico. Fale com quem administra a empresa."
+      }
+    },
+    "board": {
+      "newTitle": "Novo painel",
+      "editTitle": "Detalhes do painel",
+      "name": "Título",
+      "nameMissing": "Escreva um título.",
+      "namePlaceholder": "Por exemplo: O mês",
+      "line": "Para que serve",
+      "linePlaceholder": "Uma linha curta (opcional)",
+      "who": "Quem vê",
+      "whoMe": "Só eu",
+      "whoTeam": "Toda a equipe",
+      "whoSome": "Só alguns papéis",
+      "rolesMissing": "Escolha pelo menos um papel.",
+      "share": "As empresas dos meus clientes também veem",
+      "whoNote": "Cada pessoa vê nele só os dados que seu papel pode ver.",
+      "cancel": "Cancelar",
+      "create": "Criar",
+      "save": "Salvar",
+      "onlyMineNote": "Só você o vê. Para compartilhar com a equipe, faça uma cópia e escolha quem a vê."
+    },
+    "screen": {
+      "addChart": "Adicionar gráfico",
+      "more": "Mais opções",
+      "edit": "Alterar os detalhes",
+      "copy": "Fazer uma cópia",
+      "copyOf": "{title} (cópia)",
+      "copied": "Cópia feita: este é seu",
+      "saved": "Salvo",
+      "added": "Gráfico adicionado",
+      "changed": "Gráfico salvo",
+      "period": "Período",
+      "delete": "Excluir",
+      "deleted": "Painel excluído",
+      "deleteTitle": "Excluir “{title}”?",
+      "deleteBody": "Os gráficos são excluídos com ele. Os dados ficam como estão.",
+      "deleteBodyCompany": "Ninguém na empresa vai mais vê-lo. Os dados ficam como estão.",
+      "remove": "Remover",
+      "removeTitle": "Remover “{title}”?",
+      "removeBody": "O gráfico sai deste painel. Os dados ficam como estão.",
+      "cancel": "Cancelar",
+      "empty": {
+        "title": "Este painel ainda não tem gráficos",
+        "ask": "Comece com uma destas perguntas:",
+        "description": "Adicione o primeiro com o botão acima.",
+        "other": "Quem o criou ainda não adicionou nenhum."
+      },
+      "schedule": "Agendar"
+    },
+    "widget": {
+      "menu": "Opções de “{title}”",
+      "onlyMine": "Só o seu",
+      "edit": "Alterar",
+      "size": "Tamanho",
+      "sizes": {
+        "small": "Pequeno",
+        "medium": "Meia linha",
+        "wide": "A linha toda"
+      },
+      "before": "Mover para antes",
+      "after": "Mover para depois",
+      "remove": "Remover"
+    },
+    "download": {
+      "title": "Baixar",
+      "xlsx": "Excel",
+      "pdf": "PDF",
+      "pptx": "PowerPoint",
+      "csv": "CSV",
+      "done": "Arquivo baixado"
+    },
+    "chart": {
+      "newTitle": "O que você quer ver?",
+      "editTitle": "Alterar o gráfico",
+      "ask": "Diga com suas palavras",
+      "askAgain": "Peça uma alteração",
+      "askPlaceholder": "Por exemplo: quantas pessoas entraram em cada mês",
+      "askAgainPlaceholder": "Por exemplo: só o mês passado",
+      "askHint": "Cada pergunta usa alguns créditos de IA.",
+      "askButton": "Pedir",
+      "asking": "Pensando…",
+      "examplesLabel": "Exemplos",
+      "drawing": "Preparando o gráfico…",
+      "title": "Título do gráfico",
+      "byHand": "Alterar à mão",
+      "startByHand": "Prefiro escolher à mão",
+      "reason": {
+        "not_in_data": "Isso não está nos dados do app. Tente um exemplo ou escolha à mão.",
+        "not_understood": "A pergunta não foi entendida. Escreva de outro jeito ou escolha à mão."
+      },
+      "cancel": "Cancelar",
+      "add": "Adicionar ao painel",
+      "save": "Salvar",
+      "saving": "Salvando…"
+    },
+    "examples": {
+      "members": "Quantas pessoas entraram na equipe em cada mês?",
+      "invitations": "Quais convites ainda estão pendentes?",
+      "ai_usage": "Quem usou mais créditos de IA este mês?",
+      "payments": "Quanto pagamos em cada mês?",
+      "companies": "Quantas empresas se cadastraram em cada mês?",
+      "accounts": "Quantas contas foram criadas em cada mês?",
+      "subscriptions": "Quantas assinaturas há por plano?",
+      "payments_all": "Quanto entrou em cada mês?",
+      "ai_usage_all": "Quais empresas usam mais créditos de IA?",
+      "activity": "Quem fez mais mudanças esta semana?",
+      "other": "Quantos há? {label}"
+    },
+    "hand": {
+      "dataset": "Dados",
+      "show": "O que mostrar",
+      "showCount": "Números",
+      "showList": "Uma lista",
+      "measures": "O que contar",
+      "addMeasure": "Outro número",
+      "groups": "Separar por",
+      "addGroup": "Separar por algo",
+      "columns": "Colunas",
+      "addColumn": "Outra coluna",
+      "filters": "Condições",
+      "addFilter": "Adicionar uma condição",
+      "filterField": "Campo",
+      "filterHow": "Comparação",
+      "filterValue": "Valor",
+      "op": {
+        "is": "é",
+        "is_not": "não é",
+        "contains": "contém",
+        "gt": "é mais que",
+        "gte": "é pelo menos",
+        "lt": "é menos que",
+        "lte": "é no máximo",
+        "empty": "não tem valor",
+        "not_empty": "tem valor"
+      },
+      "opDate": {
+        "is": "é em",
+        "is_not": "não é em",
+        "contains": "contém",
+        "gt": "é depois de",
+        "gte": "é a partir de",
+        "lt": "é antes de",
+        "lte": "é até",
+        "empty": "não tem data",
+        "not_empty": "tem data"
+      },
+      "period": "Período",
+      "shape": "Forma",
+      "orderLabel": "Ordem",
+      "order": {
+        "auto": "A de sempre",
+        "desc": "{name}: do maior ao menor",
+        "asc": "{name}: do menor ao maior"
+      },
+      "limit": "Quantos mostrar",
+      "limitAll": "Todos",
+      "limitFirst": "Os primeiros {count}",
+      "remove": "Remover {name}"
+    },
+    "card": {
+      "label": "Gráfico",
+      "again": "Tentar de novo",
+      "save": "Salvar em um painel"
+    },
+    "save": {
+      "title": "Salvar em um painel",
+      "chartTitle": "Título do gráfico",
+      "where": "Painel",
+      "new": "Um novo",
+      "newName": "Título do novo painel",
+      "newPlaceholder": "Por exemplo: O mês",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saved": "Salvo no painel.",
+      "open": "Abrir o painel",
+      "close": "Fechar"
+    }
+  }
+}

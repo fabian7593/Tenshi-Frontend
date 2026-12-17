@@ -195,7 +195,7 @@
         "description": "Cuántos créditos cuesta cada acción de la app.",
         "where": "¿De dónde salen estas acciones?",
         "tipLabel": "Más sobre las acciones",
-        "tip": "El código de la app decide qué acciones existen. Aquí solo cambias cuánto cuesta cada una, su nombre o si cobra.",
+        "tip": "El código de la app decide qué acciones existen: trabajo de la IA que se vende a un precio fijo, como «Escribir la descripción de un producto». Aquí solo cambias cuánto cuesta cada una, su nombre o si cobra. Descargar un reporte o abrir un tablero nunca cuesta créditos.",
         "empty": "Ninguna acción de la app cuesta créditos.",
         "action": "Acción",
         "credits": "Créditos",
@@ -280,6 +280,71 @@
         "done": "El ajuste se hizo. El nuevo saldo es {balance} créditos ({available} disponibles).",
         "loadError": "No se pudo cargar la billetera.",
         "retryNote": "Si falla la conexión, pulsa Ajustar otra vez: el mismo intento nunca se aplica dos veces."
+      }
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Ejemplo",
+      "pack": {
+        "name": {
+          "text": "Lo que lee el cliente al elegir y pagar el paquete. Sus créditos salen al lado, así que basta con una palabra corta.",
+          "example": "Inicial"
+        },
+        "credits": {
+          "text": "Lo que se suma al saldo del cliente cuando se confirma el pago. Con las tarifas que trae Tenshi, una pregunta normal a la IA gasta unos 2.",
+          "example": "500"
+        },
+        "price": {
+          "text": "Se paga una vez, no cada mes. No se puede guardar un paquete que venda sus créditos por menos de lo que te cuesta la IA."
+        },
+        "currency": {
+          "text": "La moneda con la que paga el cliente. Tu proveedor de pagos tiene que aceptarla."
+        },
+        "sortOrder": {
+          "text": "El lugar del paquete en la lista que ve el cliente. Lo habitual es ir del más pequeño al más grande."
+        },
+        "isActive": {
+          "text": "Encendido: los clientes pueden comprarlo. Apagado: sale de la lista, y quien ya lo compró conserva los créditos."
+        }
+      },
+      "price": {
+        "credits": {
+          "text": "Lo que cada uso descuenta del saldo del cliente, siempre lo mismo. Ponlo por encima de lo que te cuesta la IA esa vez; si la acción falla, no se cobra nada.",
+          "example": "5"
+        },
+        "isActive": {
+          "text": "Encendido: cada uso cuesta este precio. Apagado: este precio no se cobra, y la IA que usa la acción se cobra como cualquier otro uso de la IA."
+        },
+        "name": {
+          "text": "Lo que lee el cliente en la lista de precios y en su historial de créditos.",
+          "example": "Escribir la descripción de un producto"
+        },
+        "description": {
+          "text": "Una línea debajo del nombre: qué recibe el cliente por esos créditos.",
+          "example": "La IA escribe el texto de un producto para tu tienda"
+        }
+      },
+      "rate": {
+        "provider": {
+          "text": "La empresa que ofrece el modelo de IA, escrita como en la configuración de IA de tu app. Una tarifa con el nombre exacto le gana a una con *.",
+          "example": "anthropic"
+        },
+        "model": {
+          "text": "El nombre exacto del modelo en ese proveedor. Dale su propia tarifa a un modelo que te cueste más que el resto; los demás usan la tarifa por defecto.",
+          "example": "claude-opus-4-5"
+        },
+        "input": {
+          "text": "Lo que la IA lee: la pregunta, la conversación y los archivos. Un token es un pedazo de palabra, y cada llamada cobra solo los que usó.",
+          "example": "250"
+        },
+        "output": {
+          "text": "Lo que la IA escribe. Te cuesta más que leer, así que este número suele ser varias veces el de entrada.",
+          "example": "1250"
+        },
+        "cached": {
+          "text": "Lo que la IA ya había leído hace un momento, como el inicio de una conversación larga. Muchos proveedores te cobran menos por eso, y aquí puedes pasarle esa rebaja al cliente.",
+          "example": "25"
+        }
       }
     }
   }

@@ -610,7 +610,7 @@
           "year": "{count, plural, other {一次付清 # 年}}"
         },
         "once": "一次性付款",
-        "saving": "按年付费最多可省 {percent}%",
+        "saving": "一次付多个月最多节省 {percent}%",
         "each": {
           "day": "按日",
           "week": "按周",
@@ -665,13 +665,22 @@
       "metrics": {
         "members": "人员",
         "client_workspaces": "客户空间",
-        "exports_per_month": "导出"
+        "exports_per_month": "导出",
+        "rag": { "documents": "资料来源文件", "storage_mb": "MB 文件空间" }
       },
       "features": {
         "branding": "你的 Logo 和颜色",
         "white_label": "白标：隐藏我们的品牌",
-        "custom_domain": "在你自己的域名上使用应用"
-      }
+        "custom_domain": "在你自己的域名上使用应用",
+        "ai_advanced": "高级 AI：能力最强的模型",
+        "ai_attachments": "在与 AI 的聊天中使用文件",
+        "ai_agents": "替你工作的智能体",
+        "ai_complete": "用 AI 填写表单",
+        "ai_search": "按含义搜索",
+        "ai_share": "与公司分享对话"
+      },
+      "saving": "节省 {percent}% · 每月 {price}",
+      "savingPerson": "节省 {percent}% · 每人每月 {price}"
     },
     "plans": {
       "title": "套餐",
@@ -720,7 +729,16 @@
       "readOnly": "你可以查看此套餐，但不能更改。",
       "created": "套餐已创建",
       "saved": "套餐已保存",
-      "savedWithoutPrice": "套餐已创建，但价格未创建。请在此添加价格。",
+      "unsold": {
+        "savedPlan": "套餐已保存。",
+        "savedMonth": "套餐及其月价已保存。",
+        "savedTerm": "套餐、其月价和 {months} 个月的折扣已保存。",
+        "first": "其价格（{price}）未能上架。",
+        "term": "{months} 个月的折扣（{price}）未能上架。",
+        "untried": "{count, plural, other {{months} 个月的折扣也未上架。}}",
+        "paidOnce": "此价格只付一次，而套餐每月都发放 AI 积分。请从套餐中去掉 AI 积分，并以积分包出售。",
+        "next": "可以在下方的“价格”中添加。"
+      },
       "cancel": "取消",
       "create": "创建套餐",
       "save": "保存套餐",
@@ -738,8 +756,8 @@
       },
       "limits": {
         "title": "限额",
-        "body": "套餐允许的各项数量。",
-        "empty": "没有限额：套餐不作任何限制。",
+        "body": "套餐对每一项的允许数量。",
+        "empty": "没有其他限制。",
         "name": "限制对象",
         "amount": "限额",
         "period": "每",
@@ -750,7 +768,11 @@
           "lifetime": "总计"
         },
         "remove": "移除限额",
-        "add": "添加限额"
+        "add": "添加其他限制",
+        "members": "每家公司的人数",
+        "membersHint": "留空：无上限。",
+        "clientWorkspaces": "客户工作区",
+        "clientWorkspacesHint": "留空：不是代理商套餐。"
       },
       "features": {
         "title": "功能",
@@ -760,9 +782,9 @@
         "remove": "移除 {name}"
       },
       "credits": {
-        "title": "积分",
-        "body": "套餐在每个周期开始时发放的积分。",
-        "empty": "此套餐不发放积分。",
+        "title": "其他积分",
+        "body": "仅当应用按积分出售其他内容（如短信）时使用。AI 积分在上方部分。",
+        "empty": "无：大多数套餐不需要。",
         "type": "积分类型",
         "amount": "积分",
         "remove": "移除积分",
@@ -805,11 +827,13 @@
           "later": "保存后",
           "none": "此套餐不提供 AI 积分：不产生 AI 成本。",
           "free": "免费套餐只使用不产生费用的模型，例如本地模型。",
+          "noCost": "其 AI 不产生费用：此应用的模型都是免费的。",
           "lifetime": "其积分每月最多可花费 {cost}，而套餐只付一次：请以积分包出售其 AI。",
           "unknownPrice": "其积分最多可花费 {cost}。价格将在保存后以美元核对。",
           "cost": "其 AI 最多可花费：{price} 中的 {cost}（{percent}）。",
           "rule": "假设所有积分都用在套餐中最贵的模型上。上限为价格的 {max}%。",
-          "highBody": "超过价格的 {max}%：套餐将无法保存。请减少积分或提高价格。"
+          "highBody": "超过价格的 {max}%：将被拒绝。请减少积分、提高价格或降低折扣。",
+          "lifetimeBody": "将被拒绝：只付一次的套餐不能每月发放 AI 积分。"
         }
       },
       "prices": {
@@ -873,14 +897,16 @@
       "charge": {
         "label": "收费方式",
         "company": "按公司",
-        "companyHint": "无论有多少人，价格都一样。",
+        "companyHint": "一个价格，人数不限。上限在套餐限制的“每家公司的人数”中设置。",
         "person": "按人",
         "personHint": "公司选择人数，并为每个人付费。",
         "offLifetime": "一次付清的价格不能按人收费：之后没有新的扣款，无法再加人。",
         "offSeats": "此应用已关闭席位。要按人收费，请在后端开启（TENANCY.SEATS）。",
         "exampleCompany": "无论是 {people} 人还是 100 人，公司都支付 {price}。",
         "examplePerson": "{people} 人共支付 {price}。",
-        "agency": "代理机构的每个客户也可以拥有同样多的人。对代理机构来说，按公司收费更合适。"
+        "agency": "代理机构的每个客户也可以拥有同样多的人。对代理机构来说，按公司收费更合适。",
+        "companyHintMax": "一个价格，最多 {max} 人。",
+        "exampleCompanyMax": "无论 1 人还是 {max} 人，公司都支付 {price}。"
       },
       "interval": "周期",
       "intervals": {
@@ -1425,6 +1451,186 @@
       "savedCard": "已保存的卡",
       "card": "卡",
       "alreadySaved": "这张卡已经保存过了：没有新增，也没有扣款。"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "plan": {
+        "name": {
+          "text": "客户在价格页面、收据和邮件中看到的名称。",
+          "example": "Pro"
+        },
+        "code": {
+          "text": "套餐的内部名称。链接、优惠券和报表都使用它，所以即使改了套餐名它也不变。",
+          "example": "pro"
+        },
+        "description": {
+          "text": "价格页面上名称下方的一行字：这个套餐适合谁。",
+          "example": "适合每天都有销售的团队"
+        },
+        "public": {
+          "text": "开启：任何人都能在价格页面购买。关闭：只有你能分配，例如与某个客户的专门协议。"
+        },
+        "default": {
+          "text": "付款之前或停止付款之后所使用的套餐，通常是免费套餐。"
+        },
+        "members": {
+          "text": "此套餐下一家公司最多可有的人数（包括待接受的邀请）。满员后，需要更换套餐才能再邀请。按人收费时不适用：公司有多少人由其付费人数决定。",
+          "example": "10"
+        },
+        "clientWorkspaces": {
+          "text": "适用于代理商：可为自己的客户开设多少个工作区，每个工作区的人员和数据相互独立。已暂停的不计入。",
+          "example": "25"
+        },
+        "limitName": {
+          "text": "套餐要计数的应用功能。这是代码查询的名称，请与开发人员确认。",
+          "example": "exports"
+        },
+        "limitAmount": {
+          "text": "在该时间内允许的数量。用完后，应用会建议更换套餐。"
+        },
+        "limitPeriod": {
+          "text": "何时重新计数：每天、每周或每月。“总计”不会重新计数。"
+        },
+        "features": {
+          "text": "只有包含此名称的套餐才能使用的应用功能。其他套餐会看到更换套餐的提示。这是代码查询的名称。",
+          "example": "priority_support"
+        },
+        "creditType": {
+          "text": "除 AI 之外，应用按积分出售的其他内容。Tenshi 保存套餐给出的数量并显示在卡片上；发放和扣除由你的代码完成。",
+          "example": "sms"
+        },
+        "creditAmount": {
+          "text": "套餐在每个周期给出的数量。",
+          "example": "100"
+        }
+      },
+      "ai": {
+        "advanced": {
+          "text": "客户可以在聊天和智能体中选择“高级”级别。回答更好，每条消息消耗的积分也更多。"
+        },
+        "credits": {
+          "text": "AI 每次回答或工作时消耗的积分。按 Tenshi 自带的费率，普通问题约消耗 2 积分。即使按年付费，也是每月发放。",
+          "example": "500"
+        },
+        "rollover": {
+          "text": "本月未使用、下月仍可使用的积分。超出此数量的部分将失效。",
+          "example": "500"
+        },
+        "overage": {
+          "text": "积分用完后，仍可继续使用到此数量，并计入下一张账单。是否开启由客户决定。",
+          "example": "1000"
+        },
+        "documents": {
+          "text": "公司可保存供 AI 阅读的文件数量：政策、价目表、手册等。",
+          "example": "50"
+        },
+        "storageMb": {
+          "text": "所有这些文件合计可占用的空间（MB）。",
+          "example": "500"
+        },
+        "attachments": {
+          "text": "在聊天中添加 PDF、Word、TXT 或 Markdown 文件，AI 会根据其内容回答。仅用于该对话，不计入套餐的文件数量。",
+          "example": "附上合同并问：“这份合同什么时候到期？”"
+        },
+        "agents": {
+          "text": "完成包含多个步骤的工作：搜索、撰写，并以本人的权限在应用中操作。更改任何内容之前会停下来询问。比一个问题消耗更多积分。",
+          "example": "“团队里有谁？给他们写一条欢迎消息。”"
+        },
+        "complete": {
+          "text": "用一句话写出需要什么，AI 就会填写表单。由本人查看并保存。"
+        },
+        "search": {
+          "text": "应用的搜索也能理解意思相同的其他说法。",
+          "example": "搜索“休息日”可以找到“休假政策”。"
+        },
+        "share": {
+          "text": "公司其他成员可以阅读对话及其回答，但不能在其中写入。要继续，每个人需自己创建副本。"
+        }
+      },
+      "price": {
+        "type": {
+          "text": "付款方式。几乎所有 SaaS 都使用“自动续费”：每月、每 6 个月或每年。"
+        },
+        "amount": {
+          "text": "客户每次扣款支付的金额。付款时不会再加收任何费用。"
+        },
+        "interval": {
+          "text": "价格的时间单位。与旁边的字段一起决定何时再次扣款。"
+        },
+        "every": {
+          "text": "两次扣款之间间隔多少个单位。选“月”时：1 为每月，3 为每三个月，6 为每年两次。"
+        },
+        "periods": {
+          "text": "一次付款覆盖多少个周期。之后套餐结束，除非再次付款。",
+          "example": "12"
+        },
+        "charge": {
+          "text": "按公司：2 人或 20 人金额相同，直到套餐上限。按人：5 人付五倍。"
+        },
+        "trial": {
+          "text": "首次扣款前可使用套餐的天数。每位客户只有一次。",
+          "example": "14"
+        },
+        "terms": {
+          "text": "一次付多个月更便宜，这是大多数 SaaS 的做法。价格由月价计算，价格页面会显示节省多少。无需优惠券。",
+          "example": "15"
+        }
+      },
+      "coupon": {
+        "code": {
+          "text": "客户付款时输入的代码。",
+          "example": "WELCOME20"
+        },
+        "name": {
+          "text": "用于区分不同活动的名称。",
+          "example": "上线活动"
+        },
+        "type": {
+          "text": "百分比会从任何价格中减去相同比例。金额则减去固定数额，且只用一种货币。"
+        },
+        "percent": {
+          "text": "填 20 时，10.00 的价格变为 8.00。",
+          "example": "20"
+        },
+        "amount": {
+          "text": "每次扣款减去的金额。",
+          "example": "5.00"
+        },
+        "currency": {
+          "text": "该金额的货币：优惠券只适用于该货币的价格。"
+        },
+        "duration": {
+          "text": "使用者享受折扣的时长：仅下一次扣款、若干次扣款，或在保留套餐期间一直有效。"
+        },
+        "periods": {
+          "text": "连续多少次扣款享受折扣。按月付费时，3 即三个月。",
+          "example": "3"
+        },
+        "max": {
+          "text": "达到后任何人都不能再使用：适合“前 100 名”。",
+          "example": "100"
+        },
+        "perOwner": {
+          "text": "通常为 1，避免有人重复享受优惠。",
+          "example": "1"
+        },
+        "expires": {
+          "text": "可使用的最后一天。此前已使用的人保留折扣。"
+        }
+      }
+    },
+    "terms": {
+      "title": "一次付多个月的折扣",
+      "field": "{months} 个月，折扣（%）",
+      "empty": "留空：无折扣。",
+      "preview": "支付 {price}，节省 {saved}。",
+      "sold": "在售：{price}，节省 {percent}%。要更改请先归档该价格。",
+      "soldFlat": "在售：{price}，无折扣。要更改请先归档该价格。",
+      "noMonthly": "以月价计算：请先添加月价。",
+      "wrong": "请输入 1 到 90 的整数。",
+      "create": "上架折扣",
+      "created": "折扣已上架。"
     }
   }
 }

@@ -5,6 +5,7 @@ import { Field, Input, RadioGroup, Select } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { DISCOUNT_TYPES, DURATIONS, type CouponDraft, type Duration } from "../coupon-admin-rules";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * What a coupon takes off: the type, the percent or the amount with its currency, and for how many charges. They are
@@ -26,6 +27,7 @@ export function CouponDiscountFields({
   const types = useTranslations("billing.platformCoupons.types");
   const durations = useTranslations("billing.platformCoupons.durations");
   const errors = useErrorText();
+  const help = useFieldHelp("coupon");
   const creating = !fixed;
   const set = <K extends keyof CouponDraft>(key: K, value: CouponDraft[K]) => {
     onChange({ ...draft, [key]: value });
@@ -37,7 +39,7 @@ export function CouponDiscountFields({
   };
   return (
     <>
-      <Field label={t("type")}>
+      <Field label={t("type")} {...help("type", t("type"))}>
         {(control) => (
           <RadioGroup
             {...control}
@@ -55,6 +57,7 @@ export function CouponDiscountFields({
       {draft.discountType === "percent" ? (
         <Field
           label={t("percent")}
+          {...help("percent", t("percent"))}
           required={creating}
           hint={t("percentHint")}
           error={errorOf("percent_off", t("percent"))}
@@ -75,7 +78,12 @@ export function CouponDiscountFields({
         </Field>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("amount")} required={creating} error={errorOf("amount_off", t("amount"))}>
+          <Field
+            label={t("amount")}
+            {...help("amount", t("amount"))}
+            required={creating}
+            error={errorOf("amount_off", t("amount"))}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -92,6 +100,7 @@ export function CouponDiscountFields({
           </Field>
           <Field
             label={t("currency")}
+            {...help("currency", t("currency"))}
             required={creating}
             hint={t("currencyHint")}
             error={errorOf("currency", t("currency"))}
@@ -112,7 +121,7 @@ export function CouponDiscountFields({
           </Field>
         </div>
       )}
-      <Field label={t("duration")} hint={t("durationHint")}>
+      <Field label={t("duration")} {...help("duration", t("duration"))} hint={t("durationHint")}>
         {(control) => (
           <Select
             id={control.id}
@@ -129,6 +138,7 @@ export function CouponDiscountFields({
       {draft.duration === "repeating" ? (
         <Field
           label={t("periods")}
+          {...help("periods", t("periods"))}
           required={creating}
           error={errorOf("duration_periods", t("periods"))}
         >

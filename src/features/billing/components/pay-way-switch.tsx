@@ -21,7 +21,7 @@ export function PayWaySwitch({
   ways: readonly PayWay[];
   value: string | null;
   onChange: (key: string) => void;
-  /** "Save up to N %", when some plan saves by paying a year at once. */
+  /** "Save up to N %", when some plan saves by paying several months at once. */
   saving: number | null;
 }) {
   const t = useTranslations("billing.pricing");

@@ -5,12 +5,14 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { getMyCredits, hasWallet } from "@/features/credits/server";
-import { CONVERSATION_ID, type ConversationView } from "../chat-rules";
+import { CONVERSATION_ID, type ConversationRow, type ConversationView } from "../chat-rules";
 import {
   deleteConversation,
   getConversation,
+  listConversations,
   renameConversation,
   saveFeedback,
+  stopAnswer,
   type FeedbackBody,
 } from "../dal/chat";
 
@@ -29,8 +31,8 @@ async function chatter(permission: string) {
 }
 
 /**
- * The conversation as the backend has it now, and the credits there are: after "Stop" (the backend saved what was
- * written and what it cost) or after an error in the middle of an answer.
+ * The conversation as the backend has it now, and the credits there are: while it answers a question nobody is reading
+ * live (3.1.27), after "Stop" or after an error in the middle of an answer.
  */
 export async function reloadConversationAction(
   id: string,
@@ -48,6 +50,27 @@ export async function reloadConversationAction(
     conversation: conversation.value,
     available: wallet?.ok === true ? wallet.value.available : null,
   };
+}
+
+/** 3.1.27: my conversations again, while one of them answers a question the person is not looking at. */
+export async function conversationsAction(): Promise<
+  { ok: true; rows: ConversationRow[] } | Failed
+> {
+  const access = await chatter("ai.get_all");
+  if (access === null) return { view: FORBIDDEN };
+  const rows = await listConversations(access.session);
+  return rows.ok ? { ok: true, rows: rows.value } : { view: errorViewOf(rows.error) };
+}
+
+/** 3.1.27, "Stop": the answer ends where it is and what was written is kept. `stopped: false`: nobody writes one. */
+export async function stopAnswerAction(
+  id: string,
+): Promise<{ ok: true; stopped: boolean } | Failed> {
+  const access = await chatter("ai.create");
+  if (access === null) return { view: FORBIDDEN };
+  if (!conversationId.safeParse(id).success) return { view: INVALID };
+  const result = await stopAnswer(access.session, id);
+  return result.ok ? { ok: true, stopped: result.value } : { view: errorViewOf(result.error) };
 }
 
 const titleSchema = z.string().trim().min(1).max(200);

@@ -38,6 +38,14 @@ describe("NotificationRow", () => {
     "SUBSCRIPTION_RESUMED",
     "SUBSCRIPTION_ENDED",
     "PAYMENT_REFUNDED",
+    "TRANSFER_APPROVED",
+    "TRANSFER_REJECTED",
+    "TRANSFER_TO_REVIEW",
+    "SUBSCRIPTION_ENDS_SOON",
+    "SUBSCRIPTION_RENEWS_SOON",
+    "PAYMENT_NEEDS_ATTENTION",
+    "CREDITS_EXHAUSTED",
+    "CREDITS_EXPIRING",
   ])("%s has the icon of the billing and opens its page", (code) => {
     renderIntl(<NotificationRow item={item({ notification_code: code })} onRead={vi.fn()} />);
     expect(screen.getByTestId("notification-icon")).toHaveAttribute("data-type", "BILLING");
@@ -45,6 +53,19 @@ describe("NotificationRow", () => {
       "href",
       "/billing",
     );
+  });
+
+  it("a notice about a company opens that company first", () => {
+    renderIntl(
+      <NotificationRow
+        item={item({
+          notification_code: "CREDITS_EXHAUSTED",
+          action_url: "/open?company=c1&to=/credits",
+        })}
+        onRead={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/open?company=c1&to=/credits");
   });
 
   it("marks it read when it opens, once", async () => {

@@ -8,7 +8,7 @@ import { InstructionsEditor, type SpaceKind } from "./components/instructions-ed
 import { SourcesPanel, type SourceRights } from "./components/sources-panel";
 import { getAiFeatures } from "./dal/ai";
 import { getInstructions, getSourceLimits, listSources } from "./dal/sources";
-import { addsSources, managesSources } from "./sources-rights";
+import { addsSources, downloadsSources, managesSources } from "./sources-rights";
 
 const HREF = "/ai/sources";
 
@@ -41,6 +41,7 @@ export async function SourcesPage() {
     add: addsSources(context),
     remove: manage && can(context, "rag.delete"),
     share: owner === "agency" && can(context, "rag.manage"),
+    download: downloadsSources(context),
   };
   const [t, instructions, rows, shared, limits] = await Promise.all([
     getTranslations("ai.sources"),

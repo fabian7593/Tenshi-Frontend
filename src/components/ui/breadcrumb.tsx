@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "./link";
 import { Fragment } from "react";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { cn } from "./cn";

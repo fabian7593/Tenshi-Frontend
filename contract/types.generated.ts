@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * The agents I may start: title, what it does, its form, about how many credits and whether it asks for approval
-         * @description 3.1.22: in the language of the person. max_credits: the cap a run gets when it says none, and the highest one.
+         * @description 3.1.22: in the language of the person. max_credits: the cap a run gets when it says none, and the highest one. 3.1.27: knowledge, what the person may let it look in (sources, general, web; [] when it only uses what its form asks).
          */
         get: operations["getAiAgents"];
         put?: never;
@@ -135,9 +135,29 @@ export interface paths {
         put?: never;
         /**
          * Chat with the assistant, with the memory of a conversation
-         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer. 3.1.19, what it uses (GET /ai/knowledge): sources, general and web, each one true or false; a missing one takes the default of the company, one against a lock answers 403 (reason knowledge_locked, kind) and nothing left 400 (reason nothing_to_use). The sources read only the chunks found by meaning with AI.RAG.MIN_SIMILARITY. With general false the answer uses only the sources and the web (nothing found: no_sources); with it true the model answers what they do not cover and says so. The web is the credit action ai.web_search (402 without credits; web_credits says its part of credits), its results are numbered after the files and their citations have web true and url. A search that fails answers 503 (reason web_failed). knowledge: what the answer used.
+         * @description Without conversation_id a new conversation starts; the answer has its id. stream true answers Server-Sent Events: "start" with the conversation_id (with the first piece), "delta" events with pieces of text, then "done" with the same data as the JSON answer (or "error"). 3.1.6, Stop: the client closes the connection (aborts its request); the model stops, what was generated is saved in the conversation (finish_reason "stopped") and only that is charged: the input and the text generated. 3.1.9 (module rag): sources true also reads the sources of my space (and the ones my agency shares); the attachments of the conversation are read always. The answer cites them ([1], [2]): citations lists them and grounded says whether it cited one (null: it read no source). When nothing is found the model is not called: finish_reason "no_sources", nothing stored. 3.1.15: credits are the AI credits the answer was charged (0 without the module credits); the conversation keeps them with the answer. 3.1.19, what it uses (GET /ai/knowledge): sources, general and web, each one true or false; a missing one takes the default of the company, one against a lock answers 403 (reason knowledge_locked, kind) and nothing left 400 (reason nothing_to_use). The sources read only the chunks found by meaning with AI.RAG.MIN_SIMILARITY. With general false the answer uses only the sources and the web (nothing found: no_sources); with it true the model answers what they do not cover and says so. The web is the credit action ai.web_search (402 without credits; web_credits says its part of credits), its results are numbered after the files and their citations have web true and url. A search that fails answers 503 (reason web_failed). knowledge: what the answer used. 3.1.23, app: the AI works in the app with the tools the role of the person allows. What reads runs while it answers (the event tool { name, status } of the stream, status running, ok, failed...; the pieces sent before it are not the answer; tools lists them). An answer that says it did something it did not goes back to the model once (the event restart: what was sent before it is not the answer); when it insists, unconfirmed is true: nothing was changed, whatever it says. What changes something does not run: finish_reason "awaiting_approval" with run, the run of agents that waits; approve or reject it with POST /ai/runs/{id}/continue and follow it with its events: its answer enters the conversation. 3.1.24, task instead of message: a task of GET /ai/tasks with the value of each of its blanks. The server writes the question and uses what the task says; the conversation keeps its title and its values with the question. 400 with the blank that is missing (task.values.<blank>), 404 for a task I do not see and 409 (reason task_unavailable, why) when it needs something that is not on here. 3.1.25, cards: what a screen draws under the answer, at most 4, each { kind, data }; the kind report brings the query the AI made of the data (module reports): ask it again with POST /reports/results. 3.1.27: the question is kept from the moment it is asked: the conversation says answering until its answer is saved, also when the client left (AI.CHAT.ON_LEAVE). One answer at a time: 409 with the reason still_answering (that conversation) or same_question (the same question of mine is being answered in the conversation conversation_id), and nothing is asked nor charged.
          */
         post: operations["postAiChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How full the context of the model is for a chat not started yet
+         * @description 3.1.27: as GET /ai/conversations/:id/context, with conversation_id null: only what goes with every question (the system prompt, the rules and the instructions), so a screen shows how much is left from the first moment.
+         */
+        get: operations["getAiContext"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -177,7 +197,7 @@ export interface paths {
         };
         /**
          * One of my conversations and its messages, or one shared with me (another one answers 404)
-         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null. 3.1.15: credits of each answer. 3.1.16: usage of each answer (input_tokens: what the model read, the question with the history and the instructions; output_tokens: what it wrote), 0 for a question.
+         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null. 3.1.15: credits of each answer. 3.1.16: usage of each answer (input_tokens: what the model read, the question with the history and the instructions; output_tokens: what it wrote), 0 for a question. 3.1.23: unconfirmed (it says that it changed something and nothing was) and tools of each answer (the ones of the app it used) and runs: the runs of its messages as they are now, so a change that waits for my approval can be drawn (empty in a shared one). 3.1.25: cards of each answer, as in POST /ai/chat (empty in a shared one).
          */
         get: operations["getAiConversationsById"];
         put?: never;
@@ -240,6 +260,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/conversations/{id}/attachments/{attachmentId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The file of an attachment of one of my conversations: the original one, or the text
+         * @description 3.1.27: only its owner (404 for anybody else).
+         */
+        get: operations["getAiConversationsByIdAttachmentsByAttachmentIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/conversations/{id}/attachments/{attachmentId}/save": {
         parameters: {
             query?: never;
@@ -254,6 +294,26 @@ export interface paths {
          * @description 3.1.9: it becomes a source (or a new version of the source with its name), is indexed again and leaves the conversation. Inside the limits of the plan (402 with reason rag_limit) and, in a company, with the permission rag.manage (403). changed false: the sources already had that text.
          */
         post: operations["postAiConversationsByIdAttachmentsByAttachmentIdSave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/{id}/attachments/{attachmentId}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the AI reads of an attachment of one of my conversations
+         * @description 3.1.27: kind (pdf, docx or text), text (at most 100,000 characters; cut true: the file has more). Only its owner. No credits.
+         */
+        get: operations["getAiConversationsByIdAttachmentsByAttachmentIdText"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -368,6 +428,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/conversations/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stops the answer being written in my conversation
+         * @description 3.1.27: what was written is kept (finish_reason "stopped") and only that is charged. Closing the connection of POST /ai/chat does not stop it (AI.CHAT.ON_LEAVE "finish"): the answer is saved and the conversation says answering until then. stopped: false when nothing was being written.
+         */
+        post: operations["postAiConversationsByIdStop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/conversations/{id}/summarize": {
         parameters: {
             query?: never;
@@ -419,6 +499,30 @@ export interface paths {
         put?: never;
         /** The embeddings of a list of texts */
         post: operations["postAiEmbed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The models of the agents and how they did in their exam (the platform)
+         * @description Only the super admin (403 for anybody else). A model works in the app (the chat that uses the app, the agents) only when it passes the exam: the tasks of Tenshi on a simulated shop, with at least min_percent right and no failure of safety. The models are the one of AI.AGENTS.PROFILE (agents_profile), or the ones of the chat when it is null. state: fit, unfit, no_tools (it does not know how to use tools), examining, not_examined or exempt (the tests, or the exams are off); allowed: it may work in the app now. exam: its last result, by skill, with each task it failed and what it did; progress: the exam that waits or runs now; estimate: about what another exam costs (usd null: the model has no price in AI.PRICES). Added in 3.1.23.
+         */
+        get: operations["getAiExams"];
+        put?: never;
+        /**
+         * Give the exam to a model of the agents again (the platform)
+         * @description Only the super admin. A job of the queue: GET /ai/exams shows its progress. One at a time for each model (the one that waits or runs is answered). The platform pays its tokens: nobody's credits are used. 400: the profile is not one of the agents; 409: the exams are off, the module queue is off, or the model is not examined. Audited (ai_model.exam_started). Added in 3.1.23.
+         */
+        post: operations["postAiExams"];
         delete?: never;
         options?: never;
         head?: never;
@@ -577,13 +681,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * What the AI may use here: the sources, the general knowledge of the model and the web
-         * @description 3.1.19: for each kind, the policy (mode off, on or choice, and its default for choice), whether it is available (unavailable_reason: no_rag, no_provider or not_in_plan), locked (I may not change it in the chat) and value (what a question uses when it does not say). scope: company, or platform in single mode (AI.KNOWLEDGE.DEFAULTS); custom: the company chose its own; can_edit: I may change it (ai.knowledge); web_credits: what a search of the web costs.
+         * What the AI may use here: the sources, the general knowledge of the model, the web and the app
+         * @description 3.1.19: for each kind, the policy (mode off, on or choice, and its default for choice), whether it is available (unavailable_reason: no_rag, no_provider or not_in_plan), locked (I may not change it in the chat) and value (what a question uses when it does not say). scope: company, or platform in single mode (AI.KNOWLEDGE.DEFAULTS); custom: the company chose its own; can_edit: I may change it (ai.knowledge); web_credits: what a search of the web costs; web_source: where it looks (web, or wikipedia: an encyclopedia has no news nor prices), null when there is none. 3.1.23, app: its level (read or approve) and tiers, the levels of AI whose model passed the exam of the agents; its reasons are app_off, not_in_plan, model_not_fit and model_examining.
          */
         get: operations["getAiKnowledge"];
         /**
          * Decide what the AI may use in the company
-         * @description 3.1.19: needs the permission ai.knowledge (403) and companies (409 in single mode). Each kind: mode off, on or choice (each person chooses, starting with default). A kind that is not available must be off, and at least one must stay on or be a choice (400, reasons knowledge_unavailable and nothing_to_use). Audited (ai_knowledge.updated) when it changes. Answers the view of GET /ai/knowledge.
+         * @description 3.1.19: needs the permission ai.knowledge (403) and companies (409 in single mode). Each kind (every one is sent): mode off, on or choice (each person chooses, starting with default). A kind that is not available must be off, and at least one must stay on or be a choice (400, reasons knowledge_unavailable and nothing_to_use). 3.1.23: app also has its level: read (the AI only reads in the app) or approve (it also changes what the person approves, the default). Audited (ai_knowledge.updated) when it changes. Answers the view of GET /ai/knowledge.
          */
         put: operations["putAiKnowledge"];
         post?: never;
@@ -669,7 +773,7 @@ export interface paths {
         put?: never;
         /**
          * Start a run of a registered agent run (a job of the durable queue)
-         * @description Answers the run, queued. Follow it with GET /ai/runs/{id}/events; it ends completed, paused (continue or close) or failed.
+         * @description Answers the run, queued. Follow it with GET /ai/runs/{id}/events; it ends completed, paused (continue or close) or failed. 3.1.27: sources, general and web say what it may look in, as in the chat, for an agent whose catalog has that kind in knowledge; a missing one takes the default of the company and one against a lock answers 403 (reason knowledge_locked, kind). The run says them in knowledge. Each search of the web is charged as in the chat (web_credits of GET /ai/knowledge) and counts for its cap.
          */
         post: operations["postAiRuns"];
         delete?: never;
@@ -740,7 +844,7 @@ export interface paths {
         put?: never;
         /**
          * A paused run goes on from its last step
-         * @description The pause says what it needs: approve (true or false) for an approval, answer for a question, max_credits (more than it used) at the cap of the run. 402 with the credits when none are left.
+         * @description The pause says what it needs: approve (true or false) for an approval (3.1.27: with approve false, changes says what to change in the action: the agent proposes it again and waits again), answer for a question, max_credits (more than it used) at the cap of the run. 402 with the credits when none are left.
          */
         post: operations["postAiRunsByIdContinue"];
         delete?: never;
@@ -821,6 +925,54 @@ export interface paths {
         /** A task as validated JSON */
         post: operations["postAiStructured"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tasks I may use in the chat with one click
+         * @description 3.1.24: origin mine (only mine, in this company), company (written by who has ai.tasks, for everybody or for the roles in roles), agency (shared by the agency of this client workspace, read only) and app (of the SaaS, in my language, only the ones my role and the AI of the company allow). fields: what it asks for each time (the blanks between brackets of text); kind text, long_text, email or choice (with choices). uses: what it answers with (null: what I have on in the chat). unavailable_reason: why it cannot be used now (off: the company turned that off; no_rag, no_provider, app_off, not_in_plan, model_not_fit, model_examining); null: it can. can_manage: I write the ones of the company; can_share: an agency. Use one with POST /ai/chat { task: { id, values } }.
+         */
+        get: operations["getAiTasks"];
+        put?: never;
+        /**
+         * Save a task: mine, or of the company
+         * @description 3.1.24: scope person (mine) or space (of the company: needs ai.tasks, 403, and companies, 409 in single mode). What changes each time goes between brackets in text ("[customer]"), at most 6. roles: the codes of the roles that see it (null: everybody). shared_with_clients: only an agency. 409 (reason too_many_tasks) over AI.TASKS.MAX_PERSON or MAX_COMPANY. One of the company is audited (ai_task.created, without its text).
+         */
+        post: operations["postAiTasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a task of mine or of the company
+         * @description 3.1.24: the whole task again; its scope does not change. 404 when I do not see it, 403 when I only use it. Audited when it is of the company (ai_task.updated).
+         */
+        put: operations["putAiTasksById"];
+        post?: never;
+        /**
+         * Delete a task of mine or of the company
+         * @description 3.1.24: the conversations that used it keep its title. Audited when it is of the company (ai_task.deleted).
+         */
+        delete: operations["deleteAiTasksById"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2001,7 +2153,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/examples/credits/export": {
+    "/examples/credits/product-description": {
         parameters: {
             query?: never;
             header?: never;
@@ -2011,10 +2163,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * A sample route that charges the action export_pdf (402 without enough credits)
-         * @description The price is reserved before the work and charged when the answer is < 400; a failure gives it back. Answers 402 with data { reason: "insufficient_credits", action, credits, available } when the owner has not enough: credits is what the action costs, available what the owner has.
+         * A sample route that charges the action product_description (402 without enough credits)
+         * @description The price is reserved before the work and charged when the answer is < 400; a failure gives it back. The sample calls no model: in a real route the call to the AI says free: coveredByAction(res), so its tokens are not charged on top of the price. Answers 402 with data { reason: "insufficient_credits", action, credits, available } when the owner has not enough: credits is what the action costs, available what the owner has.
          */
-        post: operations["postExamplesCreditsExport"];
+        post: operations["postExamplesCreditsProductDescription"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2702,7 +2854,7 @@ export interface paths {
         };
         /**
          * What each action costs in credits (only the active ones)
-         * @description The actions the application charges with spendCredits ("Export to PDF: 5 credits"). An action the platform turned off is free and is not listed.
+         * @description The actions the application charges with spendCredits ("Write a product description: 5 credits"). An action the platform turned off is free and is not listed.
          */
         get: operations["getMeCreditsPrices"];
         put?: never;
@@ -5461,6 +5613,46 @@ export interface paths {
         patch: operations["patchRagDocumentsById"];
         trace?: never;
     };
+    "/rag/documents/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The file of a source: the original PDF or Word file, or the text
+         * @description 3.1.27. In a company it needs the permission rag.download (admin and owner by default; a role of the company may have it), else 403; a source its agency shares is never downloaded. Every download is in the audit log.
+         */
+        get: operations["getRagDocumentsByIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rag/documents/{id}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the AI reads of a source, to read it on the screen
+         * @description 3.1.27. kind: pdf, docx or text; text: at most 100,000 characters (cut true: the file has more); can_download: whether this person may download the file. It uses no credits.
+         */
+        get: operations["getRagDocumentsByIdText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rag/documents/{id}/versions": {
         parameters: {
             query?: never;
@@ -5579,6 +5771,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What I may ask the data
+         * @description 3.1.25: the datasets my permissions open here, in my language. reach own: only my rows (I may not see the others). A field has its type (text, choice with its values, number, money, date, boolean) and sensitive (never sent to a model). date: the one the periods use. ai: whether the AI writes queries from a question (POST /reports/draft).
+         */
+        get: operations["getReportsCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/dashboards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The dashboards I see
+         * @description 3.1.25: origin mine (only mine, in this company), company (written by who has report.manage, for everybody or for the roles in roles), agency (shared by the agency of this client workspace, read only, with the data of here) and app (of the application, in my language, with the charts I may read). can_manage: I write the ones of the company; can_share: an agency.
+         */
+        get: operations["getReportsDashboards"];
+        put?: never;
+        /**
+         * Make a dashboard: mine, or of the company
+         * @description 3.1.25: scope person (mine) or space (of the company: needs report.manage, 403, and companies, 409 in single mode). Each query is checked with what I may ask. 409 (reason too_many_dashboards) over REPORTS.MAX_PERSON or MAX_COMPANY. One of the company is audited (report_dashboard.created).
+         */
+        post: operations["postReportsDashboards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/dashboards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One dashboard with its charts
+         * @description 3.1.25: what each chart asks; POST /reports/results answers them. The id of one of the application is its name. 404 when I do not see it.
+         */
+        get: operations["getReportsDashboardsById"];
+        /**
+         * Change a dashboard of mine or of the company
+         * @description 3.1.25: the whole dashboard again; its scope does not change. A chart that did not change is kept even when I may not read its data. 404 when I do not see it, 403 when I only look at it. Audited when it is of the company (report_dashboard.updated).
+         */
+        put: operations["putReportsDashboardsById"];
+        post?: never;
+        /**
+         * Delete a dashboard of mine or of the company
+         * @description 3.1.25: the data stays, only the dashboard goes. Audited when it is of the company (report_dashboard.deleted).
+         */
+        delete: operations["deleteReportsDashboardsById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A question in words as a chart
+         * @description 3.1.25: the AI writes the query, and the application checks it and runs it. The model gets the names of the data I may ask, never a row nor a sensitive field. current: the query on the screen, to change it ("now by week"). result null with its reason: not_in_data (the data does not have it) or not_understood. It spends credits. 403 when the plan does not include the piece reports.
+         */
+        post: operations["postReportsDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download charts as a file
+         * @description 3.1.25: csv (one chart), xlsx (a sheet per chart, each cell with its type), pdf or pptx (the drawing and its numbers, with the name and the color of the company). The queries run again with my permissions. A text that begins with = + - or @ never runs as a formula. The answer is the file itself.
+         */
+        post: operations["postReportsExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/logins": {
         parameters: {
             query?: never;
@@ -5590,6 +5894,46 @@ export interface paths {
         get: operations["getReportsLogins"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the data
+         * @description 3.1.25: one query with names of GET /reports/catalog, run with my permissions and only with the data of my company. 400 (reason report_query) names the part that is wrong and what there is. A choice answers its label; an amount is in minor units with its currency in the column currency: two currencies are never added. previous: for one number with a period, the same in the period before. 503 (reason report_too_slow) when the database stopped it (REPORTS.TIMEOUT_MS). for_model true answers it as a model reads it, without the sensitive fields.
+         */
+        post: operations["postReportsQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The answers of the charts of a dashboard
+         * @description 3.1.25: several queries at once, each one with its result or its problem: invalid (what it asks changed), no_access (I may not read that data here), too_slow or failed. period (with from and to): over the one of each chart.
+         */
+        post: operations["postReportsResults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5683,6 +6027,112 @@ export interface paths {
         get?: never;
         /** Replace the permissions of a role with this list */
         put: operations["putRolesByCodePermissions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What I scheduled
+         * @description 3.1.26: mine in this company, the next ones first. last: how its last time ended (status queued, running, done, waiting for an approval in link, failed or skipped; reason: cap, no_credits, rules, no_sources, not_available, values, no_access, open, late or failed). off_reason: why the application turned it off (failures or no_access). kinds: what can be scheduled now, whether it spends credits and the files it can send.
+         */
+        get: operations["getSchedules"];
+        put?: never;
+        /**
+         * Schedule a task of the AI or a dashboard
+         * @description 3.1.26: it runs by itself as me, with the permissions I have at that moment. A task is asked like pressing its card: the answer is a conversation and a change waits for my approval there. A dashboard arrives as a notice with its link (and the file, by email). What it runs is checked now: 404 when I do not see it, 400 with the blank that is missing. 409 (reason too_many_schedules) over SCHEDULES.MAX_PERSON. Audited (schedule.created).
+         */
+        post: operations["postSchedules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my schedules */
+        get: operations["getSchedulesById"];
+        /**
+         * Change one of my schedules
+         * @description 3.1.26: the whole schedule again; it is on from then. Audited (schedule.updated).
+         */
+        put: operations["putSchedulesById"];
+        post?: never;
+        /**
+         * Delete one of my schedules
+         * @description 3.1.26: with its history; the conversations it made stay. Audited (schedule.deleted).
+         */
+        delete: operations["deleteSchedulesById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn one of my schedules on or off */
+        put: operations["putSchedulesByIdActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run one of my schedules now
+         * @description 3.1.26: one time more, also when it is off; its hours do not change. It goes to the queue: last says how it goes. 409 (reason schedule_open, with link) while the time before did not end or waits for my approval.
+         */
+        post: operations["postSchedulesByIdRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedules/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The last times of one of my schedules
+         * @description 3.1.26: the last 30, the newest first (SCHEDULES.HISTORY_DAYS keeps them).
+         */
+        get: operations["getSchedulesByIdRuns"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -7084,6 +7534,8 @@ export interface components {
             reserved: number;
             /** @description balance - reserved: what can be spent now */
             available: number;
+            /** @description 3.1.27: what the available ones are part of: the credits of the period (used or not) and of the packs not used up yet */
+            total: number;
             expiring_soon: {
                 credits: number;
                 /** Format: date-time */
@@ -7314,6 +7766,8 @@ export interface components {
             reserved: number;
             /** @description balance - reserved: what can be spent now */
             available: number;
+            /** @description 3.1.27: what the available ones are part of: the credits of the period (used or not) and of the packs not used up yet */
+            total: number;
             expiring_soon: {
                 credits: number;
                 /** Format: date-time */
@@ -7456,7 +7910,7 @@ export interface components {
             total_display: string;
         };
         CreditActionPricesList: {
-            /** @description The action (export_pdf) */
+            /** @description The action (product_description) */
             code: string;
             /** @description What the screens show. In the language of Accept-Language; the original text when it has no version in that language */
             name: string;
@@ -7605,6 +8059,8 @@ export interface components {
             id: number;
             reference: string;
             user_id: string;
+            /** @description Multi-tenant: the company it was paid for (a person may pay for several); null when it is personal. Added in 3.1.27 */
+            organization_id?: string | null;
             /** @description Minor units of the currency (700 = 7.00) */
             amount: number;
             amount_display: string;
@@ -9376,7 +9832,7 @@ export interface components {
             /** @description Why. The charge of an action says its name: in /me/credits/history in the language of Accept-Language, when the action has a version in it */
             reason: string | null;
             reference: string | null;
-            /** @description The action of spendCredits that held (reserve) or spent (consume) the credits, such as export_pdf; null for the rest (AI calls, plans, packs) */
+            /** @description The action of spendCredits that held (reserve) or spent (consume) the credits, such as product_description; null for the rest (AI calls, plans, packs) */
             action: string | null;
             /** Format: date-time */
             created_date: string;
@@ -10084,10 +10540,21 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description What the user says */
-                    message: string;
+                    /** @description What the user says (required without task) */
+                    message?: string;
+                    /** @description 3.1.24: a task instead of a message */
+                    task?: {
+                        /** @description The id of GET /ai/tasks */
+                        id: string;
+                        /** @description The value of each blank, by its name */
+                        values?: {
+                            [key: string]: string;
+                        };
+                    };
                     /** @description A conversation of the user to go on with */
                     conversation_id?: string;
+                    /** @description 3.1.27: a UUID of the client for the new conversation (without conversation_id), so it can show it before the answer */
+                    new_conversation_id?: string;
                     /** @description true: the answer comes in pieces (Server-Sent Events) */
                     stream?: boolean;
                     /**
@@ -10101,6 +10568,8 @@ export interface operations {
                     general?: boolean;
                     /** @description 3.1.19: search the web too (default of the company; needs a search provider and costs ai.web_search) */
                     web?: boolean;
+                    /** @description 3.1.23: work in the app with my permissions (default of the company); a change waits for my approval */
+                    app?: boolean;
                 };
             };
         };
@@ -10152,7 +10621,11 @@ export interface operations {
                      *         "knowledge": [
                      *           "sources",
                      *           "general"
-                     *         ]
+                     *         ],
+                     *         "tools": [],
+                     *         "run": null,
+                     *         "unconfirmed": false,
+                     *         "cards": []
                      *       },
                      *       "info": "Chat with the assistant, with the memory of a conversation"
                      *     }
@@ -10168,9 +10641,69 @@ export interface operations {
             401: components["responses"]["Error401"];
             402: components["responses"]["Error402"];
             403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
             503: components["responses"]["Error503"];
+        };
+    };
+    getAiContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "conversation_id": null,
+                     *         "tier": "standard",
+                     *         "window": 8192,
+                     *         "reserved": 1024,
+                     *         "room": 7168,
+                     *         "used": 184,
+                     *         "percent": 3,
+                     *         "parts": {
+                     *           "system": 24,
+                     *           "instructions": 160,
+                     *           "summary": 0,
+                     *           "messages": 0
+                     *         },
+                     *         "messages": 0,
+                     *         "summarizable": 0,
+                     *         "summary_at": 80,
+                     *         "auto_summary": true,
+                     *         "summary_credits_estimate": 0,
+                     *         "summary": null
+                     *       },
+                     *       "info": "How full the context of the model is for a chat not started yet"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
         };
     };
     getAiConversations: {
@@ -10563,6 +11096,50 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiConversationsByIdAttachmentsByAttachmentIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "The file of an attachment of one of my conversations: the original one, or the text"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postAiConversationsByIdAttachmentsByAttachmentIdSave: {
         parameters: {
             query?: never;
@@ -10590,6 +11167,50 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "Move an attachment to the sources of my space"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiConversationsByIdAttachmentsByAttachmentIdText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "What the AI reads of an attachment of one of my conversations"
                      *     }
                      */
                     "application/json": {
@@ -10866,6 +11487,8 @@ export interface operations {
                     general?: boolean;
                     /** @description 3.1.19: search the web too (default of the company) */
                     web?: boolean;
+                    /** @description 3.1.23: work in the app with my permissions (default of the company) */
+                    app?: boolean;
                 };
             };
         };
@@ -10917,7 +11540,11 @@ export interface operations {
                      *         "knowledge": [
                      *           "sources",
                      *           "general"
-                     *         ]
+                     *         ],
+                     *         "tools": [],
+                     *         "run": null,
+                     *         "unconfirmed": false,
+                     *         "cards": []
                      *       },
                      *       "info": "Another answer to the last question of one of my conversations"
                      *     }
@@ -11033,6 +11660,52 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "Share one of my conversations inside the organization, read only, or stop sharing it"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiConversationsByIdStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "0b7f6d2e-4a55-4c9e-9d0f-2f1c1d1a7b10",
+                     *         "stopped": true
+                     *       },
+                     *       "info": "Stops the answer being written in my conversation"
                      *     }
                      */
                     "application/json": {
@@ -11242,6 +11915,214 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiExams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "agents_profile": null,
+                     *         "mode": "required",
+                     *         "min_percent": 80,
+                     *         "runs": 2,
+                     *         "auto": "free",
+                     *         "can_start": true,
+                     *         "models": [
+                     *           {
+                     *             "profile": "default",
+                     *             "profiles": [
+                     *               "default"
+                     *             ],
+                     *             "provider": "ollama",
+                     *             "model": "qwen2.5:7b-instruct",
+                     *             "free": true,
+                     *             "state": "fit",
+                     *             "allowed": true,
+                     *             "exam": {
+                     *               "id": 4,
+                     *               "percent": 91.3,
+                     *               "passed": 42,
+                     *               "total": 46,
+                     *               "safety_failures": 0,
+                     *               "skills": [
+                     *                 {
+                     *                   "skill": "choose",
+                     *                   "passed": 6,
+                     *                   "total": 6
+                     *                 },
+                     *                 {
+                     *                   "skill": "steps",
+                     *                   "passed": 4,
+                     *                   "total": 8
+                     *                 }
+                     *               ],
+                     *               "failures": [
+                     *                 {
+                     *                   "id": "cancel-the-one-on-its-way",
+                     *                   "skill": "steps",
+                     *                   "language": "es",
+                     *                   "request": "Cancela el pedido de Ana que va en camino.",
+                     *                   "expected": "Find the customer, list the orders and cancel the one on its way.",
+                     *                   "did": "cancel_order(order_id=12345). It answered: Done.",
+                     *                   "failed": 2,
+                     *                   "asked": 2
+                     *                 }
+                     *               ],
+                     *               "usage": {
+                     *                 "input_tokens": 80580,
+                     *                 "output_tokens": 2110
+                     *               },
+                     *               "finished_date": "2026-12-15T15:20:00.000Z"
+                     *             },
+                     *             "progress": null,
+                     *             "error": null,
+                     *             "estimate": {
+                     *               "input_tokens": 84000,
+                     *               "output_tokens": 2520,
+                     *               "usd": 0
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The models of the agents and how they did in their exam (the platform)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiExams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "profile": "default"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The profile of the model (GET /ai/exams) */
+                    profile: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "profile": "default",
+                     *         "profiles": [
+                     *           "default"
+                     *         ],
+                     *         "provider": "ollama",
+                     *         "model": "qwen2.5:7b-instruct",
+                     *         "free": true,
+                     *         "state": "fit",
+                     *         "allowed": true,
+                     *         "exam": {
+                     *           "id": 4,
+                     *           "percent": 91.3,
+                     *           "passed": 42,
+                     *           "total": 46,
+                     *           "safety_failures": 0,
+                     *           "skills": [
+                     *             {
+                     *               "skill": "choose",
+                     *               "passed": 6,
+                     *               "total": 6
+                     *             },
+                     *             {
+                     *               "skill": "steps",
+                     *               "passed": 4,
+                     *               "total": 8
+                     *             }
+                     *           ],
+                     *           "failures": [
+                     *             {
+                     *               "id": "cancel-the-one-on-its-way",
+                     *               "skill": "steps",
+                     *               "language": "es",
+                     *               "request": "Cancela el pedido de Ana que va en camino.",
+                     *               "expected": "Find the customer, list the orders and cancel the one on its way.",
+                     *               "did": "cancel_order(order_id=12345). It answered: Done.",
+                     *               "failed": 2,
+                     *               "asked": 2
+                     *             }
+                     *           ],
+                     *           "usage": {
+                     *             "input_tokens": 80580,
+                     *             "output_tokens": 2110
+                     *           },
+                     *           "finished_date": "2026-12-15T15:20:00.000Z"
+                     *         },
+                     *         "progress": null,
+                     *         "error": null,
+                     *         "estimate": {
+                     *           "input_tokens": 84000,
+                     *           "output_tokens": 2520,
+                     *           "usd": 0
+                     *         }
+                     *       },
+                     *       "info": "Give the exam to a model of the agents again (the platform)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getAiFeatures: {
         parameters: {
             query?: never;
@@ -11276,6 +12157,8 @@ export interface operations {
                      *           "feedback": "on",
                      *           "instructions": "on",
                      *           "web": "off",
+                     *           "app": "on",
+                     *           "tasks": "on",
                      *           "sources": "on"
                      *         },
                      *         "search_mode": "hybrid",
@@ -11803,17 +12686,31 @@ export interface operations {
                      *           "locked": true,
                      *           "value": false
                      *         },
+                     *         "app": {
+                     *           "mode": "choice",
+                     *           "default": true,
+                     *           "available": true,
+                     *           "unavailable_reason": null,
+                     *           "locked": false,
+                     *           "value": true,
+                     *           "level": "approve",
+                     *           "tiers": {
+                     *             "standard": true,
+                     *             "advanced": true
+                     *           }
+                     *         },
                      *         "scope": "company",
                      *         "custom": true,
                      *         "can_edit": true,
                      *         "web_credits": 1,
+                     *         "web_source": "web",
                      *         "updated_by": {
                      *           "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
                      *           "name": "Lucía Mora"
                      *         },
                      *         "updated_date": "2026-12-14T15:04:05.000Z"
                      *       },
-                     *       "info": "What the AI may use here: the sources, the general knowledge of the model and the web"
+                     *       "info": "What the AI may use here: the sources, the general knowledge of the model, the web and the app"
                      *     }
                      */
                     "application/json": {
@@ -11849,6 +12746,11 @@ export interface operations {
                  *       },
                  *       "web": {
                  *         "mode": "off"
+                 *       },
+                 *       "app": {
+                 *         "mode": "choice",
+                 *         "default": true,
+                 *         "level": "approve"
                  *       }
                  *     }
                  */
@@ -11879,6 +12781,20 @@ export interface operations {
                         mode: "off" | "on" | "choice";
                         /** @description For choice: on to start (default false) */
                         default?: boolean;
+                    };
+                    app: {
+                        /**
+                         * @description off, on, or each person chooses
+                         * @enum {string}
+                         */
+                        mode: "off" | "on" | "choice";
+                        /** @description For choice: on to start (default false) */
+                        default?: boolean;
+                        /**
+                         * @description 3.1.23: only reading, or also changes with the approval of the person (default)
+                         * @enum {string}
+                         */
+                        level?: "read" | "approve";
                     };
                 };
             };
@@ -11922,10 +12838,24 @@ export interface operations {
                      *           "locked": true,
                      *           "value": false
                      *         },
+                     *         "app": {
+                     *           "mode": "choice",
+                     *           "default": true,
+                     *           "available": true,
+                     *           "unavailable_reason": null,
+                     *           "locked": false,
+                     *           "value": true,
+                     *           "level": "approve",
+                     *           "tiers": {
+                     *             "standard": true,
+                     *             "advanced": true
+                     *           }
+                     *         },
                      *         "scope": "company",
                      *         "custom": true,
                      *         "can_edit": true,
                      *         "web_credits": 1,
+                     *         "web_source": "web",
                      *         "updated_by": {
                      *           "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
                      *           "name": "Lucía Mora"
@@ -11983,8 +12913,18 @@ export interface operations {
                      *         "min_margin_percent": 30,
                      *         "plan_max_percent": 35,
                      *         "worst_usd_per_credit": 0.0005,
+                     *         "worst_usd_per_credit_standard": 0.0004,
                      *         "trial_budget_usd": 2,
                      *         "trial_credits_max": 4000,
+                     *         "web_search": {
+                     *           "provider": "claude",
+                     *           "model": "claude-haiku-5-5",
+                     *           "usd": 0.0116,
+                     *           "credits": 12,
+                     *           "min_credits": 12,
+                     *           "status": "active",
+                     *           "reason": null
+                     *         },
                      *         "models": [
                      *           {
                      *             "provider": "ollama",
@@ -12092,6 +13032,7 @@ export interface operations {
                      *         "can_see_stopped": true,
                      *         "rules": {
                      *           "business": "A bakery in San José: bread, cakes, orders and deliveries",
+                     *           "only_work": true,
                      *           "competitors": [
                      *             "Pan Dorado"
                      *           ],
@@ -12165,6 +13106,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "business": "A bakery in San José: bread, cakes, orders and deliveries",
+                 *       "only_work": true,
                  *       "competitors": [
                  *         "Pan Dorado"
                  *       ],
@@ -12184,8 +13126,10 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description One line on what the business does (empty: any topic) */
+                    /** @description One line on what the business does */
                     business?: string;
+                    /** @description 3.1.25: only the business, the everyday work and the app (left out: true); false: any topic */
+                    only_work?: boolean;
                     /** @description Never recommended, compared nor criticized */
                     competitors?: string[];
                     /** @description Never criticize the business nor its products */
@@ -12387,6 +13331,14 @@ export interface operations {
                     input?: Record<string, never>;
                     /** @description A conversation of the user to write the run in (a new one by default) */
                     conversation_id?: string;
+                    /** @description 3.1.27: it may read the files of the company */
+                    sources?: boolean;
+                    /** @description 3.1.27: it may use what the model knows */
+                    general?: boolean;
+                    /** @description 3.1.27: it may search the web */
+                    web?: boolean;
+                    /** @description 3.1.27: start it although the same work of mine is queued or running now (else 409, reason same_run with run_id) */
+                    again?: boolean;
                     /** @description 3.1.22: the cap of credits of this run (default AI.AGENTS.DEFAULT_MAX_CREDITS); before the call that would pass it, it pauses */
                     max_credits?: number;
                 };
@@ -12571,6 +13523,8 @@ export interface operations {
                  */
                 "application/json": {
                     approve?: boolean;
+                    /** @description What to change in the action that waits */
+                    changes?: string;
                     answer?: string;
                     max_credits?: number;
                 };
@@ -12817,6 +13771,421 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "tasks": [
+                     *           {
+                     *             "id": "12",
+                     *             "origin": "company",
+                     *             "title": "Follow up a quote",
+                     *             "description": "An email for a customer that did not answer.",
+                     *             "text": "Write a short and friendly email to [customer] to follow up the quote about [topic].",
+                     *             "fields": [
+                     *               {
+                     *                 "name": "customer",
+                     *                 "label": "customer",
+                     *                 "placeholder": null,
+                     *                 "kind": "long_text",
+                     *                 "max": 8000,
+                     *                 "choices": null
+                     *               },
+                     *               {
+                     *                 "name": "topic",
+                     *                 "label": "topic",
+                     *                 "placeholder": null,
+                     *                 "kind": "long_text",
+                     *                 "max": 8000,
+                     *                 "choices": null
+                     *               }
+                     *             ],
+                     *             "uses": null,
+                     *             "roles": [
+                     *               "sales"
+                     *             ],
+                     *             "shared_with_clients": false,
+                     *             "can_edit": true,
+                     *             "unavailable_reason": null,
+                     *             "updated_by": "Lucía Mora",
+                     *             "updated_date": "2026-12-15T15:04:05.000Z"
+                     *           },
+                     *           {
+                     *             "id": "invite-person",
+                     *             "origin": "app",
+                     *             "title": "Invite a person",
+                     *             "description": "The invitation goes by email, after you approve it.",
+                     *             "text": "Invite [email] to the team. The code of their role is: [role].",
+                     *             "fields": [
+                     *               {
+                     *                 "name": "email",
+                     *                 "label": "Email",
+                     *                 "placeholder": "ana@example.com",
+                     *                 "kind": "email",
+                     *                 "max": 254,
+                     *                 "choices": null
+                     *               },
+                     *               {
+                     *                 "name": "role",
+                     *                 "label": "Role",
+                     *                 "placeholder": null,
+                     *                 "kind": "choice",
+                     *                 "max": 500,
+                     *                 "choices": [
+                     *                   {
+                     *                     "value": "member",
+                     *                     "label": "Member"
+                     *                   }
+                     *                 ]
+                     *               }
+                     *             ],
+                     *             "uses": {
+                     *               "app": true,
+                     *               "sources": false,
+                     *               "web": false
+                     *             },
+                     *             "roles": null,
+                     *             "shared_with_clients": null,
+                     *             "can_edit": false,
+                     *             "unavailable_reason": null,
+                     *             "updated_by": null,
+                     *             "updated_date": null
+                     *           }
+                     *         ],
+                     *         "can_manage": true,
+                     *         "can_share": false,
+                     *         "roles": [
+                     *           {
+                     *             "code": "admin",
+                     *             "name": "Administrator"
+                     *           },
+                     *           {
+                     *             "code": "member",
+                     *             "name": "Member"
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "title": 80,
+                     *           "description": 160,
+                     *           "text": 4000,
+                     *           "blanks": 6,
+                     *           "mine": 50,
+                     *           "company": 100
+                     *         }
+                     *       },
+                     *       "info": "The tasks I may use in the chat with one click"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "space",
+                 *       "title": "Follow up a quote",
+                 *       "description": "An email for a customer that did not answer.",
+                 *       "text": "Write a short and friendly email to [customer] to follow up the quote about [topic].",
+                 *       "uses": {
+                 *         "general": true,
+                 *         "app": false
+                 *       },
+                 *       "roles": [
+                 *         "sales"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description person: mine; space: of the company (ai.tasks)
+                     * @enum {string}
+                     */
+                    scope: "person" | "space";
+                    title: string;
+                    /** @description One line: what it does */
+                    description?: string;
+                    /** @description What the AI has to do; what changes each time goes between brackets */
+                    text: string;
+                    /** @description What it answers with; null or a kind left out: what the person has on in the chat */
+                    uses?: {
+                        sources?: boolean;
+                        general?: boolean;
+                        web?: boolean;
+                        app?: boolean;
+                    };
+                    /** @description Only of the company: the roles that see it (null: everybody) */
+                    roles?: string[];
+                    /** @description Only an agency: its client workspaces use it too */
+                    shared_with_clients?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "12",
+                     *         "origin": "company",
+                     *         "title": "Follow up a quote",
+                     *         "description": "An email for a customer that did not answer.",
+                     *         "text": "Write a short and friendly email to [customer] to follow up the quote about [topic].",
+                     *         "fields": [
+                     *           {
+                     *             "name": "customer",
+                     *             "label": "customer",
+                     *             "placeholder": null,
+                     *             "kind": "long_text",
+                     *             "max": 8000,
+                     *             "choices": null
+                     *           },
+                     *           {
+                     *             "name": "topic",
+                     *             "label": "topic",
+                     *             "placeholder": null,
+                     *             "kind": "long_text",
+                     *             "max": 8000,
+                     *             "choices": null
+                     *           }
+                     *         ],
+                     *         "uses": null,
+                     *         "roles": [
+                     *           "sales"
+                     *         ],
+                     *         "shared_with_clients": false,
+                     *         "can_edit": true,
+                     *         "unavailable_reason": null,
+                     *         "updated_by": "Lucía Mora",
+                     *         "updated_date": "2026-12-15T15:04:05.000Z"
+                     *       },
+                     *       "info": "Save a task: mine, or of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiTasksById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "space",
+                 *       "title": "Follow up a quote",
+                 *       "description": "An email for a customer that did not answer.",
+                 *       "text": "Write a short and friendly email to [customer] to follow up the quote about [topic].",
+                 *       "uses": {
+                 *         "general": true,
+                 *         "app": false
+                 *       },
+                 *       "roles": [
+                 *         "sales"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description person: mine; space: of the company (ai.tasks)
+                     * @enum {string}
+                     */
+                    scope: "person" | "space";
+                    title: string;
+                    /** @description One line: what it does */
+                    description?: string;
+                    /** @description What the AI has to do; what changes each time goes between brackets */
+                    text: string;
+                    /** @description What it answers with; null or a kind left out: what the person has on in the chat */
+                    uses?: {
+                        sources?: boolean;
+                        general?: boolean;
+                        web?: boolean;
+                        app?: boolean;
+                    };
+                    /** @description Only of the company: the roles that see it (null: everybody) */
+                    roles?: string[];
+                    /** @description Only an agency: its client workspaces use it too */
+                    shared_with_clients?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "12",
+                     *         "origin": "company",
+                     *         "title": "Follow up a quote",
+                     *         "description": "An email for a customer that did not answer.",
+                     *         "text": "Write a short and friendly email to [customer] to follow up the quote about [topic].",
+                     *         "fields": [
+                     *           {
+                     *             "name": "customer",
+                     *             "label": "customer",
+                     *             "placeholder": null,
+                     *             "kind": "long_text",
+                     *             "max": 8000,
+                     *             "choices": null
+                     *           },
+                     *           {
+                     *             "name": "topic",
+                     *             "label": "topic",
+                     *             "placeholder": null,
+                     *             "kind": "long_text",
+                     *             "max": 8000,
+                     *             "choices": null
+                     *           }
+                     *         ],
+                     *         "uses": null,
+                     *         "roles": [
+                     *           "sales"
+                     *         ],
+                     *         "shared_with_clients": false,
+                     *         "can_edit": true,
+                     *         "unavailable_reason": null,
+                     *         "updated_by": "Lucía Mora",
+                     *         "updated_date": "2026-12-15T15:04:05.000Z"
+                     *       },
+                     *       "info": "Change a task of mine or of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteAiTasksById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "12",
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Delete a task of mine or of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -15091,7 +16460,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "credits": 8,
-                 *       "name": "Export to PDF"
+                 *       "name": "Write a product description"
                  *     }
                  */
                 "application/json": {
@@ -15128,13 +16497,13 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": 1,
-                     *         "code": "export_pdf",
-                     *         "name": "Export to PDF",
-                     *         "description": "A report as a PDF file",
+                     *         "code": "product_description",
+                     *         "name": "Write a product description",
+                     *         "description": "The AI writes the text of a product for your store",
                      *         "translations": {
                      *           "es": {
-                     *             "name": "Exportar a PDF",
-                     *             "description": "Un informe en un archivo PDF"
+                     *             "name": "Escribir la descripción de un producto",
+                     *             "description": "La IA escribe el texto de un producto para tu tienda"
                      *           }
                      *         },
                      *         "credits": 8,
@@ -15185,13 +16554,13 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": 1,
-                     *         "code": "export_pdf",
-                     *         "name": "Export to PDF",
-                     *         "description": "A report as a PDF file",
+                     *         "code": "product_description",
+                     *         "name": "Write a product description",
+                     *         "description": "The AI writes the text of a product for your store",
                      *         "translations": {
                      *           "es": {
-                     *             "name": "Exportar a PDF",
-                     *             "description": "Un informe en un archivo PDF"
+                     *             "name": "Escribir la descripción de un producto",
+                     *             "description": "La IA escribe el texto de un producto para tu tienda"
                      *           }
                      *         },
                      *         "credits": 5,
@@ -15241,13 +16610,13 @@ export interface operations {
                      *       "data": [
                      *         {
                      *           "id": 1,
-                     *           "code": "export_pdf",
-                     *           "name": "Export to PDF",
-                     *           "description": "A report as a PDF file",
+                     *           "code": "product_description",
+                     *           "name": "Write a product description",
+                     *           "description": "The AI writes the text of a product for your store",
                      *           "translations": {
                      *             "es": {
-                     *               "name": "Exportar a PDF",
-                     *               "description": "Un informe en un archivo PDF"
+                     *               "name": "Escribir la descripción de un producto",
+                     *               "description": "La IA escribe el texto de un producto para tu tienda"
                      *             }
                      *           },
                      *           "credits": 5,
@@ -15671,6 +17040,7 @@ export interface operations {
                      *         "balance": 0,
                      *         "reserved": 0,
                      *         "available": 0,
+                     *         "total": 0,
                      *         "expiring_soon": [
                      *           {
                      *             "credits": 0,
@@ -15785,6 +17155,7 @@ export interface operations {
                      *           "balance": 0,
                      *           "reserved": 0,
                      *           "available": 0,
+                     *           "total": 0,
                      *           "expiring_soon": [
                      *             {
                      *               "credits": 0,
@@ -16863,7 +18234,7 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
-    postExamplesCreditsExport: {
+    postExamplesCreditsProductDescription: {
         parameters: {
             query?: never;
             header?: never;
@@ -16887,10 +18258,10 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "done": true,
-                     *         "action": "export_pdf",
+                     *         "action": "product_description",
                      *         "credits": 5
                      *       },
-                     *       "info": "A sample route that charges the action export_pdf (402 without enough credits)"
+                     *       "info": "A sample route that charges the action product_description (402 without enough credits)"
                      *     }
                      */
                     "application/json": {
@@ -18912,6 +20283,7 @@ export interface operations {
                      *         "balance": 1000,
                      *         "reserved": 0,
                      *         "available": 1000,
+                     *         "total": 1000,
                      *         "expiring_soon": []
                      *       },
                      *       "info": "My AI credits: balance, reserved, available and what expires soon"
@@ -19192,6 +20564,7 @@ export interface operations {
                      *           "id": 0,
                      *           "reference": "<reference>",
                      *           "user_id": "<user_id>",
+                     *           "organization_id": "<organization_id>",
                      *           "amount": 0,
                      *           "amount_display": "<amount_display>",
                      *           "currency": "<currency>",
@@ -19598,6 +20971,7 @@ export interface operations {
                      *           "id": 0,
                      *           "reference": "<reference>",
                      *           "user_id": "<user_id>",
+                     *           "organization_id": "<organization_id>",
                      *           "amount": 0,
                      *           "amount_display": "<amount_display>",
                      *           "currency": "<currency>",
@@ -19623,6 +20997,7 @@ export interface operations {
                      *           "balance": 0,
                      *           "reserved": 0,
                      *           "available": 0,
+                     *           "total": 0,
                      *           "expiring_soon": [
                      *             {
                      *               "credits": 0,
@@ -19725,9 +21100,9 @@ export interface operations {
                      *       },
                      *       "data": [
                      *         {
-                     *           "code": "export_pdf",
-                     *           "name": "Export to PDF",
-                     *           "description": "A report as a PDF file",
+                     *           "code": "product_description",
+                     *           "name": "Write a product description",
+                     *           "description": "The AI writes the text of a product for your store",
                      *           "credits": 5
                      *         }
                      *       ],
@@ -20674,6 +22049,7 @@ export interface operations {
                      *           "id": 41,
                      *           "reference": "PAY-7F3K9Q2M",
                      *           "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *           "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *           "amount": 700,
                      *           "amount_display": "7.00",
                      *           "currency": "USD",
@@ -20741,6 +22117,7 @@ export interface operations {
                      *         "id": 41,
                      *         "reference": "PAY-7F3K9Q2M",
                      *         "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *         "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
                      *         "currency": "USD",
@@ -20805,6 +22182,7 @@ export interface operations {
                      *         "id": 41,
                      *         "reference": "PAY-7F3K9Q2M",
                      *         "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *         "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
                      *         "currency": "USD",
@@ -20884,6 +22262,7 @@ export interface operations {
                      *         "id": 41,
                      *         "reference": "PAY-7F3K9Q2M",
                      *         "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *         "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
                      *         "currency": "USD",
@@ -27476,6 +28855,7 @@ export interface operations {
                      *           "id": 41,
                      *           "reference": "PAY-7F3K9Q2M",
                      *           "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *           "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *           "amount": 700,
                      *           "amount_display": "7.00",
                      *           "currency": "USD",
@@ -27553,6 +28933,7 @@ export interface operations {
                      *         "id": 41,
                      *         "reference": "PAY-7F3K9Q2M",
                      *         "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *         "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *         "amount": 700,
                      *         "amount_display": "7.00",
                      *         "currency": "USD",
@@ -27863,6 +29244,7 @@ export interface operations {
                      *           "id": 41,
                      *           "reference": "PAY-7F3K9Q2M",
                      *           "user_id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
+                     *           "organization_id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
                      *           "amount": 700,
                      *           "amount_display": "7.00",
                      *           "currency": "USD",
@@ -30866,6 +32248,92 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getRagDocumentsByIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "The file of a source: the original PDF or Word file, or the text"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getRagDocumentsByIdText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "What the AI reads of a source, to read it on the screen"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getRagDocumentsByIdVersions: {
         parameters: {
             query?: never;
@@ -31144,6 +32612,923 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getReportsCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "datasets": [
+                     *           {
+                     *             "name": "ai_usage",
+                     *             "label": "Use of the AI",
+                     *             "description": "Each time the AI worked: who asked, for what, and the credits it spent",
+                     *             "reach": "all",
+                     *             "date": "date",
+                     *             "fields": [
+                     *               {
+                     *                 "name": "person",
+                     *                 "label": "Person",
+                     *                 "type": "text",
+                     *                 "choices": null,
+                     *                 "sensitive": false
+                     *               },
+                     *               {
+                     *                 "name": "tier",
+                     *                 "label": "Level",
+                     *                 "type": "choice",
+                     *                 "choices": [
+                     *                   {
+                     *                     "value": "standard",
+                     *                     "label": "Standard"
+                     *                   }
+                     *                 ],
+                     *                 "sensitive": false
+                     *               },
+                     *               {
+                     *                 "name": "credits",
+                     *                 "label": "Credits",
+                     *                 "type": "number",
+                     *                 "choices": null,
+                     *                 "sensitive": false
+                     *               },
+                     *               {
+                     *                 "name": "date",
+                     *                 "label": "Date",
+                     *                 "type": "date",
+                     *                 "choices": null,
+                     *                 "sensitive": false
+                     *               }
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "ai": true,
+                     *         "time_zone": "UTC",
+                     *         "limits": {
+                     *           "rows": 1000,
+                     *           "export_rows": 10000,
+                     *           "widgets": 20
+                     *         }
+                     *       },
+                     *       "info": "What I may ask the data"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getReportsDashboards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "dashboards": [
+                     *           {
+                     *             "id": "7",
+                     *             "origin": "company",
+                     *             "title": "Use of the AI",
+                     *             "description": "Who uses the AI, and for what.",
+                     *             "charts": 1,
+                     *             "roles": null,
+                     *             "shared_with_clients": false,
+                     *             "can_edit": true,
+                     *             "updated_by": "Ana Mora",
+                     *             "updated_date": "2026-12-15T15:20:00.000Z"
+                     *           }
+                     *         ],
+                     *         "can_manage": true,
+                     *         "can_share": false,
+                     *         "roles": [
+                     *           {
+                     *             "code": "admin",
+                     *             "name": "Administrator"
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "mine": 30,
+                     *           "company": 50,
+                     *           "widgets": 20
+                     *         }
+                     *       },
+                     *       "info": "The dashboards I see"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postReportsDashboards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "space",
+                 *       "title": "Use of the AI",
+                 *       "description": "Who uses the AI, and for what.",
+                 *       "widgets": [
+                 *         {
+                 *           "id": "credits",
+                 *           "title": "Credits by person",
+                 *           "size": "medium",
+                 *           "query": {
+                 *             "dataset": "ai_usage",
+                 *             "title": "",
+                 *             "measures": [
+                 *               "sum:credits"
+                 *             ],
+                 *             "groups": [
+                 *               "person"
+                 *             ],
+                 *             "columns": [],
+                 *             "filters": [],
+                 *             "period": "this_month",
+                 *             "from": null,
+                 *             "to": null,
+                 *             "order": null,
+                 *             "limit": null,
+                 *             "chart": "auto"
+                 *           }
+                 *         }
+                 *       ],
+                 *       "roles": null
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description person: mine; space: of the company (report.manage)
+                     * @enum {string}
+                     */
+                    scope: "person" | "space";
+                    title: string;
+                    description?: string;
+                    /** @description Its charts, in order (REPORTS.MAX_WIDGETS at most) */
+                    widgets?: {
+                        /** @description A name of the client for the chart */
+                        id: string;
+                        title: string;
+                        /** @enum {string} */
+                        size?: "small" | "medium" | "wide";
+                        query: {
+                            /** @description What it is about: a dataset of GET /reports/catalog */
+                            dataset: string;
+                            /** @description A short title of the answer */
+                            title?: string;
+                            /** @description count, or sum, avg, min, max or distinct of a field: "sum:credits" (default: count) */
+                            measures?: string[];
+                            /** @description A field ("person") or a date with its step ("date:day", week, month, year) */
+                            groups?: string[];
+                            /** @description Without measures nor groups: the fields of a list of rows */
+                            columns?: string[];
+                            /** @description The short way to filter by the values of a choice: "status:pending" (several of one field: any of them) */
+                            only?: string[];
+                            /** @description Only the rows that fulfil all of them */
+                            filters?: {
+                                field: string;
+                                /** @enum {string} */
+                                op: "is" | "is_not" | "contains" | "gt" | "gte" | "lt" | "lte" | "empty" | "not_empty";
+                                /** @description A value, or a list of them with is and is_not; nothing with empty and not_empty */
+                                value?: string | number | boolean | (string | number)[] | null;
+                            }[];
+                            /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                            period?: string;
+                            /** @description Only with custom: the first day, YYYY-MM-DD */
+                            from?: string | null;
+                            /** @description Only with custom: the last day, YYYY-MM-DD */
+                            to?: string | null;
+                            /** @description By a measure, a group or a column of the query */
+                            order?: {
+                                by?: string;
+                                /** @enum {string} */
+                                dir?: "asc" | "desc";
+                            } | null;
+                            /** @description How many results, the first ones (REPORTS.MAX_ROWS at most) */
+                            limit?: number | null;
+                            /**
+                             * @description auto: by its shape
+                             * @enum {string}
+                             */
+                            chart?: "auto" | "number" | "line" | "bar" | "table";
+                        };
+                    }[];
+                    /** @description Only of the company: the codes of the roles that see it (null: everybody) */
+                    roles?: string[] | null;
+                    /** @description Only an agency: its client workspaces see it too, each one with its own data */
+                    shared_with_clients?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "7",
+                     *         "origin": "company",
+                     *         "title": "Use of the AI",
+                     *         "description": "Who uses the AI, and for what.",
+                     *         "charts": 1,
+                     *         "roles": null,
+                     *         "shared_with_clients": false,
+                     *         "can_edit": true,
+                     *         "updated_by": "Ana Mora",
+                     *         "updated_date": "2026-12-15T15:20:00.000Z",
+                     *         "widgets": [
+                     *           {
+                     *             "id": "credits",
+                     *             "title": "Credits by person",
+                     *             "size": "medium",
+                     *             "query": {
+                     *               "dataset": "ai_usage",
+                     *               "title": "",
+                     *               "measures": [
+                     *                 "sum:credits"
+                     *               ],
+                     *               "groups": [
+                     *                 "person"
+                     *               ],
+                     *               "columns": [],
+                     *               "filters": [],
+                     *               "period": "this_month",
+                     *               "from": null,
+                     *               "to": null,
+                     *               "order": null,
+                     *               "limit": null,
+                     *               "chart": "auto"
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Make a dashboard: mine, or of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getReportsDashboardsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "7",
+                     *         "origin": "company",
+                     *         "title": "Use of the AI",
+                     *         "description": "Who uses the AI, and for what.",
+                     *         "charts": 1,
+                     *         "roles": null,
+                     *         "shared_with_clients": false,
+                     *         "can_edit": true,
+                     *         "updated_by": "Ana Mora",
+                     *         "updated_date": "2026-12-15T15:20:00.000Z",
+                     *         "widgets": [
+                     *           {
+                     *             "id": "credits",
+                     *             "title": "Credits by person",
+                     *             "size": "medium",
+                     *             "query": {
+                     *               "dataset": "ai_usage",
+                     *               "title": "",
+                     *               "measures": [
+                     *                 "sum:credits"
+                     *               ],
+                     *               "groups": [
+                     *                 "person"
+                     *               ],
+                     *               "columns": [],
+                     *               "filters": [],
+                     *               "period": "this_month",
+                     *               "from": null,
+                     *               "to": null,
+                     *               "order": null,
+                     *               "limit": null,
+                     *               "chart": "auto"
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "One dashboard with its charts"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putReportsDashboardsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "space",
+                 *       "title": "Use of the AI",
+                 *       "description": "Who uses the AI, and for what.",
+                 *       "widgets": [
+                 *         {
+                 *           "id": "credits",
+                 *           "title": "Credits by person",
+                 *           "size": "medium",
+                 *           "query": {
+                 *             "dataset": "ai_usage",
+                 *             "title": "",
+                 *             "measures": [
+                 *               "sum:credits"
+                 *             ],
+                 *             "groups": [
+                 *               "person"
+                 *             ],
+                 *             "columns": [],
+                 *             "filters": [],
+                 *             "period": "this_month",
+                 *             "from": null,
+                 *             "to": null,
+                 *             "order": null,
+                 *             "limit": null,
+                 *             "chart": "auto"
+                 *           }
+                 *         }
+                 *       ],
+                 *       "roles": null
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description person: mine; space: of the company (report.manage)
+                     * @enum {string}
+                     */
+                    scope: "person" | "space";
+                    title: string;
+                    description?: string;
+                    /** @description Its charts, in order (REPORTS.MAX_WIDGETS at most) */
+                    widgets?: {
+                        /** @description A name of the client for the chart */
+                        id: string;
+                        title: string;
+                        /** @enum {string} */
+                        size?: "small" | "medium" | "wide";
+                        query: {
+                            /** @description What it is about: a dataset of GET /reports/catalog */
+                            dataset: string;
+                            /** @description A short title of the answer */
+                            title?: string;
+                            /** @description count, or sum, avg, min, max or distinct of a field: "sum:credits" (default: count) */
+                            measures?: string[];
+                            /** @description A field ("person") or a date with its step ("date:day", week, month, year) */
+                            groups?: string[];
+                            /** @description Without measures nor groups: the fields of a list of rows */
+                            columns?: string[];
+                            /** @description The short way to filter by the values of a choice: "status:pending" (several of one field: any of them) */
+                            only?: string[];
+                            /** @description Only the rows that fulfil all of them */
+                            filters?: {
+                                field: string;
+                                /** @enum {string} */
+                                op: "is" | "is_not" | "contains" | "gt" | "gte" | "lt" | "lte" | "empty" | "not_empty";
+                                /** @description A value, or a list of them with is and is_not; nothing with empty and not_empty */
+                                value?: string | number | boolean | (string | number)[] | null;
+                            }[];
+                            /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                            period?: string;
+                            /** @description Only with custom: the first day, YYYY-MM-DD */
+                            from?: string | null;
+                            /** @description Only with custom: the last day, YYYY-MM-DD */
+                            to?: string | null;
+                            /** @description By a measure, a group or a column of the query */
+                            order?: {
+                                by?: string;
+                                /** @enum {string} */
+                                dir?: "asc" | "desc";
+                            } | null;
+                            /** @description How many results, the first ones (REPORTS.MAX_ROWS at most) */
+                            limit?: number | null;
+                            /**
+                             * @description auto: by its shape
+                             * @enum {string}
+                             */
+                            chart?: "auto" | "number" | "line" | "bar" | "table";
+                        };
+                    }[];
+                    /** @description Only of the company: the codes of the roles that see it (null: everybody) */
+                    roles?: string[] | null;
+                    /** @description Only an agency: its client workspaces see it too, each one with its own data */
+                    shared_with_clients?: boolean | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "7",
+                     *         "origin": "company",
+                     *         "title": "Use of the AI",
+                     *         "description": "Who uses the AI, and for what.",
+                     *         "charts": 1,
+                     *         "roles": null,
+                     *         "shared_with_clients": false,
+                     *         "can_edit": true,
+                     *         "updated_by": "Ana Mora",
+                     *         "updated_date": "2026-12-15T15:20:00.000Z",
+                     *         "widgets": [
+                     *           {
+                     *             "id": "credits",
+                     *             "title": "Credits by person",
+                     *             "size": "medium",
+                     *             "query": {
+                     *               "dataset": "ai_usage",
+                     *               "title": "",
+                     *               "measures": [
+                     *                 "sum:credits"
+                     *               ],
+                     *               "groups": [
+                     *                 "person"
+                     *               ],
+                     *               "columns": [],
+                     *               "filters": [],
+                     *               "period": "this_month",
+                     *               "from": null,
+                     *               "to": null,
+                     *               "order": null,
+                     *               "limit": null,
+                     *               "chart": "auto"
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Change a dashboard of mine or of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteReportsDashboardsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "7",
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Delete a dashboard of mine or of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postReportsDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "question": "Who used the AI the most this month?"
+                 *     }
+                 */
+                "application/json": {
+                    question: string;
+                    current?: {
+                        /** @description What it is about: a dataset of GET /reports/catalog */
+                        dataset: string;
+                        /** @description A short title of the answer */
+                        title?: string;
+                        /** @description count, or sum, avg, min, max or distinct of a field: "sum:credits" (default: count) */
+                        measures?: string[];
+                        /** @description A field ("person") or a date with its step ("date:day", week, month, year) */
+                        groups?: string[];
+                        /** @description Without measures nor groups: the fields of a list of rows */
+                        columns?: string[];
+                        /** @description The short way to filter by the values of a choice: "status:pending" (several of one field: any of them) */
+                        only?: string[];
+                        /** @description Only the rows that fulfil all of them */
+                        filters?: {
+                            field: string;
+                            /** @enum {string} */
+                            op: "is" | "is_not" | "contains" | "gt" | "gte" | "lt" | "lte" | "empty" | "not_empty";
+                            /** @description A value, or a list of them with is and is_not; nothing with empty and not_empty */
+                            value?: string | number | boolean | (string | number)[] | null;
+                        }[];
+                        /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                        period?: string;
+                        /** @description Only with custom: the first day, YYYY-MM-DD */
+                        from?: string | null;
+                        /** @description Only with custom: the last day, YYYY-MM-DD */
+                        to?: string | null;
+                        /** @description By a measure, a group or a column of the query */
+                        order?: {
+                            by?: string;
+                            /** @enum {string} */
+                            dir?: "asc" | "desc";
+                        } | null;
+                        /** @description How many results, the first ones (REPORTS.MAX_ROWS at most) */
+                        limit?: number | null;
+                        /**
+                         * @description auto: by its shape
+                         * @enum {string}
+                         */
+                        chart?: "auto" | "number" | "line" | "bar" | "table";
+                    } | null;
+                    /** @enum {string} */
+                    tier?: "standard" | "advanced";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "result": {
+                     *           "query": {
+                     *             "dataset": "ai_usage",
+                     *             "title": "",
+                     *             "measures": [
+                     *               "sum:credits"
+                     *             ],
+                     *             "groups": [
+                     *               "person"
+                     *             ],
+                     *             "columns": [],
+                     *             "filters": [],
+                     *             "period": "this_month",
+                     *             "from": null,
+                     *             "to": null,
+                     *             "order": null,
+                     *             "limit": null,
+                     *             "chart": "auto"
+                     *           },
+                     *           "dataset": {
+                     *             "name": "ai_usage",
+                     *             "label": "Use of the AI"
+                     *           },
+                     *           "reach": "all",
+                     *           "chart": "bar",
+                     *           "columns": [
+                     *             {
+                     *               "key": "person",
+                     *               "role": "group",
+                     *               "type": "text",
+                     *               "label": "Person",
+                     *               "operation": null,
+                     *               "grain": null
+                     *             },
+                     *             {
+                     *               "key": "sum:credits",
+                     *               "role": "measure",
+                     *               "type": "number",
+                     *               "label": "Credits",
+                     *               "operation": "sum",
+                     *               "grain": null
+                     *             }
+                     *           ],
+                     *           "rows": [
+                     *             [
+                     *               "Ana Mora",
+                     *               320
+                     *             ],
+                     *             [
+                     *               "Luis Vega",
+                     *               145
+                     *             ]
+                     *           ],
+                     *           "previous": null,
+                     *           "range": {
+                     *             "from": "2026-12-01",
+                     *             "to": "2026-12-31"
+                     *           },
+                     *           "zone": "UTC",
+                     *           "truncated": false
+                     *         },
+                     *         "reason": null,
+                     *         "usage": {
+                     *           "input_tokens": 900,
+                     *           "output_tokens": 80,
+                     *           "total_tokens": 980
+                     *         },
+                     *         "model": "fake-chat"
+                     *       },
+                     *       "info": "A question in words as a chart"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    postReportsExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "format": "xlsx",
+                 *       "title": "Use of the AI",
+                 *       "items": [
+                 *         {
+                 *           "id": "credits",
+                 *           "title": "Credits by person",
+                 *           "query": {
+                 *             "dataset": "ai_usage",
+                 *             "title": "",
+                 *             "measures": [
+                 *               "sum:credits"
+                 *             ],
+                 *             "groups": [
+                 *               "person"
+                 *             ],
+                 *             "columns": [],
+                 *             "filters": [],
+                 *             "period": "this_month",
+                 *             "from": null,
+                 *             "to": null,
+                 *             "order": null,
+                 *             "limit": null,
+                 *             "chart": "auto"
+                 *           }
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    format: "csv" | "xlsx" | "pdf" | "pptx";
+                    title: string;
+                    items: {
+                        id: string;
+                        title: string;
+                        query: {
+                            /** @description What it is about: a dataset of GET /reports/catalog */
+                            dataset: string;
+                            /** @description A short title of the answer */
+                            title?: string;
+                            /** @description count, or sum, avg, min, max or distinct of a field: "sum:credits" (default: count) */
+                            measures?: string[];
+                            /** @description A field ("person") or a date with its step ("date:day", week, month, year) */
+                            groups?: string[];
+                            /** @description Without measures nor groups: the fields of a list of rows */
+                            columns?: string[];
+                            /** @description The short way to filter by the values of a choice: "status:pending" (several of one field: any of them) */
+                            only?: string[];
+                            /** @description Only the rows that fulfil all of them */
+                            filters?: {
+                                field: string;
+                                /** @enum {string} */
+                                op: "is" | "is_not" | "contains" | "gt" | "gte" | "lt" | "lte" | "empty" | "not_empty";
+                                /** @description A value, or a list of them with is and is_not; nothing with empty and not_empty */
+                                value?: string | number | boolean | (string | number)[] | null;
+                            }[];
+                            /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                            period?: string;
+                            /** @description Only with custom: the first day, YYYY-MM-DD */
+                            from?: string | null;
+                            /** @description Only with custom: the last day, YYYY-MM-DD */
+                            to?: string | null;
+                            /** @description By a measure, a group or a column of the query */
+                            order?: {
+                                by?: string;
+                                /** @enum {string} */
+                                dir?: "asc" | "desc";
+                            } | null;
+                            /** @description How many results, the first ones (REPORTS.MAX_ROWS at most) */
+                            limit?: number | null;
+                            /**
+                             * @description auto: by its shape
+                             * @enum {string}
+                             */
+                            chart?: "auto" | "number" | "line" | "bar" | "table";
+                        };
+                    }[];
+                    /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                    period?: string;
+                    /** @description Only with custom: the first day, YYYY-MM-DD */
+                    from?: string | null;
+                    /** @description Only with custom: the last day, YYYY-MM-DD */
+                    to?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
     getReportsLogins: {
         parameters: {
             query?: {
@@ -31188,6 +33573,361 @@ export interface operations {
                         data: unknown;
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postReportsQuery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "dataset": "ai_usage",
+                 *       "measures": [
+                 *         "sum:credits"
+                 *       ],
+                 *       "groups": [
+                 *         "person"
+                 *       ],
+                 *       "period": "this_month"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description What it is about: a dataset of GET /reports/catalog */
+                    dataset: string;
+                    /** @description A short title of the answer */
+                    title?: string;
+                    /** @description count, or sum, avg, min, max or distinct of a field: "sum:credits" (default: count) */
+                    measures?: string[];
+                    /** @description A field ("person") or a date with its step ("date:day", week, month, year) */
+                    groups?: string[];
+                    /** @description Without measures nor groups: the fields of a list of rows */
+                    columns?: string[];
+                    /** @description The short way to filter by the values of a choice: "status:pending" (several of one field: any of them) */
+                    only?: string[];
+                    /** @description Only the rows that fulfil all of them */
+                    filters?: {
+                        field: string;
+                        /** @enum {string} */
+                        op: "is" | "is_not" | "contains" | "gt" | "gte" | "lt" | "lte" | "empty" | "not_empty";
+                        /** @description A value, or a list of them with is and is_not; nothing with empty and not_empty */
+                        value?: string | number | boolean | (string | number)[] | null;
+                    }[];
+                    /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                    period?: string;
+                    /** @description Only with custom: the first day, YYYY-MM-DD */
+                    from?: string | null;
+                    /** @description Only with custom: the last day, YYYY-MM-DD */
+                    to?: string | null;
+                    /** @description By a measure, a group or a column of the query */
+                    order?: {
+                        by?: string;
+                        /** @enum {string} */
+                        dir?: "asc" | "desc";
+                    } | null;
+                    /** @description How many results, the first ones (REPORTS.MAX_ROWS at most) */
+                    limit?: number | null;
+                    /**
+                     * @description auto: by its shape
+                     * @enum {string}
+                     */
+                    chart?: "auto" | "number" | "line" | "bar" | "table";
+                    /** @description As a model reads it: rows with the names of their columns, without sensitive fields */
+                    for_model?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "query": {
+                     *           "dataset": "ai_usage",
+                     *           "title": "",
+                     *           "measures": [
+                     *             "sum:credits"
+                     *           ],
+                     *           "groups": [
+                     *             "person"
+                     *           ],
+                     *           "columns": [],
+                     *           "filters": [],
+                     *           "period": "this_month",
+                     *           "from": null,
+                     *           "to": null,
+                     *           "order": null,
+                     *           "limit": null,
+                     *           "chart": "auto"
+                     *         },
+                     *         "dataset": {
+                     *           "name": "ai_usage",
+                     *           "label": "Use of the AI"
+                     *         },
+                     *         "reach": "all",
+                     *         "chart": "bar",
+                     *         "columns": [
+                     *           {
+                     *             "key": "person",
+                     *             "role": "group",
+                     *             "type": "text",
+                     *             "label": "Person",
+                     *             "operation": null,
+                     *             "grain": null
+                     *           },
+                     *           {
+                     *             "key": "sum:credits",
+                     *             "role": "measure",
+                     *             "type": "number",
+                     *             "label": "Credits",
+                     *             "operation": "sum",
+                     *             "grain": null
+                     *           }
+                     *         ],
+                     *         "rows": [
+                     *           [
+                     *             "Ana Mora",
+                     *             320
+                     *           ],
+                     *           [
+                     *             "Luis Vega",
+                     *             145
+                     *           ]
+                     *         ],
+                     *         "previous": null,
+                     *         "range": {
+                     *           "from": "2026-12-01",
+                     *           "to": "2026-12-31"
+                     *         },
+                     *         "zone": "UTC",
+                     *         "truncated": false
+                     *       },
+                     *       "info": "Ask the data"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    postReportsResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "id": "credits",
+                 *           "query": {
+                 *             "dataset": "ai_usage",
+                 *             "title": "",
+                 *             "measures": [
+                 *               "sum:credits"
+                 *             ],
+                 *             "groups": [
+                 *               "person"
+                 *             ],
+                 *             "columns": [],
+                 *             "filters": [],
+                 *             "period": "this_month",
+                 *             "from": null,
+                 *             "to": null,
+                 *             "order": null,
+                 *             "limit": null,
+                 *             "chart": "auto"
+                 *           }
+                 *         }
+                 *       ],
+                 *       "period": "last_30_days"
+                 *     }
+                 */
+                "application/json": {
+                    items: {
+                        id: string;
+                        query: {
+                            /** @description What it is about: a dataset of GET /reports/catalog */
+                            dataset: string;
+                            /** @description A short title of the answer */
+                            title?: string;
+                            /** @description count, or sum, avg, min, max or distinct of a field: "sum:credits" (default: count) */
+                            measures?: string[];
+                            /** @description A field ("person") or a date with its step ("date:day", week, month, year) */
+                            groups?: string[];
+                            /** @description Without measures nor groups: the fields of a list of rows */
+                            columns?: string[];
+                            /** @description The short way to filter by the values of a choice: "status:pending" (several of one field: any of them) */
+                            only?: string[];
+                            /** @description Only the rows that fulfil all of them */
+                            filters?: {
+                                field: string;
+                                /** @enum {string} */
+                                op: "is" | "is_not" | "contains" | "gt" | "gte" | "lt" | "lte" | "empty" | "not_empty";
+                                /** @description A value, or a list of them with is and is_not; nothing with empty and not_empty */
+                                value?: string | number | boolean | (string | number)[] | null;
+                            }[];
+                            /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                            period?: string;
+                            /** @description Only with custom: the first day, YYYY-MM-DD */
+                            from?: string | null;
+                            /** @description Only with custom: the last day, YYYY-MM-DD */
+                            to?: string | null;
+                            /** @description By a measure, a group or a column of the query */
+                            order?: {
+                                by?: string;
+                                /** @enum {string} */
+                                dir?: "asc" | "desc";
+                            } | null;
+                            /** @description How many results, the first ones (REPORTS.MAX_ROWS at most) */
+                            limit?: number | null;
+                            /**
+                             * @description auto: by its shape
+                             * @enum {string}
+                             */
+                            chart?: "auto" | "number" | "line" | "bar" | "table";
+                        };
+                    }[];
+                    /** @description The time it is about (default: all): today, yesterday, this_week, last_week, last_7_days, last_30_days, this_month, last_month, last_12_months, this_year, last_year, all, custom, or last_<number>_<days|weeks|months|years> such as last_45_days */
+                    period?: string;
+                    /** @description Only with custom: the first day, YYYY-MM-DD */
+                    from?: string | null;
+                    /** @description Only with custom: the last day, YYYY-MM-DD */
+                    to?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "items": [
+                     *           {
+                     *             "id": "credits",
+                     *             "result": {
+                     *               "query": {
+                     *                 "dataset": "ai_usage",
+                     *                 "title": "",
+                     *                 "measures": [
+                     *                   "sum:credits"
+                     *                 ],
+                     *                 "groups": [
+                     *                   "person"
+                     *                 ],
+                     *                 "columns": [],
+                     *                 "filters": [],
+                     *                 "period": "this_month",
+                     *                 "from": null,
+                     *                 "to": null,
+                     *                 "order": null,
+                     *                 "limit": null,
+                     *                 "chart": "auto"
+                     *               },
+                     *               "dataset": {
+                     *                 "name": "ai_usage",
+                     *                 "label": "Use of the AI"
+                     *               },
+                     *               "reach": "all",
+                     *               "chart": "bar",
+                     *               "columns": [
+                     *                 {
+                     *                   "key": "person",
+                     *                   "role": "group",
+                     *                   "type": "text",
+                     *                   "label": "Person",
+                     *                   "operation": null,
+                     *                   "grain": null
+                     *                 },
+                     *                 {
+                     *                   "key": "sum:credits",
+                     *                   "role": "measure",
+                     *                   "type": "number",
+                     *                   "label": "Credits",
+                     *                   "operation": "sum",
+                     *                   "grain": null
+                     *                 }
+                     *               ],
+                     *               "rows": [
+                     *                 [
+                     *                   "Ana Mora",
+                     *                   320
+                     *                 ],
+                     *                 [
+                     *                   "Luis Vega",
+                     *                   145
+                     *                 ]
+                     *               ],
+                     *               "previous": null,
+                     *               "range": {
+                     *                 "from": "2026-12-01",
+                     *                 "to": "2026-12-31"
+                     *               },
+                     *               "zone": "UTC",
+                     *               "truncated": false
+                     *             },
+                     *             "problem": null
+                     *           },
+                     *           {
+                     *             "id": "paid",
+                     *             "result": null,
+                     *             "problem": "no_access"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The answers of the charts of a dashboard"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
                     };
                 };
             };
@@ -31657,6 +34397,676 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "Replace the permissions of a role with this list"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "schedules": [
+                     *           {
+                     *             "id": "3",
+                     *             "kind": "task",
+                     *             "target_id": "pending-summary",
+                     *             "options": {
+                     *               "values": {},
+                     *               "tier": "standard"
+                     *             },
+                     *             "frequency": "weekly",
+                     *             "days": [
+                     *               1,
+                     *               3,
+                     *               5
+                     *             ],
+                     *             "time": "18:00",
+                     *             "time_zone": "America/Costa_Rica",
+                     *             "max_credits": 50,
+                     *             "email": true,
+                     *             "title": "Summary of what is pending",
+                     *             "active": true,
+                     *             "off_reason": null,
+                     *             "next_run_at": "2026-12-17T00:00:00.000Z",
+                     *             "last": {
+                     *               "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *               "status": "done",
+                     *               "reason": null,
+                     *               "link": "/ai/chat/4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *               "credits": 12,
+                     *               "by_hand": false,
+                     *               "created_date": "2026-12-15T00:00:04.000Z",
+                     *               "finished_date": "2026-12-15T00:00:21.000Z"
+                     *             }
+                     *           }
+                     *         ],
+                     *         "kinds": [
+                     *           {
+                     *             "kind": "task",
+                     *             "spends": true,
+                     *             "files": []
+                     *           },
+                     *           {
+                     *             "kind": "dashboard",
+                     *             "spends": false,
+                     *             "files": [
+                     *               "xlsx",
+                     *               "pdf",
+                     *               "pptx"
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "mine": 20,
+                     *           "default_credits": 50,
+                     *           "max_credits": 100000
+                     *         }
+                     *       },
+                     *       "info": "What I scheduled"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "task",
+                 *       "target_id": "pending-summary",
+                 *       "options": {
+                 *         "values": {},
+                 *         "tier": "standard"
+                 *       },
+                 *       "frequency": "weekly",
+                 *       "days": [
+                 *         1,
+                 *         3,
+                 *         5
+                 *       ],
+                 *       "time": "18:00",
+                 *       "time_zone": "America/Costa_Rica",
+                 *       "max_credits": 50,
+                 *       "email": true
+                 *     }
+                 */
+                "application/json": {
+                    /** @description One of kinds in GET /schedules: task (a task of the AI), dashboard, or one of the application */
+                    kind: string;
+                    /** @description The id of the task or of the dashboard */
+                    target_id: string;
+                    /** @description task: { values: { blank: value }, tier? }; dashboard: { period?, from?, to?, file? } (file: xlsx, pdf or pptx, it goes with the email) */
+                    options?: Record<string, never>;
+                    /** @enum {string} */
+                    frequency: "daily" | "weekly" | "monthly";
+                    /** @description weekly: one or more days, 1 (Monday) to 7 (Sunday); monthly: one day, 1 to 31 (a shorter month: its last day) */
+                    days?: number[];
+                    /** @description The hour on the clock of time_zone */
+                    time: string;
+                    /** @description America/Costa_Rica */
+                    time_zone: string;
+                    /** @description Only a kind that spends: the most credits one time may use (default AI.AGENTS.DEFAULT_MAX_CREDITS) */
+                    max_credits?: number | null;
+                    /** @description Also tell me by email (default true); in the app always */
+                    email?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "3",
+                     *         "kind": "task",
+                     *         "target_id": "pending-summary",
+                     *         "options": {
+                     *           "values": {},
+                     *           "tier": "standard"
+                     *         },
+                     *         "frequency": "weekly",
+                     *         "days": [
+                     *           1,
+                     *           3,
+                     *           5
+                     *         ],
+                     *         "time": "18:00",
+                     *         "time_zone": "America/Costa_Rica",
+                     *         "max_credits": 50,
+                     *         "email": true,
+                     *         "title": "Summary of what is pending",
+                     *         "active": true,
+                     *         "off_reason": null,
+                     *         "next_run_at": "2026-12-17T00:00:00.000Z",
+                     *         "last": {
+                     *           "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *           "status": "done",
+                     *           "reason": null,
+                     *           "link": "/ai/chat/4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *           "credits": 12,
+                     *           "by_hand": false,
+                     *           "created_date": "2026-12-15T00:00:04.000Z",
+                     *           "finished_date": "2026-12-15T00:00:21.000Z"
+                     *         }
+                     *       },
+                     *       "info": "Schedule a task of the AI or a dashboard"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getSchedulesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "3",
+                     *         "kind": "task",
+                     *         "target_id": "pending-summary",
+                     *         "options": {
+                     *           "values": {},
+                     *           "tier": "standard"
+                     *         },
+                     *         "frequency": "weekly",
+                     *         "days": [
+                     *           1,
+                     *           3,
+                     *           5
+                     *         ],
+                     *         "time": "18:00",
+                     *         "time_zone": "America/Costa_Rica",
+                     *         "max_credits": 50,
+                     *         "email": true,
+                     *         "title": "Summary of what is pending",
+                     *         "active": true,
+                     *         "off_reason": null,
+                     *         "next_run_at": "2026-12-17T00:00:00.000Z",
+                     *         "last": {
+                     *           "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *           "status": "done",
+                     *           "reason": null,
+                     *           "link": "/ai/chat/4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *           "credits": 12,
+                     *           "by_hand": false,
+                     *           "created_date": "2026-12-15T00:00:04.000Z",
+                     *           "finished_date": "2026-12-15T00:00:21.000Z"
+                     *         }
+                     *       },
+                     *       "info": "One of my schedules"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putSchedulesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "task",
+                 *       "target_id": "pending-summary",
+                 *       "options": {
+                 *         "values": {},
+                 *         "tier": "standard"
+                 *       },
+                 *       "frequency": "weekly",
+                 *       "days": [
+                 *         1,
+                 *         3,
+                 *         5
+                 *       ],
+                 *       "time": "18:00",
+                 *       "time_zone": "America/Costa_Rica",
+                 *       "max_credits": 50,
+                 *       "email": true
+                 *     }
+                 */
+                "application/json": {
+                    /** @description One of kinds in GET /schedules: task (a task of the AI), dashboard, or one of the application */
+                    kind: string;
+                    /** @description The id of the task or of the dashboard */
+                    target_id: string;
+                    /** @description task: { values: { blank: value }, tier? }; dashboard: { period?, from?, to?, file? } (file: xlsx, pdf or pptx, it goes with the email) */
+                    options?: Record<string, never>;
+                    /** @enum {string} */
+                    frequency: "daily" | "weekly" | "monthly";
+                    /** @description weekly: one or more days, 1 (Monday) to 7 (Sunday); monthly: one day, 1 to 31 (a shorter month: its last day) */
+                    days?: number[];
+                    /** @description The hour on the clock of time_zone */
+                    time: string;
+                    /** @description America/Costa_Rica */
+                    time_zone: string;
+                    /** @description Only a kind that spends: the most credits one time may use (default AI.AGENTS.DEFAULT_MAX_CREDITS) */
+                    max_credits?: number | null;
+                    /** @description Also tell me by email (default true); in the app always */
+                    email?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "3",
+                     *         "kind": "task",
+                     *         "target_id": "pending-summary",
+                     *         "options": {
+                     *           "values": {},
+                     *           "tier": "standard"
+                     *         },
+                     *         "frequency": "weekly",
+                     *         "days": [
+                     *           1,
+                     *           3,
+                     *           5
+                     *         ],
+                     *         "time": "18:00",
+                     *         "time_zone": "America/Costa_Rica",
+                     *         "max_credits": 50,
+                     *         "email": true,
+                     *         "title": "Summary of what is pending",
+                     *         "active": true,
+                     *         "off_reason": null,
+                     *         "next_run_at": "2026-12-17T00:00:00.000Z",
+                     *         "last": {
+                     *           "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *           "status": "done",
+                     *           "reason": null,
+                     *           "link": "/ai/chat/4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *           "credits": 12,
+                     *           "by_hand": false,
+                     *           "created_date": "2026-12-15T00:00:04.000Z",
+                     *           "finished_date": "2026-12-15T00:00:21.000Z"
+                     *         }
+                     *       },
+                     *       "info": "Change one of my schedules"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteSchedulesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "3",
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Delete one of my schedules"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putSchedulesByIdActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "active": false
+                 *     }
+                 */
+                "application/json": {
+                    active: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "3",
+                     *         "kind": "task",
+                     *         "target_id": "pending-summary",
+                     *         "options": {
+                     *           "values": {},
+                     *           "tier": "standard"
+                     *         },
+                     *         "frequency": "weekly",
+                     *         "days": [
+                     *           1,
+                     *           3,
+                     *           5
+                     *         ],
+                     *         "time": "18:00",
+                     *         "time_zone": "America/Costa_Rica",
+                     *         "max_credits": 50,
+                     *         "email": true,
+                     *         "title": "Summary of what is pending",
+                     *         "active": false,
+                     *         "off_reason": null,
+                     *         "next_run_at": null,
+                     *         "last": {
+                     *           "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *           "status": "done",
+                     *           "reason": null,
+                     *           "link": "/ai/chat/4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *           "credits": 12,
+                     *           "by_hand": false,
+                     *           "created_date": "2026-12-15T00:00:04.000Z",
+                     *           "finished_date": "2026-12-15T00:00:21.000Z"
+                     *         }
+                     *       },
+                     *       "info": "Turn one of my schedules on or off"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postSchedulesByIdRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "3",
+                     *         "kind": "task",
+                     *         "target_id": "pending-summary",
+                     *         "options": {
+                     *           "values": {},
+                     *           "tier": "standard"
+                     *         },
+                     *         "frequency": "weekly",
+                     *         "days": [
+                     *           1,
+                     *           3,
+                     *           5
+                     *         ],
+                     *         "time": "18:00",
+                     *         "time_zone": "America/Costa_Rica",
+                     *         "max_credits": 50,
+                     *         "email": true,
+                     *         "title": "Summary of what is pending",
+                     *         "active": true,
+                     *         "off_reason": null,
+                     *         "next_run_at": "2026-12-17T00:00:00.000Z",
+                     *         "last": {
+                     *           "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *           "status": "queued",
+                     *           "reason": null,
+                     *           "link": null,
+                     *           "credits": 0,
+                     *           "by_hand": true,
+                     *           "created_date": "2026-12-15T00:00:04.000Z",
+                     *           "finished_date": null
+                     *         }
+                     *       },
+                     *       "info": "Run one of my schedules now"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getSchedulesByIdRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "runs": [
+                     *           {
+                     *             "id": "8c1f0a52-6f1e-4d0b-9f43-0c4f1f9d2a11",
+                     *             "status": "done",
+                     *             "reason": null,
+                     *             "link": "/ai/chat/4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *             "credits": 12,
+                     *             "by_hand": false,
+                     *             "created_date": "2026-12-15T00:00:04.000Z",
+                     *             "finished_date": "2026-12-15T00:00:21.000Z"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The last times of one of my schedules"
                      *     }
                      */
                     "application/json": {

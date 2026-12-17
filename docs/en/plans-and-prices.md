@@ -19,12 +19,14 @@ name, description, the final price in US dollars, how often it renews, limits, c
   | You sell                                     | What the selector offers            |
   | -------------------------------------------- | ----------------------------------- |
   | Pro monthly and yearly                       | Monthly · Yearly                    |
+  | Pro monthly, every 6 months and yearly       | Monthly · Yearly · Every 6 months   |
   | Pro monthly and for life                     | Monthly · One-time payment          |
   | Pro monthly and yearly, Agency only for life | Monthly · Yearly · One-time payment |
   | Every plan with one price                    | No selector                         |
 
   Two active prices of one plan with the same period (two monthly ones) are the same option, and only the first one is shown: archive the
-  old one.
+  old one. When paying several months costs less than paying month by month, a line beside the selector says it: «Save up to 20% paying
+  several months» (see [the discounts](#discounts-for-paying-several-months)).
 
 - **The card that stands out ("Most chosen").** The backend has no such flag, so the web follows the usual layout of a
   price page: with three plans, the one in the middle; with two, the one that is not the plan everybody starts with;
@@ -60,17 +62,55 @@ again on the server.
 1. **Plans** lists every plan with its status (on sale or archived), whether it is shown on the price page, the default
    one, the cheapest price and the subscribers (with how many are in trial). Search by name or code; filter by status or
    by "shown on the price page".
-2. **New plan** opens a full page. Fill: **name**, **code** (lower case letters, digits, `-` or `_`; it never changes
-   after the plan is created), description, whether it is **shown on the price page**, whether it is **the plan
-   everybody starts with**, **limits** (what is limited, how much, per day, week, month or in total), **features**
-   (type a name, press Enter) and, if the credits module is on, **credits** per period. With the module `ai`, the
-   section **Artificial intelligence** sets what the plan brings of the AI and checks that it cannot lose money: see
-   [AI](ai.md).
+2. **New plan** opens a full page, in this order:
+
+   | Section                     | What you fill in                                                                                                                                                                                                     |
+   | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Basics**                  | **Name**, **code** (lower case letters, digits, `-` or `_`; it never changes after the plan is created), description, whether it is **shown on the price page** and whether it is **the plan everybody starts with** |
+   | **Translations**            | The name and the description in the other languages: [below](#the-texts-in-other-languages)                                                                                                                          |
+   | **Limits**                  | **People per company**, **Client workspaces**, and any other limit of your app: [below](#the-limits-people-client-workspaces-and-your-own)                                                                           |
+   | **Features**                | Parts of your app that only some plans open. Type the name your code asks for and press Enter                                                                                                                        |
+   | **Artificial intelligence** | With the module `ai`: the credits of each month, the pieces and the levels ([AI](ai.md#the-ai-of-a-plan-plan-editor)), and [whether the plan can lose money](#can-this-plan-lose-money)                              |
+   | **Other credits**           | Only if your app sells something else by credits: [below](#ai-credits-or-other-credits)                                                                                                                              |
+   | **First price**             | Optional. Leave the amount empty to make a free plan. With a monthly price, the [discounts for paying several months](#discounts-for-paying-several-months) are under it                                             |
+
 3. At the right, the **preview** is the same card as `/pricing`, with its selector when the plan has several prices, so you see what visitors will see while you type.
-4. Optionally type the **first price**. Leave the amount empty to make a free plan.
-5. **Create plan.** The plan is on the price page right away if it is public.
+4. **Create plan.** The plan is on the price page right away if it is public.
+
+**Not sure what a field is?** Each one has an **(i)** beside its name: what it is for, and an example. It opens by passing the mouse over
+it, with the keyboard or with a tap, and closes with Escape or a tap outside. The prices and the [coupons](platform-payments.md#coupons)
+have it too.
 
 On a phone the sections fold under their titles and the save bar stays at the bottom.
+
+## The limits: people, client workspaces and your own
+
+Two limits are the same in almost every app, so they have a field of their own:
+
+| Field                  | What it says                                                                                        | Left empty                    | When it is shown                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------- |
+| **People per company** | The most people a company may have on this plan. The members count, and the invitations waiting too | No maximum                    | When the backend counts people (`TENANCY.SEATS`)               |
+| **Client workspaces**  | How many workspaces of their own clients an agency may open, each with its people and data apart    | It is not a plan for agencies | When the app has [agencies](branding-and-agency.md#the-agency) |
+
+_Example._ Pro has **People per company** 10. Acme has 9 people and one invitation waiting: it is full. To invite somebody else, it
+changes plan or cancels the invitation. And Agency has **Client workspaces** 25: a workspace that is paused does not count.
+
+- **With a price per person, People per company does not count**: the company has the people it pays for. See
+  [charging per seat](#charging-per-seat-per-person).
+- **Any other limit** goes with **Add another limit**: a name that your code asks for (`exports`), how many, and when the count starts
+  again: each day, week, month, or **In total**, which never starts again. Writing it here limits nothing by itself: your code asks.
+
+## AI credits or other credits?
+
+|                     | **AI credits each month** (section Artificial intelligence)                                             | **Other credits**                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| What they are for   | Questions, agents and what runs by itself: they are spent when the AI answers                           | Something else your app sells by units, for example SMS                               |
+| Who takes them off  | Tenshi, by itself, with what each answer cost                                                           | Your code, when it delivers the thing                                                 |
+| When they are given | Every month, also in a plan paid by the year                                                            | Tenshi keeps how many the plan gives and shows them on its card; your code gives them |
+| What else they have | What is kept for the next month, the overage and the check of [losing money](#can-this-plan-lose-money) | Only the kind (`sms`) and how many                                                    |
+
+**Which one do I choose?** AI credits, if your app has AI. Other credits, almost never: leave it empty unless you really sell that
+other thing. Writing `ai` there is refused, because it already has its section.
 
 ## Price types: which one do I pick?
 
@@ -93,12 +133,77 @@ charge a hundred times bigger.
 Industry standard: recurring prices (monthly and yearly) are the norm for SaaS; a yearly price a bit under twelve monthly
 ones is a common way to keep customers longer; lifetime deals are a known tactic but rarer, because they stop income.
 
+## Discounts for paying several months
+
+A customer who pays 6 or 12 months at once pays less for each one. You only type the percentage, and the web works out the price.
+
+**Step by step**, with Pro at $20 a month:
+
+1. In the plan, under its monthly price, find **Discount for paying several months**.
+2. **6 months, % off**: type `10`. Under it: «They pay $108 and save $12.»
+3. **12 months, % off**: type `20`. Under it: «They pay $192 and save $48.»
+4. In a new plan they are saved with **Create plan**. In one that exists, press **Put the discount on sale**.
+
+| The customer pays | Sum                 | Pays | Each month comes to |
+| ----------------- | ------------------- | ---- | ------------------- |
+| Month by month    | $20                 | $20  | $20                 |
+| Every 6 months    | $20 × 6, less 10 %  | $108 | $18                 |
+| Every year        | $20 × 12, less 20 % | $192 | $16                 |
+
+- **It is a price like the others.** 6 months is a price that renews every 6 months, and 12 months is the yearly one. It is on the price
+  page for everyone, and who buys it keeps paying it when it renews.
+- It copies the currency, the charge per person and the free trial of the monthly price. Without a monthly price there is nothing to
+  count from: add it first.
+- The percentage is a whole number from 1 to 90. Empty is no discount.
+- **To change one that is already on sale**, archive that price and type the new one. The field is off until then, and says so.
+- **Too big a discount is refused** when the plan gives AI: a customer who pays 12 months gets the credits of every month just the same.
+  See [Can this plan lose money?](#can-this-plan-lose-money).
+
+### Which one do I choose: a discount or a coupon?
+
+|                  | Discount for paying several months                      | [Coupon](platform-payments.md#coupons)                                              |
+| ---------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Who gets it      | Everyone who pays 6 or 12 months                        | Who has the code                                                                    |
+| Where it is seen | On the price page, always                               | Nowhere: you give the code in an email or a campaign                                |
+| How long         | While they keep that price                              | What you decide: one payment, some, or forever, with a last day and a limit of uses |
+| Pick it for      | The offer you always have: «pay the year and save 20 %» | A campaign, a friend, an apology: «SUMMER20, until the 31st»                        |
+
+Start with the discount of 12 months: it is the one almost every SaaS has, and it brings the money of the year at the start. Use coupons
+for what has an end. Both can be used at once, and then the coupon comes off the price that already has the discount: look at the total
+before you give one.
+
+## Can this plan lose money?
+
+The AI costs you money each time it answers. A plan that gives many credits for a low price can cost more than it brings. In the section
+**Artificial intelligence** of the editor, the panel **Can this plan lose money?** does the sum while you type:
+
+_Example._ «The most its AI can cost: $4.20 of $20 (21%).» It is the worst case: every credit of the month spent in the most expensive model
+of the plan. With a limit of 35 % (`AI.MARGIN.PLAN_MAX_PERCENT`), it says **Good**.
+
+| It says          | It means                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Good**         | It is under the limit, or the plan gives no AI credits                                                                                          |
+| **Too high**     | It is over it, or the plan is paid once and gives AI credits: **it will be refused**. Give fewer credits, raise the price or lower the discount |
+| **After saving** | The price is not in dollars: the backend checks it when you save                                                                                |
+
+It looks at **one month of the cheapest way of paying**, because the credits are given every month. With the discounts of the example,
+that is the yearly one: $192 ÷ 12 = $16 a month, not $20. So a discount can turn a good plan into one that is refused. The panel counts the
+discounts while you type them, in a new plan and in one that exists, before you put them on sale.
+
+If one is too big, it is not put on sale and the page says which one it was and why: «The discount for 12 months, $48 per year, was not put
+on sale. With this price, the AI of the plan could cost more than it leaves. Raise the price, lower the discount or give fewer credits.»
+
+A plan paid once cannot give AI credits every month: the panel says **Too high** as soon as you choose **Paid once**. Sell its AI in packs.
+
+The rest of what a plan brings of the AI is in [AI](ai.md#can-this-plan-lose-money).
+
 ## Charging per seat (per person)
 
 **A seat is the place of one person. If a company buys 5 seats, 5 people come in.** When you create a price, the option
 **Charged** has two answers:
 
-- **Per company.** One price, however many people it has. How many fit is said by the limit of the plan.
+- **Per company.** One price, however many people it has. How many fit is said by **People per company**, in the limits of the plan; the
+  price itself says it too: «One price, up to 10 people.»
 - **Per person.** The amount is what **one** person costs in each period. The company chooses how many and pays for each
   one. In that plan the limit of people does not count: as many fit as seats were bought.
 
@@ -177,6 +282,11 @@ archived plan takes no new prices.
 - "A plan with this code already exists": codes are unique, even for archived plans.
 - "Someone already uses this price": archive it and add a new one.
 - "The plan everybody starts with cannot be archived": make another plan the default first.
+- "With this price, the AI of the plan could cost more than it leaves…": raise the price, lower the discount or give fewer
+  credits. See [Can this plan lose money?](#can-this-plan-lose-money).
+- "The plan and its monthly price were saved. The discount for 12 months, $48 per year, was not put on sale.": a new plan is
+  saved before its prices, so its page opens and says what was saved, which price was refused and why. Add it there, under
+  **Prices**.
 
-The backend gives no stable code for these, so the web names the case from what you were doing and writes its own text
-(the message of the backend never reaches the screen).
+The one of the AI has a stable code in the backend (`ai_at_a_loss`). The first three do not, so the web names the case from
+what you were doing. In every case the web writes its own text (the message of the backend never reaches the screen).

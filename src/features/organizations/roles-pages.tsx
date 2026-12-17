@@ -1,5 +1,5 @@
 import { Plus, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Button, EmptyState, ErrorState, LoadError, PageHeader } from "@/components/ui";

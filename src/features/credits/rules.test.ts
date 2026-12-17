@@ -23,6 +23,7 @@ const wallet = (patch: Partial<WalletView> = {}): WalletView => ({
   balance: 1000,
   reserved: 100,
   available: 900,
+  total: 1000,
   expiringSoon: [],
   ...patch,
 });
@@ -35,8 +36,8 @@ describe("the prices of the actions", () => {
   });
 
   it("the name of an action comes from the price list, else its code", () => {
-    const prices = [{ code: "export_pdf", name: "Export to PDF" }];
-    expect(actionNameOf("export_pdf", prices)).toBe("Export to PDF");
+    const prices = [{ code: "product_description", name: "Write a product description" }];
+    expect(actionNameOf("product_description", prices)).toBe("Write a product description");
     expect(actionNameOf("old_report", prices)).toBe("old_report");
     expect(actionNameOf(null, prices)).toBeNull();
   });

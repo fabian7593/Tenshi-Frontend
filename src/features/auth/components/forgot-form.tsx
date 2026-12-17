@@ -2,7 +2,7 @@
 
 import { MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useActionState } from "react";
 import { Button, EmptyState, Field, InlineAlert, Input } from "@/components/ui";
 import { forgotPasswordAction } from "../actions/recover";

@@ -4,8 +4,10 @@ import { envelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import {
+  APP_LEVELS,
   KNOWLEDGE_KINDS,
   KNOWLEDGE_MODES,
+  UNAVAILABLE_REASONS,
   type KnowledgePolicy,
   type KnowledgeRule,
   type KnowledgeView,
@@ -13,14 +15,15 @@ import {
 
 /**
  * 4c, what the AI may use (backend 3.1.19): `GET /ai/knowledge` (each kind with its mode, default, whether it exists
- * here and whether it is locked) and `PUT /ai/knowledge` (the policy of the company, permission `ai.knowledge`).
+ * here and whether it is locked) and `PUT /ai/knowledge` (the policy of the company, permission `ai.knowledge`). 5b
+ * (backend 3.1.23): the app is one more kind, with what it may do and the levels of AI whose model may use it.
  */
 
 const ruleWire = z.object({
   mode: z.enum(KNOWLEDGE_MODES),
   default: z.boolean(),
   available: z.boolean(),
-  unavailable_reason: z.enum(["no_rag", "no_provider", "not_in_plan"]).nullish(),
+  unavailable_reason: z.enum(UNAVAILABLE_REASONS).nullish(),
   locked: z.boolean(),
   value: z.boolean(),
 });
@@ -29,10 +32,15 @@ const viewWire = z.object({
   sources: ruleWire,
   general: ruleWire,
   web: ruleWire,
+  app: ruleWire.extend({
+    level: z.enum(APP_LEVELS),
+    tiers: z.record(z.string(), z.boolean()).nullish(),
+  }),
   scope: z.enum(["company", "platform"]),
   custom: z.boolean(),
   can_edit: z.boolean(),
   web_credits: z.number().nullish(),
+  web_source: z.string().nullish(),
   updated_date: z.string().nullish(),
 });
 
@@ -46,11 +54,19 @@ const ruleOf = (wire: z.infer<typeof ruleWire>): KnowledgeRule => ({
 });
 
 const viewOf = (wire: z.infer<typeof viewWire>): KnowledgeView => ({
-  rules: { sources: ruleOf(wire.sources), general: ruleOf(wire.general), web: ruleOf(wire.web) },
+  rules: {
+    sources: ruleOf(wire.sources),
+    general: ruleOf(wire.general),
+    web: ruleOf(wire.web),
+    app: ruleOf(wire.app),
+  },
+  appLevel: wire.app.level,
+  appTiers: wire.app.tiers ?? {},
   scope: wire.scope,
   custom: wire.custom,
   canEdit: wire.can_edit,
   webCredits: wire.web_credits ?? 0,
+  webSource: wire.web_source === "wikipedia" ? "wikipedia" : "web",
   updatedAt: wire.updated_date ?? null,
 });
 
@@ -72,7 +88,11 @@ export async function putKnowledge(
   const body = Object.fromEntries(
     KNOWLEDGE_KINDS.map((kind) => [
       kind,
-      { mode: policy[kind].mode, default: policy[kind].mode === "choice" && policy[kind].default },
+      {
+        mode: policy[kind].mode,
+        default: policy[kind].mode === "choice" && policy[kind].default,
+        ...(kind === "app" ? { level: policy.app.level } : {}),
+      },
     ]),
   );
   const result = await tenshi().request({

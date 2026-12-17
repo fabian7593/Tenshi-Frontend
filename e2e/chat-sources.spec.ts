@@ -72,7 +72,7 @@ test.describe("the sources in the chat (/ai/chat)", () => {
     });
     const chip = page.getByTestId("chat-attachment");
     await expect(chip).toContainText("Supplier contract.md");
-    await expect(page).toHaveURL(/\/ai\/chat\/conv-\d+$/);
+    await expect(page).toHaveURL(/\/ai\/chat\/(conv-\d+|[0-9a-f-]{36})$/);
     // Read once while it is being prepared, then ready by itself
     await expect(chip.getByTestId("chat-attachment-save")).toBeVisible({ timeout: 15_000 });
     await chip.getByTestId("chat-attachment-save").click();

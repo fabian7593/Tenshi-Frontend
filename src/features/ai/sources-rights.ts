@@ -12,3 +12,10 @@ export function managesSources(context: SessionContext): boolean {
 export function addsSources(context: SessionContext): boolean {
   return managesSources(context) && can(context, "rag.create");
 }
+
+/** Who takes the files of the sources away (3.1.27): a person alone always; in a company, who holds `rag.download`. */
+export function downloadsSources(context: SessionContext): boolean {
+  return (
+    can(context, "rag.get_by_id") && (context.tenancy !== "multi" || can(context, "rag.download"))
+  );
+}

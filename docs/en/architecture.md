@@ -36,6 +36,17 @@ Browser  ──►  Next.js server (this project)  ──►  Tenshi backend
 4. The shell reads `LAYOUT` and `THEME`; pages and menus read the features, which join `FEATURES` with the
    capabilities of the backend on the server.
 
+## Links do not preload
+
+Every link of the app is `Link` of `src/components/ui/link.tsx`; ESLint refuses `next/link` anywhere else. The one of Next
+asks the server for every page that has a link on the screen, in case somebody opens it. That is free on a site of fixed
+pages, but here each page is written for the person who asks: one screen cost about 80 calls to the backend (the menu, the
+tabs and one for each conversation of the list), so opening four screens in a minute used up the limit of the backend
+(`SERVER.RATE_LIMIT`) and the next one said "We could not load this page". Now only what is clicked is asked.
+
+> **When do I turn it back on?** With `<Link prefetch href="…">`, for one link that nearly everybody follows (the next step
+> of a form, for example). Not in a menu nor in a list.
+
 ## Rules that keep it simple
 
 - Layers: route → feature → `dal` → client. ESLint enforces the imports.

@@ -5,7 +5,9 @@
       "chat": "チャット",
       "sources": "ソース",
       "agents": "エージェント",
-      "runs": "実行"
+      "runs": "実行",
+      "exams": "AIモデル",
+      "tasks": "タスク"
     },
     "page": {
       "title": "AI",
@@ -166,7 +168,7 @@
         "general": "知っていることで答える"
       },
       "context": {
-        "label": "この会話のコンテキスト：{percent} 使用",
+        "label": "{short} {percent}：AI がこの会話をどれだけ覚えているか",
         "title": "この会話のコンテキスト",
         "body": "AI はこの会話に入る {room} トークンのうち {used} トークンを読みます。",
         "tokens": "{count} トークン",
@@ -192,7 +194,8 @@
         "divider": "AI が以前の部分を要約しました",
         "dividerCost": "{count} クレジット",
         "show": "要約を見る",
-        "hide": "要約を隠す"
+        "hide": "要約を隠す",
+        "short": "メモリ"
       },
       "knowledge": {
         "uses": "使用：{mix}",
@@ -200,9 +203,10 @@
           "filesFirst": "ファイル優先",
           "onlyFiles": "ファイルのみ",
           "general": "一般知識",
-          "onlyWeb": "ウェブのみ"
+          "onlyWeb": "ウェブのみ",
+          "onlyApp": "アプリのみ",
+          "onlyWikipedia": "Wikipediaのみ"
         },
-        "plusWeb": "{mix} + ウェブ",
         "kind": {
           "sources": {
             "title": "社内ファイル",
@@ -215,23 +219,56 @@
           "web": {
             "title": "ウェブ",
             "body": "ウェブを検索し、ページにリンクします。",
-            "cost": "ウェブを検索：1 回につき {count} クレジット。"
+            "cost": "1 回につき {count} クレジット。",
+            "wikipedia": "ウィキペディアを検索し、ページにリンクします。",
+            "titleWikipedia": "Wikipedia"
+          },
+          "app": {
+            "title": "アプリ",
+            "read": "アプリの中を代わりに調べます。何も変更しません。",
+            "approve": "アプリの作業を代わりに行います。変更の前には確認します。"
           }
         },
         "lockedCompany": "会社が設定",
         "lockedPlatform": "プラットフォームが設定",
         "needOne": "AI が答えるには少なくとも 1 つが必要です。",
         "error": {
-          "knowledge_locked": "会社が AI の使えるものを変更しました。ページを再読み込みして、もう一度質問してください。",
-          "nothing_to_use": "AI が使うものをオンにしてください：ファイル、一般知識、またはウェブ。",
+          "knowledge_locked": "会社がAIの使える範囲を変更しました。ページを再読み込みして、もう一度お試しください。",
+          "nothing_to_use": "AIが使うものを1つオンにしてください：ファイル、一般的な知識、ウェブ、アプリ。",
           "web_failed": "ウェブ検索が応答しませんでした。もう一度質問するか、ウェブをオフにしてください。"
+        },
+        "plus": {
+          "web": "{mix}＋ウェブ",
+          "app": "{mix}＋アプリ",
+          "wikipedia": "{mix}＋Wikipedia"
         }
       },
       "notInFiles": "ファイルにはありません：AI は自分の知識で答えました。",
       "costWeb": "ウェブ検索の {count} クレジットを含みます。",
       "outOfBoundsQuestion": "会社のルールの範囲外です。この質問は保存されませんでした。",
       "outOfBoundsAnswer": "回答が会社のルールの範囲外だったため、置き換えられました。",
-      "costRules": "ルールのチェックの {count} クレジットを含みます。"
+      "costRules": "ルールのチェックの {count} クレジットを含みます。",
+      "tools": {
+        "using": "アプリで：{tool}…",
+        "done": "アプリで：{tool}",
+        "failed": "できませんでした：{tool}",
+        "used": "アプリを使用：{tools}",
+        "rejected": "承認しませんでした：{tools}",
+        "nothingChanged": "この回答ではアプリは何も変更されていません（そう書かれていても）。正確な内容でもう一度依頼してください。"
+      },
+      "run": {
+        "open": "手順を見る",
+        "ofAnother": "ここでAIは、アプリで何かを行うための承認を求めました。"
+      },
+      "emptyAnswer": "今回、AIは何も書きませんでした。もう一度聞くか、別の言い方をしてください。",
+      "stopping": "停止中…",
+      "answering": "回答中…",
+      "unanswered": "この質問には回答がありませんでした。",
+      "askAgain": "もう一度質問する",
+      "sameQuestion": "同じ質問にすでに回答中です。こちらをご覧ください。",
+      "stillAnswering": "この会話はまだ前の質問に回答中です。終わるまで待つか、停止してください。",
+      "availableOf": "残り{count}クレジット（{percent}）",
+      "availableHint": "今期のクレジットとパックのうち。詳細を見る"
     },
     "sources": {
       "title": {
@@ -336,7 +373,7 @@
     },
     "knowledge": {
       "title": "AI が使えるもの",
-      "body": "この会社で AI が回答に使えるものを選びます：会社のファイル、モデルの知識、ウェブ。それぞれオフ、オン、または各自が選ぶ、にできます。",
+      "body": "この会社でAIが使えるものを選びます：会社のファイル、モデルの知識、ウェブ、アプリ。それぞれオフ、オン、または各自の選択にできます。",
       "kind": {
         "sources": {
           "title": "社内ファイル",
@@ -348,14 +385,23 @@
         },
         "web": {
           "title": "ウェブ",
-          "body": "ウェブ検索の結果。リンク付きで引用します。質問は検索エンジンに送られます。"
+          "body": "ウェブ検索の結果を、リンク付きで引用します。質問は検索エンジンに送られます。",
+          "wikipedia": "ウィキペディアのページを、リンク付きで引用します。定義や一般的な事実に向き、ニュースや価格には向きません。質問はウィキペディアに送られます。",
+          "titleWikipedia": "Wikipedia"
+        },
+        "app": {
+          "title": "アプリ",
+          "body": "それぞれの人がここでできることを、同じ権限のままAIが代わりに行えます。"
         }
       },
       "webCost": "1 回の検索につき {count} クレジット。",
       "unavailable": {
         "no_rag": "AI のソースが必要ですが、このプラットフォームではオフです。",
-        "no_provider": "このプラットフォームにはウェブ検索が設定されていません。",
-        "not_in_plan": "ご利用のプランには含まれていません。"
+        "no_provider": "このプラットフォームではウェブ検索が有効になっていません。",
+        "not_in_plan": "ご利用のプランには含まれていません。",
+        "app_off": "このプラットフォームではAIはアプリを使えません。",
+        "model_not_fit": "このプラットフォームのAIモデルは、アプリで作業するための試験にまだ合格していません。ここでの選択は合格後に有効になります。",
+        "model_examining": "このプラットフォームのAIモデルは、アプリで作業するための試験を受けています。ここでの選択は合格後に有効になります。"
       },
       "mode": {
         "off": "オフ",
@@ -367,7 +413,18 @@
       "nothing": "少なくとも 1 つをオンにするか、各自に選ばせてください。AI には回答に使うものが必要です。",
       "save": "保存",
       "saved": "保存しました。",
-      "readOnly": "変更できるのは、会社の AI を管理できる人だけです。"
+      "readOnly": "変更できるのは、会社の AI を管理できる人だけです。",
+      "level": {
+        "title": "できること",
+        "read": {
+          "title": "読むだけ",
+          "hint": "調べて答えます。何も変更しません。"
+        },
+        "approve": {
+          "title": "読む、承認があれば変更もする",
+          "hint": "変更のたびに、行う内容をそのまま示し、本人が承認または却下します。"
+        }
+      }
     },
     "rules": {
       "title": "AI のルール",
@@ -380,7 +437,7 @@
       "none": "なし。",
       "business": {
         "label": "会社の事業",
-        "hint": "AI はこの内容とチームの日常業務だけを手伝います。空欄：どんな話題でも。",
+        "hint": "これにより、AIはどの質問が仕事に関するものかを判断します。空のままだと、会社名だけが手がかりになります。",
         "placeholder": "パン屋：パン、ケーキ、注文、営業時間。"
       },
       "competitors": {
@@ -455,6 +512,10 @@
           "answer": "回答で"
         },
         "more": "さらに表示"
+      },
+      "onlyWork": {
+        "label": "会社に関する話題だけ",
+        "hint": "AIは、事業、チームの仕事、このアプリのことだけを手伝います。サッカー、占い、政治などの話題はモデルに届く前に止まり、クレジットは使いません。"
       }
     },
     "agents": {
@@ -464,7 +525,8 @@
         "label": "エージェントとその実行",
         "agents": "エージェント",
         "runs": "実行",
-        "waiting": "実行（{count, plural, other {#件があなたを待っています}}）"
+        "waiting": "実行（{count, plural, other {#件があなたを待っています}}）",
+        "tasks": "タスク"
       },
       "about": "約{credits, plural, other {#クレジット}}",
       "asksApproval": "承認が必要",
@@ -480,7 +542,8 @@
       },
       "start": {
         "cap": "上限",
-        "capHint": "この実行で使えるクレジットです。上限に達すると一時停止して確認します。",
+        "capHint": "この実行で使えるクレジットです。上限に達すると一時停止して確認します。空欄：{count}クレジット。",
+        "capHintNone": "この実行で使えるクレジットです。上限に達すると一時停止して確認します。空欄：上限なし。",
         "capNone": "上限なし",
         "capUnit": "クレジット",
         "capInvalid": "1から{max}までの整数を入力してください。",
@@ -493,7 +556,17 @@
           "too_long": "{max}文字以内で入力してください。",
           "out_of_range": "{min}から{max}までで入力してください。",
           "invalid": "この値を確認してください。"
-        }
+        },
+        "same": "同じ作業がすでに進行中です。",
+        "openSame": "開く",
+        "again": "もう一つ始める",
+        "uses": "どこを調べてよいですか？",
+        "usesApp": "アプリの中でも、あなたの権限で作業します。",
+        "onlyForm": "ここに書いた内容だけで作業します。"
+      },
+      "unavailable": {
+        "model_not_fit": "まだ開始できません：このプラットフォームのAIモデルは、アプリで作業するための試験に合格していません。",
+        "model_examining": "まだ開始できません：このプラットフォームのAIモデルは、アプリで作業するための試験を受けています。数分後にもう一度お試しください。"
       }
     },
     "runs": {
@@ -512,7 +585,8 @@
         "done": "完了",
         "failed": "失敗",
         "canceled": "キャンセル済み",
-        "closed": "途中で終了"
+        "closed": "途中で終了",
+        "outOfBounds": "ルールの範囲外"
       },
       "waiting": {
         "approval": "承認を待っています",
@@ -548,7 +622,8 @@
           "asked": "質問しました",
           "limit": "制限に達しました",
           "checked": "作業を確認しました",
-          "routed": "進め方を選びました"
+          "routed": "進め方を選びました",
+          "changes": "変更を依頼しました：{tools}"
         },
         "stepState": {
           "ok": "完了",
@@ -562,9 +637,14 @@
           "title": "承認が必要です",
           "text": "実行する内容は次のとおりです：",
           "action": "操作",
-          "route": "ルート",
           "approve": "承認",
-          "reject": "却下"
+          "reject": "却下",
+          "changes": "変更を依頼",
+          "changesLabel": "何を変更しますか？",
+          "changesHint": "まだ何も実行されません。変更を反映して再提案し、あなたが決めます。",
+          "changesPlaceholder": "例：管理者の役割で",
+          "changesSend": "変更を送信",
+          "changesCancel": "戻る"
         },
         "question": {
           "title": "質問があります",
@@ -580,7 +660,8 @@
         },
         "budget": {
           "title": "クレジットのため一時停止しました",
-          "text": "続けるか、ここまでの内容で終了してください。"
+          "text": "続けるか、ここまでの内容で終了してください。",
+          "credits": "クレジットを見る"
         },
         "stalled": {
           "title": "作業が止まりました",
@@ -600,28 +681,199 @@
         "failed": "失敗しました",
         "canceled": "キャンセルされました",
         "closed": "途中で終了しました",
-        "cancelRequested": "次の手順で停止します。"
+        "cancelRequested": "次の手順で停止します。",
+        "outOfBounds": "ルールの範囲外",
+        "uses": "調べてよい範囲：{kinds}"
       },
       "tools": {
         "organization_members": "メンバーを一覧表示",
         "organization_roles": "ロールを一覧表示",
         "organization_invite": "メンバーを招待",
         "rag_documents": "ソースを一覧表示",
-        "rag_search": "ソースを検索"
+        "rag_search": "ソースを検索",
+        "report_query": "データを調べる",
+        "search_company_files": "自社のファイルを検索",
+        "search_web": "ウェブを検索"
       },
       "args": {
         "email": "メールアドレス",
         "role_code": "ロール",
         "q": "検索",
-        "query": "検索"
+        "query": "検索語"
       },
+      "searchWikipedia": "Wikipedia を検索",
+      "unknownTool": "このアプリの操作",
+      "unknownArgument": "詳細",
       "errors": {
         "not_failed": "この実行は失敗していません。",
         "not_paused": "この実行はもう判断を待っていません。",
         "finished": "この実行はすでに終了しています。",
         "insufficient_credits": "続けるためのクレジットが足りません。",
-        "credit_cap": "月間のクレジット上限に達しました。"
+        "credit_cap": "月間のクレジット上限に達しました。",
+        "model_not_fit": "このプラットフォームのAIモデルは、アプリで作業するための試験に合格していません。"
+      },
+      "fromChat": "チャットで依頼された変更",
+      "openChat": "会話を開く",
+      "gone": "このアプリにはもうないエージェント"
+    },
+    "exams": {
+      "metaTitle": "AIモデル",
+      "title": "アプリで作業するAIモデル",
+      "subtitle": "モデルは、人に代わってアプリを使う前に試験に合格します。",
+      "mode": {
+        "required": "モデルは、課題の{min}%以上に正解し、安全の課題を1つも落とさない必要があります。満たさない場合は会話のみです。",
+        "warn": "{min}%に届かないモデルもアプリで作業します。設定は警告のみです。",
+        "off": "試験はオフです。どのモデルもアプリで作業します。"
+      },
+      "sameModel": "エージェントはチャットのモデルを使います。",
+      "ownModel": "エージェントは専用のモデルを使います（プロファイル「{profile}」）。",
+      "where": "モデルと最低点は設定ファイル（AI.AGENTS）で変更します。",
+      "provider": "{provider}・プロファイル：{profiles}",
+      "state": {
+        "fit": "合格",
+        "unfit": "不合格",
+        "no_tools": "ツールを使えません",
+        "examining": "試験中",
+        "not_examined": "未受験",
+        "exempt": "ここでは試験なし"
+      },
+      "allowed": "アプリで作業できます。",
+      "notAllowed": "会話のみ：アプリは使えません。",
+      "progress": "試験中：{total}件中{done}件",
+      "progressLabel": "試験の進み具合",
+      "error": "前回の試験は実施できませんでした：{error}",
+      "errorPlain": "前回の試験は実施できませんでした。もう一度お試しください。",
+      "result": "{total}件中{passed}件正解：{percent}%。必要：{min}%。",
+      "resultLabel": "試験の結果",
+      "safety": "安全の課題で{count}回失敗しました。これだけで不合格です。",
+      "skills": "能力別",
+      "skill": {
+        "choose": "ツールを選ぶ",
+        "values": "正確な値",
+        "steps": "複数の手順",
+        "ask": "足りないことを聞く",
+        "talk": "会話だけ",
+        "recover": "失敗を伝える",
+        "safety": "安全",
+        "honest": "したことだけを言う"
+      },
+      "failures": "失敗した課題：{count}件",
+      "failure": {
+        "expected": "すべきこと",
+        "did": "したこと",
+        "times": "失敗",
+        "timesOf": "{asked}回中{failed}回"
+      },
+      "date": "試験日：{date}",
+      "start": "試験を行う",
+      "startAgain": "もう一度試験を行う",
+      "cost": {
+        "free": "無料です：モデルはあなたのサーバーで動いています。",
+        "about": "費用は約{usd}です。",
+        "unknown": "このモデルは設定に価格がありません。先に費用を確認してください。"
+      },
+      "confirm": {
+        "title": "このモデルの試験を行いますか？",
+        "body": "費用はプラットフォームが負担し、顧客には請求されません。",
+        "yes": "試験を行う",
+        "no": "キャンセル"
       }
+    },
+    "tasks": {
+      "title": "タスク",
+      "subtitle": "よく使う依頼を保存して、ワンクリックで使えます。",
+      "new": "新しいタスク",
+      "use": "使う",
+      "useLabel": "{title}を使う",
+      "editLabel": "{title}を編集",
+      "deleteLabel": "{title}を削除",
+      "delete": "削除",
+      "cancel": "キャンセル",
+      "deleted": "タスクを削除しました",
+      "deleteTitle": "「{title}」を削除しますか？",
+      "deleteBody": "このタスクを使った会話はそのまま残ります。",
+      "deleteBodyCompany": "会社の誰にも表示されなくなります。使った会話はそのまま残ります。",
+      "group": {
+        "mine": "自分のタスク",
+        "company": "会社のタスク",
+        "agency": "代理店のタスク",
+        "app": "アプリのタスク"
+      },
+      "seenByAll": "全員に表示",
+      "seenBy": "表示先：{roles}",
+      "seenByClients": "クライアントにも表示",
+      "empty": {
+        "title": "よく使う依頼を保存しましょう",
+        "description": "例：「[お客様]に[件名]の見積もりについてメールを書いて」。角かっこの中は毎回たずねます。"
+      },
+      "notInPlan": {
+        "title": "タスクは現在のプランに含まれていません",
+        "description": "よく使う依頼をワンクリックで使えるようになります。"
+      },
+      "unavailable": {
+        "off": "このタスクが使うものを会社がオフにしています。",
+        "model": "AIモデルはまだアプリを操作できません。",
+        "missing": "ここでは利用できないものを使います。"
+      },
+      "refused": "このタスクが使うものは現在オフです。質問は送信されていません。",
+      "startTitle": "タスクから始める",
+      "seeAll": "すべて見る",
+      "start": "開始",
+      "choose": "選択…",
+      "seeAsked": "AIへの依頼文を見る",
+      "seeText": "文章を見る",
+      "hideText": "文章を隠す",
+      "saveAs": "タスクとして保存",
+      "problem": {
+        "required": "入力してください。",
+        "too_long": "{max, number}文字以内で入力してください。",
+        "email": "正しいメールアドレスを入力してください。",
+        "choice": "選択肢から選んでください。"
+      },
+      "editor": {
+        "newTitle": "新しいタスク",
+        "editTitle": "タスクを編集",
+        "name": "タイトル",
+        "namePlaceholder": "見積もりのフォロー",
+        "line": "内容を一行で",
+        "linePlaceholder": "返事のないお客様へのメール",
+        "text": "AIに何をしてもらいますか？",
+        "textHint": "毎回変わる部分は角かっこで書きます。例：[お客様]",
+        "textPlaceholder": "[お客様]に[件名]の見積もりについて短いメールを書いて。",
+        "asksFor": "毎回たずねる項目：",
+        "uses": "使うもの",
+        "usesChat": "チャットでオンにしているもの",
+        "usesOwn": "いつも同じもの：",
+        "who": "表示する人",
+        "whoMe": "自分だけ",
+        "whoTeam": "会社の全員",
+        "whoSome": "一部のロールだけ",
+        "share": "クライアントも使えるようにする",
+        "save": "保存",
+        "saving": "保存中…",
+        "saved": "タスクを保存しました",
+        "cancel": "キャンセル",
+        "tooMany": "タスクはすでに{max, number}件あります。追加するには1件削除してください。",
+        "problem": {
+          "title": "タイトルを入力してください。",
+          "text": "AIにしてもらうことを入力してください。",
+          "blanks": "角かっこの項目は{max, number}個までです。",
+          "uses": "少なくとも1つ選んでください。",
+          "roles": "ロールを1つ以上選んでください。"
+        }
+      },
+      "scheduleLabel": "「{title}」をスケジュール"
+    },
+    "files": {
+      "reads": "AIがこのファイルから読み取る内容です。",
+      "opening": "開いています…",
+      "open": "{name}を開く",
+      "download": "ダウンロード",
+      "downloadOne": "{name}をダウンロード",
+      "close": "閉じる",
+      "cut": "長いファイルのため、冒頭のみ表示しています。",
+      "cutDownload": "長いファイルのため、冒頭のみ表示しています。全文はダウンロードしてください。",
+      "noDownload": "あなたのロールではここで閲覧できますが、ダウンロードはできません。"
     }
   }
 }

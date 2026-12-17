@@ -2,7 +2,7 @@
 
 import { Plus, Tag } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import {
   Button,

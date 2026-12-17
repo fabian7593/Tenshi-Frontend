@@ -47,6 +47,8 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [AI: levels, plans and monthly caps](docs/en/ai.md)                                   | [IA: niveles, planes y topes del mes](docs/es/ai.md)                                              |
 | [Notices: banner and usage bars](docs/en/notices.md)                                  | [Avisos: banner y barras de uso](docs/es/notices.md)                                              |
 | [Notifications: the bell and a version per language](docs/en/notifications.md)        | [Notificaciones: la campana y una versión por idioma](docs/es/notifications.md)                   |
+| [Reports and dashboards](docs/en/reports.md)                                          | [Reportes y tableros](docs/es/reports.md)                                                         |
+| [Scheduled: tasks and dashboards by themselves](docs/en/schedules.md)                 | [Programados: tareas y tableros que corren solos](docs/es/schedules.md)                           |
 | [The business panel (metrics)](docs/en/business-metrics.md)                           | [El panel de negocio (métricas)](docs/es/business-metrics.md)                                     |
 | [Deployment](docs/en/deployment.md)                                                   | [Despliegue](docs/es/deployment.md)                                                               |
 | [Testing](docs/en/testing.md)                                                         | [Pruebas](docs/es/testing.md)                                                                     |

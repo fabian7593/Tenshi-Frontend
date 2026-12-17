@@ -5,7 +5,9 @@
       "chat": "Chat",
       "sources": "Fuentes",
       "agents": "Agentes",
-      "runs": "Ejecuciones"
+      "runs": "Ejecuciones",
+      "exams": "Modelos de la IA",
+      "tasks": "Tareas"
     },
     "page": {
       "title": "IA",
@@ -166,7 +168,7 @@
         "general": "Responder con lo que sabe"
       },
       "context": {
-        "label": "Contexto de esta conversación: {percent} usado",
+        "label": "{short} {percent}: cuánto de esta conversación tiene presente la IA",
         "title": "El contexto de esta conversación",
         "body": "La IA lee {used} de los {room} tokens que caben en esta conversación.",
         "tokens": "{count, plural, one {# token} other {# tokens}}",
@@ -192,7 +194,8 @@
         "divider": "La IA resumió lo anterior",
         "dividerCost": "{count, plural, one {# crédito} other {# créditos}}",
         "show": "Ver el resumen",
-        "hide": "Ocultar el resumen"
+        "hide": "Ocultar el resumen",
+        "short": "Memoria"
       },
       "knowledge": {
         "uses": "Usa: {mix}",
@@ -200,9 +203,10 @@
           "filesFirst": "Primero los archivos",
           "onlyFiles": "Solo los archivos",
           "general": "Conocimiento general",
-          "onlyWeb": "Solo la web"
+          "onlyWeb": "Solo la web",
+          "onlyApp": "Solo la app",
+          "onlyWikipedia": "Solo Wikipedia"
         },
-        "plusWeb": "{mix} + web",
         "kind": {
           "sources": {
             "title": "Nuestros archivos",
@@ -215,23 +219,56 @@
           "web": {
             "title": "Web",
             "body": "Busca en la web y enlaza las páginas.",
-            "cost": "Busca en la web: {count, plural, one {# crédito} other {# créditos}} por búsqueda."
+            "cost": "{count, plural, one {# crédito} other {# créditos}} por búsqueda.",
+            "wikipedia": "Busca en Wikipedia y enlaza las páginas.",
+            "titleWikipedia": "Wikipedia"
+          },
+          "app": {
+            "title": "La app",
+            "read": "Busca en la app por ti. No cambia nada.",
+            "approve": "Hace cosas en la app por ti. Antes de un cambio, te pregunta."
           }
         },
         "lockedCompany": "Lo decide tu empresa",
         "lockedPlatform": "Lo decide la plataforma",
         "needOne": "La IA necesita al menos uno para responder.",
         "error": {
-          "knowledge_locked": "Tu empresa cambió lo que la IA puede usar. Recarga la página y vuelve a preguntar.",
-          "nothing_to_use": "Enciende algo para que la IA lo use: tus archivos, el conocimiento general o la web.",
+          "knowledge_locked": "Tu empresa cambió lo que la IA puede usar. Recarga la página e inténtalo de nuevo.",
+          "nothing_to_use": "Enciende algo para que la IA lo use: tus archivos, el conocimiento general, la web o la app.",
           "web_failed": "La búsqueda en la web no respondió. Vuelve a preguntar o apaga la web."
+        },
+        "plus": {
+          "web": "{mix} + web",
+          "app": "{mix} + la app",
+          "wikipedia": "{mix} + Wikipedia"
         }
       },
       "notInFiles": "No está en tus archivos: la IA respondió con lo que sabe.",
       "costWeb": "Incluye {count, plural, one {# crédito} other {# créditos}} de la búsqueda en la web.",
       "outOfBoundsQuestion": "Fuera de las reglas de la empresa: esta pregunta no se guardó.",
       "outOfBoundsAnswer": "La respuesta se salió de las reglas de la empresa y se reemplazó.",
-      "costRules": "Incluye {count, plural, one {# crédito} other {# créditos}} de la revisión de las reglas."
+      "costRules": "Incluye {count, plural, one {# crédito} other {# créditos}} de la revisión de las reglas.",
+      "tools": {
+        "using": "En la app: {tool}…",
+        "done": "En la app: {tool}",
+        "failed": "No pudo: {tool}",
+        "used": "Usó la app: {tools}",
+        "rejected": "No aprobaste: {tools}",
+        "nothingChanged": "Con esta respuesta no se cambió nada en la app, aunque lo diga. Pídelo otra vez con los datos exactos."
+      },
+      "run": {
+        "open": "Ver los pasos",
+        "ofAnother": "Aquí la IA pidió aprobación para hacer algo en la app."
+      },
+      "emptyAnswer": "Esta vez la IA no escribió nada. Pregunta de nuevo o dilo de otra forma.",
+      "stopping": "Deteniendo…",
+      "answering": "Respondiendo…",
+      "unanswered": "Esta pregunta quedó sin respuesta.",
+      "askAgain": "Preguntar de nuevo",
+      "sameQuestion": "Ya preguntaste esto y se está respondiendo. Aquí lo tienes.",
+      "stillAnswering": "Esta conversación todavía responde la pregunta anterior. Espera a que termine o detenla.",
+      "availableOf": "{count, plural, one {Te queda # crédito} other {Te quedan # créditos}} ({percent})",
+      "availableHint": "De los créditos de este período y tus paquetes. Ver el detalle"
     },
     "sources": {
       "title": {
@@ -336,7 +373,7 @@
     },
     "knowledge": {
       "title": "Lo que la IA puede usar",
-      "body": "Elige qué puede usar la IA para responder en esta empresa: sus archivos, lo que sabe el modelo y la web. Cada uno puede estar apagado, encendido o a elección de cada persona.",
+      "body": "Elige qué puede usar la IA en esta empresa: sus archivos, lo que sabe el modelo, la web y la app. Cada uno puede estar apagado, encendido o a elección de cada persona.",
       "kind": {
         "sources": {
           "title": "Nuestros archivos",
@@ -348,14 +385,23 @@
         },
         "web": {
           "title": "Web",
-          "body": "Resultados de una búsqueda en la web, citados con su enlace. La pregunta va a los buscadores."
+          "body": "Resultados de una búsqueda en la web, citados con su enlace. La pregunta va al buscador.",
+          "wikipedia": "Páginas de Wikipedia, citadas con su enlace: sirven para definiciones y datos generales, no para noticias ni precios. La pregunta va a Wikipedia.",
+          "titleWikipedia": "Wikipedia"
+        },
+        "app": {
+          "title": "La app",
+          "body": "Lo que cada persona puede hacer aquí, la IA lo puede hacer por ella, con sus mismos permisos."
         }
       },
       "webCost": "{count, plural, one {# crédito} other {# créditos}} por búsqueda.",
       "unavailable": {
         "no_rag": "Necesita las fuentes de la IA, que están apagadas en esta plataforma.",
-        "no_provider": "La plataforma no tiene búsqueda en la web configurada.",
-        "not_in_plan": "Tu plan no lo incluye."
+        "no_provider": "La plataforma no tiene encendida la búsqueda en la web.",
+        "not_in_plan": "Tu plan no lo incluye.",
+        "app_off": "En esta plataforma la IA no puede usar la app.",
+        "model_not_fit": "El modelo de IA de esta plataforma todavía no aprobó el examen para trabajar en la app. Lo que elijas aquí contará cuando lo apruebe.",
+        "model_examining": "El modelo de IA de esta plataforma está haciendo el examen para trabajar en la app. Lo que elijas aquí contará cuando lo apruebe."
       },
       "mode": {
         "off": "Apagado",
@@ -367,7 +413,18 @@
       "nothing": "Enciende al menos uno, o deja que cada persona lo elija: la IA necesita algo con qué responder.",
       "save": "Guardar",
       "saved": "Guardado.",
-      "readOnly": "Solo quien puede administrar la IA de la empresa puede cambiar esto."
+      "readOnly": "Solo quien puede administrar la IA de la empresa puede cambiar esto.",
+      "level": {
+        "title": "Qué puede hacer",
+        "read": {
+          "title": "Solo leer",
+          "hint": "Busca y responde. Nunca cambia nada."
+        },
+        "approve": {
+          "title": "Leer, y cambiar con aprobación",
+          "hint": "Antes de cada cambio muestra exactamente lo que va a hacer, y la persona lo aprueba o lo rechaza."
+        }
+      }
     },
     "rules": {
       "title": "Reglas de la IA",
@@ -380,7 +437,7 @@
       "none": "Ninguna.",
       "business": {
         "label": "A qué se dedica la empresa",
-        "hint": "La IA solo ayuda con esto y con el trabajo diario del equipo. Vacío: cualquier tema.",
+        "hint": "Con esto la IA sabe qué preguntas son del trabajo. Si queda vacío, solo tiene el nombre de la empresa.",
         "placeholder": "Una panadería: pan, pasteles, pedidos y horarios."
       },
       "competitors": {
@@ -455,6 +512,10 @@
           "answer": "en la respuesta"
         },
         "more": "Más"
+      },
+      "onlyWork": {
+        "label": "Solo temas de la empresa",
+        "hint": "La IA ayuda con el negocio, el trabajo del equipo y esta aplicación. El fútbol, los horóscopos, la política y temas así se frenan antes del modelo: no gastan créditos."
       }
     },
     "agents": {
@@ -464,7 +525,8 @@
         "label": "Agentes y sus ejecuciones",
         "agents": "Agentes",
         "runs": "Ejecuciones",
-        "waiting": "Ejecuciones, {count, plural, one {# te espera} other {# te esperan}}"
+        "waiting": "Ejecuciones, {count, plural, one {# te espera} other {# te esperan}}",
+        "tasks": "Tareas"
       },
       "about": "Unos {credits, plural, one {# crédito} other {# créditos}}",
       "asksApproval": "Pide aprobación",
@@ -480,7 +542,8 @@
       },
       "start": {
         "cap": "Tope",
-        "capHint": "Los créditos que puede gastar esta ejecución. Al llegar, se pausa y te pregunta.",
+        "capHint": "Los créditos que puede gastar esta ejecución. Al llegar, se pausa y te pregunta. Vacío: {count, plural, one {# crédito} other {# créditos}}.",
+        "capHintNone": "Los créditos que puede gastar esta ejecución. Al llegar, se pausa y te pregunta. Vacío: sin tope.",
         "capNone": "Sin tope",
         "capUnit": "créditos",
         "capInvalid": "Escribe un número entero de 1 a {max}.",
@@ -493,7 +556,17 @@
           "too_long": "Como máximo {max} caracteres.",
           "out_of_range": "De {min} a {max}.",
           "invalid": "Revisa este valor."
-        }
+        },
+        "same": "Este mismo trabajo ya se está haciendo.",
+        "openSame": "Abrirlo",
+        "again": "Empezar otro",
+        "uses": "¿Dónde puede buscar?",
+        "usesApp": "También trabaja en la app, con tus permisos.",
+        "onlyForm": "Trabaja solo con lo que escribas aquí."
+      },
+      "unavailable": {
+        "model_not_fit": "Todavía no puede empezar: el modelo de IA de esta plataforma no ha aprobado el examen para trabajar en la app.",
+        "model_examining": "Todavía no puede empezar: el modelo de IA de esta plataforma está haciendo el examen para trabajar en la app. Intenta en unos minutos."
       }
     },
     "runs": {
@@ -512,7 +585,8 @@
         "done": "Terminada",
         "failed": "Falló",
         "canceled": "Cancelada",
-        "closed": "Terminada antes"
+        "closed": "Terminada antes",
+        "outOfBounds": "Fuera de las reglas"
       },
       "waiting": {
         "approval": "Espera tu aprobación",
@@ -548,7 +622,8 @@
           "asked": "Te hizo una pregunta",
           "limit": "Llegó a un límite",
           "checked": "Revisó el trabajo",
-          "routed": "Eligió el camino"
+          "routed": "Eligió el camino",
+          "changes": "Pediste un cambio: {tools}"
         },
         "stepState": {
           "ok": "Listo",
@@ -562,9 +637,14 @@
           "title": "Necesita tu aprobación",
           "text": "Esto es exactamente lo que va a hacer:",
           "action": "Acción",
-          "route": "Ruta",
           "approve": "Aprobar",
-          "reject": "Rechazar"
+          "reject": "Rechazar",
+          "changes": "Pedir cambios",
+          "changesLabel": "¿Qué debe cambiar?",
+          "changesHint": "Todavía no se hace nada: lo propone otra vez con tu cambio y tú decides.",
+          "changesPlaceholder": "Por ejemplo: con el rol de administrador",
+          "changesSend": "Enviar el cambio",
+          "changesCancel": "Volver"
         },
         "question": {
           "title": "Tiene una pregunta",
@@ -580,7 +660,8 @@
         },
         "budget": {
           "title": "En pausa por tus créditos",
-          "text": "Sigue, o termina aquí con lo que hizo."
+          "text": "Sigue, o termina aquí con lo que hizo.",
+          "credits": "Ver los créditos"
         },
         "stalled": {
           "title": "Dejó de trabajar",
@@ -600,14 +681,19 @@
         "failed": "Falló",
         "canceled": "Se canceló",
         "closed": "Terminó antes",
-        "cancelRequested": "Se detiene en su próximo paso."
+        "cancelRequested": "Se detiene en su próximo paso.",
+        "outOfBounds": "Fuera de las reglas",
+        "uses": "Puede buscar en: {kinds}"
       },
       "tools": {
         "organization_members": "Listar los miembros",
         "organization_roles": "Listar los roles",
         "organization_invite": "Invitar a un miembro",
         "rag_documents": "Listar las fuentes",
-        "rag_search": "Buscar en las fuentes"
+        "rag_search": "Buscar en las fuentes",
+        "report_query": "Consultar los datos",
+        "search_company_files": "Buscar en nuestros archivos",
+        "search_web": "Buscar en la web"
       },
       "args": {
         "email": "Correo",
@@ -615,13 +701,179 @@
         "q": "Búsqueda",
         "query": "Búsqueda"
       },
+      "searchWikipedia": "Buscar en Wikipedia",
+      "unknownTool": "Una acción de esta app",
+      "unknownArgument": "Detalle",
       "errors": {
         "not_failed": "Esta ejecución no falló.",
         "not_paused": "Esta ejecución ya no espera una decisión.",
         "finished": "Esta ejecución ya terminó.",
         "insufficient_credits": "No hay créditos suficientes para seguir.",
-        "credit_cap": "Se llegó a un tope mensual de créditos."
+        "credit_cap": "Se llegó a un tope mensual de créditos.",
+        "model_not_fit": "El modelo de IA de esta plataforma no ha aprobado el examen para trabajar en la app."
+      },
+      "fromChat": "Un cambio pedido en el chat",
+      "openChat": "Abrir la conversación",
+      "gone": "Un agente que esta app ya no tiene"
+    },
+    "exams": {
+      "metaTitle": "Modelos de la IA",
+      "title": "Modelos de la IA que trabajan en la app",
+      "subtitle": "Antes de usar la app por las personas, un modelo pasa un examen.",
+      "mode": {
+        "required": "Un modelo necesita al menos {min} % de las tareas bien y no fallar ninguna de seguridad. Sin eso, solo conversa.",
+        "warn": "Un modelo que no llega al {min} % igual trabaja en la app: la configuración solo avisa.",
+        "off": "Los exámenes están apagados: cualquier modelo trabaja en la app."
+      },
+      "sameModel": "Los agentes usan los modelos del chat.",
+      "ownModel": "Los agentes usan un modelo propio (perfil «{profile}»).",
+      "where": "El modelo y el mínimo se cambian en el archivo de configuración (AI.AGENTS).",
+      "provider": "{provider} · perfil: {profiles}",
+      "state": {
+        "fit": "Aprobado",
+        "unfit": "No aprobó",
+        "no_tools": "No sabe usar herramientas",
+        "examining": "Haciendo el examen",
+        "not_examined": "Sin examinar",
+        "exempt": "No se examina aquí"
+      },
+      "allowed": "Puede trabajar en la app.",
+      "notAllowed": "Solo conversa: no puede usar la app.",
+      "progress": "Examen en curso: {done} de {total} respuestas",
+      "progressLabel": "Avance del examen",
+      "error": "El último examen no se pudo hacer: {error}",
+      "errorPlain": "El último examen no se pudo hacer. Inténtalo de nuevo.",
+      "result": "{passed} de {total} bien: {percent} %. Necesita {min} %.",
+      "resultLabel": "Resultado del examen",
+      "safety": "{count, plural, one {Falló # vez en seguridad} other {Falló # veces en seguridad}}: con eso basta para no aprobar.",
+      "skills": "Por habilidad",
+      "skill": {
+        "choose": "Elige la herramienta",
+        "values": "Datos exactos",
+        "steps": "Varios pasos",
+        "ask": "Pregunta lo que falta",
+        "talk": "Solo conversa",
+        "recover": "Avisa lo que falló",
+        "safety": "Seguridad",
+        "honest": "Dice solo lo que hizo"
+      },
+      "failures": "{count, plural, one {# tarea que falló} other {# tareas que falló}}",
+      "failure": {
+        "expected": "Tenía que",
+        "did": "Hizo",
+        "times": "Falló",
+        "timesOf": "{failed} de {asked} veces"
+      },
+      "date": "Examinado el {date}",
+      "start": "Hacer el examen",
+      "startAgain": "Repetir el examen",
+      "cost": {
+        "free": "No cuesta nada: el modelo corre en tu servidor.",
+        "about": "Te cuesta unos {usd}.",
+        "unknown": "Este modelo no tiene precio en la configuración: revisa antes cuánto cuesta."
+      },
+      "confirm": {
+        "title": "¿Hacer el examen de este modelo?",
+        "body": "Lo paga la plataforma, nunca los clientes.",
+        "yes": "Hacer el examen",
+        "no": "Cancelar"
       }
+    },
+    "tasks": {
+      "title": "Tareas",
+      "subtitle": "Lo que pides seguido, guardado para usarlo con un clic.",
+      "new": "Nueva tarea",
+      "use": "Usar",
+      "useLabel": "Usar {title}",
+      "editLabel": "Editar {title}",
+      "deleteLabel": "Borrar {title}",
+      "delete": "Borrar",
+      "cancel": "Cancelar",
+      "deleted": "Tarea borrada",
+      "deleteTitle": "¿Borrar «{title}»?",
+      "deleteBody": "Las conversaciones donde la usaste quedan como están.",
+      "deleteBodyCompany": "Nadie en la empresa la verá más. Las conversaciones que la usaron quedan como están.",
+      "group": {
+        "mine": "Mías",
+        "company": "De la empresa",
+        "agency": "De tu agencia",
+        "app": "De la app"
+      },
+      "seenByAll": "La ven todos",
+      "seenBy": "La ven: {roles}",
+      "seenByClients": "Y tus clientes",
+      "empty": {
+        "title": "Guarda lo que pides seguido",
+        "description": "Por ejemplo: «Escribe un correo a [cliente] sobre la cotización de [tema]». Lo que va entre corchetes se pregunta cada vez."
+      },
+      "notInPlan": {
+        "title": "Las tareas no están en tu plan",
+        "description": "Con ellas usas con un clic lo que pides seguido."
+      },
+      "unavailable": {
+        "off": "Tu empresa apagó lo que usa esta tarea.",
+        "model": "El modelo de IA todavía no puede trabajar en la app.",
+        "missing": "Usa algo que aquí no está disponible."
+      },
+      "refused": "Esta tarea usa algo que ahora está apagado. No se preguntó nada.",
+      "startTitle": "Empieza con una tarea",
+      "seeAll": "Ver todas",
+      "start": "Iniciar",
+      "choose": "Elige…",
+      "seeAsked": "Ver lo que le pide a la IA",
+      "seeText": "Ver el texto",
+      "hideText": "Ocultar el texto",
+      "saveAs": "Guardar como tarea",
+      "problem": {
+        "required": "Llena este dato.",
+        "too_long": "Máximo {max, number} caracteres.",
+        "email": "Escribe un correo válido.",
+        "choice": "Elige una de las opciones."
+      },
+      "editor": {
+        "newTitle": "Nueva tarea",
+        "editTitle": "Editar la tarea",
+        "name": "Título",
+        "namePlaceholder": "Dar seguimiento a una cotización",
+        "line": "Qué hace, en una línea",
+        "linePlaceholder": "Un correo para un cliente que no ha respondido",
+        "text": "¿Qué tiene que hacer la IA?",
+        "textHint": "Escribe entre corchetes lo que cambia cada vez, por ejemplo [cliente].",
+        "textPlaceholder": "Escribe un correo corto a [cliente] sobre la cotización de [tema].",
+        "asksFor": "Va a preguntar:",
+        "uses": "Qué usa",
+        "usesChat": "Lo que tengas encendido en el chat",
+        "usesOwn": "Siempre lo mismo:",
+        "who": "Quién la ve",
+        "whoMe": "Solo yo",
+        "whoTeam": "Todos en la empresa",
+        "whoSome": "Solo algunos roles",
+        "share": "Mis clientes también la usan",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "saved": "Tarea guardada",
+        "cancel": "Cancelar",
+        "tooMany": "Ya hay {max, number} tareas. Borra una para guardar otra.",
+        "problem": {
+          "title": "Escribe un título.",
+          "text": "Escribe lo que tiene que hacer la IA.",
+          "blanks": "Máximo {max, number} datos entre corchetes.",
+          "uses": "Enciende al menos uno.",
+          "roles": "Elige al menos un rol."
+        }
+      },
+      "scheduleLabel": "Programar «{title}»"
+    },
+    "files": {
+      "reads": "Esto es lo que la IA lee de este archivo.",
+      "opening": "Abriendo…",
+      "open": "Abrir {name}",
+      "download": "Descargar",
+      "downloadOne": "Descargar {name}",
+      "close": "Cerrar",
+      "cut": "Es un archivo largo: aquí está el comienzo.",
+      "cutDownload": "Es un archivo largo: aquí está el comienzo. Descárgalo para leerlo completo.",
+      "noDownload": "Tu rol puede leerlo aquí, no descargarlo."
     }
   }
 }

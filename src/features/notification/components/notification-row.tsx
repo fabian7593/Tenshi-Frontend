@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, CreditCard, Info, ShieldCheck, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { DropdownMenuItem, cn } from "@/components/ui";
 import { markReadAction, type BellItemView } from "../bell-actions";

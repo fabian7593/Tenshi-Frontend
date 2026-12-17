@@ -2,11 +2,13 @@
 
 import { BookPlus, FileText, Loader2, Paperclip, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, ConfirmDialog, IconButton } from "@/components/ui";
 import { attachmentPending, type ChatAttachment } from "../chat-rules";
 import type { KnowledgeChoice, KnowledgeKind, KnowledgeView } from "../knowledge-rules";
 import { SOURCE_ACCEPT } from "../sources-rules";
+import type { FileRef } from "../files-rules";
+import { FileReader } from "./file-reader";
 import { KnowledgePicker } from "./knowledge-picker";
 import type { useChatAttachments } from "./use-chat-attachments";
 
@@ -36,17 +38,20 @@ function AttachmentChip({
   attachment,
   canSave,
   working,
+  onOpen,
   onRemove,
   onSave,
 }: {
   attachment: ChatAttachment;
   canSave: boolean;
   working: boolean;
+  onOpen: () => void;
   onRemove: () => void;
   onSave: () => void;
 }) {
   const t = useTranslations("ai.chat.attach");
   const status = useTranslations("ai.sources.status");
+  const files = useTranslations("ai.files");
   const ready = attachment.status === "indexed";
   return (
     <li
@@ -58,9 +63,16 @@ function AttachmentChip({
       ) : (
         <FileText className="size-4 shrink-0 text-muted" aria-hidden />
       )}
-      <span className="min-w-0 truncate" title={attachment.name}>
+      <button
+        type="button"
+        className="min-w-0 truncate hover:underline"
+        title={attachment.name}
+        aria-label={files("open", { name: attachment.name })}
+        onClick={onOpen}
+        data-testid="chat-attachment-open"
+      >
         {attachment.name}
-      </span>
+      </button>
       {ready ? null : (
         <span
           className={attachment.status === "failed" ? "text-danger" : "text-muted"}
@@ -106,21 +118,28 @@ export function ChatContextBar({
   onChoose,
   attachmentsOn,
   attachments,
+  conversationId,
   canSave,
   busy,
+  extra = null,
 }: {
   knowledge: KnowledgeView | null;
   choice: KnowledgeChoice | null;
   onChoose: (kind: KnowledgeKind, on: boolean) => void;
   attachmentsOn: boolean;
   attachments: Attachments;
+  /** Whose files these are (null: a chat without a question yet, which has none). */
+  conversationId: string | null;
   canSave: boolean;
   busy: boolean;
+  /** 5c: one more button of the bar (the tasks). */
+  extra?: ReactNode;
 }) {
   const t = useTranslations("ai.chat");
   const input = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState<FileRef | null>(null);
   const picking = knowledge !== null && choice !== null;
-  if (!picking && !attachmentsOn) return null;
+  if (!picking && !attachmentsOn && extra === null) return null;
   const { list, adding, cost } = attachments;
   return (
     <div className="flex flex-col gap-2" data-testid="chat-context">
@@ -156,6 +175,7 @@ export function ChatContextBar({
             />
           </>
         ) : null}
+        {extra}
       </div>
       {list.length > 0 || adding !== null ? (
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("attach.list")}>
@@ -174,12 +194,23 @@ export function ChatContextBar({
               attachment={attachment}
               canSave={canSave}
               working={attachments.working === attachment.id}
+              onOpen={() => {
+                setReading({ id: attachment.id, conversationId, name: attachment.name });
+              }}
               onRemove={() => void attachments.remove(attachment)}
               onSave={() => void attachments.save(attachment)}
             />
           ))}
         </ul>
       ) : null}
+      {reading === null || conversationId === null ? null : (
+        <FileReader
+          file={reading}
+          onClose={() => {
+            setReading(null);
+          }}
+        />
+      )}
       {cost === null ? null : (
         <ConfirmDialog
           open

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -22,6 +22,7 @@ import { CouponDialogs, type CouponDialog } from "./coupon-dialogs";
 import { CouponDiscountFields } from "./coupon-discount-fields";
 import { CouponBadge, useUsageText } from "./coupon-parts";
 import { FormSection } from "./form-section";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * The editor of a coupon, a full page. A new coupon takes everything; one that exists changes only its name, its limits,
@@ -41,6 +42,7 @@ export function CouponEditor({
 }) {
   const t = useTranslations("billing.platformCoupons.editor");
   const errors = useErrorText();
+  const help = useFieldHelp("coupon");
   const locale = useLocale();
   const zone = useTimeZone() ?? "UTC";
   const router = useRouter();
@@ -121,6 +123,7 @@ export function CouponEditor({
       <FormSection id="basics" title={t("basics.title")}>
         <Field
           label={t("basics.code")}
+          {...help("code", t("basics.code"))}
           required={creating}
           hint={creating ? t("basics.codeHint") : t("basics.codeFixed")}
           error={errorOf("code", t("basics.code"))}
@@ -143,7 +146,12 @@ export function CouponEditor({
             />
           )}
         </Field>
-        <Field label={t("basics.name")} required error={errorOf("name", t("basics.name"))}>
+        <Field
+          label={t("basics.name")}
+          {...help("name", t("basics.name"))}
+          required
+          error={errorOf("name", t("basics.name"))}
+        >
           {(control) => (
             <Input
               {...control}
@@ -171,6 +179,7 @@ export function CouponEditor({
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={t("limits.max")}
+            {...help("max", t("limits.max"))}
             hint={t("limits.maxHint")}
             error={errorOf("max_redemptions", t("limits.max"))}
           >
@@ -190,6 +199,7 @@ export function CouponEditor({
           </Field>
           <Field
             label={t("limits.perOwner")}
+            {...help("perOwner", t("limits.perOwner"))}
             hint={t("limits.perOwnerHint")}
             error={errorOf("max_per_owner", t("limits.perOwner"))}
           >
@@ -210,6 +220,7 @@ export function CouponEditor({
         </div>
         <Field
           label={t("limits.expires")}
+          {...help("expires", t("limits.expires"))}
           hint={t("limits.expiresHint")}
           error={errorOf("expires_at", t("limits.expires"))}
         >

@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { joinSentences } from "@/lib/i18n/format";
 import { pausePreviewOf, pausesNothing, type PlanOver } from "../plan-fit-rules";
 

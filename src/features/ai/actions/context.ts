@@ -22,14 +22,17 @@ async function chatter(permission: string) {
   return hasModule(access.context, "ai") && can(access.context, permission) ? access : null;
 }
 
-/** 4b: how full one of my conversations is for the model of [tier]. */
+/** 4b: how full one of my conversations, or a new one (`null`), is for the model of [tier]. */
 export async function contextAction(
-  id: string,
+  id: string | null,
   tier: string,
 ): Promise<{ ok: true; context: ChatContext } | Failed> {
   const access = await chatter("ai.get_by_id");
   if (access === null) return { view: FORBIDDEN };
-  if (!conversationId.safeParse(id).success || !tierSchema.safeParse(tier).success) {
+  if (
+    (id !== null && !conversationId.safeParse(id).success) ||
+    !tierSchema.safeParse(tier).success
+  ) {
     return { view: INVALID };
   }
   const result = await getConversationContext(access.session, id, tier);

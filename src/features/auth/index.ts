@@ -2,7 +2,7 @@ export { signInAction } from "./actions/sign-in";
 export { cancelTwoFactorAction, verifyCodeAction } from "./actions/two-factor";
 export { signOutAction, signOutEverywhereAction } from "./actions/sign-out";
 export { setPreferenceAction } from "./actions/preferences";
-export { switchOrganizationAction } from "./actions/organization";
+export { openInCompanyAction, switchOrganizationAction } from "./actions/organization";
 export { SignInForm } from "./components/sign-in-form";
 export { OAuthButtons } from "./components/oauth-buttons";
 export type { SignInNotice } from "./components/sign-in-form";

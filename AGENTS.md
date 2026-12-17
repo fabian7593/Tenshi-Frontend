@@ -4,7 +4,8 @@ The source of truth is `specs/` (start with `specs/README.md` and `specs/000-con
 approved spec; every visual change waits for the owner's approval.
 
 - Layers (enforced by ESLint): `app` -> `features` -> `components/ui` and `lib`. Only `dal/` imports `lib/tenshi`.
-  Only `components/ui` imports the UI library.
+  Only `components/ui` imports the UI library. Links: `@/components/ui/link`, never `next/link` (it preloads every
+  page with a link on the screen, and each one costs calls to the backend).
 - Never put a secret in the browser; never store a password or a 2FA code; never hard-code a role id.
 - No user-facing text in code: message keys in `src/messages` and `src/features/*/messages`. Every change writes its
   texts in the five languages (en, es, pt-BR, zh-CN, ja) with the words of `docs/en/i18n-glossary.md`: one whole
@@ -20,6 +21,8 @@ approved spec; every visual change waits for the owner's approval.
   `npx tsx scripts/tf.ts generate feature <module>` (asks first; `--dry-run` shows the plan), and
   `generate screen <module>/<name>` for one more screen. Never edit `*.generated.*`: change the spec in
   `.tenshi-frontend/specs/` and generate again. Skills: `.claude/skills/tenshi-frontend-*`.
+- Questions about which options to choose, which plans to offer or how to sell: the guide is in the backend repository,
+  `docs/en/BUILD-AND-SELL.md` (`docs/es/` in Spanish), with its skill `tenshi-advisor`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

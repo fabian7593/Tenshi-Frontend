@@ -195,7 +195,7 @@
         "description": "How many credits each action of the app costs.",
         "where": "Where do these actions come from?",
         "tipLabel": "More about the actions",
-        "tip": "The code of the app decides which actions exist. Here you only change what each one costs, its name, or whether it charges.",
+        "tip": "The code of the app decides which actions exist: work of the AI sold at a fixed price, such as “Write a product description”. Here you only change what each one costs, its name, or whether it charges. Downloading a report or opening a dashboard never costs credits.",
         "empty": "No action of the app costs credits.",
         "action": "Action",
         "credits": "Credits",
@@ -280,6 +280,71 @@
         "done": "The adjustment was made. The new balance is {balance} credits ({available} available).",
         "loadError": "The wallet could not be loaded.",
         "retryNote": "If the connection fails, press Adjust again: the same attempt is never applied twice."
+      }
+    },
+    "help": {
+      "label": "About {field}",
+      "example": "Example",
+      "pack": {
+        "name": {
+          "text": "What the customer reads when choosing and paying for the pack. Its credits are shown beside it, so a short word is enough.",
+          "example": "Starter"
+        },
+        "credits": {
+          "text": "What is added to the customer's balance when the payment is confirmed. With the rates Tenshi brings, a normal question to the AI uses about 2.",
+          "example": "500"
+        },
+        "price": {
+          "text": "Paid once, not every month. A pack that sells its credits for less than the AI costs you cannot be saved."
+        },
+        "currency": {
+          "text": "The money the customer pays with. Your payment provider has to accept it."
+        },
+        "sortOrder": {
+          "text": "The place of the pack in the list the customer sees. They usually go from the smallest to the biggest."
+        },
+        "isActive": {
+          "text": "On: customers can buy it. Off: it leaves the list, and whoever already bought it keeps the credits."
+        }
+      },
+      "price": {
+        "credits": {
+          "text": "What each use takes from the customer's balance, always the same. Set it above what the AI costs you that time; if the action fails, nothing is charged.",
+          "example": "5"
+        },
+        "isActive": {
+          "text": "On: each use costs this price. Off: this price is not charged, and the AI the action uses is charged like any other use of the AI."
+        },
+        "name": {
+          "text": "What the customer reads in the list of prices and in the history of credits.",
+          "example": "Write a product description"
+        },
+        "description": {
+          "text": "One line under the name: what the customer gets for those credits.",
+          "example": "The AI writes the text of a product for your store"
+        }
+      },
+      "rate": {
+        "provider": {
+          "text": "The company that runs the AI model, written as in the AI settings of your app. A rate with the exact name wins over one with *.",
+          "example": "anthropic"
+        },
+        "model": {
+          "text": "The exact name of the model at that provider. Give its own rate to a model that costs you more than the rest; the others use the default rate.",
+          "example": "claude-opus-4-5"
+        },
+        "input": {
+          "text": "What the AI reads: the question, the conversation and the files. A token is a piece of a word, and each call charges only the ones it used.",
+          "example": "250"
+        },
+        "output": {
+          "text": "What the AI writes. It costs you more than reading, so this number is usually several times the one of input.",
+          "example": "1250"
+        },
+        "cached": {
+          "text": "What the AI had already read a moment ago, such as the start of a long conversation. Many providers charge you less for it, and here you can pass that on to the customer.",
+          "example": "25"
+        }
       }
     }
   }

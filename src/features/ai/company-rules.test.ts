@@ -11,6 +11,7 @@ import {
 const RULES: CompanyRules = {
   business: "A bakery",
   competitors: [],
+  onlyWork: true,
   speakWell: true,
   forbiddenTopics: [],
   blockedWords: [],

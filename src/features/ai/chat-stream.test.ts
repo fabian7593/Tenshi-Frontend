@@ -92,6 +92,29 @@ describe("the route of the live answer", () => {
     });
   });
 
+  it("3.1.27: a new conversation goes with the id of the screen, and a question being answered says where", async () => {
+    mocks.request.mockResolvedValue({
+      ok: false,
+      error: {
+        kind: "http",
+        status: 409,
+        body: { data: { reason: "same_question", conversation_id: "c-9" } },
+      },
+    });
+    const newConversationId = "0b8c6f0e-5a53-4d43-9c8a-0a3a7a3f1a11";
+    const response = await handleChatStream(post({ ...question, newConversationId }));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      view: { kind: "refused", reason: "same_question" },
+      conversationId: "c-9",
+    });
+    const call = mocks.request.mock.calls[0]?.[0] as { body: Record<string, unknown> };
+    expect(call.body).toMatchObject({ message: "Hi", new_conversation_id: newConversationId });
+    expect((await handleChatStream(post({ ...question, newConversationId: "x" }))).status).toBe(
+      400,
+    );
+  });
+
   it("refuses without the AI, without the permission, and a body that is not a question", async () => {
     mocks.context = { permissions: [], modules: ["ai"] };
     expect((await handleChatStream(post(question))).status).toBe(403);
@@ -103,5 +126,27 @@ describe("the route of the live answer", () => {
       400,
     );
     expect(mocks.request).not.toHaveBeenCalled();
+  });
+
+  it("5c: a task goes with its values and no text of its own, and one that is off here says why", async () => {
+    mocks.request.mockResolvedValue({
+      ok: false,
+      error: { kind: "http", status: 409, body: { data: { reason: "task_unavailable" } } },
+    });
+    const rest = { regenerate: false, conversationId: null, tier: "standard" };
+    const task = { id: "invite-person", values: { email: "ana@example.com" } };
+    const response = await handleChatStream(post({ ...rest, task }));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      view: { kind: "refused", reason: "task_unavailable" },
+    });
+    const call = mocks.request.mock.calls[0]?.[0] as { body: Record<string, unknown> };
+    expect(call.body).toMatchObject({ task, stream: true });
+    expect(call.body).not.toHaveProperty("message");
+    // Both at once, or an id that is not one, never reach the backend
+    expect((await handleChatStream(post({ ...question, task }))).status).toBe(400);
+    expect((await handleChatStream(post({ ...rest, task: { ...task, id: "../x" } }))).status).toBe(
+      400,
+    );
   });
 });

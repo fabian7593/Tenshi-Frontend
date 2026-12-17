@@ -4,6 +4,8 @@
  * the steps that arrive live (each one once), the cap of a run and what a call that waits for an approval will do.
  */
 
+import type { RunKind } from "./run-knowledge";
+
 export const FIELD_KINDS = ["text", "long_text", "number", "choice"] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 
@@ -31,6 +33,10 @@ export interface AgentView {
   estimateCredits: number;
   usesApp: boolean;
   asksApproval: boolean;
+  /** 3.1.27: what it may look in if the person lets it (empty: only what its form asks, and the app if it uses it). */
+  knowledge: readonly RunKind[];
+  /** 5b: why it cannot start now: its model did not pass the exam of the agents, or is taking it (`null`: it can). */
+  unavailable: "model_not_fit" | "model_examining" | null;
 }
 
 export interface AgentCatalog {
@@ -66,8 +72,10 @@ export interface RunStepView {
 /** A run of an agent: its state, its credits and cap, its result or why it stopped. */
 export interface RunView {
   id: string;
-  /** The name of the agent of the catalog. */
+  /** The name of the agent of the catalog, or CHAT_RUN: a change the chat asked to make (5b). */
   name: string;
+  /** The conversation it belongs to: the one of the chat, or its own. */
+  conversationId: string | null;
   status: RunState;
   pause: RunPause | null;
   isPartial: boolean;
@@ -79,10 +87,21 @@ export interface RunView {
   stepsCount: number;
   maxCredits: number | null;
   credits: number;
+  /** 3.1.27: what it was let to look in; `null` for a run that cannot choose it. */
+  knowledge: readonly RunKind[] | null;
   createdDate: string;
   finishedDate: string | null;
   steps: readonly RunStepView[];
 }
+
+/** 5b: the run of a change the chat wants to make in the app; only the chat begins it, so it is not in the catalog. */
+export const CHAT_RUN = "chat";
+/** The highest cap the backend takes, for a run whose catalog was not read. */
+export const CAP_LIMIT = 2_147_483_647;
+
+/** A run that ended, by itself or by the person. */
+export const hasEnded = (run: Pick<RunView, "status">): boolean =>
+  run.status === "completed" || run.status === "failed";
 
 export interface RunPage {
   rows: readonly RunView[];
@@ -95,6 +114,8 @@ export const RUN_ID = /^[A-Za-z0-9-]{1,36}$/;
 export const AGENT_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 /** The longest answer to a question of a run (the backend takes 8000 characters). */
 export const ANSWER_MAX = 8000;
+/** The longest change a person may ask in an approval (the backend takes 1000 characters). */
+export const CHANGES_MAX = 1000;
 /** The runs the list shows. */
 export const RUNS_PAGE = 50;
 /** The default most characters of a text field when the agent says none. */
@@ -220,10 +241,9 @@ export function runCapOf(
   return Number.isFinite(used) && Number.isFinite(cap) ? { used, cap, needed } : null;
 }
 
-/** The call a run waits to make (an approval): the tool, its route and its arguments, one line each. */
+/** The call a run waits to make (an approval): the tool and its arguments, one line each (never its route: 3.1.27). */
 export interface PendingCall {
   tool: string;
-  operation: string | null;
   lines: readonly { name: string; value: string }[];
 }
 
@@ -235,7 +255,11 @@ const shown = (value: unknown): string => {
   return JSON.stringify(value);
 };
 
-/** What a pause for an approval will do, read from its detail (`null` for any other pause). */
+/**
+ * What a pause for an approval will do, read from its detail (`null` for any other pause). A value that is a code is
+ * shown as the backend says a person reads it (`texts`: "Collaborator" for the role "CUSTOMER"), also when the model left
+ * it out and the app uses its default.
+ */
 export function pendingCallOf(pause: RunPause | null): PendingCall | null {
   if (pause === null || pause.reason !== "approval" || typeof pause.detail.tool !== "string")
     return null;
@@ -244,10 +268,17 @@ export function pendingCallOf(pause: RunPause | null): PendingCall | null {
     typeof args === "object" && args !== null && !Array.isArray(args)
       ? Object.entries(args as Record<string, unknown>)
       : [];
+  const texts = Object.entries(recordOf(pause.detail.texts)).filter(
+    (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "",
+  );
+  const named = new Map(texts);
+  const defaults = texts.filter(([name]) => !entries.some(([given]) => given === name));
   return {
     tool: pause.detail.tool,
-    operation: typeof pause.detail.operation === "string" ? pause.detail.operation : null,
-    lines: entries.map(([name, value]) => ({ name, value: shown(value) })),
+    lines: [
+      ...entries.map(([name, value]) => ({ name, value: named.get(name) ?? shown(value) })),
+      ...defaults.map(([name, value]) => ({ name, value })),
+    ],
   };
 }
 
@@ -262,12 +293,12 @@ export function questionOf(pause: RunPause | null): string | null {
 export const isOpen = (run: Pick<RunView, "status">): boolean =>
   run.status === "queued" || run.status === "running";
 
-/** The title of a run: the title of its agent in the catalog, else its name. */
+/** The title of a run: the one of its agent in the catalog, or null when the app no longer has it. */
 export function titleOf(
   name: string,
   agents: readonly Pick<AgentView, "name" | "title">[],
-): string {
-  return agents.find((agent) => agent.name === name)?.title ?? name;
+): string | null {
+  return agents.find((agent) => agent.name === name)?.title ?? null;
 }
 
 const recordOf = (value: unknown): Record<string, unknown> =>
@@ -322,12 +353,38 @@ export function runFromEvent(data: unknown, current: RunView): RunView {
     cancelRequested: wire.cancel_requested === true,
     output: textOr(wire.output, null),
     outputPreview: textOr(wire.output_preview, null),
-    error: textOr(wire.error_message, null),
+    error: textOr(recordOf(wire.error).message, null),
     stepsCount: numberOr(wire.steps_count, current.stepsCount),
     maxCredits: typeof wire.max_credits === "number" ? wire.max_credits : null,
     credits: numberOr(wire.credits, current.credits),
     finishedDate: textOr(wire.finished_date, null),
   };
+}
+
+/** 5b: the run an answer of the chat left waiting (a run without its steps), or `null` when there is none. */
+export function runFromAnswer(data: unknown): RunView | null {
+  const wire = recordOf(data);
+  if (typeof wire.id !== "string" || typeof wire.name !== "string") return null;
+  return runFromEvent(data, {
+    id: wire.id,
+    name: wire.name,
+    conversationId: textOr(wire.conversation_id, null),
+    status: "paused",
+    pause: null,
+    isPartial: false,
+    closeReason: null,
+    cancelRequested: false,
+    output: null,
+    outputPreview: null,
+    error: null,
+    stepsCount: 0,
+    maxCredits: null,
+    credits: 0,
+    knowledge: null,
+    createdDate: textOr(wire.created_date, "") ?? "",
+    finishedDate: null,
+    steps: [],
+  });
 }
 
 /** The credits of a run while it works: the ones of its steps seen live, never fewer than the run said. */

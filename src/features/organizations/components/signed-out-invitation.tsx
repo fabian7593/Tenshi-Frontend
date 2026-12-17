@@ -1,6 +1,6 @@
 import { MailOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Button, InlineAlert } from "@/components/ui";
 import type { OAuthErrorCode } from "@/lib/config/oauth";
 import { OAuthButtons } from "@/features/auth";

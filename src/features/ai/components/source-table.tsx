@@ -3,11 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
 import { Badge, ConfirmDialog, IconButton, Switch, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { removeSourceAction, shareSourceAction } from "../actions/sources";
+import type { FileRef } from "../files-rules";
 import { pagesOf, type SourceRow } from "../sources-rules";
+import { FileReader } from "./file-reader";
+import { useFileDownload } from "./use-file-download";
 
 /** What the person may do with the sources of this space (the backend checks each call again). */
 export interface SourceRights {
@@ -15,6 +18,8 @@ export interface SourceRights {
   remove: boolean;
   /** An agency that may change its sources: it shares them with its client workspaces. */
   share: boolean;
+  /** Who takes the file itself (`rag.download` in a company); every reader reads its text. */
+  download: boolean;
 }
 
 const STATUS_TONE = {
@@ -40,6 +45,11 @@ export function SourceTable({
   const router = useRouter();
   const [removing, setRemoving] = useState<SourceRow | null>(null);
   const [working, start] = useTransition();
+  const [reading, setReading] = useState<FileRef | null>(null);
+  const { downloading, download } = useFileDownload();
+  const tFiles = useTranslations("ai.files");
+  const withActions = rights.share || rights.remove || rights.download;
+  const refOf = (row: SourceRow): FileRef => ({ id: row.id, conversationId: null, name: row.name });
 
   if (rows.length === 0) {
     return empty === "" ? null : <p className="m-0 text-sm text-muted">{empty}</p>;
@@ -79,7 +89,7 @@ export function SourceTable({
             <th className="hidden w-0 py-2 pr-6 font-medium whitespace-nowrap sm:table-cell">
               {t("table.by")}
             </th>
-            {rights.share || rights.remove ? (
+            {withActions ? (
               <th className="w-0 py-2 font-medium">
                 <span className="sr-only">{t("table.actions")}</span>
               </th>
@@ -90,7 +100,21 @@ export function SourceTable({
           {rows.map((row) => (
             <tr key={row.id} className="border-b border-border align-top last:border-b-0">
               <td className="py-2.5 pr-3">
-                <span className="block font-medium [overflow-wrap:anywhere]">{row.name}</span>
+                {row.chars === 0 ? (
+                  <span className="block font-medium [overflow-wrap:anywhere]">{row.name}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="block text-start font-medium text-accent [overflow-wrap:anywhere] hover:underline"
+                    aria-label={tFiles("open", { name: row.name })}
+                    onClick={() => {
+                      setReading(refOf(row));
+                    }}
+                    data-testid="ai-source-open"
+                  >
+                    {row.name}
+                  </button>
+                )}
                 <span className="block text-xs text-muted sm:hidden">
                   {t("table.pages", { pages: pagesOf(row.chars) })}
                   {row.uploadedBy === null ? "" : ` · ${row.uploadedBy}`}
@@ -111,7 +135,7 @@ export function SourceTable({
                   {format.dateTime(new Date(row.updated), { dateStyle: "medium" })}
                 </span>
               </td>
-              {rights.share || rights.remove ? (
+              {withActions ? (
                 <td className="py-2 text-right">
                   <div className="flex items-center justify-end gap-2">
                     {rights.share ? (
@@ -124,6 +148,17 @@ export function SourceTable({
                         label={t("table.shareOne", { name: row.name })}
                         className="[&>span:last-child]:sr-only"
                       />
+                    ) : null}
+                    {rights.download && row.chars > 0 ? (
+                      <IconButton
+                        variant="ghost"
+                        label={tFiles("downloadOne", { name: row.name })}
+                        disabled={downloading !== null}
+                        onClick={() => void download(refOf(row))}
+                        data-testid="ai-source-download"
+                      >
+                        <Download aria-hidden />
+                      </IconButton>
                     ) : null}
                     {rights.remove ? (
                       <IconButton
@@ -143,6 +178,14 @@ export function SourceTable({
           ))}
         </tbody>
       </table>
+      {reading === null ? null : (
+        <FileReader
+          file={reading}
+          onClose={() => {
+            setReading(null);
+          }}
+        />
+      )}
       {removing === null ? null : (
         <ConfirmDialog
           open

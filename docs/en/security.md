@@ -15,6 +15,10 @@ secret-scan` builds with canary values and searches the output for them.
   of the visitor (`TENSHI_FRONTEND_TRUSTED_PROXY_HOPS`).
 - **The configuration file has no secrets.** Part of it reaches the browser, so a key or a value that looks like a
   secret is refused, and the messages never print values.
+- **A file of the company is downloaded through the web.** The browser asks this web, never the backend: the token does not travel to
+  it. Reading a source on the screen and taking its file home are two permissions: the second one is `rag.download`, which the owner and
+  the admin have by default. Each download is written in the audit log, always arrives as a file to save (never as a page of this site)
+  and nothing is kept on the way. See [opening and downloading a file](ai.md#opening-and-downloading-a-file).
 - **Logs** hide tokens, passwords and personal data.
 - **Dependencies**: `npm audit`, a license check of every package (permissive licenses only) and a CI that uses none of
   your secrets.
@@ -67,8 +71,39 @@ What Olga sees in the first tab, almost always before she touches anything:
 
 - **Back to Acme** leaves the page as it was, with what she was typing. Now the other tab is the one that tells her.
 - **Continue in Globex** opens the start page of Globex.
-- The same window says it when she closes the session, signs in with another account, or a support visit starts or ends.
-- Who works in one company, or an app with no companies, never sees it.
+- If she had already pressed something before the window came out, it adds: «Nothing was done or charged.»
+- The window cannot be closed without choosing: the page under it is of somebody the session is not working for any more.
+- Who works in one company, or an app with no companies, only sees it when the session is closed or another account signs in.
+
+**What if the session is closed in the other tab?** Olga signs out in one tab at the end of the day. The other one, still with Acme on
+it, says so at once:
+
+> **Your session was closed.** This tab still shows Acme.
+> It was closed in another tab of this browser. Sign in to go on.
+> [Sign in]
+
+**Sign in** asks for her account and comes back to the same page. Nobody who sits at that computer afterwards can do anything with the
+page that was left open: without a session, whatever it asks for ends at the sign-in.
+
+**And if nobody closed it there?** A session also ends by itself after a time without use, and it can be closed from another device. Then the
+window does not say that another tab did it:
+
+> **Your session ended.** This tab still shows Acme.
+> Sign in again to go on.
+> [Sign in]
+
+The web tells one from the other with a small cookie (`tenshi_signed_out`, httpOnly, one day, only a `1`): it is written when the session is
+closed from this browser and removed when a new one starts.
+
+| What happened in the other tab                                  | The window says                                                           | She can                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------- |
+| She changed company                                             | «You switched to Globex in another tab»                                   | Go back to Acme, or continue in Globex   |
+| She signed out                                                  | «Your session was closed»                                                 | **Sign in**                              |
+| Nothing: the session ran out, or was closed from another device | «Your session ended»                                                      | **Sign in**                              |
+| Another account signed in                                       | «You signed in as … in another tab»                                       | **Continue** with that account           |
+| A support visit started or ended                                | «You entered Globex as support in another tab», «The support visit ended» | Continue, or go back when it is possible |
+| She is in no company any more                                   | «You are no longer in Acme»                                               | **Continue**                             |
+| The web could not tell what changed                             | «This page is out of date»                                                | **Reload**                               |
 
 **What do I do for my own screens?** Nothing. A new action, also the ones the generator writes, is behind that door from the first day,
 because the door is in front of all of them and not inside each one. Only a **file to download** needs a word: its address goes through

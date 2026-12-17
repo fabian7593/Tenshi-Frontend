@@ -105,6 +105,16 @@ export function RulesEditor({ initial }: { initial: RulesView }) {
             />
           )}
         </Field>
+        <Checkbox
+          label={t("onlyWork.label")}
+          hint={t("onlyWork.hint")}
+          checked={rules.onlyWork}
+          disabled={!editable}
+          onChange={(event) => {
+            change({ onlyWork: event.target.checked });
+          }}
+          data-testid="ai-rules-only-work"
+        />
 
         <Field
           label={t("competitors.label")}

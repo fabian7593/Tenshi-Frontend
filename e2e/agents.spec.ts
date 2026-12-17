@@ -44,16 +44,27 @@ test.describe("the agents (step 5)", () => {
     await expect(page.getByText("Fill this in.")).toBeVisible();
     await expectNoViolations(page, "agent form");
 
+    // It may look in the files and, if the person turns it on, the web
+    const uses = page.getByTestId("ai-agent-uses");
+    await expect(uses.getByRole("switch", { name: "Our files" })).toBeChecked();
+    await expect(uses.getByRole("switch", { name: "Web" })).not.toBeChecked();
+    await uses.getByRole("switch", { name: "Web" }).click();
     await page.getByTestId("ai-agent-field-task").fill("Invite ana@example.com as a member");
     await page.getByTestId("ai-agent-start").click();
     await expect(page).toHaveURL(/\/ai\/runs\/run-1$/);
+    await expect(page.getByTestId("ai-run-uses")).toHaveText(
+      "May look in: Our files, General knowledge, and Web",
+    );
     const decision = page.getByTestId("ai-run-decision");
     await expect(decision).toContainText("It needs your approval");
     const call = page.getByTestId("ai-run-call");
     await expect(call).toContainText("Invite a member");
     await expect(call).toContainText("ana@example.com");
-    await expect(call).toContainText("POST /organization_invitation/add");
-    await expect(page.getByTestId("ai-run-steps")).toContainText("Used: List the members");
+    // What it will do, in words: a person does not know what a route of the API is
+    await expect(call).not.toContainText("organization_invitation");
+    await expect(page.getByTestId("ai-run-steps")).toContainText(
+      "Used: List the members, Search our files, Search the web",
+    );
     await expect(page.getByTestId("ai-run-state")).toHaveText("Waits for your approval");
     await expectNoViolations(page, "run waiting for approval");
 
@@ -81,6 +92,40 @@ test.describe("the agents (step 5)", () => {
     // The step that waited says the call was not done, never that it was used
     await expect(page.getByTestId("ai-run")).toContainText("You did not approve: Invite a member");
     expect((await aiMock(request, {})).invited).toEqual([]);
+  });
+
+  test("an approval takes a change, and the same work is not started twice", async ({
+    page,
+    request,
+  }) => {
+    await aiMock(request, { on: true, agents: "on" });
+    await signIn(page, USERS.owner);
+    const start = async () => {
+      await open(page, "/ai/agents/app-task");
+      await page.getByTestId("ai-agent-field-task").fill("Invite eva@example.com");
+      await page.getByTestId("ai-agent-start").click();
+    };
+    await start();
+    await expect(page.getByTestId("ai-run-call")).toContainText("eva@example.com");
+    await page.getByTestId("ai-run-changes").click();
+    await expectNoViolations(page, "asking for a change");
+    await page.getByTestId("ai-run-changes-text").fill("as an administrator");
+    await page.getByTestId("ai-run-changes-send").click();
+    // Proposed again with the change, and still nothing done
+    await expect(page.getByTestId("ai-run-call")).toContainText("as an administrator");
+    await expect(page.getByTestId("ai-run-steps")).toContainText(
+      "You asked for a change: Invite a member",
+    );
+    expect((await aiMock(request, {})).invited).toEqual([]);
+
+    // The person forgot it and asks for the same: the form points to the run that waits
+    await start();
+    const same = page.getByTestId("ai-agent-same");
+    await expect(same).toContainText("This same work is already being done.");
+    await same.getByRole("link", { name: "Open it" }).click();
+    await expect(page).toHaveURL(/\/ai\/runs\/run-1$/);
+    await page.getByTestId("ai-run-approve").click();
+    await expect(page.getByTestId("ai-run-output")).toHaveText("I invited eva@example.com.");
   });
 
   test("a run that reaches its cap pauses, and goes on with the same cap again", async ({

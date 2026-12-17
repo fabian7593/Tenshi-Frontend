@@ -2,7 +2,7 @@
 
 import { Receipt } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { DataTable, type DataColumn, type DataFilter } from "@/components/ui";
 import type { TableState } from "@/lib/table";
 import { formatMoney } from "../money";

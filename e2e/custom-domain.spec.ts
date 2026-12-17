@@ -351,9 +351,13 @@ test.describe("each address has its own session", () => {
   test("one address cannot send a form or a file to another one", async ({ page, request }) => {
     await enter(page, ACME.origin, USERS.owner, "Acme Inc.");
     await open(page, `${ACME.origin}/org/brand`);
-    // A real request of the page, kept to be sent again from other places
+    // The request that saves the brand, kept to be sent again from other places: not one of those that only read (the
+    // notices, the credits), which a page also sends by itself
     const real = page.waitForRequest(
-      (call) => call.method() === "POST" && call.headers()["next-action"] !== undefined,
+      (call) =>
+        call.method() === "POST" &&
+        call.headers()["next-action"] !== undefined &&
+        (call.postDataBuffer()?.length ?? 0) > 100,
     );
     await page.getByRole("button", { name: "Save brand" }).click();
     const sent = await real;

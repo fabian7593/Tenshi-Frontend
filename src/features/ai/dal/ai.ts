@@ -67,6 +67,7 @@ export async function getAiTiers(session: SessionData): Promise<Result<TierView[
 
 const marginsWire = z.object({
   worst_usd_per_credit: z.number(),
+  worst_usd_per_credit_standard: z.number(),
   plan_max_percent: z.number(),
   plans: z.array(
     z.object({
@@ -84,6 +85,8 @@ const marginsWire = z.object({
 /** The margins the plan editor needs: the worst cost of a credit, the limit, and the AI cost of each saved plan. */
 export interface MarginsReport {
   worstUsdPerCredit: number;
+  /** The same for a plan without the advanced level. */
+  worstUsdPerCreditStandard: number;
   planMaxPercent: number;
   plans: ReadonlyMap<
     number,
@@ -109,19 +112,23 @@ export async function getAiMargins(session: SessionData): Promise<Result<Margins
   const wire = result.value.data;
   return ok({
     worstUsdPerCredit: wire.worst_usd_per_credit,
+    worstUsdPerCreditStandard: wire.worst_usd_per_credit_standard,
     planMaxPercent: wire.plan_max_percent,
+    // One entry for each price of a plan: the one that leaves the least is the one that counts, so it is written last
     plans: new Map(
-      wire.plans.map((plan) => [
-        plan.plan_id,
-        {
-          priceUsd: plan.price_usd,
-          lifetime: plan.lifetime,
-          credits: plan.credits,
-          maxAiCostUsd: plan.max_ai_cost_usd,
-          advancedAi: plan.advanced_ai ?? false,
-          freeModelsOnly: plan.free_models_only ?? false,
-        },
-      ]),
+      [...wire.plans]
+        .sort((a, b) => (b.price_usd ?? 0) - (a.price_usd ?? 0))
+        .map((plan) => [
+          plan.plan_id,
+          {
+            priceUsd: plan.price_usd,
+            lifetime: plan.lifetime,
+            credits: plan.credits,
+            maxAiCostUsd: plan.max_ai_cost_usd,
+            advancedAi: plan.advanced_ai ?? false,
+            freeModelsOnly: plan.free_models_only ?? false,
+          },
+        ]),
     ),
   });
 }

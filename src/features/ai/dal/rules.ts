@@ -24,6 +24,7 @@ const topicWire = z.object({ name: z.string(), example: z.string().nullish() });
 const rulesWire = z.object({
   business: z.string(),
   competitors: z.array(z.string()),
+  only_work: z.boolean(),
   speak_well: z.boolean(),
   forbidden_topics: z.array(topicWire),
   blocked_words: z.array(z.string()),
@@ -85,6 +86,7 @@ const topicsOf = (wire: z.infer<typeof topicWire>[]) =>
 const rulesOf = (wire: z.infer<typeof rulesWire>): CompanyRules => ({
   business: wire.business,
   competitors: wire.competitors,
+  onlyWork: wire.only_work,
   speakWell: wire.speak_well,
   forbiddenTopics: topicsOf(wire.forbidden_topics),
   blockedWords: wire.blocked_words,
@@ -170,6 +172,7 @@ export async function putRules(
   const body = {
     business: rules.business,
     competitors: rules.competitors,
+    only_work: rules.onlyWork,
     speak_well: rules.speakWell,
     forbidden_topics: rules.forbiddenTopics,
     blocked_words: rules.blockedWords,

@@ -525,6 +525,7 @@
         "noCompany": "You are no longer in {name}",
         "account": "You signed in as {person} in another tab",
         "signedOut": "Your session was closed",
+        "sessionEnded": "Your session ended",
         "unknown": "This page is out of date"
       },
       "stillShows": "This tab still shows {name}",
@@ -535,7 +536,19 @@
       "leaveSupport": "Leave support",
       "backFailed": "We could not go back to {name}",
       "signIn": "Sign in",
-      "reload": "Reload"
+      "reload": "Reload",
+      "signedOutWhy": "It was closed in another tab of this browser. Sign in to go on.",
+      "sessionEndedWhy": "Sign in again to go on."
+    },
+    "open": {
+      "metaTitle": "Open",
+      "title": "This belongs to {name}",
+      "titleOther": "This belongs to another company",
+      "body": "You are in {current} now. To see it, switch to the company it belongs to.",
+      "enter": "Switch to {name} and open it",
+      "enterOther": "Switch to that company and open it",
+      "stay": "Stay where I am",
+      "notYours": "You are not in that company, or you cannot enter it now."
     }
   }
 }

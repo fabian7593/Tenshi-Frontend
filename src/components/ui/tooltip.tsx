@@ -20,8 +20,9 @@ export function Tooltip({ content, children, side = "bottom" }: TooltipProps) {
           <TooltipPrimitive.Content
             side={side}
             sideOffset={6}
+            collisionPadding={12}
             className={cn(
-              "z-50 rounded-sm border border-border bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-text shadow-card",
+              "z-50 max-w-[min(20rem,calc(100vw-1.5rem))] [overflow-wrap:anywhere] rounded-sm border border-border bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-text shadow-card",
               "animate-[tw-fade-in_var(--duration)_var(--ease)]",
             )}
           >

@@ -6,7 +6,7 @@ import { can } from "@/lib/session";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { publicConfig } from "../../../tenshi-web.config";
 import { removeLogoAction, saveBrandAction } from "./actions";
 import { BrandForm } from "./components/brand-form";

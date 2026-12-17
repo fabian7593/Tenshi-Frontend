@@ -2,7 +2,7 @@
 
 import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, InlineAlert } from "@/components/ui";

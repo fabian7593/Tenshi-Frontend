@@ -3,7 +3,14 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Badge, cn } from "@/components/ui";
 import { formatMoney } from "../money";
-import { humanize, metricBase, type PlanView, type PriceView, type TrialNote } from "../plan-rules";
+import {
+  humanize,
+  metricBase,
+  savingOf,
+  type PlanView,
+  type PriceView,
+  type TrialNote,
+} from "../plan-rules";
 import { usePeriodText } from "./use-period-text";
 
 /**
@@ -37,6 +44,7 @@ export function PriceCard({
     price?.perSeat === true
       ? plan.limits.filter((limit) => limit.metric !== "members")
       : plan.limits;
+  const saving = savingOf(plan, price);
   const amount = price === null ? "" : formatMoney(price.amount, price.currency, locale);
 
   const metricName = (metric: string, period: PlanView["limits"][number]["period"]): string => {
@@ -74,6 +82,14 @@ export function PriceCard({
             {period(price, price?.perSeat === true)}
           </span>
         </p>
+        {saving === null || price === null ? null : (
+          <p className="m-0 text-[13px] font-semibold text-success" data-testid="price-saving">
+            {t(price.perSeat ? "savingPerson" : "saving", {
+              percent: saving.percent,
+              price: formatMoney(saving.perMonth, price.currency, locale),
+            })}
+          </p>
+        )}
         <p className="m-0 min-h-10 text-[13px] text-muted" data-testid="price-trial">
           {trial.kind === "noCard" ? t("trial.noCard", { days: trial.days }) : null}
           {trial.kind === "card"

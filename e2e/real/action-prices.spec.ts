@@ -7,12 +7,12 @@ import { adminToken } from "./platform";
 import { open, otherDevice, signIn } from "./ui";
 
 /**
- * An action that costs credits (`/examples/credits/export` of the backend): the platform sets its price, the customer
+ * An action that costs credits (`/examples/credits/product-description` of the backend): the platform sets its price, the customer
  * sees it before using it, without balance the action is refused and the sheet offers to buy, and after buying a pack the
  * same action works. No screen of the template runs the action, so the test calls it and hands the refusal to the browser
  * with the note the web itself leaves after a refused call (`src/lib/need`).
  */
-const CODE = "export_pdf";
+const CODE = "product_description";
 const COST = 7;
 const PACK = { credits: 40, price: 600 };
 
@@ -51,14 +51,17 @@ test("an action has a price, without credits it is refused, and after buying a p
     await open(platform, "/platform/credit-prices");
     const row = platform.getByTestId(`price-row-${CODE}`);
     await row.getByRole("button").first().click();
-    await platform.getByRole("dialog").getByLabel("Credits it costs").fill(String(COST));
+    await platform
+      .getByRole("dialog")
+      .getByLabel("Credits it costs", { exact: true })
+      .fill(String(COST));
     await platform.getByTestId("price-save").click();
     await expect(platform.getByRole("dialog")).toHaveCount(0);
     await expect(row).toContainText(String(COST));
     await platform.context().close();
 
     // The customer reads what it costs before using it
-    const owner = await createOwner(real, "Export Co");
+    const owner = await createOwner(real, "Describe Co");
     await signIn(page, owner.email, owner.password);
     await open(page, "/credits");
     await expect(page.getByTestId(`action-price-${CODE}`)).toContainText(`${COST} credits`);
@@ -66,7 +69,8 @@ test("an action has a price, without credits it is refused, and after buying a p
 
     // Without balance: refused, nothing is charged, and the sheet says what is missing
     const session = await sessionIn(api, owner.email, owner.orgId);
-    const run = () => api.call("/examples/credits/export", { method: "POST", token: session });
+    const run = () =>
+      api.call("/examples/credits/product-description", { method: "POST", token: session });
     const refused = await run();
     expect(refused.status).toBe(402);
     const need = needOf({

@@ -93,11 +93,11 @@ export function ContextMeter({
           variant="ghost"
           size="sm"
           className={cn("gap-1.5 tabular-nums", TONE_TEXT[tone])}
-          aria-label={t("label", { percent })}
+          aria-label={t("label", { short: t("short"), percent })}
           data-testid="chat-context-meter"
         >
           <Ring percent={context.percent} />
-          {percent}
+          <span className="max-sm:sr-only">{t("short")}</span> {percent}
         </Button>
       }
       footer={

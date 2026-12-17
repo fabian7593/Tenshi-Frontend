@@ -105,9 +105,9 @@ test("the packs and the actions of the credits are read in the language of the c
   await expect(page.getByTestId("pack-save")).toHaveCount(0);
 
   await open(page, "/platform/credit-prices");
-  await page.getByTestId("price-row-export_pdf").getByRole("button").click();
+  await page.getByTestId("price-row-product_description").getByRole("button").click();
   await tab(page, "Português").click();
-  await page.getByLabel(/^Name \(Português/).fill("Exportar em PDF");
+  await page.getByLabel(/^Name \(Português/).fill("Escrever a descrição de um produto");
   await page.getByTestId("price-save").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -116,7 +116,9 @@ test("the packs and the actions of the credits are read in the language of the c
   await signIn(page, CLIENT);
   await open(page, "/credits");
   await inLanguage(page, "Português", "pt-BR");
-  await expect(page.getByTestId("action-price-export_pdf")).toContainText("Exportar em PDF");
+  await expect(page.getByTestId("action-price-product_description")).toContainText(
+    "Escrever a descrição de um produto",
+  );
   await expect(page.getByRole("main")).toContainText("Inicial");
   await expect(page.getByRole("main")).not.toContainText("Starter");
 });

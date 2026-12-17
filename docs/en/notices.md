@@ -39,7 +39,8 @@ How to read the table:
   trial or of an ending subscription uses the date of the subscription.
 - **Last pack** is the newest `purchase` row of the history. A customer who never bought a pack never sees the low-credits
   notice (the credits of the plan alone give no base to compare to).
-- **A decided payment is news for 14 days.** It is read from the latest five payments; after that it is old news.
+- **A decided payment is news for 14 days.** It is read from the latest ten payments of the person, and it is told only in the
+  company it was paid for: an owner of two companies does not read in one that a payment of the other was rejected.
 - **Read once per load.** The notices are read when the page is loaded or refreshed, not by polling, so a payment that is
   confirmed does not make the banner vanish by itself until the next page. This is a deliberate choice: it costs two calls per
   page and no timers.
@@ -53,8 +54,9 @@ How to read the table:
 **Which one do I choose? Notices only on the web, or also by email.** The web banner reaches the person who is using the app
 now, which is the one who can act. An email reaches people who stopped coming (the usual case for a failed payment and for a
 trial that is about to end). The backend sends the renewal and the failed-payment emails itself when the module `notification` is
-on; the web adds no emails. Leave the email on for the payment failures (people forget to open the app) and use only the banner
-for the soft ones (low credits, a decided transfer). If you want no web banners at all, remove `<AppNotices />` from
+on; the web adds no emails. It also writes when a transfer is decided, when the credits of a company run out and when bought
+credits are about to expire (the list is in [Notifications](notifications.md)). Leave all of them on: who pays is often not who is using the app. The banner of
+low credits has no email on purpose: at that moment there is still time. If you want no web banners at all, remove `<AppNotices />` from
 `src/app/(shell)/layout.tsx`; the usage bars and the 402 sheet keep working.
 
 ## The usage bars

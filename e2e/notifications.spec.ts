@@ -161,8 +161,11 @@ test.describe("what happened with the billing", () => {
     await signIn(page, USERS.owner);
     await open(page, "/account/notifications");
     const list = page.getByRole("list", { name: "Your notifications" });
-    const canceled = list.getByRole("link", { name: /Your Pro plan ends on January 9/ });
-    await expect(canceled).toContainText("Resume the plan");
+    // The plan paid in advance that is about to end has the same title: what tells them apart is what to do
+    const canceled = list
+      .getByRole("link", { name: /Your Pro plan ends on January 9/ })
+      .filter({ hasText: "Resume the plan" });
+    await expect(canceled).toHaveCount(1);
     await expect(canceled.getByTestId("notification-icon")).toHaveAttribute("data-type", "BILLING");
     for (const subject of [
       "Your Pro plan is active",
@@ -178,6 +181,7 @@ test.describe("what happened with the billing", () => {
     await page
       .getByRole("menu")
       .getByRole("menuitem", { name: /Your Pro plan ends on January 9/ })
+      .filter({ hasText: "Resume the plan" })
       .click();
     await expect(page).toHaveURL(/\/billing$/);
   });

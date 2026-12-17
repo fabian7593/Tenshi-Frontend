@@ -14,6 +14,7 @@ interface Topic {
 interface Rules {
   business: string;
   competitors: string[];
+  only_work: boolean;
   speak_well: boolean;
   forbidden_topics: Topic[];
   blocked_words: string[];
@@ -33,6 +34,7 @@ interface Stop {
 const DEFAULTS: Rules = {
   business: "",
   competitors: [],
+  only_work: true,
   speak_well: true,
   forbidden_topics: [],
   blocked_words: [],
@@ -150,6 +152,7 @@ export function createAiRulesMock() {
     rules.set(space, {
       business,
       competitors: texts(body.competitors),
+      only_work: body.only_work !== false,
       speak_well: body.speak_well === true,
       forbidden_topics: topics.map((topic) => ({ name: topic.name, example: topic.example })),
       blocked_words: texts(body.blocked_words),

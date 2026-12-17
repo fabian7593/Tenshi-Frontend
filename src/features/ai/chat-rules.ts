@@ -4,6 +4,8 @@
  * may be asked again. Pure; the DAL fills these views from the backend and the hook of the chat reads the live answer.
  */
 
+import type { RunView } from "./agents-rules";
+import type { UsedTask } from "./tasks-rules";
 import { KNOWLEDGE_KINDS, type KnowledgeChoice, type KnowledgeKind } from "./knowledge-rules";
 
 /** A source an answer cites as `[n]` (sources and attachments, module rag). */
@@ -60,15 +62,63 @@ export const knowledgeOf = (value: unknown): KnowledgeKind[] =>
 
 /**
  * 4c: an answer that searched the files with the general knowledge on and cites no file came from the model: the
- * screen says "Not in your files".
+ * screen says "Not in your files". 5b: not when it read the app, which the line of its tools says.
  */
 export const notInFiles = (message: {
   knowledge: readonly KnowledgeKind[];
   citations: readonly ChatCitation[];
+  tools?: readonly ToolUse[];
 }) =>
   message.knowledge.includes("sources") &&
   message.knowledge.includes("general") &&
+  !(message.tools ?? []).some((tool) => tool.status === "ok") &&
   !message.citations.some((citation) => !citation.web);
+
+/** 5b: a tool of the app an answer used, with how it went (`ok`, `failed`, `rejected`; `running` while it works). */
+export interface ToolUse {
+  name: string;
+  status: string;
+}
+
+/** 5b: the tools of the app an answer used, from the backend (a broken one is left out). */
+export function toolsOf(value: unknown): ToolUse[] {
+  if (!Array.isArray(value)) return [];
+  return (value as unknown[]).flatMap((item) => {
+    if (typeof item !== "object" || item === null) return [];
+    const { name, status } = item as Record<string, unknown>;
+    return typeof name === "string"
+      ? [{ name, status: typeof status === "string" ? status : "ok" }]
+      : [];
+  });
+}
+
+/** Step 6: what an answer shows besides its text: for now a chart, which keeps the query and never the data. */
+export interface ChatCard {
+  kind: "report";
+  query: unknown;
+}
+
+/** Step 6: the cards of an answer, from the backend (a kind this version does not know is left out). */
+export function cardsOf(value: unknown): ChatCard[] {
+  if (!Array.isArray(value)) return [];
+  return (value as unknown[]).flatMap((item): ChatCard[] => {
+    if (typeof item !== "object" || item === null) return [];
+    const { kind, data } = item as Record<string, unknown>;
+    if (kind !== "report" || typeof data !== "object" || data === null) return [];
+    const query = (data as Record<string, unknown>).query;
+    return typeof query === "object" && query !== null ? [{ kind, query }] : [];
+  });
+}
+
+/** 5b: the tools of a live answer after the event `tool`: one that begins is added, one that ends changes its state. */
+export function withTool(tools: readonly ToolUse[], tool: ToolUse): ToolUse[] {
+  const at = tools.findLastIndex((item) => item.name === tool.name && item.status === "running");
+  if (tool.status === "running" || at === -1) return [...tools, tool];
+  return tools.map((item, index) => (index === at ? tool : item));
+}
+
+/** 5b: an answer that stopped before a change in the app: it waits for the person in a run. */
+export const AWAITING_APPROVAL = "awaiting_approval";
 
 /** The name a citation shows: the title of the file, else its name. */
 export const citationName = (citation: ChatCitation) => citation.title ?? citation.source ?? "";
@@ -89,8 +139,12 @@ export interface ChatTokens {
 export interface ChatMessage {
   id: number | null;
   role: "user" | "assistant";
-  /** message, or stopped: the person stopped the answer and it is kept as it came. */
-  kind: "message" | "stopped";
+  /**
+   * message; stopped: the person stopped the answer and it is kept as it came; run (5b): a run of agents in the
+   * conversation, as a change of the app that waits for an approval ([run] says how it is now); asking (3.1.27): a question
+   * without its answer yet; note: what the chat says by itself (why a question of a person who left has no answer).
+   */
+  kind: "message" | "stopped" | "run" | "asking" | "note";
   content: string;
   /** The AI credits the answer was charged (0 for a question, or when nothing was charged). */
   credits: number;
@@ -106,7 +160,45 @@ export interface ChatMessage {
   rulesCredits: number;
   /** 4d: the answer is the message for out of bounds; question: not saved (stopped before the model). */
   outOfBounds: OutOfBounds | null;
+  /** 5b: the tools of the app it used (empty when none). */
+  tools: readonly ToolUse[];
+  /** Step 6: the charts it asked the data for. */
+  cards: readonly ChatCard[];
+  /** 5b: it says that it did something in the app, and nothing was changed (the backend checks it). */
+  unconfirmed: boolean;
+  /** 5b: the run it belongs to (its card, or the answer that run left). */
+  runId: string | null;
+  /** 5b, only for a `run`: the run as it is now; `null` in a conversation of another person. */
+  run: RunView | null;
+  /** 5c: the task a question came from; `null` when the person wrote it. */
+  task: UsedTask | null;
 }
+
+/** A message with only its text: what a question just sent, or a piece of an answer, has. */
+export const plainMessage = (
+  role: ChatMessage["role"],
+  content: string,
+  kind: ChatMessage["kind"] = "message",
+): ChatMessage => ({
+  id: null,
+  role,
+  kind,
+  content,
+  credits: 0,
+  tokens: null,
+  citations: [],
+  feedback: null,
+  knowledge: [],
+  webCredits: 0,
+  rulesCredits: 0,
+  outOfBounds: null,
+  tools: [],
+  cards: [],
+  unconfirmed: false,
+  runId: null,
+  run: null,
+  task: null,
+});
 
 /** 4d: where the rules of the company stopped a question: before the model (not saved) or its answer after it. */
 export type OutOfBounds = "question" | "answer";
@@ -116,6 +208,8 @@ export interface ConversationRow {
   id: string;
   title: string;
   updatedAt: string;
+  /** Its answer is being written now, whoever is looking (3.1.27). */
+  answering: boolean;
 }
 
 /** A conversation with its messages. */
@@ -203,6 +297,13 @@ export interface ChatAnswer {
   /** 4d: the credits of the check of the rules, and where they stopped the question (null: they did not). */
   rulesCredits: number;
   outOfBounds: OutOfBounds | null;
+  /** 5b: the tools of the app it used, and the run that waits when it wants to change something. */
+  tools: readonly ToolUse[];
+  /** Step 6: the charts it asked the data for. */
+  cards: readonly ChatCard[];
+  run: RunView | null;
+  /** 5b: it says that it did something in the app, and nothing was changed. */
+  unconfirmed: boolean;
 }
 
 /** One event of a live answer. */
@@ -293,13 +394,16 @@ export function withCitations(
 
 /**
  * The answer "Another answer" may replace: the last message, when it is an answer of the AI (also a stopped one) that
- * follows a question. `null` otherwise (nothing asked yet, or a conversation that is only read).
+ * follows a question. `null` otherwise (nothing asked yet, a conversation that is only read, or an answer that came from
+ * a run: what it did in the app is done, so it is not asked again).
  */
 export function lastAnswerIndex(messages: readonly ChatMessage[]): number | null {
   const index = messages.length - 1;
   const answer = messages[index];
   const question = messages[index - 1];
-  if (answer?.role !== "assistant" || question?.role !== "user") return null;
+  if (answer?.role !== "assistant" || answer.runId !== null || question?.role !== "user")
+    return null;
+  if (answer.kind === "note") return null;
   return index;
 }
 

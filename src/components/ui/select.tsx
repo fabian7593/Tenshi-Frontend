@@ -1,7 +1,7 @@
 "use client";
 
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { pageNonce } from "@/lib/security/page-nonce";
 import { cn } from "./cn";
 
@@ -65,8 +65,12 @@ export function Select({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
-          className="z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-surface p-1 shadow-pop animate-[tw-pop-in_var(--duration)_var(--ease)]"
+          className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-surface p-1 shadow-pop animate-[tw-pop-in_var(--duration)_var(--ease)]"
         >
+          {/* A list longer than the room there is scrolls, and these two say there is more */}
+          <SelectPrimitive.ScrollUpButton className="grid h-6 shrink-0 cursor-default place-items-center text-muted">
+            <ChevronUp className="size-4" aria-hidden="true" />
+          </SelectPrimitive.ScrollUpButton>
           {/* The list hides its scrollbar with a <style> of its own: it needs the nonce of the page */}
           <SelectPrimitive.Viewport nonce={pageNonce()}>
             {options.map((option) => (
@@ -90,6 +94,9 @@ export function Select({
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>
+          <SelectPrimitive.ScrollDownButton className="grid h-6 shrink-0 cursor-default place-items-center text-muted">
+            <ChevronDown className="size-4" aria-hidden="true" />
+          </SelectPrimitive.ScrollDownButton>
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>

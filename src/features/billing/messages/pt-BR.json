@@ -610,7 +610,7 @@
           "year": "{count, plural, one {1 ano em um pagamento} other {# anos em um pagamento}}"
         },
         "once": "Pagamento único",
-        "saving": "Economize até {percent}% com o preço anual",
+        "saving": "Economize até {percent}% pagando vários meses",
         "each": {
           "day": "Diário",
           "week": "Semanal",
@@ -665,13 +665,22 @@
       "metrics": {
         "members": "pessoas",
         "client_workspaces": "espaços de clientes",
-        "exports_per_month": "exportações"
+        "exports_per_month": "exportações",
+        "rag": { "documents": "arquivos nas suas fontes", "storage_mb": "MB de arquivos" }
       },
       "features": {
         "branding": "Seu logo e suas cores",
         "white_label": "Marca branca: oculta nossa marca",
-        "custom_domain": "O app no seu próprio domínio"
-      }
+        "custom_domain": "O app no seu próprio domínio",
+        "ai_advanced": "IA avançada: os modelos mais capazes",
+        "ai_attachments": "Arquivos no chat com a IA",
+        "ai_agents": "Agentes que trabalham por você",
+        "ai_complete": "Formulários preenchidos com IA",
+        "ai_search": "Busca por significado",
+        "ai_share": "Conversas compartilhadas com sua empresa"
+      },
+      "saving": "Economize {percent}% · {price} por mês",
+      "savingPerson": "Economize {percent}% · {price} por pessoa por mês"
     },
     "plans": {
       "title": "Planos",
@@ -720,7 +729,16 @@
       "readOnly": "Você pode ver este plano, mas não alterá-lo.",
       "created": "Plano criado",
       "saved": "Plano salvo",
-      "savedWithoutPrice": "O plano foi criado, mas o preço não. Adicione o preço aqui.",
+      "unsold": {
+        "savedPlan": "O plano foi salvo.",
+        "savedMonth": "O plano e o preço mensal foram salvos.",
+        "savedTerm": "O plano, o preço mensal e o desconto de {months} meses foram salvos.",
+        "first": "O preço, {price}, não foi colocado à venda.",
+        "term": "O desconto de {months} meses, {price}, não foi colocado à venda.",
+        "untried": "{count, plural, one {O desconto de {months} meses também não foi colocado à venda.} other {Os descontos de {months} meses também não foram colocados à venda.}}",
+        "paidOnce": "É pago uma única vez e o plano dá créditos de IA todo mês. Tire os créditos de IA do plano e venda-os em pacotes.",
+        "next": "Adicione-o abaixo, em “Preços”."
+      },
       "cancel": "Cancelar",
       "create": "Criar plano",
       "save": "Salvar plano",
@@ -738,8 +756,8 @@
       },
       "limits": {
         "title": "Limites",
-        "body": "Quanto de cada coisa o plano permite.",
-        "empty": "Sem limites: o plano permite tudo.",
+        "body": "Quanto o plano permite de cada coisa.",
+        "empty": "Sem outros limites.",
         "name": "O que é limitado",
         "amount": "Limite",
         "period": "Por",
@@ -750,7 +768,11 @@
           "lifetime": "No total"
         },
         "remove": "Remover limite",
-        "add": "Adicionar um limite"
+        "add": "Adicionar outro limite",
+        "members": "Pessoas por empresa",
+        "membersHint": "Vazio: sem máximo.",
+        "clientWorkspaces": "Espaços de clientes",
+        "clientWorkspacesHint": "Vazio: não é um plano para agências."
       },
       "features": {
         "title": "Recursos",
@@ -760,9 +782,9 @@
         "remove": "Remover {name}"
       },
       "credits": {
-        "title": "Créditos",
-        "body": "Créditos que o plano dá no início de cada período.",
-        "empty": "Este plano não dá créditos.",
+        "title": "Outros créditos",
+        "body": "Só se seu app vende outra coisa por créditos, por exemplo SMS. Os da IA estão na seção acima.",
+        "empty": "Nenhum: quase nenhum plano precisa.",
         "type": "Tipo de crédito",
         "amount": "Créditos",
         "remove": "Remover créditos",
@@ -805,11 +827,13 @@
           "later": "Ao salvar",
           "none": "Este plano não dá créditos de IA: não custa nada em IA.",
           "free": "Um plano grátis usa só os modelos que não custam nada, como o local.",
+          "noCost": "A IA dele não custa nada: os modelos deste app são grátis.",
           "lifetime": "Seus créditos podem custar {cost} por mês e o plano é pago uma vez: venda a IA em pacotes.",
           "unknownPrice": "Seus créditos podem custar {cost}. O preço é verificado ao salvar, em dólares.",
           "cost": "O máximo que a IA pode custar: {cost} de {price} ({percent}).",
           "rule": "Se todos os créditos forem gastos no modelo mais caro do plano. O teto é {max} % do preço.",
-          "highBody": "Passa de {max} % do preço: o plano não será salvo. Dê menos créditos ou aumente o preço."
+          "highBody": "Passa de {max} % do preço: será recusado. Dê menos créditos, aumente o preço ou reduza o desconto.",
+          "lifetimeBody": "Será recusado: um plano pago uma única vez não pode dar créditos de IA todo mês."
         }
       },
       "prices": {
@@ -873,14 +897,16 @@
       "charge": {
         "label": "Cobrado",
         "company": "Por empresa",
-        "companyHint": "Um só preço, não importa quantas pessoas ela tenha.",
+        "companyHint": "Um só preço, sem máximo de pessoas. O máximo se define em “Pessoas por empresa”, nos limites do plano.",
         "person": "Por pessoa",
         "personHint": "A empresa escolhe quantas pessoas e paga por cada uma.",
         "offLifetime": "Não com um pagamento único: não há outra cobrança em que somar pessoas.",
         "offSeats": "Os assentos estão desligados neste app. Ligue-os no backend (TENANCY.SEATS) para cobrar por pessoa.",
         "exampleCompany": "Com {people} pessoas ou com 100, a empresa paga {price}.",
         "examplePerson": "{people} pessoas pagam {price}.",
-        "agency": "Cada cliente da agência também poderá ter essa quantidade de pessoas. Para agências, convém um preço por empresa."
+        "agency": "Cada cliente da agência também poderá ter essa quantidade de pessoas. Para agências, convém um preço por empresa.",
+        "companyHintMax": "Um só preço, até {max, plural, one {# pessoa} other {# pessoas}}.",
+        "exampleCompanyMax": "Com 1 pessoa ou com {max}, a empresa paga {price}."
       },
       "interval": "Período",
       "intervals": {
@@ -1425,6 +1451,186 @@
       "savedCard": "Cartão salvo",
       "card": "Cartão",
       "alreadySaved": "Esse cartão já estava salvo: nada novo foi adicionado e nada foi cobrado."
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Exemplo",
+      "plan": {
+        "name": {
+          "text": "O nome que seus clientes veem na página de preços, nos recibos e nos e-mails.",
+          "example": "Pro"
+        },
+        "code": {
+          "text": "O nome interno do plano. Links, cupons e relatórios o usam, por isso continua igual mesmo que você mude o nome.",
+          "example": "pro"
+        },
+        "description": {
+          "text": "Uma linha abaixo do nome na página de preços: para quem é o plano.",
+          "example": "Para equipes que vendem todos os dias"
+        },
+        "public": {
+          "text": "Ligado: qualquer pessoa compra na página de preços. Desligado: só você o concede, por exemplo em um acordo com um cliente."
+        },
+        "default": {
+          "text": "O que alguém tem antes de pagar, ou quando para de pagar. Quase sempre é o plano grátis."
+        },
+        "members": {
+          "text": "O máximo de pessoas que uma empresa pode ter neste plano, contando os convites pendentes. Quando enche, é preciso mudar de plano para convidar mais alguém. Com preço por pessoa não conta: a empresa tem as pessoas que paga.",
+          "example": "10"
+        },
+        "clientWorkspaces": {
+          "text": "Para agências: quantos espaços dos próprios clientes podem abrir, cada um com suas pessoas e seus dados separados. Um pausado não conta.",
+          "example": "25"
+        },
+        "limitName": {
+          "text": "Algo do seu app que o plano conta. É o nome que seu código consulta: combine com quem programa.",
+          "example": "exports"
+        },
+        "limitAmount": {
+          "text": "Quantas o plano permite nesse tempo. Quando acabam, o app oferece mudar de plano."
+        },
+        "limitPeriod": {
+          "text": "Quando a contagem recomeça: a cada dia, semana ou mês. “No total” não recomeça."
+        },
+        "features": {
+          "text": "Uma parte do seu app que só os planos com este nome abrem. Os outros a veem com a oferta de mudar de plano. É o nome que seu código consulta.",
+          "example": "priority_support"
+        },
+        "creditType": {
+          "text": "Outra coisa que seu app vende por créditos, além da IA. O Tenshi guarda quantos o plano dá e mostra no cartão; seu código os entrega e desconta.",
+          "example": "sms"
+        },
+        "creditAmount": {
+          "text": "Quantos o plano dá em cada período.",
+          "example": "100"
+        }
+      },
+      "ai": {
+        "advanced": {
+          "text": "Seus clientes podem escolher o nível “avançada” no chat e nos agentes. Responde melhor e gasta mais créditos em cada mensagem."
+        },
+        "credits": {
+          "text": "O que se gasta cada vez que a IA responde ou trabalha. Com as tarifas que o Tenshi traz, uma pergunta normal gasta cerca de 2. São dados todo mês, também quando o plano é pago por ano.",
+          "example": "500"
+        },
+        "rollover": {
+          "text": "Créditos que ninguém usou neste mês e que podem ser usados no seguinte. O que passar deste número se perde.",
+          "example": "500"
+        },
+        "overage": {
+          "text": "Quando os créditos acabam, podem continuar trabalhando até este número, e isso é somado à próxima fatura. O cliente decide se liga.",
+          "example": "1000"
+        },
+        "documents": {
+          "text": "Quantos arquivos uma empresa pode guardar para a IA ler: políticas, listas de preços, manuais.",
+          "example": "50"
+        },
+        "storageMb": {
+          "text": "Quanto todos esses arquivos podem ocupar juntos, em megabytes.",
+          "example": "500"
+        },
+        "attachments": {
+          "text": "No chat, a pessoa adiciona um arquivo PDF, Word, TXT ou Markdown e a IA responde com o que ele diz. É só para aquela conversa: não conta nos arquivos do plano.",
+          "example": "“Quando termina este contrato?”, com o contrato."
+        },
+        "agents": {
+          "text": "Fazem um trabalho de vários passos: buscam, escrevem e trabalham no app com as permissões da pessoa. Eles param e perguntam antes de mudar algo. Gastam mais créditos que uma pergunta.",
+          "example": "“Quem está na equipe? Escreva uma mensagem de boas-vindas.”"
+        },
+        "complete": {
+          "text": "A pessoa escreve em uma frase o que precisa e a IA preenche o formulário. Ela lê e salva."
+        },
+        "search": {
+          "text": "A busca do app também entende outras palavras para a mesma coisa.",
+          "example": "“dias de folga” encontra “Política de férias”."
+        },
+        "share": {
+          "text": "O resto da empresa lê a conversa, com as respostas. Não escreve nela: para continuar, cada um faz uma cópia."
+        }
+      },
+      "price": {
+        "type": {
+          "text": "Como se paga. “Renova” é o que quase todo SaaS usa: mensal, a cada 6 meses ou anual."
+        },
+        "amount": {
+          "text": "O que o cliente paga em cada cobrança. Nada é somado na hora de pagar."
+        },
+        "interval": {
+          "text": "A unidade de tempo do preço. Junto com o campo ao lado, diz quando é cobrado de novo."
+        },
+        "every": {
+          "text": "Quantos passam entre uma cobrança e outra. Com “Mês”: 1 é mensal, 3 é a cada três meses, 6 é duas vezes por ano."
+        },
+        "periods": {
+          "text": "Quantos períodos um pagamento cobre. Depois o plano termina, a menos que paguem de novo.",
+          "example": "12"
+        },
+        "charge": {
+          "text": "Por empresa: o mesmo valor com 2 pessoas ou com 20, até o máximo do plano. Por pessoa: 5 pessoas pagam cinco vezes."
+        },
+        "trial": {
+          "text": "Dias para usar o plano antes da primeira cobrança. Cada cliente os tem uma única vez.",
+          "example": "14"
+        },
+        "terms": {
+          "text": "Pagam os meses juntos e pagam menos, como quase todo SaaS oferece. O preço sai do mensal, e a página de preços mostra quanto economizam. Não é preciso cupom.",
+          "example": "15"
+        }
+      },
+      "coupon": {
+        "code": {
+          "text": "O que o cliente digita ao pagar.",
+          "example": "BEMVINDO20"
+        },
+        "name": {
+          "text": "Um nome para distinguir suas campanhas.",
+          "example": "Lançamento"
+        },
+        "type": {
+          "text": "Uma porcentagem tira a mesma parte de qualquer preço. Um valor tira sempre o mesmo dinheiro, em uma moeda."
+        },
+        "percent": {
+          "text": "Com 20, um preço de 10,00 fica em 8,00.",
+          "example": "20"
+        },
+        "amount": {
+          "text": "O dinheiro que tira em cada cobrança.",
+          "example": "5,00"
+        },
+        "currency": {
+          "text": "A moeda desse dinheiro: o cupom só funciona com preços nela."
+        },
+        "duration": {
+          "text": "Quanto tempo o desconto dura para quem o usou: só a próxima cobrança, algumas cobranças, ou enquanto tiver o plano."
+        },
+        "periods": {
+          "text": "Quantas cobranças seguidas têm o desconto. Com preço mensal, 3 são três meses.",
+          "example": "3"
+        },
+        "max": {
+          "text": "Quando esse número é atingido, ninguém mais pode usar: bom para “os primeiros 100”.",
+          "example": "100"
+        },
+        "perOwner": {
+          "text": "Quase sempre 1, para que ninguém repita a oferta.",
+          "example": "1"
+        },
+        "expires": {
+          "text": "O último dia em que alguém pode usar. Quem já usou mantém o desconto."
+        }
+      }
+    },
+    "terms": {
+      "title": "Desconto por pagar vários meses",
+      "field": "{months} meses, % de desconto",
+      "empty": "Vazio: sem desconto.",
+      "preview": "Pagam {price} e economizam {saved}.",
+      "sold": "À venda: {price}, economiza {percent}%. Arquive esse preço para mudá-lo.",
+      "soldFlat": "À venda: {price}, sem desconto. Arquive esse preço para mudá-lo.",
+      "noMonthly": "É calculado sobre um preço mensal: adicione um primeiro.",
+      "wrong": "Um número inteiro de 1 a 90.",
+      "create": "Colocar o desconto à venda",
+      "created": "O desconto está à venda."
     }
   }
 }

@@ -63,6 +63,26 @@ describe("cookie writers", () => {
     expect(jar.get("tenshi_session")).toMatchObject({ value: "", options: { maxAge: 0 } });
   });
 
+  it("remembers for a day that the session was closed from this browser, until a new one starts", async () => {
+    arrange();
+    const data = createSessionData({ accessToken: "a", refreshToken: "r" }, Date.now());
+    await write.writeSessionCookie(data);
+    expect(jar.has("__Host-tenshi_signed_out")).toBe(false);
+    expect(await write.closedHere()).toBe(false);
+    await write.clearSessionCookie();
+    expect(jar.get("__Host-tenshi_signed_out")).toMatchObject({
+      value: "1",
+      options: { httpOnly: true, secure: true, maxAge: 86_400 },
+    });
+    expect(await write.closedHere()).toBe(true);
+    await write.writeSessionCookie(data);
+    expect(jar.get("__Host-tenshi_signed_out")).toMatchObject({
+      value: "",
+      options: { maxAge: 0 },
+    });
+    expect(await write.closedHere()).toBe(false);
+  });
+
   it("keeps the 2FA challenge sealed for five minutes and reads it back", async () => {
     arrange();
     expect(await write.readChallengeCookie()).toBeNull();

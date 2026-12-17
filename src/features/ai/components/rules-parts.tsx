@@ -107,6 +107,7 @@ export function Others({ title, rules }: { title: string; rules: Partial<Company
     items !== undefined && items.length > 0 ? `${label}: ${items.join(", ")}` : null;
   const lines = [
     rules.business ? `${t("business.label")}: ${rules.business}` : null,
+    rules.onlyWork ? t("onlyWork.label") : null,
     list(t("competitors.label"), rules.competitors),
     list(
       t("topics.label"),

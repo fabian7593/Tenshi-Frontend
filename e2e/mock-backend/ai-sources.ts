@@ -13,6 +13,17 @@ const envelope = (status: number, message: string, data: unknown) => ({
   info: status === 200 ? "Success" : "INTERNAL-ONLY sources rule",
 });
 const ok = (data: unknown): Reply => ({ status: 200, body: envelope(200, "Success", data) });
+/** The file of a source or of an attachment, as the backend sends it. */
+export const fileReply = (name: string, text: string): Reply => ({
+  status: 200,
+  body: null,
+  raw: {
+    type: "text/plain; charset=utf-8",
+    bytes: Buffer.from(text),
+    disposition: `attachment; filename="${name}"`,
+  },
+});
+
 const refuse = (status: number): Reply => ({
   status,
   body: envelope(
@@ -178,6 +189,26 @@ export function createAiSourcesMock(
       }
       if (typeof body.source !== "string" || typeof body.text !== "string") return refuse(400);
       return add(who, body.source, body.text.length);
+    }
+    // 3.1.27: the text of a source for every reader; its file with rag.download
+    const opened = /^\/rag\/documents\/(\d+)\/(text|file)$/.exec(path);
+    if (method === "GET" && opened !== null) {
+      const item = list.find((entry) => entry.id === Number(opened[1]));
+      if (item === undefined) return refuse(404);
+      const mayTake = who.organizationId === null || who.can("rag.download");
+      const text = `The text of ${item.source}: 7 days to return, with the receipt.`;
+      if (opened[2] === "text")
+        return ok({
+          id: item.id,
+          source: item.source,
+          title: null,
+          kind: item.source.endsWith(".pdf") ? "pdf" : "text",
+          text,
+          cut: false,
+          char_count: item.chars,
+          can_download: mayTake,
+        });
+      return mayTake ? fileReply(item.source, text) : refuse(403);
     }
     const one = /^\/rag\/documents\/(\d+)$/.exec(path);
     if (one !== null) {

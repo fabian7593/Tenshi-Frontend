@@ -1,5 +1,5 @@
 import { Compass, ShieldOff } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { getTranslations } from "next-intl/server";
 import { Button, EmptyState, ErrorState, PageHeader } from "@/components/ui";
 import { FIRST_STEPS, type FirstStep } from "../first-step";

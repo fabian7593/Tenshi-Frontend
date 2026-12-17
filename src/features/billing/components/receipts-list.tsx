@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/ui";
 import { formatMoney } from "../money";
 import type { ReceiptRow } from "../payment-list-rules";

@@ -18,6 +18,7 @@ const VIEW: RulesView = {
   rules: {
     business: "",
     competitors: [],
+    onlyWork: true,
     speakWell: true,
     forbiddenTopics: [],
     blockedWords: [],
@@ -91,6 +92,24 @@ describe("the rules of the AI, for the company (P13)", () => {
     });
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
     expect(screen.queryByTestId("ai-rules-defaults")).not.toBeInTheDocument();
+  });
+
+  it("only the topics of the company: on from the start, and the company may turn it off", async () => {
+    save.mockImplementation((draft: { rules: RulesView["rules"] }) =>
+      Promise.resolve({ ok: true, rules: { ...VIEW, custom: true, rules: draft.rules } }),
+    );
+    renderIntl(<RulesEditor initial={VIEW} />);
+    const only = screen.getByTestId("ai-rules-only-work");
+    expect(only).toBeChecked();
+    fireEvent.click(only);
+    fireEvent.click(screen.getByTestId("ai-rules-save"));
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledWith({
+        rules: { ...VIEW.rules, onlyWork: false },
+        sharedWithClients: null,
+      });
+    });
+    expect(only).not.toBeChecked();
   });
 
   it("is read only without ai.rules, and shows the rules of the agency and of the platform", () => {

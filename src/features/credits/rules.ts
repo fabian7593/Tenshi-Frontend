@@ -18,6 +18,8 @@ export interface WalletView {
   balance: number;
   reserved: number;
   available: number;
+  /** What the available ones are part of: the credits of the period (used or not) and of the packs not used up. */
+  total: number;
   expiringSoon: readonly ExpiringView[];
 }
 
@@ -32,7 +34,7 @@ export interface LedgerRow {
   availableAfter: number;
   reason: string | null;
   reference: string | null;
-  /** The code of the action that held or spent the credits (`export_pdf`); `null` for the rest (AI calls, plans, packs). */
+  /** The code of the action that held or spent the credits (`product_description`); `null` for the rest (AI calls, plans, packs). */
   action: string | null;
   createdAt: string;
   /** The payment of a purchase (backend 2.1x); `null` for every other movement. */

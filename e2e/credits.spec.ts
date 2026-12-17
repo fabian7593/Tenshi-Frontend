@@ -7,6 +7,7 @@ import {
   inLanguage,
   open,
   overflow,
+  refreshPrices,
   resetMock,
   signIn,
   useTheme,
@@ -36,6 +37,8 @@ test.describe("the wallet of the customer", () => {
     request,
   }) => {
     await billing(request, { trialAvailable: false });
+    // The copy of the prices lives on the disk: the one of the run before may offer other ways to pay
+    await refreshPrices(page);
     await signIn(page, USERS.client);
     await open(page, "/credits");
     await expect(page.getByTestId("wallet-empty")).toContainText("no credits yet");
@@ -190,29 +193,31 @@ test.describe("the credits of the platform", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/credit-prices");
     await expect(page.getByTestId("prices-where")).toBeVisible();
-    const row = page.getByTestId("price-row-export_pdf");
+    const row = page.getByTestId("price-row-product_description");
     await expect(row).toContainText("5");
     await expect(page.getByTestId("price-row-share_link")).toContainText("Free");
     await row.getByRole("button").click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Credits it costs").fill("8.5");
+    await dialog.getByLabel("Credits it costs", { exact: true }).fill("8.5");
     await expect(dialog.getByTestId("price-save")).toBeDisabled();
-    await dialog.getByLabel("Credits it costs").fill("8");
-    await dialog.getByLabel("Name", { exact: true }).fill("Export a report");
+    await dialog.getByLabel("Credits it costs", { exact: true }).fill("8");
+    await dialog.getByLabel("Name", { exact: true }).fill("Describe a product");
     await dialog.getByTestId("price-save").click();
     await expect(dialog).toHaveCount(0);
     await expect(row).toContainText("8");
 
     await credits(request, { owner: SINGLE, balance: 40 });
-    await credits(request, { owner: SINGLE, spend: "export_pdf" });
+    await credits(request, { owner: SINGLE, spend: "product_description" });
     await page.context().clearCookies();
     await signIn(page, USERS.client);
     await open(page, "/credits");
-    await expect(page.getByTestId("action-price-export_pdf")).toContainText("Export a report");
-    await expect(page.getByTestId("action-price-export_pdf")).toContainText("8 credits");
+    await expect(page.getByTestId("action-price-product_description")).toContainText(
+      "Describe a product",
+    );
+    await expect(page.getByTestId("action-price-product_description")).toContainText("8 credits");
     // What is free today is not in the list
     await expect(page.getByTestId("action-prices").getByRole("listitem")).toHaveCount(1);
-    await expect(page.getByTestId("history-row").first()).toContainText("Export a report");
+    await expect(page.getByTestId("history-row").first()).toContainText("Describe a product");
   });
 
   test("the prices fit in Japanese at 1366 and on a phone", async ({ page }) => {
@@ -221,9 +226,9 @@ test.describe("the credits of the platform", () => {
     for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await open(page, "/platform/credit-prices");
-      await expect(page.getByTestId("price-row-export_pdf")).toBeVisible();
+      await expect(page.getByTestId("price-row-product_description")).toBeVisible();
       expect(await overflow(page), `${String(width)} px`).toBeLessThanOrEqual(0);
-      await page.getByTestId("price-row-export_pdf").getByRole("button").click();
+      await page.getByTestId("price-row-product_description").getByRole("button").click();
       await expect(page.getByTestId("price-save")).toBeVisible();
       expect(await overflow(page), `dialog ${String(width)} px`).toBeLessThanOrEqual(0);
     }
@@ -313,7 +318,7 @@ test.describe("looks and keyboard", () => {
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await expectNoViolations(page, `${path} ${theme}`);
       }
-      await page.getByTestId("price-row-export_pdf").getByRole("button").click();
+      await page.getByTestId("price-row-product_description").getByRole("button").click();
       await expect(page.getByTestId("price-save")).toBeVisible();
       await expectNoViolations(page, `the price dialog ${theme}`, true);
     });

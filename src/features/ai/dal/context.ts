@@ -7,7 +7,7 @@ import type { ChatContext } from "../chat-rules";
 
 /**
  * 4b, the context of a conversation in the backend: how full the room of the model is
- * (`GET /ai/conversations/:id/context`) and "Summarize and go on" (`POST /ai/conversations/:id/summarize`).
+ * (`GET /ai/conversations/:id/context`; `GET /ai/context` for a new chat) and "Summarize and go on" (`POST /ai/conversations/:id/summarize`).
  */
 
 /** How long the web waits for "Summarize and go on" (a summary of a long conversation, by a local model). */
@@ -42,14 +42,14 @@ const contextOf = (wire: z.infer<typeof contextWire>): ChatContext => ({
   summaryCredits: wire.summary_credits_estimate ?? 0,
 });
 
-/** 4b: how full the room of the model of [tier] is for one of my conversations. */
+/** 4b: how full the room of the model of [tier] is for one of my conversations, or for one not started yet (`null`). */
 export async function getConversationContext(
   session: SessionData,
-  conversationId: string,
+  conversationId: string | null,
   tier: string,
 ): Promise<Result<ChatContext, ApiError>> {
   const result = await tenshi().request({
-    path: `${pathOf(conversationId)}/context`,
+    path: conversationId === null ? "/ai/context" : `${pathOf(conversationId)}/context`,
     query: { tier },
     accessToken: session.at,
     schema: envelope(contextWire),

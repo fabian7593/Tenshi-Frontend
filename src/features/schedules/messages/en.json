@@ -1,0 +1,174 @@
+{
+  "schedules": {
+    "nav": "Scheduled",
+    "title": "Scheduled",
+    "subtitle": "Your tasks and dashboards, done by themselves at the time you choose. Only you see them.",
+    "kind": {
+      "task": "Task",
+      "dashboard": "Dashboard",
+      "other": "Other"
+    },
+    "when": {
+      "daily": "Every day",
+      "workdays": "Monday to Friday",
+      "weekly": "Every {days}",
+      "monthly": "Day {day} of each month",
+      "monthEnd": "Day {day} of each month, or its last day",
+      "zone": "{zone} time"
+    },
+    "board": {
+      "new": "Schedule something",
+      "count": "{count} of {max}",
+      "empty": {
+        "title": "Nothing scheduled yet",
+        "description": "For example: sum up what is pending every day at 6 PM, or the dashboard of the team on Mondays.",
+        "nothing": "There are no tasks or dashboards you can schedule here yet."
+      },
+      "started": "On its way: the result will show up here",
+      "turnedOn": "Turned on",
+      "turnedOff": "Turned off",
+      "deleted": "Deleted",
+      "deleteTitle": "Delete “{title}” from the schedule?",
+      "deleteBody": "It will not run any more and its history is lost. The task or the dashboard, and the conversations it left, stay.",
+      "delete": "Delete",
+      "cancel": "Cancel"
+    },
+    "card": {
+      "switch": "“{title}” runs by itself",
+      "options": "Options of “{title}”",
+      "edit": "Edit",
+      "runNow": "Run now",
+      "history": "History",
+      "delete": "Delete",
+      "next": "Next: {date}",
+      "off": "Turned off",
+      "atMost": "{count, plural, one {At most # credit each time} other {At most # credits each time}}",
+      "email": "By email",
+      "emailFile": "By email, with {file}",
+      "file": {
+        "xlsx": "Excel",
+        "pdf": "PDF",
+        "pptx": "PowerPoint"
+      },
+      "never": "It has not run yet.",
+      "offReason": {
+        "failures": "It failed several times in a row, so it was turned off. Fix it and turn it on again.",
+        "no_access": "It was turned off because you could not schedule here. If you can now, turn it on again."
+      },
+      "runNowLabel": "Run now: {title}"
+    },
+    "run": {
+      "status": {
+        "queued": "In line",
+        "running": "Running",
+        "done": "Done",
+        "waiting": "Waiting for you",
+        "failed": "It could not run",
+        "skipped": "Skipped"
+      },
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "byHand": "Run by hand",
+      "review": "Review and approve",
+      "openChat": "Open the conversation",
+      "openDashboard": "Open the dashboard",
+      "open": "Open",
+      "reason": {
+        "cap": "It needed more credits than the most you allow each time.",
+        "no_credits": "There are no AI credits left.",
+        "rules": "The rules of the AI of your company stopped the question.",
+        "no_sources": "The files have nothing about it.",
+        "not_available": "What it runs is not there any more, or you may not use it now.",
+        "values": "What it runs asks for other values now: edit it and fill them in.",
+        "no_access": "You could not schedule here at that moment.",
+        "open": "The time before still waited for your approval.",
+        "late": "The server was stopped at that hour.",
+        "failed": "Something went wrong on our side. It will try again at its next time."
+      }
+    },
+    "history": {
+      "title": "History",
+      "empty": "It has not run yet."
+    },
+    "errors": {
+      "tooMany": "You already have {max} scheduled, the most there can be. Delete one to add another.",
+      "open": "The time before is still running or waits for your approval.",
+      "gone": "It is not there any more. Reload the page.",
+      "tooManyTasks": "You already have {max} tasks saved, the most there can be. Delete one to write another."
+    },
+    "form": {
+      "new": "Schedule something",
+      "edit": "Edit what is scheduled",
+      "taskHint": "It does the same as you opening it at that time. If it wants to change something in the app, it waits for your approval.",
+      "dashboardHint": "The dashboard is asked again at that time, with the data of that moment.",
+      "what": "What",
+      "choose": "Choose a task or a dashboard",
+      "search": "Search by name",
+      "nothingFound": "Nothing found",
+      "period": "Dates",
+      "frequency": "How often",
+      "frequencies": {
+        "daily": "Every day",
+        "weekly": "Some days of the week",
+        "monthly": "Once a month"
+      },
+      "time": "At what time",
+      "days": "Which days",
+      "monthDay": "Day of the month",
+      "monthEndHint": "In a shorter month it runs on its last day.",
+      "timeZone": "On the clock of",
+      "searchZone": "Search a city",
+      "credits": "At most, credits each time",
+      "creditsHint": "It never spends more than this. Up to {max}. Empty: {count, plural, one {# credit} other {# credits}}.",
+      "creditsHintNone": "It never spends more than this. Up to {max}. Empty: no cap.",
+      "email": "Tell me by email too",
+      "emailHint": "The notice in the app always arrives.",
+      "file": "File in the email",
+      "files": {
+        "none": "Only the link",
+        "xlsx": "Excel",
+        "pdf": "PDF",
+        "pptx": "PowerPoint"
+      },
+      "save": "Schedule",
+      "saveChanges": "Save",
+      "cancel": "Cancel",
+      "saved": "Scheduled: {when}",
+      "problem": {
+        "target": "Choose what to schedule.",
+        "days": "Choose one day at least.",
+        "time": "Write the time.",
+        "credits": "Write a whole number from 1 to {max}.",
+        "period": "Choose the dates, the first one before the last one.",
+        "written": "Write what it should do.",
+        "blanks": "Write it without [brackets]: at that time nobody is there to fill them."
+      },
+      "whatWrite": "I write what I want",
+      "whatChoose": "A task or a dashboard I already have",
+      "written": "What should it do?",
+      "writtenPlaceholder": "Tell me who joined the team this week and what is pending.",
+      "uses": "What may it use?",
+      "changeText": "Change it in Tasks",
+      "more": "More options",
+      "summary": "{when}. It runs by itself, even with the app closed.",
+      "saveAndRun": "Schedule and run now",
+      "saveChangesAndRun": "Save and run now",
+      "savedAndRun": "Scheduled. It is doing it now: the result will show up here."
+    },
+    "how": {
+      "label": "How it runs by itself",
+      "what": {
+        "title": "Say what",
+        "text": "Write it in your words, or choose a task or a dashboard."
+      },
+      "when": {
+        "title": "Choose when",
+        "text": "Every day, some days or once a month, at the time you want."
+      },
+      "alone": {
+        "title": "It runs by itself",
+        "text": "Our server does it at that time, even if nobody has the app open, with the permissions you have then. The result stays here and we tell you."
+      },
+      "try": "Try one of these:"
+    }
+  }
+}

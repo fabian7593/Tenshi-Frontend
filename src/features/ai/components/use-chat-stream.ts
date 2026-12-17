@@ -2,15 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ErrorView } from "@/lib/api-error";
+import { stopAnswerAction } from "../actions/chat";
+import { runFromAnswer } from "../agents-rules";
 import {
+  cardsOf,
   knowledgeOf,
   readSse,
   revealStep,
   safeUrl,
   tokensOf,
+  toolsOf,
+  withTool,
   type ChatAnswer,
   type ChatCitation,
   type OutOfBounds,
+  type ToolUse,
 } from "../chat-rules";
 import type { KnowledgeChoice } from "../knowledge-rules";
 
@@ -18,8 +24,12 @@ import type { KnowledgeChoice } from "../knowledge-rules";
 export type ChatAsk =
   | {
       regenerate: false;
-      message: string;
+      message?: string;
+      /** 5c: a task with the values of its blanks, instead of a message. */
+      task?: { id: string; values: Record<string, string> };
       conversationId: string | null;
+      /** 3.1.27: the id of a new conversation, made by the screen. */
+      newConversationId?: string;
       tier: string;
       /** 4c: what the question uses (only the kinds the person may choose). */
       use: Partial<KnowledgeChoice>;
@@ -29,10 +39,10 @@ export type ChatAsk =
 /** How a live answer ended. */
 export type ChatOutcome =
   | { kind: "done"; answer: ChatAnswer }
-  /** The person pressed "Stop": the backend keeps what was written ([text]) and charges only that. */
-  | { kind: "stopped"; conversationId: string | null; text: string }
-  /** Refused before it started (`view`: no credits, a cap, a limit...), or broken in the middle. */
-  | { kind: "failed"; view: ErrorView; conversationId: string | null };
+  /** Refused before it started: nothing was asked. [conversationId]: the one that answers it already (3.1.27). */
+  | { kind: "refused"; view: ErrorView; conversationId: string | null }
+  /** Broken in the middle ([view]), or let go after "Stop" (no [view]): the backend says how it ended. */
+  | { kind: "lost"; view: ErrorView | null };
 
 const UNAVAILABLE: ErrorView = { kind: "unavailable" };
 
@@ -79,6 +89,10 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     webCredits: countOf(data.web_credits),
     rulesCredits: countOf(data.rules_credits),
     outOfBounds: outOfBoundsOf(data),
+    tools: toolsOf(data.tools),
+    cards: cardsOf(data.cards),
+    unconfirmed: data.unconfirmed === true,
+    run: runFromAnswer(data.run),
   };
 }
 
@@ -88,15 +102,25 @@ function outOfBoundsOf(data: Record<string, unknown>): OutOfBounds | null {
   return record(data.stopped).stage === "question" ? "question" : "answer";
 }
 
-/** The view of a refusal the route of the web answered as JSON (`{ view }`). */
-async function refusalOf(response: Response): Promise<ErrorView> {
+/** A refusal the route of the web answered as JSON (`{ view, conversationId? }`). */
+async function refusalOf(response: Response): Promise<ChatOutcome> {
+  let body: Record<string, unknown> = {};
   try {
-    const view = record(record(await response.json()).view);
-    return typeof view.kind === "string" ? (view as unknown as ErrorView) : UNAVAILABLE;
+    body = record(await response.json());
   } catch {
-    return UNAVAILABLE;
+    body = {};
   }
+  const view = record(body.view);
+  return {
+    kind: "refused",
+    view: typeof view.kind === "string" ? (view as unknown as ErrorView) : UNAVAILABLE,
+    conversationId: textOf(body.conversationId),
+  };
 }
+
+/** "Stop" is asked again when the backend did not know the question yet, and at last the screen lets go. */
+const STOP_AGAIN_MS = 700;
+const STOP_LETS_GO_MS = 10_000;
 
 /** The longest an answer that already came waits for the even pace to show it all (a hidden tab draws no frames). */
 const CATCH_UP_MS = 2000;
@@ -109,13 +133,15 @@ const paced = () =>
 /**
  * The live answer of the chat (decision d3: a small hook of our own, read top to bottom). `ask` sends a question or asks
  * for another answer through the route of the web and gives the text as it comes (`live`), at an even pace (revealStep);
- * it resolves with how the answer ended, once all of it is shown. `stop` is the "Stop" of the person: the request is
- * aborted, the model stops and what was written is kept. [onStart] hears the conversation as soon as the backend says it
- * (a new conversation has its id with the first piece).
+ * it resolves with how the answer ended, once all of it is shown. `stop` is the "Stop" of the person: the backend ends
+ * the answer where it is, and it comes as any other end (3.1.27: closing the page is not a stop, the answer goes on).
+ * [onStart] hears the conversation as soon as the backend says it (a new conversation gets its address then).
  */
 export function useChatStream() {
   const [live, setLive] = useState<string | null>(null);
-  const running = useRef<AbortController | null>(null);
+  const [tools, setTools] = useState<readonly ToolUse[]>([]);
+  const [stopping, setStopping] = useState(false);
+  const running = useRef<{ stopper: AbortController; conversationId: string | null } | null>(null);
   // What came, how much of it is shown, the frame that shows more, and who waits for the end of it
   const received = useRef("");
   const shown = useRef(0);
@@ -162,21 +188,36 @@ export function useChatStream() {
       };
     });
 
-  useEffect(() => halt, []);
+  // The person went to another screen: the backend is told that nobody reads this, and it goes on and keeps the answer
+  useEffect(
+    () => () => {
+      halt();
+      running.current?.stopper.abort();
+    },
+    [],
+  );
 
   async function ask(
     request: ChatAsk,
     onStart?: (conversationId: string) => void,
   ): Promise<ChatOutcome> {
-    running.current?.abort();
+    running.current?.stopper.abort();
     const stopper = new AbortController();
-    running.current = stopper;
-    let conversationId = request.conversationId;
+    const asked =
+      request.conversationId ?? (request.regenerate ? null : (request.newConversationId ?? null));
+    const mine = { stopper, conversationId: asked };
+    running.current = mine;
     let text = "";
-    halt();
-    received.current = "";
-    shown.current = 0;
-    setLive("");
+    /** What came so far is not the answer (or nothing came yet). */
+    const startOver = () => {
+      text = "";
+      halt();
+      received.current = "";
+      shown.current = 0;
+      setLive("");
+    };
+    startOver();
+    setTools([]);
     try {
       const response = await fetch("/ai/chat/stream", {
         method: "POST",
@@ -186,7 +227,7 @@ export function useChatStream() {
       });
       const isLive = (response.headers.get("content-type") ?? "").includes("text/event-stream");
       if (!response.ok || !isLive || response.body === null) {
-        return { kind: "failed", view: await refusalOf(response), conversationId };
+        return await refusalOf(response);
       }
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -200,34 +241,57 @@ export function useChatStream() {
         for (const event of read.events) {
           const data = parse(event.data);
           if (event.event === "start") {
-            conversationId = textOf(data.conversation_id) ?? conversationId;
-            if (conversationId !== null) onStart?.(conversationId);
+            const id = textOf(data.conversation_id);
+            if (id === null) continue;
+            mine.conversationId = id;
+            onStart?.(id);
           } else if (event.event === "delta") {
             text += textOf(data.text) ?? "";
             push(text);
+          } else if (event.event === "tool") {
+            const tool = toolsOf([data])[0];
+            if (tool === undefined) continue;
+            if (tool.status === "running") startOver();
+            setTools((current) => withTool(current, tool));
+          } else if (event.event === "restart") {
+            // 5b: it said it did something it had not done: what it wrote is not the answer, it writes it again
+            startOver();
           } else if (event.event === "done") {
             await shownAll();
             return { kind: "done", answer: answerOf(data) };
           } else if (event.event === "error") {
-            return { kind: "failed", view: UNAVAILABLE, conversationId };
+            return { kind: "lost", view: UNAVAILABLE };
           }
         }
       }
-      return { kind: "failed", view: UNAVAILABLE, conversationId };
+      return { kind: "lost", view: UNAVAILABLE };
     } catch {
-      return stopper.signal.aborted
-        ? { kind: "stopped", conversationId, text }
-        : { kind: "failed", view: UNAVAILABLE, conversationId };
+      return { kind: "lost", view: stopper.signal.aborted ? null : UNAVAILABLE };
     } finally {
-      if (running.current === stopper) running.current = null;
+      if (running.current === mine) running.current = null;
+      setStopping(false);
       halt();
       setLive(null);
+      setTools([]);
     }
   }
 
-  function stop() {
-    running.current?.abort();
+  async function stop() {
+    const mine = running.current;
+    if (mine === null) return;
+    if (mine.conversationId === null) {
+      mine.stopper.abort();
+      return;
+    }
+    setStopping(true);
+    window.setTimeout(() => {
+      mine.stopper.abort();
+    }, STOP_LETS_GO_MS);
+    const first = await stopAnswerAction(mine.conversationId);
+    if (first.ok === true && first.stopped) return;
+    await new Promise((done) => setTimeout(done, STOP_AGAIN_MS));
+    if (running.current === mine) await stopAnswerAction(mine.conversationId);
   }
 
-  return { live, busy: live !== null, ask, stop };
+  return { live, tools, busy: live !== null, stopping, ask, stop };
 }

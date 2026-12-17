@@ -525,6 +525,7 @@
         "noCompany": "Ya no estás en {name}",
         "account": "Iniciaste sesión como {person} en otra pestaña",
         "signedOut": "Tu sesión se cerró",
+        "sessionEnded": "Tu sesión terminó",
         "unknown": "Esta página quedó desactualizada"
       },
       "stillShows": "Esta pestaña todavía muestra {name}",
@@ -535,7 +536,19 @@
       "leaveSupport": "Salir de soporte",
       "backFailed": "No pudimos volver a {name}",
       "signIn": "Iniciar sesión",
-      "reload": "Recargar"
+      "reload": "Recargar",
+      "signedOutWhy": "Se cerró en otra pestaña de este navegador. Inicia sesión para seguir.",
+      "sessionEndedWhy": "Inicia sesión de nuevo para seguir."
+    },
+    "open": {
+      "metaTitle": "Abrir",
+      "title": "Esto es de {name}",
+      "titleOther": "Esto es de otra empresa",
+      "body": "Ahora estás trabajando en {current}. Para verlo, entra en su empresa.",
+      "enter": "Entrar en {name} y abrirlo",
+      "enterOther": "Entrar en esa empresa y abrirlo",
+      "stay": "Quedarme donde estoy",
+      "notYours": "No estás en esa empresa, o ahora no puedes entrar."
     }
   }
 }

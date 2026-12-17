@@ -156,15 +156,44 @@ export function featuredCode(plans: readonly PlanView[]): string | null {
   return null;
 }
 
-/** "Save up to N %" of paying a year at once, from the plans that sell both; `null` when no plan saves anything. */
-export function yearlySavingPercent(plans: readonly PlanView[]): number | null {
-  let best = 0;
-  for (const plan of plans) {
-    const month = onSale(plan).find((price) => wayOf(price) === MONTHLY);
-    const year = onSale(plan).find((price) => wayOf(price) === YEARLY);
-    if (month === undefined || year === undefined || month.amount <= 0) continue;
-    best = Math.max(best, Math.floor((1 - year.amount / (month.amount * 12)) * 100));
-  }
+/** The months one payment covers (12 for a year); `null` for days, weeks and a price paid once. */
+export function monthsOf(price: PricePeriod): number | null {
+  if (price.type === "lifetime" || (price.interval !== "month" && price.interval !== "year"))
+    return null;
+  const periods = price.type === "prepaid" ? (price.periodCount ?? 1) : 1;
+  return price.intervalCount * periods * (price.interval === "year" ? 12 : 1);
+}
+
+/** The price every discount is counted from: the one that renews each month; `undefined` when the plan has none on sale. */
+export const monthlyPrice = (plan: Pick<PlanView, "prices">): PriceView | undefined =>
+  onSale(plan).find((price) => wayOf(price) === MONTHLY && price.amount > 0);
+
+export interface Saving {
+  /** Against paying the same months one by one, rounded down so it never promises more than it gives. */
+  percent: number;
+  /** What each month ends up costing, in minor units. */
+  perMonth: number;
+}
+
+/** What a price of several months saves against the monthly one of the same plan; `null` when it saves nothing. */
+export function savingOf(plan: Pick<PlanView, "prices">, price: PriceView | null): Saving | null {
+  const month = monthlyPrice(plan);
+  const months = price === null ? null : monthsOf(price);
+  if (price === null || month === undefined || months === null || months < 2) return null;
+  if (price.perSeat !== month.perSeat || price.currency !== month.currency) return null;
+  // Whole numbers first: 1 - 5100 / 6000 is 0.15000000000000002, and 14.999... would be rounded to 14
+  const percent = Math.floor(
+    ((month.amount * months - price.amount) * 100) / (month.amount * months),
+  );
+  return percent < 1 ? null : { percent, perMonth: Math.round(price.amount / months) };
+}
+
+/** "Save up to N %" of paying several months at once, from the plans on sale; `null` when no plan saves anything. */
+export function bestSaving(plans: readonly Pick<PlanView, "prices">[]): number | null {
+  const percents = plans.flatMap((plan) =>
+    onSale(plan).map((price) => savingOf(plan, price)?.percent ?? 0),
+  );
+  const best = Math.max(0, ...percents);
   return best > 0 ? best : null;
 }
 

@@ -8,10 +8,12 @@ import { Badge, Button, ConfirmDialog, InlineAlert, toast } from "@/components/u
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { archivePriceAction } from "../actions/plans";
 import { formatMoney, withPeriod } from "../money";
-import { isAgencyPlan } from "../plan-draft";
+import { PEOPLE_METRIC, isAgencyPlan } from "../plan-draft";
 import type { PlanView, PriceView } from "../plan-rules";
+import type { TermDraft } from "../term-rules";
 import type { SeatPricing } from "./charge-field";
 import { PriceDialog } from "./price-dialog";
+import { TermDiscounts } from "./term-discounts";
 import { usePeriodText } from "./use-period-text";
 
 /** What the dialog is doing: nothing, adding a price, or changing the one it holds. */
@@ -25,11 +27,16 @@ export function PricesSection({
   plan,
   currency,
   seats,
+  terms,
+  onTerms,
   can,
 }: {
   plan: PlanView;
   currency: string;
   seats: SeatPricing;
+  /** The discounts that are being typed. */
+  terms: TermDraft;
+  onTerms: (next: TermDraft) => void;
   can: { create: boolean; update: boolean };
 }) {
   const t = useTranslations("billing.prices");
@@ -124,6 +131,9 @@ export function PricesSection({
           </Button>
         </div>
       ) : null}
+      {can.create && !archived && plan.prices.some((price) => price.status === "active") ? (
+        <TermDiscounts plan={plan} terms={terms} onTerms={onTerms} />
+      ) : null}
       {dialog === null ? null : (
         <PriceDialog
           key={dialog.kind === "edit" ? dialog.price.id : "new"}
@@ -137,6 +147,7 @@ export function PricesSection({
           hasSubscribers={hasSubscribers}
           seats={seats}
           agency={isAgencyPlan(plan.limits)}
+          people={plan.limits.find((limit) => limit.metric === PEOPLE_METRIC)?.limit ?? null}
           onSaved={() => {
             setDialog(null);
             toast({ title: t("saved"), tone: "success" });

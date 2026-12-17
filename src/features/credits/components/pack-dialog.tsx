@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, Dialog, Field, Input, Switch, TranslationsField } from "@/components/ui";
+import { Button, Dialog, Field, InfoTip, Input, Switch, TranslationsField } from "@/components/ui";
 import {
   translationsDraft,
   translationsPatch,
@@ -11,6 +11,8 @@ import {
 import { savePackAction } from "../actions/platform";
 import type { PackAdminView } from "../rules";
 import { useCreditsAction } from "./use-credits-action";
+import { useFieldHelp } from "./use-field-help";
+import { useFirstField } from "./use-first-field";
 
 export type PackRow = PackAdminView & { priceText: string };
 
@@ -56,6 +58,9 @@ export function PackDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("credits.platform.packs.form");
+  const help = useFieldHelp("pack");
+  const onSale = help("isActive", t("isActive"));
+  const first = useFirstField();
   const { run, pending, failure, clear } = useCreditsAction();
   const [draft, setDraft] = useState<Draft>(pack === null ? blank : draftOf(pack));
   const saved = pack?.translations ?? {};
@@ -110,10 +115,11 @@ export function PackDialog({
         </>
       }
     >
-      <Field label={t("name")}>
+      <Field label={t("name")} {...help("name", t("name"))}>
         {(control) => (
           <Input
             {...control}
+            ref={first}
             value={draft.name}
             maxLength={150}
             onChange={(event) => {
@@ -124,7 +130,7 @@ export function PackDialog({
       </Field>
       {editing ? null : (
         <>
-          <Field label={t("credits")}>
+          <Field label={t("credits")} {...help("credits", t("credits"))}>
             {(control) => (
               <Input
                 {...control}
@@ -136,7 +142,7 @@ export function PackDialog({
               />
             )}
           </Field>
-          <Field label={t("price")} hint={t("priceHint")}>
+          <Field label={t("price")} {...help("price", t("price"))} hint={t("priceHint")}>
             {(control) => (
               <Input
                 {...control}
@@ -148,7 +154,11 @@ export function PackDialog({
               />
             )}
           </Field>
-          <Field label={t("currency")} hint={t("currencyHint")}>
+          <Field
+            label={t("currency")}
+            {...help("currency", t("currency"))}
+            hint={t("currencyHint")}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -162,7 +172,11 @@ export function PackDialog({
           </Field>
         </>
       )}
-      <Field label={t("sortOrder")} hint={t("sortOrderHint")}>
+      <Field
+        label={t("sortOrder")}
+        {...help("sortOrder", t("sortOrder"))}
+        hint={t("sortOrderHint")}
+      >
         {(control) => (
           <Input
             {...control}
@@ -175,7 +189,10 @@ export function PackDialog({
         )}
       </Field>
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-semibold">{t("isActive")}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="text-sm font-semibold">{t("isActive")}</span>
+          <InfoTip label={onSale.helpLabel} help={onSale.help} />
+        </span>
         <Switch
           checked={draft.isActive}
           onCheckedChange={(isActive) => {

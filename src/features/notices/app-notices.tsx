@@ -32,6 +32,7 @@ export async function AppNotices() {
     renewalNoticeDays: billing.available ? billing.renewalNoticeDays : DEFAULT_RENEWAL_NOTICE_DAYS,
     credits,
     payments: source?.payments ?? [],
+    organizationId: context.organization?.id ?? null,
   });
   if (notices.length === 0) return null;
   const t = await getTranslations("notices.actions");

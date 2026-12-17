@@ -61,6 +61,7 @@ export const rawAction = (
 export const paymentWire = z.object({
   id: z.number().int(),
   reference: z.string(),
+  organization_id: z.string().nullish(),
   amount: z.number().int(),
   currency: z.string(),
   status: z.string(),
@@ -87,6 +88,7 @@ export function toPayment(wire: PaymentWire): PaymentView {
     currency: wire.currency,
     provider: wire.provider,
     purpose: wire.purpose ?? "subscription",
+    organizationId: wire.organization_id ?? null,
     seats: wire.quantity ?? null,
     failureReason: wire.failure_reason ?? null,
     succeededAt: wire.succeeded_at ?? null,

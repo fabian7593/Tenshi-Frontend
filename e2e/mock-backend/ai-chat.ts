@@ -1,11 +1,14 @@
 import { WEB_CREDITS, type Kind, type Use } from "./ai-knowledge";
+import { fileReply } from "./ai-sources";
 import type { Call, Reply } from "./platform";
+import { queryOf } from "./reports";
 
 /**
  * The chat of the AI in the mock backend (phase 3, step 3), answered as the real one does: the pieces a person finds
  * (`GET /ai/features`), my conversations (list, read, rename, delete), the live answer of `POST /ai/chat` and of
- * `POST /ai/conversations/:id/regenerate` (Server-Sent Events: `start`, `delta`, `done`), "Stop" (what was written is
- * kept, as `stopped`, and charged 1 credit), "useful / not useful" and its reasons. `chat` of `/__ai` makes the next
+ * `POST /ai/conversations/:id/regenerate` (Server-Sent Events: `start`, `delta`, `done`), "Stop"
+ * (`/ai/conversations/:id/stop`: what was written is kept, as `stopped`, and charged 1 credit; a person who only leaves
+ * finds the whole answer, and meanwhile the conversation says `answering` and the same question is refused, 409), "useful / not useful" and its reasons. `chat` of `/__ai` makes the next
  * questions refused by a monthly cap of the company (`cap`) or written slowly (`slow`, to press "Stop"). Step 4: a
  * question with `sources: true` that says "nothing" finds nothing (`no_sources`: no model, nothing stored), and the
  * files attached to a conversation (`/ai/conversations/:id/attachments`, ready the second time they are listed).
@@ -13,7 +16,9 @@ import type { Call, Reply } from "./platform";
  * before a question near the limit); `context` of `/__ai` makes each message weigh `small` (150 tokens) or `big` (900),
  * or every question too big (`full`, 409). Step 4c: a question uses what the company and the person chose (`use`, from
  * the knowledge of the mock): only the files and "nothing" finds nothing; with the general knowledge, "nothing" answers
- * without citing a file ("Not in your files"); with the web, the answer cites a page and costs 1 credit more. Test-only.
+ * without citing a file ("Not in your files"); with the web, the answer cites a page and costs 1 credit more. Step 5b: a
+ * question that uses the app and says "team" reads the members (`tool` events and `tools` of the answer); one with an
+ * email wants to invite it, so it becomes a run that waits for its approval in the conversation. Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -87,7 +92,7 @@ interface Attachment {
 interface Message {
   id: number;
   role: "user" | "assistant";
-  kind: "message" | "stopped" | "replaced";
+  kind: "message" | "stopped" | "replaced" | "run_pause" | "run_decision";
   content: string;
   credits: number;
   /** What the model read and wrote (3.1.16): a question reads nothing; an answer, the question with its history. */
@@ -95,6 +100,37 @@ interface Message {
   citations: Citation[];
   feedback: { useful: boolean; reason: string | null } | null;
   knowledge: Kind[];
+  tools: ToolCall[];
+  unconfirmed: boolean;
+  run_id: string | null;
+  /** 5c: the task a question came from. */
+  task: { title: string; values: { label: string; value: string }[] } | null;
+  cards: Card[];
+}
+/** Step 6: what an answer shows besides its text (a chart: its query, never its numbers). */
+interface Card {
+  kind: string;
+  data: unknown;
+}
+const CHART_OF_CHAT = queryOf({
+  dataset: "members",
+  title: "People who joined each month",
+  measures: ["count"],
+  groups: ["joined:month"],
+});
+interface ToolCall {
+  name: string;
+  status: string;
+}
+/** 5b: what the chat asks of the runs of the mock. */
+export interface ChatRuns {
+  startChat: (
+    owner: string,
+    conversationId: string,
+    task: string,
+    onAnswer: (answer: string, tool: ToolCall) => void,
+  ) => { id: string };
+  ofConversation: (conversationId: string) => unknown[];
 }
 interface Summary {
   text: string;
@@ -109,6 +145,9 @@ interface Conversation {
   updated: string;
   messages: Message[];
   summary: Summary | null;
+  /** The question it is answering now, and whether the person asked to stop it. */
+  asking?: string | null;
+  stop?: boolean;
 }
 
 /** 4b: the room of the model of the mock: a window of 8192 tokens, 1024 kept for the answer. */
@@ -123,7 +162,9 @@ const SUMMARY_CREDITS = 2;
 
 const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
-export function createAiChatMock() {
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
+export function createAiChatMock(runs: ChatRuns) {
   let mode: "ok" | "cap" | "slow" = "ok";
   let weight: "small" | "big" | "full" = "small";
   let nextId = 1;
@@ -131,6 +172,11 @@ export function createAiChatMock() {
   const conversations = new Map<string, Conversation>();
   const attachments = new Map<string, Attachment[]>();
   let nextAttachment = 1;
+  // 5c: the questions written by a task, by their text
+  const tasksByText = new Map<string, NonNullable<Message["task"]>>();
+  const keepTask = (text: string, used: Record<string, unknown>) => {
+    tasksByText.set(text, used as NonNullable<Message["task"]>);
+  };
 
   const reset = () => {
     mode = "ok";
@@ -140,18 +186,26 @@ export function createAiChatMock() {
     nextAttachment = 1;
     conversations.clear();
     attachments.clear();
+    tasksByText.clear();
   };
 
   const rowOf = (item: Conversation) => ({
     id: item.id,
     title: item.title,
     updated_date: item.updated,
+    answering: typeof item.asking === "string",
   });
   const shown = (item: Conversation) => ({
     ...rowOf(item),
     read_only: false,
-    messages: item.messages.filter((message) => message.kind !== "replaced"),
+    messages: [
+      ...item.messages.filter((message) => message.kind !== "replaced"),
+      ...(typeof item.asking === "string" && item.asking !== ""
+        ? [{ id: 0, role: "user", kind: "asking", content: item.asking }]
+        : []),
+    ],
     summary: item.summary,
+    runs: runs.ofConversation(item.id),
   });
 
   /** The messages the model still reads whole: the ones after the summary. */
@@ -161,14 +215,14 @@ export function createAiChatMock() {
         message.kind !== "replaced" &&
         (item.summary === null || message.id > item.summary.until_message_id),
     );
-  const contextOf = (item: Conversation) => {
+  const contextOf = (item: Conversation | null) => {
     const perMessage = weight === "big" ? 900 : 150;
-    const messages = pending(item);
-    const summary = item.summary === null ? 0 : SUMMARY_TOKENS;
+    const messages = item === null ? [] : pending(item);
+    const summary = item === null || item.summary === null ? 0 : SUMMARY_TOKENS;
     const used = INSTRUCTIONS + summary + messages.length * perMessage;
     const left = messages.length - KEEP;
     return {
-      conversation_id: item.id,
+      conversation_id: item?.id ?? null,
       tier: "standard",
       window: WINDOW,
       reserved: RESERVED,
@@ -186,7 +240,7 @@ export function createAiChatMock() {
       summary_at: SUMMARY_AT,
       auto_summary: true,
       summary_credits_estimate: SUMMARY_CREDITS,
-      summary: item.summary,
+      summary: item?.summary ?? null,
     };
   };
   /** "Summarize and go on": everything but the last KEEP messages becomes the summary. Null: nothing to summarize. */
@@ -208,7 +262,14 @@ export function createAiChatMock() {
     content: string,
     kind: Message["kind"] = "message",
     credits = 0,
-    extra: { citations?: Citation[]; knowledge?: Kind[] } = {},
+    extra: {
+      citations?: Citation[];
+      knowledge?: Kind[];
+      tools?: ToolCall[];
+      cards?: Card[];
+      unconfirmed?: boolean;
+      runId?: string;
+    } = {},
   ): Message => ({
     id: nextId++,
     role,
@@ -223,6 +284,11 @@ export function createAiChatMock() {
       extra.citations ?? (role === "assistant" && content.includes("[1]") ? CITATIONS : []),
     feedback: null,
     knowledge: extra.knowledge ?? [],
+    tools: extra.tools ?? [],
+    cards: extra.cards ?? [],
+    unconfirmed: extra.unconfirmed ?? false,
+    run_id: extra.runId ?? null,
+    task: role === "user" ? (tasksByText.get(content) ?? null) : null,
   });
 
   /** A live answer: [save] keeps it when it ends, with what was written and whether it was stopped. */
@@ -259,9 +325,49 @@ export function createAiChatMock() {
             web_credits: webCredits,
           });
         },
-        closed: (count: number) => {
+        ended: (count: number) => {
           // `start` is the first piece: the deltas written are the rest
-          save(pieces.slice(0, Math.max(0, count - 1)).join(""), true);
+          const written = pieces.slice(0, Math.max(0, count - 1)).join("");
+          const kept = written === "" ? null : save(written, true);
+          return sse("done", {
+            conversation_id: conversationId,
+            message_id: kept?.id ?? null,
+            answer: written,
+            finish_reason: "stopped",
+            credits: kept?.credits ?? 0,
+            usage: kept?.usage,
+            citations: [],
+            knowledge: kept?.knowledge ?? [],
+            web_credits: 0,
+          });
+        },
+      },
+    };
+  };
+
+  /** The conversation answers [text] until [reply] ends, whoever is looking ("" for "Another answer"). */
+  const answering = (item: Conversation, text: string, reply: Reply): Reply => {
+    const stream = reply.stream;
+    if (stream === undefined) return reply;
+    item.asking = text;
+    item.stop = false;
+    const free = () => {
+      item.asking = null;
+      item.stop = false;
+    };
+    const { last, ended } = stream;
+    return {
+      ...reply,
+      stream: {
+        ...stream,
+        last: () => {
+          free();
+          return last?.() ?? "";
+        },
+        stopped: () => item.stop === true && ended !== undefined,
+        ended: (count: number) => {
+          free();
+          return ended?.(count) ?? "";
         },
       },
     };
@@ -320,6 +426,23 @@ export function createAiChatMock() {
       list.unshift(entry);
       return ok({ conversation_id: item.id, ...entry });
     }
+    // 3.1.27: its owner reads it and downloads it
+    const opened = /^\/(\d+)\/(text|file)$/.exec(rest);
+    const read = list.find((entry) => entry.id === Number(opened?.[1]));
+    if (opened !== null && read !== undefined && method === "GET") {
+      const text = `The text of ${read.source}.`;
+      if (opened[2] === "file") return fileReply(read.source, text);
+      return ok({
+        id: read.id,
+        source: read.source,
+        title: read.title,
+        kind: "text",
+        text,
+        cut: false,
+        char_count: read.char_count,
+        can_download: true,
+      });
+    }
     const one = /^\/(\d+)(\/save)?$/.exec(rest);
     const at = one === null ? -1 : list.findIndex((entry) => entry.id === Number(one[1]));
     if (one === null || at < 0) return notFound;
@@ -335,7 +458,148 @@ export function createAiChatMock() {
 
   /** 4c: the kinds a question used, as the backend lists them. */
   const usedOf = (use: Use): Kind[] =>
-    (["sources", "general", "web"] as const).filter((kind) => use[kind]);
+    (["sources", "general", "web", "app"] as const).filter((kind) => use[kind]);
+
+  /** 5b: the live answer of a question that reads the app: what it looks up shows before the answer. */
+  const readsTheApp = (conversation: Conversation, text: string, use: Use): Reply => {
+    // Step 6: a question that asks for a chart answers with its query, and the page draws it
+    const chart = /chart/i.test(text);
+    const tool = { name: chart ? "report_query" : "organization_members", status: "ok" };
+    const answer = chart ? "Two people joined in December." : "Your company has 3 members.";
+    const cards = chart ? [{ kind: "report", data: { query: CHART_OF_CHAT } }] : [];
+    return {
+      status: 200,
+      body: null,
+      stream: {
+        delayMs: 400,
+        pieces: [
+          sse("start", { conversation_id: conversation.id }),
+          sse("tool", { name: tool.name, status: "running" }),
+          sse("tool", tool),
+          sse("delta", { text: answer }),
+        ],
+        last: () => {
+          const stored = message("assistant", answer, "message", 4, {
+            citations: [],
+            knowledge: usedOf(use),
+            tools: [tool],
+            cards,
+          });
+          conversation.messages.push(message("user", text), stored);
+          return sse("done", {
+            conversation_id: conversation.id,
+            message_id: stored.id,
+            answer,
+            cards,
+            finish_reason: "stop",
+            credits: 4,
+            usage: stored.usage,
+            citations: [],
+            knowledge: stored.knowledge,
+            web_credits: 0,
+            tools: stored.tools,
+            run: null,
+          });
+        },
+      },
+    };
+  };
+
+  /** 5b: the model says it did it and did not: the backend makes it write again, it insists, and the answer is marked. */
+  const onlySaysIt = (conversation: Conversation, text: string, use: Use): Reply => {
+    const answer = "I have invited them, as you asked.";
+    return {
+      status: 200,
+      body: null,
+      stream: {
+        delayMs: 300,
+        pieces: [
+          sse("start", { conversation_id: conversation.id }),
+          sse("delta", { text: "They have been invited." }),
+          sse("restart", {}),
+          sse("delta", { text: answer }),
+        ],
+        last: () => {
+          const stored = message("assistant", answer, "message", 4, {
+            citations: [],
+            knowledge: usedOf(use),
+            unconfirmed: true,
+          });
+          conversation.messages.push(message("user", text), stored);
+          return sse("done", {
+            conversation_id: conversation.id,
+            message_id: stored.id,
+            answer,
+            finish_reason: "stop",
+            credits: 4,
+            usage: stored.usage,
+            citations: [],
+            knowledge: stored.knowledge,
+            web_credits: 0,
+            tools: [],
+            run: null,
+            unconfirmed: true,
+          });
+        },
+      },
+    };
+  };
+
+  /** 5b: a question that changes something: it stops before doing it and waits for the person in the conversation. */
+  const changesTheApp = (
+    conversation: Conversation,
+    owner: string,
+    text: string,
+    use: Use,
+  ): Reply => ({
+    status: 200,
+    body: null,
+    stream: {
+      delayMs: 200,
+      pieces: [
+        sse("start", { conversation_id: conversation.id }),
+        sse("tool", { name: "organization_invite", status: "running" }),
+        sse("tool", { name: "organization_invite", status: "awaiting_approval" }),
+      ],
+      last: () => {
+        conversation.messages.push(message("user", text));
+        const run = runs.startChat(owner, conversation.id, text, (answer, tool) => {
+          conversation.messages.push(
+            message("user", "Approve", "run_decision", 0, { runId: run.id }),
+            message("assistant", answer, "message", 2, {
+              citations: [],
+              knowledge: usedOf(use),
+              tools: [tool],
+              runId: run.id,
+            }),
+          );
+        });
+        conversation.messages.push(
+          message("assistant", "We stopped for your approval.", "run_pause", 0, { runId: run.id }),
+        );
+        return sse("done", {
+          conversation_id: conversation.id,
+          message_id: null,
+          answer: "",
+          finish_reason: "awaiting_approval",
+          credits: 3,
+          usage: { input_tokens: 120, output_tokens: 20, total_tokens: 140 },
+          citations: [],
+          knowledge: usedOf(use),
+          web_credits: 0,
+          tools: [],
+          run,
+        });
+      },
+    },
+  });
+
+  const titleOf = (text: string) => {
+    const task = tasksByText.get(text);
+    if (task === undefined) return text.slice(0, 80);
+    const values = task.values.map((item) => item.value).join(", ");
+    return values === "" ? task.title : `${task.title}: ${values}`;
+  };
 
   const ask = (owner: string, body: Record<string, unknown>, use: Use): Reply => {
     if (mode === "cap") {
@@ -368,11 +632,28 @@ export function createAiChatMock() {
         : undefined;
     if (typeof body.conversation_id === "string" && (item === undefined || item.owner !== owner))
       return notFound;
+    const busy =
+      item === undefined
+        ? [...conversations.values()].find((one) => one.owner === owner && one.asking === text)
+        : typeof item.asking === "string"
+          ? item
+          : undefined;
+    if (busy !== undefined)
+      return {
+        status: 409,
+        body: envelope(409, "Conflict", {
+          reason: item === undefined ? "same_question" : "still_answering",
+          conversation_id: busy.id,
+        }),
+      };
     if (item === undefined) {
       item = {
-        id: `conv-${String(nextConversation++)}`,
+        id:
+          typeof body.new_conversation_id === "string"
+            ? body.new_conversation_id
+            : `conv-${String(nextConversation++)}`,
         owner,
-        title: text.slice(0, 80),
+        title: titleOf(text),
         updated: new Date().toISOString(),
         messages: [],
         summary: null,
@@ -385,6 +666,15 @@ export function createAiChatMock() {
         status: 409,
         body: envelope(409, "Conflict", { reason: "The conversation is full" }),
       };
+    return answering(conversation, text, answerOf(conversation, owner, text, use));
+  };
+
+  /** The answer to [text] in [conversation], by what it says and what the question uses. */
+  const answerOf = (conversation: Conversation, owner: string, text: string, use: Use): Reply => {
+    const nothing = text.toLowerCase().includes("nothing");
+    if (use.app && /only say it/i.test(text)) return onlySaysIt(conversation, text, use);
+    if (use.app && EMAIL.test(text)) return changesTheApp(conversation, owner, text, use);
+    if (use.app && /team|chart/i.test(text)) return readsTheApp(conversation, text, use);
     // Near the limit the older messages are summarized first, as the backend does
     const measured = contextOf(conversation);
     const perMessage = weight === "big" ? 900 : 150;
@@ -428,7 +718,7 @@ export function createAiChatMock() {
     const question = conversation.messages.filter((item) => item.role === "user").at(-1);
     if (use.sources && !use.general && question?.content.toLowerCase().includes("nothing"))
       return nothingFound(conversation.id, usedOf(use));
-    return live(conversation.id, mode === "slow" ? SLOW : AGAIN, 2, (answer, stopped) => {
+    const written = live(conversation.id, mode === "slow" ? SLOW : AGAIN, 2, (answer, stopped) => {
       const stored = message(
         "assistant",
         answer,
@@ -442,6 +732,7 @@ export function createAiChatMock() {
       conversation.messages.push(stored);
       return stored;
     });
+    return answering(conversation, "", written);
   };
 
   /** [use]: what a question of the chat or "Another answer" uses (4c). */
@@ -495,14 +786,19 @@ export function createAiChatMock() {
         },
       };
     }
+    if (method === "GET" && path === "/ai/context") return ok(contextOf(null));
     const one =
-      /^\/ai\/conversations\/([^/]+)(\/regenerate|\/context|\/summarize|\/messages\/(\d+)\/feedback)?$/.exec(
+      /^\/ai\/conversations\/([^/]+)(\/regenerate|\/stop|\/context|\/summarize|\/messages\/(\d+)\/feedback)?$/.exec(
         path,
       );
     if (one === null) return null;
     const item = conversations.get(one[1] ?? "");
     if (item === undefined || item.owner !== owner) return notFound;
     if (one[2] === "/regenerate" && method === "POST") return again(item, use);
+    if (one[2] === "/stop" && method === "POST") {
+      item.stop = typeof item.asking === "string";
+      return ok({ id: item.id, stopped: item.stop });
+    }
     if (one[2] === "/context" && method === "GET") return ok(contextOf(item));
     if (one[2] === "/summarize" && method === "POST") {
       const made = summarize(item);
@@ -548,8 +844,17 @@ export function createAiChatMock() {
     if (body.chat === "ok" || body.chat === "cap" || body.chat === "slow") mode = body.chat;
     if (body.context === "small" || body.context === "big" || body.context === "full")
       weight = body.context;
+    // A person with many conversations: the list of the chat is longer than the screen
+    if (typeof body.conversations === "number" && typeof body.owner === "string")
+      for (let index = 1; index <= body.conversations; index++) {
+        const id = `conv-${String(nextConversation++)}`;
+        const updated = new Date(Date.now() - (body.conversations - index) * 60_000).toISOString();
+        const title = `Conversation ${String(index)}`;
+        const messages = [message("user", title), message("assistant", "Done.", "message", 1)];
+        conversations.set(id, { id, owner: body.owner, title, updated, messages, summary: null });
+      }
     return { chat: mode, context: weight };
   };
 
-  return { reset, route, control };
+  return { reset, route, control, keepTask };
 }

@@ -525,6 +525,7 @@
         "noCompany": "你已不在{name}中",
         "account": "你在另一个标签页以 {person} 登录了",
         "signedOut": "你已退出登录",
+        "sessionEnded": "你的会话已结束",
         "unknown": "此页面已过期"
       },
       "stillShows": "此标签页仍显示 {name}",
@@ -535,7 +536,19 @@
       "leaveSupport": "退出支持",
       "backFailed": "无法返回 {name}",
       "signIn": "登录",
-      "reload": "重新加载"
+      "reload": "重新加载",
+      "signedOutWhy": "已在此浏览器的另一个标签页中关闭。请登录以继续。",
+      "sessionEndedWhy": "请重新登录以继续。"
+    },
+    "open": {
+      "metaTitle": "打开",
+      "title": "这是 {name} 的内容",
+      "titleOther": "这是另一家公司的内容",
+      "body": "您当前在 {current} 中工作。要查看，请进入对应的公司。",
+      "enter": "进入 {name} 并打开",
+      "enterOther": "进入该公司并打开",
+      "stay": "留在当前公司",
+      "notYours": "您不属于该公司，或目前无法进入。"
     }
   }
 }

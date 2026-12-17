@@ -15,6 +15,11 @@ Las reglas están en [`specs/020-security.md`](../../specs/020-security.md); est
   IP real del visitante (`TENSHI_FRONTEND_TRUSTED_PROXY_HOPS`).
 - **El archivo de configuración no lleva secretos.** Parte llega al navegador, así que una clave o un valor que parece un
   secreto se rechaza y los mensajes nunca imprimen valores.
+- **Un archivo de la empresa se descarga a través de la web.** El navegador se lo pide a esta web, nunca al backend: el token no viaja
+  hasta él. Leer una fuente en la pantalla y llevarse su archivo son dos permisos: el segundo es `rag.download`, que el dueño y el
+  administrador tienen por defecto. Cada descarga queda escrita en el registro de auditoría, siempre llega como un archivo para guardar
+  (nunca como una página de este sitio) y no se guarda nada en el camino. Mira
+  [abrir y descargar un archivo](ai.md#abrir-y-descargar-un-archivo).
 - **Los logs** ocultan tokens, contraseñas y datos personales.
 - **Dependencias**: `npm audit`, una revisión de la licencia de cada paquete (solo licencias permisivas) y un CI que no
   usa ningún secreto tuyo.
@@ -68,8 +73,39 @@ Lo que Olga ve en la primera pestaña, casi siempre antes de tocar nada:
 
 - **Volver a Acme** deja la página como estaba, con lo que ella estaba escribiendo. Ahora es la otra pestaña la que avisa.
 - **Seguir en Globex** abre el inicio de Globex.
-- La misma ventana lo dice cuando cierra la sesión, entra con otra cuenta, o empieza o termina una visita de soporte.
-- Quien trabaja en una sola empresa, o una app sin empresas, nunca la ve.
+- Si ya había pulsado algo antes de que saliera la ventana, agrega: «No se hizo ni se cobró nada.»
+- La ventana no se puede cerrar sin elegir: la página que está debajo es de alguien para quien la sesión ya no trabaja.
+- Quien trabaja en una sola empresa, o una app sin empresas, solo la ve cuando se cierra la sesión o entra otra cuenta.
+
+**¿Y si la sesión se cierra en la otra pestaña?** Olga cierra la sesión en una pestaña al terminar el día. La otra, que todavía muestra
+Acme, lo dice enseguida:
+
+> **Tu sesión se cerró.** Esta pestaña todavía muestra Acme.
+> Se cerró en otra pestaña de este navegador. Inicia sesión para seguir.
+> [Iniciar sesión]
+
+**Iniciar sesión** le pide su cuenta y vuelve a la misma página. Quien se siente después en esa computadora no puede hacer nada con la
+página que quedó abierta: sin sesión, todo lo que pida termina en el inicio de sesión.
+
+**¿Y si nadie la cerró ahí?** Una sesión también termina sola después de un tiempo sin uso, y se puede cerrar desde otro dispositivo.
+Entonces la ventana no dice que fue otra pestaña:
+
+> **Tu sesión terminó.** Esta pestaña todavía muestra Acme.
+> Inicia sesión de nuevo para seguir.
+> [Iniciar sesión]
+
+La web distingue una cosa de la otra con una cookie pequeña (`tenshi_signed_out`, httpOnly, un día, solo un `1`): se escribe cuando la
+sesión se cierra desde este navegador y se borra cuando empieza una nueva.
+
+| Qué pasó en la otra pestaña                                  | La ventana dice                                                                  | Ella puede                          |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------- |
+| Cambió de empresa                                            | «Cambiaste a Globex en otra pestaña»                                             | Volver a Acme o seguir en Globex    |
+| Cerró la sesión                                              | «Tu sesión se cerró»                                                             | **Iniciar sesión**                  |
+| Nada: la sesión se venció, o se cerró desde otro dispositivo | «Tu sesión terminó»                                                              | **Iniciar sesión**                  |
+| Entró otra cuenta                                            | «Iniciaste sesión como … en otra pestaña»                                        | **Continuar** con esa cuenta        |
+| Empezó o terminó una visita de soporte                       | «Entraste a Globex como soporte en otra pestaña», «La visita de soporte terminó» | Continuar, o volver cuando se puede |
+| Ya no está en ninguna empresa                                | «Ya no estás en Acme»                                                            | **Continuar**                       |
+| La web no pudo saber qué cambió                              | «Esta página quedó desactualizada»                                               | **Recargar**                        |
 
 **¿Qué hago en mis propias pantallas?** Nada. Una acción nueva, también las que escribe el generador, queda detrás de esa puerta desde el
 primer día, porque la puerta está delante de todas y no dentro de cada una. Solo un **archivo para descargar** necesita algo: su

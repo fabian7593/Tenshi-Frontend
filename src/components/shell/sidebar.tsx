@@ -2,7 +2,7 @@
 
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { cn, IconButton, VScroll } from "@/components/ui";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";

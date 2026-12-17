@@ -52,10 +52,10 @@ test.describe("the plans of the platform", () => {
     await page.getByRole("link", { name: "New plan" }).click();
     await expect(page).toHaveURL(/\/platform\/plans\/new$/);
     await page.getByLabel("Name", { exact: true }).fill("Starter");
-    await page.getByLabel("Code").fill("starter");
+    await page.getByLabel("Code", { exact: true }).fill("starter");
     await page.getByLabel("Description", { exact: true }).fill("A small plan to begin with.");
     // The amount is typed in decimals; the screen shows what it will be stored as, and the card previews it
-    await page.getByLabel("Amount").fill("5.50");
+    await page.getByLabel("Amount", { exact: true }).fill("5.50");
     await expect(page.getByText("It will be saved as $5.50.")).toBeVisible();
     const preview = page.getByRole("complementary", { name: "Preview" });
     await expect(preview.getByText("Starter")).toBeVisible();
@@ -71,11 +71,57 @@ test.describe("the plans of the platform", () => {
     await expect(priceCard(page, "starter")).toContainText("A small plan to begin with.");
   });
 
+  test("a discount for 6 and 12 months is put on sale, and the price page says what it saves", async ({
+    page,
+  }) => {
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans/new");
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Terms");
+    await page.getByRole("textbox", { name: "Code" }).fill("terms");
+    await page.getByTestId("plan-limit-members").fill("8");
+    await page.getByRole("textbox", { name: "Amount" }).fill("10");
+    await page.getByTestId("term-6").fill("10");
+    await page.getByTestId("term-12").fill("20");
+    await expect(page.getByText("They pay $54 every 6 months and save $6.")).toBeVisible();
+    await page.getByRole("button", { name: "Create plan" }).click();
+    await expect(page).toHaveURL(/\/platform\/plans$/);
+
+    await open(page, "/pricing");
+    const card = priceCard(page, "terms");
+    await expect(card).toContainText("Up to 8 people");
+    await page.getByTestId("pay-ways").getByText("Every 6 months").click();
+    await expect(card.getByTestId("price-amount")).toHaveText("$54");
+    await expect(card.getByTestId("price-saving")).toHaveText("Save 10% · $9 a month");
+  });
+
+  test("on a phone every (i) opens inside the screen and never widens the page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await signIn(page, USERS.superAdmin);
+    await open(page, "/platform/plans/2");
+    const tips = page.getByRole("button", { name: /^About / });
+    const count = await tips.count();
+    expect(count).toBeGreaterThan(8);
+    for (let index = 0; index < count; index++) {
+      await tips.nth(index).scrollIntoViewIfNeeded();
+      await tips.nth(index).click();
+      const note = page.getByRole("note");
+      await expect(note).toBeVisible();
+      const box = await note.boundingBox();
+      expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(360);
+      expect(await overflow(page)).toBe(0);
+      await page.keyboard.press("Escape");
+      await expect(note).toHaveCount(0);
+    }
+  });
+
   test("a code that is taken is refused with a text of the web", async ({ page }) => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/plans/new");
     await page.getByLabel("Name", { exact: true }).fill("Another Pro");
-    await page.getByLabel("Code").fill("pro");
+    await page.getByLabel("Code", { exact: true }).fill("pro");
     await page.getByRole("button", { name: "Create plan" }).click();
     await expect(page.getByText(/A plan with this code already exists/)).toBeVisible();
     await expect(page.getByText("Code is already taken.")).toBeVisible();
@@ -92,7 +138,7 @@ test.describe("the plans of the platform", () => {
     await planLink(page, "Pro").click();
     await expect(page).toHaveURL(/\/platform\/plans\/2$/);
     await expect(page.getByRole("heading", { name: "Pro", level: 1 })).toBeVisible();
-    await expect(page.getByLabel("Code")).toBeDisabled();
+    await expect(page.getByLabel("Code", { exact: true })).toBeDisabled();
     await page.getByLabel("Description", { exact: true }).fill("Everything a growing team needs.");
     await page.getByRole("button", { name: "Save plan" }).click();
     await expect(page).toHaveURL(/\/platform\/plans$/);
@@ -118,7 +164,7 @@ test.describe("the plans of the platform", () => {
     await priceRows(page).first().getByRole("button", { name: "Edit" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText(/This plan has subscribers/)).toBeVisible();
-    await dialog.getByLabel("Amount").fill("21");
+    await dialog.getByLabel("Amount", { exact: true }).fill("21");
     await dialog.getByRole("button", { name: "Save price" }).click();
     await expect(dialog.getByTestId("price-in-use")).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Save price" })).toHaveCount(0);
@@ -141,7 +187,7 @@ test.describe("the plans of the platform", () => {
       .locator('[data-testid="price-row"][data-status="active"]')
       .getByRole("button", { name: "Edit" })
       .click();
-    await page.getByRole("dialog").getByLabel("Amount").fill("200");
+    await page.getByRole("dialog").getByLabel("Amount", { exact: true }).fill("200");
     await page.getByRole("dialog").getByRole("button", { name: "Save price" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(priceRows(page).filter({ hasText: "$200 per year" })).toHaveCount(1);
@@ -155,7 +201,7 @@ test.describe("the plans of the platform", () => {
     // Each type says what it is
     await expect(dialog.getByText("Paid once")).toBeVisible();
     await dialog.getByLabel("Paid once").check();
-    await dialog.getByLabel("Amount").fill("299");
+    await dialog.getByLabel("Amount", { exact: true }).fill("299");
     await dialog.getByRole("button", { name: "Add price" }).click();
     await expect(priceRows(page).filter({ hasText: "$299 one-time payment" })).toHaveCount(1);
 
@@ -184,9 +230,9 @@ test.describe("the plans of the platform", () => {
     const dialog = page.getByRole("dialog");
     const person = dialog.getByRole("radio", { name: /^Per person/ });
     await expect(dialog.getByRole("radio", { name: /^Per company/ })).toBeChecked();
-    await dialog.getByLabel("Amount").fill("7");
+    await dialog.getByLabel("Amount", { exact: true }).fill("7");
     await expect(dialog.getByTestId("charge-example")).toHaveText(
-      "5 people or 100: the company pays $7 per month.",
+      "With 1 person or with 20, the company pays $7 per month.",
     );
     await person.check();
     await expect(dialog.getByTestId("charge-example")).toHaveText("5 people pay $35 per month.");
@@ -201,8 +247,8 @@ test.describe("the plans of the platform", () => {
 
     await open(page, "/platform/plans/new");
     await page.getByLabel("Name", { exact: true }).fill("Crew");
-    await page.getByLabel("Code").fill("crew");
-    await page.getByLabel("Amount").fill("7");
+    await page.getByLabel("Code", { exact: true }).fill("crew");
+    await page.getByLabel("Amount", { exact: true }).fill("7");
     await page.getByRole("radio", { name: /^Per person/ }).check();
     const preview = page.getByRole("complementary", { name: "Preview" });
     await expect(preview.getByTestId("price-shape")).toHaveText("per person per month");

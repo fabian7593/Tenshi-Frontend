@@ -5,6 +5,7 @@ import { Field, InlineAlert, RadioGroup } from "@/components/ui";
 import { formatMoney, withPeriod } from "../money";
 import { isPerSeat, readWhole, type PriceDraft } from "../plan-draft";
 import { totalFor } from "../seat-rules";
+import { useFieldHelp } from "./use-field-help";
 import { usePeriodText } from "./use-period-text";
 
 /**
@@ -27,6 +28,7 @@ export function ChargeField({
   currency,
   seats,
   agency,
+  people,
   error,
   name,
 }: {
@@ -38,12 +40,15 @@ export function ChargeField({
   seats: Exclude<SeatPricing, "none">;
   /** The plan is for agencies: a price per person gives that many people to each of their clients too. */
   agency: boolean;
+  /** The most people a company may have with the plan; `null`: no maximum. */
+  people: number | null;
   error: string | undefined;
   name: string;
 }) {
   const t = useTranslations("billing.price.charge");
   const locale = useLocale();
   const period = usePeriodText();
+  const help = useFieldHelp("price");
   const perSeat = isPerSeat(draft);
   const lifetime = draft.type === "lifetime";
   const blocked = lifetime ? t("offLifetime") : seats === "off" ? t("offSeats") : null;
@@ -61,7 +66,7 @@ export function ChargeField({
         );
   return (
     <div className="flex flex-col gap-2">
-      <Field label={t("label")} error={error}>
+      <Field label={t("label")} {...help("charge", t("label"))} error={error}>
         {(control) => (
           <RadioGroup
             {...control}
@@ -72,7 +77,11 @@ export function ChargeField({
               onChange(value === "person");
             }}
             options={[
-              { value: "company", label: t("company"), hint: t("companyHint") },
+              {
+                value: "company",
+                label: t("company"),
+                hint: people === null ? t("companyHint") : t("companyHintMax", { max: people }),
+              },
               {
                 value: "person",
                 label: t("person"),
@@ -90,7 +99,9 @@ export function ChargeField({
           aria-live="polite"
           data-testid="charge-example"
         >
-          {t(perSeat ? "examplePerson" : "exampleCompany", { people: PEOPLE, price })}
+          {perSeat || people === null || people < 2
+            ? t(perSeat ? "examplePerson" : "exampleCompany", { people: PEOPLE, price })
+            : t("exampleCompanyMax", { max: people, price })}
         </p>
       )}
       {perSeat && agency ? (

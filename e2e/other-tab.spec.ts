@@ -237,8 +237,9 @@ test.describe("the closed door", () => {
   }) => {
     await request.post(`${E2E.mockUrl}/__billing`, { data: { sub: "activeAuto" } });
     await behind(page, "/billing");
-    // The question is not even asked: what it has to read is of the other company
+    // The question is of the page, which is still of Acme; the answer is the one that does not pass
     await page.getByRole("button", { name: "Cancel subscription" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel subscription" }).click();
     await refused(page);
     expect(await writes(request)).toEqual([]);
   });

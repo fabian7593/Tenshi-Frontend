@@ -6,7 +6,9 @@ import {
   trialNote,
   wayOf,
   waysOf,
-  yearlySavingPercent,
+  bestSaving,
+  monthsOf,
+  savingOf,
   type PlanView,
   type PriceView,
 } from "./plan-rules";
@@ -137,13 +139,13 @@ describe("featuredCode", () => {
   });
 });
 
-describe("yearlySavingPercent", () => {
-  it("is the best saving of paying a year at once", () => {
+describe("bestSaving", () => {
+  it("is the best saving of paying several months at once", () => {
     const pro = plan("pro", [
       price(1, { amount: 1000 }),
       price(2, { interval: "year", amount: 10000 }),
     ]);
-    expect(yearlySavingPercent([pro])).toBe(16);
+    expect(bestSaving([pro])).toBe(16);
   });
 
   it("is null when nothing is saved", () => {
@@ -151,8 +153,25 @@ describe("yearlySavingPercent", () => {
       price(1, { amount: 1000 }),
       price(2, { interval: "year", amount: 12000 }),
     ]);
-    expect(yearlySavingPercent([flat])).toBeNull();
-    expect(yearlySavingPercent([plan("b", [price(1)])])).toBeNull();
+    expect(bestSaving([flat])).toBeNull();
+    expect(bestSaving([plan("b", [price(1)])])).toBeNull();
+  });
+
+  it("counts every price of two months or more, and says what each month ends up costing (3.1.27)", () => {
+    const month = price(1, { amount: 1000 });
+    const half = price(2, { intervalCount: 6, amount: 5100 });
+    const ahead = price(3, { type: "prepaid", periodCount: 12, amount: 9600 });
+    const pro = plan("pro", [month, half, ahead]);
+    expect(savingOf(pro, half)).toEqual({ percent: 15, perMonth: 850 });
+    expect(savingOf(pro, ahead)).toEqual({ percent: 20, perMonth: 800 });
+    expect(savingOf(pro, month)).toBeNull();
+    expect(savingOf(pro, null)).toBeNull();
+    expect(bestSaving([pro])).toBe(20);
+    // Not the same thing: another unit, another currency, or no monthly price to compare with
+    expect(savingOf(pro, { ...half, perSeat: true })).toBeNull();
+    expect(savingOf(pro, { ...half, currency: "CRC" })).toBeNull();
+    expect(savingOf(plan("half", [half]), half)).toBeNull();
+    expect([monthsOf(half), monthsOf(price(4, { interval: "week" }))]).toEqual([6, null]);
   });
 });
 

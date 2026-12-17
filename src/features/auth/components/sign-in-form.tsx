@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useActionState } from "react";
 import { Button, Field, InlineAlert, Input, PasswordInput } from "@/components/ui";
 import type { OAuthErrorCode } from "@/lib/config/oauth";

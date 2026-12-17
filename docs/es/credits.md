@@ -9,8 +9,13 @@ comportan igual; solo cambia el dueño de la billetera (la cuenta o la empresa).
 > **¿Qué es una billetera de créditos?** Un saldo prepagado: el cliente compra créditos primero y los gasta después. Es la forma
 > estándar de vender trabajo medido, como las llamadas de IA (OpenAI, Anthropic y casi todos los productos de IA cobran así): el
 > cliente nunca recibe una factura sorpresa y tú nunca ejecutas una llamada que nadie pagó. Los créditos se gastan de dos formas:
-> en una **acción** de tu app con precio fijo («Exportar a PDF: 5 créditos», lista hoy) y en las **llamadas de IA**, que se
-> cobran por tokens y llegan en la fase 3.
+> en una **acción** de tu app con precio fijo («Escribir la descripción de un producto: 5 créditos») y en las **llamadas de
+> IA**, como las del chat, que se cobran por tokens.
+
+**Qué se cobra y qué no se cobra nunca.** Los créditos pagan trabajo de la IA. El precio por acción es para el trabajo de la IA que
+tu app vende a un precio fijo, siempre el mismo («Escribir la descripción de un producto: 5 créditos»). Descargar un reporte (PDF,
+Excel, PowerPoint o CSV) o un recibo, y abrir un tablero, **nunca se cobra**: lo escribe el código, sin llamar a la IA. Pedir un
+[gráfico con palabras](reports.md#un-gráfico-con-palabras-o-a-mano) sí gasta créditos, por tokens, porque ahí trabaja la IA.
 
 ## La billetera del cliente: `/credits`
 
@@ -89,8 +94,9 @@ hacen lo mismo.
 ### 4. Qué cuesta cada acción
 
 Una lista corta con el nombre, una línea de explicación y los créditos de cada acción que hoy cobra
-(`GET /me/credits/prices`): «Exportar a PDF · Convierte un documento en PDF · 5 créditos». Una acción gratis no sale en la lista
-y, si ninguna acción cobra, la tarjeta no aparece. Así nadie tiene que pulsar un botón para saber su precio.
+(`GET /me/credits/prices`): «Escribir la descripción de un producto · La IA escribe el texto de un producto para tu tienda ·
+5 créditos». Una acción gratis no sale en la lista y, si ninguna acción cobra, la tarjeta no aparece. Así nadie tiene que
+pulsar un botón para saber su precio.
 
 Con el módulo `ai` encendido, sigue la tarjeta **Cómo cobra la IA** (`#ai-cost`): la IA cobra por los tokens que lee (la
 pregunta, lo anterior de la conversación y las instrucciones) y escribe; una conversación larga cuesta más por mensaje;
@@ -150,7 +156,7 @@ inactivos, con sus créditos, precio, orden y estado. **Nuevo paquete** pide nom
 moneda con decimales, `7.00`, guardado en unidades menores) y moneda (tres letras). **Una vez creado, los créditos, el precio y
 la moneda de un paquete nunca cambian** (el backend solo deja editar el nombre, si está a la venta y el orden): si cambia el
 precio, desactiva el paquete y crea otro, así los recibos viejos siguen diciendo lo que el cliente compró de verdad. Un paquete
-que se vendió no se puede borrar; desactívalo.
+que se vendió no se puede borrar; desactívalo. Cada campo tiene una **(i)** que dice para qué sirve, con un ejemplo cuando ayuda.
 
 **Su nombre en otros idiomas.** Con dos o más idiomas activos el formulario tiene una pestaña por idioma: «Starter» puede ser
 «Inicial» para quien lee en portugués. Donde lo dejes vacío, la gente lee el original. Las reglas, y cuándo vale la pena, son las
@@ -159,31 +165,36 @@ de los [planes](plans-and-prices.md#los-textos-en-otros-idiomas).
 ### El precio de cada acción: `/platform/credit-prices`
 
 Menú: **Precios por acción**, junto a **Paquetes de créditos**. Necesita `credit_action_price.get_all` para ver y
-`credit_action_price.update` para cambiar. Una sola tabla: la acción, su precio en créditos y si cobra o es gratis. Así venden Clay,
+`credit_action_price.update` para cambiar. Una sola tabla: la acción (en tu idioma, cuando tiene traducción), su precio en créditos y si cobra o es gratis. Así venden Clay,
 Apollo o Midjourney: un saldo, y un precio a la vista para cada cosa que puedes hacer con él.
 
 **Quién hace qué:**
 
 - **El código declara la acción.** El programador la escribe una vez en el backend (`declareCreditAction`, con un primer precio) y
   protege la ruta que hace el trabajo. Por eso aquí no hay botón «Nuevo»: una acción que ningún código cobra no significaría
-  nada. La (i) de arriba de la pantalla lo dice.
+  nada. La (i) de arriba de la pantalla lo dice. El precio ocupa el lugar de los tokens: el programador lo dice en
+  cada llamada de IA de la acción (`free: coveredByAction(res)`), o el cliente paga dos veces.
 - **La plataforma cambia el precio**, el nombre y la línea que lee la gente (también [en cada idioma](plans-and-prices.md#los-textos-en-otros-idiomas)),
-  o la apaga. El precio nuevo lo usa el próximo cobro; uno que ya está corriendo conserva el precio con el que empezó.
+  o la apaga. El precio nuevo lo usa el próximo cobro; uno que ya está corriendo conserva el precio con el que empezó. Aquí
+  también cada campo tiene su (i). Pon el precio por encima de lo que te cuesta la IA cada vez: nada lo revisa en las
+  acciones de tu app.
 - **El cliente ve** el precio en la billetera, en el historial y en el aviso cuando el saldo no alcanza.
 
-Una acción **apagada** o que cuesta **0** es **gratis**, y la tabla dice «Gratis». Una fila que dice «Ya no está en la
+Una acción **apagada** o que cuesta **0** no tiene precio, y la tabla dice «Gratis». Si usa la IA, entonces lo que usa se cobra
+por sus tokens, como el chat; para regalarla de verdad, el programador escribe `free: true` en su llamada de IA, y la plataforma
+paga el modelo. Una fila que dice «Ya no está en la
 app» se queda solo para que las filas viejas del historial conserven su nombre.
 
 **Qué paga el cliente.** Los créditos se retienen antes del trabajo, se cobran solo si terminó bien y se devuelven si falló: nadie
-paga una exportación que nunca llegó.
+paga una descripción que nunca llegó.
 
 **¿Cuál elijo? Un precio por acción o un límite del plan.**
 
-| Quieres…                                                                    | Usa                                                    | Ejemplo                              |
-| --------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------ |
-| Que cada uso cueste algo, y que quien usa más pague más                     | Un **precio por acción**, aquí                         | «Exportar a PDF: 5 créditos»         |
-| Una cantidad incluida en cada plan, y que la gente suba cuando necesite más | Un **límite del plan** (Planes, ver la guía de planes) | «Pro: hasta 10 personas»             |
-| Dejar que la gente lo pruebe gratis y cobrar después                        | La acción, con el interruptor apagado o en 0           | Una herramienta nueva, el primer mes |
+| Quieres…                                                                    | Usa                                                                              | Ejemplo                                              |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Que cada uso cueste algo, y que quien usa más pague más                     | Un **precio por acción**, aquí                                                   | «Escribir la descripción de un producto: 5 créditos» |
+| Una cantidad incluida en cada plan, y que la gente suba cuando necesite más | Un **límite del plan** (Planes, ver la guía de planes)                           | «Pro: hasta 10 personas»                             |
+| Dejar que la gente lo pruebe gratis y cobrar después                        | La acción, con el interruptor apagado o en 0, y `free: true` en su llamada de IA | Una herramienta nueva, el primer mes                 |
 
 Si dudas, empieza por los límites del plan: se entienden más fácil. Suma créditos cuando un uso te cueste dinero de verdad (IA,
 correos, búsquedas en otros servicios). Usar los dos a la vez está bien y es común.
@@ -191,9 +202,15 @@ correos, búsquedas en otros servicios). Usar los dos a la vez está bien y es c
 ### Tarifas de créditos: `/platform/credit-rates`
 
 Necesita `ai_credit_rate.get_all` / `ai_credit_rate.update`. Una tarifa dice cuántos créditos cuesta un millón de tokens, por
-proveedor y modelo (entrada, salida y, opcionalmente, entrada en caché). **Las tarifas las usan las llamadas de IA de la fase 3:
-hoy solo se guardan y se muestran aquí, y la pantalla lo dice.** La tarifa por defecto (proveedor `*`, modelo `*`) siempre
-existe y no se puede borrar: es lo que cuesta cualquier modelo sin tarifa propia.
+proveedor y modelo (entrada, salida y, opcionalmente, entrada en caché). **Cada llamada de IA se cobra con la tarifa de su
+modelo.** Un cambio se aplica a las próximas llamadas; lo ya cobrado no cambia, y la pantalla lo dice. La tarifa por defecto (proveedor
+`*`, modelo `*`) siempre existe y no se puede borrar: es lo que cuesta cualquier modelo sin tarifa propia. Cada campo tiene una
+**(i)** que dice qué es, con un ejemplo: entrada es lo que la IA lee, salida lo que escribe, y entrada en caché lo que ya había leído
+hace un momento.
+
+**¿Cuál elijo?** Una sola tarifa alcanza mientras uses un modelo barato: edita la tarifa por defecto. Agrega una tarifa cuando un
+modelo te cueste más que el resto, con su nombre exacto; una tarifa que vende un modelo por menos de lo que te cuesta no se puede
+guardar.
 
 ### Ajustar una billetera
 

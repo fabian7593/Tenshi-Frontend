@@ -7,6 +7,8 @@ import { deleteRateAction, saveRateAction } from "../actions/platform";
 import { CREDIT_PERMISSIONS as P } from "../state";
 import { isDefaultRate, type RateView } from "../rules";
 import { useCreditsAction } from "./use-credits-action";
+import { useFieldHelp } from "./use-field-help";
+import { useFirstField } from "./use-first-field";
 
 interface Draft {
   provider: string;
@@ -36,6 +38,10 @@ function RateDialog({
   const { run, pending, failure } = useCreditsAction();
   const [draft, setDraft] = useState<Draft>(rate === null ? blank : draftOf(rate));
   const editing = rate !== null;
+  const help = useFieldHelp("rate");
+  // The provider and the model of a rate that exists are fixed: the first field that can change is the input
+  const first = useFirstField();
+  const opensOn: keyof Draft = editing ? "input" : "provider";
   const set = (patch: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...patch }));
   };
@@ -46,10 +52,11 @@ function RateDialog({
     mode?: "numeric",
     locked = false,
   ) => (
-    <Field label={label} hint={hint}>
+    <Field label={label} {...help(key, label)} hint={hint}>
       {(control) => (
         <Input
           {...control}
+          ref={key === opensOn ? first : undefined}
           value={draft[key]}
           disabled={locked}
           {...(mode === undefined ? {} : { inputMode: mode })}
@@ -152,7 +159,7 @@ export function RatesAdmin({
       {rates.length === 0 ? (
         <EmptyState title={t("empty")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[40rem] border-collapse text-sm" data-testid="rates-table">
             <caption className="sr-only">{t("perMillion")}</caption>
             <thead>

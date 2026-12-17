@@ -4,6 +4,7 @@ import {
   Bell,
   Bot,
   Building2,
+  Clock,
   Coins,
   Cpu,
   CreditCard,
@@ -12,6 +13,7 @@ import {
   Home,
   LayoutDashboard,
   Briefcase,
+  ClipboardList,
   Menu,
   MessagesSquare,
   Palette,
@@ -30,6 +32,7 @@ const icons: Record<string, LucideIcon> = {
   home: Home,
   building: Building2,
   layout: LayoutDashboard,
+  clock: Clock,
   user: User,
   users: Users,
   shield: ShieldCheck,
@@ -53,6 +56,8 @@ const icons: Record<string, LucideIcon> = {
   // The agents and their runs (step 5)
   bot: Bot,
   history: History,
+  // The tasks in cards (step 5c)
+  clipboard: ClipboardList,
 };
 
 export function iconFor(name: string): LucideIcon {

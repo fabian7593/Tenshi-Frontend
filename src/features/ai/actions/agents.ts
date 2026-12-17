@@ -8,6 +8,7 @@ import { requireContext } from "@/features/auth/server";
 import {
   AGENT_NAME,
   ANSWER_MAX,
+  CHANGES_MAX,
   RUN_ID,
   readAgentForm,
   type FieldProblem,
@@ -18,6 +19,7 @@ import {
   getAgentCatalog,
   getRun,
   outOfBoundsMessage,
+  sameRunOf,
   startRun,
   type RunDecision,
 } from "../dal/agents";
@@ -27,7 +29,9 @@ export type StartState =
   | { ok: true; id: string }
   | { ok?: false; problems: Record<string, FieldProblem> }
   /** [message]: the company's own message when the rules stopped the task (`out_of_bounds`). */
-  | { ok?: false; view: ErrorView; message?: string };
+  | { ok?: false; view: ErrorView; message?: string }
+  /** [same]: the run that does this same work now; the person opens it or starts another one ([again]). */
+  | { ok?: false; same: string };
 
 /** What a decision on a run answers: the run as it is now, or why not. */
 export type RunState = { ok: true; run: RunView } | { ok?: false; view: ErrorView };
@@ -39,10 +43,19 @@ const startSchema = z.object({
   agent: z.string().regex(AGENT_NAME),
   values: z.record(z.string().max(64), z.string().max(50_000)),
   cap: z.number().int().min(1).max(2_147_483_647).nullable(),
+  again: z.boolean().default(false),
+  uses: z
+    .object({ sources: z.boolean(), general: z.boolean(), web: z.boolean() })
+    .partial()
+    .strict()
+    .default({}),
 });
 
 const decisionSchema = z.union([
   z.object({ approve: z.boolean() }).strict(),
+  z
+    .object({ approve: z.literal(false), changes: z.string().trim().min(1).max(CHANGES_MAX) })
+    .strict(),
   z.object({ answer: z.string().trim().min(1).max(ANSWER_MAX) }).strict(),
   z.object({ max_credits: z.number().int().min(1).max(2_147_483_647) }).strict(),
   z.object({}).strict(),
@@ -65,8 +78,11 @@ export async function startAgentAction(request: unknown): Promise<StartState> {
     return { view: INVALID };
   const { input, problems } = readAgentForm(agent.fields, parsed.data.values);
   if (Object.keys(problems).length > 0) return { problems };
-  const result = await startRun(session, agent.name, input, parsed.data.cap);
+  const { cap, again, uses } = parsed.data;
+  const result = await startRun(session, agent.name, input, cap, again, uses);
   if (!result.ok) {
+    const same = sameRunOf(result.error);
+    if (same !== undefined) return { same };
     const message = outOfBoundsMessage(result.error);
     return message === undefined
       ? { view: errorViewOf(result.error) }
@@ -90,7 +106,7 @@ async function act(
   return { ok: true, run: result.value };
 }
 
-/** A paused run goes on: approving or rejecting a call, answering its question, or with a higher cap. */
+/** A paused run goes on: approving a call, rejecting it or asking for a change in it, with an answer or a higher cap. */
 export async function continueRunAction(id: unknown, decision: unknown): Promise<RunState> {
   const parsed = decisionSchema.safeParse(decision);
   if (!parsed.success) return { view: INVALID };

@@ -1,17 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { Button } from "@/components/ui";
 import type { TrialPaymentMethod } from "@/lib/capabilities";
 import { intentQuery } from "@/lib/session/plan-intent";
 import {
+  bestSaving,
   featuredCode,
   priceFor,
   trialNote,
   waysOf,
-  yearlySavingPercent,
   type PlanView,
   type PriceView,
 } from "../plan-rules";
@@ -47,7 +47,7 @@ export function PricingGrid({
   const [way, chooseWay] = useState(ways[0]?.key ?? null);
   // One number of people for the whole page: changing it in a card changes every card, so they can be compared
   const [seats, chooseSeats] = useState(1);
-  const saving = yearlySavingPercent(plans);
+  const saving = bestSaving(plans);
   const featured = featuredCode(plans);
   const queryOf = (plan: PlanView, price: PriceView | null): string => {
     const people = seatsFor(price, seats);

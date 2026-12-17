@@ -156,6 +156,8 @@ test.describe("roles and permissions", () => {
       page.getByRole("table", { name: "Roles and permissions" }).getByRole("row"),
     ).toHaveCount(4);
     await page.getByRole("link", { name: "New role" }).first().click();
+    // The search of the list is also "Code": the fields are the ones of the new page
+    await expect(page).toHaveURL(/\/platform\/roles\/new/);
     await page.getByLabel("Code").fill("auditor");
     await page.getByLabel("Name").fill("Auditor");
     await page.getByLabel("Level").fill("20");

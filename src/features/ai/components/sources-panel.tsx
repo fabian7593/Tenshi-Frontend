@@ -128,7 +128,7 @@ export function SourcesPanel({
             <h3 className="m-0 text-sm font-semibold">{t("files.fromAgency")}</h3>
             <SourceTable
               rows={shared}
-              rights={{ add: false, remove: false, share: false }}
+              rights={{ add: false, remove: false, share: false, download: false }}
               empty=""
             />
           </section>

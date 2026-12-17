@@ -9,12 +9,12 @@ import type { TrialPaymentMethod } from "@/lib/capabilities";
 import type { PlanIntent } from "@/lib/session/plan-intent";
 import { consumePlanIntentAction, startTrialAction } from "../actions/subscription";
 import {
+  bestSaving,
   featuredCode,
   priceFor,
   trialNote,
   wayOf,
   waysOf,
-  yearlySavingPercent,
   type PlanView,
 } from "../plan-rules";
 import type { FitMap, PlanOver } from "../plan-fit-rules";
@@ -98,7 +98,7 @@ export function PlanChooser({
   const [over, setOver] = useState<{ name: string; items: PlanOver[] } | null>(null);
   const [pending, startTransition] = useTransition();
   const key = useRef<string | null>(null);
-  const saving = yearlySavingPercent(plans);
+  const saving = bestSaving(plans);
   const featured = featuredCode(plans);
   const when = new Date(now);
   const gift = giftOf(mine.subscription);

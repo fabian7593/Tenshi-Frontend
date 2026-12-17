@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useSyncExternalStore, type ReactNode } from "react";
@@ -111,7 +111,8 @@ export function NoticeBanner({
         className="flex flex-wrap items-center gap-x-4 gap-y-2"
         data-testid={`notice-${shown.kind}`}
       >
-        <div className="min-w-0 flex-1">
+        {/* On a phone the button goes under the text, which needs the whole width */}
+        <div className="min-w-0 flex-1 max-sm:basis-full">
           <p className="m-0 font-semibold">{t(`${shown.kind}.title`)}</p>
           <p className="m-0 text-sm">
             {joinSentences(

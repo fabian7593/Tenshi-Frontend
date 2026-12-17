@@ -38,6 +38,18 @@ Navegador  ──►  Servidor Next.js (este proyecto)  ──►  Backend de Te
 
 Como la configuración se lee al compilar y al arrancar, **reinicia el servidor** después de editar el archivo.
 
+## Los enlaces no precargan
+
+Todos los enlaces de la app son el `Link` de `src/components/ui/link.tsx`; ESLint rechaza `next/link` en cualquier otro
+sitio. El de Next le pide al servidor cada página que tiene un enlace en pantalla, por si alguien la abre. En un sitio de
+páginas fijas eso es gratis, pero aquí cada página se escribe para la persona que la pide: una pantalla costaba unas 80
+llamadas al backend (el menú, las pestañas y una por cada conversación de la lista), así que con abrir cuatro pantallas en
+un minuto se llegaba al límite del backend (`SERVER.RATE_LIMIT`) y la siguiente decía «No pudimos cargar esta página».
+Ahora solo se pide lo que se toca.
+
+> **¿Cuándo lo enciendo?** Con `<Link prefetch href="…">`, para un enlace que sigue casi todo el mundo (el siguiente paso de
+> un formulario, por ejemplo). No en un menú ni en una lista.
+
 ## Reglas que lo mantienen simple
 
 - Capas: ruta → feature → `dal` → cliente. ESLint hace cumplir los imports.

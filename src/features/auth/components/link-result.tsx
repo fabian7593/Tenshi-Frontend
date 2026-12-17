@@ -1,5 +1,5 @@
 import { CheckCircle2, LinkIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { getTranslations } from "next-intl/server";
 import { Button, EmptyState } from "@/components/ui";
 import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";

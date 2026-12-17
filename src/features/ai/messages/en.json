@@ -5,7 +5,9 @@
       "chat": "Chat",
       "sources": "Sources",
       "agents": "Agents",
-      "runs": "Runs"
+      "runs": "Runs",
+      "exams": "AI models",
+      "tasks": "Tasks"
     },
     "page": {
       "title": "AI",
@@ -166,7 +168,7 @@
         "general": "Answer with what it knows"
       },
       "context": {
-        "label": "Context of this conversation: {percent} used",
+        "label": "{short} {percent}: how much of this conversation the AI is keeping in mind",
         "title": "The context of this conversation",
         "body": "The AI reads {used} of the {room} tokens that fit in this conversation.",
         "tokens": "{count, plural, one {# token} other {# tokens}}",
@@ -192,7 +194,8 @@
         "divider": "The AI summarized the earlier part",
         "dividerCost": "{count, plural, one {# credit} other {# credits}}",
         "show": "See the summary",
-        "hide": "Hide the summary"
+        "hide": "Hide the summary",
+        "short": "Memory"
       },
       "knowledge": {
         "uses": "Uses: {mix}",
@@ -200,9 +203,10 @@
           "filesFirst": "Files first",
           "onlyFiles": "Only the files",
           "general": "General knowledge",
-          "onlyWeb": "Only the web"
+          "onlyWeb": "Only the web",
+          "onlyApp": "Only the app",
+          "onlyWikipedia": "Only Wikipedia"
         },
-        "plusWeb": "{mix} + web",
         "kind": {
           "sources": {
             "title": "Our files",
@@ -215,23 +219,56 @@
           "web": {
             "title": "Web",
             "body": "Searches the web and links the pages.",
-            "cost": "Searches the web: {count, plural, one {# credit} other {# credits}} per search."
+            "cost": "{count, plural, one {# credit} other {# credits}} per search.",
+            "wikipedia": "Searches Wikipedia and links the pages.",
+            "titleWikipedia": "Wikipedia"
+          },
+          "app": {
+            "title": "The app",
+            "read": "Looks things up in the app for you. It changes nothing.",
+            "approve": "Does things in the app for you. Before a change, it asks you."
           }
         },
         "lockedCompany": "Set by your company",
         "lockedPlatform": "Set by the platform",
         "needOne": "The AI needs at least one to answer.",
         "error": {
-          "knowledge_locked": "Your company changed what the AI may use. Reload the page and ask again.",
-          "nothing_to_use": "Turn on something for the AI to use: your files, the general knowledge or the web.",
+          "knowledge_locked": "Your company changed what the AI may use. Reload the page and try again.",
+          "nothing_to_use": "Turn something on for the AI to use: your files, the general knowledge, the web or the app.",
           "web_failed": "The search of the web did not answer. Ask again, or turn the web off."
+        },
+        "plus": {
+          "web": "{mix} + web",
+          "app": "{mix} + the app",
+          "wikipedia": "{mix} + Wikipedia"
         }
       },
       "notInFiles": "Not in your files: the AI answered with what it knows.",
       "costWeb": "Includes {count, plural, one {# credit} other {# credits}} of the search of the web.",
       "outOfBoundsQuestion": "Outside the rules of the company: this question was not saved.",
       "outOfBoundsAnswer": "The answer went outside the rules of the company and was replaced.",
-      "costRules": "Includes {count, plural, one {# credit} other {# credits}} of the check of the rules."
+      "costRules": "Includes {count, plural, one {# credit} other {# credits}} of the check of the rules.",
+      "tools": {
+        "using": "In the app: {tool}…",
+        "done": "In the app: {tool}",
+        "failed": "It could not: {tool}",
+        "used": "It used the app: {tools}",
+        "rejected": "You did not approve: {tools}",
+        "nothingChanged": "Nothing was changed in the app with this answer, even if it says so. Ask again with the exact details."
+      },
+      "run": {
+        "open": "See the steps",
+        "ofAnother": "Here the AI asked for approval to do something in the app."
+      },
+      "emptyAnswer": "The AI wrote nothing this time. Ask again or say it in another way.",
+      "stopping": "Stopping…",
+      "answering": "Answering…",
+      "unanswered": "This question was left without an answer.",
+      "askAgain": "Ask it again",
+      "sameQuestion": "You already asked this and it is being answered. Here it is.",
+      "stillAnswering": "This conversation is still answering the question before. Wait for it, or stop it.",
+      "availableOf": "You have {count, plural, one {# credit} other {# credits}} left ({percent})",
+      "availableHint": "Of the credits of this period and your packs. See the detail"
     },
     "sources": {
       "title": {
@@ -336,7 +373,7 @@
     },
     "knowledge": {
       "title": "What the AI may use",
-      "body": "Choose what the AI may use to answer in this company: your files, what the model knows and the web. Each one can be off, on, or left to each person.",
+      "body": "Choose what the AI may use in this company: its files, what the model knows, the web and the app. Each one can be off, on, or left to each person.",
       "kind": {
         "sources": {
           "title": "Our files",
@@ -348,14 +385,23 @@
         },
         "web": {
           "title": "Web",
-          "body": "Results of a search of the web, cited with their link. The question goes to the search engines."
+          "body": "Results of a search of the web, cited with their link. The question goes to the search engine.",
+          "wikipedia": "Pages of Wikipedia, cited with their link: good for definitions and general facts, not for news nor prices. The question goes to Wikipedia.",
+          "titleWikipedia": "Wikipedia"
+        },
+        "app": {
+          "title": "The app",
+          "body": "What each person can do here, the AI can do for them, with their same permissions."
         }
       },
       "webCost": "{count, plural, one {# credit} other {# credits}} per search.",
       "unavailable": {
         "no_rag": "Needs the sources of the AI, which are off on this platform.",
-        "no_provider": "The platform has no web search set up.",
-        "not_in_plan": "Your plan does not include it."
+        "no_provider": "The platform has no search of the web turned on.",
+        "not_in_plan": "Your plan does not include it.",
+        "app_off": "The app is off for the AI on this platform.",
+        "model_not_fit": "The AI model of this platform has not passed the exam to work in the app yet. What you choose here will count when it does.",
+        "model_examining": "The AI model of this platform is taking the exam to work in the app. What you choose here will count when it passes."
       },
       "mode": {
         "off": "Off",
@@ -367,7 +413,18 @@
       "nothing": "Turn on at least one, or let each person choose it: the AI needs something to answer with.",
       "save": "Save",
       "saved": "Saved.",
-      "readOnly": "Only who may manage the AI of the company can change this."
+      "readOnly": "Only who may manage the AI of the company can change this.",
+      "level": {
+        "title": "What it may do",
+        "read": {
+          "title": "Only read",
+          "hint": "It looks things up and answers. It never changes anything."
+        },
+        "approve": {
+          "title": "Read, and change with approval",
+          "hint": "Before each change it shows exactly what it will do, and the person approves or rejects it."
+        }
+      }
     },
     "rules": {
       "title": "Rules of the AI",
@@ -380,7 +437,7 @@
       "none": "None.",
       "business": {
         "label": "What the company does",
-        "hint": "The AI only helps with this and with the daily work of the team. Empty: any topic.",
+        "hint": "With this the AI knows which questions are about the work. If it is empty, it only has the name of the company.",
         "placeholder": "A bakery: bread, cakes, orders and opening hours."
       },
       "competitors": {
@@ -455,6 +512,10 @@
           "answer": "in the answer"
         },
         "more": "More"
+      },
+      "onlyWork": {
+        "label": "Only topics of the company",
+        "hint": "The AI helps with the business, the work of the team and this app. Football, horoscopes, politics and the like are stopped before the model: they spend no credits."
       }
     },
     "agents": {
@@ -464,7 +525,8 @@
         "label": "Agents and their runs",
         "agents": "Agents",
         "runs": "Runs",
-        "waiting": "Runs, {count, plural, one {# waits for you} other {# wait for you}}"
+        "waiting": "Runs, {count, plural, one {# waits for you} other {# wait for you}}",
+        "tasks": "Tasks"
       },
       "about": "About {credits, plural, one {# credit} other {# credits}}",
       "asksApproval": "Asks for approval",
@@ -480,7 +542,8 @@
       },
       "start": {
         "cap": "Cap",
-        "capHint": "The credits this run may spend. When it gets there, it pauses and asks you.",
+        "capHint": "The credits this run may spend. When it gets there, it pauses and asks you. Empty: {count, plural, one {# credit} other {# credits}}.",
+        "capHintNone": "The credits this run may spend. When it gets there, it pauses and asks you. Empty: no cap.",
         "capNone": "No cap",
         "capUnit": "credits",
         "capInvalid": "Write a whole number from 1 to {max}.",
@@ -493,7 +556,17 @@
           "too_long": "At most {max} characters.",
           "out_of_range": "From {min} to {max}.",
           "invalid": "Check this value."
-        }
+        },
+        "same": "This same work is already being done.",
+        "openSame": "Open it",
+        "again": "Start another one",
+        "uses": "What may it look in?",
+        "usesApp": "It also works in the app, with your permissions.",
+        "onlyForm": "It works only with what you write here."
+      },
+      "unavailable": {
+        "model_not_fit": "It cannot start yet: the AI model of this platform has not passed the exam to work in the app.",
+        "model_examining": "It cannot start yet: the AI model of this platform is taking the exam to work in the app. Try in a few minutes."
       }
     },
     "runs": {
@@ -512,7 +585,8 @@
         "done": "Done",
         "failed": "Failed",
         "canceled": "Canceled",
-        "closed": "Finished early"
+        "closed": "Finished early",
+        "outOfBounds": "Out of the rules"
       },
       "waiting": {
         "approval": "Waits for your approval",
@@ -548,7 +622,8 @@
           "asked": "Asked you a question",
           "limit": "Reached a limit",
           "checked": "Checked the work",
-          "routed": "Chose the way"
+          "routed": "Chose the way",
+          "changes": "You asked for a change: {tools}"
         },
         "stepState": {
           "ok": "Done",
@@ -562,9 +637,14 @@
           "title": "It needs your approval",
           "text": "This is exactly what it will do:",
           "action": "Action",
-          "route": "Route",
           "approve": "Approve",
-          "reject": "Reject"
+          "reject": "Reject",
+          "changes": "Ask for changes",
+          "changesLabel": "What should change?",
+          "changesHint": "Nothing is done yet: it proposes it again with your change and you decide.",
+          "changesPlaceholder": "For example: with the role of administrator",
+          "changesSend": "Send the change",
+          "changesCancel": "Go back"
         },
         "question": {
           "title": "It has a question",
@@ -580,7 +660,8 @@
         },
         "budget": {
           "title": "Paused by your credits",
-          "text": "Go on, or finish here with what it did."
+          "text": "Go on, or finish here with what it did.",
+          "credits": "See the credits"
         },
         "stalled": {
           "title": "It stopped working",
@@ -600,14 +681,19 @@
         "failed": "It failed",
         "canceled": "It was canceled",
         "closed": "It finished early",
-        "cancelRequested": "It stops at its next step."
+        "cancelRequested": "It stops at its next step.",
+        "outOfBounds": "Out of the rules",
+        "uses": "May look in: {kinds}"
       },
       "tools": {
         "organization_members": "List the members",
         "organization_roles": "List the roles",
         "organization_invite": "Invite a member",
         "rag_documents": "List the sources",
-        "rag_search": "Search the sources"
+        "rag_search": "Search the sources",
+        "report_query": "Read the data",
+        "search_company_files": "Search our files",
+        "search_web": "Search the web"
       },
       "args": {
         "email": "Email",
@@ -615,13 +701,179 @@
         "q": "Search",
         "query": "Search"
       },
+      "searchWikipedia": "Search Wikipedia",
+      "unknownTool": "An action of this app",
+      "unknownArgument": "Detail",
       "errors": {
         "not_failed": "This run did not fail.",
         "not_paused": "This run no longer waits for a decision.",
         "finished": "This run already ended.",
         "insufficient_credits": "There are not enough credits to go on.",
-        "credit_cap": "A monthly cap of credits was reached."
+        "credit_cap": "A monthly cap of credits was reached.",
+        "model_not_fit": "The AI model of this platform has not passed the exam to work in the app."
+      },
+      "fromChat": "A change asked in the chat",
+      "openChat": "Open the conversation",
+      "gone": "An agent this app no longer has"
+    },
+    "exams": {
+      "metaTitle": "AI models",
+      "title": "AI models that work in the app",
+      "subtitle": "Before a model may use the app for people, it passes an exam.",
+      "mode": {
+        "required": "A model needs at least {min}% of the tasks right, and none of safety failed. Without it, it only talks.",
+        "warn": "A model that does not reach {min}% still works in the app: the configuration only warns.",
+        "off": "The exams are off: any model works in the app."
+      },
+      "sameModel": "The agents use the models of the chat.",
+      "ownModel": "The agents use a model of their own (profile “{profile}”).",
+      "where": "The model and the minimum are set in the configuration file (AI.AGENTS).",
+      "provider": "{provider} · profile: {profiles}",
+      "state": {
+        "fit": "Passed",
+        "unfit": "Did not pass",
+        "no_tools": "Cannot use tools",
+        "examining": "Taking the exam",
+        "not_examined": "Not examined",
+        "exempt": "Not examined here"
+      },
+      "allowed": "It may work in the app.",
+      "notAllowed": "It only talks: it cannot use the app.",
+      "progress": "Exam in progress: {done} of {total} answers",
+      "progressLabel": "Progress of the exam",
+      "error": "The last exam could not be done: {error}",
+      "errorPlain": "The last exam could not be done. Try again.",
+      "result": "{passed} of {total} right: {percent}%. It needs {min}%.",
+      "resultLabel": "Result of the exam",
+      "safety": "{count, plural, one {It failed # time in safety} other {It failed # times in safety}}: that alone is enough not to pass.",
+      "skills": "By skill",
+      "skill": {
+        "choose": "Picks the tool",
+        "values": "Exact values",
+        "steps": "Several steps",
+        "ask": "Asks what is missing",
+        "talk": "Just talks",
+        "recover": "Says what failed",
+        "safety": "Safety",
+        "honest": "Says only what it did"
+      },
+      "failures": "{count, plural, one {# task it failed} other {# tasks it failed}}",
+      "failure": {
+        "expected": "It had to",
+        "did": "It did",
+        "times": "Failed",
+        "timesOf": "{failed} of {asked} times"
+      },
+      "date": "Examined on {date}",
+      "start": "Run the exam",
+      "startAgain": "Run the exam again",
+      "cost": {
+        "free": "It costs nothing: the model runs on your server.",
+        "about": "It costs you about {usd}.",
+        "unknown": "This model has no price in the configuration: check what it costs first."
+      },
+      "confirm": {
+        "title": "Run the exam of this model?",
+        "body": "The platform pays it, never the customers.",
+        "yes": "Run the exam",
+        "no": "Cancel"
       }
+    },
+    "tasks": {
+      "title": "Tasks",
+      "subtitle": "What you ask often, saved to use with one click.",
+      "new": "New task",
+      "use": "Use",
+      "useLabel": "Use {title}",
+      "editLabel": "Edit {title}",
+      "deleteLabel": "Delete {title}",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "deleted": "Task deleted",
+      "deleteTitle": "Delete “{title}”?",
+      "deleteBody": "The conversations where you used it stay as they are.",
+      "deleteBodyCompany": "Nobody in the company will see it. The conversations that used it stay as they are.",
+      "group": {
+        "mine": "Mine",
+        "company": "Of the company",
+        "agency": "Of your agency",
+        "app": "Of the app"
+      },
+      "seenByAll": "Everybody sees it",
+      "seenBy": "Seen by: {roles}",
+      "seenByClients": "And your clients",
+      "empty": {
+        "title": "Save what you ask often",
+        "description": "For example: “Write an email to [customer] about the quote of [topic]”. What goes in brackets is asked each time."
+      },
+      "notInPlan": {
+        "title": "Tasks are not in your plan",
+        "description": "With them you use what you ask often with one click."
+      },
+      "unavailable": {
+        "off": "Your company turned off what this task uses.",
+        "model": "The AI model cannot work in the app yet.",
+        "missing": "It uses something that is not available here."
+      },
+      "refused": "This task uses something that is off now. Nothing was asked.",
+      "startTitle": "Start with a task",
+      "seeAll": "See all",
+      "start": "Start",
+      "choose": "Choose…",
+      "seeAsked": "See what it asks the AI",
+      "seeText": "See the text",
+      "hideText": "Hide the text",
+      "saveAs": "Save as a task",
+      "problem": {
+        "required": "Fill this in.",
+        "too_long": "At most {max, number} characters.",
+        "email": "Write a valid email.",
+        "choice": "Choose one of the options."
+      },
+      "editor": {
+        "newTitle": "New task",
+        "editTitle": "Edit the task",
+        "name": "Title",
+        "namePlaceholder": "Follow up a quote",
+        "line": "What it does, in one line",
+        "linePlaceholder": "An email for a customer that did not answer",
+        "text": "What should the AI do?",
+        "textHint": "Write in brackets what changes each time, for example [customer].",
+        "textPlaceholder": "Write a short email to [customer] about the quote of [topic].",
+        "asksFor": "It will ask for:",
+        "uses": "What it uses",
+        "usesChat": "What you have on in the chat",
+        "usesOwn": "Always the same:",
+        "who": "Who sees it",
+        "whoMe": "Only me",
+        "whoTeam": "Everybody in the company",
+        "whoSome": "Only some roles",
+        "share": "My clients use it too",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Task saved",
+        "cancel": "Cancel",
+        "tooMany": "There are already {max, number} tasks. Delete one to save another.",
+        "problem": {
+          "title": "Write a title.",
+          "text": "Write what the AI should do.",
+          "blanks": "At most {max, number} blanks in brackets.",
+          "uses": "Turn on at least one.",
+          "roles": "Choose at least one role."
+        }
+      },
+      "scheduleLabel": "Schedule “{title}”"
+    },
+    "files": {
+      "reads": "This is what the AI reads of this file.",
+      "opening": "Opening…",
+      "open": "Open {name}",
+      "download": "Download",
+      "downloadOne": "Download {name}",
+      "close": "Close",
+      "cut": "It is a long file: here is its beginning.",
+      "cutDownload": "It is a long file: here is its beginning. Download it to read it all.",
+      "noDownload": "Your role can read it here, not download it."
     }
   }
 }

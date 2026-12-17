@@ -15,14 +15,16 @@ export interface Reply {
   /** A file, not JSON (the PDF of a receipt). */
   raw?: { type: string; bytes: Buffer; disposition?: string };
   /**
-   * A live answer (Server-Sent Events): the pieces are written [delayMs] apart, then what [last] gives. [closed] hears
-   * how many pieces were written when the client closed first (the "Stop" of the chat).
+   * A live answer (Server-Sent Events): the pieces are written [delayMs] apart, then what [last] gives; when the client
+   * leaves, it goes on to its end. [stopped] (the "Stop" of the chat) ends it where it is: what [ended] gives, with how
+   * many pieces were written, is the last event.
    */
   stream?: {
     pieces: string[];
     delayMs: number;
     last?: () => string;
-    closed?: (written: number) => void;
+    stopped?: () => boolean;
+    ended?: (written: number) => string;
   };
 }
 export interface Call {
@@ -135,6 +137,10 @@ const NOTICES = {
     ["SUBSCRIPTION_RESUMED", "Your Pro plan goes on", "Open billing"],
     ["SUBSCRIPTION_ENDED", "Your Pro plan ended", "See the plans"],
     ["PAYMENT_REFUNDED", "We refunded $10.00", "Open billing"],
+    ["TRANSFER_APPROVED", "We received your transfer of $10.00", "Open billing"],
+    ["TRANSFER_REJECTED", "We could not confirm your transfer of $10.00", "Open billing"],
+    ["SUBSCRIPTION_ENDS_SOON", "Your Pro plan ends on January 9", "See the plans"],
+    ["SUBSCRIPTION_RENEWS_SOON", "Your Pro plan renews on January 9", "Open billing"],
   ].map(([code = "", subject = "", text = ""]) =>
     notice(code, "BILLING", subject, "/billing", text),
   ),

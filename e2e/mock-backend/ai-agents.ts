@@ -1,3 +1,4 @@
+import type { Kind } from "./ai-knowledge";
 import type { Call, Reply } from "./platform";
 
 /**
@@ -11,7 +12,8 @@ import type { Call, Reply } from "./platform";
  *   cap lets it finish.
  *
  * A task that breaks the rules of the company is refused before it starts (422 `out_of_bounds`, the message of the
- * company in `data.message`). Test-only.
+ * company in `data.message`). 5b: a question of the chat that changes something is a run called `chat`
+ * ([startChat]), already waiting for its approval. Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -48,6 +50,7 @@ const CATALOG = {
       estimate_credits: 10,
       uses_app: true,
       asks_approval: true,
+      knowledge: ["sources", "general", "web"] as Kind[],
     },
     {
       name: "meeting-summary",
@@ -69,6 +72,7 @@ const CATALOG = {
       estimate_credits: 5,
       uses_app: false,
       asks_approval: false,
+      knowledge: [] as Kind[],
     },
   ],
   max_credits: { default: 50, max: 100000 },
@@ -101,7 +105,18 @@ interface Run {
   /** What the person decided on the last pause, used when the run works again. */
   decision: Record<string, unknown> | null;
   failedOnce: boolean;
+  /** 5b: its conversation, and what it tells it when it ends (only a run of the chat). */
+  conversationId: string | null;
+  onAnswer: ((answer: string, tool: { name: string; status: string }) => void) | null;
+  /** 3.1.27: what it may look in (null: its agent takes nothing). */
+  knowledge: Kind[] | null;
 }
+
+/** The searches of a run, by what it may look in. */
+const SEARCHES: Partial<Record<Kind, string>> = {
+  sources: "search_company_files",
+  web: "search_web",
+};
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 
@@ -128,18 +143,19 @@ export function createAiAgentsMock(
     name: run.name,
     status: run.status,
     user_id: run.owner,
-    conversation_id: `c-${run.id}`,
+    conversation_id: run.conversationId ?? `c-${run.id}`,
     pause: run.pause === null ? null : { ...run.pause, actions: [] },
     is_partial: run.closeReason !== null,
     close_reason: run.closeReason,
     cancel_requested: false,
     output: run.output,
     output_preview: run.output === null ? null : run.output.slice(0, 120),
-    error_message: run.error,
+    error: run.error === null ? null : { code: "ai_unavailable", message: run.error },
     steps_count: run.steps.length,
     max_credits: run.maxCredits,
     usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
     credits: credits(run),
+    knowledge: run.knowledge,
     duration_ms: 0,
     created_date: run.createdDate,
     updated_date: run.createdDate,
@@ -208,8 +224,21 @@ export function createAiAgentsMock(
       run.finishedDate = new Date().toISOString();
       return;
     }
+    // 3.1.27: a change asked in the approval: the same action is proposed again with it
+    if (decision !== null && typeof decision.changes === "string") {
+      run.decision = null;
+      run.input.changes = decision.changes;
+      const before = run.steps[run.steps.length - 1];
+      if (before !== undefined) {
+        before.status = "ok";
+        before.tool_calls = [{ name: "organization_invite", status: "changes" }];
+      }
+      work(run);
+      return;
+    }
     const email = EMAIL.exec(task)?.[0] ?? null;
-    if (run.steps.length === 0) step(run, "worker", "ok", 2, ["organization_members"]);
+    const searches = (run.knowledge ?? []).flatMap((kind) => SEARCHES[kind] ?? []);
+    if (run.steps.length === 0) step(run, "worker", "ok", 2, ["organization_members", ...searches]);
     if (email === null) {
       finish(run, "Your company has 3 members.");
       return;
@@ -224,7 +253,10 @@ export function createAiAgentsMock(
           step: run.steps.length,
           agent: "worker",
           tool: "organization_invite",
-          arguments: { email },
+          arguments: {
+            email,
+            ...(typeof run.input.changes === "string" ? { role_code: run.input.changes } : {}),
+          },
           operation: "POST /organization_invitation/add",
         },
       };
@@ -240,13 +272,50 @@ export function createAiAgentsMock(
         { name: "organization_invite", status: decision.approve === true ? "ok" : "rejected" },
       ];
     }
-    if (decision.approve === true) {
-      invitations.push(email);
-      finish(run, `I invited ${email}.`);
-    } else {
-      finish(run, `I did not invite ${email}.`);
-    }
+    const done = decision.approve === true;
+    if (done) invitations.push(email);
+    const answer = done ? `I invited ${email}.` : `I did not invite ${email}.`;
+    finish(run, answer);
+    run.onAnswer?.(answer, { name: "organization_invite", status: done ? "ok" : "rejected" });
   };
+
+  /** 5b: the run of a question of the chat, as the backend makes it: one step done and the next one waiting. */
+  const startChat = (
+    owner: string,
+    conversationId: string,
+    task: string,
+    onAnswer: NonNullable<Run["onAnswer"]>,
+  ) => {
+    const run: Run = {
+      id: `run-${String(next++)}`,
+      owner,
+      name: "chat",
+      input: { task },
+      status: "queued",
+      pause: null,
+      steps: [],
+      maxCredits: null,
+      output: null,
+      error: null,
+      closeReason: null,
+      createdDate: new Date().toISOString(),
+      finishedDate: null,
+      decision: null,
+      failedOnce: true,
+      conversationId,
+      onAnswer,
+      knowledge: null,
+    };
+    runs.set(run.id, run);
+    work(run);
+    return row(run);
+  };
+  /** What the agent [name] may look in if the person lets it. */
+  const knowledgeOf = (name: unknown): readonly Kind[] =>
+    CATALOG.agents.find((agent) => agent.name === name)?.knowledge ?? [];
+  /** The runs of a conversation, as `GET /ai/conversations/:id` lists them. */
+  const ofConversation = (conversationId: string) =>
+    [...runs.values()].filter((run) => run.conversationId === conversationId).map(row);
 
   /** `GET /ai/runs/:id/events?after=`: works the run if it waits for its worker, then its new steps and its end. */
   const events = (run: Run, after: number | null): Reply => {
@@ -303,6 +372,21 @@ export function createAiAgentsMock(
           stopped: { rule: stopped.rule, stage: "question" },
           rules_credits: 0,
         });
+      const same = [...runs.values()].find(
+        (item) =>
+          item.owner === owner &&
+          item.name === agent.name &&
+          item.status !== "completed" &&
+          item.status !== "failed" &&
+          agent.fields.every(
+            (field) => String(item.input[field.name] ?? "") === String(input[field.name] ?? ""),
+          ),
+      );
+      if (same !== undefined && body.again !== true)
+        return refuse(409, "This same work is already being done", {
+          reason: "same_run",
+          run_id: same.id,
+        });
       const run: Run = {
         id: `run-${String(next++)}`,
         owner,
@@ -320,6 +404,9 @@ export function createAiAgentsMock(
         finishedDate: null,
         decision: null,
         failedOnce: false,
+        conversationId: null,
+        onAnswer: null,
+        knowledge: Array.isArray(body.knowledge) ? (body.knowledge as Kind[]) : null,
       };
       runs.set(run.id, run);
       return ok(full(run));
@@ -371,5 +458,5 @@ export function createAiAgentsMock(
     return ok(full(run));
   };
 
-  return { reset, route, invited: () => [...invitations] };
+  return { reset, route, startChat, ofConversation, knowledgeOf, invited: () => [...invitations] };
 }

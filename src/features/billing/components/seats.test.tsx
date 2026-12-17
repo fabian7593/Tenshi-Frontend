@@ -262,6 +262,7 @@ describe("ChargeField: per company or per person", () => {
         amount={700}
         currency="USD"
         seats={seats}
+        people={null}
         agency={agency}
         error={undefined}
         name="charge"

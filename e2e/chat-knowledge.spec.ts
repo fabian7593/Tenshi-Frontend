@@ -58,7 +58,7 @@ test.describe("what the AI may use (4c)", () => {
     const uses = page.getByTestId("chat-knowledge");
     await uses.click();
     await expect(page.getByTestId("chat-knowledge-web")).toContainText(
-      "Searches the web: 1 credit per search.",
+      "Searches the web and links the pages. 1 credit per search.",
     );
     await page.getByRole("switch", { name: "Web" }).click();
     await expect(uses).toHaveText("Uses: Files first + web");
@@ -109,7 +109,7 @@ test.describe("what the AI may use (4c)", () => {
     await signIn(page, USERS.owner);
     await open(page, "/org/ai");
     await expect(page.getByTestId("ai-knowledge-web-unavailable")).toHaveText(
-      "The platform has no web search set up.",
+      "The platform has no search of the web turned on.",
     );
     await expect(
       page.getByTestId("ai-knowledge-web").getByRole("radio", { name: "On", exact: true }),

@@ -15,34 +15,40 @@ import {
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { cancelRunAction, retryRunAction, type RunState as ActionState } from "../actions/agents";
-import { capShare, liveCredits, type RunStepView, type RunView } from "../agents-rules";
+import { capShare, hasEnded, liveCredits, type RunView } from "../agents-rules";
+import type { WebSource } from "../knowledge-rules";
 import { AnswerText } from "./answer-text";
+import { NothingChanged } from "./chat-tools";
 import { RunDecision } from "./run-decision";
 import { useRunState } from "./run-list";
-import { useRunErrorText, useToolText } from "./run-texts";
+import { RunSteps } from "./run-steps";
+import { useRunErrorText } from "./run-texts";
 import { useRunStream } from "./use-run-stream";
 
 /**
  * P12: one run live. The title, its state and the credits of its cap; each step with what it did and its credits. When
- * it waits: an approval shows exactly what it will do (the tool, its route and its arguments) with "Reject" and
- * "Approve"; a question, a box to answer; the cap, "Go on with N more" or "Finish here". "Cancel run" ends it with what
+ * it waits: an approval shows exactly what it will do (the tool and its arguments) with "Approve", "Ask for
+ * changes" and "Reject"; a question, a box to answer; the cap, "Go on with N more" or "Finish here". "Cancel run" ends it with what
  * it did. At the end, the result with "Copy"; a failed run says why and offers "Retry".
  */
 export function RunLive({
   initial,
   maxCredits,
+  webSource,
   canDecide,
 }: {
   initial: RunView;
   maxCredits: number;
+  /** Where the search of the web of this app looks: the whole web, or only Wikipedia. */
+  webSource: WebSource;
   canDecide: boolean;
 }) {
   const t = useTranslations("ai.runs.live");
   const tr = useTranslations("ai.runs");
+  const kinds = useTranslations("ai.chat.knowledge.kind");
   const format = useFormatter();
   const errors = useErrorText();
   const runErrors = useRunErrorText();
-  const toolText = useToolText();
   const stateOf = useRunState();
   const { run, take, steps, reconnecting } = useRunStream(initial);
   const [pending, start] = useTransition();
@@ -51,7 +57,7 @@ export function RunLive({
   const credits = liveCredits(run, steps);
   const share = capShare(credits, run.maxCredits);
   const state = stateOf(run);
-  const ended = run.status === "completed" || run.status === "failed";
+  const ended = hasEnded(run);
 
   const act = (work: () => Promise<ActionState>, done?: () => void) => {
     setFailure(null);
@@ -65,23 +71,6 @@ export function RunLive({
       setFailure(result.view);
       toast({ title: runErrors(result.view) ?? errors.text(result.view), tone: "danger" });
     });
-  };
-
-  const stepText = (step: RunStepView): string => {
-    if (step.kind === "user") return t("step.asked");
-    if (step.kind === "limit") return t("step.limit");
-    if (step.kind === "verifier" || step.kind === "critic") return t("step.checked");
-    if (step.kind === "router") return t("step.routed");
-    // A step that waits for the person or still works has no tool result yet
-    if (step.status === "awaiting_approval") return t("step.waiting");
-    if (step.status === "running" && step.tools.length === 0) return t("step.working");
-    const names = (tools: RunStepView["tools"]) =>
-      [...new Set(tools.map((item) => toolText.tool(item.name)))].join(", ");
-    // A call the person rejected was not done: it never reads as used
-    const used = step.tools.filter((item) => item.status !== "rejected");
-    if (used.length > 0) return t("step.used", { tools: names(used) });
-    if (step.tools.length > 0) return t("step.rejected", { tools: names(step.tools) });
-    return t("step.thought");
   };
 
   return (
@@ -108,6 +97,19 @@ export function RunLive({
               tone={share >= 1 ? "danger" : share >= 0.8 ? "warning" : "accent"}
             />
           )}
+          {run.knowledge === null || run.knowledge.length === 0 ? null : (
+            <p className="m-0 text-sm text-muted" data-testid="ai-run-uses">
+              {t("uses", {
+                kinds: format.list(
+                  run.knowledge.map((kind) =>
+                    kind === "web" && webSource === "wikipedia"
+                      ? kinds("web.titleWikipedia")
+                      : kinds(`${kind}.title`),
+                  ),
+                ),
+              })}
+            </p>
+          )}
           {reconnecting ? (
             <p className="m-0 text-sm text-muted" role="status">
               {t("reconnecting")}
@@ -125,36 +127,7 @@ export function RunLive({
           {steps.length === 0 ? (
             <p className="m-0 text-sm text-muted">{t("starting")}</p>
           ) : (
-            <ol
-              className="m-0 flex list-none flex-col divide-y divide-border p-0"
-              aria-live="polite"
-              data-testid="ai-run-steps"
-            >
-              {steps.map((step) => (
-                <li
-                  key={step.index}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm"
-                >
-                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{stepText(step)}</span>
-                  <Badge
-                    tone={
-                      step.status === "failed" || step.status === "rejected"
-                        ? "danger"
-                        : step.status === "ok"
-                          ? "success"
-                          : "warning"
-                    }
-                  >
-                    {t.has(`stepState.${step.status}`)
-                      ? t(`stepState.${step.status}`)
-                      : step.status}
-                  </Badge>
-                  <span className="text-muted tabular-nums">
-                    {t("step.credits", { credits: step.credits })}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <RunSteps steps={steps} webSource={webSource} />
           )}
         </CardContent>
       </Card>
@@ -175,6 +148,7 @@ export function RunLive({
                 {run.isPartial ? t("partial") : t("result")}
               </h2>
               {run.closeReason === "canceled" ? <Badge>{t("canceled")}</Badge> : null}
+              {run.closeReason === "out_of_bounds" ? <Badge>{t("outOfBounds")}</Badge> : null}
               {run.closeReason === "closed" ? <Badge>{t("closed")}</Badge> : null}
               <CopyButton
                 value={run.output}
@@ -187,6 +161,7 @@ export function RunLive({
             <div className="text-sm [overflow-wrap:anywhere]" data-testid="ai-run-output">
               <AnswerText text={run.output} />
             </div>
+            {run.closeReason === "unconfirmed" ? <NothingChanged /> : null}
           </CardContent>
         </Card>
       ) : null}

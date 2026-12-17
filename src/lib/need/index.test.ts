@@ -30,16 +30,16 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
     const refusal = (data: Record<string, unknown>) =>
       needOf(http(402, { reason: "insufficient_credits", ...data }));
     const none = { kind: "credits", cost: null, available: null };
-    expect(refusal({ action: "export_pdf", credits: 5, available: 2 })).toEqual({
+    expect(refusal({ action: "product_description", credits: 5, available: 2 })).toEqual({
       kind: "credits",
       cost: 5,
       available: 2,
     });
     // Without an action the sheet cannot say "This action costs": the general text stays
     expect(refusal({ credits: 5 })).toEqual(none);
-    expect(refusal({ action: "export_pdf" })).toEqual(none);
-    expect(refusal({ action: "export_pdf", credits: 0, available: -1 })).toEqual(none);
-    expect(refusal({ action: "export_pdf", credits: "5", available: "2" })).toEqual(none);
+    expect(refusal({ action: "product_description" })).toEqual(none);
+    expect(refusal({ action: "product_description", credits: 0, available: -1 })).toEqual(none);
+    expect(refusal({ action: "product_description", credits: "5", available: "2" })).toEqual(none);
   });
 
   it("a person who does not fit in a plan paid per person asks for a seat, and in any other plan for another plan", () => {

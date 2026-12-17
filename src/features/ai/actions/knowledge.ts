@@ -6,7 +6,12 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { putKnowledge } from "../dal/knowledge";
-import { KNOWLEDGE_MODES, type KnowledgePolicy, type KnowledgeView } from "../knowledge-rules";
+import {
+  APP_LEVELS,
+  KNOWLEDGE_MODES,
+  type KnowledgePolicy,
+  type KnowledgeView,
+} from "../knowledge-rules";
 
 /** What saving answers: what the AI may use as the backend has it now, or why not. */
 export type KnowledgeState =
@@ -16,7 +21,12 @@ const FORBIDDEN: ErrorView = { kind: "forbidden" };
 const INVALID: ErrorView = { kind: "refused" };
 
 const ruleSchema = z.object({ mode: z.enum(KNOWLEDGE_MODES), default: z.boolean() });
-const policySchema = z.object({ sources: ruleSchema, general: ruleSchema, web: ruleSchema });
+const policySchema = z.object({
+  sources: ruleSchema,
+  general: ruleSchema,
+  web: ruleSchema,
+  app: ruleSchema.extend({ level: z.enum(APP_LEVELS) }),
+});
 
 /**
  * 4c: saves what the AI may use in the company entered (`ai.knowledge`). The backend refuses a kind that does not exist

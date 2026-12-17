@@ -1,0 +1,174 @@
+{
+  "schedules": {
+    "nav": "定时任务",
+    "title": "定时任务",
+    "subtitle": "您的任务和看板会在您选择的时间自动运行。只有您能看到。",
+    "kind": {
+      "task": "任务",
+      "dashboard": "看板",
+      "other": "其他"
+    },
+    "when": {
+      "daily": "每天",
+      "workdays": "周一至周五",
+      "weekly": "每{days}",
+      "monthly": "每月 {day} 日",
+      "monthEnd": "每月 {day} 日（没有则为最后一天）",
+      "zone": "{zone} 时间"
+    },
+    "board": {
+      "new": "新建定时任务",
+      "count": "{count} / {max}",
+      "empty": {
+        "title": "还没有定时任务",
+        "description": "例如：每天 18:00 汇总待办事项，或每周一接收团队看板。",
+        "nothing": "这里还没有您可以设置定时的任务或看板。"
+      },
+      "started": "正在运行，结果会显示在这里",
+      "turnedOn": "已开启",
+      "turnedOff": "已关闭",
+      "deleted": "已删除",
+      "deleteTitle": "要删除“{title}”的定时吗？",
+      "deleteBody": "它将不再运行，历史记录也会丢失。任务或看板以及留下的对话会保留。",
+      "delete": "删除",
+      "cancel": "取消"
+    },
+    "card": {
+      "switch": "自动运行“{title}”",
+      "options": "“{title}”的选项",
+      "edit": "编辑",
+      "runNow": "立即运行",
+      "history": "历史记录",
+      "delete": "删除",
+      "next": "下次：{date}",
+      "off": "已关闭",
+      "atMost": "每次最多 {count} 积分",
+      "email": "邮件通知",
+      "emailFile": "邮件（附 {file}）",
+      "file": {
+        "xlsx": "Excel",
+        "pdf": "PDF",
+        "pptx": "PowerPoint"
+      },
+      "never": "尚未运行。",
+      "offReason": {
+        "failures": "连续多次失败，已自动关闭。请修复后重新开启。",
+        "no_access": "由于您当时无权在此设置定时，已自动关闭。如果现在可以，请重新开启。"
+      },
+      "runNowLabel": "立即运行：{title}"
+    },
+    "run": {
+      "status": {
+        "queued": "排队中",
+        "running": "运行中",
+        "done": "已完成",
+        "waiting": "等待您批准",
+        "failed": "运行失败",
+        "skipped": "已跳过"
+      },
+      "credits": "{count} 积分",
+      "byHand": "手动运行",
+      "review": "查看并批准",
+      "openChat": "打开对话",
+      "openDashboard": "打开看板",
+      "open": "打开",
+      "reason": {
+        "cap": "所需积分超过了您设置的每次上限。",
+        "no_credits": "AI 积分已用完。",
+        "rules": "贵公司的 AI 规则阻止了该问题。",
+        "no_sources": "文件中没有相关内容。",
+        "not_available": "要运行的内容已不存在，或您目前无法使用。",
+        "values": "所需填写的内容已变更，请编辑并填写。",
+        "no_access": "当时您无权在此设置定时。",
+        "open": "上一次仍在等待您的批准。",
+        "late": "当时服务器已停止。",
+        "failed": "我们这边出了问题。它会在下次时间重试。"
+      }
+    },
+    "history": {
+      "title": "历史记录",
+      "empty": "尚未运行。"
+    },
+    "errors": {
+      "tooMany": "您已有 {max} 个定时任务，已达上限。请先删除一个再添加。",
+      "open": "上一次仍在运行或等待您的批准。",
+      "gone": "已不存在。请重新加载页面。",
+      "tooManyTasks": "你已保存 {max} 个任务，达到上限。请删除一个后再写新的。"
+    },
+    "form": {
+      "new": "新建定时任务",
+      "edit": "编辑定时任务",
+      "taskHint": "效果与您在该时间亲自打开相同。如需在应用中做更改，会等待您的批准。",
+      "dashboardHint": "看板会在该时间用当时的数据重新查询。",
+      "what": "内容",
+      "choose": "选择任务或看板",
+      "search": "按名称搜索",
+      "nothingFound": "未找到",
+      "period": "日期",
+      "frequency": "频率",
+      "frequencies": {
+        "daily": "每天",
+        "weekly": "每周的某几天",
+        "monthly": "每月一次"
+      },
+      "time": "时间",
+      "days": "哪几天",
+      "monthDay": "日期",
+      "monthEndHint": "较短的月份在最后一天运行。",
+      "timeZone": "时区",
+      "searchZone": "搜索城市",
+      "credits": "每次最多积分",
+      "creditsHint": "绝不会超过此数。最多 {max}。留空：{count} 积分。",
+      "creditsHintNone": "绝不会超过此数。最多 {max}。留空：无上限。",
+      "email": "同时通过邮件通知我",
+      "emailHint": "应用内通知始终会送达。",
+      "file": "邮件附件",
+      "files": {
+        "none": "仅链接",
+        "xlsx": "Excel",
+        "pdf": "PDF",
+        "pptx": "PowerPoint"
+      },
+      "save": "设置定时",
+      "saveChanges": "保存",
+      "cancel": "取消",
+      "saved": "已设置：{when}",
+      "problem": {
+        "target": "请选择内容。",
+        "days": "请至少选择一天。",
+        "time": "请输入时间。",
+        "credits": "请输入 1 到 {max} 的整数。",
+        "period": "请选择日期，开始日期须早于结束日期。",
+        "written": "请写明要做什么。",
+        "blanks": "请不要使用[方括号]：到时没有人来填写。"
+      },
+      "whatWrite": "我来写想做的事",
+      "whatChoose": "我已有的任务或仪表板",
+      "written": "要做什么？",
+      "writtenPlaceholder": "告诉我本周谁加入了团队，以及还有哪些待办事项。",
+      "uses": "它可以使用什么？",
+      "changeText": "在“任务”中修改",
+      "more": "更多选项",
+      "summary": "{when}。即使关闭应用也会自动运行。",
+      "saveAndRun": "安排并立即运行",
+      "saveChangesAndRun": "保存并立即运行",
+      "savedAndRun": "已安排。现在正在运行：结果会显示在这里。"
+    },
+    "how": {
+      "label": "如何自动运行",
+      "what": {
+        "title": "说明要做什么",
+        "text": "用自己的话写出来，或选择一个任务或仪表板。"
+      },
+      "when": {
+        "title": "选择时间",
+        "text": "每天、某几天或每月一次，在你想要的时间。"
+      },
+      "alone": {
+        "title": "自动运行",
+        "text": "到了时间，即使没有人打开应用，我们的服务器也会以你当时的权限运行。结果会保留在这里，并通知你。"
+      },
+      "try": "试试这些："
+    }
+  }
+}

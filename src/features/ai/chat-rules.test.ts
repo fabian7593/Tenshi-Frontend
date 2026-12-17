@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blocksOf, inlineOf } from "./answer-blocks";
 import {
+  cardsOf,
   byDay,
   contextNear,
   contextTone,
@@ -29,6 +30,12 @@ const message = (role: ChatMessage["role"], content = "x"): ChatMessage => ({
   webCredits: 0,
   rulesCredits: 0,
   outOfBounds: null,
+  tools: [],
+  cards: [],
+  unconfirmed: false,
+  runId: null,
+  run: null,
+  task: null,
 });
 
 describe("the live answer (Server-Sent Events)", () => {
@@ -56,9 +63,19 @@ describe("the list of conversations", () => {
   it("puts the ones used today first and the ones of before after, each as it came", () => {
     const now = new Date(2026, 11, 13, 15, 0);
     const rows = [
-      { id: "a", title: "A", updatedAt: new Date(2026, 11, 13, 9, 0).toISOString() },
-      { id: "b", title: "B", updatedAt: new Date(2026, 11, 12, 23, 59).toISOString() },
-      { id: "c", title: "C", updatedAt: "not a date" },
+      {
+        id: "a",
+        title: "A",
+        updatedAt: new Date(2026, 11, 13, 9, 0).toISOString(),
+        answering: false,
+      },
+      {
+        id: "b",
+        title: "B",
+        updatedAt: new Date(2026, 11, 12, 23, 59).toISOString(),
+        answering: false,
+      },
+      { id: "c", title: "C", updatedAt: "not a date", answering: false },
     ];
     const { today, earlier } = byDay(rows, now);
     expect(today.map((row) => row.id)).toEqual(["a"]);
@@ -212,6 +229,12 @@ describe("the context of a conversation (4b)", () => {
     webCredits: 0,
     rulesCredits: 0,
     outOfBounds: null,
+    tools: [],
+    cards: [],
+    unconfirmed: false,
+    runId: null,
+    run: null,
+    task: null,
   });
 
   it("is near 10 points before the summary, and only with something to summarize", () => {
@@ -235,5 +258,16 @@ describe("the context of a conversation (4b)", () => {
     expect(summaryIndex(list, null)).toBeNull();
     expect(summaryIndex(list, summary)).toBe(2);
     expect(summaryIndex(list, { ...summary, untilMessageId: 0 })).toBe(-1);
+  });
+});
+
+describe("the cards of an answer (step 6)", () => {
+  it("keeps the charts and leaves out what this version does not know", () => {
+    const card = { kind: "report", data: { query: { dataset: "members" } } };
+    expect(cardsOf([card, { kind: "hologram", data: {} }, { kind: "report" }, null, 3])).toEqual([
+      { kind: "report", query: { dataset: "members" } },
+    ]);
+    expect(cardsOf(undefined)).toEqual([]);
+    expect(cardsOf("x")).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -15,32 +15,34 @@ import {
 } from "@/lib/i18n/translations";
 import { savePlanAction, savePriceAction } from "../actions/plans";
 import { DEFAULT_CURRENCY, decimalSeparator, minorDigits } from "../money";
-import type { AiPlanPiece, MarginsView } from "../plan-ai";
+import { planMoney, type AiPlanPiece, type MarginsView } from "../plan-ai";
 import {
   EMPTY_DRAFT,
   EMPTY_PRICE,
   checkPrice,
   draftIssues,
   draftOf,
+  LIMIT_MAX,
   isAgencyPlan,
   previewOf,
+  readWhole,
   type PlanDraft,
   type PriceDraft,
 } from "../plan-draft";
-import { priceFor, trialNote, waysOf, type PlanView } from "../plan-rules";
+import type { PlanView } from "../plan-rules";
+import { EMPTY_TERMS, termPrices, termsWrong } from "../term-rules";
+import { keepUnsold } from "../unsold-price";
 import type { SeatPricing } from "./charge-field";
 import { FormSection } from "./form-section";
 import { PlanAi } from "./plan-ai";
 import { PlanBasics } from "./plan-basics";
 import { PlanCredits, PlanFeatures, PlanLimits } from "./plan-limits";
-import { PayWaySwitch } from "./pay-way-switch";
-import { PriceCard } from "./price-card";
+import { PlanPreview } from "./plan-preview";
 import { PriceFields } from "./price-fields";
 import { PricesSection } from "./prices-section";
-import { SeatPicker } from "./seat-picker";
-
-/** The people the preview of a price per person starts with: enough to see the total move. */
-const PREVIEW_PEOPLE = 5;
+import { TermFields } from "./term-fields";
+import { UnsoldNotice } from "./unsold-notice";
+import { addPrices } from "./use-add-prices";
 
 /** What the person may do here; the actions ask the session again. */
 export interface EditorPermissions {
@@ -61,6 +63,7 @@ export function PlanEditor({
   creditsOn,
   ai,
   seats,
+  agencies,
   languages,
   can,
 }: {
@@ -72,6 +75,8 @@ export function PlanEditor({
   /** The module ai is on: the section "Artificial intelligence" (`null`: it is off). */
   ai: { pieces: readonly AiPlanPiece[]; ragOn: boolean; margins: MarginsView | null } | null;
   seats: SeatPricing;
+  /** The app has agencies: a plan can give workspaces for their clients. */
+  agencies: boolean;
   /** The active languages of the platform: the name and the description can be written in each one. */
   languages: readonly string[];
   can: EditorPermissions;
@@ -86,7 +91,7 @@ export function PlanEditor({
   const saved = plan?.translations ?? {};
   const [texts, setTexts] = useState<TranslationsDraft>(translationsDraft(saved, languages));
   const [firstPrice, setFirstPrice] = useState<PriceDraft>(EMPTY_PRICE);
-  const [people, setPeople] = useState(PREVIEW_PEOPLE);
+  const [terms, setTerms] = useState(EMPTY_TERMS);
   const [issues, setIssues] = useState<readonly ApiIssue[]>([]);
   const [priceIssues, setPriceIssues] = useState<readonly ApiIssue[]>([]);
   const [notice, setNotice] = useState<string | undefined>(undefined);
@@ -103,22 +108,11 @@ export function PlanEditor({
     digits: minorDigits(currency),
   };
   const typed = wantsPrice ? checkPrice(firstPrice, priceContext) : null;
-  const prices = plan?.prices ?? (typed?.ok === true ? [typed.preview] : []);
-  const preview = previewOf(draft, prices, currency);
-  // The same selector as the price page, with the ways of paying of this plan
-  const ways = waysOf([preview]);
-  const [way, chooseWay] = useState<string | null>(null);
-  const previewPrice = priceFor(preview, way);
-  // The price of one period in dollars for the worst case: free without a price; a saved plan, as the backend counts it
-  const main = prices[0];
-  const priceUsd =
-    main === undefined
-      ? 0
-      : ai?.margins?.plan !== null && ai?.margins?.plan !== undefined
-        ? ai.margins.plan.priceUsd
-        : main.currency === "USD"
-          ? main.amount / 10 ** minorDigits("USD")
-          : null;
+  const first = typed?.ok === true ? [typed.preview] : [];
+  const sold = plan?.prices ?? first;
+  const discounts = termPrices({ prices: sold }, terms);
+  const preview = previewOf(draft, plan?.prices ?? [...first, ...discounts], currency);
+  const people = readWhole(draft.members, 1, LIMIT_MAX);
 
   const save = () => {
     setNotice(undefined);
@@ -127,6 +121,8 @@ export function PlanEditor({
     setIssues(found);
     setPriceIssues(priceCheck !== null && !priceCheck.ok ? priceCheck.issues : []);
     if (found.length > 0 || (priceCheck !== null && !priceCheck.ok)) return;
+    // In a plan that exists the discounts have a button of their own
+    if (creating && termsWrong(terms)) return;
     startTransition(async () => {
       const result = await savePlanAction(
         plan?.id ?? null,
@@ -140,11 +136,16 @@ export function PlanEditor({
         setNotice(errors.text(view));
         return;
       }
-      if (wantsPrice) {
+      if (priceCheck?.ok === true) {
         const added = await savePriceAction(result.plan.id, null, firstPrice, currency);
-        if (added.ok !== true) {
-          // The plan exists now: finish the price on its own page, where a new price can be added again
-          toast({ title: t("savedWithoutPrice"), tone: "info" });
+        const refused =
+          added.ok === true
+            ? await addPrices(result.plan.id, discounts, decimalSeparator(locale))
+            : { price: priceCheck.preview, view: added.view ?? { kind: "unavailable" as const } };
+        if (refused !== null) {
+          // The plan exists now: its own page says what was refused and why, and a price can be added again there
+          const prices = [priceCheck.preview, ...discounts];
+          keepUnsold({ planId: result.plan.id, prices, refused });
           router.push(`/platform/plans/${result.plan.id}`);
           return;
         }
@@ -157,6 +158,7 @@ export function PlanEditor({
   const readOnly = creating ? !can.create : !can.update;
   return (
     <div className="flex flex-col gap-5" data-testid="plan-editor">
+      {plan === null ? null : <UnsoldNotice plan={plan} />}
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
       {readOnly ? <InlineAlert tone="info">{t("readOnly")}</InlineAlert> : null}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -176,16 +178,16 @@ export function PlanEditor({
             </FormSection>
           )}
           <FormSection id="limits" title={t("limits.title")} description={t("limits.body")}>
-            <PlanLimits draft={draft} onChange={setDraft} issues={issues} />
+            <PlanLimits
+              draft={draft}
+              onChange={setDraft}
+              issues={issues}
+              shows={{ people: seats === "on", agencies }}
+            />
           </FormSection>
           <FormSection id="features" title={t("features.title")} description={t("features.body")}>
             <PlanFeatures draft={draft} onChange={setDraft} issues={issues} />
           </FormSection>
-          {creditsOn ? (
-            <FormSection id="credits" title={t("credits.title")} description={t("credits.body")}>
-              <PlanCredits draft={draft} onChange={setDraft} issues={issues} />
-            </FormSection>
-          ) : null}
           {ai === null ? null : (
             <FormSection id="ai" title={t("ai.title")} description={t("ai.body")}>
               <PlanAi
@@ -198,16 +200,23 @@ export function PlanEditor({
                 creditsOn={creditsOn}
                 ragOn={ai.ragOn}
                 margins={ai.margins}
-                priceUsd={priceUsd}
+                money={planMoney(sold, discounts, ai.margins?.plan ?? null)}
               />
             </FormSection>
           )}
+          {creditsOn ? (
+            <FormSection id="credits" title={t("credits.title")} description={t("credits.body")}>
+              <PlanCredits draft={draft} onChange={setDraft} issues={issues} />
+            </FormSection>
+          ) : null}
           {plan !== null ? (
             <FormSection id="prices" title={t("prices.title")}>
               <PricesSection
                 plan={plan}
                 currency={currency}
                 seats={seats}
+                terms={terms}
+                onTerms={setTerms}
                 can={{ create: can.priceCreate, update: can.priceUpdate }}
               />
             </FormSection>
@@ -224,44 +233,14 @@ export function PlanEditor({
                 currency={currency}
                 seats={seats}
                 agency={isAgencyPlan(preview.limits)}
+                people={people}
                 idPrefix="first-price"
               />
+              <TermFields plan={{ prices: first }} value={terms} onChange={setTerms} />
             </FormSection>
           ) : null}
         </div>
-        <aside
-          aria-label={t("preview.title")}
-          className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4"
-        >
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold">{t("preview.title")}</span>
-            <span className="text-[13px] text-muted">{t("preview.hint")}</span>
-          </div>
-          <PayWaySwitch
-            ways={ways}
-            value={way ?? ways[0]?.key ?? null}
-            onChange={chooseWay}
-            saving={null}
-          />
-          <PriceCard
-            plan={preview}
-            price={previewPrice}
-            featured={false}
-            trial={trialNote(previewPrice, trialMode, new Date())}
-            seats={
-              previewPrice?.perSeat === true ? (
-                <SeatPicker price={previewPrice} seats={people} onChange={setPeople} />
-              ) : null
-            }
-            action={
-              <Button variant="secondary" size="lg" className="w-full" disabled>
-                {previewPrice !== null && previewPrice.trialDays > 0
-                  ? t("preview.cta.trial")
-                  : t("preview.cta.choose")}
-              </Button>
-            }
-          />
-        </aside>
+        <PlanPreview plan={preview} trialMode={trialMode} />
       </div>
       <div className="sticky bottom-3 z-20 flex justify-end gap-3 rounded-lg border border-border bg-surface p-3 shadow-card max-md:bottom-20">
         <Button asChild variant="secondary">

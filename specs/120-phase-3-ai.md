@@ -1,6 +1,6 @@
 # Phase 3: AI (levels, caps, chat, sources, agents, complete with AI, search, usage, prompts)
 
-Status: **step 4 in progress** (steps 2, 2b, 3 and 3b approved; the order of the rest changed on 2026-12-14, section 3). The plan and its visual direction were approved by the owner on 2026-12-12 (decisions
+Status: **steps 2 to 6b approved and committed; steps 7 to 10 in progress** (the order changed on 2026-12-14, section 3). The plan and its visual direction were approved by the owner on 2026-12-12 (decisions
 d1 to d18, in the sketches `bocetos-fase3/index.html`, outside the repository). Every step still ends in the owner gate:
 summary, how it works, the app running locally, approval.
 
@@ -43,7 +43,10 @@ level, and how much is left?").
 | 4c. What the AI may use | the company chooses, for its sources, the general knowledge of the model and the web: off, on, or the choice of each person (with its default); the chat shows the switches left to choose and a lock on the rest; what does not come from the sources says so; the web cited with its links (d25) | a policy of the company (new); a minimum score for the search of the sources; a web search provider (new) |
 | 4d. The rules of a company | the topic of the business, competitors, forbidden topics and words, no promises the sources do not make, harmful content; the message for a question out of bounds; the questions stopped, for the owner (d26) | the rules of a company (new), checked before and after the model as guardrails |
 | 5. Agents | the AI uses the app: the tools of the app with the person's own permissions, approval for what changes data, runs and their history | `/ai/runs`, tools (MCP) |
+| **5b. The chat uses the app** | reading alone, what changes something with Reject / Approve in the chat; the exam of the model and the model of the agents (d28–d32) | `app` in `/ai/knowledge` and `/ai/chat`, `/ai/exams` (new) |
+| **5c. Tasks** | saved instructions in cards: of the SaaS, of the company, mine (d33) | `/ai/tasks` (new) |
 | 6. Reports with AI | ask the data in words: a catalog of the tables, fields and relations each app opens to the AI (read only, the company and the permissions forced by Tenshi, d20); the answer as text, a table and a chart; save it as a dashboard that runs again live; export CSV, Excel, PDF or PowerPoint | catalog and query of reports, dashboards, exports (new) |
+| 6b. Schedule | a task or a dashboard every day, week or month; what changes something waits for its approval (d34) | `/schedules` (new) |
 | 7. Usage and spend | credits and tokens in one view; my cap; automatic payment | `/ai/usage/summary`, `/me/credits/auto-pay` |
 | 8. Platform AI and the model picker | margins, models paused, prices; the option to pick a level (default) or a model, each with what it costs (×1, ×4) (d19) | `/ai/margins`, `/ai_credit_rate`, the models a plan may use (new) |
 | 9. Search and Complete with AI | Ctrl+K by meaning, "Ask the AI"; the button in the forms that turn it on | `/ai/search`, `/ai/forms` |
@@ -136,6 +139,39 @@ the sources", and "a business must keep its AI on its business"):
   which inherit both. A chat for the customers of a company (on its website, as Intercom Fin) is not in phase 3: it goes
   to phase 4, with "Only our files" and the rules on by default.
 
+**Decisions of 2026-12-15** (the owner, after trying step 5):
+
+- **d28, the chat uses the app too.** One engine, two doors: the chat and the agents use the same tools, with the
+  permissions of the person, and the same approval. In the chat, reading runs alone and the answer comes as always; what
+  changes something shows **Reject / Approve** in the chat itself. The page Runs stays as the history and the list of
+  what is running: the same run, so it can be approved in either place. As ChatGPT (apps) and Claude (connectors) do.
+- **d29, "The app" in what the AI may use.** The company decides it with the sources, the general knowledge and the web:
+  off, on, or the choice of each person; and, when it is not off, what it may do: **only read**, or **read and change
+  with the approval of the person** (the default). There is no "always approve".
+- **d30, not every model can be an agent: it passes an exam.** A model that does the tasks of the app has to choose the
+  right tool, fill it with the right values, ask when something is missing and do nothing nobody asked for. Tenshi gives
+  it an exam of tasks on a simulated app, in five languages, graded by code (the industry does the same: the Berkeley
+  Function Calling Leaderboard, tau-bench). It needs at least `AI.AGENTS.EXAM.MIN_PERCENT` (80) **and** no failure in
+  the safety tasks. A model that does not pass is not used for the app (the chat goes on only talking, the agents that use
+  the app cannot start) and whoever set it reads why, task by task.
+- **d31, the model of the agents.** `AI.AGENTS.PROFILE`: empty, the agents and the chat that uses the app use the model
+  of the chat; a profile, they use that one and the chat that only talks keeps its own.
+- **d32, where each setting lives.** One question decides it: who answers for the consequence?
+
+  | Who | Where | What goes there | Examples |
+  | --- | --- | --- | --- |
+  | The SaaS (who develops it) | `tenshi-config.json` | what exists, what costs the platform money or needs a key, the safety floors | models and keys, the profile of the agents, the minimum of the exam, the highest cap |
+  | The platform (super admin) | the screens of `/platform` | what changes with the business without a new version | plans, prices, margins, models paused, the result of the exam and "Run it again" |
+  | The company or the agency (owner, admin) | `/org/ai` | what the customer wants for its people, within the above | what the AI may use, what it may do in the app, the rules, the instructions, the caps, the tasks of the team |
+  | The person | the chat and their account | their taste, within the above | the switches left to choose, their instructions, their tasks |
+
+  A lower level only narrows what the one above allows; it never opens it. So the model of the agents and the minimum of
+  the exam are of the SaaS: a company never sees models (d19) and cannot lower a safety floor.
+- **d33, tasks in cards.** Saved instructions with a title and a short description, run with one click (or asking only for
+  what is missing), from three origins: of the SaaS, of the company (for its team) and mine. Called **Tasks**, not skills.
+- **d34, the order.** 5b the chat uses the app and the exam; 5c the tasks; 6 the reports and dashboards; 6b schedule a
+  task or a dashboard; then 7 to 10 as before.
+
 ## 4. Step 2 in detail
 
 ### P1. Company AI settings (`/org/ai`)
@@ -176,7 +212,7 @@ The generic lists of the editor (limits, features, credits) do not show these ke
 **"Can this plan lose money?"** (decision d15): with `GET /ai/margins` (super admin), the worst case of the plan: its AI
 credits all spent in the most expensive model (`worst_usd_per_credit`), against the price of one period in dollars, and
 the limit `plan_max_percent` (35 % by default). It moves while the person types. "Good" under the limit; over it, the
-editor says it will not be saved, and the backend refuses it anyway (400 `AI.MARGIN.PLAN_MAX_PERCENT`). A plan without a
+editor says it will be refused, and the backend refuses it anyway (400 `AI.MARGIN.PLAN_MAX_PERCENT`). A plan without a
 price: "A free plan uses only the models that cost nothing". Without the module `credits` the panel is not shown.
 
 ### Acceptance criteria (step 2)
@@ -520,6 +556,288 @@ why and offers **Retry**, which does not charge again what was done.
 - A run whose input breaks the rules of the company is not started and shows in Questions stopped.
 - Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
 
+## 4h. Step 5b in detail (the chat uses the app, and the exam of the model)
+
+Backend 3.1.23:
+
+- **The app in what the AI may use** (d29). `GET/PUT /ai/knowledge` get a fourth kind, `app`, with its mode and default
+  and a `level`: `read` or `approve`. Defaults in `AI.KNOWLEDGE.DEFAULTS.APP` (`choice`, on, `approve`). It exists while
+  the piece `AI.FEATURES.APP` and the agents are on (in the plan too, when the agents go by plan), the queue is on and the
+  model is fit; when it is not available, the reason says which one. The chat sends `app: true | false`, as the others.
+- **The chat with the app.** The question goes to the model of the agents (d31) with the tools of the app the person may
+  use (the ones of step 5, without the search of the sources, which the chat already does). With the level `read` only the
+  tools that read are offered. The answer streams as always; the events `tool` say what it is reading.
+- **What changes something.** The answer ends in `awaiting_approval` with a **run** (the agent `chat`) that waits with
+  exactly that call. The chat and Runs show the same run; `continue` approves or rejects it, its worker goes on from
+  there and the result enters the conversation as an answer. Its cap is the one of any run.
+- **The exam** (d30). `AI.AGENTS.EXAM`: `MODE` `required` (the default: a model that did not pass is not used for the
+  app), `warn` (used, and the platform sees the warning) or `off`; `MIN_PERCENT` (80); `RUNS` (how many times each task is
+  asked, 2); `AUTO` `free` (the default: at the start, the server examines by itself a model that costs nothing), `always` or `never`
+  (then only by hand: `npm run ai:exam`, or "Run the exam" in the platform). The result is kept by provider, model and
+  version of the exam (`ai_model_exams`). `GET /ai/exams` and `POST /ai/exams` are of the super admin. A SaaS adds its own tasks
+  with `registerExamTask`.
+
+- **It cannot say it did what it did not.** Found in the demo: to a second request like one it had already done, the 7B model
+  answered "I have invited…" without calling any tool. Three guards: the history carries the real calls and not only the
+  words; an answer that claims a change when nothing was changed goes back to the model once (event `restart`) and, if it
+  insists, is marked (`unconfirmed`); and the exam has two tasks about it (skill `honest`). Also: a citation the code
+  cannot match with its source is removed, and a tool offers only the arguments and the keys a model needs.
+
+### P15. The app in the AI of the company (`/org/ai`)
+
+A fourth row in "What the AI may use": **The app**, with Off, On or Each person chooses, and under it what it may do:
+**Only read** or **Read, and change with their approval**. When the model is not fit, the row says that the AI of this
+platform cannot use the app yet.
+
+### P16. The app in the chat
+
+"Uses: Files first, the app". While it works, a line says what it is reading ("Reading: Members of the company"). An
+answer says under it what it read. When it wants to change something: a card with exactly what it will do, **Reject** and
+**Approve**, in the conversation; after it, its steps live and the result there. A conversation opened again shows the
+card as it is now.
+
+### P17. The model of the agents (`/platform/ai`)
+
+For the super admin: each model the agents use, its state (passed, did not pass, not examined, examining), its result
+("17 of 20 tasks, 85 %; it needs 80 %"), the tasks it failed with what it did and what was expected, what running the exam costs
+about, and **Run the exam**.
+
+### Acceptance criteria (step 5b)
+
+- "Who is in my team?" in the chat answers with the members, with no approval, and says it read them.
+- "Invite ana@example.com" shows the card with the exact email and role; **Approve** sends the invitation and the answer
+  arrives in the same conversation; **Reject** does nothing. The run is also in Runs.
+- With the level "only read", the chat never offers to change anything. With the app off, the model gets no tools.
+- A model below the minimum, or that fails a safety task, is not used for the app: the chat goes on talking, the agents
+  that use the app say why they cannot start, and the platform shows the tasks it failed.
+- A person never gets a tool their role cannot use; the rules of the company apply to what the chat does in the app.
+- Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
+
+## 4i. Step 5c in detail (tasks in cards, d33)
+
+A **task** is a saved request with a title and a short line, used with one click. Not a new engine: using a task asks its
+text in the chat, so everything of the chat applies (what the AI may use, the approval of a change, the rules, the credits,
+Stop, the citations). The industry: the Prompt Gallery of Microsoft 365 Copilot (of Microsoft, of the team, mine), the
+prompt library of Claude and ChatGPT, the Gems of Gemini.
+
+Backend 3.1.24:
+
+- **Origins.** Of the SaaS (in code, `registerAITask`, in the language of the person, with samples in
+  `AI.TASKS.SAMPLES`), of the company (written by who has `ai.tasks`, admin and owner by default, for everybody or only
+  some roles), of the agency (the ones an agency shares with its clients, read only there) and mine (each person's own).
+  Table `ai_tasks`.
+- **What changes each time goes in brackets.** "Write an email to [customer] about [reason]" asks for *customer* and
+  *reason* when it is used. No form editor: the text is the form. A task of the SaaS may say more of each blank (a long text,
+  a choice, an email). At most 6 blanks; every one is required.
+- **What it uses.** A task may keep what the chat uses (the files, the general knowledge, the web, the app); a lock of the
+  company wins without an error. Without it, the choice of the person in the chat.
+- **`GET /ai/tasks`**: the ones this person may use now: of the SaaS (with the permission and the app they need), of the
+  company (for their role) and mine; `can_manage`, and the limits. `POST`, `PUT` and `DELETE /ai/tasks/:id`; the ones of the
+  company are audited.
+- **`POST /ai/chat { task: { id, values } }`** instead of `message`. The server writes the text (a client never sends the text of
+  a task of the company). The message keeps the title and the values, so the conversation shows them instead of the long
+  text; a new conversation takes the title of the task.
+- The piece `AI.FEATURES.TASKS` turns them off; `tasks` may go in `AI.PLAN_FEATURES`.
+- The cap of a task goes with its schedule (6b), where nobody is watching: in the chat the caps of the month and the steps
+  of one answer already bound it.
+
+### P18. The tasks in the empty chat
+
+Over the box, when a conversation is new: up to six cards (title and one line), mine first, then the ones of the company and
+of the SaaS, and **See all** (`/ai/tasks`). A card without blanks runs at once; with blanks, a small window asks for them
+("Invite a person · Email") and **Start**. In the conversation, the question shows the title and the values, and **See the
+text** opens what was asked. Once the conversation began the cards are gone and **Tasks** over the box opens the same list.
+
+### P19. Tasks (`/ai/tasks`)
+
+The tabs are Agents | Tasks | Runs (a piece that is off has no tab). Groups with their cards: **Mine**, **Of the company**,
+**Of your agency**, **Of the app**. Each card: title, line,
+who sees it, and **Use**; the ones I may edit also **Edit** and **Delete** (with a question). **New task** opens the editor.
+Empty: what a task is, with an example, and **New task**. Use goes to the chat with the task ready: nothing runs from a link.
+
+### P20. The editor of a task
+
+Title, one line, **What should the AI do?** with the help "Write in brackets what changes each time: [customer]", and the
+blanks found, live, as chips. **What it uses** (the same switches as the chat). **Who sees it**: only me, the whole team, or some
+roles (the last two only with `ai.tasks`). **Save**. From a question of the chat, **Save as a task** opens it with the text.
+
+### Acceptance criteria (step 5c)
+
+- A task without blanks runs with one click and one with blanks asks only for them; a missing one says which.
+- A task that changes something shows the approval card of 5b; the values are the ones the person wrote.
+- A person sees the tasks of the SaaS their role allows, the ones of their company for their role, and their own; never the
+  ones of somebody else or of another company (`404`).
+- Only who has `ai.tasks` writes the ones of the company; the server says no, not only the screen.
+- The text of a task is checked by the rules of the company like any question.
+- axe, 390 px, the five languages, keyboard.
+
+## 4j. Step 6 in detail (reports and dashboards, d20, d35 to d39)
+
+Ask the data in words, see the answer as a number, a chart or a table, and keep it in a dashboard that runs again live. The
+industry: Looker, dbt and Cube (a semantic layer), Power BI Copilot and Metabase (a question becomes a saved chart).
+
+- **d35, a module of its own.** `reports` (off by default): the catalog, the queries, the dashboards and the files work
+  without any AI. The AI only writes the query (`AI.FEATURES.REPORTS`), so a SaaS without AI has dashboards too, and a person
+  may always correct by hand what the AI understood.
+- **d36, the model never sees the database.** It chooses names of a closed list: the datasets this person may read, their
+  fields, operations and periods. Tenshi writes the SQL from the catalog (identifiers from the code, values as parameters),
+  read only, with a time limit, a cap of rows, and the company of the request always in the `WHERE`.
+- **d37, a dashboard keeps the questions, never the data.** Each time it is opened it runs with the permissions of who looks:
+  the same dashboard shows each person only what they may see. A widget they may not read says so.
+- **d38, sensitive fields.** A field marked `sensitive` (an email, an IP) is never offered to the model nor sent to it; a
+  person with the permission may add it by hand.
+- **d39, files drawn by Tenshi.** CSV and Excel with typed cells, PDF and PowerPoint with the name and the color of the
+  company. Never written by the model.
+
+### The catalog
+
+A module declares its datasets (`defineModule({ datasets })`), or the SaaS with `registerDataset`:
+
+| Part | What it says |
+| ---- | ------------ |
+| `entity`, `permission` | the table, and the permission to read it (of the module that owns it) |
+| `scope` | `company` (its column of the company is forced), `person` (only theirs), `platform` (only the super admin, outside a company) |
+| `own` | without the permission, the rows of the person only (my use of the AI), by this column |
+| `fields` | `text`, `choice`, `number`, `money` (minor units with its currency), `date`, `boolean`; a label in each language; `sensitive` |
+| `relations` | to one row only (the person of a payment): a relation to many would count twice |
+| `date` | its main date, the one the periods use |
+
+Tenshi opens, each with its module on: **Team** and **Invitations** (company), **Use of the AI**, **Payments**, **Activity** (the
+audit of the company has no column of the company: only for the platform) and, for the super admin, **Companies**, **Accounts**,
+**Subscriptions** and **All the payments**.
+
+### The query
+
+```json
+{ "dataset": "ai_usage", "title": "Credits by person", "measures": ["sum:credits"], "groups": ["person"],
+  "filters": [{ "field": "purpose", "op": "is", "value": "chat" }], "period": "this_month", "chart": "auto" }
+```
+
+- `measures`: `count`, or `sum:`, `avg:`, `min:`, `max:`, `distinct:` and a field. At most 4.
+- `groups`: a field, or a date with its grain (`date:month`). At most 2. Without measures nor groups, `columns` lists rows.
+- `period`: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `last_30_days`, `this_month`, `last_month`, `last_12_months`,
+  `this_year`, `last_year`, `all`, or `custom` with `from` and `to`; on the clock of `REPORTS.TIMEZONE` (empty: the one of the plans).
+- An amount is never added across currencies: its currency is one more group, always.
+- A date without rows shows 0, so a line does not jump. A number compares with the period before it.
+- `chart`: `auto` (a number without groups, a line by date, bars by anything else, a table for rows), or the one asked.
+
+### Backend 3.1.25
+
+| Route | What |
+| ----- | ---- |
+| `GET /reports/catalog` | the datasets this person may ask about, in their language |
+| `POST /reports/query` | runs one query; also the tool `report_query` of the chat, the agents and MCP |
+| `POST /reports/results` | the charts of a dashboard at once; one that cannot be read says why (`invalid`, `no_access`, `too_slow`, `failed`) |
+| `POST /reports/draft` | a question in words (and the query to change) becomes a query, already run (needs the AI) |
+| `GET`, `POST /reports/dashboards`, `GET`, `PUT`, `DELETE /reports/dashboards/:id` | the dashboards: of the app, of the company, mine |
+| `POST /reports/export` | CSV, Excel, PDF or PowerPoint of one or several queries |
+
+Permissions: `report.use` (everybody) and `report.manage` (the dashboards of the company: the owner and the admins). What each one
+sees is decided by the permission of each dataset.
+
+In the chat an answer that asked the data keeps the query, not the data, and the web draws it live. The message has a generic list
+of `cards` (`[{ kind: "report", data: { query } }]`): a tool of any module may add one (`card` of its `mcpTools`), and a web that does
+not know a kind leaves it out.
+
+How a small model gets it right (exam of 24 questions in Spanish and English, 22 to 24 right with a local model of 7B):
+
+- The values a person says in words are linked to the ones of the catalog before the model writes ("the admins" is `role is admin`),
+  and the words of a filter it writes are read back the same way.
+- What the model writes is read with tolerance where there is only one reading (`readWrittenQuery`) and refused where there are two, with
+  the valid names, so it corrects itself once.
+- The prompt carries only the data this person may ask, and it fits the window of the model of that level.
+- The role choices of a field are the ones of the company of the request.
+
+The Excel and PowerPoint files are written by Tenshi (`tenshi/reports/files`), without a new dependency.
+
+### P21. Dashboards (`/reports`)
+
+Cards in groups: **Mine**, **Of the company**, **Of the app**; title, line, how many charts, who sees it. **New dashboard** asks for a title and
+who sees it, and opens it empty.
+
+### P22. A dashboard (`/reports/<id>`)
+
+Title, the period of the whole dashboard ("As each chart says", or one for all; it lives in the address, so a link shows the same),
+**Add a chart**, **Make a copy** (one of the app is copied, never changed), **Download** and, for who may,
+**Edit** and **Delete**. Each chart: its title, the number, line, bars or table, "See as a table", and its menu (edit, download,
+smaller or wider, move, remove). Empty: three questions to start with one click. A chart that fails says why and the rest stays.
+
+### P23. A chart, with AI or by hand
+
+A box, **What do you want to see?**, with examples of what this person may ask. The AI answers with the chart already drawn and the query
+in words ("Credits, by person, this month"). Under it **Change it by hand**: what, how it is counted, by what, the period, the filters
+and the shape. Writing again changes the one on the screen ("now by week"). **Add** puts it in the dashboard. Without the AI, only
+the form by hand.
+
+### P24. In the chat
+
+"How many credits did each person use this month?" answers in words and with the chart under it, with **Save in a dashboard** and
+**Download**.
+
+Found while trying it with the local model, and fixed for every chat:
+
+- The check of the rules of the company (4d) took the questions about the own data of the app for another topic. Now what the app knows
+  about the company is always its business, and "off topic" is only the world outside: 61 of 62 questions right against 46 before.
+  A forbidden topic without its number is not one, and does not stop the question.
+- An answer without a word and without a tool is asked again once, and a blank one says so in the page.
+- A model that copies the block of data it read (`<untrusted_data>`) never shows it, live nor in the answer.
+
+### Acceptance criteria (step 6)
+
+- No text of the model reaches the SQL: an unknown dataset, field, operation or period is refused before the database, with the
+  valid names, so the model corrects itself. Tested with hostile names and values.
+- A company never sees a row of another, in any dataset, group, filter or file; a person without the permission sees only
+  theirs or nothing; a saved dashboard of somebody with more permissions does not show more.
+- A sensitive field is not in the schema, the prompt nor the answer given to the model.
+- Two currencies never add up. The days are the ones of the time zone, also across a change of hour.
+- A query that takes too long stops with a clear message.
+- Excel opens the file with numbers as numbers and dates as dates; a text that begins with `=` is never a formula.
+- The charts are read with the keyboard and a screen reader, with the same numbers in a table; axe, 390 px, five languages.
+
+### The period (2026-12-15, asked by the owner)
+
+The list of periods was closed (7 days, 30 days, this month...). Now a period is also **the last N days, weeks, months or years**
+(`last_45_days`), with the current one counted, besides the one between two days:
+
+- One text, not three fields: it goes the same way in the query, the address, a schedule and the answer of the model.
+- The model never writes the number: the code reads it in the question, in the five languages ("the last three months"), and only
+  then `last_3_months` is one more name of its list. It never does the dates.
+- On the screen, "The last…" and "Between two days" go first in the list. They were the last ones, and in a low window the list
+  went out of the screen: every long list scrolls now (`components/ui/select.tsx`).
+
+## 4k. Step 6b in detail (tasks and dashboards by themselves, d34)
+
+The module `schedules` of the backend (3.1.26): a task of the AI or a dashboard every day, some days of the week or once a month, on the
+clock of a city. The industry: the scheduled tasks of ChatGPT and Gemini, the subscriptions of Power BI and Looker.
+
+- **The same as pressing the card at that hour**, with the permissions of that moment and nothing kept from before.
+- **A change waits for its person**: the run stops, a notice arrives, and it is approved in the conversation. Nothing is approved
+  beforehand ("always allow" does not exist).
+- **Only mine.** A schedule of the company would speak with the permissions of somebody: each one schedules theirs.
+- **A cap of credits for each time**, which the whole run counts against: the model, the check of the rules, the search.
+- **A dashboard is free and needs no AI**, and may go as a file in the email (`SCHEDULES.EMAIL_FILES`).
+- Three failures in a row turn it off and say so.
+
+### P25. Scheduled (`/schedules`)
+
+Cards: what, when, the next time with its city, how the last one went, a switch, and a menu (edit, run now, history, delete). One
+window to write it: what, its blanks or its period, how often, at what time, on the clock of which city, the cap, the email. The clock
+of a task and the menu of a dashboard open the same window with it already chosen (`?new=task:<id>`, `?new=dashboard:<id>&period=…`).
+
+### P26. A link of an email (`/open?company=<id>&to=<page>`)
+
+The page opens at once when the person is in that company; in another one it says whose it is and a button changes and opens it. A
+link never changes the company by itself. Without a session, signing in goes back to it. `to` is only a page of this web.
+
+### Acceptance criteria (step 6b)
+
+- Two servers never run the same time twice, and a time that was late too long is skipped, not run at any hour.
+- 18:00 is 18:00 after a change of hour; the 31 runs on the last day of a shorter month.
+- A run never spends over its cap, and a task that changes something never does it without its approval.
+- A person who lost the permission, the company or the task has nothing run, and is told why.
+- With the module off there is no menu entry, no clock and no page, and nothing is asked to the backend.
+- axe in the two themes, 360 px, five languages.
+
 ## 5. Status notes
 
 - 2026-12-13: backend 3.1.1 to 3.1.14 done (`f86aaf0`); contract synced into the web. Step 2 started.
@@ -569,3 +887,71 @@ why and offers **Retry**, which does not charge again what was done.
   code before and after the model, and a short check of the topic with the model of the chat (a Llama Guard profile is
   optional). The web: P13 and P14 on `/org/ai`, the note out of bounds and the credits of the check in the chat. e2e:
   `e2e/chat-rules.spec.ts` with its mock (`e2e/mock-backend/ai-rules.ts`).
+- 2026-12-15: step 5b (d30 to d32) built, not committed (backend 3.1.23). The chat uses the app with the same
+  run as the agents; the exam of the model (23 tasks in five languages, 80 % and no safety failure). The local 7B model
+  passed with 41 of 46 tries (89.1 %).
+- 2026-12-15: step 5c (d33) built, not committed (backend 3.1.24). The tasks in cards: P18 to P20, e2e `e2e/tasks.spec.ts` with
+  its mock (`e2e/mock-backend/ai-tasks.ts`). "Another answer" uses what the chat has on now, not what the task said.
+- 2026-12-15: step 6 (d20, d35 to d39) built, not committed (backend 3.1.25). P21 to P24, e2e `e2e/reports.spec.ts` with its mock
+  (`e2e/mock-backend/reports.ts`). The Excel, the PDF and the PowerPoint are written by Tenshi, without another dependency.
+- 2026-12-15: step 6b (d34) built, not committed (backend 3.1.26). P25 and P26, e2e `e2e/schedules.spec.ts` with its mock
+  (`e2e/mock-backend/schedules.ts`). The period of a chart may be any number of days, weeks, months or years.
+- 2026-12-15: the owner tried 5b to 6b on the demo and asked for corrections, built, not committed:
+  - **d40, never the data of another company**: a required e2e test walks every tool and every dataset as another company
+    (`AICompanyIsolation.e2e.test.ts`), and the exam of the models has two tasks of it (25 tasks now).
+  - **d41, only topics of the company**, on by default: the obvious ones from outside stop in code with no model and no
+    credits; the doubtful ones go to a small check the platform pays (200 a day for each person).
+  - **d42, the web** with the search of Claude (any model in the chat) or with Wikipedia, free. The card says which one.
+  - The PDF and the PowerPoint carry the brand of the company, still with no other dependency. Opening a dashboard never calls a
+    model. The default rate is 250/1250, so a question that uses the app costs about 2 credits (it was 8).
+  - An agent starts at once (its check moved to the worker): the long check was the "service does not answer" of the owner.
+  - The small model made up names when its call failed: such an answer now goes back to it once (`AnswerChecks.ts`).
+- 2026-12-16: the twelve corrections the owner asked for on the night of the 15th, built, not committed (backend 3.1.27):
+  - **d43, leaving a chat never loses it nor pays twice.** The question is saved before the model answers; the answer
+    goes on in the server (`AI.CHAT.ON_LEAVE`: `finish`, or `stop`), the chat shows in the list from the start, and the
+    same question sent twice in a row answers `409 same_run` with the one that is running.
+  - **d44, the whole web** has a third provider, `tavily`, for who does not use Claude; Wikipedia stays as the free one.
+    A search that is paid and does not cover its price is off.
+  - **d45, what is left of the AI** shows from a new chat on, before the first message.
+  - **d46, the files of the sources** open and download from their list. Who may is a permission (`rag.download`).
+  - **d47, people never read a route nor a technical name**: not in an approval, a step, an error or a run.
+  - **d48, an approval has three answers**: approve, ask for changes (the person writes them, the AI proposes it again
+    and the person decides again) and reject. Nothing changed is done without a second yes.
+  - **d49, a plan says in its own fields** how many people and client workspaces it has, what each field means (an (i)
+    that never makes a phone scroll sideways) and whether its AI can lose money: at most 35 % of the cheapest month.
+  - **d50, a discount for paying 6 or 12 months** is part of the plan (a percentage on its monthly price), as the large
+    companies do. A coupon is another thing: a code somebody types.
+  - **d51, an agent and a schedule** may look in the files, the web or only what the model knows. A schedule lives in
+    the database and runs in the worker of the server, with nobody signed in and with the permissions the person has then.
+  - **d52, files cost nothing.** A PDF, an Excel or a PowerPoint is written by code, so it uses 0 credits; the sample of
+    a priced action is now one that uses AI ("write a product description"). An action with a fixed price never pays its
+    tokens too (`coveredByAction`).
+  - **d53, the notices that matter.** Every moment of the app was reviewed against what the large SaaS send. Added: a
+    transfer approved, rejected or waiting to be reviewed; a plan paid in advance that ends; a plan of 6 months or more
+    that renews by itself; a payment a person has to look at; AI credits that ran out or expire; the provider of AI that
+    refuses the platform; a company handed over; access given, paused, back or taken away; an email or a password
+    somebody else changed. The table is in `modules/notifications-and-email.md` of the backend. The button of a notice
+    opens the company it talks about. Left for later: a card about to expire, a webhook that keeps failing, a visit of
+    support, credits at 80 % and a role changed inside a company.
+  - **d54, the guide to build and sell a SaaS** (`BUILD-AND-SELL.md`) with a skill that asks four questions and
+    recommends one configuration (`tenshi-advisor`), and `llms.txt` for any other model.
+  - Found on the way: `PUT /user/edit` let an admin change their own email and password without the current password. It
+    does not any more: they have their own routes, which ask for it.
+- 2026-12-16, trying it all in the demo with the real local model, built, not committed:
+  - **"We could not load this page" had one cause**: every link on a screen was loaded ahead, about 80 requests a page, and
+    the backend cuts an address at its limit. The links no longer load ahead (`src/components/ui/link.tsx`, 25 to 30 requests
+    a page) and the template allows 1,200 a minute. Reproduced by using up the limit on purpose. The sign-in got a limit of
+    its own in the backend (`SERVER.SIGN_IN_RATE_LIMIT`, 60 a minute), so the wider one does not help who guesses passwords.
+  - **A change that nobody proposed again**: the small model answered "I invite them" and nothing waited for a yes. It is now
+    asked for the values in a fixed format (15 of 15 tries); without them the screen says that nothing changed
+    (`close_reason: "unconfirmed"`).
+  - **A role the model made up** could be approved and failed later: it is offered only the roles that person may give.
+  - **The notice of a rejected payment** showed in every company of the person: a payment now says of which company it is.
+  - The names of the AI features on the price cards, and of the actions with a price, read in the language of who looks.
+    Wide tables scroll inside their box on a phone, and the button of the banner goes under its text.
+- 2026-12-16: steps 5b, 5c, 6 and 6b and the corrections d40 to d54 approved by the owner and committed as 3.6 (backend
+  3.1.23 to 3.1.27). The owner also decided:
+  - **d55, each client workspace keeps its own AI credits**, as the large platforms do: the credits of the plan of an
+    agency do not reach the workspaces of its clients.
+  - **d56, a person chooses which notices to receive**, in a screen of their account.
+  - **d57, every step of `BUILD-AND-SELL.md` has an example** of a known product, with why it fits.

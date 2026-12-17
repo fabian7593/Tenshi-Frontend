@@ -1,0 +1,174 @@
+{
+  "schedules": {
+    "nav": "Agendados",
+    "title": "Agendados",
+    "subtitle": "Suas tarefas e painéis, feitos sozinhos na hora que você escolher. Só você os vê.",
+    "kind": {
+      "task": "Tarefa",
+      "dashboard": "Painel",
+      "other": "Outro"
+    },
+    "when": {
+      "daily": "Todos os dias",
+      "workdays": "De segunda a sexta",
+      "weekly": "Toda semana: {days}",
+      "monthly": "Dia {day} de cada mês",
+      "monthEnd": "Dia {day} de cada mês, ou o último",
+      "zone": "horário de {zone}"
+    },
+    "board": {
+      "new": "Agendar algo",
+      "count": "{count} de {max}",
+      "empty": {
+        "title": "Nada agendado ainda",
+        "description": "Por exemplo: resumir o que está pendente todos os dias às 18h, ou o painel da equipe às segundas.",
+        "nothing": "Aqui ainda não há tarefas nem painéis que você possa agendar."
+      },
+      "started": "A caminho: o resultado vai aparecer aqui",
+      "turnedOn": "Ligado",
+      "turnedOff": "Desligado",
+      "deleted": "Excluído",
+      "deleteTitle": "Excluir “{title}” dos agendados?",
+      "deleteBody": "Ele não vai mais rodar e o histórico se perde. A tarefa ou o painel, e as conversas que deixou, continuam.",
+      "delete": "Excluir",
+      "cancel": "Cancelar"
+    },
+    "card": {
+      "switch": "“{title}” roda sozinho",
+      "options": "Opções de “{title}”",
+      "edit": "Editar",
+      "runNow": "Rodar agora",
+      "history": "Histórico",
+      "delete": "Excluir",
+      "next": "Próxima: {date}",
+      "off": "Desligado",
+      "atMost": "{count, plural, one {No máximo # crédito por vez} other {No máximo # créditos por vez}}",
+      "email": "Por e-mail",
+      "emailFile": "Por e-mail, com {file}",
+      "file": {
+        "xlsx": "Excel",
+        "pdf": "PDF",
+        "pptx": "PowerPoint"
+      },
+      "never": "Ainda não rodou.",
+      "offReason": {
+        "failures": "Falhou várias vezes seguidas, então foi desligado. Corrija e ligue de novo.",
+        "no_access": "Foi desligado porque você não podia agendar aqui. Se já pode, ligue de novo."
+      },
+      "runNowLabel": "Rodar agora: {title}"
+    },
+    "run": {
+      "status": {
+        "queued": "Na fila",
+        "running": "Rodando",
+        "done": "Pronto",
+        "waiting": "Esperando você",
+        "failed": "Não conseguiu rodar",
+        "skipped": "Pulado"
+      },
+      "credits": "{count, plural, one {# crédito} other {# créditos}}",
+      "byHand": "Rodado à mão",
+      "review": "Revisar e aprovar",
+      "openChat": "Abrir a conversa",
+      "openDashboard": "Abrir o painel",
+      "open": "Abrir",
+      "reason": {
+        "cap": "Precisava de mais créditos do que o máximo que você permite por vez.",
+        "no_credits": "Não restam créditos de IA.",
+        "rules": "As regras da IA da sua empresa pararam a pergunta.",
+        "no_sources": "Os arquivos não dizem nada sobre isso.",
+        "not_available": "O que ele roda não existe mais, ou você não pode usar agora.",
+        "values": "O que ele roda agora pede outros dados: edite e preencha.",
+        "no_access": "Naquele momento você não podia agendar aqui.",
+        "open": "A vez anterior ainda esperava a sua aprovação.",
+        "late": "O servidor estava parado naquela hora.",
+        "failed": "Algo deu errado do nosso lado. Ele vai tentar de novo na próxima hora."
+      }
+    },
+    "history": {
+      "title": "Histórico",
+      "empty": "Ainda não rodou."
+    },
+    "errors": {
+      "tooMany": "Você já tem {max} agendados, o máximo. Exclua um para adicionar outro.",
+      "open": "A vez anterior ainda está rodando ou espera a sua aprovação.",
+      "gone": "Não existe mais. Recarregue a página.",
+      "tooManyTasks": "Você já tem {max} tarefas salvas, o máximo. Exclua uma para escrever outra."
+    },
+    "form": {
+      "new": "Agendar algo",
+      "edit": "Editar o agendado",
+      "taskHint": "Faz o mesmo que você abrindo naquela hora. Se quiser mudar algo no app, espera a sua aprovação.",
+      "dashboardHint": "O painel é consultado de novo naquela hora, com os dados daquele momento.",
+      "what": "O quê",
+      "choose": "Escolha uma tarefa ou um painel",
+      "search": "Buscar pelo nome",
+      "nothingFound": "Nada encontrado",
+      "period": "Datas",
+      "frequency": "Com que frequência",
+      "frequencies": {
+        "daily": "Todos os dias",
+        "weekly": "Alguns dias da semana",
+        "monthly": "Uma vez por mês"
+      },
+      "time": "A que horas",
+      "days": "Quais dias",
+      "monthDay": "Dia do mês",
+      "monthEndHint": "Em um mês mais curto, roda no último dia.",
+      "timeZone": "No horário de",
+      "searchZone": "Buscar uma cidade",
+      "credits": "Máximo de créditos por vez",
+      "creditsHint": "Nunca gasta mais do que isso. Até {max}. Vazio: {count, plural, one {# crédito} other {# créditos}}.",
+      "creditsHintNone": "Nunca gasta mais do que isso. Até {max}. Vazio: sem limite.",
+      "email": "Avisar também por e-mail",
+      "emailHint": "O aviso no app sempre chega.",
+      "file": "Arquivo no e-mail",
+      "files": {
+        "none": "Só o link",
+        "xlsx": "Excel",
+        "pdf": "PDF",
+        "pptx": "PowerPoint"
+      },
+      "save": "Agendar",
+      "saveChanges": "Salvar",
+      "cancel": "Cancelar",
+      "saved": "Agendado: {when}",
+      "problem": {
+        "target": "Escolha o que agendar.",
+        "days": "Escolha pelo menos um dia.",
+        "time": "Escreva a hora.",
+        "credits": "Escreva um número inteiro de 1 a {max}.",
+        "period": "Escolha as datas, a primeira antes da última.",
+        "written": "Escreva o que ele deve fazer.",
+        "blanks": "Escreva sem [colchetes]: nessa hora não há ninguém para preencher."
+      },
+      "whatWrite": "Escrevo o que quero",
+      "whatChoose": "Uma tarefa ou um painel que já tenho",
+      "written": "O que ele deve fazer?",
+      "writtenPlaceholder": "Diga quem entrou na equipe esta semana e o que está pendente.",
+      "uses": "O que ele pode usar?",
+      "changeText": "Mudar em Tarefas",
+      "more": "Mais opções",
+      "summary": "{when}. Roda sozinho, mesmo com o app fechado.",
+      "saveAndRun": "Programar e rodar agora",
+      "saveChangesAndRun": "Salvar e rodar agora",
+      "savedAndRun": "Programado. Já está fazendo: o resultado vai aparecer aqui."
+    },
+    "how": {
+      "label": "Como roda sozinho",
+      "what": {
+        "title": "Diga o quê",
+        "text": "Escreva com as suas palavras, ou escolha uma tarefa ou um painel."
+      },
+      "when": {
+        "title": "Escolha quando",
+        "text": "Todos os dias, alguns dias ou uma vez por mês, na hora que quiser."
+      },
+      "alone": {
+        "title": "Roda sozinho",
+        "text": "Nosso servidor faz isso nessa hora, mesmo que ninguém esteja com o app aberto, com as permissões que você tiver no momento. O resultado fica aqui e avisamos você."
+      },
+      "try": "Experimente um destes:"
+    }
+  }
+}

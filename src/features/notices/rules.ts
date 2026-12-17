@@ -27,6 +27,8 @@ export interface NoticePayment {
   status: string;
   failureReason: string | null;
   createdAt: string | null;
+  /** The company it was paid for (`null`: a personal one). */
+  organizationId: string | null;
 }
 
 export interface NoticeInput {
@@ -38,6 +40,8 @@ export interface NoticeInput {
   credits: { available: number; lastPackCredits: number | null } | null;
   /** The latest payments of the person, newest first. */
   payments: readonly NoticePayment[];
+  /** The company the person is in: the payment of another one is told there, not here. */
+  organizationId: string | null;
 }
 
 export const NOTICE_KINDS = [
@@ -164,6 +168,7 @@ export function appNoticesOf(input: NoticeInput): AppNotice[] {
   }
   const decided = input.payments.find(
     (payment) =>
+      payment.organizationId === input.organizationId &&
       payment.flow === "manual" &&
       payment.createdAt !== null &&
       now.getTime() - time(payment.createdAt) <= DECISION_DAYS * DAY &&

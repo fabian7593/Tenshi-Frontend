@@ -39,7 +39,8 @@ Cómo leer la tabla:
   una prueba o de una suscripción que termina usa la fecha de la suscripción.
 - **Último paquete** es la fila `purchase` más nueva del historial. Un cliente que nunca compró un paquete nunca ve el aviso de
   créditos bajos (los créditos del plan solos no dan base para comparar).
-- **Un pago decidido es noticia 14 días.** Se lee de los últimos cinco pagos; después es noticia vieja.
+- **Un pago decidido es noticia 14 días.** Se lee de los últimos diez pagos de la persona, y se dice solo en la empresa para la
+  que se pagó: quien tiene dos empresas no lee en una que rechazaron un pago de la otra.
 - **Se leen una vez por carga.** Los avisos se leen al cargar o refrescar la página, no por sondeo, así que un pago que se
   confirma no hace desaparecer el banner solo hasta la página siguiente. Es una decisión a propósito: cuesta dos llamadas por
   página y ningún temporizador.
@@ -53,8 +54,9 @@ Cómo leer la tabla:
 **¿Cuál elijo? Avisos solo en la web, o también por correo.** El banner de la web llega a quien usa la app ahora, que es quien
 puede actuar. Un correo llega a quien dejó de venir (el caso típico de un pago fallido y de una prueba por terminar). El backend
 manda por sí mismo los correos de renovación y de pago fallido cuando el módulo `notification` está encendido; la web no agrega
-correos. Deja el correo para los fallos de pago (la gente olvida abrir la app) y usa solo el banner para lo suave (créditos
-bajos, una transferencia decidida). Si no quieres banners en la web, quita `<AppNotices />` de `src/app/(shell)/layout.tsx`; las
+correos. También escribe cuando se decide una transferencia, cuando se acaban los créditos de una empresa y cuando los créditos
+comprados están por vencer (la lista está en [Notificaciones](notifications.md)). Déjalos todos encendidos: quien paga muchas veces no es quien usa la app. El banner de
+créditos bajos no tiene correo a propósito: en ese momento todavía hay tiempo. Si no quieres banners en la web, quita `<AppNotices />` de `src/app/(shell)/layout.tsx`; las
 barras de uso y la hoja del 402 siguen funcionando.
 
 ## Las barras de uso

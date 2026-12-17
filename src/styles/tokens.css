@@ -25,6 +25,12 @@
   --danger-contrast: #04121c;
   --info: #60a5fa;
   --focus: #38bdf8;
+  /* Lines of a chart, in this order: told apart also by who does not see some colors (the order is checked) */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
   --accent-soft: rgb(56 189 248 / 0.12);
   --accent-2-soft: rgb(244 114 182 / 0.14);
   --violet-soft: rgb(196 181 253 / 0.14);
@@ -77,6 +83,11 @@
   --danger-contrast: #ffffff;
   --info: #1d4ed8;
   --focus: #0369a1;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
   --accent-soft: rgb(3 105 161 / 0.08);
   --accent-2-soft: rgb(190 24 93 / 0.08);
   --violet-soft: rgb(109 40 217 / 0.08);
@@ -118,6 +129,11 @@
     --danger-contrast: #ffffff;
     --info: #1d4ed8;
     --focus: #0369a1;
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #ee7fac;
     --accent-soft: rgb(3 105 161 / 0.08);
     --accent-2-soft: rgb(190 24 93 / 0.08);
     --violet-soft: rgb(109 40 217 / 0.08);

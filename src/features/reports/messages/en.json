@@ -1,0 +1,277 @@
+{
+  "reports": {
+    "nav": "Dashboards",
+    "currency": "Currency",
+    "count": "How many",
+    "rows": "The list",
+    "none": "Without a value",
+    "yes": "Yes",
+    "no": "No",
+    "by": "{what}, by {by}",
+    "filterCount": "{count, plural, one {# condition} other {# conditions}}",
+    "before": "Before: {value}",
+    "beforeChange": "Before: {value} ({change})",
+    "moreInTable": "{count, plural, one {# more is in the table} other {# more are in the table}}",
+    "truncated": "Only the first {count} are shown: choose a shorter period or add a condition to see the rest.",
+    "empty": "There is nothing in this period.",
+    "asTable": "See it as a table",
+    "operation": {
+      "sum": "Total: {field}",
+      "avg": "Average: {field}",
+      "min": "Lowest: {field}",
+      "max": "Highest: {field}",
+      "distinct": "How many different: {field}"
+    },
+    "grain": {
+      "day": "{field} (by day)",
+      "week": "{field} (by week)",
+      "month": "{field} (by month)",
+      "year": "{field} (by year)"
+    },
+    "range": {
+      "until": "Until {day}",
+      "since": "Since {day}"
+    },
+    "period": {
+      "each": "As each chart says",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "this_week": "This week",
+      "last_week": "Last week",
+      "last_7_days": "Last 7 days",
+      "last_30_days": "Last 30 days",
+      "this_month": "This month",
+      "last_month": "Last month",
+      "last_12_months": "Last 12 months",
+      "this_year": "This year",
+      "last_year": "Last year",
+      "all": "Since the beginning",
+      "custom": "Between two days",
+      "fromLabel": "From",
+      "toLabel": "To",
+      "rolling": "The last…",
+      "countLabel": "How many",
+      "countHint": "The current one counts too.",
+      "unitLabel": "Of what",
+      "unit": {
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months",
+        "years": "Years"
+      }
+    },
+    "shape": {
+      "auto": "The one that fits best",
+      "number": "A number",
+      "line": "A line",
+      "bar": "Bars",
+      "table": "A table"
+    },
+    "problem": {
+      "invalid": "What this chart asks no longer exists. Change it or remove it.",
+      "no_access": "You do not have permission to see this data.",
+      "too_slow": "This took too long. Try a shorter period.",
+      "failed": "This chart could not be read. Try again in a moment.",
+      "tooMany": "There are already {max} dashboards. Delete one to add another."
+    },
+    "boards": {
+      "title": "Dashboards",
+      "subtitle": "Your numbers in charts, up to date each time you open them.",
+      "new": "New dashboard",
+      "group": {
+        "mine": "Mine",
+        "company": "Of the company",
+        "agency": "Of the agency",
+        "app": "Ready to use"
+      },
+      "charts": "{count, plural, =0 {No charts yet} one {# chart} other {# charts}}",
+      "seenByAll": "Everybody sees it",
+      "seenBy": "Seen by: {roles}",
+      "seenByClients": "The clients see it",
+      "empty": {
+        "title": "Make your first dashboard",
+        "description": "Ask for what you want to see and it turns into a chart."
+      },
+      "noData": {
+        "title": "There is no data for you here yet",
+        "description": "Your role does not see any of the data that can be put in a chart. Ask who manages the company."
+      }
+    },
+    "board": {
+      "newTitle": "New dashboard",
+      "editTitle": "Details of the dashboard",
+      "name": "Title",
+      "nameMissing": "Write a title.",
+      "namePlaceholder": "For example: The month",
+      "line": "What it is for",
+      "linePlaceholder": "One short line (optional)",
+      "who": "Who sees it",
+      "whoMe": "Only me",
+      "whoTeam": "The whole team",
+      "whoSome": "Only some roles",
+      "rolesMissing": "Choose at least one role.",
+      "share": "The companies of my clients see it too",
+      "whoNote": "Each person sees in it only the data their role may see.",
+      "cancel": "Cancel",
+      "create": "Create",
+      "save": "Save",
+      "onlyMineNote": "Only you see it. To share it with the team, make a copy and choose who sees it."
+    },
+    "screen": {
+      "addChart": "Add a chart",
+      "more": "More options",
+      "edit": "Change the details",
+      "copy": "Make a copy",
+      "copyOf": "{title} (copy)",
+      "copied": "Copy made: this one is yours",
+      "saved": "Saved",
+      "added": "Chart added",
+      "changed": "Chart saved",
+      "period": "Period",
+      "delete": "Delete",
+      "deleted": "Dashboard deleted",
+      "deleteTitle": "Delete “{title}”?",
+      "deleteBody": "Its charts are deleted with it. The data stays as it is.",
+      "deleteBodyCompany": "Everybody in the company stops seeing it. The data stays as it is.",
+      "remove": "Remove",
+      "removeTitle": "Remove “{title}”?",
+      "removeBody": "The chart leaves this dashboard. The data stays as it is.",
+      "cancel": "Cancel",
+      "empty": {
+        "title": "This dashboard has no charts yet",
+        "ask": "Begin with one of these questions:",
+        "description": "Add the first one with the button above.",
+        "other": "Whoever made it has not added any."
+      },
+      "schedule": "Schedule"
+    },
+    "widget": {
+      "menu": "Options of “{title}”",
+      "onlyMine": "Only yours",
+      "edit": "Change",
+      "size": "Size",
+      "sizes": {
+        "small": "Small",
+        "medium": "Half of the row",
+        "wide": "The whole row"
+      },
+      "before": "Move before",
+      "after": "Move after",
+      "remove": "Remove"
+    },
+    "download": {
+      "title": "Download",
+      "xlsx": "Excel",
+      "pdf": "PDF",
+      "pptx": "PowerPoint",
+      "csv": "CSV",
+      "done": "File downloaded"
+    },
+    "chart": {
+      "newTitle": "What do you want to see?",
+      "editTitle": "Change the chart",
+      "ask": "Say it in your words",
+      "askAgain": "Ask for a change",
+      "askPlaceholder": "For example: how many people joined each month",
+      "askAgainPlaceholder": "For example: only the last month",
+      "askHint": "Each question uses a few AI credits.",
+      "askButton": "Ask",
+      "asking": "Thinking…",
+      "examplesLabel": "Examples",
+      "drawing": "Preparing the chart…",
+      "title": "Title of the chart",
+      "byHand": "Change it by hand",
+      "startByHand": "I prefer to choose it by hand",
+      "reason": {
+        "not_in_data": "That is not in the data the app has. Try one of the examples or choose it by hand.",
+        "not_understood": "The question was not understood. Write it in another way or choose it by hand."
+      },
+      "cancel": "Cancel",
+      "add": "Add to the dashboard",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "examples": {
+      "members": "How many people joined the team each month?",
+      "invitations": "Which invitations are still waiting?",
+      "ai_usage": "Who used the most AI credits this month?",
+      "payments": "How much did we pay each month?",
+      "companies": "How many companies signed up each month?",
+      "accounts": "How many accounts were created each month?",
+      "subscriptions": "How many subscriptions are there by plan?",
+      "payments_all": "How much came in each month?",
+      "ai_usage_all": "Which companies use the most AI credits?",
+      "activity": "Who made the most changes this week?",
+      "other": "How many are there? {label}"
+    },
+    "hand": {
+      "dataset": "Data",
+      "show": "What to show",
+      "showCount": "Numbers",
+      "showList": "A list",
+      "measures": "What to count",
+      "addMeasure": "Another number",
+      "groups": "Split by",
+      "addGroup": "Split by something",
+      "columns": "Columns",
+      "addColumn": "Another column",
+      "filters": "Conditions",
+      "addFilter": "Add a condition",
+      "filterField": "Field",
+      "filterHow": "Comparison",
+      "filterValue": "Value",
+      "op": {
+        "is": "is",
+        "is_not": "is not",
+        "contains": "contains",
+        "gt": "is more than",
+        "gte": "is at least",
+        "lt": "is less than",
+        "lte": "is at most",
+        "empty": "has no value",
+        "not_empty": "has a value"
+      },
+      "opDate": {
+        "is": "is on",
+        "is_not": "is not on",
+        "contains": "contains",
+        "gt": "is after",
+        "gte": "is from",
+        "lt": "is before",
+        "lte": "is until",
+        "empty": "has no date",
+        "not_empty": "has a date"
+      },
+      "period": "Period",
+      "shape": "Shape",
+      "orderLabel": "Order",
+      "order": {
+        "auto": "The usual one",
+        "desc": "{name}: high to low",
+        "asc": "{name}: low to high"
+      },
+      "limit": "How many to show",
+      "limitAll": "All",
+      "limitFirst": "The first {count}",
+      "remove": "Remove {name}"
+    },
+    "card": {
+      "label": "Chart",
+      "again": "Try again",
+      "save": "Save in a dashboard"
+    },
+    "save": {
+      "title": "Save in a dashboard",
+      "chartTitle": "Title of the chart",
+      "where": "Dashboard",
+      "new": "A new one",
+      "newName": "Title of the new dashboard",
+      "newPlaceholder": "For example: The month",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saved": "Saved in the dashboard.",
+      "open": "Open the dashboard",
+      "close": "Close"
+    }
+  }
+}

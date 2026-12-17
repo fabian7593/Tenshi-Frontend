@@ -525,6 +525,7 @@
         "noCompany": "Você não está mais em {name}",
         "account": "Você entrou como {person} em outra aba",
         "signedOut": "Sua sessão foi encerrada",
+        "sessionEnded": "Sua sessão terminou",
         "unknown": "Esta página ficou desatualizada"
       },
       "stillShows": "Esta aba ainda mostra {name}",
@@ -535,7 +536,19 @@
       "leaveSupport": "Sair do suporte",
       "backFailed": "Não foi possível voltar para {name}",
       "signIn": "Entrar",
-      "reload": "Recarregar"
+      "reload": "Recarregar",
+      "signedOutWhy": "Foi encerrada em outra aba deste navegador. Entre para continuar.",
+      "sessionEndedWhy": "Entre novamente para continuar."
+    },
+    "open": {
+      "metaTitle": "Abrir",
+      "title": "Isto é de {name}",
+      "titleOther": "Isto é de outra empresa",
+      "body": "Agora você está trabalhando em {current}. Para ver, entre na empresa dele.",
+      "enter": "Entrar em {name} e abrir",
+      "enterOther": "Entrar nessa empresa e abrir",
+      "stay": "Ficar onde estou",
+      "notYours": "Você não está nessa empresa, ou não pode entrar agora."
     }
   }
 }

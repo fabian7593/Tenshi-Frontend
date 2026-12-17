@@ -30,6 +30,7 @@ const input = (patch: Partial<NoticeInput> = {}): NoticeInput => ({
   renewalNoticeDays: 7,
   credits: null,
   payments: [],
+  organizationId: "org-1",
   ...patch,
 });
 
@@ -121,6 +122,7 @@ describe("the notices of the app", () => {
   it("a manual payment that was decided is news for two weeks", () => {
     const payment = (patch: Record<string, unknown>) => ({
       id: 9,
+      organizationId: "org-1",
       flow: "manual",
       status: "succeeded",
       failureReason: null,
@@ -132,6 +134,11 @@ describe("the notices of the app", () => {
       kinds(input({ payments: [payment({ status: "failed", failureReason: "rejected" })] })),
     ).toEqual(["paymentRejected"]);
     expect(kinds(input({ payments: [payment({ createdAt: at(-20) })] }))).toEqual([]);
+    // Of another company of the person: it is told there, not here
+    expect(kinds(input({ payments: [payment({ organizationId: "org-2" })] }))).toEqual([]);
+    expect(
+      kinds(input({ organizationId: null, payments: [payment({ organizationId: null })] })),
+    ).toEqual(["paymentApproved"]);
     expect(kinds(input({ payments: [payment({ flow: "redirect" })] }))).toEqual([]);
     expect(
       kinds(input({ payments: [payment({ status: "failed", failureReason: "card" })] })),
@@ -149,7 +156,14 @@ describe("the notices of the app", () => {
         }),
         credits: { available: 1, lastPackCredits: 1000 },
         payments: [
-          { id: 1, flow: "manual", status: "succeeded", failureReason: null, createdAt: at(-1) },
+          {
+            id: 1,
+            organizationId: "org-1",
+            flow: "manual",
+            status: "succeeded",
+            failureReason: null,
+            createdAt: at(-1),
+          },
         ],
       }),
     );

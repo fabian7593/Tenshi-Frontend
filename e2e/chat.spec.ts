@@ -55,7 +55,7 @@ test.describe("the chat of the AI (/ai/chat)", () => {
     await page.getByRole("link", { name: "Chat", exact: true }).first().click();
     await expect(page).toHaveURL(/\/ai\/chat$/);
     await expect(page.getByText("Ask the AI")).toBeVisible();
-    await expect(page.getByTestId("chat-available")).toHaveText("50 credits left");
+    await expect(page.getByTestId("chat-available")).toHaveText("You have 50 credits left (100%)");
 
     await ask(page, "Can fresh bread be returned?");
     const answer = page.getByTestId("chat-answer");
@@ -63,8 +63,8 @@ test.describe("the chat of the AI (/ai/chat)", () => {
     await expect(answer.getByTestId("chat-cite")).toHaveText("1");
     await expect(answer).toContainText("[1] Returns policy");
     await expect(page.getByTestId("chat-cost")).toHaveText("3 credits");
-    await expect(page.getByTestId("chat-available")).toHaveText("47 credits left");
-    await expect(page).toHaveURL(/\/ai\/chat\/conv-1$/);
+    await expect(page.getByTestId("chat-available")).toHaveText("You have 47 credits left (94%)");
+    await expect(page).toHaveURL(/\/ai\/chat\/[0-9a-f-]{36}$/);
     await expect(page.getByTestId("chat-row")).toHaveText("Can fresh bread be returned?");
 
     // Read again from the backend: the same conversation, with its cost and why it cost that
@@ -124,6 +124,38 @@ test.describe("the chat of the AI (/ai/chat)", () => {
     await page.reload();
     await expect(page.getByTestId("chat-stopped")).toHaveText("Stopped");
     await expect(page.getByTestId("chat-answer")).toContainText("Line 1 of a long answer.");
+  });
+
+  test("a person who leaves finds the question answering and then its answer, and it is not asked twice", async ({
+    page,
+    request,
+  }) => {
+    await aiMock(request, { on: true, chat: "slow" });
+    await signIn(page, USERS.owner);
+    await open(page, "/ai/chat");
+    await ask(page, "Write a long answer");
+    await expect(page.getByTestId("chat-live")).toContainText("Line 2 of a long answer.");
+
+    // "New conversation": empty, and the one before is in the list, answering
+    await page.getByTestId("chat-new").click();
+    await expect(page.getByTestId("chat-question")).toHaveCount(0);
+    await expect(page.getByTestId("chat-row-answering")).toHaveCount(1);
+    // The same question again: it opens the conversation that answers it
+    await ask(page, "Write a long answer");
+    await expect(page).toHaveURL(/\/ai\/chat\/[0-9a-f-]{36}$/);
+    await expect(page.getByTestId("chat-question")).toHaveText("Write a long answer");
+    await expect(page.getByTestId("chat-live")).toBeVisible();
+    await expect(page.getByTestId("chat-row")).toHaveCount(1);
+
+    // Another screen and back: the whole answer is there, once
+    await open(page, "/org/members");
+    await open(page, "/ai/chat");
+    await page.getByTestId("chat-row").click();
+    await expect(page.getByTestId("chat-answer")).toContainText("Line 40 of a long answer.", {
+      timeout: 20_000,
+    });
+    await expect(page.getByTestId("chat-answer")).toHaveCount(1);
+    await expect(page.getByTestId("chat-row-answering")).toHaveCount(0);
   });
 
   test("a monthly cap used up opens the sheet with its reason and gives the question back", async ({

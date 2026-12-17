@@ -4,6 +4,8 @@ export { Badge } from "./badge";
 export { Button, buttonVariants } from "./button";
 export type { ButtonProps } from "./button";
 export { Card, CardContent, CardHeader, CardTitle } from "./card";
+export { TipBox, useRoving } from "./chart-tip";
+export type { ChartTipText } from "./chart-tip";
 export { cn } from "./cn";
 export { CommandPalette } from "./command-palette";
 export type { CommandGroup, CommandItem, CommandPaletteProps } from "./command-palette";
