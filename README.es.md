@@ -62,6 +62,14 @@ Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=ha
 
 `npm run tw` sigue funcionando por ahora como alias temporal de `npm run tf`.
 
+## Los repositorios de Tenshi
+
+| Repositorio | Qué es |
+| --- | --- |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend) | La API: Express, TypeORM y MariaDB o MySQL, los módulos, el generador y los skills |
+| [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas |
+| [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website) | El sitio: la documentación de los dos repositorios, el curso, el roadmap y los videos |
+
 ## Seguridad y contribuciones
 
 Ver [`specs/020-security.md`](specs/020-security.md) y [docs/es/security.md](docs/es/security.md). Primero la

@@ -74,6 +74,14 @@ Try another look without touching your files: `npm run tf -- preview --template=
 
 `npm run tw` still works for now as a temporary alias of `npm run tf`.
 
+## The Tenshi repositories
+
+| Repository | What it is |
+| --- | --- |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend) | The API: Express, TypeORM and MariaDB or MySQL, the modules, the generator and the skills |
+| [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | This repository: the app, every screen, in five languages |
+| [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website) | The site: the docs of both repositories, the course, the roadmap and the videos |
+
 ## Security
 
 See [`specs/020-security.md`](specs/020-security.md) and [docs/en/security.md](docs/en/security.md). To report a
