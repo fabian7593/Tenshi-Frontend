@@ -64,10 +64,10 @@ Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=ha
 
 ## Los repositorios de Tenshi
 
-| Repositorio | Qué es |
-| --- | --- |
-| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend) | La API: Express, TypeORM y MariaDB o MySQL, los módulos, el generador y los skills |
-| [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas |
+| Repositorio                                                      | Qué es                                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB o MySQL, los módulos, el generador y los skills |
+| [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas                    |
 
 ## Seguridad y contribuciones
 

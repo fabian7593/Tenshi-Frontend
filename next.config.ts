@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // No image optimizer: it needs sharp (libvips is LGPL). Files of the backend are streamed by the web.
   images: { unoptimized: true },
+  // The build checks only the app (tsconfig.build.json): the image has no e2e, test or scripts folder
+  typescript: { tsconfigPath: "tsconfig.build.json" },
 };
 
 export default withNextIntl(nextConfig);

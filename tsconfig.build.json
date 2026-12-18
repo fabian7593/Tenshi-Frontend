@@ -1,0 +1,18 @@
+{
+  "//": "Used by `next build`: only the app. The tests and the scripts are checked by `npm run typecheck` (tsconfig.json); the image leaves their folders out.",
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "node_modules",
+    ".next",
+    ".next-*",
+    "coverage",
+    "e2e",
+    "test",
+    "scripts",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "playwright.config.ts",
+    "playwright.real.config.ts",
+    "vitest.config.ts"
+  ]
+}
