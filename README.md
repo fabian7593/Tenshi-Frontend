@@ -84,7 +84,6 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | --- | --- |
 | [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend) | The API: Express, TypeORM and MariaDB or MySQL, the modules, the generator and the skills |
 | [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | This repository: the app, every screen, in five languages |
-| [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website) | The site: the docs of both repositories, the course, the roadmap and the videos |
 
 ## Security
 
