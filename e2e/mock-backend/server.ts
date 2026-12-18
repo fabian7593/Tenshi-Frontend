@@ -12,6 +12,8 @@ import { createCreditsMock } from "./credits";
 import { createPaymentMethodsMock } from "./payment-methods";
 import { createMetricsMock } from "./metrics";
 import { createReportsMock } from "./reports";
+import { createNoticeChoicesMock } from "./notice-choices";
+import { createAiPromptsMock } from "./ai-prompts";
 import { createSchedulesMock } from "./schedules";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
@@ -122,12 +124,17 @@ export function createMockBackend(options: MockOptions) {
   const payments = createPaymentsMock(extras);
   const credits = createCreditsMock(payments, extras, () => config.languages);
   // The sources read the uploads of the tus server of the mock, which lives with the brand (the logo uses it too)
-  const ai = createAiMock((id, owner) => branding.finishedUpload(id, owner));
+  const ai = createAiMock(
+    (id, owner) => branding.finishedUpload(id, owner),
+    () => config.languages,
+  );
   const autoPay = createAutoPayMock();
   const methods = createPaymentMethodsMock();
   const metrics = createMetricsMock();
   const reports = createReportsMock();
   const schedules = createSchedulesMock(ai.taskTitle);
+  const aiPrompts = createAiPromptsMock();
+  const noticeChoices = createNoticeChoicesMock();
   const plans = createPlansMock(payments.providers, () => config.languages);
   const intents = createIntentsMock(plans);
   const platform = createPlatformMock(plans.capability, () => config.languages);
@@ -336,6 +343,12 @@ export function createMockBackend(options: MockOptions) {
         ...Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
         ...(reports.uses(session.user.email) ? [{ key: "report.use", scope: "all" }] : []),
         ...(schedules.isOn() ? [{ key: "schedule.use", scope: "own" }] : []),
+        ...aiPrompts.given(session.user.email).map((key) => ({ key, scope: "all" })),
+        ...ai.givenTo(session.user.email).map((key) => ({ key, scope: "all" })),
+        // The AI of every member of the company (`team` of `/__ai`)
+        ...(session.org === null ? [] : ai.given())
+          .filter((key) => effective.permissions[key] === undefined)
+          .map((key) => ({ key, scope: "own" })),
       ],
       ...intents.context(session.user.email),
       ui: session.user.ui,
@@ -347,6 +360,7 @@ export function createMockBackend(options: MockOptions) {
         ...(ai.isOn() ? ["ai", "rag"] : []),
         ...(reports.isOn() ? ["reports"] : []),
         ...(schedules.isOn() ? ["schedules"] : []),
+        ...aiPrompts.modules(),
       ],
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },
@@ -390,6 +404,8 @@ export function createMockBackend(options: MockOptions) {
       ai.reset();
       reports.reset();
       schedules.reset();
+      aiPrompts.reset();
+      noticeChoices.reset();
       autoPay.reset();
       metrics.reset();
       intents.reset();
@@ -482,6 +498,11 @@ export function createMockBackend(options: MockOptions) {
     if (path === "/__schedules") {
       const body = await readBody(request);
       return send(response, 200, schedules.control(body));
+    }
+    // The prompts of the AI and the index of the search (`on`): off until a test turns them on
+    if (path === "/__prompts") {
+      const body = await readBody(request);
+      return send(response, 200, aiPrompts.control(body));
     }
     // What a wallet does when the credits run out (`card`, `overage`, `pause`, `fail`)
     if (path === "/__auto-pay") {
@@ -1069,11 +1090,16 @@ export function createMockBackend(options: MockOptions) {
     if (couponReply !== null) return reply(couponReply);
     const company = () =>
       companies.effective(session.user, session.org, session.visit !== undefined);
+    const promptsReply = aiPrompts.route(call, session.user.email);
+    if (promptsReply !== null) return reply(promptsReply);
     const aiReply = ai.route(call, {
       user: session.user,
       organizationId: session.org,
       level: company().role.level,
-      can: (permission) => company().permissions[permission] !== undefined,
+      can: (permission) =>
+        company().permissions[permission] !== undefined ||
+        ai.givenTo(session.user.email).includes(permission) ||
+        (session.org !== null && ai.given().includes(permission)),
       roleOf: (email) =>
         companies.store
           .members()
@@ -1138,6 +1164,10 @@ export function createMockBackend(options: MockOptions) {
     if (method === "POST" && path === "/auth/logout_all") {
       for (const other of sessions.values()) if (other.user === session.user) other.revoked = true;
       return send(response, 200, envelope(200, "Success", null), record);
+    }
+    const choicesReply = noticeChoices.route(method, path, body, session.user.email);
+    if (choicesReply !== null) {
+      return send(response, choicesReply.status, choicesReply.body, record);
     }
     if (path === "/me/preferences" && method === "PUT") {
       preferences.set(session.user.email, { ...preferences.get(session.user.email), ...body });

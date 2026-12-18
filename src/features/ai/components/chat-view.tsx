@@ -1,12 +1,10 @@
 "use client";
 
-import { ArrowDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { cn, IconButton, InlineAlert, Sheet, toast } from "@/components/ui";
+import { InlineAlert, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
-import { frontendConfig } from "../../../../tenshi-web.config";
 import {
   CONTEXT_FULL,
   type ChatContext,
@@ -15,11 +13,15 @@ import {
 } from "../chat-rules";
 import { SAME_QUESTION, unanswered } from "../answering-rules";
 import { askOf, isOpen, viewForTier, type KnowledgeView } from "../knowledge-rules";
+import type { PickOption } from "../pick-rules";
+import type { ChatSharing } from "../sharing-rules";
 import { ChatContextBar, NO_SOURCES, type ChatSources } from "./chat-context-bar";
+import { ChatFoot } from "./chat-foot";
 import { ChatHeader } from "./chat-header";
-import { CreditsLeft } from "./credits-left";
+import { UnderTheBox } from "./credits-left";
 import { ContextMeter, ContextNote } from "./context-meter";
-import { LiveAnswer, NoSourcesNote } from "./chat-message";
+import { NoSourcesNote } from "./chat-message";
+import { ChatSide } from "./chat-side";
 import {
   ChatStart,
   NO_TASKS,
@@ -30,8 +32,11 @@ import {
 } from "./chat-tasks";
 import { ChatThread } from "./chat-thread";
 import { Composer } from "./composer";
-import { ConversationList, type ListRights } from "./conversation-list";
+import type { ListRights } from "./conversation-list";
 import type { FeedbackOptions } from "./feedback-buttons";
+import { LiveAnswer } from "./live-answer";
+import { ShareButton } from "./share-button";
+import { ContinueInMyCopy, SharedBy } from "./shared-with-me";
 import { useChatAttachments } from "./use-chat-attachments";
 import { useChatContext } from "./use-chat-context";
 import { useChatError } from "./use-chat-error";
@@ -40,18 +45,10 @@ import { useKnowledgeChoice } from "./use-knowledge-choice";
 import { useStickToBottom } from "./use-stick-to-bottom";
 
 /**
- * On a phone the tab bar is fixed at the bottom: the box of the question stays over it (with the menu as tabs), and the
- * strip under the box hides the text that scrolls behind.
- */
-const OVER_TABS =
-  frontendConfig.LAYOUT.MOBILE_NAVIGATION === "tabs"
-    ? "max-md:bottom-[4.75rem] max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-full max-md:after:h-8 max-md:after:bg-bg"
-    : "";
-
-/**
  * P3, the chat of the AI: my conversations on one side (a panel on a phone) and the conversation on the other, with the
  * level of AI, the live answer with "Stop", what each answer cost, "Another answer", "Copy" and "Useful / Not useful".
- * The credits left are under the box. A conversation shared with me is read only (step 5). Over the box, what the chat
+ * The credits left are under the box. A conversation shared with me is read only, and "Continue in my copy" goes in the
+ * place of the box (step 7: "Share" at the top of mine, "Shared with me" in the list). Over the box, what the chat
  * uses (4c: the files, the general knowledge, the web) and the files attached to the conversation (step 4); a citation
  * opens the passage it read. 5b: the chat also uses the app as the person; what it wants to change waits in the
  * conversation for "Approve" (ChatRun).
@@ -61,6 +58,7 @@ export function ChatView({
   rows,
   onRows,
   tiers,
+  models = [],
   available: firstAvailable,
   total = null,
   feedback,
@@ -70,6 +68,7 @@ export function ChatView({
   knowledge: allowed = null,
   canDecide = false,
   tasks: tasksView = NO_TASKS,
+  sharing = null,
   onNew,
 }: {
   conversation: ConversationView | null;
@@ -78,6 +77,8 @@ export function ChatView({
   onRows: Dispatch<SetStateAction<readonly ConversationRow[]>>;
   /** The levels of AI the person may use now (`standard` first). */
   tiers: readonly string[];
+  /** Step 8: the models of `tiers` with their names and what each costs, when the app shows its models. */
+  models?: readonly PickOption[];
   available: number | null;
   /** What [available] is part of, to say what percent is left (3.1.27). */
   total?: number | null;
@@ -92,6 +93,8 @@ export function ChatView({
   canDecide?: boolean;
   /** 5c: the tasks this person may use in one click. */
   tasks?: ChatTasksView;
+  /** Step 7: sharing inside the company (null: it is off, or there is no company). */
+  sharing?: ChatSharing | null;
   /** "New conversation" was pressed. */
   onNew: () => void;
 }) {
@@ -144,9 +147,9 @@ export function ChatView({
     return thread.send(message, tier, use, from);
   });
   const isEmpty = thread.messages.length === 0 && thread.live === null;
+  const row = rows.find((item) => item.id === thread.conversationId);
   const title =
-    rows.find((row) => row.id === thread.conversationId)?.title ??
-    (thread.conversationId === null ? t("new") : "");
+    row?.title ?? conversation?.title ?? (thread.conversationId === null ? t("new") : "");
 
   // A conversation opens at its end; while an answer comes the page follows it (useStickToBottom)
   const { follow } = stick;
@@ -154,38 +157,29 @@ export function ChatView({
     follow();
   }, [follow, thread.conversationId]);
 
-  const list = (
-    <ConversationList
-      rows={rows}
-      currentId={thread.conversationId}
-      rights={rights}
-      onRenamed={(id, name) => {
-        onRows((items) => items.map((row) => (row.id === id ? { ...row, title: name } : row)));
-      }}
-      onDeleted={(id) => {
-        onRows((items) => items.filter((row) => row.id !== id));
-        if (id === thread.conversationId) router.push("/ai/chat");
-      }}
-      onOpen={() => {
-        setPanel(false);
-      }}
-      onNew={onNew}
-    />
-  );
-
   return (
     <div className="flex min-h-[calc(100dvh-10rem)] gap-6" data-testid="chat">
-      {/* The page scrolls with the conversation: a long list scrolls by itself, so the newest answer is always in sight */}
-      <div className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-64 shrink-0 self-start overflow-y-auto md:block">
-        {list}
-      </div>
-      <Sheet open={panel} onOpenChange={setPanel} side="left" title={t("listLabel")}>
-        {list}
-      </Sheet>
+      <ChatSide
+        open={panel}
+        onOpenChange={setPanel}
+        rows={rows}
+        currentId={thread.conversationId}
+        rights={rights}
+        shared={sharing?.withMe ?? null}
+        onRenamed={(id, name) => {
+          onRows((items) => items.map((row) => (row.id === id ? { ...row, title: name } : row)));
+        }}
+        onDeleted={(id) => {
+          onRows((items) => items.filter((row) => row.id !== id));
+          if (id === thread.conversationId) router.push("/ai/chat");
+        }}
+        onNew={onNew}
+      />
       <section className="flex min-w-0 flex-1 flex-col gap-4" aria-label={title}>
         <ChatHeader
           title={title}
           tiers={tiers}
+          models={models}
           tier={tier}
           onTier={setTier}
           busy={thread.busy}
@@ -203,7 +197,19 @@ export function ChatView({
               />
             )
           }
+          share={
+            readOnly || isEmpty ? null : (
+              <ShareButton
+                conversationId={thread.conversationId}
+                sharing={sharing}
+                shared={(row ?? conversation)?.shared === true}
+                disabled={thread.busy}
+                onRows={onRows}
+              />
+            )
+          }
         />
+        {readOnly ? <SharedBy conversation={conversation} /> : null}
         <div
           ref={threadRef}
           className="flex flex-1 flex-col gap-4"
@@ -216,6 +222,7 @@ export function ChatView({
             summary={thread.summary}
             replacing={thread.replacing}
             conversationId={thread.conversationId}
+            readOnly={readOnly}
             feedback={readOnly ? null : feedback}
             sourcesHref={sources.href}
             canDecide={canDecide && !readOnly}
@@ -255,7 +262,7 @@ export function ChatView({
               text={thread.live}
               tools={thread.tools}
               stopping={thread.stopping}
-              onStop={thread.stop}
+              onStop={readOnly ? null : thread.stop}
             />
           )}
         </div>
@@ -265,54 +272,46 @@ export function ChatView({
         {meter.error === null || meter.error.reason === "nothing_to_summarize" ? null : (
           <InlineAlert tone="danger">{errors.text(meter.error)}</InlineAlert>
         )}
-        {readOnly ? (
-          <p className="m-0 text-sm text-muted">{t("readOnly")}</p>
-        ) : (
-          <div className={cn("sticky bottom-0 flex flex-col gap-1 bg-bg pb-2 pt-1", OVER_TABS)}>
-            {stick.away && !isEmpty ? (
-              <IconButton
-                label={t("toEnd")}
-                variant="filled"
-                className="absolute -top-12 left-1/2 -translate-x-1/2 rounded-full shadow-md"
-                onClick={() => {
+        <ChatFoot
+          away={stick.away && !isEmpty}
+          onEnd={() => {
+            stick.follow(true);
+          }}
+        >
+          {readOnly ? (
+            <ContinueInMyCopy conversation={conversation} sharing={sharing} />
+          ) : (
+            <>
+              <ContextNote
+                context={meter.context}
+                full={full}
+                working={meter.working}
+                onSummarize={summarize}
+              />
+              <ChatContextBar
+                knowledge={knowledge}
+                choice={choice}
+                onChoose={choose}
+                attachmentsOn={sources.attachments}
+                attachments={attachments}
+                conversationId={thread.conversationId}
+                canSave={sources.canSave}
+                busy={thread.busy}
+                extra={isEmpty ? null : <TasksButton tasks={tasks} busy={thread.busy} />}
+              />
+              <Composer
+                busy={thread.busy}
+                disabled={false}
+                draft={thread.draft}
+                onSend={(message) => {
                   stick.follow(true);
+                  void thread.send(message, tier, use);
                 }}
-                data-testid="chat-to-end"
-              >
-                <ArrowDown aria-hidden />
-              </IconButton>
-            ) : null}
-            <ContextNote
-              context={meter.context}
-              full={full}
-              working={meter.working}
-              onSummarize={summarize}
-            />
-            <ChatContextBar
-              knowledge={knowledge}
-              choice={choice}
-              onChoose={choose}
-              attachmentsOn={sources.attachments}
-              attachments={attachments}
-              conversationId={thread.conversationId}
-              canSave={sources.canSave}
-              busy={thread.busy}
-              extra={isEmpty ? null : <TasksButton tasks={tasks} busy={thread.busy} />}
-            />
-            <Composer
-              busy={thread.busy}
-              disabled={false}
-              draft={thread.draft}
-              onSend={(message) => {
-                stick.follow(true);
-                void thread.send(message, tier, use);
-              }}
-            />
-            {thread.available === null ? null : (
-              <CreditsLeft available={thread.available} total={total} />
-            )}
-          </div>
-        )}
+              />
+              <UnderTheBox available={thread.available} total={total} />
+            </>
+          )}
+        </ChatFoot>
       </section>
       <TaskWindows tasks={tasks} />
     </div>

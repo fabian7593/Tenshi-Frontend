@@ -1,0 +1,181 @@
+{
+  "aiUsage": {
+    "nav": {
+      "company": "AI usage",
+      "platform": "AI usage and margin"
+    },
+    "metaTitle": "AI usage",
+    "company": {
+      "title": "AI usage",
+      "body": "How much AI {name} used, what for and by whom."
+    },
+    "mine": {
+      "title": "My AI usage",
+      "body": "How much AI you used and what for.",
+      "bodyCompany": "How much AI you used in {name} and what for. Only you see this page.",
+      "noCompany": "Enter a company to see what you used there."
+    },
+    "controls": {
+      "label": "Period",
+      "period": {
+        "month": "This month",
+        "last_month": "Last month",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "custom": "Choose the days"
+      },
+      "from": "From",
+      "to": "To",
+      "apply": "Show",
+      "invalid": "Those days do not work: the first one goes before the last one, and at most one year fits. This is the current month.",
+      "export": "Export CSV",
+      "onlyPerson": "Only {name}",
+      "everybody": "See everybody"
+    },
+    "cards": {
+      "helpLabel": "What “{name}” means",
+      "credits": {
+        "label": "Credits used",
+        "help": "What the AI spent of your credits. A short question spends 1 or 2; a long document or the advanced AI, more.",
+        "limit": "of the limit of {limit} this month"
+      },
+      "tokens": {
+        "label": "Tokens",
+        "help": "The pieces of words the AI read and wrote. About 750 words are 1,000 tokens."
+      },
+      "requests": {
+        "label": "Uses",
+        "help": "How many times the AI worked: a question, a step of an agent or a file it read.",
+        "failed": "{count, plural, one {# did not finish} other {# did not finish}}"
+      },
+      "useful": {
+        "label": "Useful answers",
+        "help": "Of the answers somebody rated, how many were marked as useful with the thumb up.",
+        "none": "Nobody rated an answer yet",
+        "votes": "{count, plural, one {# rating} other {# ratings}}"
+      }
+    },
+    "charts": {
+      "emptyTitle": "No AI in these days",
+      "emptyBody": "When somebody asks the AI something, it appears here. Choose another period to see older days.",
+      "credits": "Credits",
+      "tokens": "Tokens",
+      "requests": "Uses",
+      "day": "Day",
+      "daysCredits": "Credits, day by day",
+      "daysTokens": "Tokens, day by day",
+      "area": "Part of the app",
+      "areas": "What it was used for",
+      "level": "Level of AI",
+      "levels": "With which AI",
+      "model": "Model",
+      "models": "With which model"
+    },
+    "area": {
+      "chat": "Chat",
+      "sources": "Sources",
+      "agents": "Agents",
+      "tasks": "Tasks",
+      "form": "Complete with AI",
+      "report": "Reports",
+      "search": "Search",
+      "other": "Other"
+    },
+    "noLevel": "Without a level",
+    "people": {
+      "title": "Who used it",
+      "hint": "Open a person to see their days and what they used it for.",
+      "person": "Person",
+      "credits": "Credits",
+      "tokens": "Tokens",
+      "requests": "Uses",
+      "system": "By itself",
+      "left": "Somebody who left"
+    },
+    "platform": {
+      "title": "AI of the platform",
+      "subtitle": "What the AI brought in, what it cost you and what is left.",
+      "noPrice": "No credit is sold yet, so there is no price to work out the margin with. Publish a plan with credits or a pack.",
+      "emptyTitle": "No AI in these days",
+      "emptyBody": "When a customer uses the AI, what it brought in and what it cost appear here.",
+      "cost": "Real cost (US$)",
+      "credits": "Credits",
+      "tokens": "Tokens",
+      "day": "Day",
+      "area": "Part of the app",
+      "daysChart": "Real cost, day by day",
+      "areasChart": "What it was used for (tokens)",
+      "cards": {
+        "helpLabel": "What “{name}” means",
+        "none": "Nothing to work it out with yet",
+        "charged": {
+          "label": "Charged in credits",
+          "help": "The credits spent, at the price of the cheapest credit you sell. It is the worst case: what really came in is this or more."
+        },
+        "cost": {
+          "label": "Real cost",
+          "help": "What the AI companies charge you for this use. A model on your own server costs 0 here."
+        },
+        "margin": {
+          "label": "Margin",
+          "help": "Of every dollar charged, how much is left after paying the AI companies. Example: you charge US$10 and pay US$4, the margin is 60%."
+        },
+        "credits": {
+          "label": "Credits",
+          "help": "The credits every customer spent on the AI in these days."
+        },
+        "requests": {
+          "label": "Uses",
+          "help": "How many times the AI worked for your customers.",
+          "failed": "{count, plural, one {# did not finish} other {# did not finish}}"
+        }
+      },
+      "customers": {
+        "titleCompanies": "By company",
+        "titlePeople": "By person",
+        "hint": "The ones that use it most go first.",
+        "company": "Company",
+        "person": "Person",
+        "credits": "Credits",
+        "tokens": "Tokens",
+        "cost": "Real cost",
+        "margin": "Margin",
+        "app": "The app itself",
+        "gone": "Deleted"
+      },
+      "models": {
+        "title": "By model",
+        "hint": "What each model leaves with the price of today. One below {percent}% is stopped until you adjust what it spends in credits. Your cheapest credit brings in {price}.",
+        "hintPlain": "What each model cost in these days.",
+        "model": "Model",
+        "cost": "Real cost",
+        "margin": "Margin",
+        "local": "On your server, free",
+        "noPrice": "Its price is missing",
+        "reviewed": "Price reviewed on {day}",
+        "active": "In use",
+        "stale": "Review its price",
+        "blocked": "Stopped: it leaves too little",
+        "adjust": "Adjust its credits"
+      }
+    },
+    "file": {
+      "group": "Grouped by",
+      "name": "Name",
+      "requests": "Uses",
+      "failed": "Did not finish",
+      "tokens": "Tokens",
+      "credits": "Credits",
+      "cost": "Real cost (US$)",
+      "none": "No name",
+      "groups": {
+        "day": "Day",
+        "purpose": "What for",
+        "tier": "Level of AI",
+        "user": "Person",
+        "model": "Model",
+        "organization": "Company"
+      }
+    }
+  }
+}

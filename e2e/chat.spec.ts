@@ -201,6 +201,29 @@ test.describe("the chat of the AI (/ai/chat)", () => {
     await expect(page.getByText("Your conversations will be here.")).toBeVisible();
   });
 
+  test("when the app shows its models, the person picks one and sees what it costs", async ({
+    page,
+    request,
+  }) => {
+    await aiMock(request, { on: true, picker: "models" });
+    await wallet(request, 50);
+    await signIn(page, USERS.owner);
+    await open(page, "/ai/chat");
+    const picker = page.getByRole("combobox", { name: "Model" });
+    await expect(picker).toHaveText("Fast · ×1");
+    await picker.click();
+    // The one the plan does not open is not offered
+    await expect(page.getByRole("option")).toHaveText(["Fast · ×1", "Deep thinking · ×4"]);
+    await page.getByRole("option", { name: "Deep thinking" }).click();
+    await page.getByRole("button", { name: "What ×1 and ×4 mean" }).click();
+    await expect(page.getByText("×4 spends about four times the credits of ×1")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await ask(page, "Can fresh bread be returned?");
+    await expect(page.getByTestId("chat-answer")).toContainText("Fresh bread");
+    const state = (await (await aiMock(request, {})).json()) as { asked: unknown };
+    expect(state.asked).toEqual({ tier: null, model: "deep" });
+  });
+
   for (const theme of THEMES) {
     test(`the chat passes axe (${theme})`, async ({ page, request }) => {
       await aiMock(request, { on: true });

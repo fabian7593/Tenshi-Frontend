@@ -197,7 +197,7 @@ export interface paths {
         };
         /**
          * One of my conversations and its messages, or one shared with me (another one answers 404)
-         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null. 3.1.15: credits of each answer. 3.1.16: usage of each answer (input_tokens: what the model read, the question with the history and the instructions; output_tokens: what it wrote), 0 for a question. 3.1.23: unconfirmed (it says that it changed something and nothing was) and tools of each answer (the ones of the app it used) and runs: the runs of its messages as they are now, so a change that waits for my approval can be drawn (empty in a shared one). 3.1.25: cards of each answer, as in POST /ai/chat (empty in a shared one).
+         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null. 3.1.15: credits of each answer. 3.1.16: usage of each answer (input_tokens: what the model read, the question with the history and the instructions; output_tokens: what it wrote), 0 for a question. 3.1.23: unconfirmed (it says that it changed something and nothing was) and tools of each answer (the ones of the app it used) and runs: the runs of its messages as they are now, so a change that waits for my approval can be drawn (empty in a shared one). 3.1.25: cards of each answer, as in POST /ai/chat (empty in a shared one). 3.2.3: in a shared one credits and usage are 0, the excerpt of a citation of an attachment is null (the files are only of its owner) and owner may have null in id and name (somebody of the agency, in the workspace of its client). With AI.FEATURES.SHARE off nobody reads the one of another person.
          */
         get: operations["getAiConversationsById"];
         put?: never;
@@ -329,7 +329,7 @@ export interface paths {
         };
         /**
          * How full the context of the model is for one of my conversations
-         * @description 3.1.18: the window of the model of the level (tier, default standard), what is kept for the answer, and what fills the rest (the system prompt, the instructions, the summary and the messages since it), in tokens (estimated) and in percent. Every message since the summary goes to the model: none is dropped without a word. summarizable: the messages a summary would take in now (the last AI.CHAT.CONTEXT.KEEP_MESSAGES always stay); summary_credits_estimate: about what it would cost. With auto_summary, a question that would pass summary_at percent summarizes first. Only the owner (another one answers 404).
+         * @description 3.1.18: the window of the model of the level (tier, default standard; 3.2.2: or of the model picked), what is kept for the answer, and what fills the rest (the system prompt, the instructions, the summary and the messages since it), in tokens (estimated) and in percent. Every message since the summary goes to the model: none is dropped without a word. summarizable: the messages a summary would take in now (the last AI.CHAT.CONTEXT.KEEP_MESSAGES always stay); summary_credits_estimate: about what it would cost. With auto_summary, a question that would pass summary_at percent summarizes first. Only the owner (another one answers 404).
          */
         get: operations["getAiConversationsByIdContext"];
         put?: never;
@@ -418,7 +418,7 @@ export interface paths {
         get: operations["getAiConversationsByIdShare"];
         /**
          * Share one of my conversations inside the organization, read only, or stop sharing it
-         * @description 3.1.11: audience organization (every member of the organization it was started in), people (user_ids: active members, at most 100) or none (only me). Who receives it reads it and goes on in their own copy: nobody writes in it nor spends my credits. 409 in single mode (there is nobody to share with). The attachments are not shared. Audited (ai_conversation.shared) when it changes.
+         * @description 3.1.11: audience organization (every member of the organization it was started in), people (user_ids: active members, at most 100) or none (only me). Who receives it reads it and goes on in their own copy: nobody writes in it nor spends my credits. 409 in single mode (there is nobody to share with). The attachments are not shared. Audited (ai_conversation.shared) when it changes. 3.2.3: none works also when the plan does not include sharing any more; the people added get the notice AI_CONVERSATION_SHARED (nobody does with organization).
          */
         put: operations["putAiConversationsByIdShare"];
         post?: never;
@@ -462,6 +462,26 @@ export interface paths {
          * @description 3.1.18: the messages before the last AI.CHAT.CONTEXT.KEEP_MESSAGES (and the summary before, if any) become one summary that the model reads instead of them; they stay visible to the person. It is a call of the model of the level, charged like an answer (credits). 409 when there is nothing to summarize yet; 402 when the credits are used up. Only the owner.
          */
         post: operations["postAiConversationsByIdSummarize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/conversations/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The members of my organization, by name, to choose who reads a conversation
+         * @description 3.2.3: the active members of the active organization except me, at most 20, in the order of their names. Only id and name (the email of who has no name): the list of members, with the roles and the emails, is GET /organization_member/get_all and needs its own permission. Empty in single mode.
+         */
+        get: operations["getAiConversationsPeople"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -618,7 +638,7 @@ export interface paths {
         };
         /**
          * The forms I may fill with AI
-         * @description 3.1.12: the forms registered in the server whose module is on and whose permission I have (the one of the route that saves it). Each one says its fields (type, translatable, options, max_length) and the active languages of the translatable ones.
+         * @description 3.1.12: the forms registered in the server whose module is on and whose permission I have (the one of the route that saves it). Each one says its fields (type, translatable, options, max_length) and the active languages of the translatable ones. 3.2.3: charged says whether it spends the credits of who fills it: a form of the platform does not, and needs no plan.
          */
         get: operations["getAiForms"];
         put?: never;
@@ -640,7 +660,7 @@ export interface paths {
         put?: never;
         /**
          * A proposal of the AI for a form, from what I describe (it never saves)
-         * @description 3.1.12: {id} is the key of the form (GET /ai/forms). The answer has one value per field (null when the description says nothing about it; one per active language for a translatable one), validated against the fields; filled says which ones it suggested. Accept or discard each one and save with the usual route of the form. values: what is already written (kept unless the description asks to change it). Charged like a question of the chat, at the level asked. 404 for a form that does not exist or whose module is off; 403 without its permission.
+         * @description 3.1.12: {id} is the key of the form (GET /ai/forms). The answer has one value per field (null when the description says nothing about it; one per active language for a translatable one), validated against the fields; filled says which ones it suggested. Accept or discard each one and save with the usual route of the form. values: what is already written (kept unless the description asks to change it). Charged like a question of the chat, at the level asked. 404 for a form that does not exist or whose module is off; 403 without its permission. 3.2.3: a form of the platform (charged: false) needs no plan and costs 0.
          */
         post: operations["postAiFormsByIdComplete"];
         delete?: never;
@@ -902,7 +922,7 @@ export interface paths {
         };
         /**
          * The sources and the conversations I may read that are about a query, even in other words
-         * @description 3.1.13: sources: the hybrid search of the RAG over the sources the chat with sources reads (the ones of my company and the ones my agency shares; none without the module rag). conversations: mine in the active organization and the ones shared with me, by their words and, with the module embeddings, by meaning (mode hybrid; else keywords); one per conversation, its best message. It never calls a chat model: with the local embeddings it costs nothing. To ask, POST /ai/chat with sources: true.
+         * @description 3.1.13: sources: the hybrid search of the RAG over the sources the chat with sources reads (the ones of my company and the ones my agency shares; none without the module rag). conversations: mine in the active organization and the ones shared with me, by their words and, with the module embeddings, by meaning (mode hybrid; else keywords); one per conversation, its best message. It never calls a chat model: with the local embeddings it costs nothing. To ask, POST /ai/chat with sources: true. 3.2.3: its limit of requests is its own, four times AI.RATE_LIMIT.
          */
         get: operations["getAiSearch"];
         put?: never;
@@ -987,7 +1007,7 @@ export interface paths {
         };
         /**
          * The levels of AI my plan may use now
-         * @description 3.1.4: standard and advanced AI (AI.TIERS). A level is available when a chat of it would find a model: reason not_in_plan (the plan does not include it, or a free plan has no model of it that costs nothing), paused (every model of it is paused to keep the margin), not_configured (AI.TIERS has no profile for it) or needs_pack (3.1.14: a free plan could use it with the credits bought in a pack, and none are left). In multi-tenant mode, the plan of the active organization. The models are never shown.
+         * @description 3.1.4: standard and advanced AI (AI.TIERS). A level is available when a chat of it would find a model: reason not_in_plan (the plan does not include it, or a free plan has no model of it that costs nothing), paused (every model of it is paused to keep the margin), not_configured (AI.TIERS has no profile for it) or needs_pack (3.1.14: a free plan could use it with the credits bought in a pack, and none are left). In multi-tenant mode, the plan of the active organization. 3.2.2: picker says what a person picks (AI.CHAT.PICKER): tiers (models is null: the models are never shown) or models, the models of AI.TIERS: id (what the chat takes as model), name, the level it is of, multiplier (what it costs next to the first one: 1 = the same, 4 = four times; null when it cannot be known), available with its reason, and app (it may work in the app).
          */
         get: operations["getAiTiers"];
         put?: never;
@@ -1024,7 +1044,7 @@ export interface paths {
         };
         /**
          * The AI usage of a period grouped by day, purpose, profile, user, model, organization or version of the prompt
-         * @description scope=mine (default) is my own usage (in multi-tenant mode, in the active organization); scope=organization is every person of the active organization and needs the permission ai.usage_organization; scope=platform is every organization and only for the super admin. The customers see credits, tokens and the profile; the provider and the model only when AI.USAGE.CUSTOMERS_SEE is "models" (group_by=model answers 403 otherwise); cost_usd only for the platform. The days are those of the clock of the server (UTC on a server in UTC). Without dates the period is this month until today, and it is at most 366 days. group_by=prompt (3.1.10, the platform only) compares the versions of the prompts (with GET /ai/feedback/summary, how useful each one was). Added in 3.1.1.
+         * @description scope=mine (default) is my own usage (in multi-tenant mode, in the active organization); scope=organization is every person of the active organization and needs the permission ai.usage_organization; scope=platform is every organization and only for the super admin. The customers see credits, tokens and the profile; the provider and the model only when AI.USAGE.CUSTOMERS_SEE is "models" (group_by=model answers 403 otherwise); cost_usd and average_ms (3.2.3: how long an answer takes, without the calls that failed) only for the platform. The days are those of the clock of the server (UTC on a server in UTC). Without dates the period is this month until today, and it is at most 366 days. group_by=prompt (3.1.10, the platform only) compares the versions of the prompts (with GET /ai/feedback/summary, how useful each one was). Added in 3.1.1.
          */
         get: operations["getAiUsageSummary"];
         put?: never;
@@ -2943,6 +2963,30 @@ export interface paths {
          * @description The invitation must be for your proven email: any other answers 404 (reason not_found). Expired, used or canceled answer 409 (invitation_expired, invitation_used, invitation_revoked); a company at its seat limit answers 402 (seats_limit).
          */
         post: operations["postMeInvitationsByIdAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The notices I receive, by topic
+         * @description 3.2.1: only the topics that may reach me (who does not pay has no payments; the ones of the platform are for its people), with the name and the description in the language of Accept-Language. fixed: nobody can turn that channel off; null: its notices never use it. Each code can still be set apart with notification_channels of PUT /me/preferences.
+         */
+        get: operations["getMeNotices"];
+        /**
+         * Choose which notices I receive (only the topics and channels sent change)
+         * @description 400 for a topic that is not mine, for a channel it does not use and for turning off one that is fixed. The answer is every topic after the change.
+         */
+        put: operations["putMeNotices"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10562,6 +10606,8 @@ export interface operations {
                      * @enum {string}
                      */
                     tier?: "standard" | "advanced";
+                    /** @description 3.2.2, only with AI.CHAT.PICKER "models": the model the person picked (an id of GET /ai/tiers), instead of the level; any other answers 400 */
+                    model?: string;
                     /** @description 3.1.9: read the sources of my space too (3.1.19: default of the company; needs the module rag) */
                     sources?: boolean;
                     /** @description 3.1.19: the model may answer with what it knows (default of the company) */
@@ -11481,6 +11527,8 @@ export interface operations {
                      * @enum {string}
                      */
                     tier?: "standard" | "advanced";
+                    /** @description 3.2.2, only with AI.CHAT.PICKER "models": the model the person picked (an id of GET /ai/tiers), instead of the level; any other answers 400 */
+                    model?: string;
                     /** @description Read the sources of my space too (3.1.19: default of the company; needs the module rag) */
                     sources?: boolean;
                     /** @description 3.1.19: the model may answer with what it knows (default of the company) */
@@ -11745,6 +11793,8 @@ export interface operations {
                      * @enum {string}
                      */
                     tier?: "standard" | "advanced";
+                    /** @description 3.2.2, only with AI.CHAT.PICKER "models": the model the person picked (an id of GET /ai/tiers), instead of the level; any other answers 400 */
+                    model?: string;
                 };
             };
         };
@@ -11806,6 +11856,53 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiConversationsPeople: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+                     *           "name": "Marco Solís"
+                     *         }
+                     *       ],
+                     *       "info": "The members of my organization, by name, to choose who reads a conversation"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -12406,6 +12503,7 @@ export interface operations {
                      *               "max_length": 800
                      *             }
                      *           ],
+                     *           "charged": false,
                      *           "languages": [
                      *             "en",
                      *             "es",
@@ -12496,6 +12594,7 @@ export interface operations {
                      *           "output_tokens": 96,
                      *           "total_tokens": 508
                      *         },
+                     *         "credits": 0,
                      *         "model": "llama3.1",
                      *         "provider": "ollama",
                      *         "prompt": {
@@ -14225,7 +14324,9 @@ export interface operations {
                      *             "available": false,
                      *             "reason": "not_in_plan"
                      *           }
-                     *         ]
+                     *         ],
+                     *         "picker": "tiers",
+                     *         "models": null
                      *       },
                      *       "info": "The levels of AI my plan may use now"
                      *     }
@@ -21361,6 +21462,156 @@ export interface operations {
             401: components["responses"]["Error401"];
             402: components["responses"]["Error402"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "topics": [
+                     *           {
+                     *             "key": "security",
+                     *             "name": "Security",
+                     *             "description": "Your password, your email and the second step of your sign-in.",
+                     *             "email": {
+                     *               "on": true,
+                     *               "fixed": true
+                     *             },
+                     *             "in_app": null
+                     *           },
+                     *           {
+                     *             "key": "payments",
+                     *             "name": "Payments",
+                     *             "description": "A charge that failed, a refund, and a bank transfer approved or rejected.",
+                     *             "email": {
+                     *               "on": false,
+                     *               "fixed": false
+                     *             },
+                     *             "in_app": {
+                     *               "on": true,
+                     *               "fixed": true
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The notices I receive, by topic"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putMeNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "topics": {
+                 *         "payments": {
+                 *           "email": false
+                 *         }
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The key of each topic -> its channels (true or false) */
+                    topics: {
+                        [key: string]: {
+                            email?: boolean;
+                            in_app?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "topics": [
+                     *           {
+                     *             "key": "security",
+                     *             "name": "Security",
+                     *             "description": "Your password, your email and the second step of your sign-in.",
+                     *             "email": {
+                     *               "on": true,
+                     *               "fixed": true
+                     *             },
+                     *             "in_app": null
+                     *           },
+                     *           {
+                     *             "key": "payments",
+                     *             "name": "Payments",
+                     *             "description": "A charge that failed, a refund, and a bank transfer approved or rejected.",
+                     *             "email": {
+                     *               "on": false,
+                     *               "fixed": false
+                     *             },
+                     *             "in_app": {
+                     *               "on": true,
+                     *               "fixed": true
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Choose which notices I receive (only the topics and channels sent change)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };

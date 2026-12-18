@@ -72,7 +72,8 @@ export function useChatThread({
     if (credits > 0) setAvailable((left) => (left === null ? null : Math.max(0, left - credits)));
   };
   const touch = (id: string, answering: boolean, title?: string) => {
-    setRows((list) => touched(list, id, answering, title));
+    // One shared with me is not one of mine: it is in its own list
+    if (conversation?.readOnly !== true) setRows((list) => touched(list, id, answering, title));
   };
   const failed = (view: ErrorView) => {
     if (!byTheSheet(view)) setError(view);

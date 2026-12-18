@@ -1,0 +1,181 @@
+{
+  "aiUsage": {
+    "nav": {
+      "company": "AIの利用状況",
+      "platform": "AIの利用と利益率"
+    },
+    "metaTitle": "AIの利用状況",
+    "company": {
+      "title": "AIの利用状況",
+      "body": "{name}がAIをどれだけ、何のために、誰が使ったか。"
+    },
+    "mine": {
+      "title": "自分のAI利用状況",
+      "body": "AIをどれだけ、何のために使ったか。",
+      "bodyCompany": "{name}でAIをどれだけ、何のために使ったか。このページは自分だけに表示されます。",
+      "noCompany": "会社に入ると、そこでの利用状況を確認できます。"
+    },
+    "controls": {
+      "label": "期間",
+      "period": {
+        "month": "今月",
+        "last_month": "先月",
+        "30d": "過去30日間",
+        "90d": "過去90日間",
+        "custom": "日付を選ぶ"
+      },
+      "from": "開始日",
+      "to": "終了日",
+      "apply": "表示",
+      "invalid": "その日付は使えません。開始日は終了日より前で、期間は最長1年です。今月のデータを表示しています。",
+      "export": "CSVを書き出す",
+      "onlyPerson": "{name}のみ",
+      "everybody": "全員を表示"
+    },
+    "cards": {
+      "helpLabel": "「{name}」の意味",
+      "credits": {
+        "label": "使用したクレジット",
+        "help": "AIが使ったクレジットです。短い質問は1〜2、長い文書や高度なAIはより多く使います。",
+        "limit": "今月の上限 {limit} のうち"
+      },
+      "tokens": {
+        "label": "トークン",
+        "help": "AIが読み書きした言葉のかけらです。英語の約750語が1,000トークンに当たります。"
+      },
+      "requests": {
+        "label": "利用回数",
+        "help": "AIが働いた回数です。質問、エージェントの1ステップ、読み込んだファイルなどを数えます。",
+        "failed": "{count}回は完了しませんでした"
+      },
+      "useful": {
+        "label": "役に立った回答",
+        "help": "評価された回答のうち、「役に立った」が押された割合です。",
+        "none": "まだ評価された回答はありません",
+        "votes": "評価{count}件"
+      }
+    },
+    "charts": {
+      "emptyTitle": "この期間のAI利用はありません",
+      "emptyBody": "誰かがAIを使うとここに表示されます。以前の日付を見るには別の期間を選んでください。",
+      "credits": "クレジット",
+      "tokens": "トークン",
+      "requests": "利用回数",
+      "day": "日",
+      "daysCredits": "日ごとのクレジット",
+      "daysTokens": "日ごとのトークン",
+      "area": "アプリの機能",
+      "areas": "使った目的",
+      "level": "AIのレベル",
+      "levels": "使ったAI",
+      "model": "モデル",
+      "models": "使ったモデル"
+    },
+    "area": {
+      "chat": "チャット",
+      "sources": "情報源",
+      "agents": "エージェント",
+      "tasks": "タスク",
+      "form": "AIで入力",
+      "report": "レポート",
+      "search": "検索",
+      "other": "その他"
+    },
+    "noLevel": "レベルなし",
+    "people": {
+      "title": "利用した人",
+      "hint": "人を選ぶと、日ごとの利用と目的を確認できます。",
+      "person": "人",
+      "credits": "クレジット",
+      "tokens": "トークン",
+      "requests": "利用回数",
+      "system": "自動実行",
+      "left": "退会した人"
+    },
+    "platform": {
+      "title": "プラットフォームのAI",
+      "subtitle": "AIの売上、費用、そして残った利益。",
+      "noPrice": "まだクレジットを販売していないため、利益率を計算できません。クレジット付きのプランかパックを公開してください。",
+      "emptyTitle": "この期間のAI利用はありません",
+      "emptyBody": "お客様がAIを使うと、売上と費用がここに表示されます。",
+      "cost": "実費（米ドル）",
+      "credits": "クレジット",
+      "tokens": "トークン",
+      "day": "日",
+      "area": "アプリの機能",
+      "daysChart": "日ごとの実費",
+      "areasChart": "使った目的（トークン）",
+      "cards": {
+        "helpLabel": "「{name}」の意味",
+        "none": "まだ計算できません",
+        "charged": {
+          "label": "クレジットでの売上",
+          "help": "使われたクレジットを、販売中の最も安いクレジットの価格で計算しています。最も低い見積もりで、実際の売上はこれ以上です。"
+        },
+        "cost": {
+          "label": "実費",
+          "help": "この利用に対してAI事業者があなたに請求する金額です。自社サーバーのモデルは0になります。"
+        },
+        "margin": {
+          "label": "利益率",
+          "help": "売上1ドルのうち、AI事業者への支払い後に残る割合です。例：10ドルの売上で4ドルを支払うと、利益率は60%です。"
+        },
+        "credits": {
+          "label": "クレジット",
+          "help": "この期間に全てのお客様がAIに使ったクレジットです。"
+        },
+        "requests": {
+          "label": "利用回数",
+          "help": "AIがお客様のために働いた回数です。",
+          "failed": "{count}回は完了しませんでした"
+        }
+      },
+      "customers": {
+        "titleCompanies": "会社別",
+        "titlePeople": "人別",
+        "hint": "利用の多い順に表示します。",
+        "company": "会社",
+        "person": "人",
+        "credits": "クレジット",
+        "tokens": "トークン",
+        "cost": "実費",
+        "margin": "利益率",
+        "app": "アプリ自体",
+        "gone": "削除済み"
+      },
+      "models": {
+        "title": "モデル別",
+        "hint": "今日の価格で各モデルが残す利益です。{percent}%を下回ると、使うクレジット数を調整するまで停止します。最も安いクレジットの売上は{price}です。",
+        "hintPlain": "この期間の各モデルの費用です。",
+        "model": "モデル",
+        "cost": "実費",
+        "margin": "利益率",
+        "local": "自社サーバー、無料",
+        "noPrice": "価格が未設定です",
+        "reviewed": "価格の確認日：{day}",
+        "active": "利用中",
+        "stale": "価格を確認",
+        "blocked": "停止中：利益が不足",
+        "adjust": "クレジットを調整"
+      }
+    },
+    "file": {
+      "group": "分類",
+      "name": "名前",
+      "requests": "利用回数",
+      "failed": "未完了",
+      "tokens": "トークン",
+      "credits": "クレジット",
+      "cost": "実費（米ドル）",
+      "none": "名前なし",
+      "groups": {
+        "day": "日",
+        "purpose": "目的",
+        "tier": "AIのレベル",
+        "user": "人",
+        "model": "モデル",
+        "organization": "会社"
+      }
+    }
+  }
+}

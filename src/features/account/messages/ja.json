@@ -15,7 +15,8 @@
       "companiesPending": "会社（保留中の招待{count, number}件）",
       "preferences": "設定",
       "privacy": "プライバシー",
-      "notifications": "通知"
+      "notifications": "通知",
+      "ai": "AIの利用"
     },
     "status": {
       "invalid": "入力内容を確認して、もう一度お試しください。",
@@ -179,6 +180,17 @@
     "role": {
       "title": "あなたのロール",
       "description": "ここで見られるものとできることはロールで決まります。"
+    },
+    "notices": {
+      "title": "受け取る通知",
+      "description": "種類ごとに通知の受け取り方を選べます。鍵の付いた通知は常に届きます。",
+      "channel": {
+        "email": "メール",
+        "inApp": "アプリ内"
+      },
+      "always": "常に",
+      "switch": "{topic}：{channel}",
+      "failed": "保存できませんでした。もう一度お試しください。"
     }
   }
 }

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, EmptyState, InlineAlert, Pagination } from "@/components/ui";
+import Link from "@/components/ui/link";
 import { readAllAction, type BellItemView } from "../bell-actions";
 import { setUnread } from "../bell-store";
 import { NotificationRow } from "./notification-row";
@@ -54,11 +55,24 @@ export function InboxList({
         </div>
       </Card>
     );
+  const choose = (
+    <Link href="/account/preferences#notices" className="text-sm text-accent hover:underline">
+      {t("choose")}
+    </Link>
+  );
   if (total === 0)
-    return <EmptyState icon={Bell} title={t("emptyTitle")} description={t("emptyBody")} />;
+    return (
+      <EmptyState
+        icon={Bell}
+        title={t("emptyTitle")}
+        description={t("emptyBody")}
+        action={choose}
+      />
+    );
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {choose}
         <Button
           variant="secondary"
           disabled={unread === 0 || all}

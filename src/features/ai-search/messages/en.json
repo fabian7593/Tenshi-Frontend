@@ -1,0 +1,25 @@
+{
+  "aiSearch": {
+    "ask": "Ask the AI: “{question}”",
+    "askHeading": "Ask",
+    "sources": {
+      "about": "With your sources, about {credits, plural, one {# credit} other {# credits}}",
+      "paid": "With your sources. The answer uses credits",
+      "free": "With your sources"
+    },
+    "chat": {
+      "about": "In the chat, about {credits, plural, one {# credit} other {# credits}}",
+      "paid": "In the chat. The answer uses credits",
+      "free": "In the chat"
+    },
+    "inSourcesByMeaning": "By meaning, in your sources",
+    "inSources": "In your sources",
+    "inConversations": "In your conversations",
+    "sharedBy": "{name} shares it with you: {text}",
+    "looking": "Looking in your sources and conversations…",
+    "nothing": "Nothing about this in your sources or conversations.",
+    "busy": "That was a lot of searches in a minute. Wait a little and keep typing.",
+    "count": "{count, plural, one {# result in your sources and conversations} other {# results in your sources and conversations}}",
+    "notInPlan": "No screen matches. Searching inside your sources and conversations comes with a higher plan."
+  }
+}

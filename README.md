@@ -48,6 +48,10 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [Notices: banner and usage bars](docs/en/notices.md)                                  | [Avisos: banner y barras de uso](docs/es/notices.md)                                              |
 | [Notifications: the bell and a version per language](docs/en/notifications.md)        | [Notificaciones: la campana y una versión por idioma](docs/es/notifications.md)                   |
 | [Reports and dashboards](docs/en/reports.md)                                          | [Reportes y tableros](docs/es/reports.md)                                                         |
+| [The use and the cost of the AI](docs/en/ai-usage.md)                                 | [El uso y el costo de la IA](docs/es/ai-usage.md)                                                 |
+| [The prompts of the AI and the search by meaning](docs/en/ai-prompts.md)              | [Los prompts de la IA y la búsqueda por significado](docs/es/ai-prompts.md)                       |
+| [Ask and search with the AI in Ctrl+K](docs/en/ai-search.md)                          | [Preguntar y buscar con la IA en Ctrl+K](docs/es/ai-search.md)                                    |
+| [Complete with AI, in a form](docs/en/ai-complete.md)                                 | [Completar con IA, en un formulario](docs/es/ai-complete.md)                                      |
 | [Scheduled: tasks and dashboards by themselves](docs/en/schedules.md)                 | [Programados: tareas y tableros que corren solos](docs/es/schedules.md)                           |
 | [The business panel (metrics)](docs/en/business-metrics.md)                           | [El panel de negocio (métricas)](docs/es/business-metrics.md)                                     |
 | [Deployment](docs/en/deployment.md)                                                   | [Despliegue](docs/es/deployment.md)                                                               |

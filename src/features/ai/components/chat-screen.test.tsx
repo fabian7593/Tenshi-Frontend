@@ -396,12 +396,22 @@ describe("the chat", () => {
     expect(screen.queryByText(/Not in your files/)).toBeNull();
   });
 
+  it("says under the box that the AI can make mistakes (3.2.4), like ChatGPT and Claude", () => {
+    draw();
+    expect(screen.getByTestId("chat-may-be-wrong")).toHaveTextContent(
+      "The AI can make mistakes. Check important information.",
+    );
+  });
+
   it("only reads a conversation shared with the person", () => {
     draw({ conversation: conversation({ readOnly: true }) });
     expect(screen.queryByTestId("chat-input")).toBeNull();
+    expect(screen.queryByTestId("chat-may-be-wrong")).toBeNull();
     expect(screen.queryByTestId("chat-again")).toBeNull();
     expect(screen.queryByTestId("chat-useful")).toBeNull();
-    expect(screen.getByText(/shared with you/)).toBeInTheDocument();
+    expect(screen.getByTestId("chat-read-only")).toHaveTextContent(
+      /You can read this conversation/,
+    );
   });
 });
 

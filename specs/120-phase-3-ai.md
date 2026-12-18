@@ -955,3 +955,29 @@ link never changes the company by itself. Without a session, signing in goes bac
     agency do not reach the workspaces of its clients.
   - **d56, a person chooses which notices to receive**, in a screen of their account.
   - **d57, every step of `BUILD-AND-SELL.md` has an example** of a known product, with why it fits.
+- 2026-12-16, steps 7 to 10, built, not committed (backend 3.2.1 to 3.2.3):
+  - **d56 done**: `/account/preferences#notices`, about eight topics with a switch for the email and one for the bell.
+    Money, access and the platform always stay in the bell; the emails of security cannot be turned off.
+  - **Step 7**: one design for three screens, mine (`/account/ai`), my company (`/org/ai/usage`) and the platform
+    (`/platform/ai/usage`). The purposes of the calls are shown as parts of the app a person knows, never as codes. The
+    model and the cost in dollars are only for the platform.
+  - **Step 8, d19 done**: `AI.CHAT.PICKER` (`tiers` or `models`). With `models`, the chat offers the models of `AI.TIERS`
+    the plan opens, with what each costs next to the first one; the backend refuses any other name.
+  - **The AI of the platform has tabs** (Models, Usage and margin, Prompts, Search), so the menu keeps one entry instead of
+    four. The prompts of the sketch P18 live at `/platform/ai/prompts`.
+  - **Step 9, Ctrl+K asks and searches by meaning** (P15). The screens stay first and at once; "Ask the AI" leaves the
+    question written in the chat, without sending it, and says about what it costs (the middle of the last questions of
+    that person). What is found by meaning comes below and moves nothing. The search has its own limit of requests, four
+    times the one of the AI, so looking for something never leaves a person without the chat.
+  - **Step 9, "Complete with AI"** (P14) proposes and never saves. What it suggested is marked, and the button that saves
+    waits until each suggestion is accepted or discarded. Connected to the notifications; the guide tells how to add it to
+    another form. With more than one language, a new notification has a tab per language and one "Create".
+  - **Step 10, sharing a conversation** (P9), read only, with the whole company or with chosen people. Who reads it does not
+    receive the text of a private file, what an answer cost, nor the name of a person of the agency: the backend sent
+    them and the web hid them, so the backend stopped sending them (3.2.3).
+  - The chosen people are told, in the bell and by email; with the whole company nobody is, so nobody gets hundreds of
+    emails. Anybody who may share chooses people by their name, without the list of members. Stopping is always possible,
+    also when the plan does not include sharing any more.
+  - **Step 10, the prompts** (P18, P19): a version published answers at once, and going back is one click. Who wrote and who
+    published each one, how long it takes and how useful it is. Archiving is not offered: it cannot be undone and nobody
+    asked for it.

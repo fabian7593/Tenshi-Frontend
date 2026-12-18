@@ -10,6 +10,7 @@ import {
   Textarea,
   type FieldControlProps,
 } from "@/components/ui";
+import { AiField, type AiCompletion } from "@/features/ai-complete";
 import type { VersionTexts } from "../versions";
 
 type TextKey = Exclude<keyof VersionTexts, "fromMessagesFile">;
@@ -35,6 +36,7 @@ export function VersionFields({
   language,
   onChange,
   errorOf,
+  ai,
 }: {
   texts: VersionTexts;
   /** The language the texts are written in: the browser checks the spelling with it. */
@@ -42,17 +44,21 @@ export function VersionFields({
   onChange: (patch: Partial<VersionTexts>) => void;
   /** The error under a field, by its name in the contract. */
   errorOf: (name: string) => string | undefined;
+  /** "Complete with AI": what it suggests is shown in the field, marked, until the person decides. */
+  ai?: AiCompletion;
 }) {
   const t = useTranslations("notification");
   const field = (key: TextKey) => {
     const { name, max, long } = TEXTS[key];
+    const suggested = ai?.suggested(name, language);
     const control = (props: FieldControlProps) => {
       const shared = {
         ...props,
         lang: key === "actionUrl" ? undefined : language,
-        value: texts[key],
+        value: typeof suggested === "string" ? suggested : texts[key],
         maxLength: max,
         onChange: (event: { target: { value: string } }) => {
+          ai?.edited(name, language);
           onChange({ [key]: event.target.value });
         },
       };
@@ -62,7 +68,7 @@ export function VersionFields({
         <Input {...shared} />
       );
     };
-    return (
+    const drawn = (
       <Field
         label={t(`fields.${name}`)}
         error={errorOf(name)}
@@ -74,6 +80,13 @@ export function VersionFields({
       >
         {control}
       </Field>
+    );
+    return ai === undefined ? (
+      drawn
+    ) : (
+      <AiField ai={ai} name={name} label={t(`fields.${name}`)} language={language}>
+        {drawn}
+      </AiField>
     );
   };
   const fromFile = t("fields.text_from_email_message_json");

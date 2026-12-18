@@ -58,10 +58,13 @@ export function holderOf(mark: string | null): Holder | null {
  * that `fetch` adds). A test fails when a new route of this kind is not here.
  */
 const FILE_ROUTES: readonly RegExp[] = [
+  /^\/account\/ai\/csv$/,
   /^\/account\/privacy\/export$/,
   // The steps of a run of an agent, live (step 5): the screen asks with `fetch`, which brings the mark
   /^\/ai\/runs\/[^/]+\/events$/,
   /^\/billing\/receipts\/[^/]+\/pdf$/,
+  /^\/org\/ai\/usage\/csv$/,
+  /^\/platform\/ai\/usage\/csv$/,
   /^\/platform\/metrics\/csv$/,
   /^\/platform\/payments\/[^/]+\/receipt$/,
   /^\/platform\/payments\/[^/]+\/proofs\/[^/]+$/,

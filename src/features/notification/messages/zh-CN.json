@@ -69,7 +69,7 @@
       "action_text": "开始使用",
       "language": "zh-CN"
     },
-    "new": "新建记录",
+    "new": "新建通知",
     "newDescription": "填写各项内容并保存。请用平台的默认语言编写文字。",
     "requiredNote": "标有 * 的为必填项。",
     "editTitle": "编辑记录",
@@ -103,7 +103,8 @@
         "code_immutable": "通知创建后，其代码无法更改。",
         "system_notification": "系统通知至少保留一个版本。",
         "version_exists": "该语言下已有使用此代码的通知。",
-        "invalid_language": "该语言未在平台上启用。请重新加载页面查看已启用的语言。"
+        "invalid_language": "该语言未在平台上启用。请重新加载页面查看已启用的语言。",
+        "code_exists": "已有使用此代码的通知。请换一个代码，或在列表中打开该通知以添加语言。"
       }
     },
     "versions": {
@@ -129,7 +130,18 @@
       "sharedBody": "此处的更改适用于所有版本。",
       "sharedSave": "保存",
       "sharedSaved": "已保存到所有版本",
-      "defaultDesign": "默认设计"
+      "defaultDesign": "默认设计",
+      "saveAll": "全部保存",
+      "unsavedCount": "{count} 处更改尚未保存",
+      "allSaved": "已全部保存",
+      "aiExample": "欢迎 Panadería Luna 的新客户，并告诉他们本周面包九折",
+      "newDescription": "为平台的每种语言各写一份。每个人会收到自己语言的版本。",
+      "required": "必填",
+      "optional": "选填",
+      "otherLanguage": "此语言留空时，使用该语言的人会收到{language}版本。",
+      "created": "通知已创建",
+      "partly": "已保存：{languages}。下一个未能保存：请在此修改后再次点击按钮。",
+      "createRest": "保存其余部分"
     },
     "notice": {
       "description": "平台会自动发送此通知。可以保留原文，也可以写你自己的内容。",
@@ -181,7 +193,8 @@
       "emptyBody": "新通知会显示在这里。",
       "error": "无法加载通知。",
       "retry": "重试",
-      "list": "你的通知"
+      "list": "你的通知",
+      "choose": "选择接收内容"
     }
   }
 }

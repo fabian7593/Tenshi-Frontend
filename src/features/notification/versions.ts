@@ -146,6 +146,16 @@ export const canDeleteVersion = (
 export const sameTexts = (a: VersionTexts, b: VersionTexts): boolean =>
   (Object.keys(a) as (keyof VersionTexts)[]).every((key) => a[key] === b[key]);
 
+export const sameSettings = (a: TemplateSettings, b: TemplateSettings): boolean =>
+  a.type === b.type && a.emailTemplate === b.emailTemplate && a.sendEmail === b.sendEmail;
+
+/** The body of what every version shares. A notification saved without a type keeps having none. */
+export const bodyOfSettings = (settings: TemplateSettings) => ({
+  ...(settings.type === "" ? {} : { type: settings.type }),
+  email_template: settings.emailTemplate,
+  required_send_email: settings.sendEmail,
+});
+
 /** The texts without the blanks around them: what is sent and what the form shows after saving. */
 export const trimmed = (texts: VersionTexts): VersionTexts => ({
   ...texts,

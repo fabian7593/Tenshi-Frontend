@@ -12,10 +12,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CommandPalette, type CommandGroup } from "@/components/ui";
+import { CommandPalette, type CommandGroup, type CommandItem } from "@/components/ui";
 import { frontendConfig } from "../../../tenshi-web.config";
 import type { ShellGroup } from "./types";
 import { iconFor } from "./icons";
+import { usePaletteSearch } from "./palette-search";
 
 interface PaletteControl {
   open: () => void;
@@ -39,7 +40,7 @@ export function isPaletteShortcut(
 
 /**
  * The command palette of the shell: it lists the screens the user can open (the same filtered menu) and the
- * sign-out action, and listens to Ctrl/Cmd + K.
+ * sign-out action, and listens to Ctrl/Cmd + K. A feature may add what it finds (`PaletteSearchProvider`).
  */
 export function CommandCenter({
   groups,
@@ -53,6 +54,9 @@ export function CommandCenter({
   const t = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const search = usePaletteSearch();
+  const onOpen = search?.onOpen;
+  const onQuery = search?.onQuery;
 
   useEffect(() => {
     if (!frontendConfig.LAYOUT.COMMAND_PALETTE) return;
@@ -66,6 +70,12 @@ export function CommandCenter({
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+
+  // Every way of opening and closing it passes here: the shortcut, the buttons, Escape and a chosen row
+  useEffect(() => {
+    if (open) onOpen?.();
+    else onQuery?.("");
+  }, [open, onOpen, onQuery]);
 
   const commandGroups = useMemo<CommandGroup[]>(
     () => [
@@ -100,9 +110,10 @@ export function CommandCenter({
   );
 
   const select = useCallback(
-    (item: { id: string }) => {
+    (item: CommandItem) => {
       setOpen(false);
-      if (item.id === "sign-out") void signOut();
+      if (item.run !== undefined) item.run();
+      else if (item.id === "sign-out") void signOut();
       else router.push(item.id);
     },
     [router, signOut],
@@ -111,7 +122,14 @@ export function CommandCenter({
   return (
     <PaletteContext.Provider value={control}>
       {children}
-      <CommandPalette open={open} onOpenChange={setOpen} groups={commandGroups} onSelect={select} />
+      <CommandPalette
+        open={open}
+        onOpenChange={setOpen}
+        groups={commandGroups}
+        onSelect={select}
+        onQuery={onQuery}
+        found={search?.found ?? null}
+      />
     </PaletteContext.Provider>
   );
 }

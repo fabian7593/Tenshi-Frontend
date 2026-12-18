@@ -40,3 +40,17 @@ export function formatMinorUnits(
     return `${String(minor)} ${currency}`;
   }
 }
+
+/**
+ * What something cost in US dollars, with the decimals a small amount needs: 0.0042 is not 0.00. Only for the costs the
+ * platform reads (the AI, in dollars and not in minor units); a price goes through `formatMinorUnits`.
+ */
+export function formatUsd(value: number, locale: string): string {
+  const small = value !== 0 && Math.abs(value) < 0.1;
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: small ? 4 : 2,
+  }).format(value);
+}

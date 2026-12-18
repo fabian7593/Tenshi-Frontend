@@ -250,8 +250,8 @@ test.describe("generated feature: notification", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/notification");
-    await page.getByRole("link", { name: "New record" }).click();
-    await expect(page.getByRole("heading", { name: "New record", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "New notification" }).click();
+    await expect(page.getByRole("heading", { name: "New notification", level: 1 })).toBeVisible();
 
     // The contract requires code, subject and email message: empty fields are refused before the call
     await page.getByRole("button", { name: "Create" }).click();
@@ -305,7 +305,7 @@ test.describe("generated feature: notification", () => {
     await signIn(page, USERS.reader);
     await open(page, "/platform/notification");
     await expect(page.getByRole("cell", { name: /^notice_01/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: "New record" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "New notification" })).toHaveCount(0);
     await open(page, "/platform/notification/1");
     await expect(page.getByRole("heading", { name: "notice_01", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);

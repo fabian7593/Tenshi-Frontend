@@ -1,31 +1,22 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import {
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  Field,
-  InfoTip,
   InlineAlert,
-  Select,
-  Switch,
   toast,
 } from "@/components/ui";
+import { AiPendingNote, type AiCompletion } from "@/features/ai-complete";
+import { isSharedSuggested } from "../ai-template";
 import { saveTemplateSettingsAction, type TemplateState } from "../template-actions";
-import type { TemplateSettings as Settings } from "../versions";
+import { bodyOfSettings, sameSettings, type TemplateSettings as Settings } from "../versions";
+import { SETTINGS_SHOWN, SettingsFields } from "./settings-fields";
 import { useTemplateErrors } from "./use-template-errors";
-
-/** The value of "the default design" in the select (an empty one is not allowed). */
-const DEFAULT_DESIGN = "__default";
-const SHOWN = ["type", "email_template", "required_send_email"];
-
-/** The options the backend offers, with the saved value when it is no longer one of them. */
-const withSaved = (options: readonly string[], saved: string | null): string[] =>
-  saved === null || saved === "" || options.includes(saved) ? [...options] : [...options, saved];
 
 /**
  * What is the same in every version of a notification: the type, the design of the email and whether it goes by email. It is
@@ -34,50 +25,31 @@ const withSaved = (options: readonly string[], saved: string | null): string[] =
 export function TemplateSettings({
   id,
   settings,
+  draft,
+  onDraft,
+  state,
+  onState,
   types,
   designs,
+  ai,
 }: {
   /** Any version of the notification: the backend changes the three values in all of them. */
   id: string;
+  /** What is saved, and what the person has on the screen. */
   settings: Settings;
+  draft: Settings;
+  onDraft: (settings: Settings) => void;
+  /** What the last save said. */
+  state: TemplateState | null;
+  onState: (state: TemplateState) => void;
   types: readonly string[];
   designs: readonly string[];
+  ai: AiCompletion;
 }) {
   const t = useTranslations("notification");
-  const [draft, setDraft] = useState(settings);
-  const [state, setState] = useState<TemplateState | null>(null);
   const [pending, start] = useTransition();
-  const { errorOf, top } = useTemplateErrors(state, SHOWN);
-  const dirty =
-    draft.type !== settings.type ||
-    draft.emailTemplate !== settings.emailTemplate ||
-    draft.sendEmail !== settings.sendEmail;
-  const select = (
-    name: "type" | "email_template",
-    value: string,
-    options: { value: string; label: string }[],
-    onValueChange: (value: string) => void,
-  ) => (
-    <Field
-      label={t(`fields.${name}`)}
-      error={errorOf(name)}
-      help={t(`help.${name}`)}
-      example={t(`examples.${name}`)}
-      helpLabel={t("helpMore", { field: t(`fields.${name}`) })}
-      exampleLabel={t("exampleWord")}
-    >
-      {(control) => (
-        <Select
-          id={control.id}
-          label={t(`fields.${name}`)}
-          value={value}
-          onValueChange={onValueChange}
-          options={options}
-        />
-      )}
-    </Field>
-  );
-  const sendEmail = t("fields.required_send_email");
+  const { errorOf, top } = useTemplateErrors(state, SETTINGS_SHOWN);
+  const held = isSharedSuggested(ai);
   return (
     <Card data-testid="template-settings">
       <CardHeader>
@@ -87,63 +59,31 @@ export function TemplateSettings({
         <div className="flex max-w-xl flex-col gap-5">
           <p className="m-0 text-sm text-muted">{t("versions.sharedBody")}</p>
           {top === undefined ? null : <InlineAlert tone="danger">{top}</InlineAlert>}
-          {select(
-            "type",
-            draft.type,
-            withSaved(types, settings.type).map((value) => ({ value, label: value })),
-            (type) => {
-              setDraft({ ...draft, type });
-            },
-          )}
-          {select(
-            "email_template",
-            draft.emailTemplate ?? DEFAULT_DESIGN,
-            [
-              { value: DEFAULT_DESIGN, label: t("versions.defaultDesign") },
-              ...withSaved(designs, settings.emailTemplate).map((value) => ({
-                value,
-                label: value,
-              })),
-            ],
-            (value) => {
-              setDraft({ ...draft, emailTemplate: value === DEFAULT_DESIGN ? null : value });
-            },
-          )}
-          <div className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 text-sm font-semibold">
-              {sendEmail}
-              <InfoTip
-                label={t("helpMore", { field: sendEmail })}
-                help={t("help.required_send_email")}
-              />
-            </span>
-            <Switch
-              label={sendEmail}
-              checked={draft.sendEmail}
-              onCheckedChange={(value) => {
-                setDraft({ ...draft, sendEmail: value });
-              }}
-            />
-          </div>
-          <div>
+          <SettingsFields
+            draft={draft}
+            saved={settings}
+            onChange={onDraft}
+            types={types}
+            designs={designs}
+            errorOf={errorOf}
+            ai={ai}
+          />
+          <div className="flex flex-col items-start gap-2">
             <Button
               variant="secondary"
               loading={pending}
-              disabled={!dirty}
+              disabled={sameSettings(draft, settings) || held}
               onClick={() => {
                 start(async () => {
-                  const result = await saveTemplateSettingsAction(id, {
-                    ...(draft.type === "" ? {} : { type: draft.type }),
-                    email_template: draft.emailTemplate,
-                    required_send_email: draft.sendEmail,
-                  });
-                  setState(result);
+                  const result = await saveTemplateSettingsAction(id, bodyOfSettings(draft));
+                  onState(result);
                   if (result.ok) toast({ tone: "success", title: t("versions.sharedSaved") });
                 });
               }}
             >
               {t("versions.sharedSave")}
             </Button>
+            <AiPendingNote shown={held} />
           </div>
         </div>
       </CardContent>

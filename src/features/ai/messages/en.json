@@ -128,7 +128,6 @@
         "other": "Something else"
       },
       "available": "{count, plural, one {# credit left} other {# credits left}}",
-      "readOnly": "This conversation was shared with you: you can read it, not continue it.",
       "toEnd": "Go to the end",
       "costWhy": "Why it cost this",
       "costHelp": "It read {input, number} tokens (your question, the earlier part of the conversation and the instructions) and wrote {output, number}. Each token costs what the rate of the model says, and the total is rounded up.",
@@ -268,7 +267,12 @@
       "sameQuestion": "You already asked this and it is being answered. Here it is.",
       "stillAnswering": "This conversation is still answering the question before. Wait for it, or stop it.",
       "availableOf": "You have {count, plural, one {# credit} other {# credits}} left ({percent})",
-      "availableHint": "Of the credits of this period and your packs. See the detail"
+      "availableHint": "Of the credits of this period and your packs. See the detail",
+      "modelLabel": "Model",
+      "modelCost": "{name} · ×{times}",
+      "modelHelp": "How much each question spends next to the first model of the list: ×4 spends about four times the credits of ×1. The best one is not always the dearest: try the first one and change it when the answer falls short.",
+      "modelCostWhy": "What ×1 and ×4 mean",
+      "mayBeWrong": "The AI can make mistakes. Check important information."
     },
     "sources": {
       "title": {
@@ -467,7 +471,7 @@
       },
       "noPromises": {
         "label": "No promises",
-        "hint": "Prices, discounts, refunds or deadlines only when a source of the company says them; else the team confirms."
+        "hint": "Prices, discounts, refunds, credits or deadlines only when a source of the company says them; else the team confirms."
       },
       "harmful": {
         "label": "Harmful content",
@@ -874,6 +878,105 @@
       "cut": "It is a long file: here is its beginning.",
       "cutDownload": "It is a long file: here is its beginning. Download it to read it all.",
       "noDownload": "Your role can read it here, not download it."
+    },
+    "tabs": {
+      "platform": {
+        "label": "AI of the platform",
+        "models": "Models",
+        "usage": "Usage and margin",
+        "prompts": "Prompts",
+        "search": "Search"
+      },
+      "company": {
+        "label": "AI of the company",
+        "settings": "Settings",
+        "usage": "Usage"
+      }
+    },
+    "share": {
+      "button": "Share",
+      "shared": "Shared",
+      "title": "Share this conversation",
+      "who": "Who can read it",
+      "how": {
+        "label": "How sharing works",
+        "text": "The people you choose get a notice, in the app and by email, with a button that opens it. With the whole company nobody gets one: they find it in their chat, under “Shared with me”. They all read it and cannot write in it."
+      },
+      "audience": {
+        "none": {
+          "label": "Only me",
+          "hint": "Nobody else can open it."
+        },
+        "organization": {
+          "label": "The whole company ({company})",
+          "hint": "Everybody who works in the company now, and who joins later."
+        },
+        "people": {
+          "label": "Chosen people",
+          "hint": "Only the people you mark. Each one gets a notice when you mark them."
+        }
+      },
+      "people": {
+        "find": "Find people",
+        "placeholder": "Name",
+        "list": "People of the company",
+        "nobody": "There is nobody else in the company yet.",
+        "noMatch": "Nobody has that name.",
+        "more": "These are the first ones. Write a name to find others.",
+        "full": "You can choose up to {max} people. To reach more, share it with the whole company.",
+        "choose": "Mark at least one person. Until then, only you can read it."
+      },
+      "can": "They can read it and continue in their own copy.",
+      "later": "They also see what you ask later in this conversation. Your attached files are not shared, but an answer may mention what they say.",
+      "note": "Each person pays for their own questions. You can stop sharing whenever you want.",
+      "noteFree": "You can stop sharing whenever you want.",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "done": "Done",
+      "saving": "Saving…",
+      "plan": {
+        "title": "Share conversations with your company",
+        "body": "Your plan does not include sharing. With it, the people of your company read a conversation of yours and continue in their own copy.",
+        "see": "See the plans",
+        "ask": "Ask who manages the plan of the company to change it.",
+        "close": "Close",
+        "still": "This conversation is still shared: the others can read it until you stop.",
+        "stop": "Stop sharing",
+        "stopped": "Only you can read it now."
+      },
+      "withMe": {
+        "title": "Shared with me",
+        "by": "From {name}",
+        "bySomeone": "From somebody",
+        "more": "See more"
+      },
+      "by": "Shared by {name}",
+      "bySomeone": "Shared by somebody",
+      "goOn": "You can read this conversation. To ask something, continue in your own copy: the original does not change.",
+      "goOnPaid": "You can read this conversation. To ask something, continue in your own copy: the original does not change, and only your new questions are charged to you.",
+      "onlyRead": "You can read this conversation, not write in it.",
+      "continue": "Continue in my copy",
+      "copyReady": "This is your copy. Only you can read it.",
+      "deleteToo": "The people you share it with will stop seeing it too. The copies they made stay with them.",
+      "noChart": "This answer has a chart or a table that only the person who asked can see.",
+      "emptyAnswer": "The AI wrote nothing in this answer.",
+      "hiddenPassage": "The passage is not shown: this file can only be opened by the person who attached it, in the conversation where they attached it.",
+      "closed": {
+        "title": "You can't open this conversation",
+        "body": "It may no longer be shared with you, it may have been deleted, or it may belong to another company. If you need it, ask the person who sent you the link.",
+        "back": "Go to my chat"
+      },
+      "error": {
+        "plan": "The plan of the company does not include sharing now.",
+        "people": "One of these people no longer works in the company. Take them out and try again.",
+        "gone": "This conversation is no longer shared with you, or it was deleted."
+      },
+      "told": {
+        "people": "They get a notice with a button that opens it.",
+        "organization": "Nobody gets a notice: they find it under “Shared with me”, or with the link you send them."
+      },
+      "of": "Conversation of {name}",
+      "ofSomeone": "Conversation of somebody else"
     }
   }
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { PageHeader, TabNav } from "@/components/ui";
 import { hasModule } from "@/lib/session";
+import { MY_USAGE_HREF, canSeeMyUsage } from "@/features/ai-usage";
 import { AccountCrumbs } from "./account-crumbs";
 import { loadFeatures, requireContext } from "@/features/auth/server";
 
@@ -36,6 +37,7 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
           },
         ]
       : []),
+    ...(canSeeMyUsage(context) ? [{ href: MY_USAGE_HREF, label: t("tabs.ai") }] : []),
     { href: "/account/notifications", label: t("tabs.notifications") },
     { href: "/account/preferences", label: t("tabs.preferences") },
     ...(features.PRIVACY_PAGE ? [{ href: "/account/privacy", label: t("tabs.privacy") }] : []),

@@ -1,0 +1,351 @@
+{
+  "aiPrompts": {
+    "nav": {
+      "prompts": "Prompts de la IA",
+      "search": "Búsqueda por significado"
+    },
+    "list": {
+      "title": "Prompts de la IA",
+      "description": "Lo que se le pide a cada parte de la IA. Escribe una versión nueva, pruébala con unas pocas personas y vuelve atrás en un paso.",
+      "new": "Prompt nuevo",
+      "search": "Busca un prompt",
+      "columns": {
+        "name": "Prompt",
+        "active": "Activa",
+        "test": "Prueba A/B",
+        "changed": "Cambió"
+      },
+      "none": "Ninguna todavía",
+      "version": "v{version}",
+      "noTest": "Sin prueba",
+      "testGroup": "v{version} para un grupo",
+      "testShare": "v{version} al {percent} %",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "empty": {
+        "title": "Todavía no hay prompts",
+        "body": "Los de la app aparecen aquí cuando arranca. También puedes crear los tuyos."
+      }
+    },
+    "known": {
+      "ai_chat": {
+        "name": "Chat básico",
+        "about": "Cómo responde el asistente en el chat cuando no usa archivos."
+      },
+      "ai_chat_app": {
+        "name": "Chat que usa la app",
+        "about": "Cuándo el chat puede consultar y cambiar cosas en la app por la persona."
+      },
+      "ai_chat_blended": {
+        "name": "Chat: primero tus archivos",
+        "about": "Responde primero con los archivos y la web, y con lo que sabe cuando ahí no está."
+      },
+      "ai_chat_grounded": {
+        "name": "Chat: solo tus archivos",
+        "about": "Responde solo con lo que encuentra en los archivos y la web, y dice dónde lo leyó."
+      },
+      "ai_chat_summary": {
+        "name": "Resumen de un chat largo",
+        "about": "Resume los mensajes viejos para que una conversación larga pueda seguir."
+      },
+      "ai_agents_app_task": {
+        "name": "Asistente que hace una tarea",
+        "about": "Hace en la app lo que pidió la persona, paso a paso y preguntando antes de cambiar algo."
+      },
+      "ai_agents_meeting_summary": {
+        "name": "Resumen de una reunión",
+        "about": "Saca los acuerdos y las tareas de las notas de una reunión."
+      },
+      "ai_form_complete": {
+        "name": "Completar con IA",
+        "about": "Llena un formulario con lo que la persona describe."
+      },
+      "ai_report_query": {
+        "name": "Preguntas a los reportes",
+        "about": "Convierte una pregunta en palabras en un reporte. Nunca ve los datos."
+      },
+      "ai_rules_check": {
+        "name": "Revisión de las reglas de una empresa",
+        "about": "Antes de responder, revisa que la pregunta cumpla las reglas que la empresa escribió para la IA."
+      },
+      "ai_sample_drafter": {
+        "name": "Ejemplo: redactor",
+        "about": "Escribe el primer resumen de un texto, en un párrafo."
+      },
+      "ai_sample_refiner": {
+        "name": "Ejemplo: corrector",
+        "about": "Corrige ese resumen con los problemas que se encontraron."
+      },
+      "ai_task_extractor": {
+        "name": "Tarea a partir de un texto",
+        "about": "Encuentra una tarea en un texto, con su fecha y su prioridad."
+      },
+      "evals_judge": {
+        "name": "Juez de las pruebas de calidad",
+        "about": "Le pone nota a una respuesta de la IA cuando se prueba la calidad."
+      },
+      "rag_answer": {
+        "name": "Respuesta con los archivos",
+        "about": "Responde una pregunta solo con los archivos, y dice dónde lo leyó."
+      }
+    },
+    "dialog": {
+      "new": "Prompt nuevo",
+      "newBody": "Para una parte de tu app que conecta el desarrollador. Después escribes su primera versión.",
+      "edit": "Editar para qué sirve",
+      "key": "Identificador",
+      "keyHelp": "El nombre con el que lo pide el código de la app. Después no se puede cambiar: acuérdalo con el desarrollador.",
+      "keyHint": "Palabras en minúscula y sin espacios, unidas con puntos.",
+      "keyShown": "En la lista: {name}",
+      "keyWrong": "Usa solo minúsculas sin tildes, números, puntos y guiones bajos, y empieza con una letra.",
+      "helpLabel": "Más sobre {name}",
+      "example": "Ejemplo",
+      "about": "Para qué sirve",
+      "aboutHint": "Una frase, para quien lee la lista. Ejemplo: responde los mensajes de soporte.",
+      "cancel": "Cancelar",
+      "create": "Crear y escribirlo",
+      "save": "Guardar"
+    },
+    "errors": {
+      "changed": "Otra persona acaba de cambiar qué versión responde. Mira cómo quedó y decide de nuevo.",
+      "gone": "Este prompt o esta versión ya no existe. Vuelve a la lista.",
+      "conflict": {
+        "create": "Ya hay un prompt con este identificador. Usa otro.",
+        "write": "Otra persona publicó este borrador, así que ya no puede cambiar. Guarda lo que escribiste como una versión nueva.",
+        "decide": "No se puede hacer con las versiones como están ahora. Recarga la página e inténtalo de nuevo.",
+        "preview": "Esta versión no se puede mostrar ahora. Recarga la página e inténtalo de nuevo."
+      },
+      "invalid": {
+        "create": "El identificador o la descripción no son válidos. Revísalos e inténtalo de nuevo.",
+        "write": "No se aceptó el texto. Puede tener dentro una contraseña o una clave, o un espacio por llenar escrito de dos maneras.",
+        "decide": "Este cambio no es posible. Recarga la página e inténtalo de nuevo.",
+        "preview": "Falta algo para escribir el texto. Llena los espacios e inténtalo de nuevo."
+      }
+    },
+    "diff": {
+      "label": "Lo que cambia, línea por línea",
+      "none": "El texto es igual en las dos.",
+      "removed": "Quitado:",
+      "added": "Agregado:",
+      "gap": "Ver {count, plural, one {# línea} other {# líneas}} sin cambios"
+    },
+    "results": {
+      "title": "Últimos {days} días",
+      "helpLabel": "Más sobre estos números",
+      "help": "Útil: de las personas que votaron, cuántas marcaron la respuesta como útil. Créditos por respuesta: lo que gasta una respuesta en promedio. Tiempo: lo que tarda en promedio. Con los tres ves si la versión nueva es mejor, cuesta más o es más lenta.",
+      "helpPlain": "Útil: de las personas que votaron, cuántas marcaron la respuesta como útil. Tiempo: lo que tarda una respuesta en promedio.",
+      "helpExample": "82 % de 140 votos son 115 respuestas útiles.",
+      "example": "Ejemplo",
+      "version": "Versión",
+      "useful": "Útil",
+      "credits": "Créditos por respuesta",
+      "answers": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "v": "v{version}",
+      "group": "Un grupo que elige la app",
+      "share": "{share} de las personas",
+      "noVotes": "Sin votos aún",
+      "votes": "{count, plural, one {# voto} other {# votos}}",
+      "unavailable": "Ahora no se pueden leer los números. Igual puedes trabajar con las versiones.",
+      "early": "Todavía hay pocos votos: espera al menos {votes} en cada versión antes de decidir.",
+      "time": "Tiempo"
+    },
+    "now": {
+      "title": "Quién responde ahora",
+      "nobody": "Todavía no hay una versión publicada, así que la app no tiene qué usar aquí. Publica una cuando esté lista.",
+      "one": "v{version} responde a todos.",
+      "group": "v{test} está a prueba con un grupo que elige la app. v{version} responde al resto.",
+      "share": "v{test} está a prueba con el {percent} % de las personas. v{version} responde al resto.",
+      "publish": "Publicar v{version} para todos",
+      "changeTest": "Cambiar el porcentaje",
+      "stop": "Parar la prueba",
+      "back": "Volver a v{version}",
+      "readOnly": "Puedes leerlo. Para publicar o probar una versión, pídelo a quien administra la IA."
+    },
+    "blanks": {
+      "new": "Esta versión le pide a la app {names}, y la que responde ahora no. Si el desarrollador todavía no lo ha conectado, la IA dejará de responder."
+    },
+    "change": {
+      "cancel": "Cancelar",
+      "everybody": {
+        "companies": "Desde ahora v{version} responde a todas las personas de todas las empresas que usan la app.",
+        "app": "Desde ahora v{version} responde a todos los que usan la app."
+      },
+      "testEnds": "La prueba termina.",
+      "otherTestEnds": "La prueba de v{version} termina: esas personas también pasan a v{active}.",
+      "publish": {
+        "title": "¿Publicar v{version} para todos?",
+        "confirm": "Publicar v{version}",
+        "done": "v{version} ya responde a todos",
+        "old": "v{active} deja de responder. Puedes volver a ella en un paso.",
+        "closed": "Deja de ser un borrador: para cambiarla después, escribe otra versión."
+      },
+      "back": {
+        "title": "¿Volver a v{version}?",
+        "confirm": "Volver a v{version}",
+        "done": "v{version} vuelve a responder a todos",
+        "old": "v{active} deja de responder. Se queda en el historial y puedes publicarla de nuevo."
+      },
+      "stop": {
+        "title": "¿Parar la prueba de v{version}?",
+        "confirm": "Parar la prueba",
+        "done": "La prueba de v{version} terminó",
+        "share": "El {percent} % de las personas que tenía v{version} vuelve a v{active}. Los demás no notan nada.",
+        "group": "El grupo que tenía v{version} vuelve a v{active}. Los demás no notan nada.",
+        "kept": "v{version} y sus resultados se quedan aquí, para probarla o publicarla después."
+      }
+    },
+    "test": {
+      "title": "Probar una versión",
+      "changeTitle": "Cambiar la prueba",
+      "body": "Una parte de las personas la recibe y el resto sigue con la de hoy. Cada persona recibe siempre la misma.",
+      "version": "Versión a probar",
+      "draft": "v{version} (borrador)",
+      "published": "v{version}",
+      "percent": "Personas que la reciben, en porcentaje",
+      "percentHelp": "Cuántas de cada 100 personas usan esta versión. Empieza con pocas y súbelo cuando los resultados sean buenos.",
+      "percentExample": "con 10, si 200 personas usan la IA, unas 20 reciben la nueva.",
+      "percentHint": "{percent} de cada 100 personas reciben v{version}. El resto sigue con v{active}.",
+      "percentWrong": "Escribe un número entero de 1 a {max}. Para todos, publica la versión.",
+      "helpLabel": "Más sobre {name}",
+      "example": "Ejemplo",
+      "share": "{percent} %",
+      "closes": "v{version} es un borrador. Al empezar la prueba ya no puede cambiar, para que los resultados sean de un solo texto.",
+      "cancel": "Cancelar",
+      "start": "Empezar la prueba",
+      "save": "Guardar el cambio",
+      "done": "v{version} está a prueba con el {percent} % de las personas"
+    },
+    "state": {
+      "active": "Activa",
+      "test": "A prueba",
+      "draft": "Borrador",
+      "published": "En el historial",
+      "archived": "Archivada"
+    },
+    "versions": {
+      "title": "Versiones",
+      "v": "v{version}",
+      "fromApp": "vino con la app",
+      "all": "Ver las {count} versiones",
+      "writtenBy": "La escribió {name}, {date}",
+      "publishedBy": "La publicó {name}, {date}"
+    },
+    "changes": {
+      "alone": "Es la única versión: no hay con qué compararla.",
+      "usual": "lo normal",
+      "creativity": "Creatividad: antes {before}, ahora {after}",
+      "model": "Modelo: antes {before}, ahora {after}",
+      "shape": "También cambia la forma de la respuesta (la decide el desarrollador).",
+      "compare": "Comparar con",
+      "active": "v{version} (activa)",
+      "v": "v{version}",
+      "legend": "Con − lo que decía v{before}, con + lo que dice v{after}."
+    },
+    "preview": {
+      "body": "Llena un ejemplo y mira el texto que recibiría la IA. No gasta nada.",
+      "noBlanks": "Esta versión no tiene nada por llenar: la IA recibe este texto tal cual.",
+      "goesIn": "Va donde el texto dice {blank}",
+      "show": "Ver el texto",
+      "result": "Lo que recibiría la IA"
+    },
+    "text": {
+      "copy": "Copiar el texto",
+      "copied": "Copiado"
+    },
+    "version": {
+      "title": "Versión {version}",
+      "edit": "Editar el borrador",
+      "write": "Versión nueva desde v{version}",
+      "test": "Probarla",
+      "publish": "Publicar v{version} para todos",
+      "tabs": {
+        "label": "Versión {version}",
+        "changes": "Cambios",
+        "text": "Texto completo",
+        "preview": "Vista previa"
+      }
+    },
+    "page": {
+      "emptyTitle": "Todavía no tiene texto",
+      "emptyBody": "Escribe la primera versión: se guarda como borrador y la publicas cuando esté lista.",
+      "writeFirst": "Escribir la primera versión"
+    },
+    "editor": {
+      "draft": "Editar v{version}",
+      "from": "Versión nueva desde v{version}",
+      "first": "Primera versión",
+      "body": "Se guarda como borrador. Nadie la recibe hasta que la pruebes o la publiques.",
+      "restored": "Aquí está lo que estabas escribiendo y no guardaste.",
+      "discard": "Descartarlo y empezar de nuevo",
+      "text": "Lo que se le pide a la IA",
+      "textHelp": "Escríbelo como le explicarías el trabajo a una persona. Lo que va entre dos llaves lo llena la app cada vez.",
+      "textExample": "Responde al cliente en dos frases. La pregunta: {blank}",
+      "noBlanks": "La app no llena nada en este texto.",
+      "blanks": "La app llena: {names}",
+      "mixed": "{names} está escrito con dos llaves y con tres. Usa la misma manera en todo el texto.",
+      "long": "El texto es demasiado largo: el máximo son {max, number} caracteres.",
+      "empty": "Escribe qué tiene que hacer la IA.",
+      "notes": "Qué cambiaste",
+      "notesHint": "Opcional. Ayuda a distinguir las versiones. Ejemplo: respuestas más cortas.",
+      "creativity": "Creatividad",
+      "creativityHelp": "De 0 a 2. Con 0 la IA responde casi igual cada vez, bueno para datos. Con más, varía y sorprende más.",
+      "creativityExample": "0 para sacar una fecha de un texto, 0,8 para escribir un anuncio.",
+      "creativityHint": "Déjala vacía para usar la normal.",
+      "helpLabel": "Más sobre {name}",
+      "example": "Ejemplo",
+      "saved": "Borrador v{version} guardado",
+      "saveNew": "Guardar como versión nueva",
+      "kept": "Lo que escribes se queda en esta pestaña hasta que lo guardes.",
+      "close": "Cerrar",
+      "save": "Guardar el borrador"
+    },
+    "search": {
+      "title": "Búsqueda por significado",
+      "description": "Cómo la IA encuentra la parte correcta de los archivos, aunque la pregunta use otras palabras.",
+      "helpLabel": "Más sobre {name}",
+      "model": {
+        "title": "Modelo que prepara los textos",
+        "local": "En tu servidor, gratis",
+        "provider": "De un proveedor: cobra y los textos salen",
+        "trial": "Solo para probar la app",
+        "help": "Lee cada pedazo de un archivo y anota su significado, para encontrarlo después. No es el modelo que responde."
+      },
+      "ready": {
+        "title": "Pedazos listos",
+        "detail": "Se encuentran por su significado",
+        "since": "Última reconstrucción: {date}",
+        "help": "Cada archivo se corta en pedazos de unos párrafos, y la IA lee solo los que ayudan. Un archivo de 10 páginas tiene unos 20."
+      },
+      "pending": {
+        "title": "Pendientes",
+        "none": "Todo está listo",
+        "detail": "Mientras tanto se encuentran por sus palabras",
+        "help": "Pedazos que todavía esperan su turno. No se pierden: la búsqueda los encuentra por sus palabras exactas hasta que estén listos.",
+        "unknown": "Se sabe después de la primera vez"
+      },
+      "trial": "Este modelo es solo para probar la app: no entiende el significado. Pide al desarrollador que ponga el modelo local, que es gratis.",
+      "index": {
+        "title": "El índice",
+        "body": "Los archivos nuevos entran solos. Reconstrúyelo cuando el desarrollador cambie el modelo, o cuando la IA no encuentre algo que sí está en un archivo.",
+        "progress": "Reconstruyendo el índice",
+        "counting": "Contando los pedazos.",
+        "running": "{done} de {total} pedazos.",
+        "left": "{minutes, plural, one {Falta # minuto} other {Faltan # minutos}}, más o menos.",
+        "background": "Sigue en segundo plano aunque cierres la página.",
+        "failed": "La última vez se detuvo a medias, en {done} de {total} pedazos. Lo listo se queda: reconstrúyelo para seguir. Si se detiene otra vez, avisa al desarrollador.",
+        "rebuild": "Reconstruir el índice",
+        "never": "El índice nunca se ha construido con este modelo. Reconstrúyelo para que los archivos se encuentren por su significado."
+      },
+      "confirm": {
+        "title": "¿Reconstruir el índice?",
+        "body": "Recorre todos los pedazos de todos los archivos y prepara los que falten. No borra ningún archivo.",
+        "meanwhile": "Mientras tanto la búsqueda sigue funcionando para todos.",
+        "time": "Tarda de unos minutos a unas horas, según cuántos archivos haya.",
+        "lastTime": "La última vez tardó {minutes, plural, one {# minuto} other {# minutos}}. Con un modelo nuevo puede tardar más, porque prepara todo otra vez.",
+        "cost": "Los textos van al proveedor del modelo, y cobra por lo que falte.",
+        "cancel": "Cancelar"
+      },
+      "started": "La reconstrucción empezó"
+    }
+  }
+}

@@ -15,7 +15,8 @@
       "companiesPending": "Companies ({count, plural, one {# pending invitation} other {# pending invitations}})",
       "preferences": "Preferences",
       "privacy": "Privacy",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "ai": "AI usage"
     },
     "status": {
       "invalid": "Check what you typed and try again.",
@@ -179,6 +180,17 @@
     "role": {
       "title": "Your role",
       "description": "What you can see and do here depends on it."
+    },
+    "notices": {
+      "title": "What to receive",
+      "description": "Choose how each kind of notice reaches you. The ones with a lock always arrive.",
+      "channel": {
+        "email": "Email",
+        "inApp": "In the app"
+      },
+      "always": "Always",
+      "switch": "{topic}: {channel}",
+      "failed": "We could not save it. Try again."
     }
   }
 }

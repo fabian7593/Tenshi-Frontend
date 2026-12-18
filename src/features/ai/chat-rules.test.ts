@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { blocksOf, inlineOf } from "./answer-blocks";
+import { byDay } from "./by-day";
 import {
   cardsOf,
-  byDay,
   contextNear,
   contextTone,
   summaryIndex,

@@ -69,7 +69,7 @@
       "action_text": "Empezar",
       "language": "es"
     },
-    "new": "Nuevo registro",
+    "new": "Notificación nueva",
     "newDescription": "Completa los campos y guarda. Escribe los textos en el idioma principal de la plataforma.",
     "requiredNote": "Los campos con * son obligatorios.",
     "editTitle": "Editar registro",
@@ -103,7 +103,8 @@
         "code_immutable": "El código de una notificación no se puede cambiar después de crearla.",
         "system_notification": "Una notificación del sistema conserva al menos una versión.",
         "version_exists": "Ya existe una notificación con este código en ese idioma.",
-        "invalid_language": "Ese idioma no está activo en la plataforma. Recarga la página para ver los activos."
+        "invalid_language": "Ese idioma no está activo en la plataforma. Recarga la página para ver los activos.",
+        "code_exists": "Ya existe una notificación con este código. Elige otro, o abre esa en la lista para agregarle un idioma."
       }
     },
     "versions": {
@@ -129,7 +130,18 @@
       "sharedBody": "Un cambio aquí se aplica a todas las versiones.",
       "sharedSave": "Guardar",
       "sharedSaved": "Guardado en todas las versiones",
-      "defaultDesign": "El diseño por defecto"
+      "defaultDesign": "El diseño por defecto",
+      "saveAll": "Guardar todo",
+      "unsavedCount": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}",
+      "allSaved": "Se guardó todo",
+      "aiExample": "Dale la bienvenida a los clientes nuevos de Panadería Luna y cuéntales que el pan tiene 10 % de descuento esta semana",
+      "newDescription": "Escríbela una vez para todos los idiomas de la plataforma. Cada persona la recibe en el suyo.",
+      "required": "obligatorio",
+      "optional": "opcional",
+      "otherLanguage": "Si dejas este idioma vacío, su gente recibe la versión en {language}.",
+      "created": "Notificación creada",
+      "partly": "Se guardó: {languages}. El siguiente no: corrígelo aquí y vuelve a pulsar el botón.",
+      "createRest": "Guardar el resto"
     },
     "notice": {
       "description": "La plataforma manda este aviso sola. Deja su texto original o escribe el tuyo.",
@@ -181,7 +193,8 @@
       "emptyBody": "Las notificaciones nuevas aparecerán aquí.",
       "error": "No se pudieron cargar las notificaciones.",
       "retry": "Reintentar",
-      "list": "Tus notificaciones"
+      "list": "Tus notificaciones",
+      "choose": "Elegir qué recibir"
     }
   }
 }

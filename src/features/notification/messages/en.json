@@ -69,7 +69,7 @@
       "action_text": "Get started",
       "language": "en"
     },
-    "new": "New record",
+    "new": "New notification",
     "newDescription": "Fill in the fields and save. Write the texts in the default language of the platform.",
     "requiredNote": "Fields marked with * are required.",
     "editTitle": "Edit record",
@@ -103,7 +103,8 @@
         "code_immutable": "The code of a notification cannot be changed after it is created.",
         "system_notification": "A system notification keeps at least one version.",
         "version_exists": "There is already a notification with this code in that language.",
-        "invalid_language": "That language is not active on the platform. Reload the page to see the active ones."
+        "invalid_language": "That language is not active on the platform. Reload the page to see the active ones.",
+        "code_exists": "There is already a notification with this code. Choose another one, or open that one in the list to add a language."
       }
     },
     "versions": {
@@ -129,7 +130,18 @@
       "sharedBody": "A change here applies to all the versions.",
       "sharedSave": "Save",
       "sharedSaved": "Saved in all the versions",
-      "defaultDesign": "The default design"
+      "defaultDesign": "The default design",
+      "saveAll": "Save everything",
+      "unsavedCount": "{count, plural, one {# change is not saved yet} other {# changes are not saved yet}}",
+      "allSaved": "Everything was saved",
+      "aiExample": "Welcome the new clients of Panadería Luna and tell them that bread is 10% off this week",
+      "newDescription": "Write it once for every language of the platform. Each person gets it in theirs.",
+      "required": "required",
+      "optional": "optional",
+      "otherLanguage": "Leave this language empty and its people get the one in {language}.",
+      "created": "Notification created",
+      "partly": "Saved: {languages}. The next one was not saved: fix it here and press the button again.",
+      "createRest": "Save the rest"
     },
     "notice": {
       "description": "The platform sends this notice by itself. Leave its original text, or write yours.",
@@ -181,7 +193,8 @@
       "emptyBody": "New notifications will show up here.",
       "error": "The notifications could not be loaded.",
       "retry": "Try again",
-      "list": "Your notifications"
+      "list": "Your notifications",
+      "choose": "Choose what to receive"
     }
   }
 }

@@ -128,7 +128,6 @@
         "other": "Otra cosa"
       },
       "available": "{count, plural, one {Te queda # crédito} other {Te quedan # créditos}}",
-      "readOnly": "Esta conversación se compartió contigo: puedes leerla, no continuarla.",
       "toEnd": "Ir al final",
       "costWhy": "Por qué costó esto",
       "costHelp": "Leyó {input, number} tokens (tu pregunta, lo anterior de la conversación y las instrucciones) y escribió {output, number}. Cada token cuesta lo que dice la tarifa del modelo, y el total se redondea hacia arriba.",
@@ -183,7 +182,7 @@
         "summarize": "Resumir y seguir",
         "cost": "Unos {count, plural, one {# crédito} other {# créditos}}",
         "free": "Gratis",
-        "costInline": "unos {count, plural, one {# crédito} other {# créditos}}",
+        "costInline": "cerca de {count, plural, one {# crédito} other {# créditos}}",
         "freeInline": "gratis",
         "nothing": "Todavía no hay nada que resumir: los últimos mensajes siempre quedan como están.",
         "near": "Esta conversación está casi llena. Al seguir, la IA resumirá los mensajes más viejos ({cost}).",
@@ -268,7 +267,12 @@
       "sameQuestion": "Ya preguntaste esto y se está respondiendo. Aquí lo tienes.",
       "stillAnswering": "Esta conversación todavía responde la pregunta anterior. Espera a que termine o detenla.",
       "availableOf": "{count, plural, one {Te queda # crédito} other {Te quedan # créditos}} ({percent})",
-      "availableHint": "De los créditos de este período y tus paquetes. Ver el detalle"
+      "availableHint": "De los créditos de este período y tus paquetes. Ver el detalle",
+      "modelLabel": "Modelo",
+      "modelCost": "{name} · ×{times}",
+      "modelHelp": "Cuánto gasta cada pregunta al lado del primer modelo de la lista: ×4 gasta unas cuatro veces los créditos de ×1. El mejor no siempre es el más caro: prueba el primero y cámbialo cuando la respuesta se quede corta.",
+      "modelCostWhy": "Qué significan ×1 y ×4",
+      "mayBeWrong": "La IA puede equivocarse. Revisa los datos importantes."
     },
     "sources": {
       "title": {
@@ -467,7 +471,7 @@
       },
       "noPromises": {
         "label": "Sin promesas",
-        "hint": "Precios, descuentos, reembolsos o plazos solo cuando una fuente de la empresa los dice; si no, confirma el equipo."
+        "hint": "Precios, descuentos, reembolsos, créditos o plazos solo cuando una fuente de la empresa los dice; si no, confirma el equipo."
       },
       "harmful": {
         "label": "Contenido dañino",
@@ -528,7 +532,7 @@
         "waiting": "Ejecuciones, {count, plural, one {# te espera} other {# te esperan}}",
         "tasks": "Tareas"
       },
-      "about": "Unos {credits, plural, one {# crédito} other {# créditos}}",
+      "about": "Cerca de {credits, plural, one {# crédito} other {# créditos}}",
       "asksApproval": "Pide aprobación",
       "use": "Usar",
       "useLabel": "Usar {title}",
@@ -874,6 +878,105 @@
       "cut": "Es un archivo largo: aquí está el comienzo.",
       "cutDownload": "Es un archivo largo: aquí está el comienzo. Descárgalo para leerlo completo.",
       "noDownload": "Tu rol puede leerlo aquí, no descargarlo."
+    },
+    "tabs": {
+      "platform": {
+        "label": "IA de la plataforma",
+        "models": "Modelos",
+        "usage": "Uso y margen",
+        "prompts": "Prompts",
+        "search": "Búsqueda"
+      },
+      "company": {
+        "label": "IA de la empresa",
+        "settings": "Ajustes",
+        "usage": "Uso"
+      }
+    },
+    "share": {
+      "button": "Compartir",
+      "shared": "Compartida",
+      "title": "Compartir esta conversación",
+      "who": "Quién puede leerla",
+      "how": {
+        "label": "Cómo funciona compartir",
+        "text": "Las personas que elijas reciben un aviso, en la app y por correo, con un botón que la abre. Con toda la empresa nadie recibe aviso: la encuentran en su chat, en «Compartidas conmigo». Todas la leen y no pueden escribir en ella."
+      },
+      "audience": {
+        "none": {
+          "label": "Solo yo",
+          "hint": "Nadie más puede abrirla."
+        },
+        "organization": {
+          "label": "Toda la empresa ({company})",
+          "hint": "Todas las personas que trabajan hoy en la empresa y las que entren después."
+        },
+        "people": {
+          "label": "Personas elegidas",
+          "hint": "Solo las personas que marques. A cada una le llega un aviso cuando la marcas."
+        }
+      },
+      "people": {
+        "find": "Buscar personas",
+        "placeholder": "Nombre",
+        "list": "Personas de la empresa",
+        "nobody": "Todavía no hay nadie más en la empresa.",
+        "noMatch": "Nadie tiene ese nombre.",
+        "more": "Estas son las primeras. Escribe un nombre para encontrar otras.",
+        "full": "Puedes elegir hasta {max} personas. Para llegar a más, compártela con toda la empresa.",
+        "choose": "Marca al menos una persona. Mientras tanto, solo tú puedes leerla."
+      },
+      "can": "Pueden leerla y seguir en su propia copia.",
+      "later": "También ven lo que preguntes después en esta conversación. Tus archivos adjuntos no se comparten, pero una respuesta puede mencionar lo que dicen.",
+      "note": "Cada persona paga sus propias preguntas. Puedes dejar de compartir cuando quieras.",
+      "noteFree": "Puedes dejar de compartir cuando quieras.",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado",
+      "done": "Listo",
+      "saving": "Guardando…",
+      "plan": {
+        "title": "Comparte conversaciones con tu empresa",
+        "body": "Tu plan no incluye compartir. Con esta función, las personas de tu empresa leen una conversación tuya y siguen en su propia copia.",
+        "see": "Ver los planes",
+        "ask": "Pide a quien maneja el plan de la empresa que lo cambie.",
+        "close": "Cerrar",
+        "still": "Esta conversación sigue compartida: las demás personas pueden leerla hasta que dejes de compartirla.",
+        "stop": "Dejar de compartir",
+        "stopped": "Ahora solo tú puedes leerla."
+      },
+      "withMe": {
+        "title": "Compartidas conmigo",
+        "by": "De {name}",
+        "bySomeone": "De alguien",
+        "more": "Ver más"
+      },
+      "by": "Compartida por {name}",
+      "bySomeone": "Compartida por alguien",
+      "goOn": "Puedes leer esta conversación. Para preguntar algo, sigue en tu propia copia: la original no cambia.",
+      "goOnPaid": "Puedes leer esta conversación. Para preguntar algo, sigue en tu propia copia: la original no cambia y solo se te cobran tus preguntas nuevas.",
+      "onlyRead": "Puedes leer esta conversación, no escribir en ella.",
+      "continue": "Seguir en mi copia",
+      "copyReady": "Esta es tu copia. Solo tú puedes leerla.",
+      "deleteToo": "Las personas con quienes la compartes también dejarán de verla. Las copias que hicieron se quedan con ellas.",
+      "noChart": "Esta respuesta tiene un gráfico o una tabla que solo ve quien hizo la pregunta.",
+      "emptyAnswer": "La IA no escribió nada en esta respuesta.",
+      "hiddenPassage": "El fragmento no se muestra: este archivo solo lo puede abrir quien lo adjuntó, en la conversación donde lo adjuntó.",
+      "closed": {
+        "title": "No puedes abrir esta conversación",
+        "body": "Puede que ya no la compartan contigo, que se haya borrado o que sea de otra empresa. Si la necesitas, pídesela a quien te envió el enlace.",
+        "back": "Ir a mi chat"
+      },
+      "error": {
+        "plan": "El plan de la empresa ya no incluye compartir.",
+        "people": "Una de estas personas ya no trabaja en la empresa. Quítala y vuelve a intentarlo.",
+        "gone": "Esta conversación ya no se comparte contigo o se borró."
+      },
+      "told": {
+        "people": "Les llega un aviso con un botón que la abre.",
+        "organization": "Nadie recibe un aviso: la encuentran en «Compartidas conmigo» o con el enlace que les envíes."
+      },
+      "of": "Conversación de {name}",
+      "ofSomeone": "Conversación de otra persona"
     }
   }
 }

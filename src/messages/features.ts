@@ -27,6 +27,10 @@ export const featureMessageLoaders: Record<Language, readonly Loader[]> = {
     async () => (await import("../features/ai/messages/en.json")).default,
     async () => (await import("../features/reports/messages/en.json")).default,
     async () => (await import("../features/schedules/messages/en.json")).default,
+    async () => (await import("../features/ai-usage/messages/en.json")).default,
+    async () => (await import("../features/ai-prompts/messages/en.json")).default,
+    async () => (await import("../features/ai-search/messages/en.json")).default,
+    async () => (await import("../features/ai-complete/messages/en.json")).default,
   ],
   es: [
     async () => (await import("../features/auth/messages/es.json")).default,
@@ -46,6 +50,10 @@ export const featureMessageLoaders: Record<Language, readonly Loader[]> = {
     async () => (await import("../features/ai/messages/es.json")).default,
     async () => (await import("../features/reports/messages/es.json")).default,
     async () => (await import("../features/schedules/messages/es.json")).default,
+    async () => (await import("../features/ai-usage/messages/es.json")).default,
+    async () => (await import("../features/ai-prompts/messages/es.json")).default,
+    async () => (await import("../features/ai-search/messages/es.json")).default,
+    async () => (await import("../features/ai-complete/messages/es.json")).default,
   ],
   "pt-BR": [
     async () => (await import("../features/auth/messages/pt-BR.json")).default,
@@ -65,6 +73,10 @@ export const featureMessageLoaders: Record<Language, readonly Loader[]> = {
     async () => (await import("../features/ai/messages/pt-BR.json")).default,
     async () => (await import("../features/reports/messages/pt-BR.json")).default,
     async () => (await import("../features/schedules/messages/pt-BR.json")).default,
+    async () => (await import("../features/ai-usage/messages/pt-BR.json")).default,
+    async () => (await import("../features/ai-prompts/messages/pt-BR.json")).default,
+    async () => (await import("../features/ai-search/messages/pt-BR.json")).default,
+    async () => (await import("../features/ai-complete/messages/pt-BR.json")).default,
   ],
   "zh-CN": [
     async () => (await import("../features/auth/messages/zh-CN.json")).default,
@@ -84,6 +96,10 @@ export const featureMessageLoaders: Record<Language, readonly Loader[]> = {
     async () => (await import("../features/ai/messages/zh-CN.json")).default,
     async () => (await import("../features/reports/messages/zh-CN.json")).default,
     async () => (await import("../features/schedules/messages/zh-CN.json")).default,
+    async () => (await import("../features/ai-usage/messages/zh-CN.json")).default,
+    async () => (await import("../features/ai-prompts/messages/zh-CN.json")).default,
+    async () => (await import("../features/ai-search/messages/zh-CN.json")).default,
+    async () => (await import("../features/ai-complete/messages/zh-CN.json")).default,
   ],
   ja: [
     async () => (await import("../features/auth/messages/ja.json")).default,
@@ -103,5 +119,9 @@ export const featureMessageLoaders: Record<Language, readonly Loader[]> = {
     async () => (await import("../features/ai/messages/ja.json")).default,
     async () => (await import("../features/reports/messages/ja.json")).default,
     async () => (await import("../features/schedules/messages/ja.json")).default,
+    async () => (await import("../features/ai-usage/messages/ja.json")).default,
+    async () => (await import("../features/ai-prompts/messages/ja.json")).default,
+    async () => (await import("../features/ai-search/messages/ja.json")).default,
+    async () => (await import("../features/ai-complete/messages/ja.json")).default,
   ],
 };

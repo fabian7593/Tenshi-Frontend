@@ -61,7 +61,13 @@ _Ejemplo._ A Acme le quedan 3 créditos y Ana pide algo que necesita 12. Ana ve 
 
 **¿Y los de seguridad?** «Tu contraseña cambió», un correo nuevo, 2FA apagado o una cuenta bloqueada van **solo por correo**, nunca en la campana: si entró alguien más, la campana es lo primero que vería y limpiaría. Nadie puede apagarlos.
 
-**¿Una persona puede elegir cuáles recibir?** Sí, en el backend (`notification_channels` en `PUT /me/preferences`, por aviso y por canal). La plantilla todavía **no tiene una pantalla** para eso: si tus clientes la piden, hazla sobre esa ruta. La lista completa, con el ajuste de cada aviso, está en la guía «Notificaciones y correo» del backend, en «¿Qué avisos manda tu SaaS?».
+**¿Una persona puede elegir cuáles recibir?** Sí, en **Cuenta > Preferencias**, en la tarjeta **Qué recibir**; la página de la campana tiene un enlace. Hay una línea por tema (pagos, tu plan, créditos de IA, tus empresas, tareas programadas, lo que comparten contigo, mensajes) con dos interruptores: **Correo** y **En la app**. Cada persona ve solo los temas que le pueden llegar: quien no paga no tiene pagos, y los de la plataforma son para su gente.
+
+Un **candado** dice lo que no se puede apagar: los correos de seguridad, y la línea en la campana de todo lo que es de dinero o de accesos. Así nadie se pierde un cobro que falló por un interruptor que tocó hace meses, y quien no quiere el correo lo apaga. GitHub y Vercel hacen lo mismo: temas, canales y unos pocos que siempre llegan.
+
+_Ejemplo._ Luis es dueño de tres empresas y recibe muchos correos. Apaga el correo de **Créditos de IA** y el de **Tu plan**, y deja el de **Pagos**. La campana le sigue avisando de todo.
+
+La lista completa, con el ajuste de cada aviso, está en la guía «Notificaciones y correo» del backend, en «¿Qué avisos manda tu SaaS?».
 
 ## Las notificaciones de tu plataforma
 
@@ -81,6 +87,10 @@ todavía no tiene versión. Abre en la pestaña de **tu** idioma; una fila de la
 2. Cambia los textos y pulsa **Guardar esta versión**. Solo cambia ese idioma.
 3. Pulsa **Enviarme una de prueba** para recibir tú esa versión, en tu correo y en tu campana. La prueba envía lo que está
    guardado, así que el botón espera a que guardes.
+
+**Una nueva se escribe en todos los idiomas a la vez:** una pestaña por cada uno, con el idioma por defecto obligatorio y los demás
+opcionales, y **Crear** los guarda juntos. Cuando cambias varios idiomas de una que ya existe, **Guardar todo** hace lo mismo. Si tu
+plataforma tiene la IA, [Completar con IA](ai-complete.md) los escribe todos a partir de una frase, y tú decides qué se queda.
 
 **¿Qué recibe una persona si su idioma no tiene versión?** La del idioma por defecto; si no existe, la primera que se escribió.
 Nadie se queda sin el mensaje, así que puedes empezar con un idioma y traducir después.

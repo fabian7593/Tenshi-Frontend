@@ -6,6 +6,7 @@ import { requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { ModelExams } from "./components/model-exams";
 import { getExams } from "./dal/exams";
+import { PlatformAiTabs } from "./platform-tabs";
 
 const HREF = "/platform/ai";
 
@@ -22,6 +23,7 @@ export async function PlatformAiPage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} crumbs={await pageCrumbs(HREF)} />
+      <PlatformAiTabs />
       {exams.ok ? (
         <div className="flex flex-col gap-4">
           <InlineAlert tone={exams.value.mode === "required" ? "info" : "warning"}>

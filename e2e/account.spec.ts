@@ -297,3 +297,28 @@ test("the role shows under the email of the account menu and, with what it can d
     "Only the people who manage the team of this company can change it.",
   );
 });
+
+test.describe("which notices to receive", () => {
+  test("a person turns off the email of the payments and it stays off", async ({ page }) => {
+    await signIn(page, USERS.client);
+    await open(page, "/account/notifications");
+    await page.getByRole("link", { name: "Choose what to receive" }).click();
+    const card = page.locator("#notices");
+    await expect(card.getByText("Security", { exact: true })).toBeVisible();
+    // Security has no switch: nobody can turn it off
+    await expect(card.locator('[data-topic="security"]').getByRole("switch")).toHaveCount(0);
+    const email = card.getByRole("switch", { name: "Payments: Email" });
+    await expect(email).toHaveAttribute("aria-checked", "true");
+    await email.click();
+    await expect(email).toHaveAttribute("aria-checked", "false");
+    await page.reload();
+    await expect(card.getByRole("switch", { name: "Payments: Email" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await expect(card.getByRole("switch", { name: "Messages: Email" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+});

@@ -1,8 +1,8 @@
 # AI: chat, levels, plans and monthly caps
 
 The chat, the files the AI reads, the agents and the tasks; how much AI a company may use, what each plan brings of it, and who in
-the company spends it. This page grows with phase 3 (the usage comes next). Everything here is **optional**: an app without the module
-`ai` shows none of it, with no empty menu and no dead address. What runs by itself at an hour is in [Scheduled](schedules.md).
+the company spends it. This page grows with phase 3 (how much was used and what it cost: [The use and the cost of the AI](ai-usage.md); what the AI is told and how it searches: [The prompts of the AI](ai-prompts.md)). Everything here is **optional**: an app without the module
+`ai` shows none of it, with no empty menu and no dead address. What runs by itself at an hour is in [Scheduled](schedules.md). Outside the chat, the AI is also in [Ctrl+K](ai-search.md) and [inside a form](ai-complete.md).
 
 | Switch (backend)                     | What it turns on                                                       | Menu and screens                                                                           |
 | ------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -16,11 +16,13 @@ the company spends it. This page grows with phase 3 (the usage comes next). Ever
 | `AI.MARGIN.PLAN_MAX_PERCENT` (35)    | the most of the price of a plan its AI may cost in the worst case      | the limit of the check in the plan editor                                                  |
 | `AI.FEATURES.CHAT` = `false`         | no chat                                                                | no **Chat** in the menu, `/ai/chat` is a 404                                               |
 | `AI.CHAT.ON_LEAVE` = `stop`          | leaving the chat stops the answer (by default, `finish`, it goes on)   | [If you leave while it answers](#if-you-leave-while-it-answers)                            |
+| `AI.CHAT.PICKER` = `models`          | the person picks a model with what it costs, instead of a level        | the choice at the top of the chat                                                          |
 | `AI.FEATURES.FEEDBACK` = `false`     | no votes on the answers                                                | no **Useful / Not useful** in the chat                                                     |
 | `AI.WEB.PROVIDER`                    | where the AI searches outside: nowhere, Wikipedia or the whole web     | **Web** or **Wikipedia** in what the AI uses: [which one](#where-does-the-web-search-look) |
 | module `rag` on                      | the files of a company the AI reads (its sources)                      | menu **Sources**, with the files                                                           |
 | `AI.FEATURES.INSTRUCTIONS` = `false` | no instructions for the AI                                             | **Sources** without the instructions                                                       |
 | `AI.FEATURES.ATTACHMENTS` = `false`  | no files attached to a conversation                                    | no **Attach a file** in the chat                                                           |
+| `AI.FEATURES.SHARE` = `false`        | nobody shares a conversation                                           | no **Share** nor **Shared with me** in the chat: [what it does](#share-a-conversation)     |
 | `AI.RULES.CHECK.ENABLED` = `false`   | the rules check only words and competitors, not the topic              | the card **Rules of the AI** says so                                                       |
 
 The web does not read these from its own settings: it asks `GET /ai/features`, `GET /ai/tiers` and `GET /me/context`, and
@@ -46,12 +48,12 @@ entered: the conversations are yours, inside that company.
 | Useful / Not useful | **Not useful** asks why (the reasons of `AI.FEEDBACK.REASONS`) and an optional comment. Pressing the vote again takes it back.                                                                                                                                                                                                                                                          |
 | Citations           | When the answer used the sources or an attached file: small numbers (`[1]`) in the text and, under it, the list of sources. Each one opens the passage the AI read (see below).                                                                                                                                                                                                         |
 | Context             | **Memory** and a ring at the top, also in a new chat: how full the conversation is for the model (see below).                                                                                                                                                                                                                                                                           |
-| Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it.                                                                                                                                                                                                                                                                                                                 |
+| Level of AI         | **Standard AI**, or a choice with **Advanced AI** when the plan has it. With `AI.CHAT.PICKER` = `models`, a choice of models with what each one costs ("Deep thinking · ×4") and an (i) that explains it. Which one to use: `docs/en/modules/ai-and-agents.md` of the backend.                                                                                                          |
 
 How it works: the browser asks the web (`POST /ai/chat/stream`); the web asks the backend with the token of the session
 and passes the answer on as it comes (Server-Sent Events), so the token never reaches the browser. A new conversation
 takes its address (`/ai/chat/<id>`) as soon as the question is sent, so a reload keeps it. A conversation shared with
-you is read only (it comes with sharing, step 5).
+you is read only ([Share a conversation](#share-a-conversation)).
 
 The even pace is `revealStep` in `chat-rules.ts` (at least 2 characters a frame, all that came within about a third of a
 second, cut at the end of a word); with "reduce motion" in the system the text shows as it comes. Following the end is
@@ -138,6 +140,14 @@ a search set up) is not offered. The last kind on cannot be turned off. The choi
   about something else costs no tokens of files. A citation number that points to no source (`[5]` with four, `[1-4]`)
   is left out of the text. A small local model may still cite a file for what it knows: a bigger model, or the search by
   meaning, makes the note steadier.
+- **It never makes up a fact of the company** (backend 3.2.4). With the general knowledge on, the model answers the
+  general part ("how do I keep bread fresh?"), never a price, a fee or a policy of the company that the files do not have:
+  it says that it does not have it and that the file can be added. It speaks for no one: no credits, money, refunds,
+  discounts, exceptions, deadlines nor "the team will call you", and never "done" unless a tool did it. What the person
+  states about the company is not taken as true. It still writes the offer or the email the person asks for. A small model
+  can still get a figure wrong: for prices and policies, **Only the files** is the safe choice.
+- **The AI can make mistakes.** Under the box, a short line says so and asks to check important information, like
+  ChatGPT, Claude and Gemini do. It does not take the place of the rules above: a company answers for what its chat says.
 - **The web.** A citation of the web is a link that opens its page in a new tab (`rel="noopener noreferrer"`); opened as a
   number it shows what the search found and **Open the page**. Each search costs credits (`ai.web_search`, 1 by
   default): the switch says how many, and the cost of the answer includes them ("Includes 1 credit of the search of the
@@ -292,6 +302,54 @@ level changes. A conversation shared with you has no meter: it is read, not cont
 > **Is this standard?** Yes. Claude Code shows how full the context is and compacts it (by hand or by itself near the
 > limit); Cursor and ChatGPT summarize or drop the oldest messages of a long chat. Showing the meter, the cost and the
 > summary itself, and never cutting in silence, is the clearest of those ways.
+
+### Share a conversation
+
+A good answer is of use to more people. **Share**, at the top of a conversation of yours, lets others of your company read
+it. They read it and never write in it: to go on, each one makes their own copy. It exists only with companies
+(`TENANCY.MODE=multi`), inside the company you entered.
+
+_Example, step by step._
+
+1. Lucía Mora, of Panadería Luna, has a conversation with the prices of Christmas. She presses **Share**.
+2. She marks **Chosen people** and looks for Marco Solís. It is saved at once: there is no button to save.
+3. Marco gets a notice, in the bell and by email, with a button that opens the conversation in Panadería Luna. Lucía may
+   also press **Copy link** and send it to him.
+4. Marco opens it from the notice or from his chat, under **Shared with me**. He reads "Shared by Lucía Mora".
+5. He wants to ask something else: **Continue in my copy**. The copy is his, nobody else reads it, and Lucía's does not
+   change. The copy is free; Marco pays for what he asks in it.
+6. In January Lucía marks **Only me**. Marco's link says "You can't open this conversation". The copy he made stays with him.
+
+Who gets a notice: each person marked by name, once, when they are marked. With **The whole company** nobody does: a notice
+to everybody for each answer would be noise, so they find it under **Shared with me** or with the link. Who does not want
+these notices turns off **Shared with you** in **Account > Preferences > What to receive**.
+
+| Which one do I choose? | When                                                                              | Who reads it                                                |
+| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Only me**            | it is the way every conversation starts, and the way to stop sharing              | you                                                         |
+| **Chosen people**      | it is for one or a few people: the prices you are working on with Marco and Sofía | the people you mark, 100 at most                            |
+| **The whole company**  | it is useful to everybody: how to answer a complaint                              | everybody who works in the company now, and who joins later |
+
+| What if…                                            | What happens                                                                                                                                                                            |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| You keep asking in a conversation you share         | They see the new questions and answers too: they read the conversation, not a photo of it. The window says so, and the button says **Shared**. For something private, start another one |
+| An answer used a file you attached                  | They do not get the file nor the passage the AI read in it, in yours nor in their copy. They do read what the answer says, so read it before you share it                               |
+| An answer used the files of the company             | They read the passage it cites. If their role opens **Sources**, they find the file there                                                                                               |
+| An answer has a chart or a table                    | It is not shown: it has the data you may see. A note says so                                                                                                                            |
+| The AI did something in the app for you             | They only see that it asked to do something. They cannot approve it                                                                                                                     |
+| They want to say if an answer was useful            | Only the owner votes, asks again or stops an answer. They do it in their copy                                                                                                           |
+| Somebody else opens the link                        | "You can't open this conversation", with what may have happened. It never says which, so nobody learns that a conversation exists                                                       |
+| The person works in another of their companies then | The link says which company the conversation is from, with a button to enter it                                                                                                         |
+| Somebody leaves the company                         | They stop reading it at once, and are no longer among the people you chose                                                                                                              |
+| You delete the conversation                         | Nobody reads it any more. The copies stay with who made them                                                                                                                            |
+| Your role does not see who works in the company     | You choose people all the same: the window finds them by name, and shows neither their email nor their role                                                                             |
+| The person who shares it works in your agency       | In the company of a client it says "Shared by somebody": the people of the agency are not named there                                                                                   |
+| The plan does not include it (`share` sold by plan) | The button explains what it is for and links to the plans, for who manages the billing. What was shared before is still read, so the window offers **Stop sharing**                     |
+
+> **Is this standard?** Yes. Reading the conversation of another person and going on in your own copy is how ChatGPT and
+> Claude share. Choosing between only me, everybody and some people, with each change saved at once and a button that
+> copies the link, is how Google Docs and Notion do it. One thing is different on purpose: the link of ChatGPT shows the
+> conversation as it was that day, and here it shows it as it is now, as a document does.
 
 ### When the AI is refused
 
@@ -661,6 +719,12 @@ nothing; a plan paid once cannot give AI credits every month, so it sells its AI
 - The answers that go on when the person leaves: `AI.CHAT.ON_LEAVE=stop`.
 - Taking the files home: no role has `rag.download`. They are still read on the screen.
 - The attachments only (`AI.FEATURES.ATTACHMENTS=false`): no **Attach a file**.
+- The search of Ctrl+K in sources and conversations: `AI.FEATURES.SEARCH=false`
+  ([Ask and search with the AI in Ctrl+K](ai-search.md#what-the-template-lets-you-turn-off)).
+- The button **Complete with AI** of the forms: `AI.FEATURES.COMPLETE=false`; `complete` in `AI.PLAN_FEATURES` sells it by plan
+  ([Complete with AI](ai-complete.md#which-one-do-i-choose)).
+- Sharing: `AI.FEATURES.SHARE=false` takes away **Share** and **Shared with me**; `share` in `AI.PLAN_FEATURES` sells it by
+  plan (a plan without it explains it in the button).
 - The check of the topic of the rules (`AI.RULES.CHECK.ENABLED=false`): only the words and the competitors are checked,
   and the card says so. The rules themselves stay.
 - The chat that uses the app: `AI.FEATURES.APP=false`, or `AI.KNOWLEDGE.DEFAULTS.APP` for what a new company starts with.
@@ -682,6 +746,11 @@ nothing; a plan paid once cannot give AI credits every month, so it sells its AI
   rules (`chat-rules.ts`, `answer-blocks.ts`: the Markdown of an answer drawn with React, never as HTML). The screen
   (`components/chat-view.tsx`), the credits left (`components/credits-left.tsx`), the answers that go on without the page
   (`answering-rules.ts`, `components/use-answering.ts`) and the refusals in plain words (`components/use-chat-error.ts`).
+- Sharing a conversation: the button and the window (`components/share-button.tsx`, `share-dialog.tsx`,
+  `people-picker.tsx`, with `use-share.ts`, which saves each change), **Shared with me** (`components/shared-list.tsx`), what
+  goes in the place of the box (`components/shared-with-me.tsx`), the link that cannot be opened (`cannot-open.tsx`), the
+  pure rules (`sharing-rules.ts`), the calls (`dal/sharing.ts`) and the actions (`actions/sharing.ts`). The passage of a
+  private file is left out in `dal/chat-messages.ts`, so it never leaves the server.
 - Opening and downloading a file: the window (`components/file-reader.tsx`), the pure rules (`files-rules.ts`), the calls
   (`dal/files.ts`), the action (`actions/files.ts`) and the route of the download (`file-download.ts`,
   `src/app/(shell)/ai/sources/file/route.ts`).

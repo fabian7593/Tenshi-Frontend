@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type KeyboardEvent, type SyntheticEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { Button, Textarea } from "@/components/ui";
 import { MESSAGE_MAX } from "../chat-rules";
+import { useOfferedQuestion } from "../offered-question";
 
 /**
  * Where the question is written. Enter sends it and Shift+Enter starts a new line (as in the big chats); while an answer
@@ -24,6 +25,12 @@ export function Composer({
   const t = useTranslations("ai.chat");
   const [text, setText] = useState("");
   const [seen, setSeen] = useState<number | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  // A question written in Ctrl+K waits here to be sent. The window it comes from gives the focus back when it closes
+  useOfferedQuestion((question) => {
+    setText(question.slice(0, MESSAGE_MAX));
+    setTimeout(() => box.current?.focus(), 0);
+  });
   // A question given back after a refusal: shown once, then it is the person's text again
   if (draft !== null && draft.at !== seen) {
     setSeen(draft.at);
@@ -50,6 +57,7 @@ export function Composer({
   return (
     <form onSubmit={onSubmit} className="flex items-end gap-2" data-testid="chat-composer">
       <Textarea
+        ref={box}
         aria-label={t("placeholder")}
         placeholder={t("placeholder")}
         value={text}

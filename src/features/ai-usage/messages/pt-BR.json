@@ -1,0 +1,181 @@
+{
+  "aiUsage": {
+    "nav": {
+      "company": "Uso de IA",
+      "platform": "Uso e margem da IA"
+    },
+    "metaTitle": "Uso de IA",
+    "company": {
+      "title": "Uso de IA",
+      "body": "Quanta IA {name} usou, para quê e quem usou."
+    },
+    "mine": {
+      "title": "Meu uso de IA",
+      "body": "Quanta IA você usou e para quê.",
+      "bodyCompany": "Quanta IA você usou em {name} e para quê. Só você vê esta página.",
+      "noCompany": "Entre em uma empresa para ver o que você usou nela."
+    },
+    "controls": {
+      "label": "Período",
+      "period": {
+        "month": "Este mês",
+        "last_month": "Mês passado",
+        "30d": "Últimos 30 dias",
+        "90d": "Últimos 90 dias",
+        "custom": "Escolher os dias"
+      },
+      "from": "De",
+      "to": "Até",
+      "apply": "Ver",
+      "invalid": "Esses dias não servem: o primeiro vem antes do último e cabe no máximo um ano. Este é o mês atual.",
+      "export": "Exportar CSV",
+      "onlyPerson": "Só {name}",
+      "everybody": "Ver todos"
+    },
+    "cards": {
+      "helpLabel": "O que significa “{name}”",
+      "credits": {
+        "label": "Créditos usados",
+        "help": "O que a IA gastou dos seus créditos. Uma pergunta curta gasta 1 ou 2; um documento longo ou a IA avançada, mais.",
+        "limit": "do limite de {limit} neste mês"
+      },
+      "tokens": {
+        "label": "Tokens",
+        "help": "Os pedacinhos de palavras que a IA leu e escreveu. Cerca de 750 palavras são 1.000 tokens."
+      },
+      "requests": {
+        "label": "Usos",
+        "help": "Quantas vezes a IA trabalhou: uma pergunta, um passo de um agente ou um arquivo que leu.",
+        "failed": "{count, plural, one {# não terminou} other {# não terminaram}}"
+      },
+      "useful": {
+        "label": "Respostas úteis",
+        "help": "Das respostas que alguém avaliou, quantas foram marcadas como úteis com o polegar para cima.",
+        "none": "Ninguém avaliou uma resposta ainda",
+        "votes": "{count, plural, one {# avaliação} other {# avaliações}}"
+      }
+    },
+    "charts": {
+      "emptyTitle": "Sem IA nestes dias",
+      "emptyBody": "Quando alguém pedir algo à IA, aparecerá aqui. Escolha outro período para ver dias anteriores.",
+      "credits": "Créditos",
+      "tokens": "Tokens",
+      "requests": "Usos",
+      "day": "Dia",
+      "daysCredits": "Créditos, dia a dia",
+      "daysTokens": "Tokens, dia a dia",
+      "area": "Parte do app",
+      "areas": "Para que foi usada",
+      "level": "Nível de IA",
+      "levels": "Com qual IA",
+      "model": "Modelo",
+      "models": "Com qual modelo"
+    },
+    "area": {
+      "chat": "Chat",
+      "sources": "Fontes",
+      "agents": "Agentes",
+      "tasks": "Tarefas",
+      "form": "Completar com IA",
+      "report": "Relatórios",
+      "search": "Busca",
+      "other": "Outros"
+    },
+    "noLevel": "Sem nível",
+    "people": {
+      "title": "Quem usou",
+      "hint": "Abra uma pessoa para ver seus dias e para que usou.",
+      "person": "Pessoa",
+      "credits": "Créditos",
+      "tokens": "Tokens",
+      "requests": "Usos",
+      "system": "Sozinha",
+      "left": "Alguém que saiu"
+    },
+    "platform": {
+      "title": "IA da plataforma",
+      "subtitle": "O que a IA trouxe, quanto custou e o que sobra.",
+      "noPrice": "Ainda não se vende nenhum crédito, então não há preço para calcular a margem. Publique um plano com créditos ou um pacote.",
+      "emptyTitle": "Sem IA nestes dias",
+      "emptyBody": "Quando um cliente usar a IA, aqui aparecerá o que entrou e quanto custou.",
+      "cost": "Custo real (US$)",
+      "credits": "Créditos",
+      "tokens": "Tokens",
+      "day": "Dia",
+      "area": "Parte do app",
+      "daysChart": "Custo real, dia a dia",
+      "areasChart": "Para que foi usada (tokens)",
+      "cards": {
+        "helpLabel": "O que significa “{name}”",
+        "none": "Ainda não há como calcular",
+        "charged": {
+          "label": "Cobrado em créditos",
+          "help": "Os créditos gastos, ao preço do crédito mais barato que você vende. É o pior caso: o que entrou de verdade é isso ou mais."
+        },
+        "cost": {
+          "label": "Custo real",
+          "help": "O que as empresas de IA cobram de você por este uso. Um modelo no seu próprio servidor custa 0 aqui."
+        },
+        "margin": {
+          "label": "Margem",
+          "help": "De cada dólar cobrado, quanto sobra depois de pagar as empresas de IA. Exemplo: você cobra US$10 e paga US$4, a margem é 60%."
+        },
+        "credits": {
+          "label": "Créditos",
+          "help": "Os créditos que todos os clientes gastaram na IA nestes dias."
+        },
+        "requests": {
+          "label": "Usos",
+          "help": "Quantas vezes a IA trabalhou para seus clientes.",
+          "failed": "{count, plural, one {# não terminou} other {# não terminaram}}"
+        }
+      },
+      "customers": {
+        "titleCompanies": "Por empresa",
+        "titlePeople": "Por pessoa",
+        "hint": "Primeiro quem mais usa.",
+        "company": "Empresa",
+        "person": "Pessoa",
+        "credits": "Créditos",
+        "tokens": "Tokens",
+        "cost": "Custo real",
+        "margin": "Margem",
+        "app": "O próprio app",
+        "gone": "Excluída"
+      },
+      "models": {
+        "title": "Por modelo",
+        "hint": "O que cada modelo deixa com o preço de hoje. O que cai abaixo de {percent}% para até você ajustar quantos créditos gasta. Seu crédito mais barato traz {price}.",
+        "hintPlain": "Quanto custou cada modelo nestes dias.",
+        "model": "Modelo",
+        "cost": "Custo real",
+        "margin": "Margem",
+        "local": "No seu servidor, grátis",
+        "noPrice": "Falta o preço",
+        "reviewed": "Preço revisado em {day}",
+        "active": "Em uso",
+        "stale": "Revise o preço",
+        "blocked": "Parado: deixa muito pouco",
+        "adjust": "Ajustar seus créditos"
+      }
+    },
+    "file": {
+      "group": "Agrupado por",
+      "name": "Nome",
+      "requests": "Usos",
+      "failed": "Não terminaram",
+      "tokens": "Tokens",
+      "credits": "Créditos",
+      "cost": "Custo real (US$)",
+      "none": "Sem nome",
+      "groups": {
+        "day": "Dia",
+        "purpose": "Para quê",
+        "tier": "Nível de IA",
+        "user": "Pessoa",
+        "model": "Modelo",
+        "organization": "Empresa"
+      }
+    }
+  }
+}

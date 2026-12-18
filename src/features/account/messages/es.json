@@ -15,7 +15,8 @@
       "companiesPending": "Empresas ({count, plural, one {# invitación pendiente} other {# invitaciones pendientes}})",
       "preferences": "Preferencias",
       "privacy": "Privacidad",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "ai": "Uso de IA"
     },
     "status": {
       "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
@@ -179,6 +180,17 @@
     "role": {
       "title": "Tu rol",
       "description": "De él depende lo que puedes ver y hacer aquí."
+    },
+    "notices": {
+      "title": "Qué recibir",
+      "description": "Elige cómo te llega cada tipo de aviso. Los que tienen candado siempre llegan.",
+      "channel": {
+        "email": "Correo",
+        "inApp": "En la app"
+      },
+      "always": "Siempre",
+      "switch": "{topic}: {channel}",
+      "failed": "No pudimos guardarlo. Inténtalo de nuevo."
     }
   }
 }

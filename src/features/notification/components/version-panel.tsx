@@ -3,14 +3,17 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button, ConfirmDialog, InlineAlert, toast } from "@/components/ui";
+import { AiPendingNote, type AiCompletion } from "@/features/ai-complete";
 import { languageName } from "@/lib/i18n/languages";
+import { isSuggestedIn } from "../ai-template";
 import { deleteVersionAction, saveVersionAction, type TemplateState } from "../template-actions";
 import { bodyOfTexts, trimmed, type TemplateVersion, type VersionTexts } from "../versions";
 import { SendTestButton } from "./send-test-button";
 import { useTemplateErrors } from "./use-template-errors";
 import { VersionFields } from "./version-fields";
 
-const SHOWN = [
+/** The fields of a version, by their name in the contract: a refusal about one of them shows in it. */
+export const VERSION_SHOWN = [
   "subject",
   "email_message",
   "notification_message",
@@ -83,6 +86,9 @@ export function VersionPanel({
   start: source,
   afterDelete,
   can,
+  state,
+  onState,
+  ai,
   onTexts,
   onSaved,
   onDeleted,
@@ -98,14 +104,18 @@ export function VersionPanel({
   start: TemplateVersion;
   afterDelete: TemplateVersion | null;
   can: { create: boolean; delete: boolean };
+  /** What the last save of this version said. */
+  state: TemplateState | null;
+  onState: (state: TemplateState) => void;
+  ai: AiCompletion;
   onTexts: (texts: VersionTexts) => void;
   onSaved: (texts: VersionTexts) => void;
   onDeleted: () => void;
 }) {
   const t = useTranslations("notification.versions");
-  const [state, setState] = useState<TemplateState | null>(null);
   const [pending, run] = useTransition();
-  const { errorOf, top } = useTemplateErrors(state, SHOWN);
+  const { errorOf, top } = useTemplateErrors(state, VERSION_SHOWN);
+  const held = isSuggestedIn(ai, language);
   if (texts === null)
     return (
       <div className="flex flex-col items-start gap-4" data-testid="version-missing">
@@ -134,7 +144,7 @@ export function VersionPanel({
             { id: version?.id ?? null, code, language },
             bodyOfTexts(next, version?.texts ?? null),
           );
-          setState(result);
+          onState(result);
           if (!result.ok) return;
           toast({ tone: "success", title: t("saved", { language: languageName(language) }) });
           onSaved(next);
@@ -146,13 +156,14 @@ export function VersionPanel({
         texts={texts}
         language={language}
         errorOf={errorOf}
+        ai={ai}
         onChange={(patch) => {
           onTexts({ ...texts, ...patch });
         }}
       />
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2.5">
-          <Button type="submit" variant="primary" loading={pending} disabled={!dirty}>
+          <Button type="submit" variant="primary" loading={pending} disabled={!dirty || held}>
             {t("save")}
           </Button>
           {version === null ? null : <SendTestButton id={version.id} disabled={dirty} />}
@@ -160,6 +171,7 @@ export function VersionPanel({
             <DeleteVersion version={version} fallback={afterDelete} onDeleted={onDeleted} />
           ) : null}
         </div>
+        <AiPendingNote shown={held} />
         {version !== null && dirty ? (
           <p className="m-0 text-[13px] text-muted">{t("saveFirst")}</p>
         ) : null}

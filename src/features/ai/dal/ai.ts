@@ -3,6 +3,7 @@ import { z } from "zod";
 import { envelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
+import type { ModelView } from "../pick-rules";
 import type { AiFeaturesView, TierView } from "../rules";
 
 /**
@@ -45,24 +46,46 @@ const tiersWire = z.object({
   tiers: z.array(
     z.object({ tier: z.string(), available: z.boolean(), reason: z.string().nullish() }),
   ),
+  // Only with `AI.CHAT.PICKER` "models": the models a person picks from
+  models: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        multiplier: z.number().nullish(),
+        available: z.boolean(),
+        app: z.boolean().optional(),
+      }),
+    )
+    .nullish(),
 });
 
-/** `GET /ai/tiers`: the levels of AI the plan of the company may use now (never the models). */
-export async function getAiTiers(session: SessionData): Promise<Result<TierView[], ApiError>> {
+/** `GET /ai/tiers`: the levels of AI the plan of the company may use now, and the models (`null` while the app hides them). */
+export async function getAiTiers(
+  session: SessionData,
+): Promise<Result<{ levels: TierView[]; models: ModelView[] | null }, ApiError>> {
   const result = await tenshi().request({
     path: "/ai/tiers",
     accessToken: session.at,
     schema: envelope(tiersWire),
   });
-  return result.ok
-    ? ok(
-        result.value.data.tiers.map((tier) => ({
-          tier: tier.tier,
-          available: tier.available,
-          reason: tier.reason ?? null,
-        })),
-      )
-    : result;
+  if (!result.ok) return result;
+  const { tiers, models } = result.value.data;
+  return ok({
+    levels: tiers.map((tier) => ({
+      tier: tier.tier,
+      available: tier.available,
+      reason: tier.reason ?? null,
+    })),
+    models:
+      models?.map((model) => ({
+        id: model.id,
+        name: model.name,
+        multiplier: model.multiplier ?? null,
+        available: model.available,
+        app: model.app !== false,
+      })) ?? null,
+  });
 }
 
 const marginsWire = z.object({

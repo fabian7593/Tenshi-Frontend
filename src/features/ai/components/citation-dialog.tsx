@@ -27,6 +27,8 @@ export function CitationDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("ai.chat.cite");
+  const share = useTranslations("ai.share");
+  const hasPassage = citation.excerpt !== null && citation.excerpt.trim() !== "";
   const tag = citation.web
     ? t("web")
     : citation.attachment
@@ -54,14 +56,18 @@ export function CitationDialog({
         citation.source !== citation.title ? (
           <p className="m-0 text-sm text-muted [overflow-wrap:anywhere]">{citation.source}</p>
         ) : null}
-        {citation.excerpt === null || citation.excerpt.trim() === "" ? (
-          <p className="m-0 text-sm text-muted">{t("noExcerpt")}</p>
+        {citation.excerpt === null || !hasPassage ? (
+          <p className="m-0 text-sm text-muted" data-testid="chat-cite-no-passage">
+            {citation.attachment ? share("hiddenPassage") : t("noExcerpt")}
+          </p>
         ) : (
           <blockquote className="m-0 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-md border-s-4 border-accent bg-surface-2 px-3 py-2 text-sm [overflow-wrap:anywhere]">
             {passageOf(citation.excerpt)}
           </blockquote>
         )}
-        <p className="m-0 text-xs text-muted">{citation.web ? t("helpWeb") : t("help")}</p>
+        {hasPassage ? (
+          <p className="m-0 text-xs text-muted">{citation.web ? t("helpWeb") : t("help")}</p>
+        ) : null}
         {citation.web && citation.url !== null ? (
           <a
             href={citation.url}

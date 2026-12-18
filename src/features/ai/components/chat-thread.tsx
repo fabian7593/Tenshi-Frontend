@@ -18,6 +18,7 @@ export function ChatThread({
   summary,
   replacing,
   conversationId,
+  readOnly = false,
   feedback,
   sourcesHref,
   canDecide,
@@ -32,6 +33,8 @@ export function ChatThread({
   /** The answer that is being written again: it is not shown meanwhile. */
   replacing: number | null;
   conversationId: string | null;
+  /** The conversation is of another person. */
+  readOnly?: boolean;
   feedback: FeedbackOptions | null;
   sourcesHref: string | null;
   /** The person may approve or reject what a run wants to do. */
@@ -76,6 +79,7 @@ export function ChatThread({
               <AnswerMessage
                 message={message}
                 conversationId={conversationId}
+                readOnly={readOnly}
                 feedback={feedback}
                 sourcesHref={sourcesHref}
                 onAgain={index === last && message.id !== null ? onAgain : null}

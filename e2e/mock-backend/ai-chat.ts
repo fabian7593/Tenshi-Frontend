@@ -1,4 +1,5 @@
 import { WEB_CREDITS, type Kind, type Use } from "./ai-knowledge";
+import { createAiSharingMock } from "./ai-sharing";
 import { fileReply } from "./ai-sources";
 import type { Call, Reply } from "./platform";
 import { queryOf } from "./reports";
@@ -18,7 +19,8 @@ import { queryOf } from "./reports";
  * the knowledge of the mock): only the files and "nothing" finds nothing; with the general knowledge, "nothing" answers
  * without citing a file ("Not in your files"); with the web, the answer cites a page and costs 1 credit more. Step 5b: a
  * question that uses the app and says "team" reads the members (`tool` events and `tools` of the answer); one with an
- * email wants to invite it, so it becomes a run that waits for its approval in the conversation. Test-only.
+ * email wants to invite it, so it becomes a run that waits for its approval in the conversation. Step 7: sharing one is in
+ * `ai-sharing.ts`; a question that says "attached" cites the file attached to the conversation. Test-only.
  */
 
 const envelope = (status: number, message: string, data: unknown) => ({
@@ -43,6 +45,7 @@ const SLOW = Array.from(
 );
 interface Citation {
   n: number;
+  document_id?: number;
   title: string;
   source: string;
   excerpt: string;
@@ -79,6 +82,19 @@ const webCitation = (n: number): Citation => ({
   attachment: false,
   web: true,
   url: "https://example.com/returns",
+});
+
+/** Step 7: the passage of a file attached, which only its owner may read. */
+const citationOfFile = (file: Attachment): Citation => ({
+  n: 1,
+  document_id: file.id,
+  title: file.title,
+  source: file.source,
+  excerpt: "PRIVATE passage of the file of its owner.",
+  from_agency: false,
+  attachment: true,
+  web: false,
+  url: null,
 });
 
 interface Attachment {
@@ -138,7 +154,7 @@ interface Summary {
   credits: number;
   date: string;
 }
-interface Conversation {
+export interface Conversation {
   id: string;
   owner: string;
   title: string;
@@ -179,6 +195,7 @@ export function createAiChatMock(runs: ChatRuns) {
   };
 
   const reset = () => {
+    sharing.reset();
     mode = "ok";
     weight = "small";
     nextId = 1;
@@ -194,6 +211,7 @@ export function createAiChatMock(runs: ChatRuns) {
     title: item.title,
     updated_date: item.updated,
     answering: typeof item.asking === "string",
+    shared_with: sharing.audienceOf(item.id),
   });
   const shown = (item: Conversation) => ({
     ...rowOf(item),
@@ -206,6 +224,41 @@ export function createAiChatMock(runs: ChatRuns) {
     ],
     summary: item.summary,
     runs: runs.ofConversation(item.id),
+  });
+
+  // Step 7: who else reads a conversation, and their own copy (without the votes, the files, the charts nor the cost)
+  const sharing = createAiSharingMock({
+    all: () => [...conversations.values()],
+    find: (id) => conversations.get(id),
+    row: rowOf,
+    shown: (item) => {
+      const read = shown(item);
+      return {
+        ...read,
+        messages: read.messages.map((entry) => ({ ...entry, cards: [], feedback: null })),
+      };
+    },
+    copy: (source, owner) => {
+      const item: Conversation = {
+        id: `conv-${String(nextConversation++)}`,
+        owner,
+        title: source.title,
+        updated: new Date().toISOString(),
+        messages: source.messages
+          .filter((entry) => entry.kind === "message" || entry.kind === "stopped")
+          .map((entry) => ({
+            ...entry,
+            id: nextId++,
+            credits: 0,
+            feedback: null,
+            cards: [],
+            run_id: null,
+          })),
+        summary: null,
+      };
+      conversations.set(item.id, item);
+      return item;
+    },
   });
 
   /** The messages the model still reads whole: the ones after the summary. */
@@ -682,7 +735,13 @@ export function createAiChatMock(runs: ChatRuns) {
       measured.used + perMessage * 2 > (ROOM * SUMMARY_AT) / 100 ? summarize(conversation) : null;
     // What the answer says and cites: the files ([1]), the model alone, and the web after the files
     const base = mode === "slow" ? SLOW : nothing ? NOT_IN_FILES : use.sources ? ANSWER : GENERAL;
-    const cited = !nothing && use.sources && mode !== "slow" ? CITATIONS : [];
+    const file = /attached/i.test(text) ? attachments.get(conversation.id)?.[0] : undefined;
+    const cited =
+      nothing || !use.sources || mode === "slow"
+        ? []
+        : file === undefined
+          ? CITATIONS
+          : [citationOfFile(file)];
     const web = use.web && mode !== "slow" ? webCitation(cited.length + 1) : null;
     const pieces =
       web === null ? base : [...base, ` Most shops give **14 days** [${String(web.n)}].`];
@@ -735,8 +794,13 @@ export function createAiChatMock(runs: ChatRuns) {
     return answering(conversation, "", written);
   };
 
-  /** [use]: what a question of the chat or "Another answer" uses (4c). */
-  const route = (call: Call, owner: string, use: Use): Reply | null => {
+  /** [use]: what a question of the chat or "Another answer" uses (4c). [isMember]: who works in the company entered. */
+  const route = (
+    call: Call,
+    owner: string,
+    use: Use,
+    isMember: (email: string) => boolean = () => false,
+  ): Reply | null => {
     const { method, path, body } = call;
     if (method === "GET" && path === "/ai/features")
       return ok({
@@ -747,7 +811,7 @@ export function createAiChatMock(runs: ChatRuns) {
           agents: "not_in_plan",
           complete: "on",
           search: "on",
-          share: "on",
+          share: sharing.piece(),
           feedback: "on",
           instructions: "on",
         },
@@ -787,6 +851,8 @@ export function createAiChatMock(runs: ChatRuns) {
       };
     }
     if (method === "GET" && path === "/ai/context") return ok(contextOf(null));
+    const shared = sharing.route(call, owner, isMember);
+    if (shared !== null) return shared;
     const one =
       /^\/ai\/conversations\/([^/]+)(\/regenerate|\/stop|\/context|\/summarize|\/messages\/(\d+)\/feedback)?$/.exec(
         path,
@@ -834,6 +900,7 @@ export function createAiChatMock(runs: ChatRuns) {
     }
     if (method === "DELETE") {
       conversations.delete(item.id);
+      sharing.forget(item.id);
       return ok(null);
     }
     return null;
@@ -853,8 +920,8 @@ export function createAiChatMock(runs: ChatRuns) {
         const messages = [message("user", title), message("assistant", "Done.", "message", 1)];
         conversations.set(id, { id, owner: body.owner, title, updated, messages, summary: null });
       }
-    return { chat: mode, context: weight };
+    return { chat: mode, context: weight, ...sharing.control(body) };
   };
 
-  return { reset, route, control, keepTask };
+  return { reset, route, control, keepTask, given: sharing.given };
 }

@@ -1,0 +1,351 @@
+{
+  "aiPrompts": {
+    "nav": {
+      "prompts": "AI 提示词",
+      "search": "语义搜索"
+    },
+    "list": {
+      "title": "AI 提示词",
+      "description": "告诉 AI 的每个部分该做什么。写一个新版本，先让少数人试用，随时一步恢复。",
+      "new": "新建提示词",
+      "search": "搜索提示词",
+      "columns": {
+        "name": "提示词",
+        "active": "使用中",
+        "test": "A/B 测试",
+        "changed": "更改时间"
+      },
+      "none": "尚无",
+      "version": "v{version}",
+      "noTest": "没有测试",
+      "testGroup": "v{version}，部分人",
+      "testShare": "v{version}，{percent}%",
+      "today": "今天",
+      "yesterday": "昨天",
+      "empty": {
+        "title": "还没有提示词",
+        "body": "应用启动后，自带的提示词会显示在这里。您也可以自己创建。"
+      }
+    },
+    "known": {
+      "ai_chat": {
+        "name": "基础聊天",
+        "about": "助手在聊天中不使用文件时如何回答。"
+      },
+      "ai_chat_app": {
+        "name": "可操作应用的聊天",
+        "about": "聊天何时可以替用户在应用中查询和修改内容。"
+      },
+      "ai_chat_blended": {
+        "name": "聊天：先看文件",
+        "about": "先根据文件和网页回答，找不到时再用自身知识。"
+      },
+      "ai_chat_grounded": {
+        "name": "聊天：仅限文件",
+        "about": "只根据在文件和网页中找到的内容回答，并注明出处。"
+      },
+      "ai_chat_summary": {
+        "name": "长聊天摘要",
+        "about": "汇总较早的消息，让长对话可以继续。"
+      },
+      "ai_agents_app_task": {
+        "name": "执行任务的助手",
+        "about": "在应用中逐步完成用户的要求，修改前会先询问。"
+      },
+      "ai_agents_meeting_summary": {
+        "name": "会议摘要",
+        "about": "从会议记录中整理出共识和任务。"
+      },
+      "ai_form_complete": {
+        "name": "AI 填写",
+        "about": "根据用户的描述填写表单。"
+      },
+      "ai_report_query": {
+        "name": "报表提问",
+        "about": "把文字提问变成报表。它看不到数据本身。"
+      },
+      "ai_rules_check": {
+        "name": "公司规则检查",
+        "about": "回答前检查问题是否符合公司为 AI 制定的规则。"
+      },
+      "ai_sample_drafter": {
+        "name": "示例：撰写",
+        "about": "用一段话写出文本的初步摘要。"
+      },
+      "ai_sample_refiner": {
+        "name": "示例：修改",
+        "about": "根据发现的问题修改该摘要。"
+      },
+      "ai_task_extractor": {
+        "name": "从文本提取任务",
+        "about": "从文本中找出一项任务及其日期和优先级。"
+      },
+      "evals_judge": {
+        "name": "质量测试评审",
+        "about": "测试质量时为 AI 的回答打分。"
+      },
+      "rag_answer": {
+        "name": "根据文件回答",
+        "about": "只根据文件回答一个问题，并注明出处。"
+      }
+    },
+    "dialog": {
+      "new": "新建提示词",
+      "newBody": "用于由开发者接入的应用功能。接下来您可以写第一个版本。",
+      "edit": "编辑用途",
+      "key": "标识",
+      "keyHelp": "应用代码用来调用它的名称。之后无法更改，请先与开发者商定。",
+      "keyHint": "小写英文单词，不含空格，用点连接。",
+      "keyShown": "列表中显示为：{name}",
+      "keyWrong": "只能使用小写英文字母、数字、点和下划线，并以字母开头。",
+      "helpLabel": "关于{name}的更多信息",
+      "example": "示例",
+      "about": "用途",
+      "aboutHint": "用一句话说明，方便查看列表的人理解。例如：回复客服消息。",
+      "cancel": "取消",
+      "create": "创建并编写",
+      "save": "保存"
+    },
+    "errors": {
+      "changed": "刚刚有人更改了正在使用的版本。请查看当前情况后再决定。",
+      "gone": "此提示词或版本已不存在。请返回列表。",
+      "conflict": {
+        "create": "已有使用此标识的提示词。请换一个。",
+        "write": "有人发布了此草稿，它已不能再改。请把您写的内容存为新版本。",
+        "decide": "以目前的版本状态无法完成。请刷新页面后重试。",
+        "preview": "目前无法显示此版本。请刷新页面后重试。"
+      },
+      "invalid": {
+        "create": "标识或说明无效。请检查后重试。",
+        "write": "文本未被接受。其中可能含有密码或密钥，或者同一空位有两种写法。",
+        "decide": "无法进行此更改。请刷新页面后重试。",
+        "preview": "缺少生成文本所需的内容。请填写空位后重试。"
+      }
+    },
+    "diff": {
+      "label": "逐行显示的更改",
+      "none": "两个版本的文本相同。",
+      "removed": "已删除：",
+      "added": "已添加：",
+      "gap": "显示 {count} 行未更改的内容"
+    },
+    "results": {
+      "title": "最近 {days} 天",
+      "helpLabel": "关于这些数字的更多信息",
+      "help": "有用：投票的人中认为回答有用的比例。每次回答的积分：一次回答平均消耗多少。时间：一次回答平均需要多久。三者结合可看出新版本是否更好、更贵或更慢。",
+      "helpPlain": "有用：投票的人中认为回答有用的比例。时间：一次回答平均需要多久。",
+      "helpExample": "140 票中的 82% 即 115 个有用的回答。",
+      "example": "示例",
+      "version": "版本",
+      "useful": "有用",
+      "credits": "每次回答的积分",
+      "answers": "{count, number} 次回答",
+      "v": "v{version}",
+      "group": "由应用选定的人群",
+      "share": "{share} 的人",
+      "noVotes": "暂无投票",
+      "votes": "{count} 票",
+      "unavailable": "目前无法读取这些数字，但您仍可处理版本。",
+      "early": "投票还较少：每个版本至少等到 {votes} 票再决定。",
+      "time": "时间"
+    },
+    "now": {
+      "title": "当前使用的版本",
+      "nobody": "还没有发布任何版本，应用暂时无内容可用。准备好后请发布一个。",
+      "one": "v{version} 回答所有人。",
+      "group": "v{test} 正在由应用选定的人群中测试，其余的人由 v{version} 回答。",
+      "share": "v{test} 正在对 {percent}% 的人进行测试，其余的人由 v{version} 回答。",
+      "publish": "向所有人发布 v{version}",
+      "changeTest": "更改比例",
+      "stop": "停止测试",
+      "back": "恢复到 v{version}",
+      "readOnly": "您可以查看。如需发布或测试版本，请联系 AI 管理员。"
+    },
+    "blanks": {
+      "new": "此版本需要应用提供 {names}，而当前使用的版本不需要。如果开发者尚未接入，AI 将无法回答。"
+    },
+    "change": {
+      "cancel": "取消",
+      "everybody": {
+        "companies": "从现在起，v{version} 将回答所有使用本应用的公司的所有人。",
+        "app": "从现在起，v{version} 将回答所有使用本应用的人。"
+      },
+      "testEnds": "测试结束。",
+      "otherTestEnds": "v{version} 的测试结束：参与测试的人也改用 v{active}。",
+      "publish": {
+        "title": "向所有人发布 v{version}？",
+        "confirm": "发布 v{version}",
+        "done": "v{version} 现在回答所有人",
+        "old": "v{active} 停止使用，您可以一步恢复。",
+        "closed": "它将不再是草稿：之后如需修改，请编写新版本。"
+      },
+      "back": {
+        "title": "恢复到 v{version}？",
+        "confirm": "恢复到 v{version}",
+        "done": "v{version} 已恢复，回答所有人",
+        "old": "v{active} 停止使用，但会保留在历史记录中，可再次发布。"
+      },
+      "stop": {
+        "title": "停止 v{version} 的测试？",
+        "confirm": "停止测试",
+        "done": "v{version} 的测试已结束",
+        "share": "使用 v{version} 的 {percent}% 的人将恢复为 v{active}，其他人不受影响。",
+        "group": "使用 v{version} 的人群将恢复为 v{active}，其他人不受影响。",
+        "kept": "v{version} 及其结果会保留在这里，之后仍可测试或发布。"
+      }
+    },
+    "test": {
+      "title": "测试版本",
+      "changeTitle": "更改测试",
+      "body": "一部分人使用它，其余的人继续使用当前版本。每个人始终使用同一个版本。",
+      "version": "要测试的版本",
+      "draft": "v{version}（草稿）",
+      "published": "v{version}",
+      "percent": "使用它的人所占百分比",
+      "percentHelp": "每 100 人中有多少人使用此版本。先从少数人开始，效果好再提高。",
+      "percentExample": "填 10 时，若有 200 人使用 AI，约 20 人会使用新版本。",
+      "percentHint": "每 100 人中有 {percent} 人使用 v{version}，其余的人继续使用 v{active}。",
+      "percentWrong": "请输入 1 到 {max} 之间的整数。若要面向所有人，请发布该版本。",
+      "helpLabel": "关于{name}的更多信息",
+      "example": "示例",
+      "share": "{percent}%",
+      "closes": "v{version} 是草稿。测试开始后不能再更改，以确保结果来自同一文本。",
+      "cancel": "取消",
+      "start": "开始测试",
+      "save": "保存更改",
+      "done": "v{version} 正在对 {percent}% 的人进行测试"
+    },
+    "state": {
+      "active": "使用中",
+      "test": "测试中",
+      "draft": "草稿",
+      "published": "历史版本",
+      "archived": "已归档"
+    },
+    "versions": {
+      "title": "版本",
+      "v": "v{version}",
+      "fromApp": "应用自带",
+      "all": "查看全部 {count} 个版本",
+      "writtenBy": "{name} 编写，{date}",
+      "publishedBy": "{name} 发布，{date}"
+    },
+    "changes": {
+      "alone": "这是唯一的版本，没有可比较的内容。",
+      "usual": "默认",
+      "creativity": "创造性：之前 {before}，现在 {after}",
+      "model": "模型：之前 {before}，现在 {after}",
+      "shape": "回答的格式也有变化（由开发者决定）。",
+      "compare": "比较对象",
+      "active": "v{version}（使用中）",
+      "v": "v{version}",
+      "legend": "− 为 v{before} 的内容，+ 为 v{after} 的内容。"
+    },
+    "preview": {
+      "body": "填写示例，查看 AI 会收到的文本。不会产生消耗。",
+      "noBlanks": "此版本没有需要填写的内容：AI 会直接收到这段文本。",
+      "goesIn": "将填入文本中的 {blank}",
+      "show": "查看文本",
+      "result": "AI 会收到的内容"
+    },
+    "text": {
+      "copy": "复制文本",
+      "copied": "已复制"
+    },
+    "version": {
+      "title": "版本 {version}",
+      "edit": "编辑草稿",
+      "write": "基于 v{version} 新建版本",
+      "test": "测试",
+      "publish": "向所有人发布 v{version}",
+      "tabs": {
+        "label": "版本 {version}",
+        "changes": "更改",
+        "text": "完整文本",
+        "preview": "预览"
+      }
+    },
+    "page": {
+      "emptyTitle": "还没有内容",
+      "emptyBody": "编写第一个版本：先保存为草稿，准备好后再发布。",
+      "writeFirst": "编写第一个版本"
+    },
+    "editor": {
+      "draft": "编辑 v{version}",
+      "from": "基于 v{version} 的新版本",
+      "first": "第一个版本",
+      "body": "将保存为草稿。在您测试或发布之前，没有人会使用它。",
+      "restored": "这是您之前编写但未保存的内容。",
+      "discard": "放弃并重新开始",
+      "text": "给 AI 的指示",
+      "textHelp": "像向人说明工作那样书写。双花括号中的内容由应用每次填入。",
+      "textExample": "用两句话回答客户。问题：{blank}",
+      "noBlanks": "应用不会在此文本中填入任何内容。",
+      "blanks": "应用会填入：{names}",
+      "mixed": "{names} 同时使用了双花括号和三花括号。请全文统一写法。",
+      "long": "文本过长：最多 {max, number} 个字符。",
+      "empty": "请写明 AI 要做什么。",
+      "notes": "更改说明",
+      "notesHint": "可选。有助于区分各个版本。例如：回答更简短。",
+      "creativity": "创造性",
+      "creativityHelp": "从 0 到 2。为 0 时每次回答几乎相同，适合处理数据；数值越高，变化越多。",
+      "creativityExample": "从文本中提取日期用 0，撰写广告用 0.8。",
+      "creativityHint": "留空则使用默认值。",
+      "helpLabel": "关于{name}的更多信息",
+      "example": "示例",
+      "saved": "草稿 v{version} 已保存",
+      "saveNew": "存为新版本",
+      "kept": "您写的内容会保留在此标签页中，直到保存。",
+      "close": "关闭",
+      "save": "保存草稿"
+    },
+    "search": {
+      "title": "语义搜索",
+      "description": "AI 如何在文件中找到正确的内容，即使提问用词不同。",
+      "helpLabel": "关于{name}的更多信息",
+      "model": {
+        "title": "处理文本的模型",
+        "local": "在您的服务器上运行，免费",
+        "provider": "由供应商提供：会收费，文本会发送出去",
+        "trial": "仅供试用",
+        "help": "它读取文件的每个片段并记录其含义，以便日后查找。它不是负责回答的模型。"
+      },
+      "ready": {
+        "title": "已就绪的片段",
+        "detail": "可按含义查找",
+        "since": "上次重建：{date}",
+        "help": "每个文件会分成由几段组成的片段，AI 只读取有用的片段。10 页的文件约有 20 个片段。"
+      },
+      "pending": {
+        "title": "待处理",
+        "none": "全部就绪",
+        "detail": "在此期间可按关键词查找",
+        "help": "仍在排队的片段。它们不会丢失：就绪之前可按原文关键词找到。",
+        "unknown": "首次建立后才能得知"
+      },
+      "trial": "此模型仅供试用，无法理解含义。请让开发者启用免费的本地模型。",
+      "index": {
+        "title": "索引",
+        "body": "新文件会自动加入。当开发者更换模型，或 AI 找不到文件中已有的内容时，请重建索引。",
+        "progress": "正在重建索引",
+        "counting": "正在统计片段。",
+        "running": "已完成 {done} / {total} 个片段。",
+        "left": "大约还需 {minutes} 分钟。",
+        "background": "即使关闭页面，也会在后台继续。",
+        "failed": "上次重建在 {done} / {total} 个片段处中断。已就绪的内容会保留：请重建以继续。如果再次中断，请联系开发者。",
+        "rebuild": "重建索引",
+        "never": "尚未使用此模型建立索引。请重建索引，以便按含义查找文件。"
+      },
+      "confirm": {
+        "title": "重建索引？",
+        "body": "它会检查所有文件的每个片段，并处理缺少的部分。不会删除任何文件。",
+        "meanwhile": "在此期间，所有人仍可正常搜索。",
+        "time": "根据文件数量，需要几分钟到几小时。",
+        "lastTime": "上次用时 {minutes} 分钟。更换模型后需重新处理全部内容，可能更久。",
+        "cost": "文本会发送给模型供应商，并按缺少的部分计费。",
+        "cancel": "取消"
+      },
+      "started": "已开始重建"
+    }
+  }
+}

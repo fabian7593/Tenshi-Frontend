@@ -128,7 +128,6 @@
         "other": "Outra coisa"
       },
       "available": "{count, plural, one {Resta # crédito} other {Restam # créditos}}",
-      "readOnly": "Esta conversa foi compartilhada com você: dá para ler, não para continuar.",
       "toEnd": "Ir para o final",
       "costWhy": "Por que custou isso",
       "costHelp": "Leu {input, number} tokens (sua pergunta, a parte anterior da conversa e as instruções) e escreveu {output, number}. Cada token custa o que diz a tarifa do modelo, e o total é arredondado para cima.",
@@ -268,7 +267,12 @@
       "sameQuestion": "Você já perguntou isso e a resposta está a caminho. Aqui está.",
       "stillAnswering": "Esta conversa ainda responde à pergunta anterior. Espere terminar ou pare.",
       "availableOf": "{count, plural, one {Resta # crédito} other {Restam # créditos}} ({percent})",
-      "availableHint": "Dos créditos deste período e dos seus pacotes. Ver o detalhe"
+      "availableHint": "Dos créditos deste período e dos seus pacotes. Ver o detalhe",
+      "modelLabel": "Modelo",
+      "modelCost": "{name} · ×{times}",
+      "modelHelp": "Quanto cada pergunta gasta em relação ao primeiro modelo da lista: ×4 gasta cerca de quatro vezes os créditos de ×1. O melhor nem sempre é o mais caro: experimente o primeiro e troque quando a resposta não bastar.",
+      "modelCostWhy": "O que significam ×1 e ×4",
+      "mayBeWrong": "A IA pode cometer erros. Confira as informações importantes."
     },
     "sources": {
       "title": {
@@ -467,7 +471,7 @@
       },
       "noPromises": {
         "label": "Sem promessas",
-        "hint": "Preços, descontos, reembolsos ou prazos só quando uma fonte da empresa os diz; senão, a equipe confirma."
+        "hint": "Preços, descontos, reembolsos, créditos ou prazos só quando uma fonte da empresa os diz; senão, a equipe confirma."
       },
       "harmful": {
         "label": "Conteúdo nocivo",
@@ -874,6 +878,105 @@
       "cut": "É um arquivo longo: aqui está o começo.",
       "cutDownload": "É um arquivo longo: aqui está o começo. Baixe-o para ler tudo.",
       "noDownload": "Sua função pode lê-lo aqui, não baixá-lo."
+    },
+    "tabs": {
+      "platform": {
+        "label": "IA da plataforma",
+        "models": "Modelos",
+        "usage": "Uso e margem",
+        "prompts": "Prompts",
+        "search": "Busca"
+      },
+      "company": {
+        "label": "IA da empresa",
+        "settings": "Ajustes",
+        "usage": "Uso"
+      }
+    },
+    "share": {
+      "button": "Compartilhar",
+      "shared": "Compartilhada",
+      "title": "Compartilhar esta conversa",
+      "who": "Quem pode ler",
+      "how": {
+        "label": "Como funciona o compartilhamento",
+        "text": "As pessoas que você escolher recebem um aviso, no app e por e-mail, com um botão que abre a conversa. Com toda a empresa ninguém recebe aviso: elas a encontram no chat, em “Compartilhadas comigo”. Todas leem e não podem escrever nela."
+      },
+      "audience": {
+        "none": {
+          "label": "Só eu",
+          "hint": "Ninguém mais pode abrir."
+        },
+        "organization": {
+          "label": "Toda a empresa ({company})",
+          "hint": "Todas as pessoas que trabalham hoje na empresa e as que entrarem depois."
+        },
+        "people": {
+          "label": "Pessoas escolhidas",
+          "hint": "Só as pessoas que você marcar. Cada uma recebe um aviso quando você a marca."
+        }
+      },
+      "people": {
+        "find": "Buscar pessoas",
+        "placeholder": "Nome",
+        "list": "Pessoas da empresa",
+        "nobody": "Ainda não há mais ninguém na empresa.",
+        "noMatch": "Ninguém tem esse nome.",
+        "more": "Estas são as primeiras. Escreva um nome para encontrar outras.",
+        "full": "Você pode escolher até {max} pessoas. Para alcançar mais, compartilhe com toda a empresa.",
+        "choose": "Marque pelo menos uma pessoa. Até lá, só você pode ler."
+      },
+      "can": "Elas podem ler e continuar na própria cópia.",
+      "later": "Elas também veem o que você perguntar depois nesta conversa. Seus arquivos anexados não são compartilhados, mas uma resposta pode mencionar o que eles dizem.",
+      "note": "Cada pessoa paga pelas próprias perguntas. Você pode parar de compartilhar quando quiser.",
+      "noteFree": "Você pode parar de compartilhar quando quiser.",
+      "copyLink": "Copiar link",
+      "linkCopied": "Link copiado",
+      "done": "Pronto",
+      "saving": "Salvando…",
+      "plan": {
+        "title": "Compartilhe conversas com a sua empresa",
+        "body": "Seu plano não inclui compartilhar. Com esse recurso, as pessoas da sua empresa leem uma conversa sua e continuam na própria cópia.",
+        "see": "Ver os planos",
+        "ask": "Peça a quem cuida do plano da empresa para mudá-lo.",
+        "close": "Fechar",
+        "still": "Esta conversa continua compartilhada: as outras pessoas podem ler até você parar.",
+        "stop": "Parar de compartilhar",
+        "stopped": "Agora só você pode ler."
+      },
+      "withMe": {
+        "title": "Compartilhadas comigo",
+        "by": "De {name}",
+        "bySomeone": "De alguém",
+        "more": "Ver mais"
+      },
+      "by": "Compartilhada por {name}",
+      "bySomeone": "Compartilhada por alguém",
+      "goOn": "Você pode ler esta conversa. Para perguntar algo, continue na sua própria cópia: a original não muda.",
+      "goOnPaid": "Você pode ler esta conversa. Para perguntar algo, continue na sua própria cópia: a original não muda e só as suas novas perguntas são cobradas de você.",
+      "onlyRead": "Você pode ler esta conversa, não escrever nela.",
+      "continue": "Continuar na minha cópia",
+      "copyReady": "Esta é a sua cópia. Só você pode ler.",
+      "deleteToo": "As pessoas com quem você a compartilha também deixarão de vê-la. As cópias que elas fizeram ficam com elas.",
+      "noChart": "Esta resposta tem um gráfico ou uma tabela que só quem perguntou pode ver.",
+      "emptyAnswer": "A IA não escreveu nada nesta resposta.",
+      "hiddenPassage": "O trecho não é mostrado: este arquivo só pode ser aberto por quem o anexou, na conversa onde o anexou.",
+      "closed": {
+        "title": "Você não pode abrir esta conversa",
+        "body": "Talvez ela não seja mais compartilhada com você, tenha sido apagada ou seja de outra empresa. Se precisar dela, peça a quem enviou o link.",
+        "back": "Ir para o meu chat"
+      },
+      "error": {
+        "plan": "O plano da empresa não inclui mais compartilhar.",
+        "people": "Uma destas pessoas não trabalha mais na empresa. Tire-a e tente de novo.",
+        "gone": "Esta conversa não é mais compartilhada com você ou foi apagada."
+      },
+      "told": {
+        "people": "Elas recebem um aviso com um botão que abre a conversa.",
+        "organization": "Ninguém recebe um aviso: elas a encontram em “Compartilhadas comigo” ou com o link que você enviar."
+      },
+      "of": "Conversa de {name}",
+      "ofSomeone": "Conversa de outra pessoa"
     }
   }
 }

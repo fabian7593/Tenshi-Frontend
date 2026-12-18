@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, MoreHorizontal, Plus } from "lucide-react";
+import { LoaderCircle, MoreHorizontal, Plus, Users } from "lucide-react";
 import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -19,7 +19,10 @@ import {
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { deleteConversationAction, renameConversationAction } from "../actions/chat";
-import { byDay, type ConversationRow } from "../chat-rules";
+import { byDay } from "../by-day";
+import type { ConversationRow } from "../chat-rules";
+import type { SharedPage } from "../sharing-rules";
+import { SharedList } from "./shared-list";
 
 /** What the person may do with their conversations (the permissions of the AI; the backend decides again). */
 export interface ListRights {
@@ -43,6 +46,7 @@ function Row({
   onOpen: () => void;
 }) {
   const t = useTranslations("ai.chat");
+  const share = useTranslations("ai.share");
   return (
     <li className="group flex items-center gap-1">
       <Link
@@ -56,6 +60,12 @@ function Row({
         data-testid="chat-row"
       >
         <span className="min-w-0 flex-1 truncate">{row.title}</span>
+        {row.shared === true ? (
+          <span className="shrink-0 text-muted" data-testid="chat-row-shared">
+            <Users className="size-3.5" aria-hidden />
+            <span className="sr-only">{share("shared")}</span>
+          </span>
+        ) : null}
         {row.answering ? (
           <span className="shrink-0 text-accent" data-testid="chat-row-answering">
             <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden />
@@ -102,13 +112,14 @@ function Row({
 }
 
 /**
- * My conversations: "New conversation", the ones used today and the ones of before. Each one may be renamed or deleted
- * for good (only its owner; the backend decides again). [onOpen] closes the panel on a phone.
+ * My conversations: "New conversation", the ones others share with me, and mine: used today and before. Each one of mine
+ * may be renamed or deleted for good (only its owner; the backend decides again). [onOpen] closes the panel on a phone.
  */
 export function ConversationList({
   rows,
   currentId,
   rights,
+  shared = null,
   onRenamed,
   onDeleted,
   onOpen,
@@ -117,12 +128,15 @@ export function ConversationList({
   rows: readonly ConversationRow[];
   currentId: string | null;
   rights: ListRights;
+  /** "Shared with me"; `null` when there is no sharing here. */
+  shared?: SharedPage | null;
   onRenamed: (id: string, title: string) => void;
   onDeleted: (id: string) => void;
   onOpen: () => void;
   onNew: () => void;
 }) {
   const t = useTranslations("ai.chat");
+  const share = useTranslations("ai.share");
   const errors = useErrorText();
   const [renaming, setRenaming] = useState<ConversationRow | null>(null);
   const [title, setTitle] = useState("");
@@ -162,7 +176,8 @@ export function ConversationList({
           {list.map((row) => (
             <Row
               key={row.id}
-              row={row}
+              // Where sharing is off nobody reads what was shared before
+              row={shared === null ? { ...row, shared: false } : row}
               current={row.id === currentId}
               rights={rights}
               onRename={(chosen) => {
@@ -192,6 +207,7 @@ export function ConversationList({
           {t("new")}
         </Link>
       </Button>
+      {shared === null ? null : <SharedList first={shared} currentId={currentId} onOpen={onOpen} />}
       {rows.length === 0 ? <p className="m-0 px-2 text-sm text-muted">{t("empty")}</p> : null}
       {group(t("today"), today)}
       {group(t("earlier"), earlier)}
@@ -235,7 +251,9 @@ export function ConversationList({
           if (!open) setDeleting(null);
         }}
         title={t("deleteTitle")}
-        description={t("deleteBody")}
+        description={
+          deleting?.shared === true ? `${t("deleteBody")} ${share("deleteToo")}` : t("deleteBody")
+        }
         confirmLabel={t("delete")}
         cancelLabel={t("cancel")}
         confirmVariant="danger"

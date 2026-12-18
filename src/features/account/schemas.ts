@@ -71,6 +71,19 @@ export const consentSchema = z.object({
   granted: z.boolean(),
 });
 
+/** The channels of a notice, in the order the screen shows them. */
+export const NOTICE_CHANNELS = ["email", "inApp"] as const;
+export type NoticeChannel = (typeof NOTICE_CHANNELS)[number];
+
+/** What a person receives of one subject. `fixed`: nobody can turn that channel off; null: its notices never use it. */
+export interface NoticeTopic {
+  key: string;
+  name: string;
+  description: string;
+  email: { on: boolean; fixed: boolean } | null;
+  inApp: { on: boolean; fixed: boolean } | null;
+}
+
 export type AccountError =
   "invalid" | "forbidden" | "tooManyRequests" | "unavailable" | "backend" | "notAllowed";
 

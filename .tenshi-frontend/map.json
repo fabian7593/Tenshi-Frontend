@@ -14,6 +14,7 @@
       "DELETE /privacy/account",
       "GET /auth/2fa/status",
       "GET /auth/oauth/identities",
+      "GET /me/notices",
       "GET /me/profile",
       "GET /me/sessions",
       "GET /privacy/consents",
@@ -24,6 +25,7 @@
       "POST /me/email",
       "POST /me/password",
       "POST /privacy/consents",
+      "PUT /me/notices",
       "PUT /me/profile"
     ],
     "tests": [
@@ -31,7 +33,8 @@
       "account/components/account-1b2.test.tsx",
       "account/components/account-layout.test.tsx",
       "account/components/account.test.tsx",
-      "account/components/language.test.tsx"
+      "account/components/language.test.tsx",
+      "account/components/notice-choices.test.tsx"
     ]
   },
   {
@@ -93,6 +96,8 @@
     "operations": [
       "GET /ai/agents",
       "GET /ai/conversations",
+      "GET /ai/conversations/people",
+      "GET /ai/conversations/shared",
       "GET /ai/exams",
       "GET /ai/features",
       "GET /ai/feedback/options",
@@ -104,6 +109,7 @@
       "GET /ai/runs",
       "GET /ai/tasks",
       "GET /ai/tiers",
+      "GET /ai/usage",
       "GET /me/credits/caps",
       "GET /rag/limits",
       "POST /ai/conversations",
@@ -119,6 +125,7 @@
     ],
     "tests": [
       "ai/actions/caps.test.ts",
+      "ai/actions/sharing.test.ts",
       "ai/agents-rules.test.ts",
       "ai/chat-rules.test.ts",
       "ai/chat-stream.test.ts",
@@ -134,12 +141,103 @@
       "ai/components/model-exams.test.tsx",
       "ai/components/rules-editor.test.tsx",
       "ai/components/run-live.test.tsx",
+      "ai/components/sharing.test.tsx",
       "ai/components/source-files.test.tsx",
       "ai/components/task-board.test.tsx",
+      "ai/dal/chat-shared.test.ts",
       "ai/knowledge-rules.test.ts",
+      "ai/offered-question.test.tsx",
+      "ai/pick-rules.test.ts",
       "ai/rules.test.ts",
+      "ai/sharing-rules.test.ts",
       "ai/sources-rules.test.ts",
       "ai/tasks-rules.test.ts"
+    ]
+  },
+  {
+    "name": "ai-complete",
+    "routes": [],
+    "permissions": [
+      "ai.create",
+      "ai.get_all"
+    ],
+    "operations": [
+      "GET /ai/forms"
+    ],
+    "tests": [
+      "ai-complete/components/ai-complete.test.tsx",
+      "ai-complete/rules.test.ts",
+      "ai-complete/server.test.ts"
+    ]
+  },
+  {
+    "name": "ai-prompts",
+    "routes": [
+      "/platform/ai/prompts",
+      "/platform/ai/prompts/[key]",
+      "/platform/ai/search"
+    ],
+    "permissions": [
+      "ai_prompt.get_all",
+      "embeddings.read",
+      "embeddings.reindex"
+    ],
+    "operations": [
+      "GET /ai/feedback/summary",
+      "GET /ai/usage/summary",
+      "GET /embeddings/status",
+      "GET /prompts",
+      "POST /embeddings/reindex"
+    ],
+    "tests": [
+      "ai-prompts/actions/prompts.test.ts",
+      "ai-prompts/components/prompt-screen.test.tsx",
+      "ai-prompts/components/prompts-table.test.tsx",
+      "ai-prompts/components/search-state.test.tsx",
+      "ai-prompts/components/version-editor.test.tsx",
+      "ai-prompts/dal/dal.test.ts",
+      "ai-prompts/diff.test.ts",
+      "ai-prompts/results-rules.test.ts",
+      "ai-prompts/rules.test.ts",
+      "ai-prompts/search-rules.test.ts",
+      "ai-prompts/text-rules.test.ts"
+    ]
+  },
+  {
+    "name": "ai-search",
+    "routes": [],
+    "permissions": [
+      "ai.create",
+      "ai.get_all",
+      "rag.get_by_id"
+    ],
+    "operations": [
+      "GET /ai/search"
+    ],
+    "tests": [
+      "ai-search/components/ai-search.test.tsx",
+      "ai-search/rules.test.ts",
+      "ai-search/server.test.ts"
+    ]
+  },
+  {
+    "name": "ai-usage",
+    "routes": [
+      "/account/ai",
+      "/org/ai/usage",
+      "/platform/ai/usage"
+    ],
+    "permissions": [
+      "ai.create",
+      "ai.usage_organization"
+    ],
+    "operations": [
+      "GET /ai/feedback/summary",
+      "GET /ai/margins",
+      "GET /ai/usage/summary"
+    ],
+    "tests": [
+      "ai-usage/rules.test.ts"
     ]
   },
   {
@@ -468,10 +566,12 @@
       "notification/bell-url.test.ts",
       "notification/components/notice-panel.test.tsx",
       "notification/components/notification-row.test.tsx",
+      "notification/components/template-creator.test.tsx",
       "notification/components/template-editor.test.tsx",
       "notification/notice-rules.test.ts",
       "notification/notification.generated.test.ts",
       "notification/template-actions.test.ts",
+      "notification/template-save.test.ts",
       "notification/versions.test.ts"
     ]
   },
@@ -492,7 +592,6 @@
       "/welcome"
     ],
     "permissions": [
-      "organization.billing",
       "organization.close",
       "organization.get_all",
       "organization.invite",

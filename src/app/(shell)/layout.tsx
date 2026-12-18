@@ -34,6 +34,7 @@ import {
   SupportBanner,
   SupportModeProvider,
 } from "@/features/organizations";
+import { AiSearch, hasAiSearch } from "@/features/ai-search";
 import { AppNotices, NeedSheet } from "@/features/notices";
 import { AgencyStrip, agencyStrip, enterClientAction } from "@/features/agency";
 import { clientsTabsShow, listEnterable } from "@/features/agency/server";
@@ -195,7 +196,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
 
   const saved = cookieStore.get(THEME_COOKIE)?.value;
   const theme: ShellTheme = saved === "light" || saved === "dark" ? saved : context.theme;
-  return (
+  const shell = (
     <AppShell
       props={{
         brand: site?.brand.displayName ?? publicConfig.brandName,
@@ -250,4 +251,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
       </SupportModeProvider>
     </AppShell>
   );
+  // Ctrl+K also asks the AI and looks in the sources, for who may; for the others it is the list of screens
+  if (!frontendConfig.LAYOUT.COMMAND_PALETTE || !hasAiSearch(context)) return shell;
+  return <AiSearch scope={markOf(session)}>{shell}</AiSearch>;
 }

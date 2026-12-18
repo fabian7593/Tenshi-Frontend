@@ -30,7 +30,7 @@ export function newConversationId(): string {
   ].join("-");
 }
 
-/** The row of a conversation that was just used: the first of the list, with the title it had. */
+/** The row of a conversation that was just used: the first of the list, with the title it had (and who reads it). */
 export function touched(
   rows: readonly ConversationRow[],
   id: string,
@@ -39,6 +39,7 @@ export function touched(
 ): ConversationRow[] {
   const found = rows.find((row) => row.id === id);
   const row = {
+    ...found,
     id,
     title: found?.title ?? title,
     updatedAt: new Date().toISOString(),

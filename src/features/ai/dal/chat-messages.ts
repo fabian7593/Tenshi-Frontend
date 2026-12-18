@@ -19,6 +19,7 @@ import {
 
 const citationWire = z.object({
   n: z.number().int(),
+  document_id: z.union([z.number(), z.string()]).nullish(),
   title: z.string().nullish(),
   source: z.string().nullish(),
   excerpt: z.string().nullish(),
@@ -52,18 +53,38 @@ export const messageWire = z.object({
     .nullish(),
 });
 
-const citationOf = (wire: z.infer<typeof citationWire>): ChatCitation => ({
+/**
+ * Who reads a conversation. An answer keeps the passage of the file it cites, also of one attached to the conversation of
+ * another person, which nobody else may open: that passage never leaves the server (the same in the copy of a shared
+ * one, where the file does not go). What the answers cost is of who paid them.
+ */
+export interface Reader {
+  mine: boolean;
+  /** The files attached to this conversation now: the only ones whose passage is shown. */
+  attached: ReadonlySet<string>;
+}
+
+type MessageWire = z.infer<typeof messageWire>;
+
+/** Whether an answer cites a file attached to a conversation: then the passages need to know which ones are here. */
+export const citesAttachments = (wires: readonly MessageWire[]): boolean =>
+  wires.some((wire) => wire.citations?.some((citation) => citation.attachment === true) === true);
+
+const mayOpen = (wire: z.infer<typeof citationWire>, reader: Reader): boolean =>
+  wire.attachment !== true || (reader.mine && reader.attached.has(String(wire.document_id)));
+
+const citationOf = (wire: z.infer<typeof citationWire>, reader: Reader): ChatCitation => ({
   n: wire.n,
   title: wire.title ?? null,
   source: wire.source ?? null,
-  excerpt: wire.excerpt ?? null,
+  excerpt: mayOpen(wire, reader) ? (wire.excerpt ?? null) : null,
   fromAgency: wire.from_agency === true,
   attachment: wire.attachment === true,
   web: wire.web === true,
   url: wire.web === true ? safeUrl(wire.url) : null,
 });
 
-const idOf = (wire: z.infer<typeof messageWire>): number | null => {
+const idOf = (wire: MessageWire): number | null => {
   const id = Number(wire.id);
   return Number.isSafeInteger(id) ? id : null;
 };
@@ -76,8 +97,9 @@ const RUN_KINDS = ["run_pause", "run_decision", "run_error", "run_partial"];
  * that waited, failed or ended before its time ([runs] says how each one is now; a reader of a shared one gets none).
  */
 export function messagesOf(
-  wires: readonly z.infer<typeof messageWire>[],
+  wires: readonly MessageWire[],
   runs: readonly RunView[],
+  reader: Reader,
 ): ChatMessage[] {
   const carded = new Set<string>();
   return wires.flatMap((wire): ChatMessage[] => {
@@ -88,22 +110,22 @@ export function messagesOf(
       const run = runs.find((item) => item.id === runId) ?? null;
       return [{ ...plainMessage("assistant", "", "run"), id: idOf(wire), runId, run }];
     }
-    const message = messageOf(wire);
+    const message = messageOf(wire, reader);
     return message === null ? [] : [message];
   });
 }
 
 /** One question or answer (also a stopped one). */
-function messageOf(wire: z.infer<typeof messageWire>): ChatMessage | null {
+function messageOf(wire: MessageWire, reader: Reader): ChatMessage | null {
   if (wire.role !== "user" && wire.role !== "assistant") return null;
   const { kind } = wire;
   if (kind !== "message" && kind !== "stopped" && kind !== "asking" && kind !== "note") return null;
   return {
     ...plainMessage(wire.role, wire.content, kind),
     id: idOf(wire),
-    credits: wire.credits ?? 0,
-    tokens: wire.role === "assistant" ? tokensOf(wire.usage) : null,
-    citations: (wire.citations ?? []).map(citationOf),
+    credits: reader.mine ? (wire.credits ?? 0) : 0,
+    tokens: reader.mine && wire.role === "assistant" ? tokensOf(wire.usage) : null,
+    citations: (wire.citations ?? []).map((citation) => citationOf(citation, reader)),
     feedback:
       wire.feedback === null || wire.feedback === undefined
         ? null

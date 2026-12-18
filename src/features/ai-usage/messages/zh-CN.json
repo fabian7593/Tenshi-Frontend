@@ -1,0 +1,181 @@
+{
+  "aiUsage": {
+    "nav": {
+      "company": "AI 用量",
+      "platform": "AI 用量与利润"
+    },
+    "metaTitle": "AI 用量",
+    "company": {
+      "title": "AI 用量",
+      "body": "{name} 使用了多少 AI、用在哪里、由谁使用。"
+    },
+    "mine": {
+      "title": "我的 AI 用量",
+      "body": "您使用了多少 AI、用在哪里。",
+      "bodyCompany": "您在 {name} 使用了多少 AI、用在哪里。只有您能看到此页面。",
+      "noCompany": "请先进入一家公司，再查看您在其中的用量。"
+    },
+    "controls": {
+      "label": "时间范围",
+      "period": {
+        "month": "本月",
+        "last_month": "上个月",
+        "30d": "最近 30 天",
+        "90d": "最近 90 天",
+        "custom": "选择日期"
+      },
+      "from": "从",
+      "to": "到",
+      "apply": "查看",
+      "invalid": "所选日期无效：开始日期必须早于结束日期，且最多一年。现在显示的是本月。",
+      "export": "导出 CSV",
+      "onlyPerson": "仅 {name}",
+      "everybody": "查看所有人"
+    },
+    "cards": {
+      "helpLabel": "“{name}”的含义",
+      "credits": {
+        "label": "已用积分",
+        "help": "AI 消耗的积分。一个简短的问题消耗 1 到 2 个积分；长文档或高级 AI 会消耗更多。",
+        "limit": "本月上限为 {limit}"
+      },
+      "tokens": {
+        "label": "Token",
+        "help": "AI 读取和生成的文字片段。约 750 个英文单词等于 1,000 个 Token。"
+      },
+      "requests": {
+        "label": "使用次数",
+        "help": "AI 工作的次数：一个问题、代理的一个步骤或读取的一个文件。",
+        "failed": "{count} 次未完成"
+      },
+      "useful": {
+        "label": "有用的回答",
+        "help": "在被评价的回答中，被点赞标记为有用的比例。",
+        "none": "还没有人评价回答",
+        "votes": "{count} 次评价"
+      }
+    },
+    "charts": {
+      "emptyTitle": "这段时间没有使用 AI",
+      "emptyBody": "有人使用 AI 后会显示在这里。选择其他时间范围可查看更早的日期。",
+      "credits": "积分",
+      "tokens": "Token",
+      "requests": "使用次数",
+      "day": "日期",
+      "daysCredits": "每日积分",
+      "daysTokens": "每日 Token",
+      "area": "应用功能",
+      "areas": "用途",
+      "level": "AI 级别",
+      "levels": "使用的 AI",
+      "model": "模型",
+      "models": "使用的模型"
+    },
+    "area": {
+      "chat": "聊天",
+      "sources": "资料来源",
+      "agents": "代理",
+      "tasks": "任务",
+      "form": "用 AI 填写",
+      "report": "报表",
+      "search": "搜索",
+      "other": "其他"
+    },
+    "noLevel": "无级别",
+    "people": {
+      "title": "使用者",
+      "hint": "点击某人可查看其每日用量和用途。",
+      "person": "人员",
+      "credits": "积分",
+      "tokens": "Token",
+      "requests": "使用次数",
+      "system": "自动运行",
+      "left": "已离开的人"
+    },
+    "platform": {
+      "title": "平台 AI",
+      "subtitle": "AI 带来的收入、成本和利润。",
+      "noPrice": "尚未出售任何积分，因此无法计算利润率。请发布含积分的套餐或积分包。",
+      "emptyTitle": "这段时间没有使用 AI",
+      "emptyBody": "客户使用 AI 后，收入和成本会显示在这里。",
+      "cost": "实际成本（美元）",
+      "credits": "积分",
+      "tokens": "Token",
+      "day": "日期",
+      "area": "应用功能",
+      "daysChart": "每日实际成本",
+      "areasChart": "用途（Token）",
+      "cards": {
+        "helpLabel": "“{name}”的含义",
+        "none": "暂无数据可计算",
+        "charged": {
+          "label": "以积分收取",
+          "help": "已消耗的积分按您出售的最低积分价格计算。这是最保守的估计，实际收入只会更高。"
+        },
+        "cost": {
+          "label": "实际成本",
+          "help": "AI 服务商就这些用量向您收取的费用。运行在自有服务器上的模型在此处为 0。"
+        },
+        "margin": {
+          "label": "利润率",
+          "help": "每收取 1 美元，支付 AI 服务商后剩余的比例。例如收取 10 美元、支付 4 美元，利润率为 60%。"
+        },
+        "credits": {
+          "label": "积分",
+          "help": "所有客户在这段时间用于 AI 的积分。"
+        },
+        "requests": {
+          "label": "使用次数",
+          "help": "AI 为您的客户工作的次数。",
+          "failed": "{count} 次未完成"
+        }
+      },
+      "customers": {
+        "titleCompanies": "按公司",
+        "titlePeople": "按人员",
+        "hint": "使用最多的排在最前。",
+        "company": "公司",
+        "person": "人员",
+        "credits": "积分",
+        "tokens": "Token",
+        "cost": "实际成本",
+        "margin": "利润率",
+        "app": "应用本身",
+        "gone": "已删除"
+      },
+      "models": {
+        "title": "按模型",
+        "hint": "按今日价格计算每个模型的利润。低于 {percent}% 的模型会停用，直到您调整其积分消耗。您最便宜的积分收入为 {price}。",
+        "hintPlain": "每个模型在这段时间的成本。",
+        "model": "模型",
+        "cost": "实际成本",
+        "margin": "利润率",
+        "local": "运行在您的服务器上，免费",
+        "noPrice": "缺少价格",
+        "reviewed": "价格核对日期：{day}",
+        "active": "使用中",
+        "stale": "请核对价格",
+        "blocked": "已停用：利润过低",
+        "adjust": "调整积分"
+      }
+    },
+    "file": {
+      "group": "分组",
+      "name": "名称",
+      "requests": "使用次数",
+      "failed": "未完成",
+      "tokens": "Token",
+      "credits": "积分",
+      "cost": "实际成本（美元）",
+      "none": "无名称",
+      "groups": {
+        "day": "日期",
+        "purpose": "用途",
+        "tier": "AI 级别",
+        "user": "人员",
+        "model": "模型",
+        "organization": "公司"
+      }
+    }
+  }
+}

@@ -172,6 +172,8 @@ export const OWNER: MockRole = {
     "ai.knowledge": "all",
     // The rules of the AI and the questions they stopped (4d)
     "ai.rules": "all",
+    // How much AI the company used (step 7)
+    "ai.usage_organization": "all",
     // The tasks in cards of the company (5c)
     "ai.tasks": "all",
     "rag.create": "all",

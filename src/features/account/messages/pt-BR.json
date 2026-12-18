@@ -15,7 +15,8 @@
       "companiesPending": "Empresas ({count, plural, one {# convite pendente} other {# convites pendentes}})",
       "preferences": "Preferências",
       "privacy": "Privacidade",
-      "notifications": "Notificações"
+      "notifications": "Notificações",
+      "ai": "Uso de IA"
     },
     "status": {
       "invalid": "Confira o que você digitou e tente de novo.",
@@ -179,6 +180,17 @@
     "role": {
       "title": "Sua função",
       "description": "Dela depende o que você pode ver e fazer aqui."
+    },
+    "notices": {
+      "title": "O que receber",
+      "description": "Escolha como cada tipo de aviso chega até você. Os que têm cadeado sempre chegam.",
+      "channel": {
+        "email": "E-mail",
+        "inApp": "No app"
+      },
+      "always": "Sempre",
+      "switch": "{topic}: {channel}",
+      "failed": "Não foi possível salvar. Tente novamente."
     }
   }
 }

@@ -15,7 +15,8 @@
       "companiesPending": "公司（{count, number} 个待处理的邀请）",
       "preferences": "偏好设置",
       "privacy": "隐私",
-      "notifications": "通知"
+      "notifications": "通知",
+      "ai": "AI 用量"
     },
     "status": {
       "invalid": "请检查你输入的内容，然后重试。",
@@ -179,6 +180,17 @@
     "role": {
       "title": "你的角色",
       "description": "你在这里能看到和做什么取决于它。"
+    },
+    "notices": {
+      "title": "接收内容",
+      "description": "选择每类通知的接收方式。带锁的通知始终会发送。",
+      "channel": {
+        "email": "邮件",
+        "inApp": "应用内"
+      },
+      "always": "始终",
+      "switch": "{topic}：{channel}",
+      "failed": "未能保存，请重试。"
     }
   }
 }

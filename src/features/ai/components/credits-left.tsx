@@ -42,3 +42,22 @@ export function CreditsLeft({ available, total }: { available: number; total: nu
     </p>
   );
 }
+
+/** 3.2.4: under the box, the line of ChatGPT, Claude and Gemini (the AI can be wrong) and the credits left. */
+export function UnderTheBox({
+  available,
+  total,
+}: {
+  available: number | null;
+  total: number | null;
+}) {
+  const t = useTranslations("ai.chat");
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <p className="m-0 text-xs text-muted" data-testid="chat-may-be-wrong">
+        {t("mayBeWrong")}
+      </p>
+      {available === null ? null : <CreditsLeft available={available} total={total} />}
+    </div>
+  );
+}

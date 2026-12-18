@@ -5,6 +5,7 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { CONVERSATION_ID, type ChatContext } from "../chat-rules";
+import { PICK } from "../pick-rules";
 import { getConversationContext, summarizeConversation } from "../dal/context";
 
 /** What an action of the context answers when it could not be done. */
@@ -14,7 +15,7 @@ const FORBIDDEN: ErrorView = { kind: "forbidden" };
 const INVALID: ErrorView = { kind: "refused" };
 
 const conversationId = z.string().regex(CONVERSATION_ID);
-const tierSchema = z.string().regex(/^[a-z_]{1,20}$/);
+const tierSchema = z.string().regex(PICK);
 
 /** Who may use the chat here: the module `ai` and the permission of the AI (the backend decides again). */
 async function chatter(permission: string) {

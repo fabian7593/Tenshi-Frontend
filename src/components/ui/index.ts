@@ -8,7 +8,12 @@ export { TipBox, useRoving } from "./chart-tip";
 export type { ChartTipText } from "./chart-tip";
 export { cn } from "./cn";
 export { CommandPalette } from "./command-palette";
-export type { CommandGroup, CommandItem, CommandPaletteProps } from "./command-palette";
+export type {
+  CommandFound,
+  CommandGroup,
+  CommandItem,
+  CommandPaletteProps,
+} from "./command-palette";
 export { ConfirmDialog, Dialog } from "./dialog";
 export {
   DropdownMenu,

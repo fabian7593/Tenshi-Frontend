@@ -8,9 +8,10 @@ import { Button, IconButton, InfoTip } from "@/components/ui";
 import { useCopy } from "@/components/ui/use-copy";
 import { cn } from "@/components/ui/cn";
 import { ReportCard } from "@/features/reports";
-import { citationName, notInFiles, type ChatMessage as Message, type ToolUse } from "../chat-rules";
+import { citationName, notInFiles, type ChatMessage as Message } from "../chat-rules";
+import { drewChart } from "../sharing-rules";
 import { AnswerText } from "./answer-text";
-import { LiveTools, NothingChanged, UsedTools } from "./chat-tools";
+import { NothingChanged, UsedTools } from "./chat-tools";
 import { CitationDialog } from "./citation-dialog";
 import { FeedbackButtons, type FeedbackOptions } from "./feedback-buttons";
 
@@ -27,45 +28,6 @@ function CopyAnswer({ text }: { text: string }) {
     >
       {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
     </IconButton>
-  );
-}
-
-/** The answer that is being written now (5b: with what it is doing in the app), and "Stop" under it. */
-export function LiveAnswer({
-  text,
-  tools = [],
-  stopping = false,
-  onStop,
-}: {
-  text: string;
-  tools?: readonly ToolUse[];
-  /** "Stop" was pressed: the answer is about to end. */
-  stopping?: boolean;
-  onStop: () => void;
-}) {
-  const t = useTranslations("ai.chat");
-  return (
-    <div className="flex flex-col gap-2" data-testid="chat-live" aria-busy>
-      <div className="rounded-lg border border-border bg-surface px-3 py-2">
-        {tools.length === 0 ? null : <LiveTools tools={tools} />}
-        {text === "" ? (
-          <p className="m-0 text-muted">{t("thinking")}</p>
-        ) : (
-          <AnswerText text={text} cursor />
-        )}
-      </div>
-      <div>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={stopping}
-          onClick={onStop}
-          data-testid="chat-stop"
-        >
-          {t(stopping ? "stopping" : "stop")}
-        </Button>
-      </div>
-    </div>
   );
 }
 
@@ -97,6 +59,7 @@ export function AnswerMessage({
   feedback,
   onAgain,
   sourcesHref = null,
+  readOnly = false,
 }: {
   message: Message;
   conversationId: string | null;
@@ -105,8 +68,11 @@ export function AnswerMessage({
   onAgain: (() => void) | null;
   /** The page of the sources, offered from a citation opened (null: the person may not open it). */
   sourcesHref?: string | null;
+  /** The conversation is of another person: nothing to ask again, and its charts are not here. */
+  readOnly?: boolean;
 }) {
   const t = useTranslations("ai.chat");
+  const share = useTranslations("ai.share");
   const [opened, setOpened] = useState<number | null>(null);
   const sources = message.citations.filter((citation) => citationName(citation) !== "");
   const open = message.citations.find((citation) => citation.n === opened) ?? null;
@@ -118,7 +84,7 @@ export function AnswerMessage({
       <div className="rounded-lg border border-border bg-surface px-3 py-2">
         {empty ? (
           <p className="m-0 text-sm text-muted" data-testid="chat-empty-answer">
-            {t("emptyAnswer")}
+            {readOnly ? share("emptyAnswer") : t("emptyAnswer")}
           </p>
         ) : (
           <AnswerText
@@ -151,6 +117,11 @@ export function AnswerMessage({
         ) : null}
         {message.tools.length === 0 ? null : <UsedTools tools={message.tools} />}
         {message.unconfirmed ? <NothingChanged /> : null}
+        {readOnly && drewChart(message) ? (
+          <p className="m-0 mt-2 text-xs text-muted" data-testid="chat-no-chart">
+            {share("noChart")}
+          </p>
+        ) : null}
         {sources.length > 0 ? (
           <ol
             className="m-0 mt-2 flex flex-col gap-0.5 border-t border-border ps-0 pt-2 text-xs text-muted"

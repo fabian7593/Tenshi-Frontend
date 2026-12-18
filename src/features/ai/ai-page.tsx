@@ -19,6 +19,7 @@ import { getCaps } from "./dal/caps";
 import { getKnowledge } from "./dal/knowledge";
 import { getRules, getStopped } from "./dal/rules";
 import { STOPPED_DAYS, STOPPED_PAGE } from "./company-rules";
+import { OrgAiTabs } from "./platform-tabs";
 import { advancedOf } from "./rules";
 
 const HREF = "/org/ai";
@@ -57,6 +58,7 @@ export async function OrgAiPage() {
   ]);
   return (
     <OrgFrame href={HREF} context={context}>
+      <OrgAiTabs />
       <div className="flex flex-col gap-4">
         {knowledge.ok ? <KnowledgeEditor initial={knowledge.value} /> : <LoadError />}
         {rules.ok ? <RulesEditor initial={rules.value} /> : <LoadError />}
@@ -129,7 +131,9 @@ function CreditsPart({
         <LoadError />
       )}
       {autoPay.ok ? <WhenOut autoPay={autoPay.value} packCredits={pack?.credits ?? null} /> : null}
-      {tiers.ok ? <AiLevel advanced={advancedOf(tiers.value)} billing={billingModule} /> : null}
+      {tiers.ok ? (
+        <AiLevel advanced={advancedOf(tiers.value.levels)} billing={billingModule} />
+      ) : null}
     </>
   );
 }

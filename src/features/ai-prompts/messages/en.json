@@ -1,0 +1,351 @@
+{
+  "aiPrompts": {
+    "nav": {
+      "prompts": "AI prompts",
+      "search": "Search by meaning"
+    },
+    "list": {
+      "title": "AI prompts",
+      "description": "What each part of the AI is told to do. Write a new version, try it with a few people and go back in one step.",
+      "new": "New prompt",
+      "search": "Search a prompt",
+      "columns": {
+        "name": "Prompt",
+        "active": "Active",
+        "test": "A/B test",
+        "changed": "Changed"
+      },
+      "none": "None yet",
+      "version": "v{version}",
+      "noTest": "No test",
+      "testGroup": "v{version} for a group",
+      "testShare": "v{version} at {percent}%",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "empty": {
+        "title": "There are no prompts yet",
+        "body": "The ones of the app appear here when it starts. You can also create yours."
+      }
+    },
+    "known": {
+      "ai_chat": {
+        "name": "Chat, basic",
+        "about": "How the assistant answers in the chat when it uses no files."
+      },
+      "ai_chat_app": {
+        "name": "Chat that uses the app",
+        "about": "When the chat may look things up and change them in the app for the person."
+      },
+      "ai_chat_blended": {
+        "name": "Chat, your files first",
+        "about": "It answers from the files and the web first, and with what it knows when they say nothing."
+      },
+      "ai_chat_grounded": {
+        "name": "Chat, only your files",
+        "about": "It answers only with what it finds in the files and the web, and says where it read it."
+      },
+      "ai_chat_summary": {
+        "name": "Summary of a long chat",
+        "about": "It sums up the old messages so that a long conversation can go on."
+      },
+      "ai_agents_app_task": {
+        "name": "Assistant that does a task",
+        "about": "It does in the app what the person asked, step by step and asking before it changes anything."
+      },
+      "ai_agents_meeting_summary": {
+        "name": "Summary of a meeting",
+        "about": "It takes the agreements and the tasks out of the notes of a meeting."
+      },
+      "ai_form_complete": {
+        "name": "Complete with AI",
+        "about": "It fills in a form with what the person describes."
+      },
+      "ai_report_query": {
+        "name": "Questions to the reports",
+        "about": "It turns a question in words into a report. It never sees the data."
+      },
+      "ai_rules_check": {
+        "name": "Check of the rules of a company",
+        "about": "Before answering, it checks that the question follows the rules the company wrote for the AI."
+      },
+      "ai_sample_drafter": {
+        "name": "Example: writer",
+        "about": "It writes the first summary of a text, in one paragraph."
+      },
+      "ai_sample_refiner": {
+        "name": "Example: corrector",
+        "about": "It corrects that summary with the problems that were found."
+      },
+      "ai_task_extractor": {
+        "name": "Task from a text",
+        "about": "It finds one task in a text, with its date and its priority."
+      },
+      "evals_judge": {
+        "name": "Judge of the quality tests",
+        "about": "It gives a grade to an answer of the AI when the quality is tested."
+      },
+      "rag_answer": {
+        "name": "Answer from the files",
+        "about": "It answers one question only with the files, and says where it read it."
+      }
+    },
+    "dialog": {
+      "new": "New prompt",
+      "newBody": "For a part of your app that the developer connects. After this you write its first version.",
+      "edit": "Edit what it is for",
+      "key": "Identifier",
+      "keyHelp": "The name the code of the app asks for it by. It cannot change later, so agree on it with the developer.",
+      "keyHint": "Lowercase words without spaces, joined with dots.",
+      "keyShown": "In the list: {name}",
+      "keyWrong": "Use only lowercase letters without accents, numbers, dots and underscores, and start with a letter.",
+      "helpLabel": "More about {name}",
+      "example": "Example",
+      "about": "What it is for",
+      "aboutHint": "One sentence, for who reads the list. Example: answers the messages of support.",
+      "cancel": "Cancel",
+      "create": "Create and write it",
+      "save": "Save"
+    },
+    "errors": {
+      "changed": "Another person has just changed which version answers. Look at how it is now and decide again.",
+      "gone": "This prompt or this version is no longer there. Go back to the list.",
+      "conflict": {
+        "create": "There is already a prompt with this identifier. Use another one.",
+        "write": "Another person published this draft, so it can no longer change. Save what you wrote as a new version.",
+        "decide": "It cannot be done with the versions as they are now. Reload the page and try again.",
+        "preview": "This version cannot be shown now. Reload the page and try again."
+      },
+      "invalid": {
+        "create": "The identifier or the description is not valid. Look at them and try again.",
+        "write": "The text was not accepted. It may have a password or a key inside, or a blank written in two ways.",
+        "decide": "This change is not possible. Reload the page and try again.",
+        "preview": "Something is missing to write the text. Fill in the blanks and try again."
+      }
+    },
+    "diff": {
+      "label": "What changes, line by line",
+      "none": "The text is the same in both.",
+      "removed": "Removed:",
+      "added": "Added:",
+      "gap": "Show {count, plural, one {# line} other {# lines}} without changes"
+    },
+    "results": {
+      "title": "Last {days} days",
+      "helpLabel": "More about these numbers",
+      "help": "Useful: of the people who voted, how many marked the answer as useful. Credits per answer: what one answer spends on average. Time: how long it takes on average. With the three you see if the new version is better, costs more or is slower.",
+      "helpPlain": "Useful: of the people who voted, how many marked the answer as useful. Time: how long an answer takes on average.",
+      "helpExample": "82% of 140 votes are 115 useful answers.",
+      "example": "Example",
+      "version": "Version",
+      "useful": "Useful",
+      "credits": "Credits per answer",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "v": "v{version}",
+      "group": "A group the app chooses",
+      "share": "{share} of the people",
+      "noVotes": "No votes yet",
+      "votes": "{count, plural, one {# vote} other {# votes}}",
+      "unavailable": "The numbers cannot be read now. You can still work with the versions.",
+      "early": "There are still few votes: wait for at least {votes} in each version before you decide.",
+      "time": "Time"
+    },
+    "now": {
+      "title": "Who answers now",
+      "nobody": "No version is published yet, so the app has nothing to use here. Publish one when it is ready.",
+      "one": "v{version} answers everybody.",
+      "group": "v{test} is on trial with a group the app chooses. v{version} answers the rest.",
+      "share": "v{test} is on trial with {percent}% of the people. v{version} answers the rest.",
+      "publish": "Publish v{version} for everybody",
+      "changeTest": "Change the share",
+      "stop": "Stop the test",
+      "back": "Back to v{version}",
+      "readOnly": "You can read it. To publish or test a version, ask who manages the AI."
+    },
+    "blanks": {
+      "new": "This version asks the app for {names}, and the one that answers now does not. If the developer has not connected it yet, the AI will stop answering."
+    },
+    "change": {
+      "cancel": "Cancel",
+      "everybody": {
+        "companies": "From now on v{version} answers every person of every company that uses the app.",
+        "app": "From now on v{version} answers everybody who uses the app."
+      },
+      "testEnds": "The test ends.",
+      "otherTestEnds": "The test of v{version} ends: those people also go to v{active}.",
+      "publish": {
+        "title": "Publish v{version} for everybody?",
+        "confirm": "Publish v{version}",
+        "done": "v{version} answers everybody now",
+        "old": "v{active} stops answering. You can go back to it in one step.",
+        "closed": "It stops being a draft: to change it later, write another version."
+      },
+      "back": {
+        "title": "Go back to v{version}?",
+        "confirm": "Back to v{version}",
+        "done": "v{version} answers everybody again",
+        "old": "v{active} stops answering. It stays in the history and you can publish it again."
+      },
+      "stop": {
+        "title": "Stop the test of v{version}?",
+        "confirm": "Stop the test",
+        "done": "The test of v{version} is over",
+        "share": "The {percent}% of the people who had v{version} go back to v{active}. The rest notice nothing.",
+        "group": "The group that had v{version} goes back to v{active}. The rest notice nothing.",
+        "kept": "v{version} and its results stay here, to test it or publish it later."
+      }
+    },
+    "test": {
+      "title": "Test a version",
+      "changeTitle": "Change the test",
+      "body": "A part of the people get it and the rest keep the one of today. Each person always gets the same one.",
+      "version": "Version to test",
+      "draft": "v{version} (draft)",
+      "published": "v{version}",
+      "percent": "People who get it, in percent",
+      "percentHelp": "How many of every 100 people use this version. Start with a few, and raise it when the results are good.",
+      "percentExample": "with 10, if 200 people use the AI, about 20 get the new one.",
+      "percentHint": "{percent} of every 100 people get v{version}. The rest keep v{active}.",
+      "percentWrong": "Write a whole number from 1 to {max}. For everybody, publish the version.",
+      "helpLabel": "More about {name}",
+      "example": "Example",
+      "share": "{percent}%",
+      "closes": "v{version} is a draft. When the test starts it can no longer change, so that the results are of one single text.",
+      "cancel": "Cancel",
+      "start": "Start the test",
+      "save": "Save the change",
+      "done": "v{version} is on trial with {percent}% of the people"
+    },
+    "state": {
+      "active": "Active",
+      "test": "On trial",
+      "draft": "Draft",
+      "published": "In the history",
+      "archived": "Put away"
+    },
+    "versions": {
+      "title": "Versions",
+      "v": "v{version}",
+      "fromApp": "came with the app",
+      "all": "See all {count} versions",
+      "writtenBy": "Written by {name}, {date}",
+      "publishedBy": "Published by {name}, {date}"
+    },
+    "changes": {
+      "alone": "It is the only version: there is nothing to compare it with.",
+      "usual": "the usual",
+      "creativity": "Creativity: before {before}, now {after}",
+      "model": "Model: before {before}, now {after}",
+      "shape": "The form of the answer also changes (the developer decides it).",
+      "compare": "Compare with",
+      "active": "v{version} (active)",
+      "v": "v{version}",
+      "legend": "With − what v{before} said, with + what v{after} says."
+    },
+    "preview": {
+      "body": "Fill in an example and see the text the AI would get. It spends nothing.",
+      "noBlanks": "This version has nothing to fill in: the AI gets this text as it is.",
+      "goesIn": "It goes where the text says {blank}",
+      "show": "See the text",
+      "result": "What the AI would get"
+    },
+    "text": {
+      "copy": "Copy the text",
+      "copied": "Copied"
+    },
+    "version": {
+      "title": "Version {version}",
+      "edit": "Edit the draft",
+      "write": "New version from v{version}",
+      "test": "Test it",
+      "publish": "Publish v{version} for everybody",
+      "tabs": {
+        "label": "Version {version}",
+        "changes": "Changes",
+        "text": "Whole text",
+        "preview": "Preview"
+      }
+    },
+    "page": {
+      "emptyTitle": "It has no text yet",
+      "emptyBody": "Write the first version: it is saved as a draft, and you publish it when it is ready.",
+      "writeFirst": "Write the first version"
+    },
+    "editor": {
+      "draft": "Edit v{version}",
+      "from": "New version from v{version}",
+      "first": "First version",
+      "body": "It is saved as a draft. Nobody gets it until you test it or publish it.",
+      "restored": "Here is what you were writing and did not save.",
+      "discard": "Throw it away and start again",
+      "text": "What the AI is told",
+      "textHelp": "Write it as you would explain the job to a person. What goes between two braces is filled in by the app each time.",
+      "textExample": "Answer the customer in two sentences. The question: {blank}",
+      "noBlanks": "The app fills in nothing in this text.",
+      "blanks": "The app fills in: {names}",
+      "mixed": "{names} is written with two braces and with three. Use the same way in the whole text.",
+      "long": "The text is too long: the most is {max, number} characters.",
+      "empty": "Write what the AI has to do.",
+      "notes": "What you changed",
+      "notesHint": "Optional. It helps to tell the versions apart. Example: shorter answers.",
+      "creativity": "Creativity",
+      "creativityHelp": "From 0 to 2. With 0 the AI answers almost the same each time, good for data. With more, it varies and surprises more.",
+      "creativityExample": "0 to take a date out of a text, 0.8 to write an ad.",
+      "creativityHint": "Leave it empty to use the usual one.",
+      "helpLabel": "More about {name}",
+      "example": "Example",
+      "saved": "Draft v{version} saved",
+      "saveNew": "Save as a new version",
+      "kept": "What you write stays in this tab until you save it.",
+      "close": "Close",
+      "save": "Save the draft"
+    },
+    "search": {
+      "title": "Search by meaning",
+      "description": "How the AI finds the right part of the files, also when the question uses other words.",
+      "helpLabel": "More about {name}",
+      "model": {
+        "title": "Model that prepares the texts",
+        "local": "On your server, free",
+        "provider": "Of a provider: it charges and the texts go out",
+        "trial": "Only to try the app",
+        "help": "It reads each piece of a file and writes down its meaning, so that it can be found later. It is not the model that answers."
+      },
+      "ready": {
+        "title": "Pieces ready",
+        "detail": "They are found by their meaning",
+        "since": "Last rebuilt on {date}",
+        "help": "Each file is cut into pieces of a few paragraphs, and the AI reads only the ones that help. A file of 10 pages has about 20."
+      },
+      "pending": {
+        "title": "Pending",
+        "none": "Everything is ready",
+        "detail": "Meanwhile they are found by their words",
+        "help": "Pieces that still wait for their turn. They are not lost: the search finds them by their exact words until they are ready.",
+        "unknown": "It is known after the first time"
+      },
+      "trial": "This model is only for trying the app: it does not understand the meaning. Ask the developer to set the local model, which is free.",
+      "index": {
+        "title": "The index",
+        "body": "The new files enter by themselves. Rebuild it when the developer changes the model, or when the AI does not find something that is in a file.",
+        "progress": "Rebuilding the index",
+        "counting": "Counting the pieces.",
+        "running": "{done} of {total} pieces.",
+        "left": "About {minutes, plural, one {# minute} other {# minutes}} left.",
+        "background": "It goes on in the background even if you close the page.",
+        "failed": "The last time it stopped halfway, at {done} of {total} pieces. What is ready stays: rebuild it to go on. If it stops again, tell the developer.",
+        "rebuild": "Rebuild the index",
+        "never": "The index was never built with this model. Rebuild it so that the files are found by their meaning."
+      },
+      "confirm": {
+        "title": "Rebuild the index?",
+        "body": "It goes over every piece of every file and prepares the ones that are missing. It deletes no file.",
+        "meanwhile": "The search keeps working meanwhile, for everybody.",
+        "time": "It takes from a few minutes to some hours, depending on how many files there are.",
+        "lastTime": "The last time it took {minutes, plural, one {# minute} other {# minutes}}. With a new model it can take longer, because it prepares everything again.",
+        "cost": "The texts go to the provider of the model, and it charges for what is missing.",
+        "cancel": "Cancel"
+      },
+      "started": "Rebuilding started"
+    }
+  }
+}

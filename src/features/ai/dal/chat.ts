@@ -11,9 +11,11 @@ import {
 } from "../chat-rules";
 import { SAME_QUESTION, STILL_ANSWERING } from "../answering-rules";
 import { WEB_FAILED, type KnowledgeChoice } from "../knowledge-rules";
+import { pickBody } from "../pick-rules";
 import { TASK_UNAVAILABLE } from "../tasks-rules";
 import { runOf, runWire } from "./agents";
-import { messagesOf, messageWire } from "./chat-messages";
+import { citesAttachments, messagesOf, messageWire } from "./chat-messages";
+import { ownerName } from "./sharing";
 
 /**
  * The chat of the AI (phase 3, step 3): my conversations, one conversation with its messages, renaming and deleting one,
@@ -26,6 +28,7 @@ const rowWire = z.object({
   title: z.string(),
   updated_date: z.string(),
   answering: z.boolean().nullish(),
+  shared_with: z.string().nullish(),
 });
 
 const summaryWire = z.object({
@@ -36,6 +39,7 @@ const summaryWire = z.object({
 
 const conversationWire = rowWire.extend({
   read_only: z.boolean().nullish(),
+  owner: z.object({ name: z.string().nullish() }).nullish(),
   messages: z.array(messageWire),
   summary: summaryWire.nullish(),
   runs: z.array(runWire).nullish(),
@@ -51,7 +55,11 @@ const rowOf = (wire: z.infer<typeof rowWire>): ConversationRow => ({
   title: wire.title,
   updatedAt: wire.updated_date,
   answering: wire.answering === true,
+  ...(isShared(wire.shared_with) ? { shared: true } : {}),
 });
+
+const isShared = (audience: string | null | undefined) =>
+  audience !== undefined && audience !== null && audience !== "none";
 
 const pathOf = (conversationId: string) =>
   `/ai/conversations/${encodeURIComponent(conversationId)}`;
@@ -82,12 +90,32 @@ export async function getConversation(
   });
   if (!result.ok) return result;
   const wire = result.value.data;
+  const mine = wire.read_only !== true;
+  const summary = summaryOf(wire.summary);
+  const reader = {
+    mine,
+    attached:
+      mine && citesAttachments(wire.messages)
+        ? await attachedIds(session, conversationId)
+        : new Set<string>(),
+  };
   return ok({
     ...rowOf(wire),
-    readOnly: wire.read_only === true,
-    messages: messagesOf(wire.messages, (wire.runs ?? []).map(runOf)),
-    summary: summaryOf(wire.summary),
+    readOnly: !mine,
+    owner: ownerName(wire.owner),
+    messages: messagesOf(wire.messages, (wire.runs ?? []).map(runOf), reader),
+    // What it cost is of who paid it
+    summary: mine || summary === null ? summary : { ...summary, credits: 0 },
   });
+}
+
+/** The files attached to one of my conversations now (none when they cannot be read: no passage is shown then). */
+async function attachedIds(
+  session: SessionData,
+  conversationId: string,
+): Promise<ReadonlySet<string>> {
+  const files = await listAttachments(session, conversationId);
+  return new Set(files.ok ? files.value.map((file) => String(file.id)) : []);
 }
 
 /** `PATCH /ai/conversations/{id}`: a new title. */
@@ -234,11 +262,11 @@ export async function openChatStream(
     path: request.regenerate ? `${pathOf(request.conversationId)}/regenerate` : "/ai/chat",
     accessToken: session.at,
     body: request.regenerate
-      ? { stream: true, tier: request.tier, ...request.use }
+      ? { stream: true, ...pickBody(request.tier), ...request.use }
       : {
           ...(request.task === undefined ? { message: request.message } : { task: request.task }),
           stream: true,
-          tier: request.tier,
+          ...pickBody(request.tier),
           ...request.use,
           ...(request.conversationId !== null
             ? { conversation_id: request.conversationId }

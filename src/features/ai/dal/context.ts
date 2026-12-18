@@ -4,6 +4,7 @@ import { envelope, ok, tenshi } from "@/lib/tenshi";
 import type { ApiError, Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
 import type { ChatContext } from "../chat-rules";
+import { pickBody } from "../pick-rules";
 
 /**
  * 4b, the context of a conversation in the backend: how full the room of the model is
@@ -50,7 +51,7 @@ export async function getConversationContext(
 ): Promise<Result<ChatContext, ApiError>> {
   const result = await tenshi().request({
     path: conversationId === null ? "/ai/context" : `${pathOf(conversationId)}/context`,
-    query: { tier },
+    query: pickBody(tier),
     accessToken: session.at,
     schema: envelope(contextWire),
   });
@@ -66,7 +67,7 @@ export async function summarizeConversation(
   const result = await tenshi().request({
     method: "POST",
     path: `${pathOf(conversationId)}/summarize`,
-    body: { tier },
+    body: pickBody(tier),
     accessToken: session.at,
     // The model writes the summary while the web waits: a local model may take minutes
     timeoutMs: SUMMARY_MS,

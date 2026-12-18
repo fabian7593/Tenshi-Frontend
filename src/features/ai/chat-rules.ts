@@ -13,7 +13,7 @@ export interface ChatCitation {
   n: number;
   title: string | null;
   source: string | null;
-  /** The passage of the file the answer used. */
+  /** The passage of the file the answer used; `null` of a file attached that the person may not open. */
   excerpt: string | null;
   /** A source the agency shares with this client workspace. */
   fromAgency: boolean;
@@ -210,12 +210,16 @@ export interface ConversationRow {
   updatedAt: string;
   /** Its answer is being written now, whoever is looking (3.1.27). */
   answering: boolean;
+  /** Other people of the company read it (only said of mine). */
+  shared?: boolean;
 }
 
 /** A conversation with its messages. */
 export interface ConversationView extends ConversationRow {
-  /** A conversation of another person shared with me (step 5): it is read, not continued. */
+  /** A conversation of another person shared with me: it is read, not continued. */
   readOnly: boolean;
+  /** The name of who shares it with me; `null` when it is mine, or the backend does not know it. */
+  owner?: string | null;
   messages: readonly ChatMessage[];
   /** The summary of the older messages the model reads instead of them (4b); null while there is none. */
   summary: ChatSummary | null;
@@ -341,22 +345,6 @@ export function readSse(buffer: string): { events: SseEvent[]; rest: string } {
     if (data.length > 0) events.push({ event, data: data.join("\n") });
   }
   return { events, rest };
-}
-
-/** The conversations used today (in the time of the person) and the ones of before, each list as it came. */
-export function byDay(
-  rows: readonly ConversationRow[],
-  now: Date,
-): { today: ConversationRow[]; earlier: ConversationRow[] } {
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  const today: ConversationRow[] = [];
-  const earlier: ConversationRow[] = [];
-  for (const row of rows) {
-    const time = Date.parse(row.updatedAt);
-    (Number.isNaN(time) || time < start.getTime() ? earlier : today).push(row);
-  }
-  return { today, earlier };
 }
 
 /** A piece of a line of an answer: text, or the number of a source it cites (`[1]`). */

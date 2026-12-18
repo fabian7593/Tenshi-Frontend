@@ -5,6 +5,7 @@ import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { CONTEXT_FULL, CONVERSATION_ID, MESSAGE_MAX } from "./chat-rules";
 import { WEB_FAILED } from "./knowledge-rules";
+import { PICK } from "./pick-rules";
 import { beingAnswered, openChatStream, taskUnavailable, webFailed } from "./dal/chat";
 import { TASK_ID, TASK_UNAVAILABLE } from "./tasks-rules";
 
@@ -16,7 +17,7 @@ import { TASK_ID, TASK_UNAVAILABLE } from "./tasks-rules";
  * sheet, written by the client of the API like for any other call.
  */
 
-const tier = z.enum(["standard", "advanced"]);
+const tier = z.string().regex(PICK);
 /** 4c: what the question uses; only the kinds the person may choose are sent (a missing one takes its default). */
 const use = z
   .object({ sources: z.boolean(), general: z.boolean(), web: z.boolean(), app: z.boolean() })

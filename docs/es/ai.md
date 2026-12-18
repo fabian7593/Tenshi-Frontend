@@ -1,27 +1,29 @@
 # IA: chat, niveles, planes y topes del mes
 
 El chat, los archivos que lee la IA, los agentes y las tareas; cuánta IA puede usar una empresa, qué trae cada plan de ella y quién la
-gasta dentro de la empresa. Esta página crece con la fase 3 (después viene el uso). Todo esto es **opcional**: una app sin el módulo
-`ai` no muestra nada de esto, sin menú vacío ni dirección muerta. Lo que corre solo a una hora está en [Programados](schedules.md).
+gasta dentro de la empresa. Esta página crece con la fase 3 (cuánto se usó y cuánto costó: [El uso y el costo de la IA](ai-usage.md); lo que se le pide a la IA y cómo busca: [Los prompts de la IA](ai-prompts.md)). Todo esto es **opcional**: una app sin el módulo
+`ai` no muestra nada de esto, sin menú vacío ni dirección muerta. Lo que corre solo a una hora está en [Programados](schedules.md). Fuera del chat, la IA también está en [Ctrl+K](ai-search.md) y [dentro de un formulario](ai-complete.md).
 
-| Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| módulo `ai` apagado                      | nada de la IA                                                                   | sin pestaña **IA**, `/org/ai` da 404, sin sección de IA en planes        |
-| módulo `ai` encendido, `credits` apagado | la IA sin créditos (modelos gratis, sin topes)                                  | la sección de IA del editor de planes sin créditos ni revisión           |
-| módulos `ai` y `credits` encendidos      | créditos por plan, topes del mes, la revisión «¿Este plan puede perder plata?»  | pestaña **IA** (área Empresa) y la sección de IA completa                |
-| `CREDITS.CAPS.ENABLED` = `false`         | sin topes del mes: la empresa gasta sus créditos libremente                     | la pestaña **IA** dice que los topes están apagados                      |
-| `AI.PLAN_FEATURES` (lista)               | las piezas de la IA que se venden por plan (`agents`, `complete`, `share`, ...) | un interruptor por pieza en el editor de planes                          |
-| `AI.FREE_PLAN_PAID_MODELS` = `packs`     | un plan gratis usa los modelos de pago solo con créditos comprados              | —                                                                        |
-| `AI.FREE_PLAN_PAID_MODELS` = `never`     | un plan gratis usa solo los modelos que no cuestan nada                         | —                                                                        |
-| `AI.MARGIN.PLAN_MAX_PERCENT` (35)        | lo máximo del precio de un plan que puede costar su IA en el peor caso          | el tope de la revisión en el editor de planes                            |
-| `AI.FEATURES.CHAT` = `false`             | sin chat                                                                        | sin **Chat** en el menú, `/ai/chat` da 404                               |
-| `AI.CHAT.ON_LEAVE` = `stop`              | irse del chat detiene la respuesta (por defecto, `finish`, sigue)               | [Si te vas mientras responde](#si-te-vas-mientras-responde)              |
-| `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                        |
-| `AI.WEB.PROVIDER`                        | dónde busca la IA afuera: en ninguna parte, en Wikipedia o en toda la web       | **Web** o **Wikipedia** en lo que usa la IA: [cuál](#dónde-busca-la-web) |
-| módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                       |
-| `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                        |
-| `AI.FEATURES.ATTACHMENTS` = `false`      | sin archivos adjuntos a una conversación                                        | sin **Adjuntar un archivo** en el chat                                   |
-| `AI.RULES.CHECK.ENABLED` = `false`       | las reglas revisan solo palabras y competidores, no el tema                     | la tarjeta **Reglas de la IA** lo dice                                   |
+| Interruptor (backend)                    | Qué enciende                                                                    | Menú y pantallas                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| módulo `ai` apagado                      | nada de la IA                                                                   | sin pestaña **IA**, `/org/ai` da 404, sin sección de IA en planes                                |
+| módulo `ai` encendido, `credits` apagado | la IA sin créditos (modelos gratis, sin topes)                                  | la sección de IA del editor de planes sin créditos ni revisión                                   |
+| módulos `ai` y `credits` encendidos      | créditos por plan, topes del mes, la revisión «¿Este plan puede perder plata?»  | pestaña **IA** (área Empresa) y la sección de IA completa                                        |
+| `CREDITS.CAPS.ENABLED` = `false`         | sin topes del mes: la empresa gasta sus créditos libremente                     | la pestaña **IA** dice que los topes están apagados                                              |
+| `AI.PLAN_FEATURES` (lista)               | las piezas de la IA que se venden por plan (`agents`, `complete`, `share`, ...) | un interruptor por pieza en el editor de planes                                                  |
+| `AI.FREE_PLAN_PAID_MODELS` = `packs`     | un plan gratis usa los modelos de pago solo con créditos comprados              | —                                                                                                |
+| `AI.FREE_PLAN_PAID_MODELS` = `never`     | un plan gratis usa solo los modelos que no cuestan nada                         | —                                                                                                |
+| `AI.MARGIN.PLAN_MAX_PERCENT` (35)        | lo máximo del precio de un plan que puede costar su IA en el peor caso          | el tope de la revisión en el editor de planes                                                    |
+| `AI.FEATURES.CHAT` = `false`             | sin chat                                                                        | sin **Chat** en el menú, `/ai/chat` da 404                                                       |
+| `AI.CHAT.ON_LEAVE` = `stop`              | irse del chat detiene la respuesta (por defecto, `finish`, sigue)               | [Si te vas mientras responde](#si-te-vas-mientras-responde)                                      |
+| `AI.CHAT.PICKER` = `models`              | la persona elige un modelo con lo que cuesta, en vez de un nivel                | la opción arriba en el chat                                                                      |
+| `AI.FEATURES.FEEDBACK` = `false`         | sin votos en las respuestas                                                     | sin **Útil / No útil** en el chat                                                                |
+| `AI.WEB.PROVIDER`                        | dónde busca la IA afuera: en ninguna parte, en Wikipedia o en toda la web       | **Web** o **Wikipedia** en lo que usa la IA: [cuál](#dónde-busca-la-web)                         |
+| módulo `rag` encendido                   | los archivos de una empresa que la IA lee (sus fuentes)                         | menú **Fuentes**, con los archivos                                                               |
+| `AI.FEATURES.INSTRUCTIONS` = `false`     | sin instrucciones para la IA                                                    | **Fuentes** sin las instrucciones                                                                |
+| `AI.FEATURES.ATTACHMENTS` = `false`      | sin archivos adjuntos a una conversación                                        | sin **Adjuntar un archivo** en el chat                                                           |
+| `AI.FEATURES.SHARE` = `false`            | nadie comparte una conversación                                                 | sin **Compartir** ni **Compartidas conmigo** en el chat: [qué hace](#compartir-una-conversación) |
+| `AI.RULES.CHECK.ENABLED` = `false`       | las reglas revisan solo palabras y competidores, no el tema                     | la tarjeta **Reglas de la IA** lo dice                                                           |
 
 La web no lee esto de su propia configuración: pregunta `GET /ai/features`, `GET /ai/tiers` y `GET /me/context`, y manda
 el backend. La pestaña **IA** necesita empresas (`TENANCY.MODE=multi`).
@@ -46,12 +48,12 @@ en la que entraste: las conversaciones son tuyas, dentro de esa empresa.
 | Útil / No útil          | **No útil** pregunta por qué (los motivos de `AI.FEEDBACK.REASONS`) y un comentario opcional. Si vuelves a tocar el voto, lo quitas.                                                                                                                                                                                                                                          |
 | Citas                   | Cuando la respuesta usó las fuentes o un archivo adjunto: numeritos (`[1]`) en el texto y, debajo, la lista de fuentes. Cada una abre el párrafo que la IA leyó (ver abajo).                                                                                                                                                                                                  |
 | Contexto                | **Memoria** y un anillo arriba, también en un chat nuevo: qué tan llena va la conversación para el modelo (ver abajo).                                                                                                                                                                                                                                                        |
-| Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae.                                                                                                                                                                                                                                                                                                     |
+| Nivel de IA             | **IA estándar**, o una opción con **IA avanzada** cuando el plan la trae. Con `AI.CHAT.PICKER` = `models`, una opción de modelos con lo que cuesta cada uno («Piensa a fondo · ×4») y una (i) que lo explica. Cuál usar: `docs/es/modules/ai-and-agents.md` del backend.                                                                                                      |
 
 Cómo funciona: el navegador le pide a la web (`POST /ai/chat/stream`); la web le pide al backend con el token de la
 sesión y pasa la respuesta tal como llega (Server-Sent Events), así el token nunca llega al navegador. Una conversación
 nueva toma su dirección (`/ai/chat/<id>`) apenas se manda la pregunta, así una recarga la conserva. Una
-conversación compartida contigo es de solo lectura (llega con compartir, paso 5).
+conversación compartida contigo es de solo lectura ([Compartir una conversación](#compartir-una-conversación)).
 
 El ritmo parejo es `revealStep` en `chat-rules.ts` (al menos 2 caracteres por cuadro, todo lo que llegó en más o menos un
 tercio de segundo, cortando al final de una palabra); con «reducir movimiento» en el sistema el texto se muestra tal como
@@ -141,6 +143,15 @@ dispositivo.
   así una pregunta sobre otra cosa no gasta tokens de archivos. Un número de cita que no apunta a ninguna fuente (`[5]`
   con cuatro, `[1-4]`) no se muestra. Un modelo local pequeño todavía puede citar un archivo para lo que sabe: un modelo
   más grande, o la búsqueda por significado, hacen la nota más estable.
+- **Nunca inventa un dato de la empresa** (backend 3.2.4). Con el conocimiento general encendido, el modelo responde la
+  parte general («¿cómo hago que el pan dure fresco?»), nunca un precio, una tarifa o una política de la empresa que los
+  archivos no tienen: dice que no lo tiene y que se puede agregar el archivo. No habla en nombre de nadie: ni créditos,
+  dinero, devoluciones, descuentos, excepciones, plazos ni «el equipo te llama», y nunca «listo» si no lo hizo una
+  herramienta. Lo que la persona afirma de su empresa no lo da por cierto. Igual escribe la oferta o el correo que la
+  persona le pide. Un modelo pequeño todavía puede equivocarse en una cifra: para precios y políticas, **Solo los
+  archivos** es la opción segura.
+- **La IA puede equivocarse.** Debajo de la caja, una línea corta lo dice y pide revisar los datos importantes, como en
+  ChatGPT, Claude y Gemini. No reemplaza las reglas de arriba: una empresa responde por lo que dice su chat.
 - **La web.** Una cita de la web es un enlace que abre su página en otra pestaña (`rel="noopener noreferrer"`); abierta
   como número muestra lo que encontró la búsqueda y **Abrir la página**. Cada búsqueda cuesta créditos (`ai.web_search`,
   1 por defecto): el interruptor dice cuántos, y el costo de la respuesta los incluye («Incluye 1 crédito de la búsqueda
@@ -297,6 +308,54 @@ conversación compartida contigo no tiene medidor: se lee, no se continúa.
 > **¿Es estándar?** Sí. Claude Code muestra qué tan lleno va el contexto y lo compacta (a mano o solo cerca del límite);
 > Cursor y ChatGPT resumen o sueltan los mensajes más viejos de un chat largo. Mostrar el medidor, el costo y el resumen
 > mismo, y nunca cortar en silencio, es la más clara de esas maneras.
+
+### Compartir una conversación
+
+Una buena respuesta le sirve a más gente. **Compartir**, arriba de una conversación tuya, deja que otras personas de tu
+empresa la lean. La leen y nunca escriben en ella: para seguir, cada una hace su propia copia. Existe solo con empresas
+(`TENANCY.MODE=multi`), dentro de la empresa en la que entraste.
+
+_Ejemplo, paso a paso._
+
+1. Lucía Mora, de Panadería Luna, tiene una conversación con los precios de Navidad. Toca **Compartir**.
+2. Marca **Personas elegidas** y busca a Marco Solís. Se guarda al momento: no hay botón de guardar.
+3. A Marco le llega un aviso, en la campana y por correo, con un botón que abre la conversación en Panadería Luna. Lucía
+   también puede tocar **Copiar enlace** y enviárselo.
+4. Marco la abre desde el aviso o desde su chat, en **Compartidas conmigo**. Lee «Compartida por Lucía Mora».
+5. Quiere preguntar otra cosa: **Seguir en mi copia**. La copia es suya, nadie más la lee, y la de Lucía no cambia. La
+   copia es gratis; Marco paga lo que pregunte en ella.
+6. En enero Lucía marca **Solo yo**. El enlace de Marco dice «No puedes abrir esta conversación». La copia que hizo se queda con él.
+
+A quién le llega un aviso: a cada persona marcada por su nombre, una vez, cuando la marcas. Con **Toda la empresa** a nadie:
+un aviso a todos por cada respuesta sería ruido, así que la encuentran en **Compartidas conmigo** o con el enlace. Quien no
+quiere estos avisos apaga **Lo que comparten contigo** en **Cuenta > Preferencias > Qué recibir**.
+
+| ¿Cuál elijo?          | Cuándo                                                                          | Quién la lee                                                               |
+| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Solo yo**           | así empieza toda conversación, y así se deja de compartir                       | tú                                                                         |
+| **Personas elegidas** | es para una o pocas personas: los precios en los que trabajas con Marco y Sofía | las personas que marques, 100 como máximo                                  |
+| **Toda la empresa**   | le sirve a todos: cómo contestar una queja                                      | todas las personas que trabajan hoy en la empresa y las que entren después |
+
+| Qué pasa si…                                           | Qué ocurre                                                                                                                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sigues preguntando en una conversación que compartes   | También ven las preguntas y respuestas nuevas: leen la conversación, no una foto de ella. La ventana lo dice y el botón dice **Compartida**. Para algo privado, empieza otra      |
+| Una respuesta usó un archivo que adjuntaste            | No reciben el archivo ni el párrafo que la IA leyó en él, ni en la tuya ni en su copia. Sí leen lo que dice la respuesta, así que léela antes de compartirla                      |
+| Una respuesta usó los archivos de la empresa           | Leen el párrafo que cita. Si su rol abre **Fuentes**, encuentran ahí el archivo                                                                                                   |
+| Una respuesta tiene un gráfico o una tabla             | No se muestra: tiene los datos que tú puedes ver. Una nota lo dice                                                                                                                |
+| La IA hizo algo en la app por ti                       | Solo ven que pidió hacer algo. No pueden aprobarlo                                                                                                                                |
+| Quieren decir si una respuesta fue útil                | Solo quien la empezó vota, pregunta otra vez o detiene una respuesta. Ellos lo hacen en su copia                                                                                  |
+| Otra persona abre el enlace                            | «No puedes abrir esta conversación», con lo que pudo pasar. Nunca dice cuál de las razones es, así nadie se entera de que una conversación existe                                 |
+| La persona está en ese momento en otra de sus empresas | El enlace dice de qué empresa es la conversación, con un botón para entrar en ella                                                                                                |
+| Alguien sale de la empresa                             | Deja de leerla al momento y ya no está entre las personas que elegiste                                                                                                            |
+| Borras la conversación                                 | Nadie más la lee. Las copias se quedan con quien las hizo                                                                                                                         |
+| Tu rol no ve quién trabaja en la empresa               | Eliges personas igual: la ventana las encuentra por su nombre, y no muestra su correo ni su rol                                                                                   |
+| Quien la comparte trabaja en tu agencia                | En la empresa de un cliente dice «Compartida por alguien»: ahí no se nombra a las personas de la agencia                                                                          |
+| El plan no lo incluye (`share` se vende por plan)      | El botón explica para qué sirve y lleva a los planes, para quien maneja los pagos. Lo que ya estaba compartido se sigue leyendo, así que la ventana ofrece **Dejar de compartir** |
+
+> **¿Es estándar?** Sí. Leer la conversación de otra persona y seguir en tu propia copia es como comparten ChatGPT y
+> Claude. Elegir entre solo yo, todos y algunas personas, con cada cambio guardado al momento y un botón que copia el
+> enlace, es como lo hacen Google Docs y Notion. Una cosa es distinta a propósito: el enlace de ChatGPT muestra la
+> conversación como estaba ese día, y aquí la muestra como está ahora, igual que un documento.
 
 ### Cuando la IA se niega
 
@@ -674,6 +733,12 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - Las respuestas que siguen cuando la persona se va: `AI.CHAT.ON_LEAVE=stop`.
 - Llevarse los archivos: ningún rol con `rag.download`. Se siguen leyendo en la pantalla.
 - Solo los adjuntos (`AI.FEATURES.ATTACHMENTS=false`): sin **Adjuntar un archivo**.
+- La búsqueda de Ctrl+K en fuentes y conversaciones: `AI.FEATURES.SEARCH=false`
+  ([Preguntar y buscar con la IA en Ctrl+K](ai-search.md#qué-te-deja-apagar-la-plantilla)).
+- El botón **Completar con IA** de los formularios: `AI.FEATURES.COMPLETE=false`; `complete` en `AI.PLAN_FEATURES` lo vende por
+  plan ([Completar con IA](ai-complete.md#cuál-elijo)).
+- Compartir: `AI.FEATURES.SHARE=false` quita **Compartir** y **Compartidas conmigo**; `share` en `AI.PLAN_FEATURES` lo vende
+  por plan (un plan sin él lo explica en el botón).
 - La revisión del tema de las reglas (`AI.RULES.CHECK.ENABLED=false`): solo se revisan las palabras y los competidores,
   y la tarjeta lo dice. Las reglas en sí se quedan.
 - El chat que usa la app: `AI.FEATURES.APP=false`, o `AI.KNOWLEDGE.DEFAULTS.APP` para lo que trae una empresa nueva.
@@ -695,6 +760,11 @@ módulo `credits` y el super admin (`GET /ai/margins`).
   (`chat-rules.ts`, `answer-blocks.ts`: el Markdown de una respuesta dibujado con React, nunca como HTML). La pantalla
   (`components/chat-view.tsx`), los créditos que quedan (`components/credits-left.tsx`), las respuestas que siguen sin la página
   (`answering-rules.ts`, `components/use-answering.ts`) y los rechazos con palabras sencillas (`components/use-chat-error.ts`).
+- Compartir una conversación: el botón y la ventana (`components/share-button.tsx`, `share-dialog.tsx`,
+  `people-picker.tsx`, con `use-share.ts`, que guarda cada cambio), **Compartidas conmigo** (`components/shared-list.tsx`),
+  lo que va en el lugar de la caja (`components/shared-with-me.tsx`), el enlace que no se puede abrir (`cannot-open.tsx`),
+  las reglas puras (`sharing-rules.ts`), las llamadas (`dal/sharing.ts`) y las acciones (`actions/sharing.ts`). El párrafo de
+  un archivo privado se quita en `dal/chat-messages.ts`, así nunca sale del servidor.
 - Abrir y descargar un archivo: la ventana (`components/file-reader.tsx`), las reglas puras (`files-rules.ts`), las llamadas
   (`dal/files.ts`), la acción (`actions/files.ts`) y la ruta de la descarga (`file-download.ts`,
   `src/app/(shell)/ai/sources/file/route.ts`).

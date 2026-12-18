@@ -1,0 +1,25 @@
+{
+  "aiSearch": {
+    "ask": "询问 AI：“{question}”",
+    "askHeading": "提问",
+    "sources": {
+      "about": "结合你的资料来源，约 {credits} 积分",
+      "paid": "结合你的资料来源。回答会消耗积分",
+      "free": "结合你的资料来源"
+    },
+    "chat": {
+      "about": "在聊天中回答，约 {credits} 积分",
+      "paid": "在聊天中回答。回答会消耗积分",
+      "free": "在聊天中回答"
+    },
+    "inSourcesByMeaning": "按含义，在你的资料来源中",
+    "inSources": "在你的资料来源中",
+    "inConversations": "在你的对话中",
+    "sharedBy": "{name} 与你共享：{text}",
+    "looking": "正在你的资料来源和对话中查找…",
+    "nothing": "你的资料来源和对话中没有相关内容。",
+    "busy": "一分钟内搜索次数过多。请稍等片刻再继续输入。",
+    "count": "在你的资料来源和对话中找到 {count} 条结果",
+    "notInPlan": "没有匹配的页面。在资料来源和对话中搜索需要更高的套餐。"
+  }
+}

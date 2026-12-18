@@ -12,10 +12,12 @@ import {
   requireContext,
 } from "@/features/auth/server";
 import { listConsents, listIdentities } from "./dal/privacy";
+import { loadNoticeTopics } from "./dal/notices";
 import { loadProfile } from "./dal/profile";
 import { listSessions, twoFactorStatus } from "./dal/security";
 import { EmailChangeForm } from "./components/email-change-form";
 import { NewsSwitch } from "./components/news-switch";
+import { NoticeChoices } from "./components/notice-choices";
 import { ConnectedList } from "./components/connected-list";
 import { PasswordForm } from "./components/password-form";
 import { PreferencesForm } from "./components/preferences-form";
@@ -95,14 +97,15 @@ export async function ConnectedPage({
   return <ConnectedList identities={identities.value} available={available} notice={notice} />;
 }
 
-/** `/account/preferences`: language and theme. */
+/** `/account/preferences`: language, theme and which notices to receive. */
 export async function PreferencesPage() {
   const { session, context } = await requireContext();
-  const [profile, features, locale, locales] = await Promise.all([
+  const [profile, features, locale, locales, topics] = await Promise.all([
     loadProfile(session),
     loadFeatures(),
     getLocale(),
     loadLocales(),
+    hasModule(context, "notification") ? loadNoticeTopics(session) : null,
   ]);
   return (
     <>
@@ -112,6 +115,7 @@ export async function PreferencesPage() {
         theme={context.theme}
         setPreference={setPreferenceAction}
       />
+      {topics === null ? null : topics.ok ? <NoticeChoices topics={topics.value} /> : <LoadError />}
       {profile.ok && features.NEWS_PREFERENCES ? (
         <NewsSwitch status={profile.value.emailStatus} enabled={profile.value.newsEmails} />
       ) : null}

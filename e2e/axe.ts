@@ -14,10 +14,8 @@ const WHILE_MODAL = ["landmark-one-main", "page-has-heading-one", "region", "ari
  */
 const FIREFOX_DIALOG_CRASH = ["aria-dialog-name"];
 
-export async function expectNoViolations(page: Page, label: string, modal = false): Promise<void> {
-  // The title of a page that comes in parts arrives after its first content
-  await expect(page, `title of ${label}`).toHaveTitle(/\S/);
-  // Colors are judged on the final frame, not in the middle of a fade-in
+/** Waits until what is opening or fading in stops moving (2 s at most: some animations never end). */
+export async function settled(page: Page): Promise<void> {
   await page.evaluate(() =>
     Promise.race([
       Promise.all(
@@ -26,6 +24,13 @@ export async function expectNoViolations(page: Page, label: string, modal = fals
       new Promise((resolve) => setTimeout(resolve, 2000)),
     ]),
   );
+}
+
+export async function expectNoViolations(page: Page, label: string, modal = false): Promise<void> {
+  // The title of a page that comes in parts arrives after its first content
+  await expect(page, `title of ${label}`).toHaveTitle(/\S/);
+  // Colors are judged on the final frame, not in the middle of a fade-in
+  await settled(page);
   const skipped = [
     ...(modal ? WHILE_MODAL : []),
     ...(modal && test.info().project.name === "firefox" ? FIREFOX_DIALOG_CRASH : []),

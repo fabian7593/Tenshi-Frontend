@@ -1,0 +1,25 @@
+{
+  "aiSearch": {
+    "ask": "Preguntar a la IA: «{question}»",
+    "askHeading": "Preguntar",
+    "sources": {
+      "about": "Con tus fuentes, cerca de {credits, plural, one {# crédito} other {# créditos}}",
+      "paid": "Con tus fuentes. La respuesta usa créditos",
+      "free": "Con tus fuentes"
+    },
+    "chat": {
+      "about": "En el chat, cerca de {credits, plural, one {# crédito} other {# créditos}}",
+      "paid": "En el chat. La respuesta usa créditos",
+      "free": "En el chat"
+    },
+    "inSourcesByMeaning": "Por significado, en tus fuentes",
+    "inSources": "En tus fuentes",
+    "inConversations": "En tus conversaciones",
+    "sharedBy": "{name} la comparte contigo: {text}",
+    "looking": "Buscando en tus fuentes y conversaciones…",
+    "nothing": "No hay nada de esto en tus fuentes ni en tus conversaciones.",
+    "busy": "Fueron muchas búsquedas en un minuto. Espera un poco y sigue escribiendo.",
+    "count": "{count, plural, one {# resultado en tus fuentes y conversaciones} other {# resultados en tus fuentes y conversaciones}}",
+    "notInPlan": "Ninguna pantalla coincide. Buscar dentro de tus fuentes y conversaciones viene con un plan superior."
+  }
+}

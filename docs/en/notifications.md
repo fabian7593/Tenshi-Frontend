@@ -62,7 +62,13 @@ _Example._ Acme has 3 credits left and Ana asks for something that needs 12. Ana
 
 **And the security ones?** «Your password was changed», a new email, 2FA turned off or a locked account go **only by email**, never in the bell: if somebody else got in, the bell is the first thing they would see and clear. Nobody can turn them off.
 
-**Can a person choose which ones to receive?** Yes, in the backend (`notification_channels` in `PUT /me/preferences`, by notice and by channel). The template has **no screen** for it yet: if your customers ask for it, build one on that route. The complete list, with the setting of each notice, is in the guide «Notifications and email» of the backend, under «Which notices does your SaaS send?».
+**Can a person choose which ones to receive?** Yes, in **Account > Preferences**, in the card **What to receive**; the bell page has a link to it. There is one line for each subject (payments, your plan, AI credits, your companies, scheduled tasks, shared with you, messages) with two switches: **Email** and **In the app**. Each person sees only the subjects that may reach them: somebody who does not pay has no payments, and the ones of the platform are for its people.
+
+A **lock** says what cannot be turned off: the emails of security, and the line in the bell of everything about money or access. So nobody misses a charge that failed because of a switch they touched months ago, and whoever does not want the email turns it off. GitHub and Vercel do the same: subjects, channels, and a few that always arrive.
+
+_Example._ Luis owns three companies and gets many emails. He turns off the email of **AI credits** and of **Your plan**, and leaves the one of **Payments**. The bell keeps telling him everything.
+
+The complete list, with the setting of each notice, is in the guide «Notifications and email» of the backend, under «Which notices does your SaaS send?».
 
 ## The notifications of your platform
 
@@ -81,6 +87,10 @@ has no version yet. It opens on the tab of **your** language; a row of the list 
 2. Change the texts and press **Save this version**. Only that language changes.
 3. Press **Send me a test** to receive that version yourself, on your email and your bell. The test sends what is saved, so
    the button waits until you save.
+
+**A new one is written in all the languages at once:** one tab for each, with the default language required and the others optional,
+and **Create** saves them together. When you change several languages of one that exists, **Save everything** does the same. If your
+platform has the AI, [Complete with AI](ai-complete.md) writes them all from one sentence, and you decide what stays.
 
 **What does a person receive when their language has no version?** The version of the default language; if there is none, the
 first one that was written. Nobody is left without the message, so you can start with one language and translate later.
