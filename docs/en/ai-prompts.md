@@ -21,15 +21,15 @@ They are only for the super admin: a prompt is of the whole app, never of one co
 
 ## A small example
 
-Lucía Mora runs the platform. Her customers say that the answers of the chat are too long.
+You run the platform. Your customers say that the answers of the chat are too long.
 
 1. **Prompts** → **Chat, basic**. At the top it says: "v4 answers everybody."
-2. **New version from v4**. She changes "five lines" for "two lines" and writes what she changed: "Shorter answers". **Save the draft**:
-   it is v5, and nobody gets it yet.
-3. In **Changes** she sees the line that went (−) and the one that came (+). In **Preview** she fills in a question and sees the text
+2. **New version from v4**. You change "five lines" for "two lines" and write what you changed: "Shorter answers". **Save the
+   draft**: it is v5, and nobody gets it yet.
+3. In **Changes** you see the line that went (−) and the one that came (+). In **Preview** you fill in a question and see the text
    the AI would get.
 4. **Test it** → 20%. Of every 100 people, 20 get v5. The rest keep v4.
-5. A week later, v5 has 91% of useful answers and spends 2 credits per answer; v4 has 82% and spends 3. She presses **Publish v5
+5. A week later, v5 has 91% of useful answers and spends 2 credits per answer; v4 has 82% and spends 3. You press **Publish v5
    for everybody**.
 6. If somebody complains, **Back to v4** and it is as before.
 

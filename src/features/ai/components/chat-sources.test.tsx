@@ -121,6 +121,7 @@ const KNOWLEDGE: KnowledgeView = {
   webCredits: 1,
   webSource: "web",
   updatedAt: null,
+  files: null,
 };
 
 const SOURCES: ChatSources = {
@@ -241,6 +242,31 @@ describe("the sources in the chat", () => {
     await screen.findByTestId("chat-answer");
     // Only the kinds the person may choose are sent: a value against a lock is refused by the backend
     expect(sentBody(0).use).toEqual({ sources: true });
+  });
+
+  it("3.2.5: a company without files says so before the question, with where to add them", () => {
+    const { unmount } = draw({ sources: SOURCES, knowledge: { ...KNOWLEDGE, files: 0 } });
+    const note = screen.getByTestId("chat-no-files");
+    expect(note).toHaveTextContent("This company has no files yet");
+    expect(within(note).getByRole("link", { name: "Add a file" })).toHaveAttribute(
+      "href",
+      "/ai/sources",
+    );
+    unmount();
+    // Whoever cannot add files is told who can
+    draw({ sources: { ...SOURCES, href: null }, knowledge: { ...KNOWLEDGE, files: 0 } });
+    expect(screen.getByTestId("chat-no-files")).toHaveTextContent(
+      "Ask whoever runs the company to add the files.",
+    );
+  });
+
+  it("3.2.5: with files, or with the files off, there is no notice", () => {
+    const { unmount } = draw({ sources: SOURCES, knowledge: { ...KNOWLEDGE, files: 3 } });
+    expect(screen.queryByTestId("chat-no-files")).not.toBeInTheDocument();
+    unmount();
+    window.localStorage.setItem(KNOWLEDGE_CHOICE_KEY, JSON.stringify({ sources: false }));
+    draw({ sources: SOURCES, knowledge: { ...KNOWLEDGE, files: 0 } });
+    expect(screen.queryByTestId("chat-no-files")).not.toBeInTheDocument();
   });
 
   it("says when the files have nothing, charges nothing, and lets the AI answer with what it knows", async () => {

@@ -163,7 +163,8 @@
       "no_payment_method": "Para pagar solo hace falta una tarjeta principal que se pueda cobrar. Agrégala en tus métodos de pago.",
       "auto_pay_unavailable": "Esta forma de pagar no está disponible con tu plan.",
       "payment_failed": "La tarjeta fue rechazada. Revísala o usa otra.",
-      "ai_at_a_loss": "Con este precio, la IA del plan podría costar más de lo que deja. Sube el precio, baja el descuento o da menos créditos."
+      "ai_at_a_loss": "Con este precio, la IA del plan podría costar más de lo que deja. Sube el precio, baja el descuento o da menos créditos.",
+      "model_not_fit": "La IA no está disponible por ahora. Inténtalo más tarde."
     },
     "changedTitle": "Cambiaste de empresa o de cuenta en otra pestaña",
     "changedBody": "Este archivo es de la otra. Ábrelo de nuevo desde su página."

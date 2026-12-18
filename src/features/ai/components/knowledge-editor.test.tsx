@@ -34,6 +34,7 @@ const VIEW: KnowledgeView = {
   webCredits: 1,
   webSource: "web",
   updatedAt: null,
+  files: null,
 };
 
 afterEach(() => {

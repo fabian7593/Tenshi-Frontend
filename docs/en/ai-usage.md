@@ -44,6 +44,9 @@ its price" means that its price is older than `AI.MARGIN.PRICE_REVIEW_DAYS` (90)
 
 If no credit is sold yet there is no price to compare with: the margin says so instead of showing a number.
 
+**The app itself** is the use of the platform: the exams of the models and the tasks of the system. Nobody pays it, so instead
+of its credits the table shows **≈ 120**, what it would cost in credits with the rates of today, with an (i) that says so.
+
 ## Which one do I choose? (what your customers see)
 
 | You want                                             | Set in the backend                                                    |

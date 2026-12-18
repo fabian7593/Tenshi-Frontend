@@ -38,6 +38,7 @@ const view = (over: Partial<KnowledgeView["rules"]> = {}): KnowledgeView => ({
   webCredits: 2,
   webSource: "web",
   updatedAt: null,
+  files: null,
 });
 const agent = (over: Partial<AgentView> = {}): AgentView => ({
   name: "app-task",

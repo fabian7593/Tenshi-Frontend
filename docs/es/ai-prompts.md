@@ -21,15 +21,15 @@ Son solo para el super admin: un prompt es de toda la app, nunca de una empresa.
 
 ## Un ejemplo pequeño
 
-Lucía Mora maneja la plataforma. Sus clientes dicen que las respuestas del chat son muy largas.
+Manejas la plataforma. Tus clientes dicen que las respuestas del chat son muy largas.
 
 1. **Prompts** → **Chat básico**. Arriba dice: "v4 responde a todos."
-2. **Versión nueva desde v4**. Cambia "cinco líneas" por "dos líneas" y escribe qué cambió: "Respuestas más cortas". **Guardar el
-   borrador**: es la v5, y todavía nadie la recibe.
-3. En **Cambios** ve la línea que se fue (−) y la que llegó (+). En **Vista previa** llena una pregunta y ve el texto que recibiría
-   la IA.
+2. **Versión nueva desde v4**. Cambias "cinco líneas" por "dos líneas" y escribes qué cambiaste: "Respuestas más cortas". **Guardar
+   el borrador**: es la v5, y todavía nadie la recibe.
+3. En **Cambios** ves la línea que se fue (−) y la que llegó (+). En **Vista previa** llenas una pregunta y ves el texto que
+   recibiría la IA.
 4. **Probarla** → 20 %. De cada 100 personas, 20 reciben la v5. El resto sigue con la v4.
-5. Una semana después, la v5 tiene 91 % de respuestas útiles y gasta 2 créditos por respuesta; la v4 tiene 82 % y gasta 3. Presiona
+5. Una semana después, la v5 tiene 91 % de respuestas útiles y gasta 2 créditos por respuesta; la v4 tiene 82 % y gasta 3. Presionas
    **Publicar v5 para todos**.
 6. Si alguien se queja, **Volver a v4** y queda como antes.
 

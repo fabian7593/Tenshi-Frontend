@@ -82,6 +82,7 @@ const KNOWLEDGE: KnowledgeView = {
   webCredits: 0,
   webSource: "web",
   updatedAt: null,
+  files: null,
 };
 
 const WAITING = {

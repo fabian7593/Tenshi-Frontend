@@ -163,7 +163,8 @@
       "no_payment_method": "Paying by itself needs a main card that can be charged. Add one in your payment methods.",
       "auto_pay_unavailable": "This way of paying is not offered with your plan.",
       "payment_failed": "The card was declined. Check it or use another one.",
-      "ai_at_a_loss": "With this price, the AI of the plan could cost more than it leaves. Raise the price, lower the discount or give fewer credits."
+      "ai_at_a_loss": "With this price, the AI of the plan could cost more than it leaves. Raise the price, lower the discount or give fewer credits.",
+      "model_not_fit": "The AI is not available for now. Try again later."
     },
     "changedTitle": "You changed company or account in another tab",
     "changedBody": "This file belongs to the other one. Open it again from its own page."

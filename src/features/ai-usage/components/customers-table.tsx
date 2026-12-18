@@ -1,5 +1,5 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { Card, CardContent, CardHeader, CardTitle, InfoTip } from "@/components/ui";
 import { formatUsd } from "@/lib/i18n/currency";
 import { marginOf, type UsageRow } from "../rules";
 import { CELL, HEAD, NUMBER } from "./table-classes";
@@ -61,7 +61,20 @@ export async function CustomersTable({
                   >
                     {row.key === null ? t("app") : (row.label ?? t("gone"))}
                   </th>
-                  <td className={NUMBER}>{format.number(credits ? row.credits : row.tokens)}</td>
+                  <td className={NUMBER}>
+                    {/* 3.2.5: the app itself pays nothing; it shows what its use would cost */}
+                    {row.key === null && credits && typeof row.creditsEquivalent === "number" ? (
+                      <span
+                        className="inline-flex items-center justify-end gap-1"
+                        data-testid="platform-app-equivalent"
+                      >
+                        {t("equivalent", { credits: format.number(row.creditsEquivalent) })}
+                        <InfoTip label={t("equivalentAbout")} help={t("equivalentHelp")} />
+                      </span>
+                    ) : (
+                      format.number(credits ? row.credits : row.tokens)
+                    )}
+                  </td>
                   <td className={NUMBER}>{formatUsd(row.costUsd ?? 0, locale)}</td>
                   {credits ? (
                     <td

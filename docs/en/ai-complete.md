@@ -15,18 +15,18 @@ nobody fills with the AI a form they could not fill by hand.
 
 ## A small example
 
-Marco writes the notifications of the platform. Panadería Luna wants to welcome its new clients in five languages.
+You write the notifications of the platform, and you want to welcome the new customers in five languages.
 
-1. He opens **New notification** and presses **Complete with AI**.
-2. In **Describe what you need** he writes: «Welcome the new clients of Panadería Luna and tell them that bread is 10% off this week».
+1. You open **New notification** and press **Complete with AI**.
+2. In **Describe what you need** you write: «Welcome the new customers and tell them that the plan Pro is 10% off this week».
 3. **Write a proposal**. It can take up to a minute, and the form stays open meanwhile.
 4. It says: «The AI suggested 5 fields. They are marked in the form.» Each suggested field has a frame, the
    words **Suggested by the AI** and two buttons, to accept it or to discard it. The tabs of the languages say it too.
-5. He presses **Review field by field**, reads the subject in the five languages at once, accepts it, and discards the text of the
-   email because he prefers his own.
-6. He writes the code `LUNA_WELCOME` and presses **Create**. Only then it is saved, in the five languages.
+5. You press **Review field by field**, read the subject in the five languages at once, accept it, and discard the text of
+   the email because you prefer your own.
+6. You write the code `PRO_WELCOME` and press **Create**. Only then it is saved, in the five languages.
 
-If he had pressed **Discard**, the form would be as it was before.
+If you had pressed **Discard**, the form would be as it was before.
 
 **Who pays it.** The notifications are a screen of the platform, so the platform pays the AI: no plan is asked and no company spends
 credits. In a form of your customers it is a question like the ones of the chat, and the same sentence ends with «It used 3 credits.»

@@ -20,7 +20,7 @@ import { ChatFoot } from "./chat-foot";
 import { ChatHeader } from "./chat-header";
 import { UnderTheBox } from "./credits-left";
 import { ContextMeter, ContextNote } from "./context-meter";
-import { NoSourcesNote } from "./chat-message";
+import { NoFilesNote, NoSourcesNote } from "./chat-message";
 import { ChatSide } from "./chat-side";
 import {
   ChatStart,
@@ -288,6 +288,11 @@ export function ChatView({
                 working={meter.working}
                 onSummarize={summarize}
               />
+              {knowledge?.files === 0 &&
+              choice?.sources === true &&
+              attachments.list.length === 0 ? (
+                <NoFilesNote sourcesHref={sources.href} />
+              ) : null}
               <ChatContextBar
                 knowledge={knowledge}
                 choice={choice}

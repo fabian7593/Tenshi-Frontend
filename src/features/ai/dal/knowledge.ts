@@ -40,6 +40,7 @@ const viewWire = z.object({
   custom: z.boolean(),
   can_edit: z.boolean(),
   web_credits: z.number().nullish(),
+  files: z.number().nullish(),
   web_source: z.string().nullish(),
   updated_date: z.string().nullish(),
 });
@@ -66,6 +67,7 @@ const viewOf = (wire: z.infer<typeof viewWire>): KnowledgeView => ({
   custom: wire.custom,
   canEdit: wire.can_edit,
   webCredits: wire.web_credits ?? 0,
+  files: wire.files ?? null,
   webSource: wire.web_source === "wikipedia" ? "wikipedia" : "web",
   updatedAt: wire.updated_date ?? null,
 });

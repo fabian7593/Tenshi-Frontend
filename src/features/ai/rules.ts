@@ -22,7 +22,7 @@ export interface AiFeaturesView {
 export interface TierView {
   tier: string;
   available: boolean;
-  /** not_in_plan, paused, not_configured or needs_pack; `null` when it is available. */
+  /** not_in_plan, paused, not_configured, needs_pack or not_fit (3.2.5: its model did not pass the exam of the chat); `null` when it is available. */
   reason: string | null;
 }
 

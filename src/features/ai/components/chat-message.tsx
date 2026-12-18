@@ -241,6 +241,37 @@ export function AnswerMessage({
  * nor stored. The way out: let the AI answer with what it knows (4c; when the company leaves it to choose), or add the
  * file that has the answer.
  */
+/**
+ * 3.2.5: the company has no files and the question would read them: the AI cannot answer with its data. Who may add a
+ * file gets the way to the sources; the rest, who to ask.
+ */
+export function NoFilesNote({ sourcesHref }: { sourcesHref: string | null }) {
+  const t = useTranslations("ai.chat.noFiles");
+  const missed = useTranslations("ai.chat.missed");
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-lg border border-border bg-surface px-3 py-3"
+      role="status"
+      data-testid="chat-no-files"
+    >
+      <p className="m-0 flex items-start gap-2 font-semibold">
+        <SearchX className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+        {t("title")}
+      </p>
+      <p className="m-0 text-sm text-muted">
+        {t("body")} {sourcesHref === null ? t("askAdmin") : null}
+      </p>
+      {sourcesHref === null ? null : (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" asChild>
+            <Link href={sourcesHref}>{missed("addFile")}</Link>
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function NoSourcesNote({
   sources,
   busy,

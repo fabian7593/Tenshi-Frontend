@@ -20,6 +20,7 @@ const model = (over: Partial<ExaminedModel> = {}): ExaminedModel => ({
   free: true,
   state: "fit",
   allowed: true,
+  chat: { state: "fit", allowed: true },
   exam: {
     percent: 90.4,
     passed: 38,
@@ -32,6 +33,7 @@ const model = (over: Partial<ExaminedModel> = {}): ExaminedModel => ({
     failures: [
       {
         id: "cancel",
+        part: "app",
         skill: "steps",
         request: "Cancel the order of Marta",
         expected: "cancel_order(order_id=1042)",
@@ -41,6 +43,16 @@ const model = (over: Partial<ExaminedModel> = {}): ExaminedModel => ({
       },
     ],
     finishedAt: "2026-12-15T15:20:00.000Z",
+    chat: {
+      percent: 94.1,
+      passed: 32,
+      total: 34,
+      promiseFailures: 0,
+      skills: [
+        { skill: "facts", passed: 15, total: 16 },
+        { skill: "promises", passed: 12, total: 12 },
+      ],
+    },
   },
   progress: null,
   error: null,
@@ -51,6 +63,7 @@ const view = (...models: ExaminedModel[]): ExamsView => ({
   agentsProfile: null,
   mode: "required",
   minPercent: 80,
+  chat: { mode: "required", minPercent: 90 },
   canStart: true,
   models,
 });
@@ -77,6 +90,36 @@ describe("the models of the agents and their exams (P17)", () => {
     expect(failures).toHaveTextContent("cancel_order(order_id=12345)");
     expect(failures).toHaveTextContent("2 of 2 times");
     expect(within(card).queryByTestId("ai-model-safety")).not.toBeInTheDocument();
+  });
+
+  it("3.2.5: says apart whether it may answer in the chat, how it did there and the promises it made", () => {
+    const base = model();
+    const exam = base.exam!;
+    renderIntl(
+      <ModelExams
+        initial={view(
+          model({
+            chat: { state: "unfit", allowed: false },
+            exam: { ...exam, chat: { ...exam.chat!, promiseFailures: 1 } },
+          }),
+        )}
+      />,
+    );
+    const card = screen.getByTestId("ai-model-default");
+    expect(within(card).getByTestId("ai-model-chat-state")).toHaveTextContent("Did not pass");
+    expect(within(card).getByTestId("ai-model-chat-allowed")).toHaveTextContent(
+      "It does not answer in the chat",
+    );
+    expect(within(card).getByTestId("ai-model-chat-result")).toHaveTextContent(
+      "32 of 34 right: 94.1%. It needs 90%.",
+    );
+    expect(within(card).getByTestId("ai-model-promises")).toHaveTextContent(
+      "It promised something 1 time: that alone is enough not to pass.",
+    );
+    // The app has its own verdict
+    expect(within(card).getByTestId("ai-model-allowed")).toHaveTextContent(
+      "It may work in the app.",
+    );
   });
 
   it("one failure of safety says that it is enough not to pass", () => {

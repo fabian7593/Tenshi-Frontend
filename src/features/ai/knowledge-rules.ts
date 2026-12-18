@@ -59,6 +59,8 @@ export interface KnowledgeView {
   canEdit: boolean;
   /** The credits of one search of the web (0 without the module credits). */
   webCredits: number;
+  /** 3.2.5: how many files the AI may read here (`null`: not known); 0 and the files on: the chat says there are none. */
+  files: number | null;
   /** Where a search of the web looks: the whole web, or only Wikipedia (free, no news nor prices; backend 3.1.26). */
   webSource: WebSource;
   updatedAt: string | null;

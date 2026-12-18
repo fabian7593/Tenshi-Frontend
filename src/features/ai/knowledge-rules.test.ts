@@ -52,6 +52,7 @@ const view = (over: Partial<KnowledgeView["rules"]> = {}): KnowledgeView => ({
   webCredits: 1,
   webSource: "web",
   updatedAt: null,
+  files: null,
 });
 
 describe("what the AI may use (4c)", () => {

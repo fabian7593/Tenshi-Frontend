@@ -141,7 +141,10 @@
         "cost": "Costo real",
         "margin": "Margen",
         "app": "La propia app",
-        "gone": "Eliminada"
+        "gone": "Eliminada",
+        "equivalent": "≈ {credits}",
+        "equivalentAbout": "Créditos equivalentes",
+        "equivalentHelp": "No se cobra: es el uso de la propia plataforma (los exámenes de los modelos y las tareas del sistema). Es lo que costaría en créditos con las tarifas de hoy."
       },
       "models": {
         "title": "Por modelo",

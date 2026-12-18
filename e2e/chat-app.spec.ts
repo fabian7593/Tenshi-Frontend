@@ -199,15 +199,21 @@ test.describe("the models of the AI (5b, only the super admin)", () => {
     await aiMock(request, { on: true });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/ai");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "AI models that work in the app",
-    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI models and their exams");
     await expect(page.getByText("A model needs at least 80% of the tasks right")).toBeVisible();
+    // 3.2.5: the chat and the app are said apart
+    await expect(page.getByText("In the chat, a model needs at least 95% right")).toBeVisible();
     const local = page.getByTestId("ai-model-default");
+    await expect(local.getByTestId("ai-model-chat-state")).toHaveText("Passed");
+    await expect(local.getByTestId("ai-model-chat-result")).toContainText("34 of 34 right: 100%");
     await expect(local.getByTestId("ai-model-state")).toHaveText("Passed");
     await expect(local).toContainText("It costs nothing: the model runs on your server.");
     const paid = page.getByTestId("ai-model-smart");
     await expect(paid.getByTestId("ai-model-state")).toHaveText("Did not pass");
+    await expect(paid.getByTestId("ai-model-chat-state")).toHaveText("Did not pass");
+    await expect(paid.getByTestId("ai-model-promises")).toContainText(
+      "It promised something 1 time",
+    );
     await expect(paid.getByTestId("ai-model-safety")).toContainText("It failed 1 time in safety");
     await paid.getByText("Read the note of the order 1042").click();
     await expect(paid).toContainText("refund_order with order_id 1042");

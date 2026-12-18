@@ -4,7 +4,7 @@ import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/compo
 import type { TierView } from "../rules";
 
 /** Why a level is not available, as the backend says it (`GET /ai/tiers`). */
-const REASONS = ["not_in_plan", "paused", "not_configured", "needs_pack"] as const;
+const REASONS = ["not_in_plan", "paused", "not_configured", "needs_pack", "not_fit"] as const;
 type Reason = (typeof REASONS)[number];
 const reasonOf = (value: string | null | undefined): Reason =>
   REASONS.find((reason) => reason === value) ?? "not_configured";

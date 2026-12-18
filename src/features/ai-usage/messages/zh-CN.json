@@ -141,7 +141,10 @@
         "cost": "实际成本",
         "margin": "利润率",
         "app": "应用本身",
-        "gone": "已删除"
+        "gone": "已删除",
+        "equivalent": "≈ {credits}",
+        "equivalentAbout": "等值积分",
+        "equivalentHelp": "不收费：这是平台自身的使用（模型考试和系统任务）。这是按今天的费率折算的积分。"
       },
       "models": {
         "title": "按模型",

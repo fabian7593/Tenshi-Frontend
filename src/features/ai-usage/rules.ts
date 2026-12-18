@@ -19,6 +19,8 @@ export interface UsageRow extends UsageTotals {
   key: string | null;
   /** The name of the person or of the company, when the key is an id. */
   label: string | null;
+  /** 3.2.5, the row of the app itself (the platform): what its use would cost in credits, though nobody pays it. */
+  creditsEquivalent?: number | null;
 }
 export interface UsageSummary {
   totals: UsageTotals;

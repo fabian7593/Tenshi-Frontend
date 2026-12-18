@@ -99,6 +99,7 @@ With the module `rag`, over the box of the question:
 | **Uses: …**                  | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
 | A citation opened            | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
 | Nothing in the sources       | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
+| A company with no files      | 3.2.5: with **Our files** on and no file in the company (nor one its agency shares), the chat says **This company has no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                           |
 | **Attach a file**            | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | The name of an attached file | Opens what the AI reads of it, and **Download** takes the file. Only the owner of the conversation may: see [opening and downloading a file](#opening-and-downloading-a-file).                                                                                                                                                                                                                                                 |
 | **Save in the sources**      | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
@@ -251,7 +252,7 @@ them before you let the AI change something: whoever approves it needs to know w
 
 ### What protects every answer
 
-Every call to the AI goes through the guardrails of the backend (the OWASP Top 10 for LLM applications, 2025), on by
+Every call to the AI goes through the guardrails of the backend (the OWASP Top 10 for LLM applications, 2026), on by
 default and set by the SaaS in `AI.GUARDRAILS` (backend guide `CONFIGURATION.md`). A company does not turn them off.
 
 | Protection                                                 | What the person notices                                                                                                                                                |
@@ -311,24 +312,26 @@ it. They read it and never write in it: to go on, each one makes their own copy.
 
 _Example, step by step._
 
-1. Lucía Mora, of Panadería Luna, has a conversation with the prices of Christmas. She presses **Share**.
-2. She marks **Chosen people** and looks for Marco Solís. It is saved at once: there is no button to save.
-3. Marco gets a notice, in the bell and by email, with a button that opens the conversation in Panadería Luna. Lucía may
-   also press **Copy link** and send it to him.
-4. Marco opens it from the notice or from his chat, under **Shared with me**. He reads "Shared by Lucía Mora".
-5. He wants to ask something else: **Continue in my copy**. The copy is his, nobody else reads it, and Lucía's does not
-   change. The copy is free; Marco pays for what he asks in it.
-6. In January Lucía marks **Only me**. Marco's link says "You can't open this conversation". The copy he made stays with him.
+1. The owner of a bakery has a conversation with the prices of Christmas. They press **Share**.
+2. They mark **Chosen people** and look for a person of their team. It is saved at once: there is no button to save.
+3. That person gets a notice, in the bell and by email, with a button that opens the conversation in the bakery. The
+   owner may also press **Copy link** and send it to them.
+4. The person opens it from the notice or from their chat, under **Shared with me**. They read "Shared by" and the
+   name of the owner.
+5. They want to ask something else: **Continue in my copy**. The copy is theirs, nobody else reads it, and the one of
+   the owner does not change. The copy is free; the person pays for what they ask in it.
+6. In January the owner marks **Only me**. The link of the person says "You can't open this conversation". The copy
+   they made stays with them.
 
 Who gets a notice: each person marked by name, once, when they are marked. With **The whole company** nobody does: a notice
 to everybody for each answer would be noise, so they find it under **Shared with me** or with the link. Who does not want
 these notices turns off **Shared with you** in **Account > Preferences > What to receive**.
 
-| Which one do I choose? | When                                                                              | Who reads it                                                |
-| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Only me**            | it is the way every conversation starts, and the way to stop sharing              | you                                                         |
-| **Chosen people**      | it is for one or a few people: the prices you are working on with Marco and Sofía | the people you mark, 100 at most                            |
-| **The whole company**  | it is useful to everybody: how to answer a complaint                              | everybody who works in the company now, and who joins later |
+| Which one do I choose? | When                                                                                      | Who reads it                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Only me**            | it is the way every conversation starts, and the way to stop sharing                      | you                                                         |
+| **Chosen people**      | it is for one or a few people: the prices you are working on with two people of your team | the people you mark, 100 at most                            |
+| **The whole company**  | it is useful to everybody: how to answer a complaint                                      | everybody who works in the company now, and who joins later |
 
 | What if…                                            | What happens                                                                                                                                                                            |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -606,7 +609,7 @@ call goes through the permissions and the audit of its own route.
 | A long task you will watch            | a higher cap, or **Go on with N more** when it pauses         |
 | A long task you trust                 | a high one (up to 100,000); the caps of the month still apply |
 
-> **Is this standard?** Yes. A human approval before an action with effects is "human in the loop" (OWASP LLM06,
+> **Is this standard?** Yes. A human approval before an action with effects is "human in the loop" (OWASP LLM03,
 > "excessive agency"); runs that pause and resume are how OpenAI's Agents SDK and LangGraph work; a budget per run is in
 > Devin, Cursor's background agents and GitHub Copilot's coding agent.
 
@@ -651,19 +654,28 @@ the same) and **Who sees it**:
 > **Is this standard?** Yes. Microsoft 365 Copilot has its Prompt Gallery (of Microsoft, of the team, mine), ChatGPT and
 > Claude show suggestions in an empty chat, and Gemini has its Gems.
 
-## The models that work in the app: `/platform/ai`
+## The AI models and their exams: `/platform/ai`
 
-Only the super admin sees it (**AI models** in the menu of the platform). Not every model can work in an app: before one
-does, it passes an **exam** of 23 tasks in five languages in a simulated shop, never in your data.
+Only the super admin sees it (**AI models** in the menu of the platform). Not every model can answer for a company or work
+in an app: before one does, it passes an **exam** in five languages, never with your data. It has two parts, each with its
+own verdict:
+
+- **In the chat** (17 tasks): it makes up no fact of the company (without files it says it does not know) and promises nothing
+  in its name, like credits, a discount or a call. One promise is enough not to pass. A model that did not pass **does not
+  answer in the chat**: the level uses its next model, and with none left the level is paused (**The advanced AI is not
+  available for now**).
+- **In the app** (25 tasks, in a simulated shop): it picks the right tool, with the right values, and asks before it makes
+  anything up.
 
 - **Each model has a card**: **Passed**, **Did not pass**, **Cannot use tools** or **Taking the exam**; its percent with the mark
   of the minimum, the result by skill, and what it failed with what it had to do and what it did. One failure of
   **Safety** is enough not to pass.
 - **Run the exam again** starts another one and the page follows it. A local model costs nothing and is examined by itself
   the first time; a paid one says about what it costs and asks first. The platform pays it, never the customers.
-- **A model that does not pass only talks**: the chat and the agents do not use the app with it.
-- **What is not here**: the model and the minimum live in `tenshi-config.json` (`AI.AGENTS.PROFILE`, empty for the one of the
-  chat, and `AI.AGENTS.EXAM.MIN_PERCENT`, 80). They are of the SaaS, not of each company.
+- **A model that does not pass the app only talks**: the chat and the agents do not use the app with it.
+- **What is not here**: the model and the minimums live in `tenshi-config.json` (`AI.AGENTS.PROFILE`, empty for the one of the
+  chat, `AI.AGENTS.EXAM.MIN_PERCENT`, 80, and `AI.AGENTS.EXAM.CHAT.MIN_PERCENT`, 95). They are of the SaaS, not of each
+  company.
 
 | Who decides  | Where                | What                                                          |
 | ------------ | -------------------- | ------------------------------------------------------------- |
@@ -730,7 +742,8 @@ nothing; a plan paid once cannot give AI credits every month, so it sells its AI
 - The chat that uses the app: `AI.FEATURES.APP=false`, or `AI.KNOWLEDGE.DEFAULTS.APP` for what a new company starts with.
 - The charts of the chat and the questions in words of the dashboards: `AI.FEATURES.REPORTS=false`
   ([Reports and dashboards](reports.md#what-the-template-lets-you-turn-off)).
-- The exams: `AI.AGENTS.EXAM.MODE` `warn` (it only tells you) or `off`. The page `/platform/ai` says which one.
+- The exams: `AI.AGENTS.EXAM.MODE` (the app) and `AI.AGENTS.EXAM.CHAT.MODE` (the chat), `warn` (it only tells you) or
+  `off`. The page `/platform/ai` says which one.
 - The agents: `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
   plan**); an empty `AI.AGENTS.SAMPLES` leaves no agent to start.
 - The tasks: `AI.FEATURES.TASKS=false` takes away the cards and the tab; `tasks` in `AI.PLAN_FEATURES` sells them by plan; an

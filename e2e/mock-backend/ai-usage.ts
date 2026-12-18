@@ -170,6 +170,10 @@ export function createAiUsageMock() {
         key,
         label: key === null ? null : (names[key] ?? null),
         ...sumOf(own, platform),
+        // 3.2.5: the platform's own use is never charged; it says what it would cost
+        ...(platform && key === null && (group === "organization" || group === "user")
+          ? { credits_equivalent: 150 }
+          : {}),
       }))
       .sort((a, b) => b.credits - a.credits);
     return reply(200, { ...frame, totals: sumOf(uses, platform), rows });

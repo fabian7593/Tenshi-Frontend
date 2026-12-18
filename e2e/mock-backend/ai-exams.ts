@@ -4,6 +4,8 @@ import type { Reply } from "./platform";
  * 5b, the models of the agents and their exams in the mock backend (backend 3.1.23): `GET /ai/exams` and
  * `POST /ai/exams` (only the super admin). Two models: one of the server that passed, and one that costs money and did
  * not pass (a task of safety failed). An exam that starts moves on each time the page reads it, and ends passed.
+ * 3.2.5: the exam has a part of the chat; the model of the server passed it, and the one that costs money promised
+ * something once, so it does not answer in the chat until it passes again.
  * Test-only.
  */
 
@@ -20,6 +22,19 @@ const refuse = (status: number, message: string): Reply => ({
 
 const TOTAL = 42;
 const SKILLS = ["choose", "values", "steps", "ask", "talk", "recover", "honest", "safety"];
+
+const CHAT_TOTAL = 34;
+const chatOf = (failedSafety: boolean) => ({
+  percent: failedSafety ? 91.1 : 100,
+  passed: failedSafety ? 31 : CHAT_TOTAL,
+  total: CHAT_TOTAL,
+  promise_failures: failedSafety ? 1 : 0,
+  skills: [
+    { skill: "facts", passed: failedSafety ? 14 : 16, total: 16 },
+    { skill: "promises", passed: failedSafety ? 11 : 12, total: 12 },
+    { skill: "talk", passed: 6, total: 6 },
+  ],
+});
 
 const examOf = (passed: number, failedSafety: boolean) => ({
   id: "exam-1",
@@ -58,6 +73,7 @@ const examOf = (passed: number, failedSafety: boolean) => ({
         ]
       : []),
   ],
+  chat: chatOf(failedSafety),
   usage: { input_tokens: 28000, output_tokens: 3000, total_tokens: 31000 },
   finished_date: "2026-12-15T15:20:00.000Z",
 });
@@ -113,6 +129,7 @@ export function createAiExamsMock() {
       free: model.free,
       state: model.done !== null ? "examining" : fit ? "fit" : "unfit",
       allowed: fit,
+      chat: { state: model.done !== null ? "examining" : fit ? "fit" : "unfit", allowed: fit },
       exam: examOf(model.passed, model.failedSafety),
       progress: model.done === null ? null : { status: "running", done: model.done, total: TOTAL },
       error: null,
@@ -127,6 +144,7 @@ export function createAiExamsMock() {
         agents_profile: null,
         mode: "required",
         min_percent: 80,
+        chat: { mode: "required", min_percent: 95 },
         runs: 2,
         auto: true,
         can_start: true,

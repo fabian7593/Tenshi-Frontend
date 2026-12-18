@@ -302,7 +302,7 @@ entrada en el menú existen solo para quien tiene `organization.role_manage`, po
 Dos lugares discretos, para que el marco no crezca:
 
 - **El menú de la cuenta** (el avatar): bajo el nombre y el correo, una línea: **Dueño en Acme Inc.**, **Rol: Administrador**
-  en una app de una sola empresa, o **Miembro en Cafe Aroma, por Agencia Nube** dentro del espacio de un cliente al que se
+  en una app de una sola empresa, o **Miembro en _el cliente_, por _la agencia_** dentro del espacio de un cliente al que se
   entró por una agencia.
 - **Mi cuenta › Perfil**, la tarjeta **Tu rol**: el nombre en una insignia y una (i) que abre, al pasar el mouse, al enfocarla
   o al tocarla, qué permite hacer el rol. El texto es la descripción del rol cuando tiene una (backend 2.1x,

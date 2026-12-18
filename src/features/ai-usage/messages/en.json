@@ -141,7 +141,10 @@
         "cost": "Real cost",
         "margin": "Margin",
         "app": "The app itself",
-        "gone": "Deleted"
+        "gone": "Deleted",
+        "equivalent": "≈ {credits}",
+        "equivalentAbout": "Equivalent credits",
+        "equivalentHelp": "Nothing is charged: it is the use of the platform itself (the exams of the models and the tasks of the system). It is what it would cost in credits with the rates of today."
       },
       "models": {
         "title": "By model",

@@ -26,7 +26,13 @@ const totalsWire = z.object({
 });
 const summaryWire = z.object({
   totals: totalsWire,
-  rows: z.array(totalsWire.extend({ key: z.string().nullable(), label: z.string().nullable() })),
+  rows: z.array(
+    totalsWire.extend({
+      key: z.string().nullable(),
+      label: z.string().nullable(),
+      credits_equivalent: z.number().nullish(),
+    }),
+  ),
 });
 
 const toTotals = (wire: z.infer<typeof totalsWire>): UsageTotals => ({
@@ -65,7 +71,14 @@ export async function getUsage(
   const { totals, rows } = result.value.data;
   return ok({
     totals: toTotals(totals),
-    rows: rows.map((row) => ({ key: row.key, label: row.label, ...toTotals(row) })),
+    rows: rows.map((row) => ({
+      key: row.key,
+      label: row.label,
+      ...toTotals(row),
+      ...(row.credits_equivalent === undefined
+        ? {}
+        : { creditsEquivalent: row.credits_equivalent }),
+    })),
   });
 }
 

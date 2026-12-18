@@ -301,7 +301,7 @@ its menu item exist only for whoever holds `organization.role_manage`, by defaul
 Two quiet places, so the frame does not grow:
 
 - **The account menu** (the avatar): under the name and the email, one line, **Owner at Acme Inc.**, **Role: Admin** in a
-  single-tenant app, or **Member at Cafe Aroma, through Agencia Nube** inside a client space entered through an agency.
+  single-tenant app, or **Member at _the client_, through _the agency_** inside a client space entered through an agency.
 - **My account › Profile**, the card **Your role**: the name in a badge and an (i) that opens, on hover, focus or tap, what the
   role lets the person do. The text is the role's description when it has one (backend 2.1x, `role.description` of
   `/me/context`, translated for the roles Tenshi ships); otherwise the web says it for the four kinds every app has (platform

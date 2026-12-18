@@ -26,8 +26,17 @@ export async function PlatformAiPage() {
       <PlatformAiTabs />
       {exams.ok ? (
         <div className="flex flex-col gap-4">
-          <InlineAlert tone={exams.value.mode === "required" ? "info" : "warning"}>
+          <InlineAlert
+            tone={
+              exams.value.mode === "required" && exams.value.chat.mode === "required"
+                ? "info"
+                : "warning"
+            }
+          >
             <span className="flex flex-col gap-1">
+              <span>
+                {t(`chatMode.${exams.value.chat.mode}`, { min: exams.value.chat.minPercent })}
+              </span>
               <span>{t(`mode.${exams.value.mode}`, { min: exams.value.minPercent })}</span>
               <span>
                 {exams.value.agentsProfile === null

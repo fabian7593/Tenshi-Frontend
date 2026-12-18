@@ -141,7 +141,10 @@
         "cost": "実費",
         "margin": "利益率",
         "app": "アプリ自体",
-        "gone": "削除済み"
+        "gone": "削除済み",
+        "equivalent": "≈ {credits}",
+        "equivalentAbout": "相当するクレジット",
+        "equivalentHelp": "請求はありません。プラットフォーム自身の利用（モデルの試験とシステムの処理）です。今日の料金でクレジットに換算した額です。"
       },
       "models": {
         "title": "モデル別",

@@ -15,19 +15,19 @@ la IA un formulario que no podría llenar a mano.
 
 ## Un ejemplo pequeño
 
-Marco escribe las notificaciones de la plataforma. Panadería Luna quiere dar la bienvenida a sus clientes nuevos en cinco idiomas.
+Escribes las notificaciones de la plataforma, y quieres darles la bienvenida a los clientes nuevos en cinco idiomas.
 
-1. Abre **Notificación nueva** y pulsa **Completar con IA**.
-2. En **Describe lo que necesitas** escribe: «Dale la bienvenida a los clientes nuevos de Panadería Luna y cuéntales que el pan tiene
-   10 % de descuento esta semana».
+1. Abres **Notificación nueva** y pulsas **Completar con IA**.
+2. En **Describe lo que necesitas** escribes: «Dales la bienvenida a los clientes nuevos y cuéntales que el plan Pro tiene 10 % de
+   descuento esta semana».
 3. **Escribir una propuesta**. Puede tardar hasta un minuto, y el formulario sigue abierto mientras tanto.
 4. Dice: «La IA sugirió 5 campos. Están marcados en el formulario.» Cada campo sugerido tiene un marco, las palabras
    **Sugerido por la IA** y dos botones, para aceptarlo o para descartarlo. Las pestañas de los idiomas también lo dicen.
-5. Pulsa **Revisar campo por campo**, lee el asunto en los cinco idiomas a la vez, lo acepta, y descarta el texto del correo porque
-   prefiere el suyo.
-6. Escribe el código `LUNA_WELCOME` y pulsa **Crear**. Solo entonces se guarda, en los cinco idiomas.
+5. Pulsas **Revisar campo por campo**, lees el asunto en los cinco idiomas a la vez, lo aceptas, y descartas el texto del correo
+   porque prefieres el tuyo.
+6. Escribes el código `PRO_WELCOME` y pulsas **Crear**. Solo entonces se guarda, en los cinco idiomas.
 
-Si hubiera pulsado **Descartar**, el formulario estaría como antes.
+Si hubieras pulsado **Descartar**, el formulario estaría como antes.
 
 **Quién lo paga.** Las notificaciones son una pantalla de la plataforma, así que la plataforma paga la IA: no se pide un plan y
 ninguna empresa gasta créditos. En un formulario de tus clientes es una pregunta como las del chat, y la misma frase termina con

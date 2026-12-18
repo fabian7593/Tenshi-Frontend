@@ -481,7 +481,7 @@ adds the credits of the check of the rules. A question stopped before the model 
 - The rules saved on `/org/ai` stop the next question of the chat that names a competitor or a blocked word, and it
   shows in **Questions stopped** without its text.
 - A question stopped before the model is not stored and costs only the check.
-- The refusal of LLM07 and the message for out of bounds come in the language of the person.
+- The refusal of LLM07 (2025 list; LLM08 in 2026) and the message for out of bounds come in the language of the person.
 - Texts in the five languages, phone at 390 px without horizontal scroll, keyboard path, axe clean.
 
 ## 4g. Step 5 in detail (the agents use the app)
@@ -955,7 +955,7 @@ link never changes the company by itself. Without a session, signing in goes bac
     agency do not reach the workspaces of its clients.
   - **d56, a person chooses which notices to receive**, in a screen of their account.
   - **d57, every step of `BUILD-AND-SELL.md` has an example** of a known product, with why it fits.
-- 2026-12-16, steps 7 to 10, built, not committed (backend 3.2.1 to 3.2.3):
+- 2026-12-16, steps 7 to 10 (backend 3.2.1 to 3.2.3), committed on 2026-12-18 with 3.2.4 as 3.7:
   - **d56 done**: `/account/preferences#notices`, about eight topics with a switch for the email and one for the bell.
     Money, access and the platform always stay in the bell; the emails of security cannot be turned off.
   - **Step 7**: one design for three screens, mine (`/account/ai`), my company (`/org/ai/usage`) and the platform
@@ -981,3 +981,19 @@ link never changes the company by itself. Without a session, signing in goes bac
   - **Step 10, the prompts** (P18, P19): a version published answers at once, and going back is one click. Who wrote and who
     published each one, how long it takes and how useful it is. Archiving is not offered: it cannot be undone and nobody
     asked for it.
+- 2026-12-17, an honest chat (backend 3.2.4), committed on 2026-12-18 with steps 7 to 10:
+  - The owner saw the chat of a company without files make up prices and promise credits and a discount. The three prompts of
+    the chat now say that the facts of the company come only from its files or the app, that the AI speaks for nobody, and
+    never "it is done" without a tool. A line under the box says that the AI can be wrong, as the large chats do.
+- 2026-12-18, the owner decided (backend 3.2.5, not committed):
+  - **d58, the exam has a part of the chat**, and a model that does not pass it does not answer in the chat. Before, the
+    exam only checked the work in the app, so a local 7B passed and still made up facts when it talked. Its minimum is 95 %, as the owner asked
+    and one promise is enough not to pass.
+  - **d59, the guardrails follow the OWASP Top 10 for LLM Applications 2026**, every entry with its test, as the portfolio
+    page of the owner says.
+  - **d60, the platform's own AI shows its equivalent credits**: nobody is charged, but the super admin sees what it would
+    cost ("≈ 120" next to "The app itself").
+  - **d61, a company without files says so in the chat** before a question, when the person asks for the files.
+  - **d62, no change**: the super admin may have companies of their own (the large platforms do the same), and credits are
+    not given back for a wrong answer of the AI (the industry does not either; the line under the box says the AI can be
+    wrong).

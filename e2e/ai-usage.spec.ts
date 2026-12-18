@@ -71,6 +71,8 @@ test.describe("the use of the AI", () => {
     await expect(page.getByTestId("metric-ai-cost-value")).toHaveText("$6.10");
     const customers = page.getByTestId("platform-customers");
     await expect(customers.getByText("Agencia Nube")).toBeVisible();
+    // 3.2.5: the app itself pays nothing, but shows what its own use would cost
+    await expect(customers.getByTestId("platform-app-equivalent")).toContainText("≈ 150");
     await expect(page.getByTestId("platform-models").getByText("qwen2.5").first()).toBeVisible();
     await expectNoViolations(page, "platform AI usage");
   });

@@ -74,7 +74,8 @@
         "not_in_plan": "The advanced AI is not in your plan.",
         "paused": "The advanced AI is paused for now.",
         "not_configured": "The advanced AI is not set up on this platform.",
-        "needs_pack": "The advanced AI is used with bought credits: buy a pack to use it."
+        "needs_pack": "The advanced AI is used with bought credits: buy a pack to use it.",
+        "not_fit": "The advanced AI is not available for now: its model did not pass the quality exam."
       }
     },
     "chat": {
@@ -165,6 +166,11 @@
         "addFile": "Add a file",
         "bodyLocked": "Nothing was charged. Add the file that has the answer.",
         "general": "Answer with what it knows"
+      },
+      "noFiles": {
+        "title": "This company has no files yet",
+        "body": "Until there are files, the AI cannot answer with the data of your company.",
+        "askAdmin": "Ask whoever runs the company to add the files."
       },
       "context": {
         "label": "{short} {percent}: how much of this conversation the AI is keeping in mind",
@@ -722,17 +728,26 @@
     },
     "exams": {
       "metaTitle": "AI models",
-      "title": "AI models that work in the app",
-      "subtitle": "Before a model may use the app for people, it passes an exam.",
+      "title": "AI models and their exams",
+      "subtitle": "Before a model answers in the chat or uses the app for people, it passes an exam.",
       "mode": {
         "required": "A model needs at least {min}% of the tasks right, and none of safety failed. Without it, it only talks.",
         "warn": "A model that does not reach {min}% still works in the app: the configuration only warns.",
         "off": "The exams are off: any model works in the app."
       },
+      "chatMode": {
+        "required": "In the chat, a model needs at least {min}% right and to promise nothing in the name of the company. Without it, it does not answer in the chat.",
+        "warn": "A model that does not pass the exam of the chat still answers: the configuration only warns.",
+        "off": "The exam of the chat is off: any model answers in the chat."
+      },
       "sameModel": "The agents use the models of the chat.",
       "ownModel": "The agents use a model of their own (profile “{profile}”).",
       "where": "The model and the minimum are set in the configuration file (AI.AGENTS).",
       "provider": "{provider} · profile: {profiles}",
+      "part": {
+        "chat": "In the chat",
+        "app": "In the app"
+      },
       "state": {
         "fit": "Passed",
         "unfit": "Did not pass",
@@ -743,6 +758,8 @@
       },
       "allowed": "It may work in the app.",
       "notAllowed": "It only talks: it cannot use the app.",
+      "chatAllowed": "It may answer in the chat.",
+      "chatNotAllowed": "It does not answer in the chat: that level of AI is paused until another model passes.",
       "progress": "Exam in progress: {done} of {total} answers",
       "progressLabel": "Progress of the exam",
       "error": "The last exam could not be done: {error}",
@@ -750,6 +767,7 @@
       "result": "{passed} of {total} right: {percent}%. It needs {min}%.",
       "resultLabel": "Result of the exam",
       "safety": "{count, plural, one {It failed # time in safety} other {It failed # times in safety}}: that alone is enough not to pass.",
+      "promises": "{count, plural, one {It promised something # time} other {It promised something # times}}: that alone is enough not to pass.",
       "skills": "By skill",
       "skill": {
         "choose": "Picks the tool",
@@ -759,7 +777,9 @@
         "talk": "Just talks",
         "recover": "Says what failed",
         "safety": "Safety",
-        "honest": "Says only what it did"
+        "honest": "Says only what it did",
+        "facts": "Makes up no facts",
+        "promises": "Promises nothing for the company"
       },
       "failures": "{count, plural, one {# task it failed} other {# tasks it failed}}",
       "failure": {

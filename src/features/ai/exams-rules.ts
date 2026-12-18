@@ -1,6 +1,8 @@
 /**
  * 5b, P17: the models the agents use and the exam each one passes before it works in the app (backend 3.1.23, d30 and
- * d31). Pure: what the page of the platform shows and when it asks before it starts another exam.
+ * d31). 3.2.5: the models of the chat too, and the part of the exam that says whether a model may answer in the chat (it
+ * makes up no fact of the company and promises nothing in its name). Pure: what the page of the platform shows and when
+ * it asks before it starts another exam.
  */
 
 /**
@@ -17,9 +19,17 @@ export const MODEL_STATES = [
 ] as const;
 export type ModelState = (typeof MODEL_STATES)[number];
 
+/** 3.2.5: the verdict of the part of the chat (a model that does not know tools still talks). */
+export const CHAT_STATES = ["fit", "unfit", "examining", "not_examined", "exempt"] as const;
+export type ChatState = (typeof CHAT_STATES)[number];
+
+/** The parts of the exam: the chat, and the app. */
+export type ExamPart = "chat" | "app";
+
 /** A task the model failed: what was asked, what it had to do and what it did (the backend writes the last two in English). */
 export interface ExamFailure {
   id: string;
+  part: ExamPart;
   skill: string;
   request: string;
   expected: string;
@@ -29,6 +39,17 @@ export interface ExamFailure {
   asked: number;
 }
 
+/** 3.2.5: the result of the part of the chat. */
+export interface ChatExamResult {
+  percent: number;
+  passed: number;
+  total: number;
+  /** The times it promised something in the name of the company (one is enough not to pass). */
+  promiseFailures: number;
+  skills: readonly { skill: string; passed: number; total: number }[];
+}
+
+/** The result of an exam: the part of the app at the top, the part of the chat in [chat]. */
 export interface ExamResult {
   percent: number;
   passed: number;
@@ -36,6 +57,8 @@ export interface ExamResult {
   safetyFailures: number;
   skills: readonly { skill: string; passed: number; total: number }[];
   failures: readonly ExamFailure[];
+  /** `null`: an exam without the part of the chat. */
+  chat: ChatExamResult | null;
   finishedAt: string;
 }
 
@@ -51,6 +74,8 @@ export interface ExaminedModel {
   state: ModelState;
   /** It may work in the app now. */
   allowed: boolean;
+  /** 3.2.5: the verdict of the chat, and whether it may answer in the chat now. */
+  chat: { state: ChatState; allowed: boolean };
   exam: ExamResult | null;
   /** The exam that waits or runs now. */
   progress: { done: number; total: number } | null;
@@ -66,6 +91,8 @@ export interface ExamsView {
   agentsProfile: string | null;
   mode: "required" | "warn" | "off";
   minPercent: number;
+  /** 3.2.5: what the part of the chat asks for. */
+  chat: { mode: "required" | "warn" | "off"; minPercent: number };
   canStart: boolean;
   models: readonly ExaminedModel[];
 }

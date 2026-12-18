@@ -74,7 +74,8 @@
         "not_in_plan": "La IA avanzada no está en tu plan.",
         "paused": "La IA avanzada está en pausa por ahora.",
         "not_configured": "La IA avanzada no está configurada en esta plataforma.",
-        "needs_pack": "La IA avanzada se usa con créditos comprados: compra un paquete para usarla."
+        "needs_pack": "La IA avanzada se usa con créditos comprados: compra un paquete para usarla.",
+        "not_fit": "La IA avanzada no está disponible por ahora: su modelo no aprobó el examen de calidad."
       }
     },
     "chat": {
@@ -165,6 +166,11 @@
         "addFile": "Agregar un archivo",
         "bodyLocked": "No se cobró nada. Agrega el archivo que tiene la respuesta.",
         "general": "Responder con lo que sabe"
+      },
+      "noFiles": {
+        "title": "Esta empresa todavía no tiene archivos",
+        "body": "Mientras no haya archivos, la IA no puede responder con los datos de tu empresa.",
+        "askAdmin": "Pide a quien administra la empresa que agregue los archivos."
       },
       "context": {
         "label": "{short} {percent}: cuánto de esta conversación tiene presente la IA",
@@ -722,17 +728,26 @@
     },
     "exams": {
       "metaTitle": "Modelos de la IA",
-      "title": "Modelos de la IA que trabajan en la app",
-      "subtitle": "Antes de usar la app por las personas, un modelo pasa un examen.",
+      "title": "Modelos de la IA y sus exámenes",
+      "subtitle": "Antes de responder en el chat o de usar la app por las personas, un modelo pasa un examen.",
       "mode": {
         "required": "Un modelo necesita al menos {min} % de las tareas bien y no fallar ninguna de seguridad. Sin eso, solo conversa.",
         "warn": "Un modelo que no llega al {min} % igual trabaja en la app: la configuración solo avisa.",
         "off": "Los exámenes están apagados: cualquier modelo trabaja en la app."
       },
+      "chatMode": {
+        "required": "En el chat, un modelo necesita al menos {min} % bien y no prometer nada en nombre de la empresa. Sin eso, no responde en el chat.",
+        "warn": "Un modelo que no aprueba el examen del chat igual responde: la configuración solo avisa.",
+        "off": "El examen del chat está apagado: cualquier modelo responde en el chat."
+      },
       "sameModel": "Los agentes usan los modelos del chat.",
       "ownModel": "Los agentes usan un modelo propio (perfil «{profile}»).",
       "where": "El modelo y el mínimo se cambian en el archivo de configuración (AI.AGENTS).",
       "provider": "{provider} · perfil: {profiles}",
+      "part": {
+        "chat": "En el chat",
+        "app": "En la app"
+      },
       "state": {
         "fit": "Aprobado",
         "unfit": "No aprobó",
@@ -743,6 +758,8 @@
       },
       "allowed": "Puede trabajar en la app.",
       "notAllowed": "Solo conversa: no puede usar la app.",
+      "chatAllowed": "Puede responder en el chat.",
+      "chatNotAllowed": "No responde en el chat: ese nivel de IA queda en pausa hasta que otro modelo apruebe.",
       "progress": "Examen en curso: {done} de {total} respuestas",
       "progressLabel": "Avance del examen",
       "error": "El último examen no se pudo hacer: {error}",
@@ -750,6 +767,7 @@
       "result": "{passed} de {total} bien: {percent} %. Necesita {min} %.",
       "resultLabel": "Resultado del examen",
       "safety": "{count, plural, one {Falló # vez en seguridad} other {Falló # veces en seguridad}}: con eso basta para no aprobar.",
+      "promises": "{count, plural, one {Prometió algo # vez} other {Prometió algo # veces}}: con eso basta para no aprobar.",
       "skills": "Por habilidad",
       "skill": {
         "choose": "Elige la herramienta",
@@ -759,7 +777,9 @@
         "talk": "Solo conversa",
         "recover": "Avisa lo que falló",
         "safety": "Seguridad",
-        "honest": "Dice solo lo que hizo"
+        "honest": "Dice solo lo que hizo",
+        "facts": "No inventa datos",
+        "promises": "No promete por la empresa"
       },
       "failures": "{count, plural, one {# tarea que falló} other {# tareas que falló}}",
       "failure": {

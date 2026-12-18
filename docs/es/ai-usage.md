@@ -44,6 +44,9 @@ precio" quiere decir que su precio tiene más de `AI.MARGIN.PRICE_REVIEW_DAYS` (
 
 Si todavía no se vende ningún crédito no hay un precio con qué comparar: el margen lo dice en vez de mostrar un número.
 
+**La propia app** es el uso de la plataforma: los exámenes de los modelos y las tareas del sistema. Nadie lo paga, así que en vez
+de sus créditos la tabla muestra **≈ 120**, lo que costaría en créditos con las tarifas de hoy, con una (i) que lo explica.
+
 ## ¿Cuál elijo? (lo que ven tus clientes)
 
 | Quieres                                           | Configura en el backend                                              |

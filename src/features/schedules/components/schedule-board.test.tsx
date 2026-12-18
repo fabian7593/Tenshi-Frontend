@@ -119,6 +119,7 @@ const WRITER: Writer = {
     webCredits: 2,
     webSource: "web",
     updatedAt: null,
+    files: null,
   },
   maxText: 4000,
 };

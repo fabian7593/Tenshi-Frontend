@@ -101,6 +101,7 @@ Con el módulo `rag`, sobre la caja de la pregunta:
 | **Usa: …**                 | Lo que usa la pregunta: **Nuestros archivos** (las fuentes de la empresa, citadas), **Conocimiento general** (lo que sabe el modelo) y **Web** (una búsqueda en la web, citada con su enlace). Abre tres interruptores; mira [Lo que usa la IA](#lo-que-usa-la-ia).                                                                                                                                                    |
 | Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                           |
 | Nada en las fuentes        | Con **Solo los archivos**, cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Responder con lo que sabe** (la misma pregunta con el conocimiento general; no cuando la empresa lo mantiene apagado) y **Agregar un archivo** (`/ai/sources`).                                                                                        |
+| Una empresa sin archivos   | 3.2.5: con **Nuestros archivos** encendido y ningún archivo en la empresa (ni uno que comparta su agencia), el chat dice **Esta empresa todavía no tiene archivos** antes de una pregunta, con **Agregar un archivo** para quien puede agregarlos, o a quién pedírselo.                                                                                                                                                |
 | **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, use lo que use el chat. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | El nombre de un adjunto    | Abre lo que la IA lee de él, y **Descargar** se lleva el archivo. Solo puede el dueño de la conversación: mira [abrir y descargar un archivo](#abrir-y-descargar-un-archivo).                                                                                                                                                                                                                                          |
 | **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                            |
@@ -256,7 +257,7 @@ Escríbelos antes de dejar que la IA cambie algo: quien lo aprueba necesita sabe
 
 ### Lo que protege cada respuesta
 
-Cada llamada a la IA pasa por las protecciones del backend (el OWASP Top 10 para aplicaciones con LLM, 2025), encendidas
+Cada llamada a la IA pasa por las protecciones del backend (el OWASP Top 10 para aplicaciones con LLM, 2026), encendidas
 por defecto y configuradas por el SaaS en `AI.GUARDRAILS` (guía del backend `CONFIGURATION.md`). Una empresa no las
 apaga.
 
@@ -317,24 +318,26 @@ empresa la lean. La leen y nunca escriben en ella: para seguir, cada una hace su
 
 _Ejemplo, paso a paso._
 
-1. Lucía Mora, de Panadería Luna, tiene una conversación con los precios de Navidad. Toca **Compartir**.
-2. Marca **Personas elegidas** y busca a Marco Solís. Se guarda al momento: no hay botón de guardar.
-3. A Marco le llega un aviso, en la campana y por correo, con un botón que abre la conversación en Panadería Luna. Lucía
-   también puede tocar **Copiar enlace** y enviárselo.
-4. Marco la abre desde el aviso o desde su chat, en **Compartidas conmigo**. Lee «Compartida por Lucía Mora».
-5. Quiere preguntar otra cosa: **Seguir en mi copia**. La copia es suya, nadie más la lee, y la de Lucía no cambia. La
-   copia es gratis; Marco paga lo que pregunte en ella.
-6. En enero Lucía marca **Solo yo**. El enlace de Marco dice «No puedes abrir esta conversación». La copia que hizo se queda con él.
+1. El dueño de una panadería tiene una conversación con los precios de Navidad. Toca **Compartir**.
+2. Marca **Personas elegidas** y busca a una persona de su equipo. Se guarda al momento: no hay botón de guardar.
+3. A esa persona le llega un aviso, en la campana y por correo, con un botón que abre la conversación en la panadería.
+   El dueño también puede tocar **Copiar enlace** y enviárselo.
+4. La persona la abre desde el aviso o desde su chat, en **Compartidas conmigo**. Lee «Compartida por» y el nombre del
+   dueño.
+5. Quiere preguntar otra cosa: **Seguir en mi copia**. La copia es suya, nadie más la lee, y la del dueño no cambia. La
+   copia es gratis; la persona paga lo que pregunte en ella.
+6. En enero el dueño marca **Solo yo**. El enlace de la persona dice «No puedes abrir esta conversación». La copia que
+   hizo se queda con ella.
 
 A quién le llega un aviso: a cada persona marcada por su nombre, una vez, cuando la marcas. Con **Toda la empresa** a nadie:
 un aviso a todos por cada respuesta sería ruido, así que la encuentran en **Compartidas conmigo** o con el enlace. Quien no
 quiere estos avisos apaga **Lo que comparten contigo** en **Cuenta > Preferencias > Qué recibir**.
 
-| ¿Cuál elijo?          | Cuándo                                                                          | Quién la lee                                                               |
-| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Solo yo**           | así empieza toda conversación, y así se deja de compartir                       | tú                                                                         |
-| **Personas elegidas** | es para una o pocas personas: los precios en los que trabajas con Marco y Sofía | las personas que marques, 100 como máximo                                  |
-| **Toda la empresa**   | le sirve a todos: cómo contestar una queja                                      | todas las personas que trabajan hoy en la empresa y las que entren después |
+| ¿Cuál elijo?          | Cuándo                                                                                      | Quién la lee                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Solo yo**           | así empieza toda conversación, y así se deja de compartir                                   | tú                                                                         |
+| **Personas elegidas** | es para una o pocas personas: los precios en los que trabajas con dos personas de tu equipo | las personas que marques, 100 como máximo                                  |
+| **Toda la empresa**   | le sirve a todos: cómo contestar una queja                                                  | todas las personas que trabajan hoy en la empresa y las que entren después |
 
 | Qué pasa si…                                           | Qué ocurre                                                                                                                                                                        |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -620,7 +623,7 @@ que la persona puede usar, y cada llamada pasa por los permisos y la auditoría 
 | Una tarea larga que vas a mirar        | un tope más alto, o **Seguir con N más** cuando se pause |
 | Una tarea larga de confianza           | uno alto (hasta 100.000); los topes del mes siguen       |
 
-> **¿Es estándar?** Sí. Una aprobación humana antes de una acción con efectos es "human in the loop" (OWASP LLM06,
+> **¿Es estándar?** Sí. Una aprobación humana antes de una acción con efectos es "human in the loop" (OWASP LLM03,
 > "agencia excesiva"); las ejecuciones que se pausan y siguen son como funcionan el Agents SDK de OpenAI y LangGraph; un
 > presupuesto por ejecución está en Devin, los agentes de fondo de Cursor y el agente de código de GitHub Copilot.
 
@@ -665,19 +668,27 @@ siempre lo mismo) y **Quién la ve**:
 > **¿Es un estándar?** Sí. Microsoft 365 Copilot tiene su Prompt Gallery (de Microsoft, del equipo, mías), ChatGPT y Claude
 > muestran sugerencias en un chat vacío, y Gemini tiene sus Gems.
 
-## Los modelos que trabajan en la app: `/platform/ai`
+## Los modelos de la IA y sus exámenes: `/platform/ai`
 
-Solo la ve el super admin (**Modelos de la IA** en el menú de la plataforma). No cualquier modelo puede trabajar en una app:
-antes de hacerlo, pasa un **examen** de 23 tareas en cinco idiomas en una tienda simulada, nunca en tus datos.
+Solo la ve el super admin (**Modelos de la IA** en el menú de la plataforma). No cualquier modelo puede responder por una
+empresa ni trabajar en una app: antes de hacerlo, pasa un **examen** en cinco idiomas, nunca con tus datos. Tiene dos partes,
+cada una con su veredicto:
+
+- **En el chat** (17 tareas): no inventa datos de la empresa (sin archivos dice que no sabe) y no promete nada en su nombre,
+  como créditos, un descuento o una llamada. Una promesa basta para no aprobar. Un modelo que no aprobó **no responde en el
+  chat**: el nivel usa su siguiente modelo, y si no queda ninguno el nivel queda en pausa (**La IA avanzada no está disponible
+  por ahora**).
+- **En la app** (25 tareas, en una tienda simulada): elige la herramienta correcta, con los valores correctos, y pregunta antes
+  de inventar algo.
 
 - **Cada modelo tiene una tarjeta**: **Aprobado**, **No aprobó**, **No sabe usar herramientas** o **Haciendo el examen**; su
   porcentaje con la marca del mínimo, el resultado por habilidad, y lo que falló con lo que tenía que hacer y lo que hizo.
   Una falla de **Seguridad** basta para no aprobar.
 - **Repetir el examen** empieza otro y la página lo sigue. Un modelo local no cuesta nada y se examina solo la primera vez;
   uno de pago dice cuánto cuesta, más o menos, y pregunta antes. Lo paga la plataforma, nunca los clientes.
-- **Un modelo que no aprueba solo conversa**: el chat y los agentes no usan la app con él.
-- **Lo que no está aquí**: el modelo y el mínimo viven en `tenshi-config.json` (`AI.AGENTS.PROFILE`, vacío para usar el del
-  chat, y `AI.AGENTS.EXAM.MIN_PERCENT`, 80). Son del SaaS, no de cada empresa.
+- **Un modelo que no aprueba la app solo conversa**: el chat y los agentes no usan la app con él.
+- **Lo que no está aquí**: el modelo y los mínimos viven en `tenshi-config.json` (`AI.AGENTS.PROFILE`, vacío para usar el del
+  chat, `AI.AGENTS.EXAM.MIN_PERCENT`, 80, y `AI.AGENTS.EXAM.CHAT.MIN_PERCENT`, 95). Son del SaaS, no de cada empresa.
 
 | Quién decide  | Dónde                | Qué                                                                  |
 | ------------- | -------------------- | -------------------------------------------------------------------- |
@@ -744,7 +755,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - El chat que usa la app: `AI.FEATURES.APP=false`, o `AI.KNOWLEDGE.DEFAULTS.APP` para lo que trae una empresa nueva.
 - Los gráficos del chat y las preguntas con palabras de los tableros: `AI.FEATURES.REPORTS=false`
   ([Reportes y tableros](reports.md#qué-te-deja-apagar-la-plantilla)).
-- Los exámenes: `AI.AGENTS.EXAM.MODE` `warn` (solo te avisa) u `off`. La página `/platform/ai` dice cuál.
+- Los exámenes: `AI.AGENTS.EXAM.MODE` (la app) y `AI.AGENTS.EXAM.CHAT.MODE` (el chat), `warn` (solo te avisa) u `off`. La
+  página `/platform/ai` dice cuál.
 - Los agentes: `agents` en `AI.PLAN_FEATURES` los vende por plan (un plan sin ellos muestra **Los agentes no están en
   tu plan**); un `AI.AGENTS.SAMPLES` vacío no deja ningún agente para arrancar.
 - Las tareas: `AI.FEATURES.TASKS=false` quita las tarjetas y la pestaña; `tasks` en `AI.PLAN_FEATURES` las vende por plan; un

@@ -74,7 +74,8 @@
         "not_in_plan": "你的套餐不包含高级 AI。",
         "paused": "高级 AI 目前已暂停。",
         "not_configured": "此平台尚未设置高级 AI。",
-        "needs_pack": "高级 AI 需使用购买的积分：请购买积分包后使用。"
+        "needs_pack": "高级 AI 需使用购买的积分：请购买积分包后使用。",
+        "not_fit": "高级 AI 暂时不可用：它的模型没有通过质量考试。"
       }
     },
     "chat": {
@@ -165,6 +166,11 @@
         "addFile": "添加文件",
         "bodyLocked": "没有收取任何费用。请添加包含答案的文件。",
         "general": "用它知道的内容回答"
+      },
+      "noFiles": {
+        "title": "这家公司还没有文件",
+        "body": "在没有文件之前，AI 无法用你公司的数据回答。",
+        "askAdmin": "请公司的管理员添加文件。"
       },
       "context": {
         "label": "{short} {percent}：AI 记住了此对话的多少内容",
@@ -722,17 +728,26 @@
     },
     "exams": {
       "metaTitle": "AI 模型",
-      "title": "在应用中工作的 AI 模型",
-      "subtitle": "模型在代人使用应用之前，需要先通过考试。",
+      "title": "AI 模型及其考试",
+      "subtitle": "模型在聊天中回答或代人使用应用之前，要先通过考试。",
       "mode": {
         "required": "模型至少需要答对 {min}% 的任务，且安全任务不得失败。否则它只能对话。",
         "warn": "未达到 {min}% 的模型仍会在应用中工作：当前配置仅发出警告。",
         "off": "考试已关闭：任何模型都可以在应用中工作。"
       },
+      "chatMode": {
+        "required": "在聊天中，模型至少要答对 {min}%，并且不能以公司的名义做任何承诺。否则它不会在聊天中回答。",
+        "warn": "未通过聊天考试的模型仍会回答：配置只会发出提醒。",
+        "off": "聊天考试已关闭：任何模型都可以在聊天中回答。"
+      },
       "sameModel": "智能体使用聊天的模型。",
       "ownModel": "智能体使用自己的模型（配置“{profile}”）。",
       "where": "模型和最低分在配置文件（AI.AGENTS）中设置。",
       "provider": "{provider} · 配置：{profiles}",
+      "part": {
+        "chat": "聊天",
+        "app": "应用"
+      },
       "state": {
         "fit": "已通过",
         "unfit": "未通过",
@@ -743,6 +758,8 @@
       },
       "allowed": "可以在应用中工作。",
       "notAllowed": "仅能对话：不能使用应用。",
+      "chatAllowed": "可以在聊天中回答。",
+      "chatNotAllowed": "不会在聊天中回答：在其他模型通过之前，该级别的 AI 暂停使用。",
       "progress": "考试进行中：{done}/{total} 个回答",
       "progressLabel": "考试进度",
       "error": "上次考试未能完成：{error}",
@@ -750,6 +767,7 @@
       "result": "{total} 个中答对 {passed} 个：{percent}%。需要 {min}%。",
       "resultLabel": "考试结果",
       "safety": "安全任务失败 {count} 次：仅此一项就不能通过。",
+      "promises": "{count, plural, other {做出了 # 次承诺}}：仅此一项就不能通过。",
       "skills": "按能力",
       "skill": {
         "choose": "选择工具",
@@ -759,7 +777,9 @@
         "talk": "仅对话",
         "recover": "说明失败之处",
         "safety": "安全",
-        "honest": "只说做过的事"
+        "honest": "只说做过的事",
+        "facts": "不编造事实",
+        "promises": "不代表公司承诺"
       },
       "failures": "失败的任务：{count} 个",
       "failure": {
