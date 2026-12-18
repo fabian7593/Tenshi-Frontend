@@ -105,9 +105,17 @@ jobs:
         if: failure()
         run: docker logs web || true
 
+  # The mock suite has more than 2,000 tests and runs one at a time (they share one mock backend), so it is split:
+  # each browser runs in 5 parts at once, each part on its own runner with its own build and mock backend.
   playwright:
+    name: playwright (${{ matrix.browser }} ${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -116,10 +124,12 @@ jobs:
           cache: npm
       - run: npm ci
       # The browsers are downloaded on the runner of GitHub, never on a developer machine
-      - name: Install the browsers
-        run: npx playwright install --with-deps chromium firefox webkit
-      - name: End-to-end tests against the mock backend (3 browsers)
-        run: npm run e2e
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Build
+        run: npx next build
+      - name: End-to-end tests against the mock backend
+        run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/5
 
   # The main paths against the REAL backend (e2e/real). The backend repository is named by the repository variable
   # TENSHI_BACKEND_REPOSITORY (owner/name) and is checked out at the version the contract says (contract/VERSION).

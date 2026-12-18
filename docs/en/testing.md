@@ -41,8 +41,13 @@ shell; `npx playwright install chromium` brings both.
 
 | Suite                     | Where                | Against                      | Browsers                            | Runs                                           |
 | ------------------------- | -------------------- | ---------------------------- | ----------------------------------- | ---------------------------------------------- |
-| Mock (`npm run e2e`)      | `e2e/*.spec.ts`      | `e2e/mock-backend`           | Chromium (CI: also Firefox, WebKit) | On every change, fast, no services             |
+| Mock (`npm run e2e`)      | `e2e/*.spec.ts`      | `e2e/mock-backend`           | Chromium (CI: also Firefox, WebKit) | On every change, no services                   |
 | Real (`npm run e2e:real`) | `e2e/real/*.spec.ts` | The real backend and MariaDB | Chromium                            | Before a release, and in the CI job `e2e-real` |
+
+In the CI the mock suite runs in 15 jobs at once: each browser split in 5 parts (`--shard=1/5` to `5/5`), each part
+with its own build and mock backend. One part takes about a quarter of an hour; the whole suite in one job would take
+more than two hours, because the tests run one at a time. To run one part on your machine:
+`npx playwright test --project=chromium --shard=2/5` (after `npx next build`).
 
 The mock suite checks every screen and state quickly, including ones the real backend cannot produce on demand. The real
 suite checks that the main paths work with the real thing: real database, real emails (read from the outbox), the fake

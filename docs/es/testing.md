@@ -41,8 +41,13 @@ no solo su versión recortada sin ventana; `npx playwright install chromium` tra
 
 | Suite                     | Dónde                | Contra                    | Navegadores                            | Cuándo corre                                        |
 | ------------------------- | -------------------- | ------------------------- | -------------------------------------- | --------------------------------------------------- |
-| Falsa (`npm run e2e`)     | `e2e/*.spec.ts`      | `e2e/mock-backend`        | Chromium (CI: también Firefox, WebKit) | En cada cambio, rápida, sin servicios               |
+| Falsa (`npm run e2e`)     | `e2e/*.spec.ts`      | `e2e/mock-backend`        | Chromium (CI: también Firefox, WebKit) | En cada cambio, sin servicios                       |
 | Real (`npm run e2e:real`) | `e2e/real/*.spec.ts` | El backend real y MariaDB | Chromium                               | Antes de una versión, y en el job `e2e-real` del CI |
+
+En el CI la suite falsa corre en 15 jobs a la vez: cada navegador partido en 5 partes (`--shard=1/5` a `5/5`), cada
+parte con su propio build y su backend falso. Una parte tarda cerca de un cuarto de hora; la suite entera en un solo job
+tardaría más de dos horas, porque las pruebas corren de una en una. Para correr una parte en tu máquina:
+`npx playwright test --project=chromium --shard=2/5` (después de `npx next build`).
 
 La suite falsa revisa rápido cada pantalla y cada estado, incluso los que el backend real no puede producir a pedido. La
 suite real comprueba que los caminos principales funcionan con lo de verdad: base de datos real, correos reales (se leen
