@@ -7,6 +7,7 @@ import {
   mockCalls,
   open,
   overflow,
+  reload,
   resetMock,
   signIn,
   speak,
@@ -96,7 +97,7 @@ test.describe("the dashboards (step 6)", () => {
     await page.getByTestId("chart-save").click();
     await expect(page.getByTestId("chart-dialog")).toHaveCount(0);
     expect(await titles(page)).toEqual(["People who joined each month by role"]);
-    await page.reload();
+    await reload(page);
     await expect(page.getByTestId("widget-w1")).toContainText("Manager");
     expect((await reportsMock(request)).boards[0]).toMatchObject({ origin: "mine", roles: null });
   });

@@ -111,7 +111,10 @@ for (const theme of THEMES) {
       });
       await expect(page.getByText("ok.pdf", { exact: true })).toBeVisible();
       // copy
-      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      // Only Chromium asks for these permissions; Firefox and WebKit let a click write the clipboard, and refuse the names
+      if (test.info().project.name === "chromium") {
+        await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      }
       await page.getByRole("button", { name: "Copy", exact: true }).click();
       await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
       // banner closes

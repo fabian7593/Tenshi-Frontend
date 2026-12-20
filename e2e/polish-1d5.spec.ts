@@ -63,12 +63,13 @@ test.describe("polish 1d.5 on the components page", () => {
     await page.mouse.wheel(0, 60);
     await page.waitForTimeout(300);
     expect(await left()).toBe(wheelBefore);
-    // the page moved under the pointer: find the list again
-    const moved = await scroller.boundingBox();
-    if (moved === null) throw new Error("no box");
-    await page.mouse.move(moved.x + 200, moved.y + 8);
-    await page.mouse.wheel(60, 0);
-    await expect.poll(left).not.toBe(wheelBefore);
+    // the page moved under the pointer (in Firefox it glides for a while): point at the list again once it stands still
+    await scroller.hover({ position: { x: 200, y: 8 } });
+    // For a moment Firefox keeps sending the wheel to what the last wheel moved (the page): it turns until the list takes it
+    await expect(async () => {
+      await page.mouse.wheel(60, 0);
+      expect(await left()).not.toBe(wheelBefore);
+    }).toPass({ timeout: 5000 });
   });
 
   test("the phone field gives E.164, searches countries and shows SVG flags", async ({ page }) => {

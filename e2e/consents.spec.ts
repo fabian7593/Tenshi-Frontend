@@ -182,6 +182,16 @@ test.describe("a new version of the terms", () => {
     await signIn(page, USERS.client);
     await expect(page).toHaveURL(/\/accept-terms\?returnTo=/);
     await expect(page.getByRole("heading", { name: "Accept the terms to continue" })).toBeVisible();
+    // When the page wakes up, the app writes its state in the history once, at the same address, and that counts as one
+    // more step (in Firefox it may come a moment after the heading shows). Counting starts once no step came for half a
+    // second; a loop never stops long enough for that
+    await expect
+      .poll(async () => {
+        const before = steps;
+        await page.waitForTimeout(500);
+        return steps === before;
+      })
+      .toBe(true);
     const landed = steps;
     await page.waitForTimeout(1500);
     expect(steps - landed).toBe(0);

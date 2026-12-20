@@ -192,6 +192,30 @@ export async function speak(page: Page, code: (typeof LANGUAGES)[number]): Promi
 
 /** Opens a page and waits until the browser finished loading it, so the first click already finds React awake. */
 export async function open(page: Page, path: string): Promise<void> {
-  await page.goto(path);
+  await again(() => page.goto(path));
   await page.waitForLoadState("networkidle");
+}
+
+/** Loads the page again (see `again`). */
+export async function reload(page: Page): Promise<void> {
+  await again(() => page.reload());
+}
+
+/**
+ * Firefox and WebKit stop a visit when the page of the last step moves on by itself at that moment (a refresh after a
+ * save, for example; Chromium lets the visit win): the visit is asked again, up to three times, half a second apart.
+ */
+async function again(visit: () => Promise<unknown>): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await visit();
+      return;
+    } catch (error) {
+      const text = String(error);
+      const stopped =
+        text.includes("NS_BINDING_ABORTED") || text.includes("interrupted by another navigation");
+      if (!stopped || attempt === 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
 }

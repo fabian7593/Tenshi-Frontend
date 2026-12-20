@@ -16,14 +16,17 @@ const mayDrawProvider = (page: Page): Promise<boolean> =>
     (origin) =>
       new Promise<boolean>((resolve) => {
         let blocked = false;
+        const frame = document.createElement("iframe");
         document.addEventListener(
           "securitypolicyviolation",
           () => {
             blocked = true;
+            // Firefox does not load a frame it refused, so the answer comes here
+            frame.remove();
+            resolve(false);
           },
           { once: true },
         );
-        const frame = document.createElement("iframe");
         frame.src = `${origin}/payments/fake/checkout/embedded?payment=none`;
         frame.addEventListener("load", () => {
           setTimeout(() => {

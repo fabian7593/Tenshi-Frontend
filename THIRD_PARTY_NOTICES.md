@@ -41,7 +41,7 @@ license. This file is written by `npm run licenses -- --notices`; do not edit it
 |---------|---------|---------|
 | @axe-core/playwright | 4.14.1 | MPL-2.0 |
 | @eslint/js | 9.39.5 | MIT |
-| @playwright/test | 1.65.1 | Apache-2.0 |
+| @playwright/test | 1.66.1 | Apache-2.0 |
 | @tailwindcss/postcss | 4.3.5 | MIT |
 | @testing-library/dom | 10.4.2 | MIT |
 | @testing-library/jest-dom | 8.0.0 | MIT |
