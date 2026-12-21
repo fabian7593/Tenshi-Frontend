@@ -99,14 +99,23 @@ export function ChatThread({
                 message={message}
                 conversationId={conversationId}
                 readOnly={readOnly}
-                feedback={feedback}
+                // What the memory answered has no other answer, nor anything to vote: no model wrote it
+                feedback={message.memory?.only === true ? null : feedback}
                 sourcesHref={sourcesHref}
-                onAgain={index === last && message.id !== null ? onAgain : null}
+                onAgain={
+                  index === last && message.id !== null && message.memory?.only !== true
+                    ? onAgain
+                    : null
+                }
               />
             )}
             {/* Phase 4: what the memory kept with this answer, or why not ("Remembered: …" with "Undo") */}
             {readOnly || !saysSomething(message.memory) ? null : (
-              <RememberedLine memory={message.memory} messageId={message.id} />
+              <RememberedLine
+                memory={message.memory}
+                conversationId={conversationId}
+                messageId={message.id}
+              />
             )}
             {after}
           </Fragment>

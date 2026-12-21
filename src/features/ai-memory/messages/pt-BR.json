@@ -66,7 +66,11 @@
       "too_long": "Está longo demais: deixe em {max} caracteres.",
       "required": "Escreva o que a IA deve lembrar.",
       "full": "A memória está cheia: apague algo primeiro.",
-      "off": "A memória está desligada para você ou para este chat."
+      "off": "A sua memória está desligada.",
+      "instructions": "Isso muda as instruções da IA; só são guardados dados sobre você e sobre como você gosta de trabalhar.",
+      "company_off": "Sua empresa desligou a memória.",
+      "private": "Este é um chat privado, e aqui nada sobre você é guardado.",
+      "not_allowed": "Sua função não pode usar a memória. Peça a quem administra a sua empresa."
     },
     "chat": {
       "remember": "Lembrar disto",
@@ -83,7 +87,8 @@
       "privateBadge": "Chat privado",
       "privateHelp": "Neste chat a IA não lê nem guarda nada sobre você.",
       "privateHelpLabel": "Mais sobre um chat privado",
-      "privateFailed": "Não foi possível deixar o chat privado"
+      "privateFailed": "Não foi possível deixar o chat privado",
+      "turnOn": "Ligar a memória e lembrar isso"
     },
     "company": {
       "title": "Memória entre conversas",

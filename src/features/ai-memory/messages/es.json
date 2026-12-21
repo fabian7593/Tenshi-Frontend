@@ -66,7 +66,11 @@
       "too_long": "Es demasiado largo: déjalo en {max} caracteres.",
       "required": "Escribe lo que la IA debe recordar.",
       "full": "La memoria está llena: borra algo primero.",
-      "off": "La memoria está apagada para ti o para este chat."
+      "off": "Tu memoria está apagada.",
+      "instructions": "Cambia las instrucciones de la IA; solo se guardan datos sobre ti y sobre cómo te gusta trabajar.",
+      "company_off": "Tu empresa apagó la memoria.",
+      "private": "Este es un chat privado, y aquí no se guarda nada de ti.",
+      "not_allowed": "Tu rol no puede usar la memoria. Pídeselo a quien administra tu empresa."
     },
     "chat": {
       "remember": "Recordar esto",
@@ -83,7 +87,8 @@
       "privateBadge": "Chat privado",
       "privateHelp": "En este chat la IA no lee ni guarda nada de ti.",
       "privateHelpLabel": "Más sobre un chat privado",
-      "privateFailed": "No se pudo hacer privado el chat"
+      "privateFailed": "No se pudo hacer privado el chat",
+      "turnOn": "Encender la memoria y recordarlo"
     },
     "company": {
       "title": "Memoria entre conversaciones",

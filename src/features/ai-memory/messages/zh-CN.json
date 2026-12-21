@@ -66,7 +66,11 @@
       "too_long": "太长了：请控制在 {max} 个字符以内。",
       "required": "请写下 AI 应该记住的内容。",
       "full": "记忆已满：请先删除一些内容。",
-      "off": "你的记忆或这个聊天的记忆已关闭。"
+      "off": "你的记忆功能已关闭。",
+      "instructions": "这会改变 AI 的指令；只保存关于你和你工作习惯的信息。",
+      "company_off": "你的公司关闭了记忆功能。",
+      "private": "这是私密对话，这里不会保存关于你的任何内容。",
+      "not_allowed": "你的角色不能使用记忆功能。请联系公司的管理员。"
     },
     "chat": {
       "remember": "记住这个",
@@ -83,7 +87,8 @@
       "privateBadge": "私密聊天",
       "privateHelp": "在这个聊天中，AI 既不读取也不保存关于你的任何内容。",
       "privateHelpLabel": "了解私密聊天",
-      "privateFailed": "无法将聊天设为私密"
+      "privateFailed": "无法将聊天设为私密",
+      "turnOn": "开启记忆并记住这一点"
     },
     "company": {
       "title": "跨对话记忆",

@@ -19,6 +19,8 @@ export interface ChatMemory {
    * to the backend first, so not even that question uses the memory. false: it could not be said, nothing is asked.
    */
   beforeNew: (conversationId: string) => Promise<boolean>;
+  /** The person turned the memory on from the chat ("Turn the memory on and remember it"). */
+  turnedOn: () => void;
 }
 
 const ChatMemoryContext = createContext<ChatMemory | null>(null);
@@ -31,13 +33,15 @@ export const useChatMemory = (): ChatMemory | null => useContext(ChatMemoryConte
  * stays so until its first question tells the backend.
  */
 export function ChatMemoryProvider({
-  settings,
+  settings: first,
   children,
 }: {
   settings: ChatMemorySettings | null;
   children: ReactNode;
 }) {
   const t = useTranslations("aiMemory.chat");
+  const [on, setOn] = useState(false);
+  const settings = first !== null && on ? { ...first, active: true } : first;
   const texts = useMemoryText(settings?.maxChars ?? 0);
   const [privates, setPrivates] = useState<Readonly<Record<string, boolean>>>(() =>
     settings === null || settings.conversationId === null
@@ -69,6 +73,9 @@ export function ChatMemoryProvider({
       const told = await tell(conversationId, true);
       if (told) setFresh(false);
       return told;
+    },
+    turnedOn: () => {
+      setOn(true);
     },
   };
   return <ChatMemoryContext.Provider value={memory}>{children}</ChatMemoryContext.Provider>;

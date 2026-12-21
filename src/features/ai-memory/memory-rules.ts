@@ -20,7 +20,17 @@ export const MEMORY_SOURCES = ["asked", "automatic", "edited"] as const;
 export type MemorySource = (typeof MEMORY_SOURCES)[number];
 
 /** Why the backend did not keep something (the reason of its refusal, or of the answer of the chat). */
-export const MEMORY_REFUSALS = ["sensitive", "rules", "too_long", "full", "off"] as const;
+export const MEMORY_REFUSALS = [
+  "sensitive",
+  "rules",
+  "instructions",
+  "too_long",
+  "full",
+  "off",
+  "company_off",
+  "private",
+  "not_allowed",
+] as const;
 export type MemoryRefusal = (typeof MEMORY_REFUSALS)[number];
 
 export interface MemoryItem {
@@ -64,6 +74,14 @@ export interface AnswerMemory {
   saved: readonly { id: number; text: string }[];
   /** The person asked to keep something and it was not kept. */
   refused: MemoryRefusal | null;
+  /** What they asked to keep, when their own switch is off: the chat offers to turn it on and keep it. */
+  asked: string | null;
+  /** The answer is the confirmation of the memory (no model wrote it): the line under it does not repeat it. */
+  only: boolean;
+  /** It was already there before this answer: there is nothing to undo. */
+  known: boolean;
+  /** What it kept with this answer and is not there any more (undone, or deleted later). */
+  forgotten: string | null;
   /** The automatic mode still looks at the answer: the chat asks again until it is done. */
   pending: boolean;
   /** What the automatic mode cost (0 when it did not run). */
@@ -95,14 +113,80 @@ const savedOf = (value: unknown): { id: number; text: string }[] =>
         : [],
     );
 
-/** The `memory` of an answer of the chat; null when the answer has none (the memory is off for everybody). */
-export function answerMemoryOf(value: unknown): AnswerMemory | null {
-  if (typeof value !== "object" || value === null) return null;
+/** What the backend stores with an answer about the memory: a card of the kind "memory" (`cards`). */
+interface MemoryCard {
+  id: number | null;
+  text: string | null;
+  known: boolean;
+  refused: MemoryRefusal | null;
+  only: boolean;
+}
+
+function memoryCardOf(cards: unknown): MemoryCard | null {
+  const card = (Array.isArray(cards) ? cards : []).map(record).find((one) => one.kind === "memory");
+  if (card === undefined) return null;
+  const data = record(card.data);
+  return {
+    id: typeof data.id === "number" && Number.isSafeInteger(data.id) ? data.id : null,
+    text: typeof data.text === "string" ? data.text : null,
+    known: data.known === true,
+    refused: isRefusal(data.refused) ? data.refused : null,
+    only: data.only === true,
+  };
+}
+
+const NOTHING: AnswerMemory = {
+  active: false,
+  saved: [],
+  refused: null,
+  asked: null,
+  only: false,
+  known: false,
+  forgotten: null,
+  pending: false,
+  credits: 0,
+};
+
+/**
+ * What an answer of a conversation opened again says of the memory: its card, and what the memory still keeps of it
+ * ([kept]). null when it says nothing.
+ */
+export function storedMemoryOf(
+  cards: unknown,
+  kept: readonly { id: number; text: string }[],
+): AnswerMemory | null {
+  const card = memoryCardOf(cards);
+  if (card === null)
+    return kept.length === 0 ? null : { ...NOTHING, active: true, saved: [...kept] };
+  const gone = card.id !== null && !card.known && !kept.some((item) => item.id === card.id);
+  // Refused and kept now: the person turned the memory on from this answer
+  const refused = kept.length > 0 ? null : card.refused;
+  return {
+    ...NOTHING,
+    active: true,
+    saved: [...kept],
+    refused,
+    asked: refused === "off" ? card.text : null,
+    only: card.only && card.refused === refused,
+    known: card.known,
+    forgotten: gone ? card.text : null,
+  };
+}
+
+/** The `memory` of an answer of the chat with its [cards]; null when it has none (the memory is off for everybody). */
+export function answerMemoryOf(value: unknown, cards: unknown = null): AnswerMemory | null {
+  const card = memoryCardOf(cards);
+  if (typeof value !== "object" || value === null)
+    return card === null ? null : { ...NOTHING, only: card.only };
   const data = record(value);
   return {
+    ...NOTHING,
     active: data.active === true,
     saved: savedOf(data.saved),
     refused: isRefusal(data.refused) ? data.refused : null,
+    asked: typeof data.asked === "string" ? data.asked : null,
+    only: card?.only ?? false,
+    known: card?.known ?? false,
     pending: data.pending === true,
     credits:
       typeof data.credits === "number" && Number.isSafeInteger(data.credits) && data.credits > 0
@@ -111,11 +195,14 @@ export function answerMemoryOf(value: unknown): AnswerMemory | null {
   };
 }
 
-/** What the answer of the memory adds to the chat: something kept, refused or on its way. */
+/** What the answer of the memory adds to the chat: something kept, forgotten, refused or on its way. */
 export const saysSomething = (memory: AnswerMemory | null | undefined): memory is AnswerMemory =>
   memory !== null &&
   memory !== undefined &&
-  (memory.saved.length > 0 || memory.refused !== null || memory.pending);
+  (memory.saved.length > 0 ||
+    memory.forgotten !== null ||
+    memory.refused !== null ||
+    memory.pending);
 
 /** The reason of a refusal of the backend as one of ours (`memory_off` is "off"); null for any other. */
 export function refusalOf(reason: string | undefined): MemoryRefusal | null {
