@@ -49,7 +49,7 @@ export function SourceTable({
   const [reading, setReading] = useState<FileRef | null>(null);
   const { downloading, download } = useFileDownload();
   const tFiles = useTranslations("ai.files");
-  const withActions = rights.share || rights.remove || rights.download;
+  const withActions = rights.remove || rights.download;
   const refOf = (row: SourceRow): FileRef => ({ id: row.id, conversationId: null, name: row.name });
 
   if (rows.length === 0) {
@@ -90,6 +90,9 @@ export function SourceTable({
             <th className="hidden w-0 py-2 pr-6 font-medium whitespace-nowrap sm:table-cell">
               {t("table.by")}
             </th>
+            {rights.share ? (
+              <th className="w-0 py-2 pr-3 font-medium whitespace-nowrap">{t("table.shared")}</th>
+            ) : null}
             {withActions ? (
               <th className="w-0 py-2 font-medium">
                 <span className="sr-only">{t("table.actions")}</span>
@@ -136,20 +139,22 @@ export function SourceTable({
                   {moment(row.updated, { dateStyle: "medium" })}
                 </span>
               </td>
+              {rights.share ? (
+                <td className="py-2 pr-3">
+                  <Switch
+                    checked={row.shared}
+                    disabled={working}
+                    onCheckedChange={(value) => {
+                      share(row, value);
+                    }}
+                    label={t("table.shareOne", { name: row.name })}
+                    className="[&>span:last-child]:sr-only"
+                  />
+                </td>
+              ) : null}
               {withActions ? (
                 <td className="py-2 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {rights.share ? (
-                      <Switch
-                        checked={row.shared}
-                        disabled={working}
-                        onCheckedChange={(value) => {
-                          share(row, value);
-                        }}
-                        label={t("table.shareOne", { name: row.name })}
-                        className="[&>span:last-child]:sr-only"
-                      />
-                    ) : null}
                     {rights.download && row.chars > 0 ? (
                       <IconButton
                         variant="ghost"

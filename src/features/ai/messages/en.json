@@ -309,6 +309,7 @@
         "mineHint": "Only you get them, in every company: how you like the answers.",
         "count": "{chars} of {max} characters",
         "spacePlaceholder": "For example: we are a bakery in Heredia; answer in a friendly tone and never promise delivery times.",
+        "agencyPlaceholder": "For example: we are a marketing agency; write in a professional tone and never promise the results of a campaign.",
         "minePlaceholder": "For example: answer in short bullet points.",
         "shareWithClients": "Share with my clients",
         "save": "Save",
@@ -367,6 +368,7 @@
       "table": {
         "file": "File",
         "status": "State",
+        "shared": "Shared with clients",
         "size": "Size",
         "by": "By",
         "actions": "Actions",

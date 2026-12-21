@@ -8,6 +8,7 @@ import { InstructionsEditor, type SpaceKind } from "./components/instructions-ed
 import { SourcesPanel, type SourceRights } from "./components/sources-panel";
 import { getAiFeatures } from "./dal/ai";
 import { getInstructions, getSourceLimits, listSources } from "./dal/sources";
+import { readsAgencyFiles } from "./sources-rules";
 import { addsSources, downloadsSources, managesSources } from "./sources-rights";
 
 const HREF = "/ai/sources";
@@ -47,7 +48,7 @@ export async function SourcesPage() {
     getTranslations("ai.sources"),
     withInstructions ? getInstructions(session) : Promise.resolve(null),
     withFiles ? listSources(session) : Promise.resolve(null),
-    withFiles && owner === "client" ? listSources(session, "agency") : Promise.resolve(null),
+    withFiles && readsAgencyFiles(owner) ? listSources(session, "agency") : Promise.resolve(null),
     withFiles ? getSourceLimits(session) : Promise.resolve(null),
   ]);
   return (

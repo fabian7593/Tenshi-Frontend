@@ -309,6 +309,7 @@
         "mineHint": "Só você as recebe, em todas as suas empresas: como você gosta das respostas.",
         "count": "{chars} de {max} caracteres",
         "spacePlaceholder": "Por exemplo: somos uma padaria em Heredia; responda com um tom próximo e nunca prometa prazos de entrega.",
+        "agencyPlaceholder": "Por exemplo: somos uma agência de marketing; escreva com um tom profissional e nunca prometa os resultados de uma campanha.",
         "minePlaceholder": "Por exemplo: responda em tópicos curtos.",
         "shareWithClients": "Compartilhar com meus clientes",
         "save": "Salvar",
@@ -367,6 +368,7 @@
       "table": {
         "file": "Arquivo",
         "status": "Estado",
+        "shared": "Com seus clientes",
         "size": "Tamanho",
         "by": "Por",
         "actions": "Ações",

@@ -141,7 +141,13 @@ function Block({
         rows={4}
         value={draft}
         invalid={tooLong}
-        placeholder={t(scope === "space" ? "spacePlaceholder" : "minePlaceholder")}
+        placeholder={t(
+          scope === "person"
+            ? "minePlaceholder"
+            : shared === null
+              ? "spacePlaceholder"
+              : "agencyPlaceholder",
+        )}
         onChange={(event) => {
           setDraft(event.target.value);
         }}

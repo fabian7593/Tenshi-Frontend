@@ -415,10 +415,11 @@ esos, así que una pregunta cuesta casi lo mismo con 2 archivos que con 200.
 - Cada archivo dice su estado en palabras: **En espera**, **Leyendo**, **Lista**, **Falló** (con qué hacer). La lista
   vuelve a preguntar sola mientras se lee un archivo.
 - El nombre de un archivo lo abre, y la flecha de su fila lo descarga: [más abajo](#abrir-y-descargar-un-archivo).
-- **Quitar** pregunta antes y no se puede deshacer. Agregar, quitar y compartir piden `rag.manage` en una empresa (el
-  dueño y el admin); los demás solo ven la lista.
-- Una agencia comparte un archivo con sus espacios de cliente (el interruptor de la fila, o la casilla de la ventana); un
-  espacio de cliente los ve aparte, **Compartidos por la agencia**, en solo lectura.
+- **Quitar** pregunta antes y no se puede deshacer: el archivo sale de las búsquedas y su texto no se guarda. Agregar,
+  quitar y compartir piden `rag.manage` en una empresa (el dueño y el admin); los demás solo ven la lista.
+- Una agencia comparte un archivo con sus espacios de cliente (el interruptor de la columna **Con tus clientes**, o la
+  casilla de la ventana); un espacio de cliente los ve aparte, **Compartidos por la agencia**, en solo lectura: la gente
+  de la agencia y la propia gente del cliente, porque la IA se los cita a ambos.
 
 ### Abrir y descargar un archivo
 

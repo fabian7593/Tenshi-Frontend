@@ -309,6 +309,7 @@
         "mineHint": "只有你会收到，在你所有的公司中：你喜欢的回答方式。",
         "count": "{chars} / {max} 个字符",
         "spacePlaceholder": "例如：我们是埃雷迪亚的一家面包店；请用亲切的语气回答，绝不承诺送达时间。",
+        "agencyPlaceholder": "例如：我们是一家营销代理公司；请用专业的语气写作，绝不承诺活动的效果。",
         "minePlaceholder": "例如：用简短的要点回答。",
         "shareWithClients": "与我的客户共享",
         "save": "保存",
@@ -367,6 +368,7 @@
       "table": {
         "file": "文件",
         "status": "状态",
+        "shared": "与客户共享",
         "size": "大小",
         "by": "上传者",
         "actions": "操作",

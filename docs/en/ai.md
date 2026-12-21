@@ -409,10 +409,11 @@ only those, so a question costs about the same with 2 files or 200.
 - Each file says its state in words: **Waiting**, **Reading**, **Ready**, **Failed** (with what to do). The list asks
   again by itself while a file is being read.
 - The name of a file opens it, and the arrow of its row downloads it: [below](#opening-and-downloading-a-file).
-- **Remove** asks first and cannot be undone. Adding, removing and sharing need `rag.manage` in a company (the owner
-  and the admin); the others see the list only.
-- An agency shares a file with its client workspaces (the switch of the row, or the box of the window); a client
-  workspace sees them apart, **Shared by the agency**, read only.
+- **Remove** asks first and cannot be undone: the file leaves the searches, and its text is not kept. Adding, removing and
+  sharing need `rag.manage` in a company (the owner and the admin); the others see the list only.
+- An agency shares a file with its client workspaces (the switch of the column **Shared with clients**, or the box of the
+  window); a client workspace sees them apart, **Shared by the agency**, read only: the people of the agency and the
+  client's own people, since the AI cites them to both.
 
 ### Opening and downloading a file
 

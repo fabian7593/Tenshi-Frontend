@@ -54,6 +54,19 @@ describe("the instructions of the chat", () => {
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
+  it("gives an agency an example of an agency, not of a bakery", () => {
+    renderIntl(
+      <InstructionsEditor
+        initial={view({ space: { ...view().space!, sharedWithClients: false } })}
+        kind="agency"
+      />,
+    );
+    expect(screen.getByLabelText("Of the agency")).toHaveAttribute(
+      "placeholder",
+      expect.stringContaining("marketing agency"),
+    );
+  });
+
   it("refuses a text over the limit before sending it", () => {
     renderIntl(
       <InstructionsEditor

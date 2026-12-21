@@ -113,3 +113,12 @@ export function extractionProblem(extraction: ExtractionView): FailReason | null
 export function roomForOneMore(limits: SourceLimits): boolean {
   return limits.documents.limit === null || limits.documents.used < limits.documents.limit;
 }
+
+/**
+ * Whether the files an agency shares may reach this space, so they are listed (read only) beside its own: a client workspace,
+ * also as its own people see it (to them it is a company; the backend answers nothing for a company of no agency). The AI
+ * already reads and cites them there: a file it cites is never missing from the page.
+ */
+export function readsAgencyFiles(owner: "personal" | "company" | "agency" | "client"): boolean {
+  return owner === "client" || owner === "company";
+}

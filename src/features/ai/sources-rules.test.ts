@@ -4,6 +4,7 @@ import {
   fileKindOf,
   isPending,
   pagesOf,
+  readsAgencyFiles,
   roomForOneMore,
   type ExtractionView,
   type SourceLimits,
@@ -63,5 +64,14 @@ describe("the rules of the sources", () => {
     expect(roomForOneMore(limits(12, 50))).toBe(true);
     expect(roomForOneMore(limits(50, 50))).toBe(false);
     expect(roomForOneMore(limits(900, null))).toBe(true);
+  });
+});
+
+describe("the files an agency shares", () => {
+  it("are listed in a client workspace, also to its own people, who see it as a company", () => {
+    expect(readsAgencyFiles("client")).toBe(true);
+    expect(readsAgencyFiles("company")).toBe(true);
+    expect(readsAgencyFiles("agency")).toBe(false);
+    expect(readsAgencyFiles("personal")).toBe(false);
   });
 });
