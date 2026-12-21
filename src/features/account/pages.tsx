@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { LoadError } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
@@ -91,6 +91,8 @@ export async function ConnectedPage({
   if (!identities.ok) return <LoadError />;
   const linked = new Set(identities.value.map((item) => item.provider));
   const available = offered.filter((provider) => !linked.has(provider));
+  // Nothing linked and nothing to link: the tab is hidden, and an old link goes back to the profile instead of a dead end
+  if (linked.size === 0 && offered.length === 0) redirect("/account");
   const notice =
     oauth !== undefined
       ? { error: oauthErrorCode(oauth) }
