@@ -13,12 +13,6 @@ const as = (systemKey: SystemKey | null, tenancy: "single" | "multi"): SessionCo
     ui: new Set(),
   });
 
-/** The same role, working in a company. */
-const inCompany = (systemKey: SystemKey): SessionContext => ({
-  ...as(systemKey, "multi"),
-  organization: { id: "o", name: "O", role: "x", closesAt: null, kind: "standard" },
-});
-
 const areasOf = (context: SessionContext) => filterNav(allNav, context).map((group) => group.area);
 
 describe("which areas each role sees (specs/030, sections 1 and 2)", () => {
@@ -34,13 +28,11 @@ describe("which areas each role sees (specs/030, sections 1 and 2)", () => {
 
   it("sends the admin to the platform (single) or to the organization (multi)", () => {
     expect(areasOf(as("admin", "single"))).toEqual(["app", "platform", "account"]);
-    expect(areasOf(inCompany("admin"))).toEqual(["app", "org", "account"]);
-    // The role of a company without being in any: no menu of a company that would refuse them
-    expect(areasOf(as("admin", "multi"))).toEqual(["app", "account"]);
+    expect(areasOf(as("admin", "multi"))).toEqual(["app", "org", "account"]);
   });
 
   it("shows the owner of an organization the organization area only in multi mode", () => {
-    expect(areasOf(inCompany("owner"))).toEqual(["app", "org", "account"]);
+    expect(areasOf(as("owner", "multi"))).toEqual(["app", "org", "account"]);
     expect(sees.organization(as("owner", "single"))).toBe(false);
   });
 

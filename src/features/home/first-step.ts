@@ -1,5 +1,5 @@
 import { canManageBilling } from "@/features/billing/server";
-import { can, canOpen, type NavArea, type SessionContext } from "@/lib/session";
+import { canOpen, type NavArea, type SessionContext } from "@/lib/session";
 import { allNav } from "../navigation";
 
 /** What a person can do first, with the page where it is done. The texts are `home.first.<step>`. */
@@ -24,7 +24,6 @@ const ORDER: Partial<Record<NavArea, readonly FirstStep[]>> = {
 export function firstStepOf(area: NavArea, context: SessionContext): FirstStep {
   const open = (step: FirstStep) =>
     canOpen(allNav, context, FIRST_STEPS[step]) &&
-    (step !== "choosePlan" || canManageBilling(context)) &&
-    (step !== "sell" || can(context, "plan.create"));
+    (step !== "choosePlan" || canManageBilling(context));
   return ORDER[area]?.find(open) ?? "profile";
 }
