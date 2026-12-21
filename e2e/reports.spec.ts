@@ -52,7 +52,7 @@ test.describe("the dashboards (step 6)", () => {
     await open(page, "/reports");
     await expect(page.getByText("You have no reports of your own yet")).toBeVisible();
     await expectNoViolations(page, "dashboards");
-    await page.getByRole("link", { name: "The team" }).click();
+    await page.getByRole("link", { name: "The team", exact: true }).click();
     await expect(page).toHaveURL(/\/reports\/team$/);
     await expect(page.getByTestId("widget-people")).toContainText("4");
     const roles = page.getByTestId("widget-roles").getByTestId("figure-bar");
