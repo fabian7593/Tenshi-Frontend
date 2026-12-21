@@ -347,7 +347,7 @@
       "confirm": {
         "title": "Add «{name}»",
         "size": "Size",
-        "sizeText": "{pages, plural, one {# page} other {# pages}} · {size}",
+        "sizeText": "About {pages, plural, one {# page} other {# pages}} of text · {size}",
         "prepare": "Preparing it for the AI",
         "free": "Free",
         "credits": "{credits} credits",
@@ -370,7 +370,7 @@
         "size": "Size",
         "by": "By",
         "actions": "Actions",
-        "pages": "{pages, plural, one {# page} other {# pages}}",
+        "pages": "≈ {pages, plural, one {# page} other {# pages}}",
         "agency": "The agency",
         "shareOne": "Share {name} with my clients",
         "remove": "Remove {name}"

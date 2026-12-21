@@ -347,7 +347,7 @@
       "confirm": {
         "title": "Agregar «{name}»",
         "size": "Tamaño",
-        "sizeText": "{pages, plural, one {# página} other {# páginas}} · {size}",
+        "sizeText": "Cerca de {pages, plural, one {# página} other {# páginas}} de texto · {size}",
         "prepare": "Prepararlo para la IA",
         "free": "Gratis",
         "credits": "{credits} créditos",
@@ -370,7 +370,7 @@
         "size": "Tamaño",
         "by": "Por",
         "actions": "Acciones",
-        "pages": "{pages, plural, one {# pág.} other {# págs.}}",
+        "pages": "≈ {pages, plural, one {# pág.} other {# págs.}}",
         "agency": "La agencia",
         "shareOne": "Compartir {name} con mis clientes",
         "remove": "Quitar {name}"

@@ -69,7 +69,7 @@ test.describe("what the AI follows and reads (/ai/sources)", () => {
     const dialog = page.getByRole("dialog", { name: "Add «Catalog 2027.pdf»" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText("Free")).toBeVisible();
-    await expect(dialog.getByText(/^2 pages · /)).toBeVisible();
+    await expect(dialog.getByText(/^About 2 pages of text · /)).toBeVisible();
     await dialog.getByRole("button", { name: "Add" }).click();
     await expect(
       page.getByText("Catalog 2027.pdf was added.", { exact: false }).first(),

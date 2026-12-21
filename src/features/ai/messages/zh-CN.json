@@ -347,7 +347,7 @@
       "confirm": {
         "title": "添加「{name}」",
         "size": "大小",
-        "sizeText": "{pages} 页 · {size}",
+        "sizeText": "约 {pages} 页文字 · {size}",
         "prepare": "为 AI 做准备",
         "free": "免费",
         "credits": "{credits} 积分",
@@ -370,7 +370,7 @@
         "size": "大小",
         "by": "上传者",
         "actions": "操作",
-        "pages": "{pages} 页",
+        "pages": "约 {pages} 页",
         "agency": "代理机构",
         "shareOne": "与我的客户共享 {name}",
         "remove": "删除 {name}"

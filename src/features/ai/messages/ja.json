@@ -347,7 +347,7 @@
       "confirm": {
         "title": "「{name}」を追加",
         "size": "サイズ",
-        "sizeText": "{pages} ページ · {size}",
+        "sizeText": "文章で約 {pages} ページ · {size}",
         "prepare": "AI 用の準備",
         "free": "無料",
         "credits": "{credits} クレジット",
@@ -370,7 +370,7 @@
         "size": "サイズ",
         "by": "追加者",
         "actions": "操作",
-        "pages": "{pages} ページ",
+        "pages": "約 {pages} ページ",
         "agency": "代理店",
         "shareOne": "{name} をクライアントと共有",
         "remove": "{name} を削除"
