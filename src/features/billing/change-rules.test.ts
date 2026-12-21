@@ -22,4 +22,16 @@ describe("summaryOf", () => {
     );
     expect(summaryOf({ kind: "downgrade", applies: "now", inTrial: false })).toBe("downgradeNow");
   });
+  it("calls the same plan at another price a change of the billing period, not going down", () => {
+    const yearly = {
+      kind: "downgrade",
+      applies: "period_end",
+      inTrial: false,
+      toPlanCode: "pro",
+    } as const;
+    expect(summaryOf(yearly, "pro")).toBe("periodAtEnd");
+    expect(summaryOf({ ...yearly, kind: "upgrade", applies: "now" }, "pro")).toBe("periodNow");
+    expect(summaryOf(yearly, "free")).toBe("downgradeAtEnd");
+    expect(summaryOf(yearly)).toBe("downgradeAtEnd");
+  });
 });
