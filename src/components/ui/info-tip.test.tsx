@@ -7,6 +7,17 @@ import { InfoTip } from "./info-tip";
 import { Input } from "./input";
 
 describe("InfoTip", () => {
+  it("gives the finger a target of 24 px around a small drawing (WCAG 2.5.8)", () => {
+    render(<InfoTip label="More about Code" help="Unique key." />);
+    // 20 px of button and 2 px more on each side, drawn by an empty layer that only catches the tap
+    expect(screen.getByRole("button", { name: "More about Code" })).toHaveClass(
+      "size-5",
+      "relative",
+      "after:absolute",
+      "after:-inset-0.5",
+    );
+  });
+
   it("opens on tap with the help and the example, closes with Esc", async () => {
     render(
       <InfoTip

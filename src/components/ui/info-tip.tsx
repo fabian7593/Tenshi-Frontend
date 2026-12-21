@@ -79,6 +79,8 @@ export function InfoTip({
             onClick={show}
             className={cn(
               "inline-flex size-5 items-center justify-center rounded-full text-muted outline-none",
+              // The drawing stays small; the finger gets the 24 px of a target (WCAG 2.5.8) without moving the label
+              "relative after:absolute after:-inset-0.5 after:rounded-full after:content-['']",
               "transition-colors duration-[var(--duration)] hover:text-text active:scale-95",
               "focus-visible:ring-2 focus-visible:ring-ring",
             )}
