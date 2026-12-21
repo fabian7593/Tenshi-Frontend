@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../test/render";
 import { DEFAULT_PASSWORD_POLICY } from "@/lib/validation";
 import { Checkbox } from "./checkbox";
@@ -198,6 +198,45 @@ describe("TabNav", () => {
     const tab = screen.getByRole("link", { name: "Companies (2 pending invitations)" });
     expect(within(tab).getByTestId("tab-badge")).toHaveTextContent("2");
     expect(screen.getByRole("link", { name: "Profile" }).querySelector("[data-testid]")).toBeNull();
+  });
+
+  describe("when the tabs do not fit", () => {
+    const sections = ["Profile", "Security", "Sessions", "Connected"].map((label, index) => ({
+      href: index === 0 ? "/account" : `/account/${label.toLowerCase()}`,
+      label,
+      exact: index === 0,
+    }));
+    const inWidth = (frame: number) => {
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+        DOMRect.fromRect({ width: 100, height: 44 }),
+      );
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(frame);
+    };
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("a button opens every tab in a list, with the current one marked", async () => {
+      inWidth(300);
+      const { user } = renderIntl(<TabNav label="Account sections" items={sections} />);
+      await user.click(screen.getByRole("button", { name: "All" }));
+      const list = screen.getByRole("menu");
+      expect(within(list).getAllByRole("menuitem")).toHaveLength(4);
+      expect(within(list).getByRole("menuitem", { name: "Connected" })).toHaveAttribute(
+        "href",
+        "/account/connected",
+      );
+      expect(within(list).getByRole("menuitem", { name: "Security" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    });
+
+    it("there is no button when they all fit", () => {
+      inWidth(900);
+      renderIntl(<TabNav label="Account sections" items={sections} />);
+      expect(screen.queryByRole("button", { name: "All" })).toBeNull();
+    });
   });
 });
 
