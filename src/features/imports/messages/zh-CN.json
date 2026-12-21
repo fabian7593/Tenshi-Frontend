@@ -29,7 +29,8 @@
         "title": "你的列表在 Excel 或 Google 表格中？",
         "excel": "Excel：文件 → 另存为，类型选择 CSV。",
         "sheets": "Google 表格：文件 → 下载 → 逗号分隔值 (.csv)。"
-      }
+      },
+      "empty": "{name} 是空的。请选择包含你的列表的文件。"
     },
     "match": {
       "help": "为每个字段选择文件中对应的列。同名的列已自动匹配。",

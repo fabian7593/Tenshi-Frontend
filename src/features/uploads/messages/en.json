@@ -28,7 +28,8 @@
         "too-big": "This file is bigger than your plan allows. Choose a smaller file.",
         "off": "Uploads are turned off right now. Try again later.",
         "gone": "This upload expired. Upload the file again.",
-        "failed": "The upload stopped. Check your connection and upload the file again."
+        "failed": "The upload stopped. Check your connection and upload the file again.",
+        "refused": "The file arrived but could not be used. The page where you added it says why."
       }
     },
     "files": {

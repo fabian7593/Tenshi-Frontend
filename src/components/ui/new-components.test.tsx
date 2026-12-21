@@ -181,6 +181,14 @@ describe("FileUpload", () => {
     expect(screen.getByText("b.pdf is too big")).toBeInTheDocument();
     expect(screen.getByText("c.png is not a PDF")).toBeInTheDocument();
   });
+  it("refuses an empty file when it has the words for it", () => {
+    const onFiles = vi.fn();
+    render(<FileUpload {...props} onFiles={onFiles} emptyText={(n) => `${n} is empty`} />);
+    const empty = new File([], "d.pdf", { type: "application/pdf" });
+    fireEvent.change(screen.getByTestId("file-upload-input"), { target: { files: [empty] } });
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("d.pdf is empty")).toBeInTheDocument();
+  });
   it("lists items with progress and error, and removes", async () => {
     const onRemove = vi.fn();
     renderIntl(

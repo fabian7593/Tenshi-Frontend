@@ -29,7 +29,8 @@
         "title": "Is your list in Excel or Google Sheets?",
         "excel": "Excel: File → Save As, and choose the type CSV.",
         "sheets": "Google Sheets: File → Download → Comma-separated values (.csv)."
-      }
+      },
+      "empty": "{name} is empty. Choose the file that has your list."
     },
     "match": {
       "help": "Choose which column of your file fills each field. The ones with the same name are already matched.",

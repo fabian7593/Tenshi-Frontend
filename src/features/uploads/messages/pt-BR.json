@@ -28,7 +28,8 @@
         "too-big": "Este arquivo é maior do que o seu plano permite. Escolha um arquivo menor.",
         "off": "Os envios estão desligados agora. Tente mais tarde.",
         "gone": "Este envio expirou. Envie o arquivo de novo.",
-        "failed": "O envio parou. Verifique sua conexão e envie o arquivo de novo."
+        "failed": "O envio parou. Verifique sua conexão e envie o arquivo de novo.",
+        "refused": "O arquivo chegou, mas não pôde ser usado. A página onde você o enviou diz por quê."
       }
     },
     "files": {

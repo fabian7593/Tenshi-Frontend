@@ -28,7 +28,8 @@
         "too-big": "Este archivo es más grande de lo que tu plan permite. Elige un archivo más pequeño.",
         "off": "Las subidas están apagadas ahora. Inténtalo más tarde.",
         "gone": "Esta subida venció. Sube el archivo otra vez.",
-        "failed": "La subida se detuvo. Revisa tu conexión y sube el archivo otra vez."
+        "failed": "La subida se detuvo. Revisa tu conexión y sube el archivo otra vez.",
+        "refused": "El archivo llegó, pero no se pudo usar. La página donde lo subiste dice por qué."
       }
     },
     "files": {

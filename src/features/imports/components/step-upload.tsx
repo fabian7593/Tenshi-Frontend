@@ -88,6 +88,7 @@ export function StepUpload({
         removeLabel={(name) => t("remove", { name })}
         tooBigText={(name) => t("tooBig", { name })}
         wrongTypeText={(name) => t("wrongType", { name })}
+        emptyText={(name) => t("empty", { name })}
         formatSize={(bytes) => formatBytes(bytes, locale)}
       />
     </div>

@@ -29,7 +29,8 @@
         "title": "Sua lista está no Excel ou no Google Sheets?",
         "excel": "Excel: Arquivo → Salvar como, e escolha o tipo CSV.",
         "sheets": "Google Sheets: Arquivo → Fazer download → Valores separados por vírgula (.csv)."
-      }
+      },
+      "empty": "{name} está vazio. Escolha o arquivo que tem a sua lista."
     },
     "match": {
       "help": "Escolha qual coluna do seu arquivo preenche cada campo. As que têm o mesmo nome já estão combinadas.",

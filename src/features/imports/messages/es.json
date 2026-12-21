@@ -29,7 +29,8 @@
         "title": "¿Tu lista está en Excel o en Google Sheets?",
         "excel": "Excel: Archivo → Guardar como, y elige el tipo CSV.",
         "sheets": "Google Sheets: Archivo → Descargar → Valores separados por comas (.csv)."
-      }
+      },
+      "empty": "{name} está vacío. Elige el archivo que tiene tu lista."
     },
     "match": {
       "help": "Elige qué columna de tu archivo llena cada campo. Las que tienen el mismo nombre ya están emparejadas.",
