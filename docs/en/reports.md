@@ -1,6 +1,6 @@
-# Reports and dashboards: `/reports`
+# Reports: `/reports`
 
-Ask the data of the app in your own words, see the answer as a number, a chart or a table, keep it in a dashboard that is up to
+Ask the data of the app in your own words, see the answer as a number, a chart or a table, keep it in a report that is up to
 date every time it opens, and download it as Excel, PDF, PowerPoint or CSV. The pages exist only where the module **reports** is on,
 and only a role with the permission `report.use` sees them. What each person reads is decided by the backend, row by row: see
 `docs/en/modules/reports.md` of the backend for the catalog and its security.
@@ -11,14 +11,22 @@ and only a role with the permission `report.use` sees them. What each person rea
 
 ## A small example
 
-1. **Dashboards** → **New dashboard**, with the title «My month».
+1. **Reports** → **New report**, with the title «My month».
 2. **Add a chart** and write «how many people joined each month». The chart appears already drawn.
 3. Write «now by role»: the same chart changes.
-4. **Add to the dashboard**. Tomorrow it shows the numbers of tomorrow: a dashboard keeps the question, never the data.
+4. **Add to the report**. Tomorrow it shows the numbers of tomorrow: a report keeps the question, never the data.
 
-## The dashboards: `/reports`
+## The reports: `/reports`
 
-Cards in groups, and a group without dashboards is not shown:
+At the top, three steps say how it works: choose or make one, run it, keep the result. Each card has its buttons:
+
+- **Run now** opens the report and reads the data of that moment. A report without charts offers **Add charts** instead.
+- **Schedule** makes it run by itself, with its file in the email if the person wants it; each result stays in [Scheduled](schedules.md)
+  (only with the module `schedules` and the permission `schedule.use`).
+
+Who has none of their own sees **You have no reports of your own yet**, with **New report** and the ready ones below.
+
+Cards in groups, and a group without reports is not shown:
 
 | Group              | Who makes them                                            | Who sees them                                            |
 | ------------------ | --------------------------------------------------------- | -------------------------------------------------------- |
@@ -29,7 +37,7 @@ Cards in groups, and a group without dashboards is not shown:
 
 Tenshi brings two: **The team** and **Use of the AI**. One of the app is not changed: **Make a copy** gives you your own.
 
-## A dashboard: `/reports/<id>`
+## A report: `/reports/<id>`
 
 - **Period.** «As each chart says», or one for all of them. It lives in the address (`?period=last_45_days`), so a link shows
   the same thing to who opens it. Reloading or going back keeps it.
@@ -37,14 +45,17 @@ Tenshi brings two: **The team** and **Use of the AI**. One of the app is not cha
     one too: in December, the last 3 months are October, November and December so far. Up to 999 days, 260 weeks, 120 months or 20 years.
   - **Between two days**: any two dates, which stay still. With only one of them, from that day on or up to that day.
   - The most common ones («Last 7 days», «This month», «Last year»), with one click.
+- **Run now** reads the data again without leaving the page, and beside it is the time of what is on the screen («Data of 9:41:07 AM»).
+  Opening the report, reloading the page and choosing another period run it too.
+- **Schedule** opens the window of [Scheduled](schedules.md) with this report already chosen, and with the dates that are being looked at.
 - **Each chart** has a menu: change, size (small, half of the row, the whole row), move before or after, download and remove. It
   works with the mouse, the keyboard and a finger; there is no dragging to learn.
 - **One that fails says why and the rest stays**: the person has no permission for that data, it took too long, or what it asks no
   longer exists.
-- **Download**: the whole dashboard as Excel (one sheet per chart), PDF or PowerPoint (one slide per chart). One chart may also
+- **Download**: the whole report as Excel (one sheet per chart), PDF or PowerPoint (one slide per chart). One chart may also
   be a CSV. The file is made by the backend, at that moment, with the permissions of who asks. The PDF and the PowerPoint
   carry the brand of the company (its logo or its letter, its color and its name).
-- **Opening a dashboard, changing it by hand and downloading it spend no credits**: they ask the database, not a model. Only
+- **Opening a report, changing it by hand and downloading it spend no credits**: they ask the database, not a model. Only
   asking for a chart in words does.
 
 ## A chart, in words or by hand
@@ -66,7 +77,7 @@ AI is off. Changing something by hand costs nothing.
 ## In the chat
 
 When the chat may use the app, «how many credits did each person use this month?» answers in words **with the chart under the answer**,
-to download it or **Save in a dashboard**. The conversation keeps the query, not the numbers: opened another day, or by a person with
+to download it or **Save in a report**. The conversation keeps the query, not the numbers: opened another day, or by a person with
 fewer permissions, it is asked again and shows only what that person may read.
 
 ## The drawings
@@ -86,8 +97,8 @@ fewer permissions, it is asked again and shows only what that person may read.
 
 ## Which one do I choose?
 
-- **A dashboard or the business panel?** [`/platform/metrics`](business-metrics.md) is for who runs the app: MRR, churn. The dashboards
-  are for the customers of the app, each one with their data. The super admin has both; the dashboard
+- **A report or the business panel?** [`/platform/metrics`](business-metrics.md) is for who runs the app: MRR, churn. The reports
+  are for the customers of the app, each one with their data. The super admin has both; the report
   «The platform» shows while they have no company open.
 - **Mine or of the company?** Begin with yours. When it is useful for others, **Make a copy** and choose who sees it: yours stays private, and the
   one of the company is changed by who manages them.
@@ -96,7 +107,7 @@ fewer permissions, it is asked again and shows only what that person may read.
 - **«The last…» or «Between two days»?** The last ones, for a chart that is always up to date («the last 90 days»). Two days, for something
   that already ended: a campaign, a quarter. How it is **split** (by day, week, month or year) is chosen apart: 90 days by week are 13 points.
 - **Excel or CSV?** Excel, to open it: numbers are numbers and dates are dates. CSV, to load it into another program.
-- **With or without the AI?** Both. `AI.FEATURES.REPORTS` turns off only the questions in words; the dashboards stay.
+- **With or without the AI?** Both. `AI.FEATURES.REPORTS` turns off only the questions in words; the reports stay.
 
 ## What the template lets you turn off
 
@@ -105,7 +116,7 @@ fewer permissions, it is asked again and shows only what that person may read.
 | module `reports`                | The entry, the pages, the downloads (404) and the charts of the chat            |
 | the piece `AI.FEATURES.REPORTS` | The box «What do you want to see?» and the charts of the chat; by hand it works |
 | the permission `report.use`     | All of it for that role                                                         |
-| the permission `report.manage`  | Making dashboards for the company; each person keeps theirs                     |
+| the permission `report.manage`  | Making reports for the company; each person keeps theirs                        |
 
 ## Where to look in the code
 

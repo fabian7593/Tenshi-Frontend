@@ -10,6 +10,7 @@ import {
   type KnowledgeChoice,
   type KnowledgeView,
 } from "@/features/ai";
+import { useHelp } from "@/lib/i18n/use-help";
 import { WRITE, type DraftProblem, type ScheduleDraft } from "../rules";
 import type { Target } from "./schedule-dialog";
 
@@ -46,6 +47,7 @@ export function WhatFields({
   onUses: (uses: KnowledgeChoice) => void;
 }) {
   const t = useTranslations("schedules.form");
+  const help = useHelp("schedules.help");
   const writing = draft.target === WRITE;
   const knowledge = writer?.knowledge ?? null;
   const wrong = problems.includes("written")
@@ -71,7 +73,7 @@ export function WhatFields({
       ) : null}
       {writing ? (
         <>
-          <Field label={t("written")} required error={wrong}>
+          <Field label={t("written")} required error={wrong} {...help("written", t("written"))}>
             {(control) => (
               <Textarea
                 {...control}
@@ -107,6 +109,7 @@ export function WhatFields({
           label={t("what")}
           required
           error={problems.includes("target") ? t("problem.target") : undefined}
+          {...help("what", t("what"))}
         >
           {(control) => (
             <Combobox

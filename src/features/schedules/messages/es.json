@@ -2,10 +2,10 @@
   "schedules": {
     "nav": "Programados",
     "title": "Programados",
-    "subtitle": "Tus tareas y tableros, hechos solos a la hora que elijas. Solo tú los ves.",
+    "subtitle": "Tus tareas y reportes, hechos solos a la hora que elijas. Solo tú los ves.",
     "kind": {
       "task": "Tarea",
-      "dashboard": "Tablero",
+      "dashboard": "Reporte",
       "other": "Otro"
     },
     "when": {
@@ -21,23 +21,23 @@
       "count": "{count} de {max}",
       "empty": {
         "title": "Todavía no programaste nada",
-        "description": "Por ejemplo: resumir lo pendiente todos los días a las 6 p. m., o el tablero del equipo los lunes.",
-        "nothing": "Aquí todavía no hay tareas ni tableros que puedas programar."
+        "description": "Por ejemplo: resumir lo pendiente todos los días a las 6 p. m., o el reporte del equipo los lunes.",
+        "nothing": "Aquí todavía no hay tareas ni reportes que puedas programar."
       },
       "started": "En camino: el resultado aparecerá aquí",
       "turnedOn": "Encendido",
       "turnedOff": "Apagado",
       "deleted": "Eliminado",
       "deleteTitle": "¿Eliminar «{title}» de lo programado?",
-      "deleteBody": "Ya no correrá y se pierde su historial. La tarea o el tablero, y las conversaciones que dejó, se quedan.",
+      "deleteBody": "Ya no se ejecutará y se pierde su historial. La tarea o el reporte, y las conversaciones que dejó, se quedan.",
       "delete": "Eliminar",
       "cancel": "Cancelar"
     },
     "card": {
-      "switch": "«{title}» corre solo",
+      "switch": "«{title}» se ejecuta solo",
       "options": "Opciones de «{title}»",
       "edit": "Editar",
-      "runNow": "Correr ahora",
+      "runNow": "Ejecutar ahora",
       "history": "Historial",
       "delete": "Eliminar",
       "next": "Próxima: {date}",
@@ -50,35 +50,35 @@
         "pdf": "PDF",
         "pptx": "PowerPoint"
       },
-      "never": "Todavía no ha corrido.",
+      "never": "Todavía no se ha ejecutado.",
       "offReason": {
         "failures": "Falló varias veces seguidas, así que se apagó. Arréglalo y vuelve a encenderlo.",
         "no_access": "Se apagó porque no podías programar aquí. Si ya puedes, vuelve a encenderlo."
       },
-      "runNowLabel": "Correr ahora: {title}"
+      "runNowLabel": "Ejecutar ahora: {title}"
     },
     "run": {
       "status": {
         "queued": "En cola",
-        "running": "Corriendo",
+        "running": "En curso",
         "done": "Listo",
         "waiting": "Espera tu aprobación",
-        "failed": "No pudo correr",
+        "failed": "No se pudo ejecutar",
         "skipped": "Se saltó"
       },
       "credits": "{count, plural, one {# crédito} other {# créditos}}",
-      "byHand": "Corrido a mano",
+      "byHand": "Ejecutado a mano",
       "review": "Revisar y aprobar",
       "openChat": "Abrir la conversación",
-      "openDashboard": "Abrir el tablero",
+      "openDashboard": "Abrir el reporte",
       "open": "Abrir",
       "reason": {
         "cap": "Necesitaba más créditos que el tope que le pusiste a cada vez.",
         "no_credits": "Ya no quedan créditos de IA.",
         "rules": "Las reglas de la IA de tu empresa detuvieron la pregunta.",
         "no_sources": "Los archivos no dicen nada sobre eso.",
-        "not_available": "Lo que corre ya no está, o ahora no puedes usarlo.",
-        "values": "Lo que corre ahora pide otros datos: edítalo y llénalos.",
+        "not_available": "Lo que se ejecuta ya no está, o ahora no puedes usarlo.",
+        "values": "Lo que se ejecuta ahora pide otros datos: edítalo y llénalos.",
         "no_access": "En ese momento no podías programar aquí.",
         "open": "La vez anterior todavía esperaba tu aprobación.",
         "late": "El servidor estaba detenido a esa hora.",
@@ -87,11 +87,11 @@
     },
     "history": {
       "title": "Historial",
-      "empty": "Todavía no ha corrido."
+      "empty": "Todavía no se ha ejecutado."
     },
     "errors": {
       "tooMany": "Ya tienes {max} programados, el máximo. Elimina uno para agregar otro.",
-      "open": "La vez anterior todavía está corriendo o espera tu aprobación.",
+      "open": "La vez anterior todavía está en curso o espera tu aprobación.",
       "gone": "Ya no está. Recarga la página.",
       "tooManyTasks": "Ya tienes {max} tareas guardadas, el máximo. Elimina una para escribir otra."
     },
@@ -99,9 +99,9 @@
       "new": "Programar algo",
       "edit": "Editar lo programado",
       "taskHint": "Hace lo mismo que si la abrieras tú a esa hora. Si quiere cambiar algo en la app, espera tu aprobación.",
-      "dashboardHint": "El tablero se consulta otra vez a esa hora, con los datos de ese momento.",
+      "dashboardHint": "El reporte se consulta otra vez a esa hora, con los datos de ese momento.",
       "what": "Qué",
-      "choose": "Elige una tarea o un tablero",
+      "choose": "Elige una tarea o un reporte",
       "search": "Buscar por nombre",
       "nothingFound": "No se encontró nada",
       "period": "Fechas",
@@ -114,7 +114,7 @@
       "time": "A qué hora",
       "days": "Qué días",
       "monthDay": "Día del mes",
-      "monthEndHint": "En un mes más corto corre el último día.",
+      "monthEndHint": "En un mes más corto se ejecuta el último día.",
       "timeZone": "Con la hora de",
       "searchZone": "Buscar una ciudad",
       "credits": "Máximo de créditos cada vez",
@@ -143,29 +143,69 @@
         "blanks": "Escríbelo sin [corchetes]: a esa hora no hay nadie para llenarlos."
       },
       "whatWrite": "Escribo lo que quiero",
-      "whatChoose": "Una tarea o un tablero que ya tengo",
+      "whatChoose": "Una tarea o un reporte que ya tengo",
       "written": "¿Qué quieres que haga?",
       "writtenPlaceholder": "Dime quién entró al equipo esta semana y qué está pendiente.",
       "uses": "¿Qué puede usar?",
       "changeText": "Cambiarla en Tareas",
       "more": "Más opciones",
-      "summary": "{when}. Corre solo, aunque tengas la app cerrada.",
-      "saveAndRun": "Programar y correr ahora",
-      "saveChangesAndRun": "Guardar y correr ahora",
+      "summary": "{when}. Se ejecuta solo, aunque tengas la app cerrada.",
+      "saveAndRun": "Programar y ejecutar ahora",
+      "saveChangesAndRun": "Guardar y ejecutar ahora",
       "savedAndRun": "Programado. Ya lo está haciendo: el resultado aparecerá aquí."
     },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "written": {
+        "text": "Escribe el trabajo completo, como se lo pedirías a una persona. A esa hora no hay nadie para contestarle preguntas.",
+        "example": "Resume quién entró esta semana y qué sigue pendiente"
+      },
+      "what": {
+        "text": "La tarea o el reporte que se ejecutará solo.",
+        "example": "El reporte «El equipo»"
+      },
+      "frequency": {
+        "text": "Cada cuánto se ejecuta.",
+        "example": "Algunos días de la semana: lunes y viernes"
+      },
+      "time": {
+        "text": "La hora a la que empieza, en el reloj de la ciudad de abajo.",
+        "example": "6:00 p. m."
+      },
+      "days": {
+        "text": "Los días en que se ejecuta. Elige uno o varios.",
+        "example": "Lunes y viernes"
+      },
+      "monthDay": {
+        "text": "El día del mes en que se ejecuta. En un mes más corto, es el último día.",
+        "example": "31: en febrero, el 28 o el 29"
+      },
+      "timeZone": {
+        "text": "La ciudad cuyo reloj sigue. Si viajas, se ejecuta igual a la hora de esa ciudad.",
+        "example": "Costa Rica"
+      },
+      "credits": {
+        "text": "Lo máximo que puede gastar de créditos de IA cada vez. Si necesita más, se detiene y te avisa.",
+        "example": "20"
+      },
+      "file": {
+        "text": "El archivo que llega dentro del correo, para ver el reporte sin entrar.",
+        "example": "Excel, para seguir trabajándolo"
+      }
+    },
     "how": {
-      "label": "Cómo corre solo",
+      "label": "Cómo se ejecuta solo",
       "what": {
         "title": "Di qué",
-        "text": "Escríbelo con tus palabras, o elige una tarea o un tablero."
+        "text": "Escríbelo con tus palabras, o elige una tarea o un reporte."
       },
       "when": {
         "title": "Elige cuándo",
         "text": "Todos los días, algunos días o una vez al mes, a la hora que quieras."
       },
       "alone": {
-        "title": "Corre solo",
+        "title": "Se ejecuta solo",
         "text": "Nuestro servidor lo hace a esa hora, aunque nadie tenga la app abierta, con los permisos que tengas en ese momento. El resultado queda aquí y te avisamos."
       },
       "try": "Prueba con uno de estos:"

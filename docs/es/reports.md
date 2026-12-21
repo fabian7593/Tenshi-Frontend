@@ -1,6 +1,6 @@
-# Reportes y tableros: `/reports`
+# Reportes: `/reports`
 
-Pregunta por los datos de la app con tus palabras, mira la respuesta como número, gráfico o tabla, guárdala en un tablero que está al
+Pregunta por los datos de la app con tus palabras, mira la respuesta como número, gráfico o tabla, guárdala en un reporte que está al
 día cada vez que se abre y descárgala en Excel, PDF, PowerPoint o CSV. Las páginas existen solo donde el módulo **reports** está
 encendido, y solo las ve un rol con el permiso `report.use`. Lo que lee cada persona lo decide el backend, fila por fila: mira
 `docs/es/modules/reports.md` del backend para el catálogo y su seguridad.
@@ -11,14 +11,22 @@ encendido, y solo las ve un rol con el permiso `report.use`. Lo que lee cada per
 
 ## Un ejemplo pequeño
 
-1. **Tableros** → **Nuevo tablero**, con el título «Mi mes».
+1. **Reportes** → **Nuevo reporte**, con el título «Mi mes».
 2. **Agregar gráfico** y escribe «cuánta gente entró cada mes». El gráfico aparece ya dibujado.
 3. Escribe «ahora por rol»: cambia el mismo gráfico.
-4. **Agregar al tablero**. Mañana muestra los números de mañana: un tablero guarda la pregunta, nunca los datos.
+4. **Agregar al reporte**. Mañana muestra los números de mañana: un reporte guarda la pregunta, nunca los datos.
 
-## Los tableros: `/reports`
+## Los reportes: `/reports`
 
-Tarjetas en grupos, y un grupo sin tableros no se muestra:
+Arriba, tres pasos dicen cómo funciona: elige uno o haz el tuyo, ejecútalo, guarda el resultado. Cada tarjeta tiene sus botones:
+
+- **Ejecutar ahora** abre el reporte y lee los datos de ese momento. Uno sin gráficos ofrece **Agregar gráficos** en su lugar.
+- **Programar** hace que se ejecute solo, con su archivo en el correo si la persona quiere; cada resultado queda en
+  [Programados](schedules.md) (solo con el módulo `schedules` y el permiso `schedule.use`).
+
+Quien no tiene ninguno suyo ve **Todavía no tienes reportes tuyos**, con **Nuevo reporte** y, debajo, los que ya vienen listos.
+
+Tarjetas en grupos, y un grupo sin reportes no se muestra:
 
 | Grupo                | Quién los hace                                                | Quién los ve                                             |
 | -------------------- | ------------------------------------------------------------- | -------------------------------------------------------- |
@@ -29,7 +37,7 @@ Tarjetas en grupos, y un grupo sin tableros no se muestra:
 
 Tenshi trae dos: **El equipo** y **Uso de la IA**. Uno de la app no se cambia: **Hacer una copia** te da el tuyo.
 
-## Un tablero: `/reports/<id>`
+## Un reporte: `/reports/<id>`
 
 - **Periodo.** «El de cada gráfico», o uno para todos. Vive en la dirección (`?period=last_45_days`), así que un enlace muestra
   lo mismo a quien lo abre. Recargar o volver atrás lo conserva.
@@ -37,14 +45,17 @@ Tenshi trae dos: **El equipo** y **Uso de la IA**. Uno de la app no se cambia: *
     el actual: en diciembre, los últimos 3 meses son octubre, noviembre y lo que va de diciembre. Hasta 999 días, 260 semanas, 120 meses o 20 años.
   - **Entre dos días**: dos fechas cualesquiera, que se quedan quietas. Con solo una, desde ese día o hasta ese día.
   - Los más comunes («Últimos 7 días», «Este mes», «El año pasado»), con un clic.
+- **Ejecutar ahora** lee los datos otra vez sin salir de la página, y al lado está la hora de lo que se ve en pantalla («Datos de las
+  9:41:07 a. m.»). Abrir el reporte, recargar la página y elegir otro periodo también lo ejecutan.
+- **Programar** abre la ventana de [Programados](schedules.md) con este reporte ya elegido, y con las fechas que se están viendo.
 - **Cada gráfico** tiene un menú: cambiar, tamaño (pequeño, media fila, toda la fila), mover antes o después, descargar y quitar.
   Funciona con el ratón, el teclado y el dedo; no hay que aprender a arrastrar.
 - **Uno que falla dice por qué y el resto se queda**: la persona no tiene permiso para esos datos, tardó demasiado, o lo que pide
   ya no existe.
-- **Descargar**: el tablero completo en Excel (una hoja por gráfico), PDF o PowerPoint (una diapositiva por gráfico). Un solo gráfico
+- **Descargar**: el reporte completo en Excel (una hoja por gráfico), PDF o PowerPoint (una diapositiva por gráfico). Un solo gráfico
   también puede ser un CSV. El archivo lo hace el backend, en ese momento, con los permisos de quien lo pide. El PDF
   y el PowerPoint llevan la marca de la empresa (su logo o su letra, su color y su nombre).
-- **Abrir un tablero, cambiarlo a mano y descargarlo no gasta créditos**: le preguntan a la base de datos, no a un modelo. Solo
+- **Abrir un reporte, cambiarlo a mano y descargarlo no gasta créditos**: le preguntan a la base de datos, no a un modelo. Solo
   gasta pedir un gráfico en palabras.
 
 ## Un gráfico, con palabras o a mano
@@ -67,7 +78,7 @@ apagada. Cambiar algo a mano no cuesta nada.
 ## En el chat
 
 Cuando el chat puede usar la app, «¿cuántos créditos usó cada persona este mes?» responde con palabras **y con el gráfico debajo de la
-respuesta**, para descargarlo o **Guardar en un tablero**. La conversación guarda la consulta, no los números: abierta otro día, o por
+respuesta**, para descargarlo o **Guardar en un reporte**. La conversación guarda la consulta, no los números: abierta otro día, o por
 una persona con menos permisos, se vuelve a preguntar y muestra solo lo que esa persona puede leer.
 
 ## Los dibujos
@@ -87,9 +98,9 @@ una persona con menos permisos, se vuelve a preguntar y muestra solo lo que esa 
 
 ## ¿Cuál elijo?
 
-- **¿Un tablero o el panel de negocio?** [`/platform/metrics`](business-metrics.md) es para quien maneja la app: MRR, bajas. Los tableros
+- **¿Un reporte o el panel de negocio?** [`/platform/metrics`](business-metrics.md) es para quien maneja la app: MRR, bajas. Los reportes
   son para los clientes de la app, cada uno con sus datos. El super admin tiene los dos; el
-  tablero «La plataforma» sale mientras no tiene una empresa abierta.
+  reporte «La plataforma» sale mientras no tiene una empresa abierta.
 - **¿Mío o de la empresa?** Empieza con el tuyo. Cuando le sirva a otros, **Hacer una copia** y elige quién la ve: el tuyo sigue siendo
   privado, y el de la empresa lo cambia quien los administra.
 - **¿El periodo de cada gráfico o uno para todos?** El de cada gráfico, para un panel con «este mes» junto a «los últimos 12 meses».
@@ -97,7 +108,7 @@ una persona con menos permisos, se vuelve a preguntar y muestra solo lo que esa 
 - **¿«Los últimos…» o «Entre dos días»?** Los últimos, para un gráfico que siempre está al día («los últimos 90 días»). Dos días, para algo
   que ya terminó: una campaña, un trimestre. Cómo se **parte** (por día, semana, mes o año) se elige aparte: 90 días por semana son 13 puntos.
 - **¿Excel o CSV?** Excel, para abrirlo: los números son números y las fechas son fechas. CSV, para cargarlo en otro programa.
-- **¿Con IA o sin IA?** Las dos. `AI.FEATURES.REPORTS` apaga solo las preguntas con palabras; los tableros se quedan.
+- **¿Con IA o sin IA?** Las dos. `AI.FEATURES.REPORTS` apaga solo las preguntas con palabras; los reportes se quedan.
 
 ## Qué te deja apagar la plantilla
 
@@ -106,7 +117,7 @@ una persona con menos permisos, se vuelve a preguntar y muestra solo lo que esa 
 | el módulo `reports`            | La entrada, las páginas, las descargas (404) y los gráficos del chat          |
 | la pieza `AI.FEATURES.REPORTS` | La caja «¿Qué quieres ver?» y los gráficos del chat; a mano sigue funcionando |
 | el permiso `report.use`        | Todo para ese rol                                                             |
-| el permiso `report.manage`     | Hacer tableros para la empresa; cada persona conserva los suyos               |
+| el permiso `report.manage`     | Hacer reportes para la empresa; cada persona conserva los suyos               |
 
 ## Dónde mirar en el código
 

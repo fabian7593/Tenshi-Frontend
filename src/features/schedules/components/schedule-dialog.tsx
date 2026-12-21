@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { Button, Dialog, Field, InlineAlert, Select, Switch, toast } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
+import { useHelp } from "@/lib/i18n/use-help";
 import {
   askOf,
   blanksOf,
@@ -72,6 +73,7 @@ export function ScheduleDialog({
   onSaved: () => void;
 }) {
   const t = useTranslations("schedules.form");
+  const help = useHelp("schedules.help");
   const kinds = useTranslations("schedules.kind");
   const text = useScheduleText();
   const errorText = useScheduleError();
@@ -220,7 +222,7 @@ export function ScheduleDialog({
           />
         </div>
         {target?.kind === "dashboard" && draft.email && files.length > 0 ? (
-          <Field label={t("file")}>
+          <Field label={t("file")} {...help("file", t("file"))}>
             {(control) => (
               <Select
                 id={control.id}

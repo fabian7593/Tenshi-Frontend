@@ -47,7 +47,7 @@ export async function DashboardsPage() {
           description={t("noData.description")}
         />
       ) : (
-        <BoardList list={list.value} />
+        <BoardList list={list.value} canSchedule={maySchedule(access.context)} />
       )}
     </>
   );
@@ -61,7 +61,7 @@ async function answersOf(
 ): Promise<BoardAnswers> {
   const result = await getResults(session, board.widgets, period);
   return result.ok
-    ? { ok: true, answers: result.value }
+    ? { ok: true, answers: result.value, at: new Date().toISOString() }
     : { ok: false, view: errorViewOf(result.error) };
 }
 

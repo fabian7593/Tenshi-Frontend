@@ -24,7 +24,7 @@ import type { ExportFormat, ReportCatalog } from "../rules";
 import { FormatItems } from "./download-menu";
 import { useExamples } from "./use-examples";
 
-/** The buttons of a dashboard: add a chart, download it, and a menu with its details, a copy and delete. */
+/** The buttons of a report: add a chart, make it run by itself, download it, and a menu with its details, a copy and delete. */
 export function BoardActions({
   canEdit,
   canAdd,
@@ -59,6 +59,12 @@ export function BoardActions({
           {t("addChart")}
         </Button>
       ) : null}
+      {hasCharts && onSchedule !== null ? (
+        <Button onClick={onSchedule} data-testid="board-schedule">
+          <CalendarClock aria-hidden />
+          {t("schedule")}
+        </Button>
+      ) : null}
       {hasCharts ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -89,12 +95,6 @@ export function BoardActions({
             <Copy aria-hidden />
             {t("copy")}
           </DropdownMenuItem>
-          {onSchedule === null ? null : (
-            <DropdownMenuItem onSelect={onSchedule}>
-              <CalendarClock aria-hidden />
-              {t("schedule")}
-            </DropdownMenuItem>
-          )}
           {canEdit ? (
             <DropdownMenuItem onSelect={onDelete}>
               <Trash2 aria-hidden />

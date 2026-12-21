@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button, Checkbox, Dialog, Field, InlineAlert, Input, RadioGroup } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
+import { useHelp } from "@/lib/i18n/use-help";
 import { saveDashboardAction } from "../actions/reports";
 import { DASHBOARD_MAX, type DashboardDraft, type DashboardList } from "../rules";
 import { useReportError } from "../use-report-error";
@@ -44,6 +45,7 @@ export function BoardDialog({
 }) {
   const t = useTranslations("reports.board");
   const errorText = useReportError();
+  const help = useHelp("reports.help");
   const [draft, setDraft] = useState(initial);
   const [tried, setTried] = useState(false);
   const [failure, setFailure] = useState<ErrorView | null>(null);
@@ -83,7 +85,12 @@ export function BoardDialog({
         }}
         data-testid="board-dialog"
       >
-        <Field label={t("name")} required error={tried && noTitle ? t("nameMissing") : undefined}>
+        <Field
+          label={t("name")}
+          required
+          error={tried && noTitle ? t("nameMissing") : undefined}
+          {...help("name", t("name"))}
+        >
           {(control) => (
             <Input
               {...control}
@@ -98,7 +105,7 @@ export function BoardDialog({
             />
           )}
         </Field>
-        <Field label={t("line")}>
+        <Field label={t("line")} {...help("line", t("line"))}>
           {(control) => (
             <Input
               {...control}

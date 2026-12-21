@@ -27,6 +27,7 @@ import { BoardDialog, type BoardWriter } from "./board-dialog";
 import { BoardGrid, BoardGridLoading, type BoardAnswers } from "./board-grid";
 import { ChartDialog } from "./chart-dialog";
 import { PeriodFields } from "./period-fields";
+import { RunAgain } from "./run-again";
 import { useDownload } from "./use-download";
 import type { WidgetEditing } from "./widget-card";
 
@@ -195,8 +196,19 @@ export function BoardScreen({
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:max-w-2xl sm:grid-cols-3">
-            <PeriodFields label={t("period")} value={chosen} each onChange={look} />
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+            <div className="grid w-full gap-4 sm:w-auto sm:min-w-64 sm:auto-cols-fr sm:grid-flow-col">
+              <PeriodFields label={t("period")} value={chosen} each onChange={look} />
+            </div>
+            <RunAgain
+              answers={answers}
+              running={pending}
+              onRun={() => {
+                start(() => {
+                  router.refresh();
+                });
+              }}
+            />
           </div>
           <div
             aria-busy={pending}

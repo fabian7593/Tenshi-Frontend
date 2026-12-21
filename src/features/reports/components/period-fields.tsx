@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { DatePicker, Field, NumberField, Select } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import {
   REPORT_PERIODS,
   ROLLING_MAX,
@@ -34,6 +35,7 @@ export function PeriodFields({
   onChange: (value: BoardPeriod | null) => void;
 }) {
   const t = useTranslations("reports.period");
+  const help = useHelp("reports.help");
   const locale = useLocale();
   // "The last 7 days" is in the list too: while the number is being written the fields stay
   const [writing, setWriting] = useState(false);
@@ -46,7 +48,7 @@ export function PeriodFields({
   };
   return (
     <>
-      <Field label={label}>
+      <Field label={label} {...help(each ? "period" : "time", label)}>
         {(control) => (
           <Select
             id={control.id}
@@ -77,7 +79,7 @@ export function PeriodFields({
       </Field>
       {free ? (
         <>
-          <Field label={t("countLabel")} hint={t("countHint")}>
+          <Field label={t("countLabel")} hint={t("countHint")} {...help("count", t("countLabel"))}>
             {(control) => (
               <NumberField
                 {...control}
@@ -92,7 +94,7 @@ export function PeriodFields({
               />
             )}
           </Field>
-          <Field label={t("unitLabel")}>
+          <Field label={t("unitLabel")} {...help("unit", t("unitLabel"))}>
             {(control) => (
               <Select
                 id={control.id}
@@ -110,7 +112,7 @@ export function PeriodFields({
       ) : null}
       {value?.period === "custom"
         ? (["from", "to"] as const).map((end) => (
-            <Field key={end} label={t(`${end}Label`)}>
+            <Field key={end} label={t(`${end}Label`)} {...help(end, t(`${end}Label`))}>
               {(control) => (
                 <DatePicker
                   id={control.id}

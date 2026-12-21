@@ -40,7 +40,7 @@ describe("a chart of the chat (P24)", () => {
     expect(dialog.getByTestId("save-chart-save")).toBeDisabled();
     await user.type(name, "The month");
     await user.click(dialog.getByTestId("save-chart-save"));
-    expect(await dialog.findByRole("link", { name: "Open the dashboard" })).toHaveAttribute(
+    expect(await dialog.findByRole("link", { name: "Open the report" })).toHaveAttribute(
       "href",
       "/reports/7",
     );

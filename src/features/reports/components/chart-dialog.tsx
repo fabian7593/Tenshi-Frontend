@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, type SyntheticEvent } from "react";
 import { Button, Dialog, Field, InlineAlert, Input, Skeleton, cn } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
+import { useHelp } from "@/lib/i18n/use-help";
 import { emptyQuery } from "../query-rules";
 import { DASHBOARD_MAX, sizeOfAnswer, type ReportCatalog, type Widget } from "../rules";
 import { useReportError } from "../use-report-error";
@@ -38,6 +39,7 @@ export function ChartDialog({
 }) {
   const t = useTranslations("reports.chart");
   const errorText = useReportError();
+  const help = useHelp("reports.help");
   const texts = useReportTexts();
   const examples = useExamples(catalog.datasets);
   const [question, setQuestion] = useState(first);
@@ -89,6 +91,7 @@ export function ChartDialog({
           >
             <Field
               label={query === null ? t("ask") : t("askAgain")}
+              {...help("question", query === null ? t("ask") : t("askAgain"))}
               {...(credits ? { hint: t("askHint") } : {})}
             >
               {(control) => (
@@ -166,7 +169,7 @@ export function ChartDialog({
           )}
         </div>
         {result === null ? null : (
-          <Field label={t("title")}>
+          <Field label={t("title")} {...help("chartTitle", t("title"))}>
             {(control) => (
               <Input
                 {...control}

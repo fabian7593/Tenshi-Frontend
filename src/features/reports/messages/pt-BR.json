@@ -1,6 +1,6 @@
 {
   "reports": {
-    "nav": "Painéis",
+    "nav": "Relatórios",
     "currency": "Moeda",
     "count": "Quantos há",
     "rows": "A lista",
@@ -72,25 +72,52 @@
       "no_access": "Você não tem permissão para ver estes dados.",
       "too_slow": "Isto demorou demais. Tente um período menor.",
       "failed": "Não foi possível ler este gráfico. Tente de novo daqui a pouco.",
-      "tooMany": "Já existem {max} painéis. Exclua um para adicionar outro."
+      "tooMany": "Já existem {max} relatórios. Exclua um para adicionar outro."
     },
     "boards": {
-      "title": "Painéis",
-      "subtitle": "Seus números em gráficos, atualizados sempre que você os abre.",
-      "new": "Novo painel",
+      "title": "Relatórios",
+      "subtitle": "Seus números em gráficos. Cada vez que você executa um relatório, ele lê os dados daquele momento.",
+      "new": "Novo relatório",
+      "run": "Executar agora",
+      "runLabel": "Executar agora: {title}",
+      "addCharts": "Adicionar gráficos",
+      "addChartsLabel": "Adicionar gráficos: {title}",
+      "schedule": "Agendar",
+      "scheduleLabel": "Agendar: {title}",
       "group": {
         "mine": "Meus",
         "company": "Da empresa",
         "agency": "Da agência",
         "app": "Prontos para usar"
       },
+      "readyNote": "Já vêm prontos. Execute-os como estão ou faça uma cópia para mudá-los.",
       "charts": "{count, plural, =0 {Ainda sem gráficos} one {# gráfico} other {# gráficos}}",
       "seenByAll": "Toda a equipe vê",
       "seenBy": "Visto por: {roles}",
       "seenByClients": "Os clientes veem",
       "empty": {
-        "title": "Crie seu primeiro painel",
-        "description": "Peça o que quer ver e vira um gráfico."
+        "title": "Você ainda não tem relatórios seus",
+        "description": "Execute um dos prontos, aqui embaixo, ou faça o seu: diga o que quer ver e sai em um gráfico.",
+        "none": "Diga o que quer ver e sai em um gráfico."
+      },
+      "how": {
+        "title": "Como funciona?",
+        "pick": {
+          "title": "Escolha um ou faça o seu",
+          "text": "Use um dos prontos ou faça o seu com “Novo relatório”."
+        },
+        "run": {
+          "title": "Execute",
+          "text": "Com “Executar agora” os gráficos aparecem na tela, com os dados daquele momento."
+        },
+        "find": {
+          "title": "Guarde o resultado",
+          "text": "Baixe em Excel, PDF ou PowerPoint. O relatório sempre fica nesta página."
+        },
+        "alone": {
+          "title": "Guarde o resultado",
+          "text": "Baixe em Excel, PDF ou PowerPoint. Com “Agendar” ele roda sozinho, e cada resultado fica em <link>Agendados</link>."
+        }
       },
       "noData": {
         "title": "Ainda não há dados para você aqui",
@@ -98,8 +125,8 @@
       }
     },
     "board": {
-      "newTitle": "Novo painel",
-      "editTitle": "Detalhes do painel",
+      "newTitle": "Novo relatório",
+      "editTitle": "Detalhes do relatório",
       "name": "Título",
       "nameMissing": "Escreva um título.",
       "namePlaceholder": "Por exemplo: O mês",
@@ -117,9 +144,92 @@
       "save": "Salvar",
       "onlyMineNote": "Só você o vê. Para compartilhar com a equipe, faça uma cópia e escolha quem a vê."
     },
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "name": {
+        "text": "O nome com que você o encontra na lista de relatórios.",
+        "example": "Vendas do mês"
+      },
+      "line": {
+        "text": "Uma linha para lembrar para que serve. Aparece abaixo do título.",
+        "example": "O que confiro toda segunda"
+      },
+      "question": {
+        "text": "Escreva o que quer saber como diria a uma pessoa. A IA procura nos dados do app e faz o gráfico.",
+        "example": "Quantas pessoas entraram a cada mês"
+      },
+      "chartTitle": {
+        "text": "O que se lê acima do gráfico.",
+        "example": "Pessoas novas por mês"
+      },
+      "period": {
+        "text": "De que datas são os números. Se deixar “O de cada gráfico”, cada um mantém as suas.",
+        "example": "Este mês: do dia 1 até hoje"
+      },
+      "time": {
+        "text": "De que datas são os números.",
+        "example": "Este mês: do dia 1 até hoje"
+      },
+      "count": {
+        "text": "Quantos dias, semanas, meses ou anos para trás. O atual também conta.",
+        "example": "3 meses: este e os dois anteriores"
+      },
+      "unit": {
+        "text": "Se o número ao lado é de dias, semanas, meses ou anos.",
+        "example": "3 e Meses"
+      },
+      "from": {
+        "text": "O primeiro dia que conta.",
+        "example": "1º de março"
+      },
+      "to": {
+        "text": "O último dia que conta.",
+        "example": "31 de março"
+      },
+      "dataset": {
+        "text": "De que parte do app vêm os números. Só aparecem os que seu papel pode ver.",
+        "example": "Pessoas da equipe"
+      },
+      "show": {
+        "text": "“Números” conta e soma. “Uma lista” mostra cada coisa em sua linha.",
+        "example": "Números: 12 pessoas. Uma lista: os nomes"
+      },
+      "measures": {
+        "text": "O que é contado ou somado.",
+        "example": "Quantos há"
+      },
+      "groups": {
+        "text": "Divide o número em partes, para compará-las.",
+        "example": "Por mês ou por papel"
+      },
+      "columns": {
+        "text": "O que se vê de cada coisa da lista, da esquerda para a direita.",
+        "example": "Nome, papel e data"
+      },
+      "shape": {
+        "text": "Como é desenhado. Com “A que ficar melhor”, o app escolhe conforme os dados.",
+        "example": "Uma linha, para ver como muda mês a mês"
+      },
+      "order": {
+        "text": "O que vem primeiro.",
+        "example": "Do maior para o menor: quem mais gastou, em cima"
+      },
+      "limit": {
+        "text": "Quantas linhas ou barras aparecem. O resto não é apagado.",
+        "example": "Os 10 primeiros"
+      },
+      "where": {
+        "text": "O relatório em que este gráfico vai ficar. Só aparecem os que você pode mudar.",
+        "example": "O mês"
+      }
+    },
     "screen": {
       "addChart": "Adicionar gráfico",
       "more": "Mais opções",
+      "run": "Executar agora",
+      "ranAt": "Dados das {time}",
+      "running": "Lendo os dados…",
       "edit": "Alterar os detalhes",
       "copy": "Fazer uma cópia",
       "copyOf": "{title} (cópia)",
@@ -129,16 +239,16 @@
       "changed": "Gráfico salvo",
       "period": "Período",
       "delete": "Excluir",
-      "deleted": "Painel excluído",
+      "deleted": "Relatório excluído",
       "deleteTitle": "Excluir “{title}”?",
       "deleteBody": "Os gráficos são excluídos com ele. Os dados ficam como estão.",
       "deleteBodyCompany": "Ninguém na empresa vai mais vê-lo. Os dados ficam como estão.",
       "remove": "Remover",
       "removeTitle": "Remover “{title}”?",
-      "removeBody": "O gráfico sai deste painel. Os dados ficam como estão.",
+      "removeBody": "O gráfico sai deste relatório. Os dados ficam como estão.",
       "cancel": "Cancelar",
       "empty": {
-        "title": "Este painel ainda não tem gráficos",
+        "title": "Este relatório ainda não tem gráficos",
         "ask": "Comece com uma destas perguntas:",
         "description": "Adicione o primeiro com o botão acima.",
         "other": "Quem o criou ainda não adicionou nenhum."
@@ -187,7 +297,7 @@
         "not_understood": "A pergunta não foi entendida. Escreva de outro jeito ou escolha à mão."
       },
       "cancel": "Cancelar",
-      "add": "Adicionar ao painel",
+      "add": "Adicionar ao relatório",
       "save": "Salvar",
       "saving": "Salvando…"
     },
@@ -258,19 +368,19 @@
     "card": {
       "label": "Gráfico",
       "again": "Tentar de novo",
-      "save": "Salvar em um painel"
+      "save": "Salvar em um relatório"
     },
     "save": {
-      "title": "Salvar em um painel",
+      "title": "Salvar em um relatório",
       "chartTitle": "Título do gráfico",
-      "where": "Painel",
+      "where": "Relatório",
       "new": "Um novo",
-      "newName": "Título do novo painel",
+      "newName": "Título do novo relatório",
       "newPlaceholder": "Por exemplo: O mês",
       "cancel": "Cancelar",
       "save": "Salvar",
-      "saved": "Salvo no painel.",
-      "open": "Abrir o painel",
+      "saved": "Salvo no relatório.",
+      "open": "Abrir o relatório",
       "close": "Fechar"
     }
   }

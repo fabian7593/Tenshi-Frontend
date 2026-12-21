@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { Button, Dialog, Field, InlineAlert, Input, Select, Skeleton } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
+import { useHelp } from "@/lib/i18n/use-help";
 import { addChartAction, editableDashboardsAction } from "../actions/reports";
 import { DASHBOARD_MAX, sizeOfAnswer, type DashboardRow, type ReportResult } from "../rules";
 import { useReportError } from "../use-report-error";
@@ -23,6 +24,7 @@ export function SaveChartDialog({
 }) {
   const t = useTranslations("reports.save");
   const errorText = useReportError();
+  const help = useHelp("reports.help");
   const [boards, setBoards] = useState<readonly DashboardRow[] | null>(null);
   const [board, setBoard] = useState(NEW);
   const [name, setName] = useState("");
@@ -93,7 +95,7 @@ export function SaveChartDialog({
           }}
           data-testid="save-chart"
         >
-          <Field label={t("chartTitle")} required>
+          <Field label={t("chartTitle")} required {...help("chartTitle", t("chartTitle"))}>
             {(control) => (
               <Input
                 {...control}
@@ -106,7 +108,7 @@ export function SaveChartDialog({
             )}
           </Field>
           {boards.length === 0 ? null : (
-            <Field label={t("where")}>
+            <Field label={t("where")} {...help("where", t("where"))}>
               {(control) => (
                 <Select
                   id={control.id}
@@ -122,7 +124,7 @@ export function SaveChartDialog({
             </Field>
           )}
           {board === NEW ? (
-            <Field label={t("newName")} required>
+            <Field label={t("newName")} required {...help("name", t("newName"))}>
               {(control) => (
                 <Input
                   {...control}

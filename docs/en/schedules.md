@@ -1,13 +1,13 @@
-# Scheduled: tasks and dashboards by themselves, `/schedules`
+# Scheduled: tasks and reports by themselves, `/schedules`
 
-«Every day at 6 PM, sum up what is pending.» «On Mondays, the dashboard of the team in Excel.» The person writes it in their own
-words right there, or chooses a [task](ai.md) or a [dashboard](reports.md) they already have. At the time they choose, it is done.
+«Every day at 6 PM, sum up what is pending.» «On Mondays, the report of the team in Excel.» The person writes it in their own
+words right there, or chooses a [task](ai.md) or a [report](reports.md) they already have. At the time they choose, it is done.
 
 The page exists only where the module **schedules** is on, and only a role with the permission `schedule.use` sees it. The server
 does the work, so it runs with the computer of the person turned off and with nobody signed in: see
 `docs/en/modules/schedules.md` of the backend.
 
-> **Is this how the others do it?** Yes. ChatGPT and Gemini have scheduled tasks, and Power BI, Looker and Metabase send a dashboard
+> **Is this how the others do it?** Yes. ChatGPT and Gemini have scheduled tasks, and Power BI, Looker and Metabase send a report
 > on a schedule. The difference here: something that **changes** data never happens by itself, it waits for the person.
 
 ## A small example
@@ -29,11 +29,11 @@ With nothing scheduled, the page explains itself in a card, and the button **Sch
 
 | Step                     | What it says                                                                                                   |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| 1. **Say what**          | Write it in your words, or choose a task or a dashboard                                                        |
+| 1. **Say what**          | Write it in your words, or choose a task or a report                                                           |
 | 2. **Choose when**       | Every day, some days or once a month, at the time you want                                                     |
 | 3. **It runs by itself** | The server does it at that time, even if nobody has the app open. The result stays here and the person is told |
 
-Under them, **Try one of these** has up to three buttons, with tasks and dashboards the person already has: one click opens the window
+Under them, **Try one of these** has up to three buttons, with tasks and reports the person already has: one click opens the window
 with that one chosen. A task with blanks to fill in is not offered there. Once there is something scheduled, the same three steps are
 behind the **(i)** next to «3 of 20».
 
@@ -42,9 +42,9 @@ behind the **(i)** next to «3 of 20».
 | Field                                             | What it is for                                                                                                                                                                          |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **I write what I want**                           | The way it opens. A box for the question, and **What may it use?** with the same switches of the [chat](ai.md#what-the-ai-uses): files, general knowledge, the web, the app             |
-| **A task or a dashboard I already have**          | A list with a search. A task asks for its blanks; a dashboard asks for its **Dates**                                                                                                    |
+| **A task or a report I already have**             | A list with a search. A task asks for its blanks; a report asks for its **Dates**                                                                                                       |
 | **How often**, **At what time**                   | Every day, some days of the week, or once a month. The 31 of a month of 30 days runs on the 30                                                                                          |
-| **Tell me by email too**                          | On when the app sends emails. The notice in the app always arrives. A dashboard can bring a **File in the email**: only the link, Excel, PDF or PowerPoint                              |
+| **Tell me by email too**                          | On when the app sends emails. The notice in the app always arrives. A report can bring a **File in the email**: only the link, Excel, PDF or PowerPoint                                 |
 | **More options** → **On the clock of**            | A city. It starts with the one of the browser. When it changes its hour in summer, 6 PM is still 6 PM                                                                                   |
 | **More options** → **At most, credits each time** | Only for what uses AI. It starts at 50 (`AI.AGENTS.DEFAULT_MAX_CREDITS`) and each time stops there. Left empty, it is saved with that same 50, and the box says it: «Empty: 50 credits» |
 
@@ -52,8 +52,8 @@ behind the **(i)** next to «3 of 20».
   window has **Change it in Tasks**. It needs the permission `ai.create`; without it, only the list of the second option is there.
 - **No [brackets]** in what you write: at that time nobody is there to fill them in.
 - **The switches show what the company decided.** What it locked has a lock and «Set by your company»; what it turned off is not there.
-- The window does not ask between writing and choosing when it was opened from the clock of a task or from **Schedule** in the menu of a
-  dashboard: that one is already chosen. A dashboard also brings the dates it is being looked at with.
+- The window does not ask between writing and choosing when it was opened from the clock of a task or from **Schedule** on a
+  report: that one is already chosen. A report also brings the dates it is being looked at with.
 
 ## How does it run if nobody is signed in?
 
@@ -62,7 +62,7 @@ The server does not keep the session or the password of anybody. This is what ha
 1. Every minute, a job of the server looks for what is due. At 8:00 it finds the one of the owner and puts it in a queue.
 2. It reads the owner again: is she still in the company, with which role, with which permissions **now**? Nothing is kept from the day she
    scheduled it. If she may not do it any more, it does not run and the card says why.
-3. It asks the question (or the dashboard) as her, inside her company, with her credits and never over the cap.
+3. It asks the question (or the report) as her, inside her company, with her credits and never over the cap.
 4. It leaves the conversation or the notice. If she asked for an email, it goes out.
 
 | What if…                                                   | Then                                                                                           |
@@ -74,7 +74,7 @@ The server does not keep the session or the password of anybody. This is what ha
 
 ## What each kind does
 
-|                            | A task of the AI                                            | A dashboard                                        |
+|                            | A task of the AI                                            | A report                                           |
 | -------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
 | At its time                | The same as opening the card: the question goes to the chat | It is asked again, with the data of that moment    |
 | Where the result is        | A conversation of the chat                                  | A notice with its link, and a file if it is wanted |
@@ -94,7 +94,7 @@ The server does not keep the session or the password of anybody. This is what ha
 - **The switch** turns it off without losing it. Turned on again, it goes on from its next time.
 - **Schedule something** opens the window. At the maximum of each person («20 of 20») the button is not there: delete one to add another.
 - **History** has the last 30 times. They are kept 90 days (`SCHEDULES.HISTORY_DAYS`).
-- **Delete** asks first. What it loses is its history; the task, the dashboard and the conversations it left stay.
+- **Delete** asks first. What it loses is its history; the task, the report and the conversations it left stay.
 
 | The last time says…                     | It means                                                                              |
 | --------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -122,14 +122,14 @@ A page of your own that an email links to needs its first part in that list.
 | You want…                            | You set (in the backend)                       | Good for…                                       |
 | ------------------------------------ | ---------------------------------------------- | ----------------------------------------------- |
 | Both                                 | `MODULES.schedules: true`                      | An app with AI and reports                      |
-| Only dashboards, without AI          | `MODULES.schedules: true`, `MODULES.ai: false` | A product that does not sell AI yet             |
+| Only reports, without AI             | `MODULES.schedules: true`, `MODULES.ai: false` | A product that does not sell AI yet             |
 | That the data never leaves in a file | `SCHEDULES.EMAIL_FILES: false`                 | Clinics, banks: the email has only the link     |
 | A limit for each person              | `SCHEDULES.MAX_PERSON` (20 by default)         | Any: the page says «3 of 20»                    |
 | Nothing by itself                    | `MODULES.schedules: false`                     | The menu, the clocks and the page are not there |
 
 ## Which one do I choose?
 
-- **A task or a dashboard?** A dashboard, when you want numbers: it is free and always exact. A task, when you want words: a summary, a
+- **A task or a report?** A report, when you want numbers: it is free and always exact. A task, when you want words: a summary, a
   draft, something to decide.
 - **Write it or choose one I have?** Write it, the first time: it is the quickest. Choose one when you already use it by hand and like
   what it answers.
@@ -138,7 +138,7 @@ A page of your own that an email links to needs its first part in that list.
 - **What cap of credits?** Run it once with **Run now** and look at what it used in the history. A little more than that is a good cap.
 - **A file or only the link?** The link is always up to date and asks for the session. A file is for who has to send it on, and it is
   a photo of that moment.
-- **Which period for a dashboard every Monday?** «Last week». «The last 7 days» is for one that arrives any day.
+- **Which period for a report every Monday?** «Last week». «The last 7 days» is for one that arrives any day.
 
 ## Where to look in the code
 

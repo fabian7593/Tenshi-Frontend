@@ -14,7 +14,7 @@ comportan igual; solo cambia el dueño de la billetera (la cuenta o la empresa).
 
 **Qué se cobra y qué no se cobra nunca.** Los créditos pagan trabajo de la IA. El precio por acción es para el trabajo de la IA que
 tu app vende a un precio fijo, siempre el mismo («Escribir la descripción de un producto: 5 créditos»). Descargar un reporte (PDF,
-Excel, PowerPoint o CSV) o un recibo, y abrir un tablero, **nunca se cobra**: lo escribe el código, sin llamar a la IA. Pedir un
+Excel, PowerPoint o CSV) o un recibo, y abrir un reporte, **nunca se cobra**: lo escribe el código, sin llamar a la IA. Pedir un
 [gráfico con palabras](reports.md#un-gráfico-con-palabras-o-a-mano) sí gasta créditos, por tokens, porque ahí trabaja la IA.
 
 ## La billetera del cliente: `/credits`

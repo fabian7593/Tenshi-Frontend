@@ -7,9 +7,9 @@ import type { ExportFormat, Widget, WidgetAnswer, WidgetSize } from "../rules";
 import { useReportError } from "../use-report-error";
 import { WidgetCard, type WidgetEditing } from "./widget-card";
 
-/** The answers of the charts, or why none came. */
+/** The answers of the charts and when they were read, or why none came. */
 export type BoardAnswers =
-  { ok: true; answers: readonly WidgetAnswer[] } | { ok: false; view: ErrorView };
+  { ok: true; answers: readonly WidgetAnswer[]; at: string } | { ok: false; view: ErrorView };
 
 /** A third of the row, half of it or all of it; on a small screen they go one under the other. */
 const spans: Record<WidgetSize, string> = {

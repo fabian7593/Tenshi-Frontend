@@ -13,7 +13,7 @@ only the owner of the wallet changes (the account, or the company).
 
 **What is charged, and what never is.** Credits pay for work of the AI. A price per action is for the AI work your app sells at
 a fixed price, the same every time («Write a product description: 5 credits»). Downloading a report (PDF, Excel, PowerPoint or
-CSV) or a receipt, and opening a dashboard, are **never charged**: the code writes them without calling the AI. Asking for a
+CSV) or a receipt, and opening a report, are **never charged**: the code writes them without calling the AI. Asking for a
 [chart in words](reports.md#a-chart-in-words-or-by-hand) does spend credits, by tokens, because there the AI works.
 
 ## The customer's wallet: `/credits`

@@ -2,10 +2,10 @@
   "schedules": {
     "nav": "Agendados",
     "title": "Agendados",
-    "subtitle": "Suas tarefas e painéis, feitos sozinhos na hora que você escolher. Só você os vê.",
+    "subtitle": "Suas tarefas e relatórios, feitos sozinhos na hora que você escolher. Só você os vê.",
     "kind": {
       "task": "Tarefa",
-      "dashboard": "Painel",
+      "dashboard": "Relatório",
       "other": "Outro"
     },
     "when": {
@@ -21,15 +21,15 @@
       "count": "{count} de {max}",
       "empty": {
         "title": "Nada agendado ainda",
-        "description": "Por exemplo: resumir o que está pendente todos os dias às 18h, ou o painel da equipe às segundas.",
-        "nothing": "Aqui ainda não há tarefas nem painéis que você possa agendar."
+        "description": "Por exemplo: resumir o que está pendente todos os dias às 18h, ou o relatório da equipe às segundas.",
+        "nothing": "Aqui ainda não há tarefas nem relatórios que você possa agendar."
       },
       "started": "A caminho: o resultado vai aparecer aqui",
       "turnedOn": "Ligado",
       "turnedOff": "Desligado",
       "deleted": "Excluído",
       "deleteTitle": "Excluir “{title}” dos agendados?",
-      "deleteBody": "Ele não vai mais rodar e o histórico se perde. A tarefa ou o painel, e as conversas que deixou, continuam.",
+      "deleteBody": "Ele não vai mais rodar e o histórico se perde. A tarefa ou o relatório, e as conversas que deixou, continuam.",
       "delete": "Excluir",
       "cancel": "Cancelar"
     },
@@ -37,7 +37,7 @@
       "switch": "“{title}” roda sozinho",
       "options": "Opções de “{title}”",
       "edit": "Editar",
-      "runNow": "Rodar agora",
+      "runNow": "Executar agora",
       "history": "Histórico",
       "delete": "Excluir",
       "next": "Próxima: {date}",
@@ -55,7 +55,7 @@
         "failures": "Falhou várias vezes seguidas, então foi desligado. Corrija e ligue de novo.",
         "no_access": "Foi desligado porque você não podia agendar aqui. Se já pode, ligue de novo."
       },
-      "runNowLabel": "Rodar agora: {title}"
+      "runNowLabel": "Executar agora: {title}"
     },
     "run": {
       "status": {
@@ -67,10 +67,10 @@
         "skipped": "Pulado"
       },
       "credits": "{count, plural, one {# crédito} other {# créditos}}",
-      "byHand": "Rodado à mão",
+      "byHand": "Executado à mão",
       "review": "Revisar e aprovar",
       "openChat": "Abrir a conversa",
-      "openDashboard": "Abrir o painel",
+      "openDashboard": "Abrir o relatório",
       "open": "Abrir",
       "reason": {
         "cap": "Precisava de mais créditos do que o máximo que você permite por vez.",
@@ -99,9 +99,9 @@
       "new": "Agendar algo",
       "edit": "Editar o agendado",
       "taskHint": "Faz o mesmo que você abrindo naquela hora. Se quiser mudar algo no app, espera a sua aprovação.",
-      "dashboardHint": "O painel é consultado de novo naquela hora, com os dados daquele momento.",
+      "dashboardHint": "O relatório é consultado de novo naquela hora, com os dados daquele momento.",
       "what": "O quê",
-      "choose": "Escolha uma tarefa ou um painel",
+      "choose": "Escolha uma tarefa ou um relatório",
       "search": "Buscar pelo nome",
       "nothingFound": "Nada encontrado",
       "period": "Datas",
@@ -143,22 +143,62 @@
         "blanks": "Escreva sem [colchetes]: nessa hora não há ninguém para preencher."
       },
       "whatWrite": "Escrevo o que quero",
-      "whatChoose": "Uma tarefa ou um painel que já tenho",
+      "whatChoose": "Uma tarefa ou um relatório que já tenho",
       "written": "O que ele deve fazer?",
       "writtenPlaceholder": "Diga quem entrou na equipe esta semana e o que está pendente.",
       "uses": "O que ele pode usar?",
       "changeText": "Mudar em Tarefas",
       "more": "Mais opções",
       "summary": "{when}. Roda sozinho, mesmo com o app fechado.",
-      "saveAndRun": "Programar e rodar agora",
-      "saveChangesAndRun": "Salvar e rodar agora",
+      "saveAndRun": "Agendar e executar agora",
+      "saveChangesAndRun": "Salvar e executar agora",
       "savedAndRun": "Programado. Já está fazendo: o resultado vai aparecer aqui."
+    },
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "written": {
+        "text": "Escreva o trabalho completo, como pediria a uma pessoa. Naquela hora não há ninguém para responder às perguntas.",
+        "example": "Resuma quem entrou esta semana e o que está pendente"
+      },
+      "what": {
+        "text": "A tarefa ou o relatório que vai rodar sozinho.",
+        "example": "O relatório “A equipe”"
+      },
+      "frequency": {
+        "text": "De quanto em quanto tempo roda.",
+        "example": "Alguns dias da semana: segunda e sexta"
+      },
+      "time": {
+        "text": "A hora em que começa, no relógio da cidade abaixo.",
+        "example": "18:00"
+      },
+      "days": {
+        "text": "Os dias em que roda. Escolha um ou vários.",
+        "example": "Segunda e sexta"
+      },
+      "monthDay": {
+        "text": "O dia do mês em que roda. Em um mês mais curto, roda no último dia.",
+        "example": "31: em fevereiro roda no dia 28 ou 29"
+      },
+      "timeZone": {
+        "text": "A cidade cujo relógio ele segue. Se você viajar, continua rodando na hora dessa cidade.",
+        "example": "São Paulo"
+      },
+      "credits": {
+        "text": "O máximo de créditos de IA que pode gastar a cada vez. Se precisar de mais, para e avisa você.",
+        "example": "20"
+      },
+      "file": {
+        "text": "O arquivo que vai dentro do e-mail, para ver o relatório sem entrar.",
+        "example": "Excel, para continuar trabalhando nele"
+      }
     },
     "how": {
       "label": "Como roda sozinho",
       "what": {
         "title": "Diga o quê",
-        "text": "Escreva com as suas palavras, ou escolha uma tarefa ou um painel."
+        "text": "Escreva com as suas palavras, ou escolha uma tarefa ou um relatório."
       },
       "when": {
         "title": "Escolha quando",

@@ -215,7 +215,7 @@ team?", "invite someone@example.com". The AI uses the same tools as the agents, 
   model writes it again, and if it insists the answer carries a warning: **Nothing was changed in the app with this
   answer, even if it says so**.
 - **A question about numbers comes with its chart.** "How many credits did each person use this month?" answers in words and with the
-  chart under it, to download it or keep it in a dashboard: see [Reports and dashboards](reports.md#in-the-chat).
+  chart under it, to download it or keep it in a report: see [Reports](reports.md#in-the-chat).
 - **An empty answer is asked again.** A small model now and then ends without a word: the backend asks it once more, and if it
   is still empty the chat says so instead of showing a blank box.
 - **When the app is not offered.** The company turned it off, the plan does not have it, or the model did not pass its exam:
@@ -740,8 +740,8 @@ nothing; a plan paid once cannot give AI credits every month, so it sells its AI
 - The check of the topic of the rules (`AI.RULES.CHECK.ENABLED=false`): only the words and the competitors are checked,
   and the card says so. The rules themselves stay.
 - The chat that uses the app: `AI.FEATURES.APP=false`, or `AI.KNOWLEDGE.DEFAULTS.APP` for what a new company starts with.
-- The charts of the chat and the questions in words of the dashboards: `AI.FEATURES.REPORTS=false`
-  ([Reports and dashboards](reports.md#what-the-template-lets-you-turn-off)).
+- The charts of the chat and the questions in words of the reports: `AI.FEATURES.REPORTS=false`
+  ([Reports](reports.md#what-the-template-lets-you-turn-off)).
 - The exams: `AI.AGENTS.EXAM.MODE` (the app) and `AI.AGENTS.EXAM.CHAT.MODE` (the chat), `warn` (it only tells you) or
   `off`. The page `/platform/ai` says which one.
 - The agents: `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your

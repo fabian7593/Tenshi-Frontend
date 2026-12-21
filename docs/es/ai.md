@@ -221,7 +221,7 @@ permisos de la persona.
   el modelo la escribe otra vez, y si insiste la respuesta trae un aviso: **Con esta respuesta no se cambió nada en la
   app, aunque lo diga**.
 - **Una pregunta de números viene con su gráfico.** «¿Cuántos créditos usó cada persona este mes?» responde con palabras y con el
-  gráfico debajo, para descargarlo o guardarlo en un tablero: mira [Reportes y tableros](reports.md#en-el-chat).
+  gráfico debajo, para descargarlo o guardarlo en un reporte: mira [Reportes](reports.md#en-el-chat).
 - **Una respuesta vacía se vuelve a pedir.** Un modelo pequeño a veces termina sin escribir nada: el backend pregunta una vez
   más, y si sigue vacía el chat lo dice en lugar de mostrar una caja en blanco.
 - **Cuando la app no se ofrece.** La empresa la apagó, el plan no la tiene, o el modelo no aprobó su examen: **Usa: …** no la
@@ -753,8 +753,8 @@ módulo `credits` y el super admin (`GET /ai/margins`).
 - La revisión del tema de las reglas (`AI.RULES.CHECK.ENABLED=false`): solo se revisan las palabras y los competidores,
   y la tarjeta lo dice. Las reglas en sí se quedan.
 - El chat que usa la app: `AI.FEATURES.APP=false`, o `AI.KNOWLEDGE.DEFAULTS.APP` para lo que trae una empresa nueva.
-- Los gráficos del chat y las preguntas con palabras de los tableros: `AI.FEATURES.REPORTS=false`
-  ([Reportes y tableros](reports.md#qué-te-deja-apagar-la-plantilla)).
+- Los gráficos del chat y las preguntas con palabras de los reportes: `AI.FEATURES.REPORTS=false`
+  ([Reportes](reports.md#qué-te-deja-apagar-la-plantilla)).
 - Los exámenes: `AI.AGENTS.EXAM.MODE` (la app) y `AI.AGENTS.EXAM.CHAT.MODE` (el chat), `warn` (solo te avisa) u `off`. La
   página `/platform/ai` dice cuál.
 - Los agentes: `agents` en `AI.PLAN_FEATURES` los vende por plan (un plan sin ellos muestra **Los agentes no están en

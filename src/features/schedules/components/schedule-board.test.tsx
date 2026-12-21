@@ -368,7 +368,7 @@ describe("writing what you want, without a task made before", () => {
     });
     fireEvent.click(screen.getByTestId("schedule-new"));
     const form = within(screen.getByTestId("schedule-dialog"));
-    fireEvent.click(form.getByRole("radio", { name: "A task or a dashboard I already have" }));
+    fireEvent.click(form.getByRole("radio", { name: "A task or a report I already have" }));
     expect(form.queryByTestId("schedule-written")).toBeNull();
     fireEvent.click(form.getByRole("combobox", { name: "What" }));
     fireEvent.click(screen.getByRole("option", { name: "Task: The week" }));
@@ -381,7 +381,7 @@ describe("writing what you want, without a task made before", () => {
     expect(more).not.toHaveAttribute("open");
     const form = within(screen.getByTestId("schedule-dialog"));
     fireEvent.change(form.getByTestId("task-field-recipient"), { target: { value: "Ana" } });
-    const credits = form.getByLabelText(/At most, credits each time/);
+    const credits = form.getByLabelText(/^At most, credits each time/);
     fireEvent.change(credits, { target: { value: "2.5" } });
     fireEvent.blur(credits);
     fireEvent.click(form.getByTestId("schedule-save"));
@@ -394,7 +394,7 @@ describe("writing what you want, without a task made before", () => {
     const asked = { target: "task:write-email", period: null };
     const { unmount } = board([], { asked });
     const box = () =>
-      within(screen.getByTestId("schedule-dialog")).getByLabelText(/At most, credits each time/);
+      within(screen.getByTestId("schedule-dialog")).getByLabelText(/^At most, credits each time/);
     expect(box()).toHaveAttribute("placeholder", "50");
     expect(screen.getByText(/Up to 500\. Empty: 50 credits\.$/)).toBeInTheDocument();
     unmount();
