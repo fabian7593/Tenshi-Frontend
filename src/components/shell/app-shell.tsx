@@ -107,7 +107,7 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
             </div>
             <SpaceLine
               space={props.space}
-              brand={props.companyBrand?.name ?? props.brand}
+              beside={props.companyBrand?.name ?? props.brand}
               className="shrink-0"
             />
             <SearchEntry

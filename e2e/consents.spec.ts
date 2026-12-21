@@ -121,7 +121,7 @@ test.describe("a new version of the terms", () => {
     await expect(page.getByRole("heading", { name: "Accept the terms to continue" })).toBeVisible();
     // Only the text that changed is asked
     await expect(boxes(page)).toHaveCount(1);
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /^Hello, / })).toHaveCount(0);
 
     // The account area (privacy, sign-out) stays open
     await open(page, "/account");
@@ -134,7 +134,7 @@ test.describe("a new version of the terms", () => {
     await expect(page.getByText("You need to accept this to continue.")).toBeVisible();
     await page.getByLabel(/I accept the terms of service/).check();
     await page.getByRole("button", { name: "Accept and continue" }).click();
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hello, / })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Accept the terms to continue" })).toHaveCount(
       0,
     );

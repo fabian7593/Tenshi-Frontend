@@ -31,12 +31,14 @@ describe("the line that says where the person is", () => {
     expect(screen.getByText(LONG).className).not.toMatch(/truncate|line-clamp/);
   });
 
-  it("keeps the name for screen readers only when the logo already shows it", () => {
-    const { rerender } = renderIntl(<SpaceLine space={at("company", "Acme")} brand="Acme" />);
-    expect(screen.getByText("Acme")).toHaveClass("sr-only");
+  it("does not repeat a name that is next to it: only what it is, or nothing for a company like any other", () => {
+    const { rerender } = renderIntl(<SpaceLine space={at("company", "Acme")} beside="Acme" />);
+    expect(screen.queryByTestId("space-line")).toBeNull();
+    rerender(<SpaceLine space={at("client", "Acme", "Horizonte")} beside="Acme" compact />);
+    expect(screen.getByTestId("space-line")).toHaveTextContent(/^Client of Horizonte$/);
     // A brand with another name does not hide the company it works in
-    rerender(<SpaceLine space={at("company", "Acme")} brand="Agencia Horizonte" />);
-    expect(screen.getByText("Acme")).not.toHaveClass("sr-only");
+    rerender(<SpaceLine space={at("company", "Acme")} beside="Agencia Horizonte" />);
+    expect(screen.getByTestId("space-line")).toHaveTextContent("AcmeCompany");
   });
 
   it("is not there in a SaaS without companies", () => {

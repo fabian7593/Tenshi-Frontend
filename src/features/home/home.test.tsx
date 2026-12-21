@@ -9,6 +9,9 @@ import type { SessionContext } from "@/lib/session";
 import en from "../../messages/en.json";
 
 vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -114,6 +117,16 @@ describe("AreaPage decides like the menu does", () => {
     ).toThrow("NEXT_NOT_FOUND");
   });
 
+  it("takes who runs the platform from the start page of the app to their own", () => {
+    const team = makeContext({
+      tenancy: "multi",
+      role: { code: "ops", name: "Operations", level: 50, systemKey: null },
+    });
+    expect(() => AreaPage({ area: "app", path: [], session, context: team })).toThrow(
+      "REDIRECT /platform",
+    );
+  });
+
   it("a path inside a closed area is no access, not not-found", () => {
     expect(
       AreaPage({ area: "platform", path: ["users"], session, context: asRole("client") }),
@@ -210,6 +223,14 @@ describe("the cards of a start page", () => {
       modules: new Set(["billing", "organizations"]),
     });
     expect(ids("app", owner)).toContain("app.subscription");
+  });
+
+  it("offers the clients only to who has them: an agency", () => {
+    const holds = ["organization.client_read"];
+    const at = (kind: "standard" | "agency") =>
+      ids("app", person(holds, { ...inside, organization: { ...company, kind } }));
+    expect(at("standard")).not.toContain("org.clients");
+    expect(at("agency")).toContain("org.clients");
   });
 
   it("puts the pages of the project first, never the start page itself", () => {

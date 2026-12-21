@@ -208,7 +208,7 @@ test.describe("session", () => {
     await expect(page.getByRole("heading", { name: "We could not load this page" })).toBeVisible();
     await configureMock(request, { down: false });
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hello, / })).toBeVisible();
   });
 });
 

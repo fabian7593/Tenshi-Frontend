@@ -1,8 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   NAV_AREAS,
   canOpen,
   isEntryVisible,
+  landingPath,
   type NavArea,
   type SessionContext,
 } from "@/lib/session";
@@ -31,7 +32,11 @@ export function AreaPage({
   if (!isArea(area)) notFound();
   const home = allNav.find((entry) => entry.href === `/${area}`);
   if (home === undefined) notFound();
-  if (!isEntryVisible(home, context)) return <NoAccess />;
+  if (!isEntryVisible(home, context)) {
+    // The start page of who runs the platform is another one: an old link or a form that ends in `/app` still arrives
+    if (area === "app" && path.length === 0) redirect(landingPath(context));
+    return <NoAccess />;
+  }
   if (path.length > 0) {
     const href = `/${area}/${path.join("/")}`;
     const declared = allNav.some(

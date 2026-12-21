@@ -59,7 +59,9 @@ export function homeCards(
   const listed = list
     .flatMap((id) => entries.filter((entry) => entry.id === id))
     .filter((entry) => isEntryVisible(entry, context))
-    .filter((entry) => paid || !FOR_WHO_PAYS.includes(entry.id));
+    .filter((entry) => paid || !FOR_WHO_PAYS.includes(entry.id))
+    // Any company may start having clients, from its page; the card is for who has them
+    .filter((entry) => entry.id !== "org.clients" || context.organization?.kind === "agency");
   const menu = filterNav(entries, context).find((group) => group.area === area)?.entries ?? [];
   const others = menu.filter(
     (entry) =>

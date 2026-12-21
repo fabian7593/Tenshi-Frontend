@@ -102,7 +102,7 @@ test.describe("public account flows", () => {
     await open(page, "/sign-in");
     await page.getByRole("link", { name: "Continue with Google" }).click();
     await expect(page).toHaveURL(/\/app/);
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hello, / })).toBeVisible();
   });
 
   test("the callback refuses a code in a browser that did not start the sign-in", async ({

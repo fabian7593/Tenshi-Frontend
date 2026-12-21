@@ -48,7 +48,7 @@ export function Sidebar({
       {collapsed ? null : (
         <SpaceLine
           space={props.space}
-          brand={props.companyBrand?.name ?? props.brand}
+          beside={props.companyBrand?.name ?? props.brand}
           className="shrink-0"
         />
       )}

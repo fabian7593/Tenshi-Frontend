@@ -351,7 +351,7 @@ test.describe("companies", () => {
     await open(page, "/platform/organizations");
     await expect(page.getByRole("cell", { name: "Acme Inc.", exact: true })).toBeVisible();
     await expect(page.getByRole("cell", { name: "Hooli", exact: true })).toBeVisible();
-    await visible(page, "button", "Company: No company").click();
+    await visible(page, "button", "Company: The platform").click();
     await expect(page.getByRole("menuitem", { name: "All companies" })).toBeVisible();
     await page.context().clearCookies();
 

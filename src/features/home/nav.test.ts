@@ -29,7 +29,8 @@ describe("which areas each role sees (specs/030, sections 1 and 2)", () => {
 
   it("shows the super admin the platform in both modes", () => {
     expect(sees.platform(as("super_admin", "single"))).toBe(true);
-    expect(areasOf(as("super_admin", "multi"))).toEqual(["app", "platform", "account"]);
+    expect(areasOf(as("super_admin", "single"))).toEqual(["app", "platform", "account"]);
+    expect(areasOf(as("super_admin", "multi"))).toEqual(["platform", "account"]);
   });
 
   it("sends the admin to the platform (single) or to the organization (multi)", () => {
@@ -43,7 +44,7 @@ describe("which areas each role sees (specs/030, sections 1 and 2)", () => {
   });
 
   it("shows the platform to its team: a role of the project outside every company", () => {
-    expect(areasOf(as(null, "multi", { level: 50 }))).toEqual(["app", "platform", "account"]);
+    expect(areasOf(as(null, "multi", { level: 50 }))).toEqual(["platform", "account"]);
     expect(areasOf(as(null, "multi", { level: 50, inside: true }))).toEqual([
       "app",
       "org",
