@@ -26,7 +26,10 @@ Three rules keep it calm:
 The menu of a company has one group, **Integrations**: its webhooks and **Connect your AI** (whether its people may
 connect their own assistant). Its owner and admins see it; the rest of the team does not.
 
-Ctrl+K finds every screen, so nobody has to learn the menu.
+Ctrl+K finds every screen, so nobody has to learn the menu: also the tabs inside a page, like **Security** or
+**Preferences** of the account. A page that is a tab of another is declared with `parent` (for example
+`parent: "account.home"`), so the search finds it by its own name. When the menu is longer than the screen, it scrolls by
+itself to the page that is open.
 
 **For developers.** An entry says its group in its `nav.ts` with `group` (`people`, `business`, `ai`, `operations`,
 `integrations`); an entry without one shows before the groups. The names of the groups are `shell.groups` in the texts.
