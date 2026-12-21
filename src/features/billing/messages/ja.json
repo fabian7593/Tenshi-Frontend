@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "{date}に{plan}へ変更されます。",
+        "period": "{date}から{plan}の料金は{amount}になります。",
         "undo": "変更を取り消す",
         "undone": "プランの変更を取り消しました。",
         "paidAlready": "次の期間は新しいプランの価格で支払い済みのため、この変更は取り消せません。"

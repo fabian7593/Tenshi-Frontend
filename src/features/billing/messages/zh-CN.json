@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "将于 {date} 更换为 {plan}。",
+        "period": "从{date}起，{plan}的费用为{amount}。",
         "undo": "撤销更改",
         "undone": "套餐更改已撤销。",
         "paidAlready": "下一个周期已按新套餐的价格付款，因此无法撤销此更改。"

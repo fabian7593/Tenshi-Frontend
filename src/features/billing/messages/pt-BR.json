@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "Muda para {plan} em {date}.",
+        "period": "A partir de {date} você paga {amount} pelo {plan}.",
         "undo": "Desfazer a mudança",
         "undone": "A mudança de plano foi desfeita.",
         "paidAlready": "O próximo período já foi pago pelo preço do novo plano, então esta mudança não pode ser desfeita."

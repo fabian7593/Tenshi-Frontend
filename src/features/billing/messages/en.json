@@ -46,6 +46,7 @@
       },
       "scheduled": {
         "text": "Changes to {plan} on {date}.",
+        "period": "From {date} you pay {amount} for {plan}.",
         "undo": "Undo the change",
         "undone": "The change of plan was undone.",
         "paidAlready": "The next period is already paid at the price of the new plan, so this change cannot be undone."

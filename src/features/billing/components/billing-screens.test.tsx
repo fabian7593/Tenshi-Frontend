@@ -357,6 +357,28 @@ describe("SubscriptionSummary, the text of each state", () => {
     expect(within(change).getByRole("button", { name: "Undo the change" })).toBeInTheDocument();
   });
 
+  it("says what is paid from that day when the same plan moves to another price", () => {
+    summary(
+      mine(
+        sub({
+          scheduledChange: {
+            priceId: 3,
+            planCode: "pro",
+            planName: "Pro",
+            quantity: null,
+            amount: 7000,
+            currency: "USD",
+            interval: "year",
+            appliesAt: "2026-12-27T12:00:00Z",
+          },
+        }),
+      ),
+    );
+    expect(screen.getByTestId("subscription-scheduled")).toHaveTextContent(
+      "From December 27, 2026 you pay $70 for Pro.",
+    );
+  });
+
   it("says free plan and offers to choose one when there is no subscription", () => {
     summary(mine(null));
     expect(screen.getByTestId("subscription-free")).toHaveTextContent("Free");

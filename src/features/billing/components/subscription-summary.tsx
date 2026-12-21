@@ -265,6 +265,7 @@ export function SubscriptionSummary({
               change={scheduled}
               // Fewer seats of the same price: the words speak of seats, not of another plan
               seatsOnly={scheduled.quantity !== null && scheduled.priceId === paid?.priceId}
+              samePlan={scheduled.planCode === subscription?.planCode}
               canManage={canManage}
             />
           )}
