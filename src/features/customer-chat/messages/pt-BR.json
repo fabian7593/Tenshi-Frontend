@@ -234,7 +234,8 @@
         "send": "Enviar",
         "hint": "Só a equipe da empresa vai ver.",
         "sent": "Obrigado! A equipe vai escrever para você em breve.",
-        "invalid": "Escreva um e-mail como voce@example.com."
+        "invalid": "Escreva um e-mail como voce@example.com.",
+        "ask": "Prefere que uma pessoa da equipe escreva para você?"
       },
       "kind": {
         "unknown": "Ainda não sei isso. Deixe seu e-mail e a equipe vai escrever para você.",

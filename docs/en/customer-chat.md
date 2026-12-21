@@ -78,6 +78,8 @@ deleted by themselves after 90 days (`CUSTOMER_CHAT.KEEP_DAYS` of the backend).
   answers in the language of the question.
 - When the AI does not know, cannot answer now, or the month is used up: a box to leave an email. Only the team of the company
   sees it.
+- After any answer, **Would you rather a person from the team wrote to you?** opens the same box: the visitor never has to wait
+  for the AI to say it does not know.
 - If the visitor comes back, the conversation is still there (it is kept in that browser).
 - Every answer says it was written by AI.
 

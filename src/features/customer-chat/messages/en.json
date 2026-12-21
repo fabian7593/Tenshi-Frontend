@@ -234,7 +234,8 @@
         "send": "Send",
         "hint": "Only the team of the company will see it.",
         "sent": "Thank you! The team will write to you soon.",
-        "invalid": "Write an email like you@example.com."
+        "invalid": "Write an email like you@example.com.",
+        "ask": "Would you rather a person from the team wrote to you?"
       },
       "kind": {
         "unknown": "I do not know that one yet. Leave your email and the team will write to you.",

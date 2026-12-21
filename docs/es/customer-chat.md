@@ -77,6 +77,8 @@ conversaciones se borran solas a los 90 días (`CUSTOMER_CHAT.KEEP_DAYS` del bac
   de la pregunta.
 - Cuando la IA no sabe, no puede responder ahora o el mes se acabó: un cuadro para dejar el correo. Solo lo ve el equipo de la
   empresa.
+- Después de cualquier respuesta, **¿Prefieres que te escriba una persona del equipo?** abre el mismo cuadro: el visitante nunca
+  tiene que esperar a que la IA diga que no sabe.
 - Si el visitante vuelve, la conversación sigue ahí (se guarda en ese navegador).
 - Cada respuesta dice que la escribió una IA.
 

@@ -234,7 +234,8 @@
         "send": "发送",
         "hint": "只有公司的团队能看到。",
         "sent": "谢谢！团队很快会联系你。",
-        "invalid": "请输入类似 you@example.com 的邮箱。"
+        "invalid": "请输入类似 you@example.com 的邮箱。",
+        "ask": "希望团队里的人给你回复吗？"
       },
       "kind": {
         "unknown": "我还不知道这个问题的答案。留下邮箱，团队会联系你。",

@@ -234,7 +234,8 @@
         "send": "Enviar",
         "hint": "Solo lo verá el equipo de la empresa.",
         "sent": "¡Gracias! El equipo te escribirá pronto.",
-        "invalid": "Escribe un correo como tu@example.com."
+        "invalid": "Escribe un correo como tu@example.com.",
+        "ask": "¿Prefieres que te escriba una persona del equipo?"
       },
       "kind": {
         "unknown": "Todavía no sé eso. Déjanos tu correo y el equipo te escribe.",
