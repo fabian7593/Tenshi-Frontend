@@ -12,7 +12,15 @@ import type { PaymentRow, ProofView } from "./payment-list-rules";
 /** What the backend can sort and filter every payment by (`GET /payments`). */
 export const ADMIN_PAYMENTS_TABLE: TableSpec = {
   sorts: ["created_date", "amount", "status", "provider", "succeeded_at"],
-  filters: ["status", "provider", "flow", "user_id", "created_date_from", "created_date_to"],
+  filters: [
+    "status",
+    "provider",
+    "flow",
+    "payer",
+    "user_id",
+    "created_date_from",
+    "created_date_to",
+  ],
   defaultSort: { sort: "created_date", order: "desc" },
   defaultSize: 25,
 };
@@ -66,6 +74,8 @@ export interface AdminProofView extends ProofView {
 /** A payment of the list: it also says who paid (the account and, with companies, the company) and the subscription it paid. */
 export interface AdminPaymentRow extends PaymentRow {
   userId: string | null;
+  /** The name of the plan in the language of who reads; `null`: not a payment of a plan. */
+  planName: string | null;
   /** `null`: without companies, or the company does not exist any more. */
   company: { id: string; name: string } | null;
   /** `null`: the account does not exist any more. */

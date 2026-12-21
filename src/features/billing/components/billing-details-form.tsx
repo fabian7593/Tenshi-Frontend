@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, Field, Input, InlineAlert, toast } from "@/components/ui";
+import { Button, CountrySelect, Field, Input, InlineAlert, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { saveBillingDetailsAction } from "../actions/billing-details";
 import {
@@ -13,6 +13,7 @@ import {
   type BillingDetailsValues,
   type BillingField,
 } from "../billing-details-rules";
+import { useFieldHelp } from "./use-field-help";
 
 const AUTOCOMPLETE: Readonly<Record<BillingField, string>> = {
   legal_name: "organization",
@@ -27,8 +28,8 @@ const AUTOCOMPLETE: Readonly<Record<BillingField, string>> = {
 };
 
 /**
- * The name, tax id, address and email the NEXT receipts carry. Each field has its limit; the country is two letters and
- * the email an address. An empty field clears it. A receipt already issued never changes.
+ * The name, tax id, address and email the NEXT receipts carry. Each field has its limit; the country is chosen by its
+ * name (its code of two letters is what is kept) and the email is an address. An empty field clears it. A receipt already issued never changes.
  */
 export function BillingDetailsForm({
   initial,
@@ -38,6 +39,7 @@ export function BillingDetailsForm({
   canManage: boolean;
 }) {
   const t = useTranslations("billing.details");
+  const help = useFieldHelp("details");
   const errors = useErrorText();
   const router = useRouter();
   const [values, setValues] = useState<BillingDetailsValues>(initial);
@@ -90,29 +92,46 @@ export function BillingDetailsForm({
     <Field
       key={name}
       label={t(`fields.${name}`)}
+      {...help(name, t(`fields.${name}`))}
       hint={t.has(`hints.${name}`) ? t(`hints.${name}`) : undefined}
       error={issues[name]}
       className={wide ? "sm:col-span-2" : undefined}
     >
-      {(control) => (
-        <Input
-          {...control}
-          value={values[name]}
-          onChange={(event) => {
-            setValues({
-              ...values,
-              [name]: name === "country" ? event.target.value.toUpperCase() : event.target.value,
-            });
-            setIssues({ ...issues, [name]: undefined });
-          }}
-          maxLength={BILLING_LIMITS[name]}
-          autoComplete={AUTOCOMPLETE[name]}
-          type={name === "email" ? "email" : "text"}
-          inputMode={name === "email" ? "email" : undefined}
-          disabled={pending || !canManage}
-          data-testid={`details-${name}`}
-        />
-      )}
+      {(control) =>
+        name === "country" ? (
+          <CountrySelect
+            {...control}
+            label={t("fields.country")}
+            value={values.country}
+            emptyLabel={t("noCountry")}
+            searchPlaceholder={t("countrySearch")}
+            emptyText={t("countryNone")}
+            disabled={pending || !canManage}
+            onValueChange={(value) => {
+              setValues({ ...values, country: value });
+              setIssues({ ...issues, country: undefined });
+            }}
+          />
+        ) : (
+          <Input
+            {...control}
+            value={values[name]}
+            onChange={(event) => {
+              setValues({
+                ...values,
+                [name]: event.target.value,
+              });
+              setIssues({ ...issues, [name]: undefined });
+            }}
+            maxLength={BILLING_LIMITS[name]}
+            autoComplete={AUTOCOMPLETE[name]}
+            type={name === "email" ? "email" : "text"}
+            inputMode={name === "email" ? "email" : undefined}
+            disabled={pending || !canManage}
+            data-testid={`details-${name}`}
+          />
+        )
+      }
     </Field>
   );
 

@@ -301,7 +301,7 @@ demás no ven nada y las direcciones responden 404):
 | ------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Pagos**                | `/billing/payments`, `/billing/payments/:id` | Cada pago con su estado; búsqueda por referencia y filtro por estado. El detalle tiene las líneas, la razón del fallo, **Continuar a la página de pago** o **Cancelar** mientras espera, y el panel de la transferencia |
 | **Recibos**              | `/billing/receipts`, `/billing/receipts/:id` | Los 100 recibos más nuevos (el backend no los filtra); el detalle tiene las líneas, el descuento y el crédito, y **Descargar PDF** (la web lo entrega, sin clave en el navegador)                                       |
-| **Datos de facturación** | `/billing/details`                           | Razón social, identificación tributaria y dirección que van en los **próximos** recibos. Un recibo ya emitido nunca cambia. Solo el dueño o un admin edita; los demás leen                                              |
+| **Datos de facturación** | `/billing/details`                           | Razón social, identificación tributaria y dirección que van en los **próximos** recibos (el país se elige por su nombre). Un recibo ya emitido nunca cambia. Solo el dueño o un admin edita; los demás leen             |
 
 El estado de un pago es siempre el del backend: un pago está **Pagado** solo cuando dice `succeeded`.
 

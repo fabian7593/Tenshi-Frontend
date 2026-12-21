@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Field, Input, RadioGroup, Select } from "@/components/ui";
+import { CurrencySelect, Field, Input, RadioGroup, Select } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { DISCOUNT_TYPES, DURATIONS, type CouponDraft, type Duration } from "../coupon-admin-rules";
+import { DEFAULT_CURRENCY } from "../money";
 import { useFieldHelp } from "./use-field-help";
 
 /**
@@ -28,6 +29,7 @@ export function CouponDiscountFields({
   const durations = useTranslations("billing.platformCoupons.durations");
   const errors = useErrorText();
   const help = useFieldHelp("coupon");
+  const tc = useTranslations("billing.currencyPicker");
   const creating = !fixed;
   const set = <K extends keyof CouponDraft>(key: K, value: CouponDraft[K]) => {
     onChange({ ...draft, [key]: value });
@@ -106,15 +108,16 @@ export function CouponDiscountFields({
             error={errorOf("currency", t("currency"))}
           >
             {(control) => (
-              <Input
+              <CurrencySelect
                 {...control}
-                autoComplete="off"
-                maxLength={3}
+                label={t("currency")}
                 value={draft.currency}
+                first={[DEFAULT_CURRENCY]}
+                searchPlaceholder={tc("search")}
+                emptyText={tc("none")}
                 disabled={fixed}
-                invalid={issueOf("currency") !== undefined}
-                onChange={(event) => {
-                  set("currency", event.target.value.toUpperCase());
+                onValueChange={(value) => {
+                  set("currency", value);
                 }}
               />
             )}

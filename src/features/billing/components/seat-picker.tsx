@@ -5,6 +5,7 @@ import { QuantityField } from "@/components/ui";
 import { formatMoney, withPeriod } from "../money";
 import type { PriceView } from "../plan-rules";
 import { MAX_SEATS, totalFor } from "../seat-rules";
+import { useFieldHelp } from "./use-field-help";
 import { usePeriodText } from "./use-period-text";
 
 /** Minus, the number of people and plus: the one control that says how many, in every screen that asks it. */
@@ -23,6 +24,7 @@ export function PeopleField({
 }) {
   const t = useTranslations("billing.seats");
   const locale = useLocale();
+  const help = useFieldHelp("subscription");
   return (
     <span data-testid="seat-picker">
       <QuantityField
@@ -32,6 +34,7 @@ export function PeopleField({
         max={MAX_SEATS}
         locale={locale}
         label={t("people")}
+        {...help("people", t("people"))}
         lessLabel={t("less")}
         moreLabel={t("more")}
         disabled={disabled}

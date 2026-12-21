@@ -23,8 +23,8 @@ again**, so hiding a button is a courtesy, not the protection.
 
 ## The list of payments
 
-A table like the other lists of the platform: search by reference (`PAY-...`), filters (state, provider, flow, account or
-user, dates), sort, pagination and a menu to **show or hide columns**. Every filter, and the hidden columns, are written in the address, so a
+A table like the other lists of the platform: search by reference (`PAY-...`), filters (state, provider, flow, dates, and
+**Who paid**: a part of the name or the email of the person, or of the name of the company; nobody types an id), sort, pagination and a menu to **show or hide columns**. Every filter, and the hidden columns, are written in the address, so a
 filtered list can be shared as a link.
 
 ## One payment
@@ -39,7 +39,9 @@ filtered list can be shared as a link.
    key. **The browser never sees the key or a token.**
 4. The **receipt** of the payment and its PDF, when it has one.
 5. The **refunds**, each with its state and its explanation.
-6. The **history**: what the provider told the backend (webhooks), with its result.
+6. The **history**: what the provider told the backend (webhooks), with its result in words (applied, ignored, failed, received
+   and not applied yet). The name the provider gave the event and its error are folded under **Technical details**. A payment of
+   an account that was deleted says **Deleted account**, never an id; the plan is named in the language of who reads.
 
 ## Approve or reject a transfer
 

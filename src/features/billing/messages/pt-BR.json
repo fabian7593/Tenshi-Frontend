@@ -953,7 +953,7 @@
         "person": "Por pessoa",
         "personHint": "A empresa escolhe quantas pessoas e paga por cada uma.",
         "offLifetime": "Não com um pagamento único: não há outra cobrança em que somar pessoas.",
-        "offSeats": "Os assentos estão desligados neste app. Ligue-os no backend (TENANCY.SEATS) para cobrar por pessoa.",
+        "offSeats": "Cobrar por pessoa está desligado neste app. Quem administra o app liga isso nas configurações dele.",
         "exampleCompany": "Com {people} pessoas ou com 100, a empresa paga {price}.",
         "examplePerson": "{people} pessoas pagam {price}.",
         "agency": "Cada cliente da agência também poderá ter essa quantidade de pessoas. Para agências, convém um preço por empresa.",
@@ -1054,8 +1054,8 @@
       "filters": {
         "from": "De",
         "to": "Até",
-        "account": "Conta",
-        "accountPlaceholder": "Id da conta"
+        "payer": "Quem pagou",
+        "payerPlaceholder": "Nome, e-mail ou empresa"
       },
       "flows": {
         "direct": "No app",
@@ -1178,8 +1178,17 @@
       },
       "events": {
         "title": "Eventos do provedor",
-        "none": "O provedor não enviou nada sobre este pagamento."
-      }
+        "none": "O provedor não enviou nada sobre este pagamento.",
+        "technical": "Detalhes técnicos",
+        "status": {
+          "received": "Recebido, ainda não aplicado",
+          "processed": "Aplicado",
+          "ignored": "Ignorado: não mudava nada",
+          "failed": "Falhou",
+          "other": "Outro"
+        }
+      },
+      "payerGone": "Conta excluída"
     },
     "platformCoupons": {
       "title": "Cupons",
@@ -1272,7 +1281,7 @@
           "percentHint": "Um número de 1 a 100.",
           "amount": "Valor do desconto",
           "currency": "Moeda",
-          "currencyHint": "Três letras, como BRL.",
+          "currencyHint": "A moeda dos preços com os quais ele funciona.",
           "duration": "Por quanto tempo",
           "durationHint": "Em quantas cobranças de uma assinatura ele se aplica.",
           "periods": "Número de cobranças"
@@ -1401,7 +1410,8 @@
       "paymentRef": "Pagamento {reference}",
       "methodCard": "Pago com {brand} •••• {last4}",
       "methodWallet": "Pago com {brand}",
-      "refundLine": "{amount} reembolsados em {date}"
+      "refundLine": "{amount} reembolsados em {date}",
+      "subtitle": "O recibo de cada pagamento, para a sua contabilidade."
     },
     "details": {
       "metaTitle": "Dados de cobrança",
@@ -1417,11 +1427,11 @@
         "city": "Cidade",
         "state": "Estado",
         "postal_code": "CEP",
-        "country": "País (2 letras)",
+        "country": "País",
         "email": "E-mail para os recibos"
       },
       "hints": {
-        "country": "Por exemplo BR, PT ou US.",
+        "country": "O país do endereço dos seus recibos.",
         "tax_id": "O CNPJ da empresa ou o seu CPF."
       },
       "problem": {
@@ -1432,7 +1442,10 @@
       "save": "Salvar dados",
       "saved": "Dados de cobrança salvos.",
       "note": "Deixe um campo vazio para removê-lo.",
-      "readOnly": "Só o proprietário ou um administrador da empresa pode mudar estes dados."
+      "readOnly": "Só o proprietário ou um administrador da empresa pode mudar estes dados.",
+      "noCountry": "Sem país",
+      "countrySearch": "Busque um país",
+      "countryNone": "Nenhum país tem esse nome."
     },
     "methods": {
       "metaTitle": "Formas de pagamento",
@@ -1683,6 +1696,121 @@
         "expires": {
           "text": "O último dia em que alguém pode usar. Quem já usou mantém o desconto."
         }
+      },
+      "details": {
+        "legal_name": {
+          "text": "O nome da empresa ou da pessoa, como deve aparecer nos recibos.",
+          "example": "Estúdio Acme Ltda."
+        },
+        "tax_id": {
+          "text": "O número fiscal da empresa ou o seu, se o seu país exigir nos recibos.",
+          "example": "12.345.678/0001-90"
+        },
+        "email": {
+          "text": "Para onde os recibos são enviados. Pode ser outro e-mail além do da sua conta.",
+          "example": "faturas@exemplo.com"
+        },
+        "address_line1": {
+          "text": "Rua e número, como nos seus registros fiscais.",
+          "example": "Avenida Central, 123"
+        },
+        "address_line2": {
+          "text": "Prédio, andar ou sala, se houver.",
+          "example": "Sala 4"
+        },
+        "city": {
+          "text": "A cidade do endereço.",
+          "example": "São Paulo"
+        },
+        "state": {
+          "text": "O estado, a província ou a região, se o seu país usar.",
+          "example": "São Paulo"
+        },
+        "postal_code": {
+          "text": "O código postal do endereço.",
+          "example": "01001-000"
+        },
+        "country": {
+          "text": "O país do endereço. Busque pelo nome.",
+          "example": "Brasil"
+        }
+      },
+      "admin": {
+        "people": {
+          "text": "Quantas pessoas da empresa podem usar o plano que você dá. Vazio: o limite do plano.",
+          "example": "10"
+        },
+        "plan": {
+          "text": "O plano que a empresa recebe. É dado sem pagamento."
+        },
+        "day": {
+          "text": "O último dia do período. Precisa ser no futuro; a próxima cobrança passa para esse dia."
+        },
+        "target": {
+          "text": "A empresa que recebe o plano. Digite duas letras do nome para encontrá-la.",
+          "example": "Acme"
+        },
+        "targetUser": {
+          "text": "A pessoa que recebe o plano. Digite duas letras do nome ou do e-mail.",
+          "example": "ana@exemplo.com"
+        },
+        "length": {
+          "text": "Quanto tempo dura o plano que você dá: para sempre, até um dia ou um período."
+        },
+        "until": {
+          "text": "O último dia do plano que você dá. Precisa ser no futuro."
+        }
+      },
+      "payment": {
+        "approveNote": {
+          "text": "Para o registro da plataforma, por exemplo quem conferiu a transferência. O cliente não vê.",
+          "example": "Conferido no banco na segunda-feira"
+        },
+        "rejectReason": {
+          "text": "O cliente lê isso: diga o que corrigir para pagar de novo.",
+          "example": "O valor não corresponde ao preço."
+        }
+      },
+      "refund": {
+        "mode": {
+          "text": "Tudo o que resta do pagamento ou só uma parte. Com um reembolso parcial o pagamento continua valendo."
+        },
+        "amount": {
+          "text": "O dinheiro que volta para o cliente, no máximo o que resta.",
+          "example": "5,00"
+        },
+        "reason": {
+          "text": "Por que o dinheiro é devolvido. Fica no registro e o provedor pode mostrar ao cliente.",
+          "example": "Cobrado duas vezes"
+        },
+        "confirm": {
+          "text": "O dinheiro devolvido não pode ser cobrado de novo: digitar o valor evita um clique por engano."
+        },
+        "what": {
+          "text": "O que o painel do provedor diz sobre este reembolso. Confira lá antes de escolher."
+        },
+        "note": {
+          "text": "Para o registro da plataforma. O cliente não vê.",
+          "example": "Confirmado no painel do provedor"
+        }
+      },
+      "subscription": {
+        "people": {
+          "text": "Quantas pessoas da sua empresa usam o app. O preço é por pessoa, em cada cobrança.",
+          "example": "5"
+        },
+        "reason": {
+          "text": "Opcional: ajuda a melhorar o app. Não muda nada do cancelamento."
+        },
+        "comment": {
+          "text": "Opcional: qualquer outra coisa que você queira contar."
+        }
+      },
+      "checkout": {
+        "coupon": {
+          "text": "O código que você recebeu para um desconto. Maiúsculas não importam.",
+          "example": "BEMVINDO10"
+        }
       }
     },
     "terms": {
@@ -1696,6 +1824,10 @@
       "wrong": "Um número inteiro de 1 a 90.",
       "create": "Colocar o desconto à venda",
       "created": "O desconto está à venda."
+    },
+    "currencyPicker": {
+      "search": "Busque uma moeda",
+      "none": "Nenhuma moeda tem esse nome."
     }
   }
 }

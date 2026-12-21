@@ -953,7 +953,7 @@
         "person": "按人",
         "personHint": "公司选择人数，并为每个人付费。",
         "offLifetime": "一次付清的价格不能按人收费：之后没有新的扣款，无法再加人。",
-        "offSeats": "此应用已关闭席位。要按人收费，请在后端开启（TENANCY.SEATS）。",
+        "offSeats": "此应用已关闭按人收费。由应用的管理员在设置中开启。",
         "exampleCompany": "无论是 {people} 人还是 100 人，公司都支付 {price}。",
         "examplePerson": "{people} 人共支付 {price}。",
         "agency": "代理机构的每个客户也可以拥有同样多的人。对代理机构来说，按公司收费更合适。",
@@ -1054,8 +1054,8 @@
       "filters": {
         "from": "从",
         "to": "到",
-        "account": "账户",
-        "accountPlaceholder": "账户 ID"
+        "payer": "付款人",
+        "payerPlaceholder": "姓名、邮箱或公司"
       },
       "flows": {
         "direct": "应用内",
@@ -1178,8 +1178,17 @@
       },
       "events": {
         "title": "服务商事件",
-        "none": "服务商没有发送与此付款相关的任何内容。"
-      }
+        "none": "服务商没有发送与此付款相关的任何内容。",
+        "technical": "技术详情",
+        "status": {
+          "received": "已接收，尚未处理",
+          "processed": "已处理",
+          "ignored": "已忽略：没有改变任何内容",
+          "failed": "失败",
+          "other": "其他"
+        }
+      },
+      "payerGone": "已删除的账户"
     },
     "platformCoupons": {
       "title": "优惠券",
@@ -1272,7 +1281,7 @@
           "percentHint": "1 到 100 之间的数字。",
           "amount": "减免金额",
           "currency": "货币",
-          "currencyHint": "三个字母，例如 CNY。",
+          "currencyHint": "可使用此优惠券的价格所用的货币。",
           "duration": "适用时长",
           "durationHint": "适用于订阅的多少次扣款。",
           "periods": "扣款次数"
@@ -1401,7 +1410,8 @@
       "paymentRef": "付款 {reference}",
       "methodCard": "使用 {brand} •••• {last4} 支付",
       "methodWallet": "使用 {brand} 支付",
-      "refundLine": "已于 {date} 退款 {amount}"
+      "refundLine": "已于 {date} 退款 {amount}",
+      "subtitle": "每笔付款的收据，供你记账使用。"
     },
     "details": {
       "metaTitle": "账单信息",
@@ -1417,11 +1427,11 @@
         "city": "城市",
         "state": "省/州",
         "postal_code": "邮政编码",
-        "country": "国家或地区（2 个字母）",
+        "country": "国家",
         "email": "接收收据的邮箱"
       },
       "hints": {
-        "country": "例如 CN、SG 或 US。",
+        "country": "收据地址所在的国家。",
         "tax_id": "公司或个人的纳税识别号。"
       },
       "problem": {
@@ -1432,7 +1442,10 @@
       "save": "保存信息",
       "saved": "账单信息已保存。",
       "note": "留空即可移除该项。",
-      "readOnly": "只有公司的所有者或管理员可以更改这些信息。"
+      "readOnly": "只有公司的所有者或管理员可以更改这些信息。",
+      "noCountry": "未填写国家",
+      "countrySearch": "搜索国家",
+      "countryNone": "没有这个名称的国家。"
     },
     "methods": {
       "metaTitle": "支付方式",
@@ -1683,6 +1696,121 @@
         "expires": {
           "text": "可使用的最后一天。此前已使用的人保留折扣。"
         }
+      },
+      "details": {
+        "legal_name": {
+          "text": "收据上显示的公司或个人名称。",
+          "example": "示例工作室有限公司"
+        },
+        "tax_id": {
+          "text": "公司或你个人的税号（如果你所在国家要求在收据上注明）。",
+          "example": "91110000123456789X"
+        },
+        "email": {
+          "text": "收据发送到的邮箱，可以与登录邮箱不同。",
+          "example": "billing@example.com"
+        },
+        "address_line1": {
+          "text": "街道和门牌号，与税务登记一致。",
+          "example": "中山路 123 号"
+        },
+        "address_line2": {
+          "text": "楼宇、楼层或办公室（如有）。",
+          "example": "4 层"
+        },
+        "city": {
+          "text": "地址所在的城市。",
+          "example": "上海"
+        },
+        "state": {
+          "text": "州、省或地区（如果你所在国家使用）。",
+          "example": "上海市"
+        },
+        "postal_code": {
+          "text": "地址的邮政编码。",
+          "example": "200000"
+        },
+        "country": {
+          "text": "地址所在的国家，可按名称搜索。",
+          "example": "中国"
+        }
+      },
+      "admin": {
+        "people": {
+          "text": "公司中可以使用你赠送的方案的人数。留空则使用方案的上限。",
+          "example": "10"
+        },
+        "plan": {
+          "text": "公司获得的方案，无需付款。"
+        },
+        "day": {
+          "text": "本周期的最后一天，必须是将来的日期；下次扣款会移到那一天。"
+        },
+        "target": {
+          "text": "获得方案的公司。输入名称中的两个字来查找。",
+          "example": "Acme"
+        },
+        "targetUser": {
+          "text": "获得方案的人。输入姓名或邮箱中的两个字来查找。",
+          "example": "ana@example.com"
+        },
+        "length": {
+          "text": "赠送方案的期限：永久、到某一天或一个周期。"
+        },
+        "until": {
+          "text": "赠送方案的最后一天，必须是将来的日期。"
+        }
+      },
+      "payment": {
+        "approveNote": {
+          "text": "供平台记录，例如由谁核对了转账。客户看不到。",
+          "example": "周一已在银行核对"
+        },
+        "rejectReason": {
+          "text": "客户会看到这段文字，请说明需要修正什么才能重新付款。",
+          "example": "金额与价格不符。"
+        }
+      },
+      "refund": {
+        "mode": {
+          "text": "退还付款剩余的全部金额，或只退一部分。部分退款后该付款仍然有效。"
+        },
+        "amount": {
+          "text": "退还给客户的金额，最多为剩余金额。",
+          "example": "5.00"
+        },
+        "reason": {
+          "text": "退款的原因。会保留在记录中，提供商可能会向客户显示。",
+          "example": "重复扣款"
+        },
+        "confirm": {
+          "text": "已退还的钱不能再次收取：输入金额可以避免误点。"
+        },
+        "what": {
+          "text": "提供商后台关于这笔退款的显示内容。请先在那里核对再选择。"
+        },
+        "note": {
+          "text": "供平台记录。客户看不到。",
+          "example": "已在提供商后台确认"
+        }
+      },
+      "subscription": {
+        "people": {
+          "text": "你的公司中使用此应用的人数。价格按每人计算，每次扣款都会收取。",
+          "example": "5"
+        },
+        "reason": {
+          "text": "可选：有助于改进应用，不会改变取消的结果。"
+        },
+        "comment": {
+          "text": "可选：你还想告诉我们的任何内容。"
+        }
+      },
+      "checkout": {
+        "coupon": {
+          "text": "你获得的折扣码，大小写都可以。",
+          "example": "WELCOME10"
+        }
       }
     },
     "terms": {
@@ -1696,6 +1824,10 @@
       "wrong": "请输入 1 到 90 的整数。",
       "create": "上架折扣",
       "created": "折扣已上架。"
+    },
+    "currencyPicker": {
+      "search": "搜索货币",
+      "none": "没有这个名称的货币。"
     }
   }
 }

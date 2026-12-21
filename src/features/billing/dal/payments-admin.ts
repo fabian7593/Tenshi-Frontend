@@ -57,6 +57,7 @@ const text = z.string().nullish();
 
 const rowWire = paymentWire.extend({
   user_id: text,
+  plan_name: text,
   organization: z.object({ id: z.string(), name: z.string() }).nullish(),
   payer: z.object({ id: z.string(), name: z.string(), email: z.string() }).nullish(),
   subscription_id: z.number().int().nullish(),
@@ -115,6 +116,7 @@ export const toAdminRow = (wire: z.infer<typeof rowWire>): AdminPaymentRow => ({
   createdAt: wire.created_date ?? null,
   planCode: wire.plan_code ?? null,
   userId: wire.user_id ?? null,
+  planName: wire.plan_name ?? null,
   company: wire.organization ?? null,
   payer: wire.payer == null ? null : { name: wire.payer.name, email: wire.payer.email },
   subscriptionId: wire.subscription_id ?? null,

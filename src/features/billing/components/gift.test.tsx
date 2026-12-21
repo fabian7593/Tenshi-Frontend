@@ -143,7 +143,7 @@ describe("GiveDialog", () => {
     const { user } = await open();
     await user.click(screen.getByRole("radio", { name: /Until a date/ }));
     expect(submit()).toBeDisabled();
-    const day = screen.getByLabelText(/Last day/);
+    const day = screen.getByLabelText(/Last day/, { selector: "input" });
     fireEvent.change(day, { target: { value: "2020-01-01" } });
     expect(screen.getByText("The day must be in the future.")).toBeInTheDocument();
     expect(submit()).toBeDisabled();
@@ -161,10 +161,15 @@ describe("GiveDialog", () => {
     });
     const { user } = await open();
     await user.click(screen.getByRole("radio", { name: /Until a date/ }));
-    fireEvent.change(screen.getByLabelText(/Last day/), { target: { value: "2099-06-30" } });
+    fireEvent.change(screen.getByLabelText(/Last day/, { selector: "input" }), {
+      target: { value: "2099-06-30" },
+    });
     await user.click(submit());
     expect(await screen.findByText("The day must be in the future.")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Last day/)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/Last day/, { selector: "input" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
     expect(screen.getAllByRole("alert")).toHaveLength(1);
   });
 });

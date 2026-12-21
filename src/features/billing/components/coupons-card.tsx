@@ -18,6 +18,7 @@ import { redeemCouponAction } from "../actions/coupons";
 import { cleanCouponCode, type CouponProblem } from "../coupon-rules";
 import type { RedeemedCoupon } from "../dal/coupons";
 import { formatMoney } from "../money";
+import { useFieldHelp } from "./use-field-help";
 
 /** What a coupon takes off, in words ("20 % off", "$5.00 off"): the numbers are the backend's. */
 function useOffText() {
@@ -62,6 +63,7 @@ export function CouponsCard({
 }) {
   const t = useTranslations("billing.coupons");
   const problems = useTranslations("billing.checkout.coupon.problem");
+  const help = useFieldHelp("checkout");
   const router = useRouter();
   const off = useOffText();
   const limits = useLimitText(planNames);
@@ -152,6 +154,7 @@ export function CouponsCard({
         >
           <Field
             label={t("label")}
+            {...help("coupon", t("label"))}
             error={problem === null ? undefined : problems(problem)}
             hint={t("hint")}
           >

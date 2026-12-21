@@ -33,11 +33,13 @@ describe("who paid a payment", () => {
     expect(screen.getAllByText("olga@example.com")).toHaveLength(1);
   });
 
-  it("shows the id of an account that is gone, and nothing when there is nobody", () => {
+  it("says an account is gone (never its id), and nothing when there is nobody", () => {
     const { container, unmount } = renderIntl(
       <PaidBy payment={{ userId: "u-9", company: null, payer: null }} />,
     );
-    expect(container).toHaveTextContent("u-9");
+    expect(container).toHaveTextContent("Deleted account");
+    expect(container).not.toHaveTextContent("u-9");
+    expect(screen.queryByRole("link")).toBeNull();
     unmount();
     const none = { userId: null, company: null, payer: null };
     const empty = renderIntl(

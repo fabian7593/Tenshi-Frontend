@@ -27,6 +27,7 @@ import {
 import type { RefundState } from "../platform-state";
 import { Failure, type PaymentTarget } from "./payment-dialog-parts";
 import { useMoneyAction } from "./use-money-action";
+import { useFieldHelp } from "./use-field-help";
 
 /**
  * Refunds a payment, all of what is left or part of it. Money moves, so the amount is typed again to confirm it. The
@@ -43,6 +44,7 @@ export function RefundDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("billing.platformPayments.refund");
+  const help = useFieldHelp("refund");
   const locale = useLocale();
   const decimal = decimalSeparator(locale);
   const digits = minorDigits(payment.currency);
@@ -102,7 +104,7 @@ export function RefundDialog({
       <InlineAlert tone={payment.provider === "manual" ? "warning" : "info"}>
         {payment.provider === "manual" ? t("manualNote") : t("providerNote")}
       </InlineAlert>
-      <Field label={t("mode")}>
+      <Field label={t("mode")} {...help("mode", t("mode"))}>
         {(control) => (
           <RadioGroup
             {...control}
@@ -122,6 +124,7 @@ export function RefundDialog({
       {mode === "partial" ? (
         <Field
           label={t("amount")}
+          {...help("amount", t("amount"))}
           hint={t("amountHint", { max: money(left) })}
           error={
             amountIssue === null
@@ -148,6 +151,7 @@ export function RefundDialog({
       ) : null}
       <Field
         label={t("reason")}
+        {...help("reason", t("reason"))}
         hint={t("reasonHint")}
         error={reasonIssue === null ? undefined : t("tooLong", { max: NOTE_MAX })}
       >
@@ -164,7 +168,13 @@ export function RefundDialog({
         )}
       </Field>
       {amount === null ? null : (
-        <Field label={t("typeToConfirm", { amount: refundConfirmText(amount, decimal, digits) })}>
+        <Field
+          label={t("typeToConfirm", { amount: refundConfirmText(amount, decimal, digits) })}
+          {...help(
+            "confirm",
+            t("typeToConfirm", { amount: refundConfirmText(amount, decimal, digits) }),
+          )}
+        >
           {(control) => (
             <Input
               {...control}
@@ -195,6 +205,7 @@ export function ResolveDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("billing.platformPayments.resolve");
+  const help = useFieldHelp("refund");
   const locale = useLocale();
   const [outcome, setOutcome] = useState<"succeeded" | "failed">("succeeded");
   const [note, setNote] = useState("");
@@ -234,7 +245,7 @@ export function ResolveDialog({
       }
     >
       <InlineAlert tone="warning">{t("check")}</InlineAlert>
-      <Field label={t("what")}>
+      <Field label={t("what")} {...help("what", t("what"))}>
         {(control) => (
           <RadioGroup
             {...control}
@@ -252,6 +263,7 @@ export function ResolveDialog({
       </Field>
       <Field
         label={t("note")}
+        {...help("note", t("note"))}
         hint={t("noteHint")}
         error={issue === null ? undefined : t("tooLong", { max: NOTE_MAX })}
       >
