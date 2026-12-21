@@ -224,6 +224,13 @@ describe("RoleForm", () => {
     expect(sent.get("marksCompanies")).toBe("on");
   });
 
+  it("the place among the roles takes two lines on a phone instead of being cut", () => {
+    renderIntl(<RoleForm canManage positions={positions} superAdmin companies />);
+    const place = screen.getByRole("combobox", { name: "Place" });
+    expect(place).toHaveClass("h-auto", "[&>span:first-child]:whitespace-normal");
+    expect(place).not.toHaveClass("h-[46px]");
+  });
+
   it("only the super admin says which roles the companies may give: for the others it is not sent", async () => {
     create.mockResolvedValue({});
     const { user } = renderIntl(

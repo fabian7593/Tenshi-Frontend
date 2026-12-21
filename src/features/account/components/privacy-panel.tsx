@@ -53,7 +53,7 @@ function AcceptedText({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t("readText", { text: t(`${kind}.title`) })}
-        className="text-sm font-medium"
+        className="inline-flex min-h-11 items-center text-sm font-medium"
       >
         {t("read")}
       </a>

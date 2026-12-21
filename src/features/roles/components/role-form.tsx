@@ -148,6 +148,8 @@ export function RoleForm({
                   label={t("form.level")}
                   value={level}
                   onValueChange={setLevel}
+                  // A place is said with the names of two roles: on a phone it takes two lines, never cut
+                  className="h-auto min-h-[46px] py-2 [&>span:first-child]:whitespace-normal"
                   options={positions.map((position) => ({
                     value: String(position.level),
                     label: place(position),

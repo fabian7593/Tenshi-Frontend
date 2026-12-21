@@ -217,6 +217,22 @@ describe("PrivacyPanel", () => {
     );
   });
 
+  it("the link to read an accepted text is big enough for a finger on a phone", () => {
+    renderIntl(
+      <PrivacyPanel
+        consents={[{ type: "privacy", active: true, grantedAt: null }]}
+        links={links}
+        email="ana@example.com"
+        twoFactor={false}
+      />,
+    );
+    // 44 px high (min-h-11): a word alone is 20 px, too small to touch
+    expect(screen.getByRole("link", { name: "Read: Privacy policy" })).toHaveClass(
+      "inline-flex",
+      "min-h-11",
+    );
+  });
+
   it("exports with a link, says what was accepted and when, and asks for the typed email before deleting", async () => {
     actions.consent.mockResolvedValue({ ok: true });
     actions.deleteAccount.mockResolvedValue({
