@@ -11,7 +11,9 @@ import type { ApiError } from "../tenshi/types";
  *   the agency: there is nothing to buy, the sheet says who to ask.
  * - `seats`: one more person does not fit in a plan paid per person (`402 seats_limit` with `per_seat`): the sheet sells one
  *   more seat, with its price.
- * - `upgrade`: a quota, a limit or a feature of the plan (any other `402`): the sheet offers "Change plan".
+ * - `upgrade`: a quota, a limit or a feature of the plan (any other `402`): the sheet offers "Change plan". When the refusal
+ *   says the limit and how much is used (`limit`, `used`), the note carries them, so the sheet says "Your plan allows 3 client
+ *   workspaces and you already use 3".
  * - `wait`: a quota that no plan raises (`429 quota_exceeded`): the sheet only says when the count starts again.
  * - `cap`: a monthly cap of the AI the owner set is used up (`402 credit_cap`, phase 3): of the whole company (`wallet`) or
  *   of the person; the sheet says which, how much was used and when it starts again. Buying credits does not raise it.
@@ -21,7 +23,7 @@ import type { ApiError } from "../tenshi/types";
 export type Need =
   | { kind: "credits"; cost: number | null; available: number | null; agency?: string }
   | { kind: "seats" }
-  | { kind: "upgrade"; metric: string | null }
+  | { kind: "upgrade"; metric: string | null; limit?: number; used?: number }
   | { kind: "wait"; metric: string | null; resetsAt: string | null }
   | {
       kind: "cap";
@@ -60,6 +62,13 @@ const isCost = (value: number): boolean => Number.isSafeInteger(value) && value 
 /** A count of credits of a cap (0 is a cap too: "no AI"). */
 const countOf = (value: unknown): number | null =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+
+/** The limit of the plan and how much of it is used, only when the refusal says both. */
+const limitOf = (data: Record<string, unknown>): { limit?: number; used?: number } => {
+  const limit = countOf(data.limit);
+  const used = countOf(data.used);
+  return limit === null || used === null ? {} : { limit, used };
+};
 
 /** What the refused action costs: only when the refusal names one (`data.action`), because the text says "This action costs". */
 const costOf = (data: Record<string, unknown>): number | null =>
@@ -116,7 +125,7 @@ export function needOf(error: ApiError, now: Date = new Date()): Need | null {
       };
     }
     if (reason === REASON_SEATS && data.per_seat === true) return { kind: "seats" };
-    return { kind: "upgrade", metric: metricOf(data) };
+    return { kind: "upgrade", metric: metricOf(data), ...limitOf(data) };
   }
   if (error.status === 429 && reason === REASON_QUOTA) {
     return {
@@ -138,7 +147,8 @@ export function encodeNeed(need: Need): string {
   if (need.kind === "credits")
     return `credits~${String(need.cost ?? "")}~${String(need.available ?? "")}${need.agency === undefined ? "" : `~${need.agency.replaceAll("~", "-")}`}`;
   if (need.kind === "seats") return "seats";
-  if (need.kind === "upgrade") return `upgrade~${need.metric ?? ""}`;
+  if (need.kind === "upgrade")
+    return `upgrade~${need.metric ?? ""}${need.limit === undefined || need.used === undefined ? "" : `~${String(need.limit)}~${String(need.used)}`}`;
   return `wait~${need.metric ?? ""}~${need.resetsAt ?? ""}`;
 }
 
@@ -169,7 +179,16 @@ export function decodeNeed(value: string | null | undefined): Need | null {
     };
   }
   if (kind === "seats") return { kind: "seats" };
-  if (kind === "upgrade") return { kind: "upgrade", metric: safeMetric };
+  if (kind === "upgrade") {
+    const count = (text: string) => (/^\d{1,15}$/.test(text) ? Number(text) : null);
+    const limit = count(resetsAt);
+    const used = count(rest[0] ?? "");
+    return {
+      kind: "upgrade",
+      metric: safeMetric,
+      ...(limit === null || used === null ? {} : { limit, used }),
+    };
+  }
   if (kind === "wait") {
     const time = Date.parse(resetsAt);
     return {

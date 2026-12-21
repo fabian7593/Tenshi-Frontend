@@ -48,6 +48,30 @@ describe("needOf (the one place that reads a 402 or a quota 429)", () => {
     expect(needOf(http(402, { ...refusal, per_seat: false }))).toEqual({
       kind: "upgrade",
       metric: "members",
+      limit: 3,
+      used: 3,
+    });
+  });
+
+  it("a limit of the plan keeps the limit and how much is used, only when the refusal says both", () => {
+    const refusal = {
+      reason: "client_workspaces_limit",
+      metric: "client_workspaces",
+      plan: "agency",
+    };
+    expect(needOf(http(402, { ...refusal, limit: 3, used: 3 }))).toEqual({
+      kind: "upgrade",
+      metric: "client_workspaces",
+      limit: 3,
+      used: 3,
+    });
+    expect(needOf(http(402, { ...refusal, limit: 3 }))).toEqual({
+      kind: "upgrade",
+      metric: "client_workspaces",
+    });
+    expect(needOf(http(402, { ...refusal, limit: -1, used: "3" }))).toEqual({
+      kind: "upgrade",
+      metric: "client_workspaces",
     });
   });
 
@@ -159,6 +183,8 @@ describe("the note in the cookie", () => {
     { kind: "seats" },
     { kind: "upgrade", metric: "exports" },
     { kind: "upgrade", metric: null },
+    { kind: "upgrade", metric: "client_workspaces", limit: 3, used: 3 },
+    { kind: "upgrade", metric: "members", limit: 0, used: 0 },
     { kind: "wait", metric: "exports", resetsAt: "2026-12-09T00:00:00.000Z" },
     { kind: "wait", metric: null, resetsAt: null },
     { kind: "cap", cap: "wallet", limit: 2000, used: 1990, resetsAt: "2027-01-01T00:00:00.000Z" },
@@ -175,6 +201,7 @@ describe("the note in the cookie", () => {
     for (const bad of ["credits", "credits~-5~-1", "credits~1e9", "credits~0~x", "credits~<b>"])
       expect(decodeNeed(bad)).toEqual({ kind: "credits", cost: null, available: null });
     expect(decodeNeed("upgrade~../etc")).toEqual({ kind: "upgrade", metric: null });
+    expect(decodeNeed("upgrade~members~3~x")).toEqual({ kind: "upgrade", metric: "members" });
     expect(decodeNeed("wait~~garbage")).toEqual({ kind: "wait", metric: null, resetsAt: null });
     expect(decodeNeed("cap~x~-1~<b>~soon")).toEqual({
       kind: "cap",

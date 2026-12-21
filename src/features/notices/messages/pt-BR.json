@@ -60,7 +60,10 @@
         "title": "Seu plano não inclui isto",
         "body": "Você atingiu um limite do seu plano, ou este recurso não faz parte dele. Mude de plano para continuar.",
         "askOwner": "Você atingiu um limite do seu plano, ou este recurso não faz parte dele. Peça ao proprietário ou a um administrador da empresa para mudar o plano.",
-        "action": "Mudar de plano"
+        "action": "Mudar de plano",
+        "limit": "Seu plano permite {limit, number} {name} e você já usa {used, number}.",
+        "more": "Mude de plano para continuar.",
+        "askOwnerLimit": "Peça ao proprietário ou a um administrador da empresa para mudar o plano."
       },
       "wait": {
         "title": "Você atingiu um limite por enquanto",

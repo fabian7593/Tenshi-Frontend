@@ -60,7 +60,10 @@
         "title": "Tu plan no incluye esto",
         "body": "Llegaste a un límite de tu plan, o esta función no está en él. Cambia de plan para continuar.",
         "askOwner": "Llegaste a un límite del plan, o esta función no está en él. Pídele al dueño o a un administrador de la empresa que cambie el plan.",
-        "action": "Cambiar de plan"
+        "action": "Cambiar de plan",
+        "limit": "Tu plan permite {limit, number} {name} y ya usas {used, number}.",
+        "more": "Cambia de plan para continuar.",
+        "askOwnerLimit": "Pídele al dueño o a un administrador de la empresa que cambie el plan."
       },
       "wait": {
         "title": "Llegaste a un límite por ahora",

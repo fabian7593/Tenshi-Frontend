@@ -32,6 +32,29 @@ afterEach(() => {
   document.cookie = `${NEED_COOKIE}=; path=/; max-age=0`;
 });
 
+describe("the sheet of a 402 for a limit of the plan", () => {
+  it("says which limit and how much is used, and offers to change the plan", async () => {
+    leave({ kind: "upgrade", metric: "client_workspaces", limit: 3, used: 3 });
+    draw({}, "es");
+    const dialog = await screen.findByRole("dialog", { name: "Tu plan no incluye esto" });
+    expect(dialog).toHaveTextContent(
+      "Tu plan permite 3 espacios de cliente y ya usas 3. Cambia de plan para continuar.",
+    );
+    expect(screen.getByRole("link", { name: "Cambiar de plan" })).toHaveAttribute(
+      "href",
+      "/billing/plans",
+    );
+  });
+
+  it("without the limit it says the text of always", async () => {
+    leave({ kind: "upgrade", metric: "client_workspaces" });
+    draw();
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",
+    );
+  });
+});
+
 describe("the sheet of a 402 for credits", () => {
   it("says what the action costs, what the person has, and offers to buy credits", async () => {
     leave({ kind: "credits", cost: 5, available: 2 });

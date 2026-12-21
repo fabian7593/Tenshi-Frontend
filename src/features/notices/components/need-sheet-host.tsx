@@ -43,6 +43,8 @@ export function NeedSheetHost({
   seatOffer: ReactNode;
 }) {
   const t = useTranslations("notices.need");
+  // The words of the metrics of the plan, the same ones its cards and usage bars use
+  const metrics = useTranslations("billing.card.metrics");
   const format = useFormatter();
   const locale = useLocale();
   const pathname = usePathname();
@@ -121,7 +123,22 @@ export function NeedSheetHost({
     body = t("seats.body");
   } else if (need?.kind === "upgrade") {
     title = t("upgrade.title");
-    body = canChangePlan ? t("upgrade.body") : t("upgrade.askOwner");
+    const metric = need.metric;
+    if (
+      metric !== null &&
+      need.limit !== undefined &&
+      need.used !== undefined &&
+      metrics.has(metric)
+    ) {
+      // Which limit and how much: "Your plan allows 3 client workspaces and you already use 3."
+      body = joinSentences(
+        [
+          t("upgrade.limit", { name: metrics(metric), limit: need.limit, used: need.used }),
+          canChangePlan ? t("upgrade.more") : t("upgrade.askOwnerLimit"),
+        ],
+        locale,
+      );
+    } else body = canChangePlan ? t("upgrade.body") : t("upgrade.askOwner");
     action = canChangePlan ? { href: "/billing/plans", label: t("upgrade.action") } : null;
   } else if (need?.kind === "cap") {
     title = t("cap.title");

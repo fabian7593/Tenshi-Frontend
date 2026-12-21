@@ -60,7 +60,10 @@
         "title": "Your plan does not include this",
         "body": "You reached a limit of your plan, or this feature is not in it. Change plan to continue.",
         "askOwner": "You reached a limit of your plan, or this feature is not in it. Ask the owner or an admin of the company to change the plan.",
-        "action": "Change plan"
+        "action": "Change plan",
+        "limit": "Your plan allows {limit, number} {name} and you already use {used, number}.",
+        "more": "Change plan to continue.",
+        "askOwnerLimit": "Ask the owner or an admin of the company to change the plan."
       },
       "wait": {
         "title": "You reached a limit for now",
