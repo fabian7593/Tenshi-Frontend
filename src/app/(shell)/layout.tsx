@@ -12,7 +12,7 @@ import {
   type ShellTheme,
 } from "@/components/shell";
 import { foldedGroupsOf } from "@/components/shell/nav-groups";
-import { accountNavFor } from "@/features/account/nav";
+import { accountNavFor } from "@/features/account";
 import {
   setPreferenceAction,
   signOutAction,

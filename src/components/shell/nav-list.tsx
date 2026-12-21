@@ -86,7 +86,7 @@ export function NavList({
   const list = useRef<HTMLDivElement>(null);
   // A menu longer than the screen shows where the person is: the entry of this page is never left out of sight
   useEffect(() => {
-    list.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: "nearest" });
+    list.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
   const item = (entry: ShellEntry) => {
     const Icon = iconFor(entry.icon);
