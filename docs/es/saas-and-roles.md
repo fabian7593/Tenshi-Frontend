@@ -263,6 +263,8 @@ Quien trabaja en dos empresas nunca debe dudar en cuál está. En un SaaS con em
 las páginas:
 
 - **Debajo del logo**, y arriba en el teléfono (también dentro de **Más**): el nombre completo de la empresa, nunca cortado, y qué es.
+  No repite lo que está al lado: cuando el logo ya lleva el nombre, queda solo «Cliente de…» o «Agencia», y nada si es una empresa
+  como cualquier otra.
 - **En el menú**, la sección de la empresa lleva su nombre.
 - **En el selector** de la barra de arriba; ahí un nombre largo se corta en el teléfono, y al pasar el cursor sale completo.
 
@@ -282,14 +284,14 @@ SaaS sin empresas esta línea no existe.
 
 Al iniciar sesión, cada persona llega a la página que le toca:
 
-| Quién                                                            | Llega a     |
-| ---------------------------------------------------------------- | ----------- |
-| El super admin y el equipo de la plataforma (un rol sin empresa) | `/platform` |
-| El dueño y el administrador de una empresa                       | `/org`      |
-| Las demás personas                                               | `/app`      |
-| Quien todavía no tiene empresa y necesita una                    | `/welcome`  |
+| Quién                                                               | Llega a     |
+| ------------------------------------------------------------------- | ----------- |
+| El super admin y el equipo de la plataforma (un rol sin empresa)    | `/platform` |
+| Los demás: el dueño, el administrador y los miembros de una empresa | `/app`      |
+| Quien todavía no tiene empresa y necesita una                       | `/welcome`  |
 
-La página de inicio (`/app`, y `/platform` para la plataforma) dice, de arriba hacia abajo:
+Cada persona tiene una sola página de inicio (`/app`, o `/platform` para la plataforma): en un SaaS con empresas, quien lleva la
+plataforma no ve otra en su menú. Dice, de arriba hacia abajo:
 
 1. **Dónde está y con qué rol**: «Estás en Panadería Luna como Soporte».
 2. **Lo primero que hay que hacer**, con un botón, solo mientras no esté hecho:

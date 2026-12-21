@@ -172,7 +172,7 @@
   "common": {
     "tryAgain": "Intentar de nuevo",
     "signIn": "Entrar",
-    "signOut": "Salir",
+    "signOut": "Cerrar sesión",
     "goHome": "Ir a la página de inicio"
   },
   "ui": {
@@ -343,9 +343,9 @@
     "pendingInvitations": "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}",
     "userMenu": "Menú de {name}",
     "account": "Cuenta",
-    "signOut": "Salir",
-    "signOutEverywhere": "Salir de todos lados",
-    "signOutEverywhereTitle": "¿Salir de todos los dispositivos?",
+    "signOut": "Cerrar sesión",
+    "signOutEverywhere": "Cerrar sesión en todos lados",
+    "signOutEverywhereTitle": "¿Cerrar sesión en todos los dispositivos?",
     "signOutEverywhereBody": "Se cierran todas las sesiones de tu cuenta, incluida esta. Tendrás que entrar de nuevo.",
     "cancel": "Cancelar",
     "preferenceNotSaved": "El cambio se ve aquí pero no se pudo guardar. Inténtalo más tarde.",

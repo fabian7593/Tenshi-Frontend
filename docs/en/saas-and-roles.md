@@ -261,7 +261,9 @@ Turning a switch off keeps the data and stops using it; turning it on again brin
 Somebody who works in two companies must never doubt in which one they are. In a SaaS with companies the app says it in the same
 places on every page:
 
-- **Under the logo**, and on top of the phone (also inside **More**): the whole name of the company, never cut, and what it is.
+- **Under the logo**, and on top of the phone (also inside **More**): the whole name of the company, never cut, and what it is. It
+  does not say twice what is next to it: when the logo already carries the name, only «Client of…» or «Agency» is left, and nothing
+  for a company like any other.
 - **In the menu**, the section of the company carries its name.
 - **In the switcher** of the top bar; a long name is cut there on a phone, and the tooltip has it whole.
 
@@ -284,11 +286,11 @@ After signing in, each person lands on the page that is theirs:
 | Who                                                                      | Lands on    |
 | ------------------------------------------------------------------------ | ----------- |
 | The super admin, and the team of the platform (a role without a company) | `/platform` |
-| The owner and the admin of a company                                     | `/org`      |
-| Everybody else                                                           | `/app`      |
+| Everybody else: the owner, the admin and the members of a company        | `/app`      |
 | Who has no company yet, and needs one                                    | `/welcome`  |
 
-The start page (`/app`, and `/platform` for the platform) says, from top to bottom:
+The start page (`/app`, and `/platform` for the platform) is only one for each person: in a SaaS with companies, who runs the
+platform does not see a second one in their menu. It says, from top to bottom:
 
 1. **Where they are and with which role**: «You are in Panadería Luna as Support».
 2. **The first thing to do**, with one button, only while it is not done:

@@ -41,17 +41,14 @@ export function runsPlatform(context: SessionContext): boolean {
 export const needsCompany = (context: SessionContext): boolean =>
   context.tenancy === "multi" && context.organization === null && !runsPlatform(context);
 
-export type AreaPath = "/app" | "/org" | "/platform";
+export type AreaPath = "/app" | "/platform";
 
 /**
- * Where a user lands after signing in: who runs the platform on /platform, the owners and admins of a company on /org,
- * everyone else on /app. Uses the system key of the role, never a role id. It is always a page this person can open.
+ * Where a user lands after signing in: their start page. Who runs the platform on /platform, and everybody else on /app,
+ * which says in which company they are, the step that is pending (invite the team, choose a plan) and what they can do.
  */
 export function landingPath(context: SessionContext): AreaPath {
-  if (runsPlatform(context)) return "/platform";
-  const key = context.role.systemKey;
-  if ((key === "admin" || key === "owner") && context.organization !== null) return "/org";
-  return "/app";
+  return runsPlatform(context) ? "/platform" : "/app";
 }
 
 /** Where the person is working now, to say it on every page: the platform, a company, or none yet. */

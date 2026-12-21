@@ -33,15 +33,15 @@ describe("where each person lands", () => {
     expect(landingPath(as(null, "single", { permissions: ["audit.get_all"] }))).toBe("/platform");
   });
 
-  it("who works in a company goes to it, and everybody else to their start page", () => {
-    expect(landingPath(as("admin", "multi", { inside: true }))).toBe("/org");
-    expect(landingPath(as("owner", "multi", { inside: true }))).toBe("/org");
+  it("everybody else goes to their start page, the owner of a company too: it has the step that is pending", () => {
+    expect(landingPath(as("admin", "multi", { inside: true }))).toBe("/app");
+    expect(landingPath(as("owner", "multi", { inside: true }))).toBe("/app");
     expect(landingPath(as("client", "multi", { inside: true }))).toBe("/app");
     expect(landingPath(as(null, "multi", { inside: true }))).toBe("/app");
     expect(landingPath(as(null, "single"))).toBe("/app");
   });
 
-  it("never sends anybody to the page of a company they do not have", () => {
+  it("an owner or an admin without a company, too: never to the page of a company they do not have", () => {
     expect(landingPath(as("admin", "multi"))).toBe("/app");
     expect(landingPath(as("owner", "multi"))).toBe("/app");
   });
