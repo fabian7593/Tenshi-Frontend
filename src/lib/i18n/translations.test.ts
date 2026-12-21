@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  inLanguage,
   isUntranslated,
   textsIn,
   translationsDraft,
@@ -77,5 +78,15 @@ describe("isUntranslated", () => {
   it("looks only at the texts the row has", () => {
     expect(isUntranslated({ name: " ", description: "x" }, ["name"])).toBe(true);
     expect(isUntranslated({ name: "", description: "x" })).toBe(false);
+  });
+});
+
+describe("inLanguage", () => {
+  it("is the text of the language of who reads, and the original when it is not translated", () => {
+    const saved = { es: { name: "Gratis", description: " " }, ja: { name: "無料" } };
+    expect(inLanguage("Free", saved, "es")).toBe("Gratis");
+    expect(inLanguage("Free", saved, "ja")).toBe("無料");
+    expect(inLanguage("Free", saved, "pt-BR")).toBe("Free");
+    expect(inLanguage("Try it", saved, "es", "description")).toBe("Try it");
   });
 });

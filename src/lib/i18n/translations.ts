@@ -30,6 +30,20 @@ export type TranslationsDraft = Readonly<Record<string, TranslatedTexts>>;
 const FIELDS: readonly TranslatedField[] = ["name", "description"];
 const EMPTY: TranslatedTexts = { name: "", description: "" };
 
+/**
+ * What a list of the console shows its reader: the text of [field] in [language] when the SaaS translated it, else the
+ * original ("Gratis" for a Spanish reader of the plan "Free"). The editor keeps showing the original, which is what it edits.
+ */
+export const inLanguage = (
+  original: string,
+  saved: Translations,
+  language: string,
+  field: TranslatedField = "name",
+): string => {
+  const text = saved[language]?.[field]?.trim();
+  return text === undefined || text === "" ? original : text;
+};
+
 /** The texts of one language as the form shows them. */
 export const textsIn = (draft: TranslationsDraft, language: string): TranslatedTexts =>
   draft[language] ?? EMPTY;

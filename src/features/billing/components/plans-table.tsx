@@ -2,6 +2,7 @@
 
 import { Plus, Tag } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { inLanguage } from "@/lib/i18n/translations";
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -82,10 +83,12 @@ export function PlansTable({
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
           <Link href={`/platform/plans/${row.id}`} className="truncate font-semibold">
-            {row.name}
+            {inLanguage(row.name, row.translations, locale)}
           </Link>
           {row.description === null ? null : (
-            <span className="truncate text-xs text-muted">{row.description}</span>
+            <span className="truncate text-xs text-muted">
+              {inLanguage(row.description, row.translations, locale, "description")}
+            </span>
           )}
         </span>
       ),

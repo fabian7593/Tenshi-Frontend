@@ -158,7 +158,9 @@ describe("the fields of a plan (3.1.27)", () => {
 
   it("the code of a new plan comes out of its name", () => {
     draw(null);
-    fireEvent.change(screen.getByLabelText("Name", { exact: false, selector: "[name=name]" }), { target: { value: "Plan Básico" } });
+    fireEvent.change(screen.getByLabelText("Name", { exact: false, selector: "[name=name]" }), {
+      target: { value: "Plan Básico" },
+    });
     expect(screen.getByLabelText("Code", { selector: "[name=code]" })).toHaveValue("plan-basico");
   });
 
@@ -178,6 +180,9 @@ describe("the fields of a plan (3.1.27)", () => {
     fireEvent.click(screen.getByRole("button", { name: "About AI credits each month" }));
     expect(screen.getByRole("note")).toHaveTextContent("given every month");
     expect(screen.getByTestId("section-credits")).toHaveTextContent("Other credits");
+    // Each section is a heading, so the groups inside it keep the order of the headings of the page
+    expect(screen.getByRole("heading", { level: 2, name: "Limits" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Features" })).toBeInTheDocument();
     const order = screen.getAllByTestId(/^section-/).map((item) => item.dataset.testid);
     expect(order.indexOf("section-ai")).toBeLessThan(order.indexOf("section-credits"));
   });

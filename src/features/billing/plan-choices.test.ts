@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ listPlans: vi.fn(), loadPublicPlans: vi.fn() }
 
 vi.mock("server-only", () => ({}));
 vi.mock("./dal/plans", () => mocks);
+vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("es") }));
 
 import { loadPlanChoices } from "./plan-choices";
 import type { SessionContext } from "@/lib/session/context";
@@ -22,8 +23,8 @@ describe("the plans a platform person picks in the dialogs", () => {
       ok: true,
       value: {
         rows: [
-          { code: "new", name: "New", status: "active" },
-          { code: "old", name: "Old", status: "archived" },
+          { code: "new", name: "New", status: "active", translations: {} },
+          { code: "old", name: "Old", status: "archived", translations: {} },
         ],
         total: 2,
       },
@@ -32,6 +33,28 @@ describe("the plans a platform person picks in the dialogs", () => {
     expect(mocks.listPlans).toHaveBeenCalledWith(session, { size: 100, status: "active" });
     // An older backend that ignores the filter still never offers an archived plan
     expect(choices).toEqual([{ code: "new", name: "New" }]);
+  });
+
+  it("names each plan in the language of who reads, the original when it has no translation", async () => {
+    mocks.listPlans.mockResolvedValue({
+      ok: true,
+      value: {
+        rows: [
+          {
+            code: "free",
+            name: "Free",
+            status: "active",
+            translations: { es: { name: "Gratis" } },
+          },
+          { code: "pro", name: "Pro", status: "active", translations: { ja: { name: "プロ" } } },
+        ],
+        total: 2,
+      },
+    });
+    expect(await loadPlanChoices(session, withPermissions("plan.get_all"))).toEqual([
+      { code: "free", name: "Gratis" },
+      { code: "pro", name: "Pro" },
+    ]);
   });
 
   it("offers the public plans to whoever cannot read every plan", async () => {
