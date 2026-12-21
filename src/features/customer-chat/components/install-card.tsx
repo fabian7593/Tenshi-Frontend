@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   Button,
@@ -12,6 +12,7 @@ import {
   ConfirmDialog,
   CopyField,
   Field,
+  InlineAlert,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { ErrorView } from "@/lib/api-error";
@@ -33,6 +34,7 @@ export function InstallCard({
 }) {
   const t = useTranslations("customerChat.install");
   const errors = useErrorText();
+  const format = useFormatter();
   const [asking, setAsking] = useState(false);
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState<ErrorView | null>(null);
@@ -51,6 +53,15 @@ export function InstallCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="m-0 text-sm text-muted">{t("body")}</p>
+        {!view.settings.enabled ? (
+          <InlineAlert tone="warning">{t("off")}</InlineAlert>
+        ) : view.settings.origins.length === 0 ? (
+          <InlineAlert tone="warning">{t("noWebsite")}</InlineAlert>
+        ) : (
+          <p className="m-0 text-sm break-words" data-testid="chat-opens-at">
+            {t("opensAt", { websites: format.list(view.settings.origins) })}
+          </p>
+        )}
         <Field
           label={t("snippet.label")}
           hint={t("snippet.hint")}

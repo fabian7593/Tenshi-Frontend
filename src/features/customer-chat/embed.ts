@@ -13,10 +13,21 @@ export interface EmbedPolicy {
   crossOrigin: boolean;
 }
 
-/** How long the websites of a chat are kept before asking again: a change shows in less than a minute. */
+/** How long the websites of a chat are kept before asking again: a change made in another server shows in a minute. */
 const KEEP_MS = 60_000;
+/** A chat with no websites (or closed) is asked again soon: its company is probably setting it up right now. */
+const KEEP_EMPTY_MS = 5_000;
 const MAX_KEPT = 1000;
-const kept = new Map<string, { origins: readonly string[]; until: number }>();
+
+interface KeptChat {
+  origins: readonly string[];
+  until: number;
+}
+type Kept = Map<string, KeptChat>;
+// The proxy and the actions are built apart: they share the process, not the variables of a module
+const MEMORY = Symbol.for("tenshi-web.chat-embeds");
+const shared = globalThis as typeof globalThis & { [MEMORY]?: Kept };
+const kept: Kept = (shared[MEMORY] ??= new Map<string, KeptChat>());
 
 /** The websites of the chat of [key]; none when the key is not an open chat (or the backend does not answer). */
 async function websitesOf(key: string, clientIp: string | undefined): Promise<readonly string[]> {
@@ -32,8 +43,13 @@ async function websitesOf(key: string, clientIp: string | undefined): Promise<re
 
 function remember(key: string, origins: readonly string[], now: number): readonly string[] {
   if (kept.size >= MAX_KEPT) kept.delete(kept.keys().next().value ?? "");
-  kept.set(key, { origins, until: now + KEEP_MS });
+  kept.set(key, { origins, until: now + (origins.length === 0 ? KEEP_EMPTY_MS : KEEP_MS) });
   return origins;
+}
+
+/** The company saved its chat: its websites count from the next visit, not from the next minute. */
+export function forgetEmbed(key: string | null): void {
+  if (key !== null) kept.delete(key);
 }
 
 /** For tests. */

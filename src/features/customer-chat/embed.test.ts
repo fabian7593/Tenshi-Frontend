@@ -8,7 +8,7 @@ import { buildCsp } from "@/lib/security/csp";
 import { buildSecurityHeaders } from "@/lib/security/headers";
 import { createRenewer, type RefreshFunction } from "@/lib/session/renew";
 import { getPublicChat } from "./dal/visitor";
-import { embedPolicyOf, forgetEmbedsForTests } from "./embed";
+import { embedPolicyOf, forgetEmbed, forgetEmbedsForTests } from "./embed";
 import { widgetResponse, widgetScript } from "./widget";
 
 vi.mock("./dal/visitor", () => ({ getPublicChat: vi.fn() }));
@@ -90,6 +90,27 @@ describe("embedPolicyOf (the headers of the pages of the chat)", () => {
     expect(await page(`/c/${KEY}`)).toEqual({ frameAncestors: [], crossOrigin: false });
     expect(lookup).toHaveBeenCalledTimes(2);
   });
+
+  it("opens on a website from the first visit after the company saves it", async () => {
+    lookup.mockResolvedValueOnce(open(["https://old.example.com"]));
+    await page(`/c/${KEY}`);
+    lookup.mockResolvedValueOnce(open([WEBSITE]));
+    forgetEmbed(KEY);
+    expect(await page(`/c/${KEY}`)).toEqual({ frameAncestors: [WEBSITE], crossOrigin: false });
+  });
+
+  it("asks again in seconds for a chat that has no websites yet", async () => {
+    vi.useFakeTimers();
+    try {
+      lookup.mockResolvedValueOnce(open([]));
+      await page(`/c/${KEY}`);
+      vi.advanceTimersByTime(5_001);
+      lookup.mockResolvedValueOnce(open([WEBSITE]));
+      expect(await page(`/c/${KEY}`)).toEqual({ frameAncestors: [WEBSITE], crossOrigin: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("the security headers with the websites of a chat", () => {
@@ -159,6 +180,9 @@ describe("the script for the websites", () => {
     expect(() => new Script(script)).not.toThrow();
     expect(script).toContain('"/c/" + key + "?origin="');
     expect(script).toContain("event.source !== frame.contentWindow");
+    // A frame that never says it is there is taken away, with the reason in the console
+    expect(script).toContain("frame.parentNode.removeChild(frame)");
+    expect(script).toContain("Your websites");
     const response = widgetResponse();
     expect(response.headers.get("content-type")).toContain("text/javascript");
     expect(response.headers.get("cache-control")).toBe("public, max-age=300");

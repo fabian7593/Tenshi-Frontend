@@ -5,6 +5,7 @@ import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import type { SessionData } from "@/lib/session/payload";
 import { requireContext } from "@/features/auth/server";
 import { mayManageChat } from "../access";
+import { forgetEmbed } from "../embed";
 import {
   deleteConversation,
   getConversation,
@@ -62,7 +63,9 @@ async function asManager<T>(
 export async function saveChatAction(body: unknown): Promise<Answer<ChatView>> {
   const parsed = bodySchema.safeParse(body);
   if (!parsed.success) return INVALID;
-  return asManager((session) => saveChat(session, parsed.data));
+  const answer = await asManager((session) => saveChat(session, parsed.data));
+  if (answer.ok === true) forgetEmbed(answer.value.settings.publicKey);
+  return answer;
 }
 
 /** A new public key: the line pasted with the old one stops working at once. */

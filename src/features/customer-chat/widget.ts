@@ -3,9 +3,13 @@ import { HOSTED_PREFIX, WIDGET_MESSAGE } from "./rules";
 /**
  * The script a company pastes in its website (`/c/widget.js`). It only adds a frame with the page of the chat
  * (`/c/<key>?origin=<the website>`), small with its button, bigger when the visitor opens it; the page of the chat says
- * so with a message the script accepts only from that frame and from the web. No cookies, nothing of the website is
- * read but its address. Plain ES5 so that any website runs it.
+ * so with a message the script accepts only from that frame and from the web. A frame that never says it is there (the
+ * website is not in the list of the company, or the chat is off) is taken away, and the console says what to do. No
+ * cookies, nothing of the website is read but its address. Plain ES5 so that any website runs it.
  */
+
+/** How long the page of the chat has to say it is there, once its frame loaded. */
+export const READY_MS = 8000;
 
 export function widgetScript(): string {
   return `(function () {
@@ -29,6 +33,7 @@ export function widgetScript(): string {
   style.maxWidth = "100vw";
   style.maxHeight = "100vh";
   var open = false;
+  var ready = false;
   function size() {
     var phone = window.innerWidth < 480;
     if (open && phone) {
@@ -43,8 +48,17 @@ export function widgetScript(): string {
     if (event.origin !== base || event.source !== frame.contentWindow) return;
     var data = event.data;
     if (!data || data.type !== "${WIDGET_MESSAGE}") return;
+    ready = true;
     open = data.open === true;
     size();
+  });
+  frame.addEventListener("load", function () {
+    setTimeout(function () {
+      if (ready || !frame.parentNode) return;
+      frame.parentNode.removeChild(frame);
+      console.warn("[chat] The chat is off, or it is not allowed on " + window.location.origin +
+        ". Add this address in the settings of the chat (Your websites), save, and load the page again.");
+    }, ${String(READY_MS)});
   });
   window.addEventListener("resize", size);
   size();

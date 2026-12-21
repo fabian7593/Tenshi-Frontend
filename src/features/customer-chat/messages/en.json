@@ -79,6 +79,9 @@
     "install": {
       "title": "Put it on your website",
       "body": "Paste this line in your website, at the end of each page. The button of the chat appears in the corner.",
+      "off": "The chat is off. Turn it on above and save; then this line works.",
+      "noWebsite": "Write the address of your website in “Your websites” and save. Until then this line does nothing.",
+      "opensAt": "It opens on {websites}.",
       "helpLabel": "More about {name}",
       "example": "Example",
       "copy": "Copy",

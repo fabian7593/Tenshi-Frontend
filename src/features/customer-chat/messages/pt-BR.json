@@ -79,6 +79,9 @@
     "install": {
       "title": "Coloque no seu site",
       "body": "Cole esta linha no seu site, no final de cada página. O botão do chat aparece no canto.",
+      "off": "O chat está desligado. Ligue acima e salve; depois esta linha funciona.",
+      "noWebsite": "Escreva o endereço do seu site em “Seus sites” e salve. Até lá esta linha não faz nada.",
+      "opensAt": "Abre em {websites}.",
       "helpLabel": "Mais sobre {name}",
       "example": "Exemplo",
       "copy": "Copiar",
