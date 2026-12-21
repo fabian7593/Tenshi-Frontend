@@ -5,15 +5,8 @@ import { filterNav } from "@/lib/session";
 import { allNav } from "../navigation";
 import { sees } from "./nav";
 
-const COMPANY = { id: "1", name: "A", role: "x", closesAt: null, kind: "standard" } as const;
-
-const as = (
-  systemKey: SystemKey | null,
-  tenancy: "single" | "multi",
-  organization: SessionContext["organization"] = null,
-): SessionContext =>
+const as = (systemKey: SystemKey | null, tenancy: "single" | "multi"): SessionContext =>
   makeContext({
-    organization,
     role: { code: "x", name: "X", level: 1, systemKey },
     tenancy,
     permissions: new Map(),
@@ -35,13 +28,11 @@ describe("which areas each role sees (specs/030, sections 1 and 2)", () => {
 
   it("sends the admin to the platform (single) or to the organization (multi)", () => {
     expect(areasOf(as("admin", "single"))).toEqual(["app", "platform", "account"]);
-    expect(areasOf(as("admin", "multi", COMPANY))).toEqual(["app", "org", "account"]);
-    // Without a company there is nothing to open there: no entry that ends in "no access"
-    expect(areasOf(as("admin", "multi"))).toEqual(["app", "account"]);
+    expect(areasOf(as("admin", "multi"))).toEqual(["app", "org", "account"]);
   });
 
   it("shows the owner of an organization the organization area only in multi mode", () => {
-    expect(areasOf(as("owner", "multi", COMPANY))).toEqual(["app", "org", "account"]);
+    expect(areasOf(as("owner", "multi"))).toEqual(["app", "org", "account"]);
     expect(sees.organization(as("owner", "single"))).toBe(false);
   });
 

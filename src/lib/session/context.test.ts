@@ -163,20 +163,9 @@ describe("context", () => {
     const at = (
       key: "super_admin" | "admin" | "client" | "owner" | null,
       tenancy: "single" | "multi",
-      organization: ReturnType<typeof makeContext>["organization"] = {
-        id: "1",
-        name: "A",
-        role: "x",
-        closesAt: null,
-        kind: "standard",
-      },
     ) =>
       landingPath(
-        makeContext({
-          role: { code: "x", name: "x", level: 1, systemKey: key },
-          tenancy,
-          organization: tenancy === "single" ? null : organization,
-        }),
+        makeContext({ role: { code: "x", name: "x", level: 1, systemKey: key }, tenancy }),
       );
     expect(at("super_admin", "single")).toBe("/platform");
     expect(at("super_admin", "multi")).toBe("/platform");
@@ -184,8 +173,6 @@ describe("context", () => {
     expect(at("admin", "multi")).toBe("/org");
     expect(at("owner", "multi")).toBe("/org");
     expect(at("client", "multi")).toBe("/app");
-    // An admin account that works in no company would only read "no access" there
-    expect(at("admin", "multi", null)).toBe("/app");
     expect(at(null, "single")).toBe("/app");
   });
 });

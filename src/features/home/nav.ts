@@ -4,7 +4,10 @@ import type { NavEntry, SessionContext } from "@/lib/session";
 export const sees = {
   /** Anyone who works inside a company (a member sees at least its settings, to leave it). */
   organization: (context: SessionContext): boolean =>
-    context.tenancy === "multi" && context.organization !== null,
+    context.tenancy === "multi" &&
+    (context.organization !== null ||
+      context.role.systemKey === "owner" ||
+      context.role.systemKey === "admin"),
   platform: (context: SessionContext): boolean =>
     context.role.systemKey === "super_admin" ||
     (context.role.systemKey === "admin" && context.tenancy === "single"),
