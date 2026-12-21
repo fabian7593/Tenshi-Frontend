@@ -30,7 +30,9 @@ describe("the invitation form", () => {
   const roles = [{ code: "member", name: "Member", level: 10, assignable: true }];
 
   it("offers by email (the default) or a link, and the button follows the choice", async () => {
-    const { user } = renderIntl(<InviteForm title="Invite someone" roles={roles} />);
+    const { user } = renderIntl(
+      <InviteForm title="Invite someone" companyName="Acme Inc." roles={roles} />,
+    );
     expect(screen.getByRole("radio", { name: /By email/ })).toBeChecked();
     expect(screen.getByRole("button", { name: "Send invitation" })).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Copy a link/ }));
@@ -41,22 +43,30 @@ describe("the invitation form", () => {
 
   it("keeps what happened with the invitation that took the last seat, and only that", async () => {
     vi.mocked(inviteAction).mockResolvedValue({ delivery: delivery(false) });
-    const view = renderIntl(<InviteForm title="Invite someone" roles={roles} />);
+    const view = renderIntl(
+      <InviteForm title="Invite someone" companyName="Acme Inc." roles={roles} />,
+    );
     await view.user.type(screen.getByRole("textbox"), "ana@example.com");
     await view.user.click(screen.getByRole("button", { name: "Send invitation" }));
-    expect(await screen.findByText("Link for ana@example.com is ready.")).toBeInTheDocument();
-    view.rerender(<InviteForm title="Invite someone" roles={roles} waiting />);
+    expect(
+      await screen.findByText("The link for ana@example.com to join Acme Inc. is ready."),
+    ).toBeInTheDocument();
+    view.rerender(
+      <InviteForm title="Invite someone" companyName="Acme Inc." roles={roles} waiting />,
+    );
     expect(screen.getByRole("button", { name: "Copy link" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Send invitation" })).toBeNull();
   });
 
   it("is not drawn while there is no seat to invite with", () => {
-    renderIntl(<InviteForm title="Invite someone" roles={roles} waiting />);
+    renderIntl(<InviteForm title="Invite someone" companyName="Acme Inc." roles={roles} waiting />);
     expect(screen.queryByText("Invite someone")).toBeNull();
   });
 
   it("speaks Spanish", () => {
-    renderIntl(<InviteForm title="Invitar" roles={roles} />, { locale: "es" });
+    renderIntl(<InviteForm title="Invitar" companyName="Acme Inc." roles={roles} />, {
+      locale: "es",
+    });
     expect(screen.getByRole("radio", { name: /Por correo/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: /Copiar un enlace/ })).toBeInTheDocument();
   });
@@ -64,16 +74,20 @@ describe("the invitation form", () => {
 
 describe("what an invitation answers", () => {
   it("shows a link made to share big, with the one-time note", () => {
-    renderIntl(<DeliveryNotice delivery={delivery(false)} />);
-    expect(screen.getByText("Link for ana@example.com is ready.")).toBeInTheDocument();
+    renderIntl(<DeliveryNotice delivery={delivery(false)} companyName="Acme Inc." />);
+    expect(
+      screen.getByText("The link for ana@example.com to join Acme Inc. is ready."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeVisible();
     expect(screen.getByText(/shown only now/)).toBeVisible();
     expect(screen.queryByText("Prefer to copy the link?")).toBeNull();
   });
 
   it("says the email went out and keeps the link in a detail", () => {
-    renderIntl(<DeliveryNotice delivery={delivery(true)} />);
-    expect(screen.getByText("Invitation sent to ana@example.com.")).toBeInTheDocument();
+    renderIntl(<DeliveryNotice delivery={delivery(true)} companyName="Acme Inc." />);
+    expect(
+      screen.getByText("Invitation to Acme Inc. sent to ana@example.com."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Prefer to copy the link?")).toBeInTheDocument();
   });
 });

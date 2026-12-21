@@ -60,14 +60,7 @@ export async function RolesPage() {
       ) : (
         <RolesLadder rows={rows} />
       )}
-      {list.ok ? (
-        <p className="text-[13px] text-muted">
-          {t("hint", {
-            min: levelRange(context.role.level).min,
-            max: levelRange(context.role.level).max,
-          })}
-        </p>
-      ) : null}
+      {list.ok ? <p className="text-[13px] text-muted">{t("hint")}</p> : null}
     </OrgFrame>
   );
 }
@@ -82,9 +75,10 @@ export async function RoleEditorPage({ code }: { code: string | null }) {
   const { session, context } = access;
   const known = code === null ? null : readCode(code);
   if (code !== null && known === null) notFound();
-  const [detail, catalog, locale, t] = await Promise.all([
+  const [detail, catalog, list, locale, t] = await Promise.all([
     known === null ? null : getCompanyRole(session, known),
     listGrantable(session),
+    listCompanyRoles(session),
     getLocale(),
     getTranslations("organizations.roles"),
   ]);
@@ -100,12 +94,17 @@ export async function RoleEditorPage({ code }: { code: string | null }) {
     <>
       <PageHeader
         title={title}
-        description={role === null ? t("editor.newBody") : t(`editor.kind.${role.kind}`)}
+        description={
+          role === null
+            ? t("editor.newBody", { company: context.organization?.name ?? "" })
+            : t(`editor.kind.${role.kind}`, { company: context.organization?.name ?? "" })
+        }
         crumbs={await pageCrumbs("/org/roles", role === null ? t("editor.newTitle") : role.name)}
       />
-      {catalog.ok ? (
+      {catalog.ok && list.ok ? (
         <RoleEditor
           role={role}
+          roles={list.value}
           groups={groupPermissions(catalog.value, locale)}
           levels={levelRange(context.role.level)}
         />

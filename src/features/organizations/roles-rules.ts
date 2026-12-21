@@ -30,6 +30,8 @@ export interface CompanyRole {
   kind: RoleKind;
   /** The code of the template a copy comes from. */
   basedOn: string | null;
+  /** The name of that template, in the language of the person. */
+  basedOnName: string | null;
   /** The company can give it to members and in invitations. */
   assignable: boolean;
   /** The person may change it (the level rule is already applied by the backend). */

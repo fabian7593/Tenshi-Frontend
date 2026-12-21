@@ -84,7 +84,7 @@ test.describe("members", () => {
     await signIn(page, ACCOUNTS.owner);
     await open(page, "/org/members");
     await rowMenu(page, "Sol Support", "Remove from company");
-    await expect(page.getByRole("dialog")).toContainText("Remove Sol Support?");
+    await expect(page.getByRole("dialog")).toContainText("Remove Sol Support from Acme Inc.?");
     await page.getByRole("button", { name: "Remove", exact: true }).click();
     await expect(row(page, "Sol Support")).toHaveCount(0);
     // Nobody removes themselves: their own row has no menu
@@ -224,7 +224,7 @@ test.describe("members on the server", () => {
     await expect(gone).not.toContainText("gone@example.com");
     await expect(gone).not.toContainText(/\d{5,}/);
     await rowMenu(page, "Deleted account", "Remove from company");
-    await expect(page.getByRole("dialog")).toContainText("Remove Deleted account?");
+    await expect(page.getByRole("dialog")).toContainText("Remove Deleted account from Acme Inc.?");
   });
 
   test("the invitations say who invited", async ({ page }) => {

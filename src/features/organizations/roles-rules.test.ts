@@ -39,6 +39,7 @@ const role = (code: string, level: number, extra: Partial<CompanyRole> = {}): Co
   level,
   kind: "own",
   basedOn: null,
+  basedOnName: null,
   assignable: true,
   editable: true,
   inEffect: true,

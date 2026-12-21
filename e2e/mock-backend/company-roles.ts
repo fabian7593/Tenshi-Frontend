@@ -44,6 +44,10 @@ const view = (role: MockRole, request: RoleRequest, withPermissions: boolean) =>
   level: role.level,
   kind: role.kind,
   based_on: role.basedOn,
+  based_on_name:
+    role.basedOn === null
+      ? null
+      : (templateOf(request.organizationId, role.basedOn)?.name ?? role.name),
   assignable: role.assignable,
   editable:
     (role.kind !== "template" || role.orgEditable) && role.level < request.level && customRolesOn(),

@@ -16,6 +16,7 @@ import {
   submitKeeping,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import { inviteAction } from "../actions/invitations";
 import { INVITE_BY_EMAIL, INVITE_BY_LINK, type InviteDeliveryMode } from "../invitations-rules";
 import type { RoleOption } from "../members-rules";
@@ -34,6 +35,7 @@ import { useSupportBlock } from "./support-mode";
 export function InviteForm({
   title,
   description,
+  companyName,
   roles,
   disabledReason,
   waiting = false,
@@ -41,6 +43,8 @@ export function InviteForm({
 }: {
   title: string;
   description?: string;
+  /** The company the person will join: the help and the answer name it. */
+  companyName: string;
   roles: readonly RoleOption[];
   /** Set when inviting is not possible now (no free seat): the form is off and this is the reason. */
   disabledReason?: string;
@@ -50,6 +54,7 @@ export function InviteForm({
 }) {
   const t = useTranslations("organizations.invitations.form");
   const errors = useErrorText();
+  const help = useFieldHelp("organizations.help");
   const [state, formAction, pending] = useActionState<MemberState, FormData>(inviteAction, {});
   const [role, setRole] = useState(roles[roles.length - 1]?.code ?? "");
   const [mode, setMode] = useState<InviteDeliveryMode>(INVITE_BY_EMAIL);
@@ -76,7 +81,9 @@ export function InviteForm({
       {reason === undefined ? null : <InlineAlert tone="warning">{reason}</InlineAlert>}
       {roles.length === 0 ? <InlineAlert tone="info">{t("noRoles")}</InlineAlert> : null}
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
-      {delivery === undefined ? null : <DeliveryNotice delivery={delivery} />}
+      {delivery === undefined ? null : (
+        <DeliveryNotice delivery={delivery} companyName={companyName} />
+      )}
       <form
         ref={formRef}
         onSubmit={submitKeeping(formAction)}
@@ -87,6 +94,7 @@ export function InviteForm({
           label={t("email")}
           error={emailIssue === undefined ? undefined : errors.issueText(emailIssue, t("email"))}
           required
+          {...help("inviteEmail", t("email"), { company: companyName })}
         >
           {(control) => (
             <Input
@@ -105,6 +113,7 @@ export function InviteForm({
           label={t("role")}
           error={roleIssue === undefined ? undefined : errors.issueText(roleIssue, t("role"))}
           hint={t("roleHint")}
+          {...help("inviteRole", t("role"), { company: companyName })}
         >
           {(control) => (
             <Select
@@ -150,7 +159,11 @@ export function InviteForm({
         {description === undefined ? null : <p className="text-sm text-muted">{description}</p>}
       </CardHeader>
       <CardContent className="flex flex-col gap-4" id="invite">
-        {waiting && delivery !== undefined ? <DeliveryNotice delivery={delivery} /> : form}
+        {waiting && delivery !== undefined ? (
+          <DeliveryNotice delivery={delivery} companyName={companyName} />
+        ) : (
+          form
+        )}
       </CardContent>
     </Card>
   );

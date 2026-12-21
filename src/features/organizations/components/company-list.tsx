@@ -72,7 +72,7 @@ export function CompanyList({
       ) : null}
       {found.length === 0 ? (
         <p role="status" className="m-0 text-sm text-muted">
-          {t("noMatch")}
+          {t(items.length === 0 ? "noneYet" : "noMatch")}
         </p>
       ) : null}
       <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="my-companies">

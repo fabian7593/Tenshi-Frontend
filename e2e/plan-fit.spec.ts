@@ -172,7 +172,7 @@ test.describe("members a smaller plan paused", () => {
     // window keeps the reason
     await control(request, "/__seats", { id: "org-1", limit: 5 });
     await rowMenu(page, "Mia Member", "Reactivate");
-    const dialog = page.getByRole("dialog", { name: "Reactivate Mia Member?" });
+    const dialog = page.getByRole("dialog", { name: "Reactivate Mia Member in Acme Inc.?" });
     await expect(dialog).toContainText("They were paused when the plan got smaller");
     await dialog.getByRole("button", { name: "Reactivate" }).click();
     await expect(page.getByTestId("need-sheet-upgrade")).toBeVisible();

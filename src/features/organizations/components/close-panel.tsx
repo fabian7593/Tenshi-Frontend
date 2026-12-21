@@ -16,6 +16,7 @@ import {
   Input,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import type { ClosePreview } from "../dal/company";
 import type { CompanyState } from "../schemas";
 
@@ -80,6 +81,7 @@ export function ClosePanel({
   const t = useTranslations("organizations.danger");
   const ui = useTranslations("ui");
   const errors = useErrorText();
+  const help = useFieldHelp("organizations.help");
   const format = useFormatter();
   const [typed, setTyped] = useState("");
   const [pending, startTransition] = useTransition();
@@ -190,7 +192,10 @@ export function ClosePanel({
                 run(() => actions.close(typed));
               }}
             >
-              <Field label={ui("typeToConfirm", { text: companyName })}>
+              <Field
+                label={ui("typeToConfirm", { text: companyName })}
+                {...help("closeConfirm", ui("typeToConfirm", { text: companyName }))}
+              >
                 {(control) => (
                   <Input
                     {...control}

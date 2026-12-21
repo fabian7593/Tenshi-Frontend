@@ -1,4 +1,4 @@
-import type { SupportMode } from "@/lib/session";
+import type { SessionContext, SupportMode } from "@/lib/session";
 import type { TableSpec } from "@/lib/table";
 
 /**
@@ -116,6 +116,15 @@ export function daysUntil(iso: string | null, now: number = Date.now()): number 
   if (iso === null) return null;
   return Math.max(0, Math.ceil((Date.parse(iso) - now) / 86_400_000));
 }
+
+/**
+ * Who may leave the company: a member of it. Not the owner (they hand it over or close it), nor who works in it without
+ * being a member: the people of its agency and a support visit of the platform, who have their own way back.
+ */
+export const mayLeave = (
+  context: Pick<SessionContext, "role" | "agencyAccess" | "support">,
+): boolean =>
+  context.role.systemKey !== "owner" && context.agencyAccess === null && context.support === null;
 
 /** The id of a company that goes into a path of the backend: the plain characters of an id, nothing else. */
 export const COMPANY_ID = /^[A-Za-z0-9_-]{1,64}$/;

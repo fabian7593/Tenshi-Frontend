@@ -3,9 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, ConfirmDialog, Dialog, Field, Select } from "@/components/ui";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import type { RoleOption } from "../members-rules";
 
-/** The windows of a member row: change the role, remove, reactivate, hand the company over. */
+/** The windows of a member row: change the role, remove, suspend, reactivate, hand the company over. */
 
 const RESERVED = "__default";
 
@@ -17,6 +18,7 @@ export function ChangeRoleDialog({
   open,
   onOpenChange,
   memberName,
+  companyName,
   currentRole,
   roles,
   pending,
@@ -26,6 +28,7 @@ export function ChangeRoleDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   memberName: string;
+  companyName: string;
   currentRole: string;
   roles: readonly RoleOption[];
   pending: boolean;
@@ -34,6 +37,7 @@ export function ChangeRoleDialog({
 }) {
   const t = useTranslations("organizations.members.changeRole");
   const common = useTranslations("organizations.members");
+  const help = useFieldHelp("organizations.help");
   const [chosen, setChosen] = useState<string | null>(null);
   const value = chosen ?? (roles.some((role) => role.code === currentRole) ? currentRole : "");
   return (
@@ -43,7 +47,7 @@ export function ChangeRoleDialog({
         if (!next) setChosen(null);
         onOpenChange(next);
       }}
-      title={t("title", { name: memberName })}
+      title={t("title", { name: memberName, company: companyName })}
       description={t("body", { name: memberName })}
       footer={
         <>
@@ -68,7 +72,7 @@ export function ChangeRoleDialog({
         </>
       }
     >
-      <Field label={t("role")}>
+      <Field label={t("role")} {...help("memberRole", t("role"))}>
         {(control) => (
           <Select
             id={control.id}
@@ -90,74 +94,45 @@ export function ChangeRoleDialog({
   );
 }
 
-/** Asks before taking someone out of the company. */
-export function RemoveMemberDialog({
+/** What is asked before acting on a member with no more data: take them out, stop their access or give it back. */
+export type MemberQuestion = "remove" | "suspend" | "reactivate";
+
+/** The question of one of those actions, with the names of the person and of the company in it. */
+export function MemberConfirm({
+  kind,
   open,
   onOpenChange,
   memberName,
   companyName,
-  pending,
-  error,
-  onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  memberName: string;
-  companyName: string;
-  pending: boolean;
-  error?: string;
-  onConfirm: () => void;
-}) {
-  const t = useTranslations("organizations.members.remove");
-  const common = useTranslations("organizations.members");
-  return (
-    <ConfirmDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t("title", { name: memberName })}
-      description={t("body", { name: memberName, company: companyName })}
-      confirmLabel={t("confirm")}
-      cancelLabel={common("cancel")}
-      pending={pending}
-      error={error}
-      onConfirm={onConfirm}
-    />
-  );
-}
-
-/**
- * Asks before a suspended member works again: they take a seat, so a plan with no room says so here (`402 seats_limit`)
- * while the one plan sheet of the app offers to change the plan (to who may). A member paused by the plan comes back by
- * itself when the plan grows; this is the way to choose who comes back first.
- */
-export function ReactivateMemberDialog({
-  open,
-  onOpenChange,
-  memberName,
   pausedByPlan,
   pending,
   error,
   onConfirm,
 }: {
+  kind: MemberQuestion;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   memberName: string;
+  companyName: string;
+  /** The plan stopped them, not a person: giving the access back is explained in another way. */
   pausedByPlan: boolean;
   pending: boolean;
   error?: string;
   onConfirm: () => void;
 }) {
-  const t = useTranslations("organizations.members.reactivate");
-  const common = useTranslations("organizations.members");
+  const t = useTranslations("organizations.members");
+  const names = { name: memberName, company: companyName };
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("title", { name: memberName })}
-      description={pausedByPlan ? t("bodyPlan") : t("body")}
-      confirmLabel={t("confirm")}
-      cancelLabel={common("cancel")}
-      confirmVariant="primary"
+      title={t(`${kind}.title`, names)}
+      description={
+        kind === "reactivate" && pausedByPlan ? t("reactivate.bodyPlan") : t(`${kind}.body`, names)
+      }
+      confirmLabel={t(`${kind}.confirm`)}
+      cancelLabel={t("cancel")}
+      confirmVariant={kind === "reactivate" ? "primary" : "danger"}
       pending={pending}
       error={error}
       onConfirm={onConfirm}
@@ -191,6 +166,7 @@ export function TransferDialog({
 }) {
   const t = useTranslations("organizations.transfer");
   const common = useTranslations("organizations.members");
+  const help = useFieldHelp("organizations.help");
   const [role, setRole] = useState(RESERVED);
   return (
     <ConfirmDialog
@@ -216,7 +192,7 @@ export function TransferDialog({
         <li>{t("effectYou", { name: memberName })}</li>
         <li>{t("effectSignIn")}</li>
       </ul>
-      <Field label={t("roleLabel")} hint={t("roleHint")}>
+      <Field label={t("roleLabel")} hint={t("roleHint")} {...help("transferRole", t("roleLabel"))}>
         {(control) => (
           <Select
             id={control.id}

@@ -79,7 +79,10 @@ export async function OrgFrame({
     ...(tabs.invitations ? [{ href: "/org/invitations", label: t("invitations") }] : []),
     ...(tabs.roles ? [{ href: "/org/roles", label: t("roles") }] : []),
     ...(clients ? [{ href: "/org/clients", label: t("clients") }] : []),
-    ...(clients ? [{ href: "/org/team-access", label: t("teamAccess") }] : []),
+    // Who of the team enters which client: only with a client to enter (the first one makes the company an agency)
+    ...(clients && context.organization?.kind === "agency"
+      ? [{ href: "/org/team-access", label: t("teamAccess") }]
+      : []),
     ...(brand ? [{ href: "/org/brand", label: t("brand") }] : []),
     ...(ai === undefined ? [] : [{ href: ai, label: t("ai") }]),
     ...more,
@@ -184,6 +187,7 @@ export async function MembersPage({ searchParams }: { searchParams: Promise<Sear
         <InviteForm
           title={t("members.alone.title")}
           description={t("members.alone.body", { name: organization.name })}
+          companyName={organization.name}
           roles={offered}
           waiting={!canInviteMore(seats)}
           testId="alone"
@@ -211,6 +215,7 @@ export async function InvitationsPage({ searchParams }: { searchParams: Promise<
   const { access, seatsOn } = await openOrgPage("/org/invitations");
   if (access === null) return <NoAccess />;
   const { session, context } = access;
+  const companyName = context.organization?.name ?? "";
   const state = parseTableState(await searchParams, INVITATIONS_TABLE);
   const [list, roles, seats, waiting, t] = await Promise.all([
     listInvitations(session, toBackendQuery(state)),
@@ -240,7 +245,8 @@ export async function InvitationsPage({ searchParams }: { searchParams: Promise<
         offer={offer}
       />
       <InviteForm
-        title={t("invitations.inviteTitle")}
+        title={t("invitations.inviteTitle", { company: companyName })}
+        companyName={companyName}
         roles={offeredRoles(known, context.role.level)}
         disabledReason={seatLevel(seats) === "full" ? t("seats.fullTitle") : undefined}
         waiting={offer !== null}
@@ -259,6 +265,7 @@ export async function InvitationsPage({ searchParams }: { searchParams: Promise<
           rows={views}
           total={list.ok ? list.value.total : 0}
           state={state}
+          companyName={companyName}
           error={!list.ok}
         />
       )}

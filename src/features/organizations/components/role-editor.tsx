@@ -22,35 +22,42 @@ import {
   ROLE_NAME_MAX,
   grantMap,
   grantsToSend,
-  humanizeCode,
   type CompanyRole,
   type Grant,
   type PermissionGroup,
   type Scope,
 } from "../roles-rules";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
+import { namesBelow } from "../role-level";
 import { DeleteRoleDialog, ResetRoleDialog } from "./role-dialogs";
+import { RoleLevelField, useLevelText } from "./role-level-field";
 import { RolePermissions } from "./role-permissions";
 import { useSupportBlock } from "./support-mode";
 
 type Open = "reset" | "delete" | null;
 
 /**
- * The editor of a role, a full page: name, description, level, and the permissions by module. A new role and one of the
+ * The editor of a role, a full page: name, description, its place among the others, and the permissions by module. A new role and one of the
  * company's own can change their level; a template (the first save makes this company's copy) and a copy keep the level
  * of their template. The save bar stays at the bottom, also on a phone.
  */
 export function RoleEditor({
   role,
+  roles,
   groups,
   levels,
 }: {
   /** `null`: a new role. */
   role: CompanyRole | null;
+  /** The roles of the company the person sees: the place of this one is said with their names. */
+  roles: readonly CompanyRole[];
   groups: readonly PermissionGroup[];
   levels: { min: number; max: number };
 }) {
   const t = useTranslations("organizations.roles.editor");
   const errors = useErrorText();
+  const help = useFieldHelp("organizations.help");
+  const levelText = useLevelText();
   const router = useRouter();
   const initial: Grant[] = role?.permissions ?? [];
   const listed = new Set(groups.flatMap((group) => group.items.map((item) => item.key)));
@@ -140,12 +147,13 @@ export function RoleEditor({
         </InlineAlert>
       ) : null}
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:[&>:first-child]:sticky lg:[&>:first-child]:top-20">
         <Card>
           <CardContent className="flex flex-col gap-4">
             <Field
               label={t("name")}
               required
+              {...help("roleName", t("name"))}
               error={nameIssue === undefined ? undefined : errors.issueText(nameIssue, t("name"))}
             >
               {(control) => (
@@ -163,6 +171,7 @@ export function RoleEditor({
             </Field>
             <Field
               label={t("description")}
+              {...help("roleDescription", t("description"))}
               error={
                 descriptionIssue === undefined
                   ? undefined
@@ -183,52 +192,35 @@ export function RoleEditor({
               )}
             </Field>
             {levelFree ? (
-              <Field
-                label={t("level")}
-                hint={t("levelHint", { min: levels.min, max: levels.max })}
+              <RoleLevelField
+                code={role?.code ?? null}
+                level={level}
+                range={levels}
+                roles={roles}
                 error={
                   levelIssue === undefined ? undefined : errors.issueText(levelIssue, t("level"))
                 }
-              >
-                {(control) => (
-                  <div className="flex items-center gap-3">
-                    <input
-                      {...control}
-                      type="range"
-                      name="level"
-                      min={levels.min}
-                      max={levels.max}
-                      value={level}
-                      aria-valuetext={String(level)}
-                      className="h-11 min-w-0 flex-1 accent-[var(--accent)]"
-                      onChange={(event) => {
-                        setLevel(Number(event.target.value));
-                      }}
-                    />
-                    <output
-                      className="w-10 text-end text-base font-semibold tabular-nums"
-                      data-testid="level-value"
-                    >
-                      {level}
-                    </output>
-                  </div>
-                )}
-              </Field>
+                onChange={setLevel}
+              />
             ) : (
               <div className="flex flex-col gap-1.5">
                 <span className="text-sm font-semibold">{t("level")}</span>
-                <InlineAlert tone="info">
-                  <span data-testid="level-fixed">
-                    {t("levelFixed", { level: role?.level ?? 0 })}
-                  </span>
-                </InlineAlert>
+                <p className="m-0 text-sm text-muted" data-testid="level-fixed">
+                  {levelText(
+                    namesBelow(
+                      roles.filter((other) => other.code !== role?.code),
+                      level,
+                    ),
+                  )}{" "}
+                  {t("levelFixed")}
+                </p>
               </div>
             )}
             {role !== null && kind === "customized" ? (
               <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
                 <span className="min-w-0 flex-1 text-[13px] text-muted" data-testid="based-on">
                   {t("basedOn", {
-                    name: humanizeCode(role.basedOn ?? role.code),
+                    name: role.basedOnName ?? role.name,
                     count: role.membersCount,
                   })}
                 </span>

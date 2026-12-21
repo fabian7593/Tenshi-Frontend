@@ -22,6 +22,14 @@ test.beforeEach(async ({ request }) => {
 const roleRow = (page: Page, code: string) => page.getByTestId(`role-row-${code}`);
 const toggle = (page: Page, name: string) => page.getByRole("switch", { name, exact: true });
 
+/** The place among the roles is chosen by name; its exact number is folded under the list. */
+const exactLevel = (page: Page) => page.getByLabel("Adjust the exact place", { exact: true });
+
+async function setLevel(page: Page, level: string): Promise<void> {
+  await page.locator("summary", { hasText: "Adjust the exact place" }).click();
+  await exactLevel(page).fill(level);
+}
+
 /** Makes a role of the company's own from the editor and waits for the list. */
 async function makeRole(
   page: Page,
@@ -30,8 +38,7 @@ async function makeRole(
 ): Promise<void> {
   await open(page, "/org/roles/new");
   await page.getByLabel("Name", { exact: true }).fill(name);
-  if (options.level !== undefined)
-    await page.getByLabel("Level", { exact: true }).fill(options.level);
+  if (options.level !== undefined) await setLevel(page, options.level);
   for (const permission of options.permissions ?? []) await toggle(page, permission).click();
   await page.getByRole("button", { name: "Create role" }).click();
   await expect(page).toHaveURL(/\/org\/roles$/);
@@ -73,7 +80,9 @@ test.describe("roles of the company", () => {
     await expect(page).toHaveURL(/\/org\/roles\/new$/);
     await page.getByLabel("Name", { exact: true }).fill("Editor");
     await page.getByLabel("Description", { exact: true }).fill("Edits the projects");
-    await page.getByLabel("Level", { exact: true }).fill("40");
+    // The place is said with the names of the roles it goes over
+    await page.getByRole("radio", { name: /^Above Support/ }).click();
+    await setLevel(page, "40");
     await expect(page.getByTestId("level-value")).toHaveText("40");
     for (const name of ["See the projects", "Create projects", "Edit projects"]) {
       await toggle(page, name).click();
@@ -151,7 +160,7 @@ test.describe("roles of the company", () => {
     await page.getByRole("link", { name: "Edit the role Manager" }).click();
     // It says what saving does, and that the level stays
     await expect(page.getByTestId("template-notice")).toContainText("does not change");
-    await expect(page.getByTestId("level-fixed")).toContainText("Level 50");
+    await expect(page.getByTestId("level-fixed")).toContainText("It can manage");
     await page
       .getByLabel("Description", { exact: true })
       .fill("Looks after the team and the plans");
@@ -236,7 +245,7 @@ test.describe("roles of the company", () => {
     await expect(page.getByRole("link", { name: "Edit the role Support" })).toBeVisible();
 
     await page.getByRole("link", { name: "New role" }).click();
-    await expect(page.getByLabel("Level", { exact: true })).toHaveAttribute("max", "49");
+    await expect(exactLevel(page)).toHaveAttribute("max", "49");
     const closed = toggle(page, "Rename the company");
     await expect(closed).toBeDisabled();
     await expect(page.getByTestId("permission-organization.update")).toContainText(
@@ -371,7 +380,7 @@ test.describe("the roles on a phone", () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
     await open(page, "/org/roles");
-    await expect(roleRow(page, "manager")).toContainText("Level 50");
+    await expect(roleRow(page, "manager")).toContainText("Support");
     await expect(roleRow(page, "manager")).toContainText("Edit");
     expect(await overflow()).toBeLessThanOrEqual(0);
     await open(page, "/org/roles/manager");

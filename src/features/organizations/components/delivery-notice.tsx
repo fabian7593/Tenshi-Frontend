@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CopyField, InlineAlert } from "@/components/ui";
 import type { InvitationDelivery } from "../invitations-rules";
@@ -10,7 +9,13 @@ import type { InvitationDelivery } from "../invitations-rules";
  * link big, with the one-time note. An email that went out says so, and keeps the link in a fold-away detail.
  * The backend keeps only a hash of the link, so it is shown once (the same as a token on GitHub or Stripe).
  */
-export function DeliveryNotice({ delivery }: { delivery: InvitationDelivery }) {
+export function DeliveryNotice({
+  delivery,
+  companyName,
+}: {
+  delivery: InvitationDelivery;
+  companyName: string;
+}) {
   const t = useTranslations("organizations.invitations.delivery");
   const link = (
     <CopyField
@@ -23,11 +28,10 @@ export function DeliveryNotice({ delivery }: { delivery: InvitationDelivery }) {
   return (
     <InlineAlert tone="success">
       <div className="flex flex-col gap-2" data-testid="delivery">
-        <span className="flex items-center gap-1.5 font-semibold">
-          <Check className="size-4" aria-hidden="true" />
+        <span className="font-semibold">
           {delivery.emailSent
-            ? t("sent", { email: delivery.invitation.email })
-            : t("created", { email: delivery.invitation.email })}
+            ? t("sent", { email: delivery.invitation.email, company: companyName })
+            : t("created", { email: delivery.invitation.email, company: companyName })}
         </span>
         {delivery.emailSent ? (
           <details className="group">

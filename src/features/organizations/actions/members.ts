@@ -10,6 +10,7 @@ import {
   changeMemberRole,
   reactivateMember,
   removeMember,
+  suspendMember,
   transferOwnership,
 } from "../dal/members";
 import { readId, readRoleCode } from "../members-rules";
@@ -46,6 +47,18 @@ export async function removeMemberAction(memberId: unknown): Promise<MemberState
   const id = readId(memberId);
   if (id === null) return { view: NOT_FOUND };
   const result = await removeMember(session, id);
+  if (!result.ok) return failed(result.error);
+  revalidatePath("/org/members");
+  return { ok: true };
+}
+
+/** The member cannot enter the company until somebody gives the access back (`status: suspended`). */
+export async function suspendMemberAction(memberId: unknown): Promise<MemberState> {
+  const { session, context } = await requireContext();
+  if (!can(context, "organization.member_manage")) return { view: NO_PERMISSION };
+  const id = readId(memberId);
+  if (id === null) return { view: NOT_FOUND };
+  const result = await suspendMember(session, id);
   if (!result.ok) return failed(result.error);
   revalidatePath("/org/members");
   return { ok: true };

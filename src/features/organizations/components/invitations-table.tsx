@@ -9,6 +9,7 @@ import {
   DataTable,
   DropdownMenuItem,
   InlineAlert,
+  toast,
   type DataColumn,
   type DataFilter,
 } from "@/components/ui";
@@ -51,11 +52,13 @@ export function InvitationsTable({
   rows,
   total,
   state,
+  companyName,
   error,
 }: {
   rows: readonly InvitationView[];
   total: number;
   state: TableState;
+  companyName: string;
   error?: boolean;
 }) {
   const t = useTranslations("organizations.invitations");
@@ -80,8 +83,10 @@ export function InvitationsTable({
   const revoke = (row: InvitationView) => {
     startTransition(async () => {
       const result = await revokeInvitationAction(row.id);
-      if (result.ok === true) setRevoking(null);
-      else setFailure(errors.text(result.view));
+      if (result.ok === true) {
+        setRevoking(null);
+        toast({ title: t("revoke.done", { email: row.email }), tone: "success" });
+      } else setFailure(errors.text(result.view));
     });
   };
 
@@ -118,7 +123,9 @@ export function InvitationsTable({
       header: t("columns.expires"),
       sortKey: "expires_at",
       priority: 2,
-      cell: (row) => date(row.expiresAt),
+      // An accepted or canceled one no longer expires
+      cell: (row) =>
+        row.status === "pending" || row.status === "expired" ? date(row.expiresAt) : "",
     },
   ];
   const filters: DataFilter[] = [
@@ -131,7 +138,7 @@ export function InvitationsTable({
 
   return (
     <div className="flex flex-col gap-3">
-      {delivery === null ? null : <DeliveryNotice delivery={delivery} />}
+      {delivery === null ? null : <DeliveryNotice delivery={delivery} companyName={companyName} />}
       {failure === undefined || revoking !== null ? null : (
         <InlineAlert tone="danger">{failure}</InlineAlert>
       )}
@@ -195,7 +202,7 @@ export function InvitationsTable({
         onOpenChange={(next) => {
           if (!next) setRevoking(null);
         }}
-        title={t("revoke.title", { email: revoking?.email ?? "" })}
+        title={t("revoke.title", { email: revoking?.email ?? "", company: companyName })}
         description={t("revoke.body")}
         confirmLabel={t("revoke.confirm")}
         cancelLabel={t("revoke.cancel")}
