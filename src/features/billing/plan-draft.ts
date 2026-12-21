@@ -228,6 +228,21 @@ export const isAgencyPlan = (limits: readonly { metric: string }[]): boolean =>
   limits.some((limit) => limit.metric === AGENCY_METRIC);
 
 /**
+ * The name and description a visitor reads on the price page: the translation typed for the language of the page, or
+ * the original where that one is empty.
+ */
+export function readerTexts(
+  draft: PlanDraft,
+  translated: Readonly<{ name: string; description: string }>,
+): PlanDraft {
+  return {
+    ...draft,
+    name: translated.name.trim() === "" ? draft.name : translated.name,
+    description: translated.description.trim() === "" ? draft.description : translated.description,
+  };
+}
+
+/**
  * The plan as the live preview draws it: the typed name, description, limits and features, and the prices it already has.
  * A half-typed limit is left out until it is a number.
  */

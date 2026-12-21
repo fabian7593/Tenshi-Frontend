@@ -9,6 +9,7 @@ import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import type { TrialPaymentMethod } from "@/lib/capabilities";
 import {
+  textsIn,
   translationsDraft,
   translationsPatch,
   type TranslationsDraft,
@@ -25,6 +26,7 @@ import {
   LIMIT_MAX,
   isAgencyPlan,
   previewOf,
+  readerTexts,
   readWhole,
   type PlanDraft,
   type PriceDraft,
@@ -117,8 +119,9 @@ export function PlanEditor({
   const first = typed?.ok === true ? [typed.preview] : [];
   const sold = plan?.prices ?? first;
   const discounts = termPrices({ prices: sold }, terms);
+  // The card as a visitor of this language reads it
   const preview = previewOf(
-    draft,
+    readerTexts(draft, textsIn(texts, locale)),
     plan?.prices ?? [...first, ...discounts],
     currency,
     namesOf(options),

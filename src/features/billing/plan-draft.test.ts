@@ -7,6 +7,7 @@ import {
   isAgencyPlan,
   planBody,
   priceDraftOf,
+  readerTexts,
   type PlanDraft,
   type PriceDraft,
 } from "./plan-draft";
@@ -129,5 +130,17 @@ describe("checkPrice", () => {
   it("refuses an empty, zero or too precise amount", () => {
     for (const amount of ["", "0", "abc", "1.999"])
       expect(checkPrice(price({ amount }), context).ok).toBe(false);
+  });
+});
+
+describe("readerTexts", () => {
+  const draft: PlanDraft = { ...EMPTY_DRAFT, name: "Pro", description: "For a growing team" };
+  it("takes the translation of the language of the page", () => {
+    const shown = readerTexts(draft, { name: "Pro", description: "Para un equipo que crece" });
+    expect(shown.description).toBe("Para un equipo que crece");
+  });
+  it("keeps the original where the translation is empty", () => {
+    const shown = readerTexts(draft, { name: " ", description: "" });
+    expect([shown.name, shown.description]).toEqual(["Pro", "For a growing team"]);
   });
 });
