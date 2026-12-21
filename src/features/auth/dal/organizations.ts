@@ -25,6 +25,8 @@ const organizationsSchema = envelope(
       agency: z.object({ id: z.string(), name: z.string() }).nullish().catch(null),
       /** A client space its agency paused: switching into it answers `409 workspace_paused`. */
       paused: z.boolean().nullish(),
+      /** The company suspended this person: only with `?on_hold=true` (a backend that does not know it never sends one). */
+      on_hold: z.boolean().nullish(),
     }),
   ),
 );
@@ -50,18 +52,22 @@ export interface OrganizationChoice {
   agencyName: string | null;
   /** A client space its agency paused: it is listed, but nobody enters it. */
   paused: boolean;
+  /** That company suspended the person: listed only where the page asks for it, to say why they cannot enter. */
+  onHold: boolean;
 }
 
 /**
  * Where the user belongs (multi-tenant mode): `GET /me/organizations`. At the own domain of a company, only the ones that
  * open there (`GET /me/organizations/by-domain`): the filter is of the backend, and the browser never gets the others.
+ * [withOnHold] adds the companies that suspended the person.
  */
 export async function listOrganizations(
   session: SessionData,
+  { withOnHold = false }: { withOnHold?: boolean } = {},
 ): Promise<Result<OrganizationChoice[], ApiError>> {
   const site = await currentCompanySite();
   return site === null
-    ? readOrganizations(session, "/me/organizations")
+    ? readOrganizations(session, "/me/organizations", withOnHold ? { on_hold: "true" } : undefined)
     : siteOrganizationsOnce(session, site.host);
 }
 
@@ -104,6 +110,7 @@ async function readOrganizations(
       kind: item.kind ?? "standard",
       agencyName: item.kind === "client" ? item.agency?.name.trim() || null : null,
       paused: item.paused === true,
+      onHold: item.on_hold === true,
     })),
   };
 }

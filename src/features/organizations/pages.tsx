@@ -59,15 +59,17 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
   const { session, context } = await requireContext();
   // Whoever already works in a company (or runs the platform) has nothing to do here, unless an invitation waits
   if (!needsCompany(context) && token === null) return redirect(landingPath(context));
+  // Whoever already works somewhere came only for the invitation: no form to start a company, and a way to go on
+  const outside = needsCompany(context);
   const [t, listed, mine, invitation] = await Promise.all([
     getTranslations("organizations.welcome"),
     listMyInvitations(session),
-    listOrganizations(session),
+    listOrganizations(session, { withOnHold: true }),
     token === null ? null : readLinkInvitation(token),
   ]);
   const suspended = mine.ok ? mine.value.filter((company) => company.suspended) : [];
-  // Whoever already works somewhere came only for the invitation: no form to start a company, and a way to go on
-  const outside = needsCompany(context);
+  // Companies they may enter again (their access came back after they signed in), or why they cannot
+  const others = outside && mine.ok ? mine.value.filter((company) => !company.suspended) : [];
   const canCreate = outside && context.canCreateOrganization;
   // A proven account gets every pending invitation to its email in the list, the one of the link included: the card of
   // the link is for any other one (an unproven email can join only with the token; a link may no longer work)
@@ -88,6 +90,14 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
           </div>
         </InlineAlert>
       ))}
+      {others.length > 0 ? (
+        <section aria-labelledby="yours-title" className="flex flex-col gap-3">
+          <h1 id="yours-title" className="font-display text-[22px] font-semibold">
+            {t("yours")}
+          </h1>
+          <CompanyList items={others} enter={switchOrganizationAction} />
+        </section>
+      ) : null}
       {hasInvitations ? (
         <section aria-labelledby="waiting-title" className="flex flex-col gap-3">
           {canCreate ? (
@@ -127,7 +137,7 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
           </div>
           <CompanyNameForm action={createCompanyAction} submitLabel={t("create")} />
         </div>
-      ) : hasInvitations || suspended.length > 0 ? null : (
+      ) : hasInvitations || suspended.length > 0 || others.length > 0 ? null : (
         <>
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-[26px] font-semibold">{t("waitingTitle")}</h1>
@@ -167,8 +177,15 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
  * list as the switcher) and, below, the invitations that wait for the account, the same list as the welcome screen.
  * Joining one enters that company. The switcher links to the `#invitations` anchor. `pausedNotice`: the person tried
  * to enter a client space its agency paused (`409 workspace_paused`) and is told why, here, in their account.
+ * `refusedNotice`: any other company they could not enter (their access ended while the list was open).
  */
-export async function AccountCompaniesPage({ pausedNotice = false }: { pausedNotice?: boolean }) {
+export async function AccountCompaniesPage({
+  pausedNotice = false,
+  refusedNotice = false,
+}: {
+  pausedNotice?: boolean;
+  refusedNotice?: boolean;
+}) {
   const { session, context } = await requireContext();
   if (context.tenancy !== "multi") notFound();
   // At the own domain of a company the two lists are only of that site
@@ -176,7 +193,7 @@ export async function AccountCompaniesPage({ pausedNotice = false }: { pausedNot
   const [t, listed, mine] = await Promise.all([
     getTranslations("organizations.companiesTab"),
     listMyInvitations(session, site?.organizationId ?? null),
-    listOrganizations(session),
+    listOrganizations(session, { withOnHold: true }),
   ]);
   let companies: CompanyListItem[] = mine.ok ? mine.value : [];
   if (context.organization !== null && companies.every((item) => !item.current)) {
@@ -200,6 +217,11 @@ export async function AccountCompaniesPage({ pausedNotice = false }: { pausedNot
         {pausedNotice ? (
           <InlineAlert tone="warning">
             <span data-testid="paused-notice">{t("pausedNotice")}</span>
+          </InlineAlert>
+        ) : null}
+        {refusedNotice ? (
+          <InlineAlert tone="warning">
+            <span data-testid="refused-notice">{t("refusedNotice")}</span>
           </InlineAlert>
         ) : null}
         <CompanyList items={companies} enter={switchOrganizationAction} />

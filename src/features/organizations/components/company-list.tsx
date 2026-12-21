@@ -29,6 +29,8 @@ export interface CompanyListItem {
   agencyName?: string | null;
   /** A client space its agency paused: grey, marked, and it cannot be entered. */
   paused?: boolean;
+  /** That company suspended the person: marked, with the way to come back. */
+  onHold?: boolean;
 }
 
 /**
@@ -116,6 +118,14 @@ export function CompanyList({
               </div>
               {item.suspended === true ? (
                 <Badge tone="warning">{t("suspended")}</Badge>
+              ) : item.onHold === true ? (
+                <span className="inline-flex items-center gap-1" data-testid="company-on-hold">
+                  <Badge tone="warning">{t("onHold")}</Badge>
+                  <InfoTip
+                    label={t("onHoldAbout", { name: item.name })}
+                    help={t("onHoldHelp", { name: item.name })}
+                  />
+                </span>
               ) : item.paused === true ? (
                 <span className="inline-flex items-center gap-1" data-testid="company-paused">
                   <Badge tone="neutral">{t("paused")}</Badge>

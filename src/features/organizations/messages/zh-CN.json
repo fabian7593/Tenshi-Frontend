@@ -57,7 +57,8 @@
       "suspendedBody": "在平台重新启用之前，任何人都无法进入。",
       "suspendedReason": "原因：{reason}",
       "goOn": "继续留在{company}",
-      "goHome": "前往首页"
+      "goHome": "前往首页",
+      "yours": "你的公司"
     },
     "invitation": {
       "title": "你收到一个邀请",
@@ -89,7 +90,11 @@
       "pausedHelpAgency": "{agency}暂停了此客户空间。在{agency}恢复之前，任何人都无法进入。没有删除任何内容。",
       "pausedNotice": "该客户空间已被代理机构暂停，因此你现在无法进入。没有删除任何内容：请联系代理机构恢复。",
       "pendingTitle": "待处理的邀请",
-      "none": "你没有待处理的邀请。"
+      "none": "你没有待处理的邀请。",
+      "onHold": "访问已停用",
+      "onHoldAbout": "为什么无法进入{name}",
+      "onHoldHelp": "{name}的管理者停用了你的访问权限。你在那里的工作会保留。请联系对方恢复。",
+      "refusedNotice": "现在无法进入该公司：你的访问权限已更改，或该公司已关闭。以下是你目前的公司。"
     },
     "settings": {
       "title": "公司设置",

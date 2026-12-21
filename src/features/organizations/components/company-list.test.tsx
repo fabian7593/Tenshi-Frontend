@@ -97,6 +97,21 @@ describe("CompanyList", () => {
     expect(screen.getByRole("button", { name: "Enter Globex" })).toBeInTheDocument();
   });
 
+  it("marks a company that suspended the person, says whom to ask and offers no Enter", async () => {
+    const { user } = renderIntl(
+      <CompanyList
+        items={[{ id: "l", name: "Luna", role: "member", current: false, onHold: true }]}
+        enter={vi.fn(() => Promise.resolve())}
+      />,
+    );
+    expect(screen.getByTestId("company-on-hold")).toHaveTextContent("Access suspended");
+    expect(screen.queryByRole("button", { name: "Enter Luna" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Why you cannot enter Luna" }));
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Someone who runs Luna suspended your access.",
+    );
+  });
+
   it("has no search for a few companies, and a search plus pages of 20 for many", async () => {
     const { user, unmount } = renderIntl(
       <CompanyList items={items} enter={vi.fn(() => Promise.resolve())} />,

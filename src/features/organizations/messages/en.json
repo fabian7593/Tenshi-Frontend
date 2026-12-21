@@ -57,7 +57,8 @@
       "suspendedBody": "Nobody can enter it until the platform reactivates it.",
       "suspendedReason": "Reason: {reason}",
       "goOn": "Stay in {company}",
-      "goHome": "Go to the start page"
+      "goHome": "Go to the start page",
+      "yours": "Your companies"
     },
     "invitation": {
       "title": "You have an invitation",
@@ -89,7 +90,11 @@
       "pausedHelpAgency": "{agency} paused this client space. Nobody can enter it until {agency} resumes it. Nothing was deleted.",
       "pausedNotice": "That client space is paused by its agency, so you cannot enter it now. Nothing was deleted: ask the agency to resume it.",
       "pendingTitle": "Pending invitations",
-      "none": "You have no pending invitations."
+      "none": "You have no pending invitations.",
+      "onHold": "Access suspended",
+      "onHoldAbout": "Why you cannot enter {name}",
+      "onHoldHelp": "Someone who runs {name} suspended your access. Your work there is kept. Ask them to give it back.",
+      "refusedNotice": "You cannot enter that company now: your access changed, or the company closed. These are your companies today."
     },
     "settings": {
       "title": "Company settings",

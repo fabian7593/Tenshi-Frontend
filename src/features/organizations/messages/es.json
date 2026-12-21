@@ -57,7 +57,8 @@
       "suspendedBody": "Nadie puede entrar hasta que la plataforma la reactive.",
       "suspendedReason": "Motivo: {reason}",
       "goOn": "Seguir en {company}",
-      "goHome": "Ir a la página de inicio"
+      "goHome": "Ir a la página de inicio",
+      "yours": "Tus empresas"
     },
     "invitation": {
       "title": "Tienes una invitación",
@@ -89,7 +90,11 @@
       "pausedHelpAgency": "{agency} pausó este espacio de cliente. Nadie puede entrar hasta que {agency} lo reanude. No se borró nada.",
       "pausedNotice": "Ese espacio de cliente está en pausa por su agencia, así que ahora no puedes entrar. No se borró nada: pide a la agencia que lo reanude.",
       "pendingTitle": "Invitaciones pendientes",
-      "none": "No tienes invitaciones pendientes."
+      "none": "No tienes invitaciones pendientes.",
+      "onHold": "Acceso suspendido",
+      "onHoldAbout": "Por qué no puedes entrar a {name}",
+      "onHoldHelp": "Alguien que administra {name} suspendió tu acceso. Tu trabajo ahí se conserva. Pídele que lo reactive.",
+      "refusedNotice": "Ahora no puedes entrar a esa empresa: tu acceso cambió o la empresa cerró. Estas son tus empresas hoy."
     },
     "settings": {
       "title": "Ajustes de la empresa",
@@ -152,7 +157,7 @@
       "title": "Miembros",
       "search": "Buscar miembros",
       "you": "Tú",
-      "suspended": "Suspendido",
+      "suspended": "Acceso suspendido",
       "pausedByPlan": "En pausa por el plan",
       "pausedByPlanAbout": "Sobre en pausa por el plan",
       "pausedByPlanHelp": "El plan de la empresa se achicó y esta persona quedó en pausa. No ocupa asiento y no se borra nada suyo. Vuelve sola cuando el plan crezca, o reactívala si hay un asiento libre.",
@@ -204,9 +209,9 @@
       },
       "suspend": {
         "title": "¿Suspender a {name} en {company}?",
-        "body": "{name} no podrá entrar a {company} hasta que lo reactives. Su rol y su trabajo se conservan y su asiento queda libre para otra persona.",
+        "body": "{name} no podrá entrar a {company} hasta que reactives su acceso. Su rol y su trabajo se conservan y su asiento queda libre para otra persona.",
         "confirm": "Suspender",
-        "done": "{name} quedó suspendido en {company}."
+        "done": "El acceso de {name} a {company} quedó suspendido."
       }
     },
     "transfer": {
@@ -434,7 +439,7 @@
         },
         "status": {
           "active": "Activo",
-          "suspended": "Suspendido",
+          "suspended": "Acceso suspendido",
           "removed": "Quitado"
         },
         "empty": {

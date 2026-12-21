@@ -172,7 +172,7 @@ describe("organizations", () => {
         { organization_id: "o6", name: "Odd", kind: "reseller", agency: "nope" },
       ]),
     );
-    const plain = { kind: "standard", agencyName: null, paused: false };
+    const plain = { kind: "standard", agencyName: null, paused: false, onHold: false };
     expect(await listOrganizations(session())).toEqual({
       ok: true,
       value: [
@@ -218,6 +218,7 @@ describe("organizations", () => {
           kind: "client",
           agencyName: "Initech",
           paused: true,
+          onHold: false,
         },
         {
           id: "o5",
@@ -243,6 +244,20 @@ describe("organizations", () => {
       ],
     });
     expect(lastCall().url).toBe("http://backend.internal:3000/me/organizations");
+  });
+
+  it("asks for the companies that suspended the person only where a page says why", async () => {
+    arrange();
+    fetchMock.mockResolvedValue(
+      envelopeOf([{ organization_id: "o7", name: "Luna", status: "active", on_hold: true }]),
+    );
+    const listed = await listOrganizations(session(), { withOnHold: true });
+    expect(listed.ok && listed.value[0]).toMatchObject({
+      id: "o7",
+      onHold: true,
+      suspended: false,
+    });
+    expect(lastCall().url).toBe("http://backend.internal:3000/me/organizations?on_hold=true");
   });
 
   it("enters an organization and returns the new tokens", async () => {

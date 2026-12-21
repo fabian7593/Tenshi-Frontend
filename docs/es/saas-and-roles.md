@@ -163,6 +163,12 @@ ve, ni siquiera en el selector. Ocultar y deshabilitar es comodidad: el backend 
 **No hay botón para borrar** (una empresa se cierra, nunca se borra) **ni botón para agregar gente** (la gente entra solo
 por invitación; soporte entra a la empresa).
 
+**Qué ve una persona suspendida.** Recibe un correo. En **Mi cuenta > Empresas** y en la pantalla de bienvenida esa empresa
+dice **Acceso suspendido**, con una (i) que explica que alguien que la administra suspendió el acceso y que su trabajo se
+conserva; no tiene **Entrar** (la web pide `GET /me/organizations?on_hold=true`; el selector de empresa nunca la muestra). Si
+el acceso vuelve con la sesión abierta, la pantalla de bienvenida lista sus empresas con **Entrar**. Elegir una empresa a la
+que ya no puede entrar (la quitaron, cerró) lleva a **Mi cuenta > Empresas** con un aviso y la lista al día.
+
 **Cómo se ve una empresa suspendida para su gente.** Nadie puede entrar. En el selector y en **Mi cuenta > Empresas**
 muestra la marca **Suspendida** y no se puede elegir; el dueño además lee el motivo. Si alguien estaba adentro cuando se
 suspendió, su siguiente petición lo saca (el backend cierra las sesiones y responde `organization_suspended` a un token

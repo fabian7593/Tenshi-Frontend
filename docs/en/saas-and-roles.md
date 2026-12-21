@@ -164,6 +164,12 @@ not even in the switcher. Hiding and disabling are a comfort: the backend checks
 There is **no delete button** (a company is closed, never deleted) and **no "add person" button** (people join by
 invitation only; support enters the company instead).
 
+**What a suspended person sees.** They get an email. In **My account > Companies** and on the welcome screen that company
+shows **Access suspended**, with an (i) that says someone who runs it suspended the access and the work is kept; it has no
+**Enter** (the web asks `GET /me/organizations?on_hold=true`; the switcher never lists it). If the access comes back while
+they are signed in, the welcome screen lists their companies with **Enter**. Choosing a company they can no longer enter
+(removed, closed) leads to **My account > Companies** with a notice and the list as it is now.
+
 **What a suspended company looks like for its people.** Nobody can enter it. In the switcher and in **My account >
 Companies** it shows the mark **Suspended** and cannot be chosen; the owner also reads the reason. If a person was inside
 when it was suspended, their next request takes them out (the backend ends the sessions and answers

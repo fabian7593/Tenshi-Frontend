@@ -357,7 +357,9 @@ describe("switchOrganizationAction", () => {
   it("does not touch the session when the backend refuses", async () => {
     mocks.readSession.mockResolvedValue(session);
     mocks.enterOrganization.mockResolvedValue({ ok: false, error: http(404) });
-    expect(await redirectOf(switchOrganizationAction("o9"))).toBe("REDIRECT /app");
+    expect(await redirectOf(switchOrganizationAction("o9"))).toBe(
+      "REDIRECT /account/companies?refused=1",
+    );
     expect(mocks.write.writeSessionCookie).not.toHaveBeenCalled();
   });
 });

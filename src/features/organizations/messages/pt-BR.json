@@ -57,7 +57,8 @@
       "suspendedBody": "Ninguém pode entrar até a plataforma reativá-la.",
       "suspendedReason": "Motivo: {reason}",
       "goOn": "Continuar em {company}",
-      "goHome": "Ir para a página inicial"
+      "goHome": "Ir para a página inicial",
+      "yours": "Suas empresas"
     },
     "invitation": {
       "title": "Você tem um convite",
@@ -89,7 +90,11 @@
       "pausedHelpAgency": "{agency} pausou este espaço do cliente. Ninguém pode entrar até {agency} reativá-lo. Nada foi apagado.",
       "pausedNotice": "Esse espaço do cliente foi pausado pela agência, então você não pode entrar agora. Nada foi apagado: peça à agência para reativá-lo.",
       "pendingTitle": "Convites pendentes",
-      "none": "Você não tem convites pendentes."
+      "none": "Você não tem convites pendentes.",
+      "onHold": "Acesso suspenso",
+      "onHoldAbout": "Por que você não pode entrar em {name}",
+      "onHoldHelp": "Alguém que administra {name} suspendeu o seu acesso. Seu trabalho lá foi mantido. Peça para reativá-lo.",
+      "refusedNotice": "Agora você não pode entrar nessa empresa: seu acesso mudou ou a empresa foi encerrada. Estas são as suas empresas hoje."
     },
     "settings": {
       "title": "Configurações da empresa",
@@ -152,7 +157,7 @@
       "title": "Membros",
       "search": "Buscar membros",
       "you": "Você",
-      "suspended": "Suspenso",
+      "suspended": "Acesso suspenso",
       "pausedByPlan": "Pausado pelo plano",
       "pausedByPlanAbout": "Sobre pausado pelo plano",
       "pausedByPlanHelp": "O plano da empresa diminuiu, então esta pessoa foi pausada. Ela não ocupa assento e nada dela é apagado. Ela volta sozinha quando o plano crescer, ou reative-a se houver um assento livre.",
@@ -206,7 +211,7 @@
         "title": "Suspender {name} em {company}?",
         "body": "{name} não poderá entrar em {company} até você reativar o acesso. A função e o trabalho continuam, e o assento fica livre para outra pessoa.",
         "confirm": "Suspender",
-        "done": "{name} foi suspenso em {company}."
+        "done": "O acesso de {name} a {company} foi suspenso."
       }
     },
     "transfer": {
@@ -434,7 +439,7 @@
         },
         "status": {
           "active": "Ativo",
-          "suspended": "Suspenso",
+          "suspended": "Acesso suspenso",
           "removed": "Removido"
         },
         "empty": {
