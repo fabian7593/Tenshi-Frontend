@@ -330,6 +330,9 @@
       "filterField": "項目",
       "filterHow": "比較",
       "filterValue": "値",
+      "noMatch": "一致するものがありません。",
+      "search": "検索",
+      "pick": "選択",
       "op": {
         "is": "が次と同じ",
         "is_not": "が次と違う",

@@ -330,6 +330,9 @@
       "filterField": "Campo",
       "filterHow": "Comparación",
       "filterValue": "Valor",
+      "noMatch": "Nada coincide.",
+      "search": "Buscar",
+      "pick": "Elige",
       "op": {
         "is": "es",
         "is_not": "no es",

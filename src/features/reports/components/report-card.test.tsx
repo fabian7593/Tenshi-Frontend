@@ -3,6 +3,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
 import { catalog, query, result } from "../../../../test/reports";
+import type { ReportFilter } from "../rules";
+import { useReportTexts } from "../use-report-texts";
 import { QueryForm } from "./query-form";
 import { ReportCard } from "./report-card";
 import { ReportFigure } from "./report-figure";
@@ -97,9 +99,50 @@ describe("the drawing of an answer", () => {
     expect(screen.getByTestId("figure-number")).not.toHaveTextContent("—");
   });
 
+  it("along the time: one date alone is a column, not a dot in the air; two are a line", () => {
+    const byMonth = (months: string[]) =>
+      result({
+        chart: "line",
+        columns: [
+          { ...result().columns[0]!, key: "joined:month", type: "date", grain: "month" },
+          result().columns[1]!,
+        ],
+        rows: months.map((month) => [month, 4]),
+      });
+    const { container, unmount } = renderIntl(
+      <ReportFigure result={byMonth(["2026-12"])} title="By month" />,
+    );
+    expect(container.querySelector("circle")).toBeNull();
+    expect(container.querySelector('path[fill="var(--accent)"]')).not.toBeNull();
+    unmount();
+    const two = renderIntl(
+      <ReportFigure result={byMonth(["2026-11", "2026-12"])} title="By month" />,
+    );
+    expect(two.container.querySelector('path[fill="var(--accent)"]')).toBeNull();
+  });
+
   it("without rows it says that there is nothing, not an empty drawing", () => {
     renderIntl(<ReportFigure result={result({ rows: [] })} title="People by role" />);
     expect(screen.queryByTestId("figure-bars")).toBeNull();
+  });
+});
+
+describe("the query of an answer in one line", () => {
+  function Line({ filters }: { filters: ReportFilter[] }) {
+    return (
+      <p>
+        {useReportTexts().queryLine(query({ groups: ["role"], filters }), catalog.datasets[0]!)}
+      </p>
+    );
+  }
+
+  it("writes its conditions in words, never a code; when they are many it counts them", () => {
+    const role: ReportFilter = { field: "role", op: "is", value: ["owner", "member"] };
+    const day: ReportFilter = { field: "joined", op: "gte", value: "2026-12-01" };
+    renderIntl(<Line filters={[role, day]} />);
+    expect(screen.getByText(/Role is Owner, Member · Joined is from Dec 1, 2026/)).toBeVisible();
+    renderIntl(<Line filters={[role, day, day]} />);
+    expect(screen.getByText(/3 filters|3 conditions/)).toBeVisible();
   });
 });
 

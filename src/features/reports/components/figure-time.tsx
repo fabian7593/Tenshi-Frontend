@@ -73,7 +73,8 @@ export function FigureTime({ result, alt }: { result: ReportResult; alt: string 
     HEIGHT - BOTTOM - (Math.max(0, value) / top) * (HEIGHT - TOP - BOTTOM);
   const labels = dates.map((date) => texts.dayText(date));
   const every = Math.max(1, Math.ceil((Math.max(...labels.map(widthOf), 1) + 14) / slot));
-  const bars = result.chart === "bar";
+  // One date alone has no line: a dot in the air says nothing, a column does
+  const bars = result.chart === "bar" || (dates.length === 1 && series.length === 1);
   const thick = Math.min(24, Math.max(1, slot - 2));
 
   const valueAt = (one: ChartSeries, index: number): string => {

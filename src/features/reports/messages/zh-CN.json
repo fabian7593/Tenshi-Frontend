@@ -330,6 +330,9 @@
       "filterField": "字段",
       "filterHow": "比较方式",
       "filterValue": "值",
+      "noMatch": "没有匹配项。",
+      "search": "搜索",
+      "pick": "选择",
       "op": {
         "is": "等于",
         "is_not": "不等于",

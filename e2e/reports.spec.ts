@@ -50,7 +50,7 @@ test.describe("the dashboards (step 6)", () => {
   }) => {
     await signIn(page, USERS.owner);
     await open(page, "/reports");
-    await expect(page.getByText("Make your first dashboard")).toBeVisible();
+    await expect(page.getByText("You have no reports of your own yet")).toBeVisible();
     await expectNoViolations(page, "dashboards");
     await page.getByRole("link", { name: "The team" }).click();
     await expect(page).toHaveURL(/\/reports\/team$/);
@@ -241,7 +241,7 @@ test.describe("the dashboards (step 6)", () => {
     await signIn(page, USERS.owner);
     await open(page, "/reports/team");
     await expect(page.getByTestId("board-grid")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Dashboards" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0);
     const calls = await mockCalls(request);
     expect(calls.filter((call) => call.path.startsWith("/reports/"))).toEqual([]);
   });
@@ -264,7 +264,7 @@ test.describe("the dashboards (step 6)", () => {
     await card.getByTestId("report-card-save").click();
     await page.getByTestId("save-chart-name").fill("From the chat");
     await page.getByTestId("save-chart-save").click();
-    await page.getByRole("link", { name: "Open the dashboard" }).click();
+    await page.getByRole("link", { name: "Open the report" }).click();
     await expect(page).toHaveURL(/\/reports\/1$/);
     await expect(page.getByTestId("widget-w1")).toContainText("People who joined each month");
   });

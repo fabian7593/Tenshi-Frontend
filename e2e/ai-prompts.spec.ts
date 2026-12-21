@@ -50,9 +50,14 @@ test.describe("the prompts of the AI (step 8)", () => {
     await open(page, LIST);
     await page.getByTestId("prompt-new").click();
     const dialog = dialogOf(page);
-    await dialog.getByRole("textbox", { name: "Identifier" }).fill("support.reply");
+    // The identifier comes from the name; the developer may write another one, folded
+    await dialog.getByRole("textbox", { name: "Name", exact: true }).fill("Sales welcome");
+    await dialog.getByRole("button", { name: "For the developer" }).click();
+    const identifier = dialog.getByRole("textbox", { name: "Identifier" });
+    await expect(identifier).toHaveValue("sales_welcome");
+    await identifier.fill("support.reply");
     await dialog.getByTestId("prompt-save").click();
-    await expect(dialog).toContainText("There is already a prompt with this identifier");
+    await expect(dialog).toContainText("There is already a prompt with this name");
     await dialog.getByRole("textbox", { name: "Identifier" }).fill("sales.welcome");
     await expect(dialog).toContainText("In the list: Sales welcome");
     await dialog.getByRole("textbox", { name: "What it is for" }).fill("Says hello to a customer");

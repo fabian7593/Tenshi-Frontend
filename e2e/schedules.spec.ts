@@ -153,7 +153,7 @@ test.describe("what runs by itself (step 6b)", () => {
     await page.getByRole("button", { name: "Run now: The team" }).click();
     await expect(card.getByTestId("schedule-run-status")).toHaveText("In line");
     await expect(card.getByTestId("schedule-run-status")).toHaveText("Done", { timeout: 15_000 });
-    await expect(card.getByRole("link", { name: "Open the dashboard" })).toHaveAttribute(
+    await expect(card.getByRole("link", { name: "Open the report" })).toHaveAttribute(
       "href",
       "/reports/team",
     );
