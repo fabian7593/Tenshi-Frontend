@@ -77,7 +77,7 @@ test.describe("the sources in the chat (/ai/chat)", () => {
     await expect(chip.getByTestId("chat-attachment-save")).toBeVisible({ timeout: 15_000 });
     await chip.getByTestId("chat-attachment-save").click();
     await expect(
-      page.getByText("Supplier contract.md is now in the sources of the company.").first(),
+      page.getByText("Supplier contract.md is now in the sources.").first(),
     ).toBeVisible();
     await expect(page.getByTestId("chat-attachment")).toHaveCount(0);
   });

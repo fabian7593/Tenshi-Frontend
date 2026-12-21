@@ -31,6 +31,6 @@ describe("the files of a company without any", () => {
   it("tells who may only read them who adds them, not to add them", () => {
     draw(false);
     expect(screen.queryByText(/Add the ones the AI should know/)).toBeNull();
-    expect(screen.getByText(/Whoever manages the company adds/)).toBeInTheDocument();
+    expect(screen.getByText(/Whoever manages the sources adds/)).toBeInTheDocument();
   });
 });

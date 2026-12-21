@@ -16,6 +16,8 @@ import {
 import {
   extractionProblem,
   fileKindOf,
+  HEAD_BYTES,
+  looksLikeItsName,
   pagesOf,
   type FailReason,
   type SourceLimits,
@@ -67,12 +69,16 @@ export function useAddSource(canShare: boolean) {
   const errors = useErrorText();
   const [flow, setFlow] = useState<AddFlow>({ step: "idle" });
   const [shareNew, setShareNew] = useState(false);
+  /** What went wrong with the last file: it stays beside the box until the next one, not in a notice that goes away. */
+  const [problem, setProblem] = useState<string | null>(null);
   const cancelled = useRef(false);
   const stopped = () => cancelled.current;
+  const named = useRef("");
 
   const fail = (reason: FailReason | null, view?: ErrorView) => {
     setFlow({ step: "idle" });
-    toast({ tone: "danger", title: reason === null ? errors.text(view) : t(`why.${reason}`) });
+    const why = reason === null ? errors.text(view) : t(`why.${reason}`);
+    setProblem(t("files.failed", { name: named.current, why }));
   };
 
   const failedUpload = async (response: Response) => {
@@ -130,10 +136,23 @@ export function useAddSource(canShare: boolean) {
   };
 
   const begin = async (file: File) => {
+    named.current = file.name;
+    setProblem(null);
     const kind = fileKindOf(file.name);
     if (kind === null) {
       fail("type");
       return;
+    }
+    if (file.size === 0) {
+      fail("empty");
+      return;
+    }
+    if (kind === "extracted") {
+      const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer());
+      if (!looksLikeItsName(file.name, head)) {
+        fail("notWhatItSays");
+        return;
+      }
     }
     cancelled.current = false;
     const item: UploadItem = {
@@ -189,5 +208,5 @@ export function useAddSource(canShare: boolean) {
     setFlow({ step: "idle" });
   };
 
-  return { flow, begin, accept, cancel, shareNew, setShareNew };
+  return { flow, begin, accept, cancel, shareNew, setShareNew, problem };
 }

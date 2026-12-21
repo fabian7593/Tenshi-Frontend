@@ -101,7 +101,7 @@ Con el módulo `rag`, sobre la caja de la pregunta:
 | **Usa: …**                 | Lo que usa la pregunta: **Nuestros archivos** (las fuentes de la empresa, citadas), **Conocimiento general** (lo que sabe el modelo) y **Web** (una búsqueda en la web, citada con su enlace). Abre tres interruptores; mira [Lo que usa la IA](#lo-que-usa-la-ia).                                                                                                                                                    |
 | Una cita abierta           | Un número (`[1]`) o una fuente de la lista abre una ventana con el archivo y el párrafo que la IA leyó ahí, para poder revisar la respuesta. Un archivo de la agencia o uno adjunto lo dice; un archivo de las fuentes enlaza a **Fuentes**.                                                                                                                                                                           |
 | Nada en las fuentes        | Con **Solo los archivos**, cuando las fuentes no tienen nada sobre la pregunta no se llama al modelo: no se cobra ni se guarda nada. El chat lo dice y ofrece **Responder con lo que sabe** (la misma pregunta con el conocimiento general; no cuando la empresa lo mantiene apagado) y **Agregar un archivo** (`/ai/sources`).                                                                                        |
-| Una empresa sin archivos   | 3.2.5: con **Nuestros archivos** encendido y ningún archivo en la empresa (ni uno que comparta su agencia), el chat dice **Esta empresa todavía no tiene archivos** antes de una pregunta, con **Agregar un archivo** para quien puede agregarlos, o a quién pedírselo.                                                                                                                                                |
+| Una empresa sin archivos   | 3.2.5: con **Nuestros archivos** encendido y ningún archivo en la empresa (ni uno que comparta su agencia), el chat dice **Todavía no hay archivos** antes de una pregunta, con **Agregar un archivo** para quien puede agregarlos, o a quién pedírselo.                                                                                                                                                |
 | **Adjuntar un archivo**    | Un PDF, Word, TXT o Markdown solo para esta conversación (no llena las fuentes ni cuenta en el plan). El primer archivo de un chat nuevo empieza la conversación, con su nombre. Dice **En espera**, luego **Leyendo**, y queda listo; los adjuntos se leen siempre, use lo que use el chat. Si prepararlo cuesta créditos, el chat pregunta antes. Una conversación guarda como máximo `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | El nombre de un adjunto    | Abre lo que la IA lee de él, y **Descargar** se lleva el archivo. Solo puede el dueño de la conversación: mira [abrir y descargar un archivo](#abrir-y-descargar-un-archivo).                                                                                                                                                                                                                                          |
 | **Guardar en las fuentes** | En un adjunto listo, para quien puede llenar las fuentes (`rag.manage` en una empresa, con `rag.create`): sale de la conversación y toda la empresa lo lee, dentro de los límites del plan.                                                                                                                                                                                                                            |
@@ -411,11 +411,16 @@ esos, así que una pregunta cuesta casi lo mismo con 2 archivos que con 200.
 - **Agregar un archivo**: arrástralo o elígelo. Un TXT o Markdown se lee aquí; un PDF o Word sube por la web (el token
   nunca llega al navegador) y primero se lee su texto. Antes de agregarlo, una ventana muestra su tamaño en páginas,
   cuánto cuesta **prepararlo para la IA** (**Gratis** con el modelo local), cuánto cuesta luego cada pregunta y el espacio
-  que te queda. No se gasta nada hasta **Agregar**.
+  que te queda. No se gasta nada hasta **Agregar**. El archivo más grande es el del plan (un megabyte son 1024 × 1024
+  bytes, como los cuenta el backend).
+- Un archivo que no se puede agregar dice por qué junto al recuadro, y la línea se queda hasta el siguiente archivo: uno
+  vacío, o uno que no es de verdad un PDF ni un Word (un programa renombrado), se rechaza antes de subir; uno dañado, con
+  contraseña o un escaneo sin texto, cuando ya se leyó.
 - Cada archivo dice su estado en palabras: **En espera**, **Leyendo**, **Lista**, **Falló** (con qué hacer). La lista
   vuelve a preguntar sola mientras se lee un archivo.
 - El nombre de un archivo lo abre, y la flecha de su fila lo descarga: [más abajo](#abrir-y-descargar-un-archivo).
-- **Quitar** pregunta antes y no se puede deshacer: el archivo sale de las búsquedas y su texto no se guarda. Agregar,
+- **Quitar** pregunta antes y no se puede deshacer: el archivo sale de las búsquedas, su texto no se guarda y el archivo
+  subido se borra del almacenamiento (salvo que otra fuente todavía lo lea). Agregar,
   quitar y compartir piden `rag.manage` en una empresa (el dueño y el admin); los demás solo ven la lista.
 - Una agencia comparte un archivo con sus espacios de cliente (el interruptor de la columna **Con tus clientes**, o la
   casilla de la ventana); un espacio de cliente los ve aparte, **Compartidos por la agencia**, en solo lectura: la gente
@@ -565,7 +570,8 @@ plantilla trae dos de muestra (`AI.AGENTS.SAMPLES`):
 | **Resumir una reunión**       | las notas o la transcripción | los acuerdos, y las tareas con quién y para cuándo                          |
 
 **Agentes** (`/ai/agents`) muestra los que puedes arrancar, cada uno con cuántos créditos usa más o menos y si pide
-aprobación. Uno cuyo modelo no pasó su examen no se puede arrancar, y dice por qué.
+aprobación. Uno cuyo modelo no pasó su examen no se puede arrancar, y dice por qué. Cuando el plan no trae agentes,
+**Agentes** y **Ejecuciones** dicen los dos **Los agentes no están en tu plan**, con **Cambiar de plan** para quien lo paga.
 
 **Arrancar uno, paso a paso.** La dueña quiere el acta de una reunión.
 

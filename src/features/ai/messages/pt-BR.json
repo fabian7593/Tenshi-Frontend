@@ -139,7 +139,7 @@
         "reading": "Lendo {name}…",
         "remove": "Remover {name}",
         "save": "Salvar nas fontes",
-        "saved": "{name} agora está nas fontes da empresa.",
+        "saved": "{name} agora está nas fontes.",
         "full": "Esta conversa já tem todos os arquivos que pode guardar. Remova um primeiro.",
         "costTitle": "Anexar {name}?",
         "costBody": "Prepará-lo para a IA custa {count, plural, one {# crédito} other {# créditos}}. Só esta conversa o lê.",
@@ -168,9 +168,9 @@
         "general": "Responder com o que sabe"
       },
       "noFiles": {
-        "title": "Esta empresa ainda não tem arquivos",
-        "body": "Enquanto não houver arquivos, a IA não pode responder com os dados da sua empresa.",
-        "askAdmin": "Peça a quem administra a empresa para adicionar os arquivos."
+        "title": "Ainda não há arquivos",
+        "body": "Enquanto não houver arquivos, a IA não pode responder com os seus próprios dados.",
+        "askAdmin": "Peça a quem administra as fontes para adicionar os arquivos."
       },
       "context": {
         "label": "{short} {percent}: quanto desta conversa está cheio",
@@ -307,6 +307,7 @@
         "agency": "Da agência (somente leitura)",
         "mine": "As minhas",
         "mineHint": "Só você as recebe, em todas as suas empresas: como você gosta das respostas.",
+        "mineHintSingle": "Só você as recebe: como você gosta das respostas.",
         "count": "{chars} de {max} caracteres",
         "spacePlaceholder": "Por exemplo: somos uma padaria em Heredia; responda com um tom próximo e nunca prometa prazos de entrega.",
         "agencyPlaceholder": "Por exemplo: somos uma agência de marketing; escreva com um tom profissional e nunca prometa os resultados de uma campanha.",
@@ -332,17 +333,19 @@
         "full": "Você chegou aos arquivos do seu plano. Remova um ou mude para um plano maior para adicionar mais.",
         "adding": "Adicionando…",
         "reading": "Lendo o arquivo…",
+        "failed": "«{name}» não foi adicionado. {why}",
         "empty": "Ainda não há arquivos. Adicione os que a IA deve conhecer: preços, políticas, manuais.",
-        "emptyRead": "Ainda não há arquivos. Quem administra a empresa adiciona os que a IA deve conhecer.",
+        "emptyRead": "Ainda não há arquivos. Quem administra as fontes adiciona os que a IA deve conhecer.",
         "fromAgency": "Compartilhados pela agência (somente leitura)"
       },
       "why": {
-        "unreadable": "Não foi possível ler o arquivo: está danificado ou tem senha.",
-        "noText": "Não foi possível ler o arquivo: parece uma foto ou um escaneamento, sem texto.",
+        "unreadable": "Não foi possível ler o arquivo: está danificado ou tem senha. Tire a senha ou salve de novo e envie outra vez.",
+        "noText": "Não foi possível ler o arquivo: parece uma foto ou um escaneamento, sem texto. Salve com o texto (por exemplo, pelo Word) e envie de novo.",
         "notPrepared": "Não foi possível prepará-lo para a IA. Remova e adicione de novo.",
         "type": "Somente arquivos PDF, Word, TXT ou Markdown.",
-        "tooLarge": "O arquivo é maior do que o seu plano permite.",
-        "empty": "O arquivo está vazio."
+        "tooLarge": "O arquivo é maior do que o seu plano permite. Escolha um menor.",
+        "empty": "O arquivo está vazio. Escolha outro.",
+        "notWhatItSays": "Não é de verdade um PDF nem um Word, mesmo que o nome diga isso. Abra no programa dele, salve como PDF e envie de novo."
       },
       "added": "{name} foi adicionado. A IA poderá usá-lo em instantes.",
       "removed": "{name} foi removido.",

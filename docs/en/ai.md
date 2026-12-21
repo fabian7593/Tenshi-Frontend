@@ -99,7 +99,7 @@ With the module `rag`, over the box of the question:
 | **Uses: …**                  | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
 | A citation opened            | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
 | Nothing in the sources       | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
-| A company with no files      | 3.2.5: with **Our files** on and no file in the company (nor one its agency shares), the chat says **This company has no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                           |
+| A company with no files      | 3.2.5: with **Our files** on and no file in the company (nor one its agency shares), the chat says **There are no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                           |
 | **Attach a file**            | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | The name of an attached file | Opens what the AI reads of it, and **Download** takes the file. Only the owner of the conversation may: see [opening and downloading a file](#opening-and-downloading-a-file).                                                                                                                                                                                                                                                 |
 | **Save in the sources**      | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
@@ -405,11 +405,16 @@ only those, so a question costs about the same with 2 files or 200.
 - **Add a file**: drag it or choose it. A TXT or Markdown file is read here; a PDF or Word file goes up through the web
   (the token never reaches the browser) and its text is read first. Before adding it, a window shows its size in pages,
   what **preparing it for the AI** costs (**Free** with the local model), what each question then costs and the space
-  left. Nothing is spent until **Add**.
+  left. Nothing is spent until **Add**. The largest file is the one of the plan (a megabyte is 1024 × 1024 bytes, as the
+  backend counts it).
+- A file that cannot be added says why beside the box, and the line stays until the next file: an empty file, or one that
+  is not really a PDF or a Word file (a renamed program), is refused before it goes up; a damaged one, one with a
+  password or a scan without text, once it was read.
 - Each file says its state in words: **Waiting**, **Reading**, **Ready**, **Failed** (with what to do). The list asks
   again by itself while a file is being read.
 - The name of a file opens it, and the arrow of its row downloads it: [below](#opening-and-downloading-a-file).
-- **Remove** asks first and cannot be undone: the file leaves the searches, and its text is not kept. Adding, removing and
+- **Remove** asks first and cannot be undone: the file leaves the searches, its text is not kept, and the uploaded file
+  is deleted from the storage (unless another source still reads it). Adding, removing and
   sharing need `rag.manage` in a company (the owner and the admin); the others see the list only.
 - An agency shares a file with its client workspaces (the switch of the column **Shared with clients**, or the box of the
   window); a client workspace sees them apart, **Shared by the agency**, read only: the people of the agency and the
@@ -553,7 +558,8 @@ with the template (`AI.AGENTS.SAMPLES`):
 | **Summarize a meeting**  | the notes or the transcript | the agreements, and the tasks with who and by when                 |
 
 **Agents** (`/ai/agents`) lists the ones you may start, each with about how many credits it uses and whether it asks
-for approval. One whose model did not pass its exam cannot be started, and says why.
+for approval. One whose model did not pass its exam cannot be started, and says why. When the plan has no agents,
+**Agents** and **Runs** both say **Agents are not in your plan**, with **Change plan** for whoever pays it.
 
 **Starting one, step by step.** The owner wants the minutes of a meeting.
 

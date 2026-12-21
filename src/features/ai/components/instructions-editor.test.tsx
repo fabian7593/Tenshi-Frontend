@@ -123,4 +123,11 @@ describe("the instructions of the chat", () => {
       expect(save).toHaveBeenCalledWith({ scope: "person", text: "Short answers." });
     });
   });
+
+  it("without companies there is only mine, and no company is named", () => {
+    renderIntl(<InstructionsEditor initial={view({ space: null })} kind="company" single />);
+    expect(screen.queryByLabelText("Of the company")).toBeNull();
+    expect(screen.getByText("Only you get them: how you like the answers.")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/compan/i);
+  });
 });

@@ -18,9 +18,12 @@ export type SpaceKind = "company" | "agency" | "client";
 export function InstructionsEditor({
   initial,
   kind,
+  single = false,
 }: {
   initial: InstructionsView;
   kind: SpaceKind;
+  /** A SaaS without companies: there is no "in every company" to say. */
+  single?: boolean;
 }) {
   const t = useTranslations("ai.sources.instructions");
   const [view, setView] = useState(initial);
@@ -51,7 +54,7 @@ export function InstructionsEditor({
         <Block
           scope="person"
           label={t("mine")}
-          hint={t("mineHint")}
+          hint={t(single ? "mineHintSingle" : "mineHint")}
           text={view.mine.text}
           maxChars={view.mine.maxChars}
           shared={null}

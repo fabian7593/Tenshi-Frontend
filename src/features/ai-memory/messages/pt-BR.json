@@ -14,7 +14,7 @@
       "switchExample": "Prefiro respostas curtas em tópicos.",
       "explicit": "Ela guarda só o que você pede: escreva “Lembre que…” no chat ou toque em “Lembrar disto” em uma mensagem.",
       "automatic": "Ela guarda o que você pede e, depois de algumas respostas, também um fato curto que percebeu. O chat avisa cada vez, com Desfazer. Cada análise custa alguns créditos.",
-      "never": "Ela nunca guarda senhas, números de cartão ou de documento, e-mails, telefones nem dados de saúde, e nunca compartilha o que guarda com outras pessoas ou empresas.",
+      "never": "Ela nunca guarda senhas, números de cartão ou de documento, e-mails, telefones nem dados de saúde, e nunca compartilha o que guarda com mais ninguém.",
       "companyOff": "Sua empresa desligou a memória, então a IA não lê nem guarda nada agora. O que você guardou fica aqui até você apagar.",
       "listLabel": "O que ela lembra",
       "count": "{count} de {max}",
@@ -30,14 +30,14 @@
     },
     "empty": {
       "title": "A IA ainda não lembra nada sobre você",
-      "body": "Exemplo: escreva “Lembre que prefiro respostas curtas” no chat. Só você vê o que ela guarda; nunca é compartilhado com outras pessoas ou empresas."
+      "body": "Exemplo: escreva “Lembre que prefiro respostas curtas” no chat. Só você vê o que ela guarda; nunca é compartilhado com mais ninguém."
     },
     "form": {
       "addTitle": "Adicionar uma lembrança",
       "editTitle": "Alterar uma lembrança",
       "label": "O que a IA deve lembrar",
       "helpLabel": "Mais sobre o que a IA deve lembrar",
-      "help": "Um fato curto sobre você ou sobre como você gosta de trabalhar. A IA lê antes de cada resposta, em todos os chats desta empresa.",
+      "help": "Um fato curto sobre você ou sobre como você gosta de trabalhar. A IA lê antes de cada resposta nos seus chats.",
       "example": "Trabalho em vendas e prefiro respostas em tópicos.",
       "exampleLabel": "Exemplo",
       "counter": "{count} de {max} caracteres",

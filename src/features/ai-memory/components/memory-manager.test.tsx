@@ -45,7 +45,7 @@ describe("what the AI remembers (the tab of the account)", () => {
   it("is empty with an example, and says it is never shared", () => {
     renderIntl(<MemoryManager initial={view()} companyName="Acme" />);
     expect(screen.getByText("The AI does not remember anything about you yet")).toBeVisible();
-    expect(screen.getByText(/it is never shared with other people or companies/)).toBeVisible();
+    expect(screen.getByText(/it is never shared with anyone else/)).toBeVisible();
     expect(screen.getByText(/they stay in Acme\./)).toBeVisible();
     expect(screen.getByText(/It keeps only what you ask/)).toBeVisible();
   });

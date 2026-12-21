@@ -60,7 +60,9 @@ export function SourcesPanel({
 
   const size = (bytes: number) => formatBytes(bytes, locale);
   const room = limits === null || roomForOneMore(limits);
-  const planBytes = limits?.maxFileMb == null ? SOURCE_ROUTE_CEILING : limits.maxFileMb * 1_000_000;
+  // A megabyte is 1024 × 1024 bytes, as the backend counts it: a plan of 20 MB says "20 MB" and takes 20 MB
+  const planBytes =
+    limits?.maxFileMb == null ? SOURCE_ROUTE_CEILING : limits.maxFileMb * 1024 * 1024;
   const maxBytes = Math.min(SOURCE_ROUTE_CEILING, planBytes);
   const busy = flow.step === "reading" || flow.step === "adding";
   /** "3 of 50", or "3 · no limit" when the plan sets none. */
@@ -115,6 +117,11 @@ export function SourcesPanel({
         ) : (
           <p className="m-0 rounded-md border border-border bg-surface-2 p-3 text-sm">
             {t("files.full")}
+          </p>
+        )}
+        {adding.problem === null || busy ? null : (
+          <p className="m-0 text-sm text-danger" role="alert" data-testid="source-problem">
+            {adding.problem}
           </p>
         )}
         {busy ? (

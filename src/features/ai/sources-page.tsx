@@ -61,6 +61,7 @@ export async function SourcesPage() {
       <div className="flex flex-col gap-4">
         {instructions === null ? null : instructions.ok ? (
           <InstructionsEditor
+            single={context.tenancy === "single"}
             initial={instructions.value}
             kind={owner === "personal" ? "company" : owner}
           />

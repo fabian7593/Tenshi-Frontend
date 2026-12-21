@@ -139,7 +139,7 @@
         "reading": "Reading {name}…",
         "remove": "Remove {name}",
         "save": "Save in the sources",
-        "saved": "{name} is now in the sources of the company.",
+        "saved": "{name} is now in the sources.",
         "full": "This conversation already has all the files it may keep. Remove one first.",
         "costTitle": "Attach {name}?",
         "costBody": "Preparing it for the AI costs {count, plural, one {# credit} other {# credits}}. Only this conversation reads it.",
@@ -168,9 +168,9 @@
         "general": "Answer with what it knows"
       },
       "noFiles": {
-        "title": "This company has no files yet",
-        "body": "Until there are files, the AI cannot answer with the data of your company.",
-        "askAdmin": "Ask whoever runs the company to add the files."
+        "title": "There are no files yet",
+        "body": "Until there are files, the AI cannot answer with your own data.",
+        "askAdmin": "Ask whoever manages the sources to add the files."
       },
       "context": {
         "label": "{short} {percent}: how full this conversation is",
@@ -307,6 +307,7 @@
         "agency": "Of the agency (read only)",
         "mine": "Mine",
         "mineHint": "Only you get them, in every company: how you like the answers.",
+        "mineHintSingle": "Only you get them: how you like the answers.",
         "count": "{chars} of {max} characters",
         "spacePlaceholder": "For example: we are a bakery in Heredia; answer in a friendly tone and never promise delivery times.",
         "agencyPlaceholder": "For example: we are a marketing agency; write in a professional tone and never promise the results of a campaign.",
@@ -332,17 +333,19 @@
         "full": "You reached the files of your plan. Remove one or move to a bigger plan to add more.",
         "adding": "Adding it…",
         "reading": "Reading the file…",
+        "failed": "«{name}» was not added. {why}",
         "empty": "No files yet. Add the ones the AI should know: prices, policies, manuals.",
-        "emptyRead": "No files yet. Whoever manages the company adds the ones the AI must know.",
+        "emptyRead": "No files yet. Whoever manages the sources adds the ones the AI must know.",
         "fromAgency": "Shared by the agency (read only)"
       },
       "why": {
-        "unreadable": "The file could not be read: it is damaged or has a password.",
-        "noText": "The file could not be read: it looks like a photo or a scan, with no text.",
+        "unreadable": "The file could not be read: it is damaged or has a password. Remove the password or save it again, then upload it.",
+        "noText": "The file could not be read: it looks like a photo or a scan, with no text. Save it with its text (for example, from Word) and upload it again.",
         "notPrepared": "It could not be prepared for the AI. Remove it and add it again.",
         "type": "Only PDF, Word, TXT or Markdown files.",
-        "tooLarge": "The file is larger than your plan allows.",
-        "empty": "The file is empty."
+        "tooLarge": "The file is larger than your plan allows. Choose a smaller one.",
+        "empty": "The file is empty. Choose another one.",
+        "notWhatItSays": "It is not really a PDF or a Word file, even if its name says so. Open it in its program, save it as PDF and upload it again."
       },
       "added": "{name} was added. The AI can use it in a moment.",
       "removed": "{name} was removed.",
