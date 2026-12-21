@@ -124,6 +124,10 @@ either, so the checkout does not say who renews it (nor for a [pack of credits](
 A downgrade waits, so it can be undone. While it waits, the Plan tab shows «Changes to Pro on December 27, 2026» with
 the button **Undo the change**. After the day it applied, it is a normal change.
 
+The same plan at another price (Pro by the month to Pro by the year) changes the billing period, not the plan: the dialog
+is titled **Change the billing period of Pro** and says «The new billing period starts when the one you already paid ends.
+Until then nothing changes.», and while it waits the Plan tab says «From January 21, 2027 you pay $70 for Pro.»
+
 ### Going down only when it fits
 
 A smaller paid plan can only be chosen when what the company has today fits in it. Before showing the cards,
