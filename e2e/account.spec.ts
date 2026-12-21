@@ -271,7 +271,8 @@ test("the sidebar collapses to icons and remembers it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visible(page, "button", "Collapse the menu").click();
   await expect(page.getByRole("complementary")).toHaveAttribute("data-collapsed", "true");
-  await expect(page.getByRole("link", { name: "Users" })).toBeVisible();
+  // Icons only, the name stays for screen readers (the start page of the platform has a card "Users" too)
+  await expect(page.getByRole("complementary").getByRole("link", { name: "Users" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("complementary")).toHaveAttribute("data-collapsed", "true");
   await visible(page, "button", "Expand the menu").click();

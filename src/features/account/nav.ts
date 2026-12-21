@@ -32,7 +32,11 @@ export const accountNav: NavEntry[] = [
   section("security", "shield", 1),
   section("sessions", "history", 2),
   section("connected", "cable", 3, { module: "oauth" }),
-  section("companies", "building", 4, { visible: (context) => context.tenancy === "multi" }),
+  // "Your companies": in the search it sits next to "Companies" of the platform, and the two must not read the same
+  section("companies", "building", 4, {
+    labelKey: "shell.organizations",
+    visible: (context) => context.tenancy === "multi",
+  }),
   section("notifications", "bell", 90),
   section("preferences", "settings", 91),
   section("privacy", "scroll", 92),

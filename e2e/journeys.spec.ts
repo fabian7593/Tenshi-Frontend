@@ -40,7 +40,8 @@ test.describe("sign-in", () => {
     for (const [email, area] of [
       [USERS.client, "/app"],
       [USERS.superAdmin, "/platform"],
-      [USERS.owner, "/org/members"],
+      // The owner lands on the start page too, where the step that is missing waits
+      [USERS.owner, "/app"],
     ] as const) {
       setCookies.length = 0;
       await signIn(page, email);
@@ -236,7 +237,8 @@ test.describe("menu and access", () => {
     await expect(page.getByRole("heading", { name: "The platform" })).toBeVisible();
     await page.context().clearCookies();
     await signIn(page, USERS.owner);
-    await expect(page.getByRole("heading", { name: "Acme Inc.", level: 1 })).toBeVisible();
+    // The owner lands on the start page; the button on top says the company
+    await expect(page.getByRole("heading", { name: /^Hello, /, level: 1 })).toBeVisible();
     await visible(page, "button", "Company: Acme Inc.").click();
     await expect(page.getByRole("menuitemradio", { name: /Globex/ })).toBeVisible();
     await page.getByRole("menuitemradio", { name: /Globex/ }).click();
@@ -257,7 +259,9 @@ test.describe("menu and access", () => {
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Command palette" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("option")).toHaveCount(9); // Home, Subscription, Credits, Company and its tabs (Members, Invitations, Company settings), Account, Sign out
+    // Home, Subscription, Credits, Company and its tabs (Members, Invitations, Company settings), Account and its sections
+    // (Security, Sessions, Companies, Notifications, Preferences, Privacy), Sign out
+    await expect(dialog.getByRole("option")).toHaveCount(15);
     await page.keyboard.type("account");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/account$/);
@@ -302,7 +306,7 @@ test.describe("theme and language", () => {
       (window as unknown as { marker: number }).marker = 1;
     });
     await inLanguage(page, "Español", "es");
-    await expect(page.getByRole("heading", { name: "Tu espacio de trabajo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hola, / })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect
@@ -317,7 +321,7 @@ test.describe("theme and language", () => {
     await page.goto("/sign-in");
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
     await submitSignIn(page, USERS.client);
-    await expect(page.getByRole("heading", { name: "Tu espacio de trabajo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hola, / })).toBeVisible();
   });
 
   test("the theme changes at once and survives a new sign-in", async ({ page, request }) => {
