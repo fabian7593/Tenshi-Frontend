@@ -147,6 +147,23 @@ describe("the webhooks screen", () => {
     expect(test).toHaveBeenCalledWith(false, 7);
   });
 
+  it("a private address the backend refuses says why, next to the address, and goes back to it", async () => {
+    create.mockResolvedValue({
+      ok: false,
+      view: { kind: "refused", reason: "invalid_url", facts: { problem: "private" } },
+    });
+    const { user } = renderIntl(<WebhooksBoard view={view()} platform={false} billing />);
+    await user.click(screen.getByTestId("webhook-add"));
+    const dialog = screen.getByRole("dialog");
+    await user.type(within(dialog).getByTestId("webhook-url"), "http://192.168.1.20/hook");
+    await user.click(within(dialog).getByTestId("webhook-next"));
+    await user.click(within(dialog).getByTestId("webhook-save"));
+    expect(
+      await within(dialog).findByText(/That address is private: it only opens inside one network/),
+    ).toBeVisible();
+    expect(within(dialog).getByTestId("webhook-url")).toBeVisible();
+  });
+
   it("never says that a destination works when nothing arrived there: it offers a test", async () => {
     test.mockResolvedValue({ ok: true, value: { ...sentTest, status: "succeeded" } });
     const { user } = renderIntl(

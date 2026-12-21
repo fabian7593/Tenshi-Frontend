@@ -54,6 +54,8 @@ describe("feature flags in words", () => {
 describe("the cache in words", () => {
   it("names the known parts and keeps the others apart", () => {
     expect(cachePartKey("udc")).toBe("udc");
+    expect(cachePartKey("plans")).toBe("plans");
+    expect(cachePartKey("credit_action_prices")).toBe("credit_action_prices");
     expect(cachePartKey("orders")).toBe("other");
   });
 

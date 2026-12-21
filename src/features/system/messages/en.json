@@ -156,6 +156,11 @@
           "name": "Plans",
           "holds": "What each plan includes and its limits.",
           "slower": "the pages read the plans again"
+        },
+        "credit_action_prices": {
+          "name": "Action prices",
+          "holds": "How many credits each action of the AI costs.",
+          "slower": "the AI reads the prices of its actions again"
         }
       },
       "noReads": "Not used since the server started.",

@@ -156,6 +156,11 @@
           "name": "Planos",
           "holds": "O que cada plano inclui e seus limites.",
           "slower": "as páginas leem os planos de novo"
+        },
+        "credit_action_prices": {
+          "name": "Preços por ação",
+          "holds": "Quantos créditos custa cada ação da IA.",
+          "slower": "a IA lê de novo os preços das suas ações"
         }
       },
       "noReads": "Não foi usado desde que o servidor iniciou.",

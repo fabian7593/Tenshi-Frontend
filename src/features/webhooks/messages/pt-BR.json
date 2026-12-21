@@ -160,7 +160,15 @@
       "paused": "O destino está pausado. Retome-o primeiro.",
       "limit_reached": "Você chegou ao máximo de destinos aqui. Exclua um para adicionar outro.",
       "invalid_url": "Esse endereço não pode ser usado. Use um endereço público que comece com https://",
-      "invalid_events": "Alguns desses eventos não estão mais disponíveis. Escolha-os de novo."
+      "invalid_events": "Alguns desses eventos não estão mais disponíveis. Escolha-os de novo.",
+      "url": {
+        "scheme": "Isso não é um endereço da web. Ele começa com https://",
+        "https_only": "O endereço precisa começar com https://, assim ninguém lê os avisos no caminho.",
+        "credentials": "Tire o usuário e a senha do endereço: cada aviso vai assinado, assim a outra ferramenta sabe que vem daqui.",
+        "too_long": "Esse endereço é longo demais.",
+        "not_found": "Não encontramos esse site na internet. Confira o endereço letra por letra, ou copie de novo da outra ferramenta.",
+        "private": "Esse endereço é privado: só abre dentro de uma rede, então os avisos daqui não chegam. Use o endereço público que a outra ferramenta dá."
+      }
     },
     "problem": {
       "missing": {

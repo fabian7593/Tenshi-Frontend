@@ -160,7 +160,15 @@
       "paused": "The destination is paused. Resume it first.",
       "limit_reached": "You reached the most destinations here. Delete one to add another.",
       "invalid_url": "That address cannot be used. Use a public address that starts with https://",
-      "invalid_events": "Some of those events are not available any more. Choose them again."
+      "invalid_events": "Some of those events are not available any more. Choose them again.",
+      "url": {
+        "scheme": "That is not a web address. It starts with https://",
+        "https_only": "The address must start with https:// so nobody can read the notices on the way.",
+        "credentials": "Take the user and the password out of the address: every notice is signed, so the other tool knows it comes from here.",
+        "too_long": "That address is too long.",
+        "not_found": "We did not find that site on the internet. Check the address letter by letter, or copy it again from the other tool.",
+        "private": "That address is private: it only opens inside one network, so notices from here cannot reach it. Use the public address the other tool gives you."
+      }
     },
     "problem": {
       "missing": {

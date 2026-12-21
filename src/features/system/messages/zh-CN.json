@@ -156,6 +156,11 @@
           "name": "套餐",
           "holds": "每个套餐包含的内容和限制。",
           "slower": "页面会重新读取套餐"
+        },
+        "credit_action_prices": {
+          "name": "操作价格",
+          "holds": "AI 每个操作消耗多少额度。",
+          "slower": "AI 会重新读取各操作的价格"
         }
       },
       "noReads": "自服务器启动以来未被使用。",

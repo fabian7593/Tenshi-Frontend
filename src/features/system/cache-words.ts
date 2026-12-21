@@ -9,6 +9,7 @@ export const KNOWN_CACHE_PARTS = [
   "udc",
   "permissions",
   "plans",
+  "credit_action_prices",
   "default",
 ] as const;
 export type CachePartKey = (typeof KNOWN_CACHE_PARTS)[number] | "other";
