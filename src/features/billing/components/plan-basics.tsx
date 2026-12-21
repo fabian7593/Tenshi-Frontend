@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Field, Input, Textarea } from "@/components/ui";
+import { Field, Input, Textarea, Folded } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { PLAN_DESCRIPTION_MAX, PLAN_NAME_MAX, type PlanDraft } from "../plan-draft";
 import { followName } from "../plan-options";
-import { Folded } from "./folded";
 import { SwitchRow } from "./switch-row";
 import { useFieldHelp } from "./use-field-help";
 

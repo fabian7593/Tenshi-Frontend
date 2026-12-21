@@ -75,8 +75,7 @@ export async function OrgAiPage() {
         )}
         {caps === null || tiers === null || autoPay === null || packs === null ? null : (
           <CreditsPart
-            body={t("body")}
-            capsOff={t("capsOff")}
+            t={t}
             caps={caps}
             tiers={tiers}
             autoPay={autoPay}
@@ -92,8 +91,7 @@ export async function OrgAiPage() {
 
 /** The part of the credits (module `credits`, `organization.billing`): the caps, when they run out, the level of AI. */
 function CreditsPart({
-  body,
-  capsOff,
+  t,
   caps,
   tiers,
   autoPay,
@@ -101,8 +99,7 @@ function CreditsPart({
   members,
   billingModule,
 }: {
-  body: string;
-  capsOff: string;
+  t: Awaited<ReturnType<typeof getTranslations<"ai.page">>>;
   caps: Awaited<ReturnType<typeof getCaps>>;
   tiers: Awaited<ReturnType<typeof getAiTiers>>;
   autoPay: Awaited<ReturnType<typeof getAutoPay>>;
@@ -126,11 +123,24 @@ function CreditsPart({
     autoPay.ok && packs.ok
       ? (packs.value.find((item) => item.id === autoPay.value.packId) ?? null)
       : null;
+  // The agency pays the credits of this space: it also chooses the limits and what happens when they run out
+  const agency = caps.ok ? caps.value.paidByAgency : null;
+  if (agency !== null)
+    return (
+      <>
+        <InlineAlert tone="info">
+          <p className="m-0" data-testid="ai-agency-pays">
+            {t("agencyPays", { agency })}
+          </p>
+        </InlineAlert>
+        {tiers.ok ? <AiLevel advanced={advancedOf(tiers.value.levels)} billing={false} /> : null}
+      </>
+    );
   return (
     <>
-      <p className="m-0 text-sm text-muted">{body}</p>
+      <p className="m-0 text-sm text-muted">{t("body")}</p>
       {unavailable ? (
-        <InlineAlert tone="info">{capsOff}</InlineAlert>
+        <InlineAlert tone="info">{t("capsOff")}</InlineAlert>
       ) : caps.ok ? (
         <CapsEditor initial={caps.value} members={options} />
       ) : (

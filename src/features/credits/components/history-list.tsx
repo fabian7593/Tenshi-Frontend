@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, Folded } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import {
   historyHref,
@@ -13,19 +13,22 @@ import { HistoryRows } from "./history-rows";
 
 /**
  * The ledger: type chips (links, so the filter lives in the address and works without scripts), the movements of a page,
- * what each type means, and the previous and next page. Every number is the backend's. A movement of an action says its
- * name (the one of the price list) in place of the reason the backend wrote for the machine.
+ * what each type means, and the previous and next page. Every number is the backend's. A movement says in words what it was
+ * for, in place of the reason the backend wrote for its records. "All" leaves out the credits that were only kept apart
+ * while the AI worked: they have their own filters. The space of a client whose agency pays has only what it used.
  */
 export function HistoryList({
   page,
   type,
   prices = [],
+  clientUse = false,
 }: {
   page: LedgerPage;
   /** The type filtered by (`null`: all). */
   type: string | null;
   /** The price list, for the names of the actions. */
   prices?: readonly ActionPriceView[];
+  clientUse?: boolean;
 }) {
   const t = useTranslations("credits.wallet.history");
   const types = useTranslations("credits.wallet.types");
@@ -40,27 +43,29 @@ export function HistoryList({
     );
   return (
     <div className="flex flex-col gap-4" data-testid="history">
-      <nav aria-label={t("filterLabel")} className="flex flex-wrap gap-2">
-        <Link
-          href={historyHref(null, 1)}
-          className={chip(type === null)}
-          aria-current={type === null ? "page" : undefined}
-          data-testid="history-chip-all"
-        >
-          {t("all")}
-        </Link>
-        {LEDGER_TYPES.map((item) => (
+      {clientUse ? null : (
+        <nav aria-label={t("filterLabel")} className="flex flex-wrap gap-2">
           <Link
-            key={item}
-            href={historyHref(item, 1)}
-            className={chip(type === item)}
-            aria-current={type === item ? "page" : undefined}
-            data-testid={`history-chip-${item}`}
+            href={historyHref(null, 1)}
+            className={chip(type === null)}
+            aria-current={type === null ? "page" : undefined}
+            data-testid="history-chip-all"
           >
-            {types(item)}
+            {t("all")}
           </Link>
-        ))}
-      </nav>
+          {LEDGER_TYPES.map((item) => (
+            <Link
+              key={item}
+              href={historyHref(item, 1)}
+              className={chip(type === item)}
+              aria-current={type === item ? "page" : undefined}
+              data-testid={`history-chip-${item}`}
+            >
+              {types(item)}
+            </Link>
+          ))}
+        </nav>
+      )}
       {type === null ? null : (
         <p className="m-0 text-sm text-muted" data-testid="history-type-help">
           {help(ledgerTypeKey(type))}
@@ -85,18 +90,22 @@ export function HistoryList({
                 <th scope="col" className="px-3 py-2 text-right font-medium">
                   {t("credits")}
                 </th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">
-                  {t("paid")}
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">
-                  {t("balance")}
-                </th>
+                {clientUse ? null : (
+                  <>
+                    <th scope="col" className="px-3 py-2 text-right font-medium">
+                      {t("paid")}
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right font-medium">
+                      {t("balance")}
+                    </th>
+                  </>
+                )}
                 <th scope="col" className="px-3 py-2 font-medium">
                   {t("reason")}
                 </th>
               </tr>
             </thead>
-            <HistoryRows rows={page.rows} prices={prices} />
+            <HistoryRows rows={page.rows} prices={prices} clientUse={clientUse} />
           </table>
         </div>
       )}
@@ -131,17 +140,18 @@ export function HistoryList({
           )}
         </nav>
       ) : null}
-      <details className="text-sm text-muted">
-        <summary className="cursor-pointer font-medium text-text">{t("explainTitle")}</summary>
-        <dl className="m-0 mt-2 grid gap-1">
-          {LEDGER_TYPES.map((item) => (
-            <div key={item} className="flex flex-wrap gap-x-2">
-              <dt className="font-semibold text-text">{types(item)}</dt>
-              <dd className="m-0">{help(item)}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
+      {clientUse ? null : (
+        <Folded title={t("explainTitle")}>
+          <dl className="m-0 grid gap-1 text-sm text-muted">
+            {LEDGER_TYPES.map((item) => (
+              <div key={item} className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold text-text">{types(item)}</dt>
+                <dd className="m-0">{help(item)}</dd>
+              </div>
+            ))}
+          </dl>
+        </Folded>
+      )}
     </div>
   );
 }

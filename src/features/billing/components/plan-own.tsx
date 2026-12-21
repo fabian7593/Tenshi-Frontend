@@ -3,9 +3,8 @@
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, Field, Input, Select } from "@/components/ui";
+import { Button, Field, Folded, Input, Select } from "@/components/ui";
 import { KEY, METRIC_PERIODS, metricOf, type LimitRow, type PlanDraft } from "../plan-draft";
-import { Folded } from "./folded";
 import { useFieldHelp } from "./use-field-help";
 
 /*

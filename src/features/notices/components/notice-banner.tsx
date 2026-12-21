@@ -53,6 +53,7 @@ const LINK: Record<NoticeKind, { href: string; action: string; needsPay: boolean
   payDue: { href: "/billing", action: "seePlan", needsPay: false },
   ending: { href: "/billing", action: "keepPlan", needsPay: true },
   trialEnding: { href: "/billing", action: "seePlan", needsPay: false },
+  noCredits: { href: "/credits", action: "buyCredits", needsPay: true },
   lowCredits: { href: "/credits", action: "buyCredits", needsPay: true },
   paymentRejected: { href: "/billing/payments", action: "seePayment", needsPay: false },
   paymentApproved: { href: "/billing/payments", action: "seePayment", needsPay: false },
@@ -116,7 +117,14 @@ export function NoticeBanner({
           <p className="m-0 font-semibold">{t(`${shown.kind}.title`)}</p>
           <p className="m-0 text-sm">
             {joinSentences(
-              [t(`${shown.kind}.${body}`, { date }), ...(offer ? [] : [t("askOwner")])],
+              [
+                t(`${shown.kind}.${body}`, {
+                  date,
+                  left: format.number(shown.left?.available ?? 0),
+                  total: format.number(shown.left?.total ?? 0),
+                }),
+                ...(offer ? [] : [t("askOwner")]),
+              ],
               locale,
             )}
           </p>

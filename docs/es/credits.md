@@ -110,20 +110,23 @@ mismo segundo mantienen su orden), diez filas por página con **Anterior** y
 **Siguiente**; la página y el filtro viven en la dirección (`?page=2&type=consume`), así que un enlace o el botón de atrás
 funcionan. Los chips filtran por tipo y la línea bajo los chips explica el tipo elegido:
 
-| Tipo       | En pantalla | Qué es                                                            |
-| ---------- | ----------- | ----------------------------------------------------------------- |
-| `grant`    | Regalo      | Créditos que venían con el plan o se dieron de regalo.            |
-| `purchase` | Compra      | Créditos comprados en un paquete.                                 |
-| `reserve`  | Reserva     | Créditos retenidos mientras corre una llamada de IA o una acción. |
-| `release`  | Liberación  | Créditos retenidos que no se usaron y volvieron.                  |
-| `consume`  | Uso         | Créditos gastados por una llamada de IA o una acción.             |
-| `expire`   | Vencimiento | Créditos que llegaron a su fecha de fin.                          |
-| `refund`   | Reembolso   | Créditos devueltos, por ejemplo tras un pago reembolsado.         |
-| `adjust`   | Ajuste      | Una corrección manual de la plataforma, siempre con motivo.       |
+| Tipo       | En pantalla            | Qué es                                                                                                |
+| ---------- | ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `grant`    | De tu plan             | Créditos que el plan da en cada periodo, o que se regalaron.                                          |
+| `purchase` | Compra                 | Créditos comprados en un paquete.                                                                     |
+| `reserve`  | Reserva                | Créditos apartados mientras corre una llamada de IA o una acción. Solo con su propio filtro: vuelven. |
+| `release`  | Liberación             | Créditos apartados que no se usaron y volvieron. Solo con su propio filtro.                           |
+| `consume`  | Uso                    | Créditos gastados por una llamada de IA o una acción.                                                 |
+| `overage`  | Usado, se paga después | Créditos usados antes de pagarlos: se cobran al cerrar el mes.                                        |
+| `expire`   | Vencimiento            | Créditos que llegaron a su fecha de fin.                                                              |
+| `refund`   | Reembolso              | Créditos devueltos, por ejemplo tras un pago reembolsado.                                             |
+| `adjust`   | Ajuste                 | Una corrección manual de la plataforma, siempre con motivo.                                           |
 
-Un tipo que el backend agregue después se muestra con su propio código, nunca se oculta ni se vuelve error. Cada fila tiene la
-fecha, el tipo, el monto (con signo), el saldo después y el detalle. Una fila que gastó una acción dice **cuál**, con el mismo
-nombre de la lista de precios (una acción que ya no está en esa lista muestra su código).
+**Todos** deja fuera lo que se apartó y volvió, porque para una persona es ruido: una pregunta de 3 créditos serían tres filas
+(`?holds=false`). Un tipo que el backend agregue después se muestra con su propio código, nunca oculto ni como error. Cada fila
+tiene la fecha, el tipo, el monto (con signo), el saldo después y **para qué fue, en palabras**: «Chat con la IA», «Créditos del
+plan», «Paquete de créditos», o el nombre de la acción (el de la lista de precios, o el que tenía cuando se cobró). Lo que el
+backend escribió (el modelo, el motivo interno) está en el detalle, doblado en **Detalles técnicos**.
 
 Las columnas son **Fecha**, **Tipo**, **Créditos** (con signo: verde suma, rojo resta), **Pagado** (el dinero de una
 compra, escrito en el idioma de la página; un guion en cualquier otro movimiento), **Saldo después** y **Detalle**. Una fila
@@ -132,6 +135,24 @@ créditos disponibles después, y para una compra lo pagado, con qué (**Visa �
 referencia y el recibo: **Ver recibo** y **Descargar recibo (PDF)**, el mismo PDF de `/billing/receipts`. Quien no puede leer
 recibos ve el dinero pero no los enlaces. Así muestran una compra de créditos Stripe, OpenAI o Twilio: los créditos en el
 libro, el dinero y la factura a un clic (backend 2.1x, `payment` de cada fila de compra).
+
+### Una agencia y sus clientes
+
+Una agencia que paga el plan de sus clientes también paga los créditos que ellos usan (`TENANCY.SUB_ACCOUNT_CREDITS: "shared"` del
+backend, el valor de fábrica). Nadie tiene que hacer nada; las pantallas lo dicen:
+
+| Quién                                  | Qué muestra `/credits`                                                                                                                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **La agencia** (Agencia Horizonte)     | Su billetera, como cualquier otra, y la tarjeta **Lo que usó cada cliente este mes**: su equipo, Café Norte, Clínica Sol, y los créditos de cada uno. En el historial, cada fila dice qué cliente la usó |
+| **Un cliente** (Café Norte)            | «Los créditos los paga Agencia Horizonte», cuántos usó su equipo este mes, y el historial de lo que usó. Sin saldo, sin paquetes, sin **Comprar créditos**                                               |
+| **Un cliente cuando no queda ninguno** | La hoja y la página dicen que no quedan créditos y que se los pida a Agencia Horizonte. La agencia recibe el aviso y el correo                                                                           |
+| **Un cliente que paga lo suyo**        | Su propia billetera, como cualquier empresa                                                                                                                                                              |
+
+Ejemplo: Diego (Café Norte) le pregunta al chat y cuesta 4 créditos. La billetera de Agencia Horizonte pasa de 300 a 296; Andrés lee
+«Chat con la IA · Café Norte» en su historial, y Diego ve 4 en «créditos usados este mes».
+
+La pestaña **IA** de un cliente dice que los topes y las compras se manejan en la agencia. En la consola, **Ajustar** no se ofrece en
+la página de ese cliente: dice que se le den los créditos a su agencia, con un enlace.
 
 ### El chip de saldo
 
@@ -237,13 +258,14 @@ venza con las reglas del backend, no en la mano de una persona.
 Cualquier llamada de cualquier pantalla que el backend rechace con `402 Payment Required` o con `429 quota_exceeded` abre **una**
 hoja, desde un solo lugar (el cliente de la API), no una por pantalla:
 
-| El backend dice                                             | La hoja dice                                                | Su botón                                 |
-| ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- |
-| `402` `insufficient_credits` de una **acción**              | Esta acción cuesta 5 créditos y tienes 2                    | **Comprar créditos** (a `/credits`)      |
-| `402` `insufficient_credits` de cualquier otra cosa         | Te quedaste sin créditos                                    | **Comprar créditos** (a `/credits`)      |
-| `402` `seats_limit` en un plan que se paga por persona      | No hay un asiento libre, y lo que cuesta uno más            | **Comprar 1 asiento más**                |
-| Cualquier otro `402` (una cuota, límite o función del plan) | Tu plan no incluye esto                                     | **Cambiar de plan** (a `/billing/plans`) |
-| `429` con `data.reason` `quota_exceeded`                    | Llegaste a un límite por ahora: vuelve a contar en la fecha | ninguno, solo **Cerrar**                 |
+| El backend dice                                              | La hoja dice                                                            | Su botón                                 |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------- |
+| `402` `insufficient_credits` de una **acción**               | Esta acción cuesta 5 créditos y tienes 2                                | **Comprar créditos** (a `/credits`)      |
+| `402` `insufficient_credits` de cualquier otra cosa          | Te quedaste sin créditos                                                | **Comprar créditos** (a `/credits`)      |
+| `402` `insufficient_credits` en un cliente cuya agencia paga | Los créditos de este espacio los paga {agencia}: pídele que agregue más | ninguno, solo **Cerrar**                 |
+| `402` `seats_limit` en un plan que se paga por persona       | No hay un asiento libre, y lo que cuesta uno más                        | **Comprar 1 asiento más**                |
+| Cualquier otro `402` (una cuota, límite o función del plan)  | Tu plan no incluye esto                                                 | **Cambiar de plan** (a `/billing/plans`) |
+| `429` con `data.reason` `quota_exceeded`                     | Llegaste a un límite por ahora: vuelve a contar en la fecha             | ninguno, solo **Cerrar**                 |
 
 Detalles que importan:
 

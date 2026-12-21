@@ -109,20 +109,23 @@ keep their order), ten rows a page with **Previous** and **Next**; the page
 and the filter live in the address (`?page=2&type=consume`), so a link or the back button works. The chips filter by type, and
 the line under the chips explains the type that is chosen:
 
-| Type       | In the screen | What it is                                                      |
-| ---------- | ------------- | --------------------------------------------------------------- |
-| `grant`    | Grant         | Credits that came with the plan or were given as a gift.        |
-| `purchase` | Purchase      | Credits bought in a pack.                                       |
-| `reserve`  | Reserve       | Credits held while an AI call or an action runs.                |
-| `release`  | Release       | Held credits that were not used and came back.                  |
-| `consume`  | Use           | Credits spent by an AI call or an action.                       |
-| `expire`   | Expiry        | Credits that reached their end date.                            |
-| `refund`   | Refund        | Credits returned, for example after a refunded payment.         |
-| `adjust`   | Adjustment    | A manual correction made by the platform, always with a reason. |
+| Type       | In the screen      | What it is                                                                                 |
+| ---------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| `grant`    | From your plan     | Credits the plan gives every period, or that were given as a gift.                         |
+| `purchase` | Purchase           | Credits bought in a pack.                                                                  |
+| `reserve`  | Reserve            | Credits held while an AI call or an action runs. Only with its own filter: they come back. |
+| `release`  | Release            | Held credits that were not used and came back. Only with its own filter.                   |
+| `consume`  | Use                | Credits spent by an AI call or an action.                                                  |
+| `overage`  | Used, to pay later | Credits used before paying them: they are charged at the end of the month.                 |
+| `expire`   | Expiry             | Credits that reached their end date.                                                       |
+| `refund`   | Refund             | Credits returned, for example after a refunded payment.                                    |
+| `adjust`   | Adjustment         | A manual correction made by the platform, always with a reason.                            |
 
-A type the backend adds later is shown with its own code, never hidden and never as an error. Each row has the date, the type,
-the amount (with sign), the balance after it and the detail. A row that an action spent says **which one**, with the same name the
-list of prices has (an action that is no longer in that list shows its code).
+**All** leaves out what was held and came back, because it is noise for a person: a question of 3 credits would be three rows
+(`?holds=false`). A type the backend adds later is shown with its own code, never hidden and never as an error. Each row has the
+date, the type, the amount (with sign), the balance after it and **what it was for, in words**: «Chat with the AI», «Credits of the
+plan», «Pack of credits», or the name of the action (the one of the list of prices, or the one it had when it was charged). What the
+backend wrote about it (the model, the internal reason) is in the detail, folded under **Technical details**.
 
 The columns are **Date**, **Type**, **Credits** (signed: green adds, red takes), **Paid** (the money of a purchase, written
 in the language of the page; a dash for any other movement), **Balance after** and **Detail**. A row opens its detail on
@@ -132,6 +135,24 @@ payment, its reference and the receipt: **See receipt** and **Download receipt (
 `/billing/receipts`. Whoever may not read receipts sees the money but not the links. This is how Stripe, OpenAI or Twilio
 show a credit purchase: the credits in the ledger, the money and the invoice one click away (backend 2.1x, `payment` of
 each purchase row).
+
+### An agency and its clients
+
+An agency that pays the plan of its clients also pays the credits they use (`TENANCY.SUB_ACCOUNT_CREDITS: "shared"` of the
+backend, the default). Nobody has to do anything; the screens say it:
+
+| Who                                | What `/credits` shows                                                                                                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **The agency** (Agencia Horizonte) | Its wallet, as any other, plus the card **What each client used this month**: its own team, Café Norte, Clínica Sol, and the credits of each one. In the history, each row says which client used it |
+| **A client** (Café Norte)          | «Agencia Horizonte pays the credits», how many its team used this month, and the history of what it used. No balance, no packs, no **Buy credits**                                                   |
+| **A client with none left**        | The sheet and the page say that there are no credits left and to ask Agencia Horizonte. The agency gets the notice and the email                                                                     |
+| **A client that pays for itself**  | Its own wallet, as any company                                                                                                                                                                       |
+
+Example: Diego (Café Norte) asks the chat and it costs 4 credits. The wallet of Agencia Horizonte goes from 300 to 296; Andrés reads
+«Chat with the AI · Café Norte» in its history, and Diego sees 4 in «credits used this month».
+
+The tab **AI** of a client says that the agency manages the limits and the purchases. In the console, **Adjust** is not offered in
+the page of that client: it says to give the credits to its agency, with a link.
 
 ### The balance chip
 
@@ -235,13 +256,14 @@ backend's rules, not in a person's hand.
 Any call of any screen that the backend refuses with `402 Payment Required` or with `429 quota_exceeded` opens **one** sheet, from
 one place (the client of the API), not one per screen:
 
-| The backend says                                        | The sheet says                                           | Its button                            |
-| ------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- |
-| `402` `insufficient_credits` of an **action**           | This action costs 5 credits and you have 2               | **Buy credits** (to `/credits`)       |
-| `402` `insufficient_credits` of anything else           | You have no credits left                                 | **Buy credits** (to `/credits`)       |
-| `402` `seats_limit` in a plan paid per person           | There is no free seat, and what one more costs           | **Buy 1 more seat**                   |
-| Any other `402` (a quota, limit or feature of the plan) | Your plan does not include this                          | **Change plan** (to `/billing/plans`) |
-| `429` with `data.reason` `quota_exceeded`               | You reached a limit for now: it starts again on the date | none, only **Close**                  |
+| The backend says                                           | The sheet says                                                | Its button                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------- |
+| `402` `insufficient_credits` of an **action**              | This action costs 5 credits and you have 2                    | **Buy credits** (to `/credits`)       |
+| `402` `insufficient_credits` of anything else              | You have no credits left                                      | **Buy credits** (to `/credits`)       |
+| `402` `insufficient_credits` in a client whose agency pays | {agency} pays the credits of this space: ask them to add more | none, only **Close**                  |
+| `402` `seats_limit` in a plan paid per person              | There is no free seat, and what one more costs                | **Buy 1 more seat**                   |
+| Any other `402` (a quota, limit or feature of the plan)    | Your plan does not include this                               | **Change plan** (to `/billing/plans`) |
+| `429` with `data.reason` `quota_exceeded`                  | You reached a limit for now: it starts again on the date      | none, only **Close**                  |
 
 Details that matter:
 

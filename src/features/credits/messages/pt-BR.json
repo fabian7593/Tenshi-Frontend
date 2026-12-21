@@ -13,7 +13,7 @@
     "wallet": {
       "metaTitle": "Créditos",
       "title": "Créditos",
-      "description": "Seus créditos pré-pagos: o que você pode usar agora, o que está reservado para trabalhos em andamento e o que vence em breve.",
+      "description": "Seus créditos pré-pagos: o que você pode usar agora, o que está reservado para trabalho em andamento e o que vence em breve.",
       "ring": {
         "label": "Créditos: {free} livres, {expiring} vencem em breve, {reserved} reservados",
         "available": "Disponíveis",
@@ -123,28 +123,32 @@
             "refunded": "Reembolsado",
             "partially_refunded": "Reembolsado em parte",
             "canceled": "Cancelado"
-          }
-        }
+          },
+          "technical": "Detalhes técnicos"
+        },
+        "usedBy": "Usado por"
       },
       "types": {
-        "grant": "Concessão",
+        "grant": "Do seu plano",
         "purchase": "Compra",
         "reserve": "Reserva",
         "release": "Liberação",
         "consume": "Uso",
         "expire": "Vencimento",
         "refund": "Reembolso",
-        "adjust": "Ajuste"
+        "adjust": "Ajuste",
+        "overage": "Usado, pago depois"
       },
       "typeHelp": {
-        "grant": "Créditos que vieram com seu plano ou foram dados de presente.",
+        "grant": "Créditos que seu plano dá a cada período, ou que você ganhou de presente.",
         "purchase": "Créditos que você comprou em um pacote.",
-        "reserve": "Créditos separados enquanto uma chamada de IA ou uma ação está em andamento, para não serem gastos duas vezes.",
-        "release": "Créditos reservados que não foram usados e voltaram.",
+        "reserve": "Créditos separados enquanto a IA trabalha, para não serem gastos duas vezes. Não aparecem em «Todos» porque voltam.",
+        "release": "Créditos separados que não foram usados e voltaram. Não aparecem em «Todos».",
         "consume": "Créditos gastos em uma chamada de IA ou em uma ação.",
         "expire": "Créditos que chegaram à data de vencimento.",
         "refund": "Créditos devolvidos, por exemplo após o reembolso de um pagamento.",
-        "adjust": "Uma correção manual feita pela plataforma, sempre com um motivo."
+        "adjust": "Uma correção manual feita pela plataforma, sempre com um motivo.",
+        "overage": "Créditos usados antes de pagar: são cobrados no fim do mês."
       },
       "loadError": "Não foi possível carregar os créditos.",
       "aiCost": {
@@ -153,6 +157,41 @@
         "read": "O que ela lê é sua pergunta, a parte anterior da conversa e as instruções: cada mensagem de uma conversa longa custa mais. Comece uma nova quando mudar de assunto.",
         "hold": "Antes de responder, reserva-se um pouco mais do que poderia custar; no fim é cobrado o custo real e o resto volta (Reserva e Liberação no histórico).",
         "where": "Abaixo de cada resposta do chat você vê quanto custou, e por quê."
+      },
+      "what": {
+        "chat": "Chat com a IA",
+        "web": "Chat: busca na internet",
+        "memory": "Memória do chat",
+        "agent": "Trabalho de um agente",
+        "task": "Tarefa da IA",
+        "form": "Ajuda para preencher um formulário",
+        "report": "Pergunta aos relatórios",
+        "customerChat": "Chat com seus clientes",
+        "documents": "Busca nos seus documentos",
+        "ai": "Uso da IA",
+        "notUsed": "O trabalho não terminou: os créditos voltaram",
+        "plan": "Créditos do plano",
+        "pack": "Pacote de créditos",
+        "overage": "Usado agora e pago no fim do mês",
+        "refund": "O pagamento do pacote foi devolvido",
+        "expire": "Chegaram à data de vencimento",
+        "action": "Ação do app"
+      },
+      "agencyPays": {
+        "description": "O que sua equipe usa dos créditos de IA.",
+        "title": "{agency} paga os créditos",
+        "body": "O que sua equipe usa da IA é descontado dos créditos de {agency}. Você não precisa comprar nada.",
+        "used": "créditos usados neste mês",
+        "emptyTitle": "Por enquanto não há créditos",
+        "emptyBody": "A IA está parada até {agency} adicionar mais. Fale com eles.",
+        "history": "O que sua equipe usou"
+      },
+      "clients": {
+        "title": "O que cada cliente usou neste mês",
+        "body": "Os clientes que você paga usam os créditos da sua agência.",
+        "own": "Sua equipe",
+        "credits": "{count} créditos",
+        "empty": "Ninguém usou créditos neste mês."
       }
     },
     "platform": {
@@ -279,7 +318,9 @@
         "invalidReason": "Escreva o motivo (até 250 caracteres).",
         "done": "O ajuste foi feito. O novo saldo é de {balance} créditos ({available} disponíveis).",
         "loadError": "Não foi possível carregar a carteira.",
-        "retryNote": "Se a conexão falhar, pressione Ajustar de novo: a mesma tentativa nunca é aplicada duas vezes."
+        "retryNote": "Se a conexão falhar, pressione Ajustar de novo: a mesma tentativa nunca é aplicada duas vezes.",
+        "paidBy": "Este espaço usa os créditos da sua agência, {agency}. Para dar créditos, ajuste os da agência.",
+        "seeAgency": "Abrir a agência"
       }
     },
     "help": {

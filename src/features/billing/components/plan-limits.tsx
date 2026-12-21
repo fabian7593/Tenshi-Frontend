@@ -2,7 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Field, IconButton, Input } from "@/components/ui";
+import { Field, IconButton, Input, Folded } from "@/components/ui";
 import type { ApiIssue } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { metricOf, type PlanDraft } from "../plan-draft";
@@ -13,7 +13,6 @@ import {
   type LimitOption,
   type PlanOptions,
 } from "../plan-options";
-import { Folded } from "./folded";
 import { AddOwnLimit } from "./plan-own";
 import { useFieldHelp, type FieldHelp } from "./use-field-help";
 

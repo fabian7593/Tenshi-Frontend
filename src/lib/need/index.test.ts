@@ -155,6 +155,7 @@ describe("the note in the cookie", () => {
     { kind: "credits", cost: null, available: null },
     { kind: "credits", cost: 5, available: 2 },
     { kind: "credits", cost: 5, available: 0 },
+    { kind: "credits", cost: 5, available: null, agency: "Agencia Horizonte" },
     { kind: "seats" },
     { kind: "upgrade", metric: "exports" },
     { kind: "upgrade", metric: null },

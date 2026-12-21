@@ -93,7 +93,17 @@ export function NeedSheetHost({
   let title = "";
   let body = "";
   let action: { href: string; label: string } | null = null;
-  if (need?.kind === "credits") {
+  if (need?.kind === "credits" && need.agency !== undefined) {
+    // The agency pays the credits of this space: nobody here buys any
+    title = t("agency.title");
+    body = joinSentences(
+      [
+        need.cost === null ? null : t("action.bodyNoBalance", { cost: need.cost }),
+        t("agency.body", { agency: need.agency }),
+      ].filter((part) => part !== null),
+      locale,
+    );
+  } else if (need?.kind === "credits") {
     if (need.cost === null) {
       title = t("credits.title");
       body = canBuyCredits ? t("credits.body") : t("credits.askOwner");

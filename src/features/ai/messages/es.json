@@ -12,7 +12,8 @@
     "page": {
       "title": "IA",
       "body": "Cuánta IA puede usar la empresa cada mes y qué pasa cuando se acaban los créditos.",
-      "capsOff": "Los topes del mes están apagados en esta plataforma: la empresa gasta sus créditos sin tope."
+      "capsOff": "Los topes del mes están apagados en esta plataforma: la empresa gasta sus créditos sin tope.",
+      "agencyPays": "Los créditos de IA de este espacio los paga {agency}. Los topes y las compras se manejan en la agencia."
     },
     "caps": {
       "save": "Guardar",

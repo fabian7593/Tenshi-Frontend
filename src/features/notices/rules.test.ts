@@ -111,12 +111,14 @@ describe("the notices of the app", () => {
     expect(trial(4)).toEqual([]);
   });
 
-  it("low credits is under 10 % of the last pack, and silent without a pack", () => {
-    const credits = (available: number, last: number | null) =>
-      kinds(input({ credits: { available, lastPackCredits: last } }));
-    expect(credits(49, 500)).toEqual(["lowCredits"]);
-    expect(credits(50, 500)).toEqual([]);
-    expect(credits(0, null)).toEqual([]);
+  it("few credits is what the backend says, and none left is said as such", () => {
+    const credits = (available: number, low: boolean) =>
+      kinds(input({ credits: { available, total: 500, low } }));
+    expect(credits(100, true)).toEqual(["lowCredits"]);
+    expect(credits(0, true)).toEqual(["noCredits"]);
+    expect(credits(400, false)).toEqual([]);
+    // Who never had any is not told that they ran out
+    expect(credits(0, false)).toEqual([]);
   });
 
   it("a manual payment that was decided is news for two weeks", () => {
@@ -154,7 +156,7 @@ describe("the notices of the app", () => {
           cancelAtPeriodEnd: true,
           currentPeriodEnd: at(3),
         }),
-        credits: { available: 1, lastPackCredits: 1000 },
+        credits: { available: 1, total: 1000, low: true },
         payments: [
           {
             id: 1,
@@ -187,7 +189,7 @@ describe("which notice is shown", () => {
   const list = appNoticesOf(
     input({
       subscription: sub({ status: "past_due", graceEndsAt: at(2) }),
-      credits: { available: 1, lastPackCredits: 1000 },
+      credits: { available: 1, total: 1000, low: true },
     }),
   );
 

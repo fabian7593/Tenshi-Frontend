@@ -3,9 +3,22 @@
 import Link from "@/components/ui/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Badge, Button, DescriptionList, Dialog, type DescriptionItem } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  DescriptionList,
+  Dialog,
+  Folded,
+  type DescriptionItem,
+} from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { actionNameOf, ledgerTypeKey, type ActionPriceView, type LedgerRow } from "../rules";
+import {
+  actionNameOf,
+  ledgerTypeKey,
+  ledgerUseOf,
+  type ActionPriceView,
+  type LedgerRow,
+} from "../rules";
 
 const STATUSES = ["succeeded", "pending", "failed", "refunded", "partially_refunded", "canceled"];
 const WALLETS: Record<string, string> = {
@@ -29,16 +42,25 @@ function methodText(method: NonNullable<LedgerRow["payment"]>["method"]): string
 export function HistoryRows({
   rows,
   prices,
+  clientUse = false,
 }: {
   rows: readonly LedgerRow[];
   prices: readonly ActionPriceView[];
+  /** The space of a client whose agency pays: only what it used, without what was paid nor what is left. */
+  clientUse?: boolean;
 }) {
   const t = useTranslations("credits.wallet.history");
   const types = useTranslations("credits.wallet.types");
+  const what = useTranslations("credits.wallet.what");
   const format = useFormatter();
   const [openId, setOpenId] = useState<number | null>(null);
   const open = rows.find((row) => row.id === openId) ?? null;
   const signed = (value: number) => `${value > 0 ? "+" : ""}${format.number(value)}`;
+  /** What it was for: the action, in words, or what the platform wrote in a correction. */
+  const meaningOf = (row: LedgerRow): string => {
+    const use = ledgerUseOf(row);
+    return actionNameOf(row, prices) ?? (use === null ? (row.reason ?? "") : what(use));
+  };
   const detailOf = (row: LedgerRow): DescriptionItem[] => {
     const items: DescriptionItem[] = [
       { label: t("type"), value: types(ledgerTypeKey(row.type)) },
@@ -50,11 +72,14 @@ export function HistoryRows({
           timeStyle: "short",
         }),
       },
-      { label: t("balance"), value: format.number(row.balanceAfter) },
-      { label: t("detail.available"), value: format.number(row.availableAfter) },
     ];
-    const reason = actionNameOf(row.action, prices) ?? row.reason;
-    if (reason !== null && reason !== "") items.push({ label: t("reason"), value: reason });
+    if (row.balanceAfter !== null)
+      items.push({ label: t("balance"), value: format.number(row.balanceAfter) });
+    if (row.availableAfter !== null)
+      items.push({ label: t("detail.available"), value: format.number(row.availableAfter) });
+    const use = meaningOf(row);
+    if (use !== "") items.push({ label: t("reason"), value: use });
+    if (row.usedBy !== null) items.push({ label: t("usedBy"), value: row.usedBy });
     const payment = row.payment;
     if (payment !== null) {
       items.push({ label: t("paid"), value: row.paid ?? payment.amountDisplay });
@@ -110,14 +135,18 @@ export function HistoryRows({
               >
                 {signed(row.amount)}
               </td>
-              <td className="px-3 py-2 text-right tabular-nums" data-testid="history-paid">
-                {row.paid ?? row.payment?.amountDisplay ?? <span className="text-muted">—</span>}
-              </td>
-              <td className="px-3 py-2 text-right tabular-nums">
-                {format.number(row.balanceAfter)}
-              </td>
-              <td className="px-3 py-2 text-muted">
-                {actionNameOf(row.action, prices) ?? row.reason ?? ""}
+              {clientUse ? null : (
+                <td className="px-3 py-2 text-right tabular-nums" data-testid="history-paid">
+                  {row.paid ?? row.payment?.amountDisplay ?? <span className="text-muted">—</span>}
+                </td>
+              )}
+              {row.balanceAfter === null ? null : (
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {format.number(row.balanceAfter)}
+                </td>
+              )}
+              <td className="px-3 py-2 text-muted" data-testid="history-use">
+                {row.usedBy === null ? meaningOf(row) : `${meaningOf(row)} · ${row.usedBy}`}
               </td>
             </tr>
           );
@@ -155,6 +184,11 @@ export function HistoryRows({
             {open.payment !== null && open.payment.receiptId === null ? (
               <p className="m-0 text-sm text-muted">{t("detail.noReceipt")}</p>
             ) : null}
+            {ledgerUseOf(open) === null || (open.reason ?? "") === "" ? null : (
+              <Folded title={t("detail.technical")}>
+                <p className="m-0 font-mono text-[13px] break-all text-muted">{open.reason}</p>
+              </Folded>
+            )}
           </div>
         )}
       </Dialog>

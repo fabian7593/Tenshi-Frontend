@@ -13,7 +13,7 @@
     "wallet": {
       "metaTitle": "Credits",
       "title": "Credits",
-      "description": "Your prepaid credits: what you can use now, what is held for work in progress and what expires soon.",
+      "description": "Your prepaid credits: what you can use now, what is held for work in course and what expires soon.",
       "ring": {
         "label": "Credits: {free} free, {expiring} expiring soon, {reserved} reserved",
         "available": "Available",
@@ -123,28 +123,32 @@
             "refunded": "Refunded",
             "partially_refunded": "Partly refunded",
             "canceled": "Canceled"
-          }
-        }
+          },
+          "technical": "Technical details"
+        },
+        "usedBy": "Used by"
       },
       "types": {
-        "grant": "Grant",
+        "grant": "From your plan",
         "purchase": "Purchase",
         "reserve": "Reserve",
         "release": "Release",
         "consume": "Use",
         "expire": "Expiry",
         "refund": "Refund",
-        "adjust": "Adjustment"
+        "adjust": "Adjustment",
+        "overage": "Used, to pay later"
       },
       "typeHelp": {
-        "grant": "Credits that came with your plan or were given as a gift.",
+        "grant": "Credits your plan gives you every period, or that were given to you.",
         "purchase": "Credits you bought in a pack.",
-        "reserve": "Credits held while an AI call or an action runs, so they cannot be spent twice.",
-        "release": "Held credits that were not used and came back.",
+        "reserve": "Credits kept apart while the AI works, so they are not spent twice. They are not in “All” because they come back.",
+        "release": "Credits kept apart that were not used and came back. They are not in “All”.",
         "consume": "Credits spent by an AI call or by an action.",
         "expire": "Credits that reached their end date.",
         "refund": "Credits returned, for example after a refunded payment.",
-        "adjust": "A manual correction made by the platform, always with a reason."
+        "adjust": "A manual correction made by the platform, always with a reason.",
+        "overage": "Credits used before paying them: they are charged at the end of the month."
       },
       "loadError": "The credits could not be loaded.",
       "aiCost": {
@@ -153,6 +157,41 @@
         "read": "What it reads is your question, the earlier part of the conversation and the instructions: each message of a long conversation costs more. Start a new one when you change topic.",
         "hold": "Before it answers, a little more than it could cost is reserved; at the end the real cost is charged and the rest comes back (Reserve and Release in the history).",
         "where": "Under each answer of the chat you see what it cost, and why."
+      },
+      "what": {
+        "chat": "Chat with the AI",
+        "web": "Chat: search on the internet",
+        "memory": "Memory of the chat",
+        "agent": "Work of an agent",
+        "task": "Task of the AI",
+        "form": "Help to fill in a form",
+        "report": "Question to the reports",
+        "customerChat": "Chat with your customers",
+        "documents": "Search in your documents",
+        "ai": "Use of the AI",
+        "notUsed": "The work did not finish: the credits came back",
+        "plan": "Credits of the plan",
+        "pack": "Pack of credits",
+        "overage": "Used now, paid at the end of the month",
+        "refund": "The payment of the pack was returned",
+        "expire": "They reached their end date",
+        "action": "Action of the app"
+      },
+      "agencyPays": {
+        "description": "What your team uses of the credits of AI.",
+        "title": "{agency} pays the credits",
+        "body": "What your team uses of the AI is taken from the credits of {agency}. You have nothing to buy.",
+        "used": "credits used this month",
+        "emptyTitle": "There are no credits left for now",
+        "emptyBody": "The AI is stopped until {agency} adds more. Write to them.",
+        "history": "What your team used"
+      },
+      "clients": {
+        "title": "What each client used this month",
+        "body": "The clients you pay for use the credits of your agency.",
+        "own": "Your team",
+        "credits": "{count} credits",
+        "empty": "Nobody used credits this month yet."
       }
     },
     "platform": {
@@ -279,7 +318,9 @@
         "invalidReason": "Write the reason (up to 250 characters).",
         "done": "The adjustment was made. The new balance is {balance} credits ({available} available).",
         "loadError": "The wallet could not be loaded.",
-        "retryNote": "If the connection fails, press Adjust again: the same attempt is never applied twice."
+        "retryNote": "If the connection fails, press Adjust again: the same attempt is never applied twice.",
+        "paidBy": "This space uses the credits of its agency, {agency}. To give it credits, adjust the ones of the agency.",
+        "seeAgency": "Open the agency"
       }
     },
     "help": {

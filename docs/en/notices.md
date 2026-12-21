@@ -16,14 +16,15 @@ bell, which keeps the history of what happened, has its own guide: [Notification
 One banner at a time, under the top bar of every screen of the signed-in area. When several things are true, the most
 important one is shown first; when the person dismisses it, the next one appears.
 
-| Priority | Notice                                   | When it shows                                                                                                              | Button              | Can be dismissed                                        |
-| -------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------- |
-| 1        | **Your last payment failed**             | The subscription is `past_due`. The text says the end of the grace days (`grace_ends_at`).                                 | **Pay now**         | **No**: it stays until it is paid or the grace days end |
-| 2        | **Your plan needs a payment**            | A plan that is paid by hand and whose renewal notice date (`renewal_notice_at`) has come                                   | **Pay now**         | Yes                                                     |
-| 3        | **Your subscription ends soon**          | The subscription is set to end at the period end and that date is within `billing.renewal_notice_days` days (7 by default) | **Keep my plan**    | Yes                                                     |
-| 4        | **Your free trial ends soon**            | The trial ends within 3 days (`trial_ends_at`)                                                                             | **See my plan**     | Yes                                                     |
-| 5        | **You are running low on credits**       | The available credits are under 10 % of the last pack the customer bought                                                  | **Buy credits**     | Yes                                                     |
-| 6        | **Your payment was approved / rejected** | A bank transfer (manual payment) was decided in the last 14 days. A rejection is the one with the reason `rejected`        | **See my payments** | Yes                                                     |
+| Priority | Notice                                   | When it shows                                                                                                                  | Button              | Can be dismissed                                        |
+| -------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------- |
+| 1        | **Your last payment failed**             | The subscription is `past_due`. The text says the end of the grace days (`grace_ends_at`).                                     | **Pay now**         | **No**: it stays until it is paid or the grace days end |
+| 2        | **Your plan needs a payment**            | A plan that is paid by hand and whose renewal notice date (`renewal_notice_at`) has come                                       | **Pay now**         | Yes                                                     |
+| 3        | **Your subscription ends soon**          | The subscription is set to end at the period end and that date is within `billing.renewal_notice_days` days (7 by default)     | **Keep my plan**    | Yes                                                     |
+| 4        | **Your free trial ends soon**            | The trial ends within 3 days (`trial_ends_at`)                                                                                 | **See my plan**     | Yes                                                     |
+| 5        | **You have no credits left**             | They ran out: the AI is stopped until more come in                                                                             | **Buy credits**     | Yes                                                     |
+| 6        | **You are running low on credits**       | 80 % of the credits are used (`low` in `GET /me/credits`, `CREDITS.LOW_NOTICE_PERCENT`). It says how many are left of how many | **Buy credits**     | Yes                                                     |
+| 7        | **Your payment was approved / rejected** | A bank transfer (manual payment) was decided in the last 14 days. A rejection is the one with the reason `rejected`            | **See my payments** | Yes                                                     |
 
 How to read the table:
 
@@ -37,8 +38,9 @@ How to read the table:
   and have their own buttons.
 - **The dates are the backend's.** The web never works out when the grace days end; it writes `grace_ends_at`. The notice of a
   trial or of an ending subscription uses the date of the subscription.
-- **Last pack** is the newest `purchase` row of the history. A customer who never bought a pack never sees the low-credits
-  notice (the credits of the plan alone give no base to compare to).
+- **When few are left is said by the backend**, with the same rule as its notice and email, and it also counts the credits of the
+  plan. Who never had credits is not told that they ran out. The people of a client whose agency pays the credits see neither: the
+  agency does.
 - **A decided payment is news for 14 days.** It is read from the latest ten payments of the person, and it is told only in the
   company it was paid for: an owner of two companies does not read in one that a payment of the other was rejected.
 - **Read once per load.** The notices are read when the page is loaded or refreshed, not by polling, so a payment that is

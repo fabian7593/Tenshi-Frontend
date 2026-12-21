@@ -28,7 +28,7 @@
     },
     "lowCredits": {
       "title": "Seus créditos estão acabando",
-      "body": "Resta menos de 10% do seu último pacote. Compre mais para não interromper seu trabalho."
+      "body": "Restam {left} de {total}. Compre mais para não interromper seu trabalho."
     },
     "paymentApproved": {
       "title": "Seu pagamento foi aprovado",
@@ -78,7 +78,15 @@
         "askOwner": "Peça ao proprietário ou a um administrador da empresa para aumentá-lo.",
         "action": "Mudar os tetos",
         "bar": "Créditos de IA usados este mês"
+      },
+      "agency": {
+        "title": "Não há mais créditos",
+        "body": "{agency} paga os créditos deste espaço. Peça que adicionem mais."
       }
+    },
+    "noCredits": {
+      "title": "Seus créditos acabaram",
+      "body": "A IA para até entrarem mais. Compre um pacote para continuar."
     }
   }
 }

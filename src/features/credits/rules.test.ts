@@ -5,8 +5,8 @@ import {
   historyHref,
   isDefaultRate,
   isFreeAction,
-  isLowCredits,
   ledgerTypeKey,
+  ledgerUseOf,
   LEDGER_TYPES,
   nextExpiry,
   parseAdjust,
@@ -24,7 +24,9 @@ const wallet = (patch: Partial<WalletView> = {}): WalletView => ({
   reserved: 100,
   available: 900,
   total: 1000,
+  low: false,
   expiringSoon: [],
+  paidByAgency: null,
   ...patch,
 });
 
@@ -35,11 +37,17 @@ describe("the prices of the actions", () => {
     expect(isFreeAction({ isActive: true, credits: 0 })).toBe(true);
   });
 
-  it("the name of an action comes from the price list, else its code", () => {
+  it("the name of an action comes from the price list, else the one it had, never its code", () => {
     const prices = [{ code: "product_description", name: "Write a product description" }];
-    expect(actionNameOf("product_description", prices)).toBe("Write a product description");
-    expect(actionNameOf("old_report", prices)).toBe("old_report");
-    expect(actionNameOf(null, prices)).toBeNull();
+    const name = (action: string | null, reason: string | null) =>
+      actionNameOf({ action, reason }, prices);
+    expect(name("product_description", "action:product_description")).toBe(
+      "Write a product description",
+    );
+    expect(name("old_report", "Weekly report")).toBe("Weekly report");
+    expect(name("old_report", "action:old_report")).toBeNull();
+    expect(name("old_report", "old_report")).toBeNull();
+    expect(name(null, "chat")).toBeNull();
   });
 
   it("reads the credits a person wrote: a whole number from 0", () => {
@@ -93,7 +101,7 @@ describe("the ring of the wallet", () => {
 
 describe("the history", () => {
   it("knows the eight kinds and writes an unknown one as an adjustment", () => {
-    expect(LEDGER_TYPES).toHaveLength(8);
+    expect(LEDGER_TYPES).toHaveLength(9);
     expect(ledgerTypeKey("consume")).toBe("consume");
     expect(ledgerTypeKey("something_new")).toBe("adjust");
   });
@@ -113,14 +121,30 @@ describe("the history", () => {
   });
 });
 
-describe("low credits and packs", () => {
-  it("is low under 10 % of the last pack, and never without a pack to compare to", () => {
-    expect(isLowCredits(49, 500)).toBe(true);
-    expect(isLowCredits(50, 500)).toBe(false);
-    expect(isLowCredits(0, null)).toBe(false);
-    expect(isLowCredits(0, 0)).toBe(false);
+describe("what a movement was for", () => {
+  const use = (type: string, reason: string | null = null, action: string | null = null) =>
+    ledgerUseOf({ type, reason, action });
+
+  it("turns the purpose of the call of the AI into words a person knows", () => {
+    expect(use("consume", "chat ollama/qwen2.5:7b")).toBe("chat");
+    expect(use("consume", "chat:web openai/gpt")).toBe("web");
+    expect(use("consume", "customer_chat:search")).toBe("customerChat");
+    expect(use("reserve", "agent:tools")).toBe("agent");
+    expect(use("consume", "rag:ingest")).toBe("documents");
+    expect(use("consume", "faq")).toBe("ai");
+    expect(use("consume", null)).toBe("ai");
   });
 
+  it("the rest is said by its type, and a correction keeps what the platform wrote", () => {
+    expect(use("grant", "plan pro (month 3)")).toBe("plan");
+    expect(use("purchase", "pack 3")).toBe("pack");
+    expect(use("release", "the call never ended")).toBe("notUsed");
+    expect(use("consume", "Weekly report", "weekly_report")).toBe("action");
+    expect(use("adjust", "Sorry for the wait")).toBeNull();
+  });
+});
+
+describe("the rates", () => {
   it("the default rate is the one of any provider and any model", () => {
     expect(isDefaultRate({ provider: "*", model: "*" })).toBe(true);
     expect(isDefaultRate({ provider: "*", model: "gpt" })).toBe(false);

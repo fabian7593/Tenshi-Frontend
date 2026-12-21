@@ -48,7 +48,8 @@ export async function reloadConversationAction(
   return {
     ok: true,
     conversation: conversation.value,
-    available: wallet?.ok === true ? wallet.value.available : null,
+    available:
+      wallet?.ok === true && wallet.value.paidByAgency === null ? wallet.value.available : null,
   };
 }
 

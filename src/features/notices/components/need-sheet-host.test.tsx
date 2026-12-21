@@ -45,6 +45,15 @@ describe("the sheet of a 402 for credits", () => {
     expect(document.cookie).not.toContain(NEED_COOKIE);
   });
 
+  it("a client whose agency pays is told to ask the agency, with nothing to buy", async () => {
+    leave({ kind: "credits", cost: 5, available: null, agency: "Agencia ~ Horizonte" });
+    draw({}, "es");
+    const dialog = await screen.findByRole("dialog", { name: "No quedan créditos" });
+    expect(dialog).toHaveTextContent("Esta acción cuesta 5 créditos y no tienes suficientes.");
+    expect(dialog).toHaveTextContent("los paga Agencia - Horizonte. Pídele que agregue más.");
+    expect(screen.queryByTestId("need-action")).toBeNull();
+  });
+
   it("says it in the language of the person", async () => {
     leave({ kind: "credits", cost: 5, available: 2 });
     const { unmount } = draw({}, "es");
@@ -131,9 +140,7 @@ describe("the sheet of a cap of the AI that is used up (phase 3)", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Llegaste al tope de IA de este mes",
     });
-    expect(dialog).toHaveTextContent(
-      "Usaste 30 de 30 créditos de IA este mes. Pídele al propietario",
-    );
+    expect(dialog).toHaveTextContent("Usaste 30 de 30 créditos de IA este mes. Pídele al dueño");
     expect(screen.queryByTestId("need-action")).toBeNull();
   });
 

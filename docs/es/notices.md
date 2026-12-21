@@ -22,8 +22,9 @@ primero la más importante; cuando la persona lo descarta, aparece la siguiente.
 | 2         | **Tu plan necesita un pago**         | Un plan que se paga a mano y cuya fecha de aviso de renovación (`renewal_notice_at`) ya llegó                                               | **Pagar ahora**      | Sí                                                                |
 | 3         | **Tu suscripción termina pronto**    | La suscripción está marcada para terminar al final del periodo y esa fecha cae dentro de `billing.renewal_notice_days` días (7 por defecto) | **Mantener mi plan** | Sí                                                                |
 | 4         | **Tu prueba gratis termina pronto**  | La prueba termina en 3 días o menos (`trial_ends_at`)                                                                                       | **Ver mi plan**      | Sí                                                                |
-| 5         | **Te quedan pocos créditos**         | Los créditos disponibles son menos del 10 % del último paquete que compró el cliente                                                        | **Comprar créditos** | Sí                                                                |
-| 6         | **Tu pago fue aprobado / rechazado** | Una transferencia (pago manual) se decidió en los últimos 14 días. El rechazo es el que trae el motivo `rejected`                           | **Ver mis pagos**    | Sí                                                                |
+| 5         | **No te quedan créditos**            | Se acabaron: la IA se detiene hasta que entren más                                                                                          | **Comprar créditos** | Sí                                                                |
+| 6         | **Te quedan pocos créditos**         | Ya se usó el 80 % de los créditos (`low` en `GET /me/credits`, `CREDITS.LOW_NOTICE_PERCENT`). Dice cuántos quedan de cuántos                | **Comprar créditos** | Sí                                                                |
+| 7         | **Tu pago fue aprobado / rechazado** | Una transferencia (pago manual) se decidió en los últimos 14 días. El rechazo es el que trae el motivo `rejected`                           | **Ver mis pagos**    | Sí                                                                |
 
 Cómo leer la tabla:
 
@@ -37,8 +38,9 @@ Cómo leer la tabla:
   mismo estado completo y tienen sus propios botones.
 - **Las fechas son del backend.** La web nunca calcula cuándo terminan los días de gracia; escribe `grace_ends_at`. El aviso de
   una prueba o de una suscripción que termina usa la fecha de la suscripción.
-- **Último paquete** es la fila `purchase` más nueva del historial. Un cliente que nunca compró un paquete nunca ve el aviso de
-  créditos bajos (los créditos del plan solos no dan base para comparar).
+- **Cuándo quedan pocos lo dice el backend**, con la misma regla que su aviso y su correo, y cuenta también los créditos del plan.
+  A quien nunca tuvo créditos no se le dice que se acabaron. La gente de un cliente cuyos créditos paga la agencia no ve ninguno de
+  los dos: los ve la agencia.
 - **Un pago decidido es noticia 14 días.** Se lee de los últimos diez pagos de la persona, y se dice solo en la empresa para la
   que se pagó: quien tiene dos empresas no lee en una que rechazaron un pago de la otra.
 - **Se leen una vez por carga.** Los avisos se leen al cargar o refrescar la página, no por sondeo, así que un pago que se

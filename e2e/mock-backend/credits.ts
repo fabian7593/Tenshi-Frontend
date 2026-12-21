@@ -231,6 +231,13 @@ export function createCreditsMock(
     }
     return wallet;
   };
+  /** The size of the wallet: what it holds, or its last pack when that was more (as the backend counts it). */
+  const totalOf = (wallet: Wallet) =>
+    Math.max(
+      wallet.balance,
+      50,
+      ...wallet.rows.filter((row) => row.type === "purchase").map((row) => row.amount),
+    );
   const balanceOf = (key: string, wallet: Wallet) => {
     const [type, ...rest] = key.split(":");
     return {
@@ -238,7 +245,9 @@ export function createCreditsMock(
       balance: wallet.balance,
       reserved: wallet.reserved,
       available: wallet.balance - wallet.reserved,
-      total: Math.max(wallet.balance, 50),
+      total: totalOf(wallet),
+      low: totalOf(wallet) > 0 && wallet.balance - wallet.reserved <= totalOf(wallet) * 0.2,
+      paid_by_agency: null,
       expiring_soon: wallet.expiring.map((item) => ({
         credits: item.credits,
         expires_at: new Date(Date.now() + item.days * DAY).toISOString(),
@@ -276,6 +285,7 @@ export function createCreditsMock(
     const page = Math.max(Number(query.get("page") ?? 1) || 1, 1);
     const all = wallet.rows
       .filter((row) => type === null || type === "" || row.type === type)
+      .filter((row) => query.get("holds") !== "false" || !["reserve", "release"].includes(row.type))
       .sort((a, b) => b.id - a.id);
     return {
       rows: all.slice((page - 1) * size, page * size).map(({ payment, ...row }) => ({
