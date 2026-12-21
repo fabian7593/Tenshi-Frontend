@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "@/components/ui/link";
 import { Bot } from "lucide-react";
 import {
@@ -25,12 +25,14 @@ import {
   waitingFirst,
 } from "./agents-rules";
 import { AgentForm } from "./components/agent-form";
+import { NotInPlan } from "./components/not-in-plan";
 import { RunList } from "./components/run-list";
 import { RunLive } from "./components/run-live";
 import { getAiFeatures } from "./dal/ai";
 import { getKnowledge } from "./dal/knowledge";
 import { getAgentCatalog, getRun, listRuns } from "./dal/agents";
-import { AGENTS_HREF, RUNS_HREF, sectionTabs, waitingCount } from "./section-tabs";
+import { sectionWithoutAgents } from "./plan-rules";
+import { AGENTS_HREF, RUNS_HREF, TASKS_HREF, sectionTabs, waitingCount } from "./section-tabs";
 
 /**
  * Step 5, the agents (P10 to P13 of the approved sketch): the catalog (`/ai/agents`), the form of one agent
@@ -39,6 +41,12 @@ import { AGENTS_HREF, RUNS_HREF, sectionTabs, waitingCount } from "./section-tab
  * made stay readable. The backend checks every call again.
  */
 
+/** The agents are off in this platform: their section opens on its tasks, or it is not there. */
+function withoutAgents(pieces: Readonly<Record<string, string>>): never {
+  if (sectionWithoutAgents(pieces) === "tasks") redirect(TASKS_HREF);
+  notFound();
+}
+
 /** Opens a page of the section: the module, the menu entry and whether the plan has the agents. */
 async function openSection(href: string) {
   const { context } = await requireContext();
@@ -46,9 +54,9 @@ async function openSection(href: string) {
   const access = await openPage(href);
   if (access === null) return null;
   const features = await getAiFeatures(access.session);
-  if (!features.ok) return { access, pieces: null };
-  if (features.value.pieces.agents === "off") notFound();
-  return { access, pieces: features.value.pieces };
+  if (!features.ok) return { access, context, pieces: null };
+  if (features.value.pieces.agents === "off") withoutAgents(features.value.pieces);
+  return { access, context, pieces: features.value.pieces };
 }
 
 /** P10 · `/ai/agents`: a card per agent with what it does, about how many credits, whether it asks, and "Use". */
@@ -76,7 +84,8 @@ export async function AgentsPage() {
       <>
         {header}
         {await sectionTabs(await waitingCount(session), opened.pieces)}
-        <EmptyState
+        <NotInPlan
+          context={opened.context}
           icon={Bot}
           title={t("notInPlan.title")}
           description={t("notInPlan.description")}
@@ -177,6 +186,7 @@ export async function RunsPage() {
     getAgentCatalog(session),
     getAiFeatures(session),
   ]);
+  if (features.ok && features.value.pieces.agents === "off") withoutAgents(features.value.pieces);
   const rows = runs.ok ? waitingFirst(runs.value.rows) : [];
   const header = (
     <PageHeader

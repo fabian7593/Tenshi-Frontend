@@ -23,13 +23,17 @@ export async function sectionTabs(
       items={[
         ...(pieces?.agents === "off" ? [] : [{ href: AGENTS_HREF, label: t("agents") }]),
         ...(pieces?.tasks === "off" ? [] : [{ href: TASKS_HREF, label: t("tasks") }]),
-        {
-          href: RUNS_HREF,
-          label: t("runs"),
-          ...(waiting > 0
-            ? { badge: { count: waiting, label: t("waiting", { count: waiting }) } }
-            : {}),
-        },
+        ...(pieces?.agents === "off"
+          ? []
+          : [
+              {
+                href: RUNS_HREF,
+                label: t("runs"),
+                ...(waiting > 0
+                  ? { badge: { count: waiting, label: t("waiting", { count: waiting }) } }
+                  : {}),
+              },
+            ]),
       ]}
     />
   );

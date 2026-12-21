@@ -1081,6 +1081,10 @@
         "text": "How you like the answers. Nobody else sees them nor gets them.",
         "example": "Answer in short bullets."
       }
+    },
+    "notInPlan": {
+      "change": "Change plan",
+      "ask": "Ask whoever manages the billing of your company to change the plan."
     }
   }
 }

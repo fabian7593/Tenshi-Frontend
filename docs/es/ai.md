@@ -758,8 +758,10 @@ módulo `credits` y el super admin (`GET /ai/margins`).
   ([Reportes](reports.md#qué-te-deja-apagar-la-plantilla)).
 - Los exámenes: `AI.AGENTS.EXAM.MODE` (la app) y `AI.AGENTS.EXAM.CHAT.MODE` (el chat), `warn` (solo te avisa) u `off`. La
   página `/platform/ai` dice cuál.
-- Los agentes: `agents` en `AI.PLAN_FEATURES` los vende por plan (un plan sin ellos muestra **Los agentes no están en
-  tu plan**); un `AI.AGENTS.SAMPLES` vacío no deja ningún agente para arrancar.
+- Los agentes: `AI.FEATURES.AGENTS=false` los quita junto con sus ejecuciones (el menú **Agentes** abre entonces las
+  tareas, o es un 404 sin ellas); `agents` en `AI.PLAN_FEATURES` los vende por plan (un plan sin ellos muestra **Los
+  agentes no están en tu plan**, con **Cambiar de plan** para quien lo paga y a quién pedírselo para los demás); un
+  `AI.AGENTS.SAMPLES` vacío no deja ningún agente para arrancar.
 - Las tareas: `AI.FEATURES.TASKS=false` quita las tarjetas y la pestaña; `tasks` en `AI.PLAN_FEATURES` las vende por plan; un
   `AI.TASKS.SAMPLES` vacío deja solo las que escribe la gente.
 

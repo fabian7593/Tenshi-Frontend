@@ -745,8 +745,10 @@ nothing; a plan paid once cannot give AI credits every month, so it sells its AI
   ([Reports](reports.md#what-the-template-lets-you-turn-off)).
 - The exams: `AI.AGENTS.EXAM.MODE` (the app) and `AI.AGENTS.EXAM.CHAT.MODE` (the chat), `warn` (it only tells you) or
   `off`. The page `/platform/ai` says which one.
-- The agents: `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
-  plan**); an empty `AI.AGENTS.SAMPLES` leaves no agent to start.
+- The agents: `AI.FEATURES.AGENTS=false` takes them and their runs away (the menu **Agents** then opens the tasks, or is a
+  404 without them); `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
+  plan**, with **Change plan** for who pays it and who to ask for the others); an empty `AI.AGENTS.SAMPLES` leaves no agent
+  to start.
 - The tasks: `AI.FEATURES.TASKS=false` takes away the cards and the tab; `tasks` in `AI.PLAN_FEATURES` sells them by plan; an
   empty `AI.TASKS.SAMPLES` leaves only the ones people write.
 

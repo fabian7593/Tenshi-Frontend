@@ -1081,6 +1081,10 @@
         "text": "Como você gosta das respostas. Mais ninguém as vê nem as recebe.",
         "example": "Responda em tópicos curtos."
       }
+    },
+    "notInPlan": {
+      "change": "Mudar de plano",
+      "ask": "Peça a quem administra o faturamento da sua empresa para mudar o plano."
     }
   }
 }

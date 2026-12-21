@@ -1,11 +1,12 @@
 import { ClipboardList } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { EmptyState, LoadError, PageHeader } from "@/components/ui";
+import { LoadError, PageHeader } from "@/components/ui";
 import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { maySchedule } from "@/features/schedules";
+import { NotInPlan } from "./components/not-in-plan";
 import { TaskBoard } from "./components/task-board";
 import { getAiFeatures } from "./dal/ai";
 import { getKnowledge } from "./dal/knowledge";
@@ -48,7 +49,8 @@ export async function TasksPage() {
       {!features.ok || view?.ok === false ? (
         <LoadError />
       ) : view === null ? (
-        <EmptyState
+        <NotInPlan
+          context={context}
           icon={ClipboardList}
           title={t("notInPlan.title")}
           description={t("notInPlan.description")}
