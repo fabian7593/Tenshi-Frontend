@@ -11,6 +11,8 @@ describe("how much AI is left", () => {
     expect(shareLeft(2000, 2000)).toBe(1);
     expect(shareLeft(0, 2000)).toBe(0);
     expect(shareLeft(500, 2000)).toBe(0.25);
+    expect(shareLeft(29, 100)).toBe(0.29);
+    expect(shareLeft(47, 50)).toBe(0.94);
     expect(shareLeft(5, null)).toBeNull();
   });
 

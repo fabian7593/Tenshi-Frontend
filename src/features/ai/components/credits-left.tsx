@@ -13,7 +13,8 @@ export function shareLeft(available: number, total: number | null): number | nul
   const share = Math.min(1, Math.max(0, available / total));
   // Whole percents, never rounded up to "100 %" when some were spent, nor down to "0 %" while some are left
   if (share === 0 || share === 1) return share;
-  return Math.min(0.99, Math.max(0.01, Math.floor(share * 100) / 100));
+  // Integer math: 29 / 100 * 100 is 28.999… in floating point
+  return Math.min(99, Math.max(1, Math.floor((available * 100) / total))) / 100;
 }
 
 /**
