@@ -1,6 +1,6 @@
 import { canManageBilling, getMySubscription, listPlans } from "@/features/billing/server";
 import { listMembers } from "@/features/organizations/server";
-import { canOpen, needsCompany, type SessionContext } from "@/lib/session";
+import { can, canOpen, needsCompany, type SessionContext } from "@/lib/session";
 import type { SessionData } from "@/lib/session/payload";
 import { allNav } from "../navigation";
 import type { HomeArea } from "./cards";
@@ -19,14 +19,19 @@ const ORDER: Record<HomeArea, readonly FirstStep[]> = {
   platform: ["sell"],
 };
 
-/** The steps of an area this person can do, in order, whether they are done or not. */
+/**
+ * The steps of an area this person can do, in order, whether they are done or not. Inside the space of a client there is
+ * none: the team and the plan of that company are not the ones of the person of the agency.
+ */
 export function stepsFor(area: HomeArea, context: SessionContext): FirstStep[] {
   if (needsCompany(context)) return area === "app" ? ["company"] : [];
+  if (context.agencyAccess !== null) return [];
   return ORDER[area].filter(
     (step) =>
       step !== "company" &&
       canOpen(allNav, context, FIRST_STEPS[step]) &&
-      (step !== "choosePlan" || canManageBilling(context)),
+      (step !== "choosePlan" || canManageBilling(context)) &&
+      (step !== "sell" || can(context, "plan.create")),
   );
 }
 

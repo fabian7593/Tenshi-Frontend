@@ -161,7 +161,18 @@ describe("the first thing to do", () => {
     expect(
       stepsFor("app", person([], { tenancy: "multi", role: { ...makeContext().role, level: 10 } })),
     ).toEqual(["company"]);
-    expect(stepsFor("platform", person(["plan.get_all"]))).toEqual(["sell"]);
+    expect(stepsFor("platform", person(["plan.get_all", "plan.create"]))).toEqual(["sell"]);
+    // Who only reads the plans is not asked to create them
+    expect(stepsFor("platform", person(["plan.get_all"]))).toEqual([]);
+  });
+
+  it("is not asked to who works for an agency in the space of a client: that team is not theirs", () => {
+    const agencyAccess = { agencyId: "org-9", agencyName: "Horizonte", agencyRole: "x" };
+    const visiting = person(["organization.invite", "organization.billing"], {
+      ...inside,
+      agencyAccess,
+    });
+    expect(stepsFor("app", visiting)).toEqual([]);
   });
 
   it("goes away when it is done, and the next one comes", async () => {
@@ -180,7 +191,9 @@ describe("the first thing to do", () => {
   it("proposes nothing to who can do nothing about it, nor when the backend does not answer", async () => {
     expect(await firstStepOf("app", person([], inside), session)).toBeNull();
     backend.fails = true;
-    expect(await firstStepOf("platform", person(["plan.get_all"]), session)).toBeNull();
+    expect(
+      await firstStepOf("platform", person(["plan.get_all", "plan.create"]), session),
+    ).toBeNull();
   });
 
   it("talks to the owner of a business, never about the backend, in every language", () => {

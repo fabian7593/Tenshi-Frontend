@@ -143,6 +143,32 @@ describe("helpers", () => {
   });
 });
 
+describe("the space on a phone", () => {
+  const linesFor = (name: string, kind: "company" | "client") => {
+    const { container, unmount } = renderShell(
+      makeProps({
+        tenancy: "multi",
+        organizationName: name,
+        space: { kind, name, agency: kind === "client" ? "Horizonte" : null },
+      }),
+    );
+    // The top block of the phone is the header that the wide screens hide
+    const phone = container.querySelector('header[class~="md:hidden"]') as HTMLElement;
+    const line = within(phone).queryByTestId("space-line")?.textContent ?? null;
+    unmount();
+    return line;
+  };
+
+  it("writes whole under the bar the name that its button cuts at 360 px, and not a short one", () => {
+    expect(linesFor("Panadería Luna", "company")).toBe("Panadería Luna · Company");
+    expect(linesFor("Acme", "company")).toBeNull();
+  });
+
+  it("says nothing inside a client: the strip of the agency, under it, already does", () => {
+    expect(linesFor("Consultoría San José", "client")).toBeNull();
+  });
+});
+
 describe("AppShell menu", () => {
   it("lists the areas it was given with translated names and marks the current page", () => {
     renderShell(makeProps());

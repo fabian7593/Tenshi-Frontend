@@ -14,11 +14,11 @@ import { ThemeMenu } from "./theme-menu";
 import type { ShellProps, ShellTheme } from "./types";
 
 /** A name this short fits whole in the button of the companies on the narrowest phone (360 px), so it is not said twice. */
-const FITS = 14;
+const FITS = 11;
 
 /**
  * Top block of the phone (structure of option C): logo, organization, filled icon buttons, and under them the whole name
- * of the space (the button of the companies cuts a long one). The page header
+ * of the space (the button of the companies cuts a long one; inside a client, the strip of the agency says it). The page header
  * that follows shares its surface and rounded bottom corners, so both read as one colored block.
  */
 export function PhoneBar({
@@ -86,7 +86,9 @@ export function PhoneBar({
           />
         ) : null}
       </div>
-      <SpaceLine space={props.space} beside={name.length <= FITS ? name : undefined} compact />
+      {props.space?.kind === "client" ? null : (
+        <SpaceLine space={props.space} beside={name.length <= FITS ? name : undefined} compact />
+      )}
     </header>
   );
 }
