@@ -41,8 +41,11 @@ export function JobLine({ job, mayChange }: { job: JobView; mayChange: boolean }
         ? t("by", { name: job.startedBy })
         : t("byIn", { name: job.startedBy, company: job.organization });
 
+  // The person who may run it again reads what to do, not "ask for help"
+  const reason = job.reason ?? t(known === "webhook_deliver" ? "failedWebhook" : "failed");
+  const task = job.title === null && job.kind === "task" ? { ...job, title } : job;
   return (
-    <TaskLine task={job.title === null && job.kind === "task" ? { ...job, title } : job}>
+    <TaskLine task={{ ...task, reason }}>
       <span>{who}</span>
       <div className="flex w-full flex-col gap-2">
         {mayChange && (canRetry(job.status) || canCancel(job.status)) ? (

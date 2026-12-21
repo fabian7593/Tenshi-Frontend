@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { canImport, choiceOf, isFinished, missingFields, sharedColumns } from "./rules";
+import {
+  canImport,
+  choiceOf,
+  delimiterFor,
+  isFinished,
+  missingFields,
+  sharedColumns,
+  templateCsv,
+} from "./rules";
 
 const columns = [
   { field: "name", label: "Name", required: true, header: "Full name" },
@@ -26,6 +34,15 @@ describe("the steps of an import", () => {
     expect(canImport({ missing: [], good_rows: 3 })).toBe(true);
     expect(canImport({ missing: ["email"], good_rows: 3 })).toBe(false);
     expect(canImport({ missing: [], good_rows: 0 })).toBe(false);
+  });
+
+  it("gives a template the spreadsheet of the person opens in columns", () => {
+    expect(delimiterFor("en-US")).toBe(",");
+    expect(delimiterFor("es-MX")).toBe(",");
+    expect(delimiterFor("es-CO")).toBe(";");
+    expect(delimiterFor("pt-BR")).toBe(";");
+    expect(templateCsv(["Nombre", "Correo"], ";")).toBe("\uFEFFNombre;Correo\r\n");
+    expect(templateCsv(['Talla "M"', "A,B"], ",")).toBe('\uFEFF"Talla ""M""","A,B"\r\n');
   });
 
   it("stops asking once the import ended", () => {

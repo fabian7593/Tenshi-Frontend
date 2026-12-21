@@ -17,15 +17,15 @@
         },
         "not_configured": {
           "label": "Sin configurar",
-          "body": "A {provider} le falta su servidor o su clave, así que no sale ningún correo. Configúralo en la configuración del proyecto."
+          "body": "Falta conectar {provider}, así que no sale ningún correo: nadie recibe invitaciones, recibos ni el enlace para cambiar la contraseña. Lo conecta quien mantiene la app; después envía una prueba aquí."
         },
         "log": {
           "label": "Apagado a propósito",
-          "body": "Los correos solo se escriben en el registro del servidor y nadie los recibe. Útil mientras construyes."
+          "body": "Los correos no se envían: solo quedan anotados en el servidor. Sirve mientras se construye la app. Antes de tener clientes de verdad, pide a quien la mantiene que conecte un servicio de correo."
         },
         "outbox": {
-          "label": "Se guardan en una carpeta",
-          "body": "Los correos se guardan como archivos en el servidor para que puedas abrirlos. Solo para desarrollo."
+          "label": "No se envían, solo se guardan",
+          "body": "Nadie recibe estos correos: se guardan en una carpeta del servidor, para mirarlos mientras se construye la app. Antes de tener clientes de verdad, pide a quien la mantiene que conecte un servicio de correo."
         }
       },
       "provider": {
@@ -38,7 +38,7 @@
       },
       "fields": {
         "provider": "Se envía con",
-        "providerHelp": "El servicio que entrega tus correos. Se elige en la configuración del proyecto.",
+        "providerHelp": "El servicio que entrega tus correos, como Brevo o tu propio servidor de correo. Lo conecta quien mantiene la app.",
         "from": "Remitente",
         "fromHelp": "La dirección que la gente ve en «De». Debe ser de tu dominio, o los correos caen en spam.",
         "fromNone": "Sin definir",
@@ -70,11 +70,11 @@
         "action": "Enviar un correo de prueba",
         "done": {
           "connected": "Correo de prueba enviado a {to}",
-          "not_configured": "El correo de prueba no pudo salir: el correo no está configurado.",
-          "log": "Se escribió en el registro del servidor, no se envió: el correo está apagado a propósito.",
-          "outbox": "Se guardó en la carpeta del servidor, no se envió."
+          "not_configured": "La prueba no salió: falta conectar el servicio de correo. Lo conecta quien mantiene la app.",
+          "log": "Quedó anotado en el servidor, no se envió: nadie lo recibe.",
+          "outbox": "Se guardó en el servidor, no se envió: nadie lo recibe."
         },
-        "refused": "El servicio de correo no lo aceptó. El registro del servidor dice por qué.",
+        "refused": "El servicio de correo no lo aceptó. Revisa que el remitente sea una dirección de tu dominio y envía otra prueba. Si vuelve a fallar, la causa está en Registros.",
         "error": {
           "forbidden": "No puedes enviar correos de prueba.",
           "rateLimited": "Demasiados correos en un minuto. Espera un momento e inténtalo de nuevo.",

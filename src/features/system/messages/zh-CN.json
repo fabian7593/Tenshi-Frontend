@@ -53,7 +53,8 @@
       "english": "这段文字由服务器用英文写给维护应用的人。",
       "routine": {
         "label": "自动任务",
-        "show": "也显示成功的任务"
+        "show": "自动任务：全部",
+        "all": "自动任务：只看失败的"
       },
       "known": {
         "signedIn": "已登录",
@@ -78,7 +79,8 @@
         "emailCanceled": "取消了邮箱更改",
         "taskDone": "自动任务已完成：{task}",
         "taskFailed": "自动任务失败：{task}",
-        "taskNotRun": "自动任务无法启动：{task}"
+        "taskNotRun": "自动任务无法启动：{task}",
+        "jobFailed": "有一个后台任务未能完成。请在“后台任务”的“失败”中查看"
       },
       "tasks": {
         "ai-exams": "检查 AI 模型",
@@ -110,7 +112,7 @@
       "helpLabel": "关于{name}的更多信息",
       "where": {
         "title": "保存位置",
-        "help": "保存在这台服务器的内存中，或保存在平台所有服务器共享的 Redis 中。在项目配置中选择。",
+        "help": "保存在这台服务器的内存中，或保存在平台所有服务器共享的 Redis 中。由维护应用的人选择。",
         "memory": "保存在这台服务器的内存中。每台服务器有自己的副本。",
         "redis": "保存在 Redis 中，由平台的所有服务器共享。"
       },
@@ -149,10 +151,15 @@
           "name": "其他：{name}",
           "holds": "你项目中某个模块随手保存的数据。",
           "slower": "使用它的页面会重新加载数据"
+        },
+        "plans": {
+          "name": "套餐",
+          "holds": "每个套餐包含的内容和限制。",
+          "slower": "页面会重新读取套餐"
         }
       },
       "noReads": "自服务器启动以来未被使用。",
-      "ready": "{percent}% 的情况下已就绪（自服务器启动以来读取 {reads} 次）。",
+      "ready": "{percent}% 的情况下已就绪（自服务器启动以来读取 {reads, plural, other {# 次}}）。",
       "clear": "清空",
       "cleared": "已清空{name}",
       "error": {
@@ -198,6 +205,19 @@
       "empty": {
         "title": "没有分阶段开放的功能",
         "body": "当你的项目逐步开启某个功能时，它会显示在这里，并说明谁能使用。"
+      },
+      "known": {
+        "branding": "你的 Logo 和颜色",
+        "white_label": "白标：隐藏我们的品牌",
+        "custom_domain": "在你自己的域名上使用应用",
+        "ai_advanced": "高级 AI：能力最强的模型",
+        "ai_attachments": "在与 AI 的聊天中使用文件",
+        "ai_agents": "替你工作的智能体",
+        "ai_complete": "用 AI 填写表单",
+        "ai_search": "按含义搜索",
+        "ai_share": "与公司分享对话",
+        "webhooks": "向你的其他工具发送事件（Webhook）",
+        "customer_chat": "在你的网站上为客户提供聊天"
       }
     }
   }

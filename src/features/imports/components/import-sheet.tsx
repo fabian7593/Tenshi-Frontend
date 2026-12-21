@@ -23,7 +23,12 @@ export function ImportSheet({
   open,
   onOpenChange,
 }: {
-  importer: { name: string; label: string; fields: readonly ImporterField[] };
+  importer: {
+    name: string;
+    label: string;
+    delimiter: string | null;
+    fields: readonly ImporterField[];
+  };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -137,6 +142,7 @@ export function ImportSheet({
         <Stepper steps={steps} current={step} label={t("stepsLabel")} />
         {step === 0 ? (
           <StepUpload
+            importer={importer}
             item={item}
             onFile={(file) => {
               setFailure(null);

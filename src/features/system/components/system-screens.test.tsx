@@ -23,6 +23,7 @@ vi.mock("next/navigation", () => ({
 
 const flag = (change: Partial<FeatureFlag>): FeatureFlag => ({
   name: "new_dashboard",
+  label: null,
   description: "",
   reach: "some",
   roles: [],

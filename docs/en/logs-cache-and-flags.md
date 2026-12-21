@@ -72,7 +72,8 @@ The screen lists every flag of your project, **read only**, each one described i
 - **On for the role Administrator, 2 people chosen by hand, or 20 % of people.**
 - **Only in the plan Pro.**
 
-It never shows who the chosen people are, only how many.
+It never shows who the chosen people are, only how many. The features the plans sell have a name in five languages; the ones of
+your project take the name and the description you write in `FEATURE_FLAGS` (`NAME`, `DESCRIPTION`), one text or one per language.
 
 **Why can't I switch them here?** Flags live in the configuration of the project (`FEATURE_FLAGS` of the backend), so
 each change is reviewed like code and nobody turns on half a feature by mistake. Ask your developer to change one; the

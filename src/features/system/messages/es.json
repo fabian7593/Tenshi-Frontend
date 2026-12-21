@@ -53,7 +53,8 @@
       "english": "El servidor escribe este texto para quien mantiene la app, en inglés.",
       "routine": {
         "label": "Tareas automáticas",
-        "show": "También las que salieron bien"
+        "show": "Tareas automáticas: todas",
+        "all": "Tareas automáticas: solo las que fallaron"
       },
       "known": {
         "signedIn": "Entró a su cuenta",
@@ -78,7 +79,8 @@
         "emailCanceled": "Canceló el cambio de correo",
         "taskDone": "Tarea automática lista: {task}",
         "taskFailed": "Falló una tarea automática: {task}",
-        "taskNotRun": "No pudo empezar una tarea automática: {task}"
+        "taskNotRun": "No pudo empezar una tarea automática: {task}",
+        "jobFailed": "Una tarea en segundo plano no pudo terminar. Mírala en Tareas en segundo plano, en Fallidas"
       },
       "tasks": {
         "ai-exams": "Revisar los modelos de IA",
@@ -110,7 +112,7 @@
       "helpLabel": "Más sobre {name}",
       "where": {
         "title": "Dónde se guarda",
-        "help": "En la memoria de este servidor, o en Redis, que comparten todos los servidores de la plataforma. Se elige en la configuración del proyecto.",
+        "help": "En la memoria de este servidor, o en Redis, que comparten todos los servidores de la plataforma. Lo elige quien mantiene la app.",
         "memory": "En la memoria de este servidor. Cada servidor tiene su propia copia.",
         "redis": "En Redis, compartida por todos los servidores de la plataforma."
       },
@@ -149,10 +151,15 @@
           "name": "Otros: {name}",
           "holds": "Datos que un módulo de tu proyecto tiene a mano.",
           "slower": "las páginas que lo usan vuelven a cargar sus datos"
+        },
+        "plans": {
+          "name": "Planes",
+          "holds": "Lo que incluye cada plan y sus límites.",
+          "slower": "las páginas vuelven a leer los planes"
         }
       },
       "noReads": "No se usó desde que arrancó el servidor.",
-      "ready": "Lista el {percent} % de las veces ({reads} lecturas desde que arrancó el servidor).",
+      "ready": "Tenía la respuesta lista el {percent} % de las veces ({reads, plural, one {# lectura} other {# lecturas}} desde que arrancó el servidor).",
       "clear": "Vaciar",
       "cleared": "{name}: vaciado",
       "error": {
@@ -198,6 +205,19 @@
       "empty": {
         "title": "Todavía no hay funciones por etapas",
         "body": "Cuando tu proyecto enciende una función paso a paso, aparece aquí con quién la recibe."
+      },
+      "known": {
+        "branding": "Tu logo y tus colores",
+        "white_label": "Marca blanca: oculta nuestra marca",
+        "custom_domain": "La app en tu propio dominio",
+        "ai_advanced": "IA avanzada: los modelos más capaces",
+        "ai_attachments": "Archivos en el chat con la IA",
+        "ai_agents": "Agentes que trabajan por ti",
+        "ai_complete": "Formularios que se llenan con IA",
+        "ai_search": "Búsqueda por significado",
+        "ai_share": "Conversaciones compartidas con tu empresa",
+        "webhooks": "Avisos automáticos a tus otras herramientas (webhooks)",
+        "customer_chat": "Un chat para tus clientes en tu sitio web"
       }
     }
   }

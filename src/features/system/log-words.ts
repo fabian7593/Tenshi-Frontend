@@ -55,7 +55,7 @@ export const TASKS = [
 export type Task = (typeof TASKS)[number];
 
 export type LogWords =
-  | { kind: "known"; key: (typeof KNOWN)[keyof typeof KNOWN] }
+  | { kind: "known"; key: (typeof KNOWN)[keyof typeof KNOWN] | "jobFailed" }
   | {
       kind: "task";
       key: "taskDone" | "taskFailed" | "taskNotRun";
@@ -63,6 +63,8 @@ export type LogWords =
       task: Task | { name: string };
     };
 
+/** A job of the queue that used all its attempts ("Job 9 (email.send) is dead after 5 attempt(s): ..."). */
+const DEAD = /^Job \d+ \(.{1,120}?\) is dead after /;
 const JOB = /^Job (\S+) (done in|failed after|not run)/;
 const taskOf = (name: string): Task | { name: string } => {
   const own = name.replace(/^tenshi:/, "");
@@ -106,6 +108,7 @@ export function messagesSaidWith(text: string, say: (words: LogWords) => string)
 export function logWords(message: string): LogWords | null {
   const text = message.trim();
   if (Object.hasOwn(KNOWN, text)) return { kind: "known", key: KNOWN[text as keyof typeof KNOWN] };
+  if (DEAD.test(text)) return { kind: "known", key: "jobFailed" };
   const job = JOB.exec(text);
   if (job === null) return null;
   const [, name = "", end] = job;

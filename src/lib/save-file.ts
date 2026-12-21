@@ -20,10 +20,22 @@ export function fileNameOf(disposition: string | null, fallback: string): string
 
 /** Hands the body of [response] to the browser as a file. */
 export async function saveResponse(response: Response, fallback: string): Promise<void> {
-  const address = URL.createObjectURL(await response.blob());
+  saveBlob(
+    await response.blob(),
+    fileNameOf(response.headers.get("content-disposition"), fallback),
+  );
+}
+
+/** Hands [text] to the browser as a file called [name]. */
+export function saveText(text: string, name: string, type: string): void {
+  saveBlob(new Blob([text], { type }), name);
+}
+
+function saveBlob(blob: Blob, name: string): void {
+  const address = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = address;
-  link.download = fileNameOf(response.headers.get("content-disposition"), fallback);
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();

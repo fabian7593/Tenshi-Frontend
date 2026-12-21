@@ -16,12 +16,20 @@
       "import": "Importar"
     },
     "upload": {
-      "help": "Um arquivo CSV: a primeira linha tem os nomes das colunas, e cada linha seguinte é um registro.",
+      "help": "Traga sua lista em um arquivo CSV. A primeira linha tem os nomes das colunas, e cada linha abaixo é um registro.",
       "prompt": "Escolha um arquivo CSV ou solte-o aqui",
       "rules": "Somente arquivos .csv. Arquivos grandes sobem em partes, e você pode pausá-los.",
       "remove": "Remover {name}",
       "tooBig": "{name} é grande demais.",
-      "wrongType": "{name} não é um arquivo CSV. Salve-o como CSV e tente de novo."
+      "wrongType": "{name} não é um arquivo CSV. No Excel, use Salvar como e escolha o tipo CSV.",
+      "template": "Baixar um modelo",
+      "templateHelp": "Um arquivo vazio com as colunas certas: abra no Excel ou no Google Sheets e preencha.",
+      "templateName": "modelo",
+      "how": {
+        "title": "Sua lista está no Excel ou no Google Sheets?",
+        "excel": "Excel: Arquivo → Salvar como, e escolha o tipo CSV.",
+        "sheets": "Google Sheets: Arquivo → Fazer download → Valores separados por vírgula (.csv)."
+      }
     },
     "match": {
       "help": "Escolha qual coluna do seu arquivo preenche cada campo. As que têm o mesmo nome já estão combinadas.",

@@ -21,6 +21,7 @@ export async function ImportAction({ importer }: { importer: string }) {
       importer={{
         name: view.name,
         label: view.label,
+        delimiter: view.delimiter ?? null,
         fields: view.columns.map((column) => ({
           field: column.field,
           label: column.label,

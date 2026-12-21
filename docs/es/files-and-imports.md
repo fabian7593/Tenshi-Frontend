@@ -63,6 +63,8 @@ Una lista con importador muestra **Importar** junto a su título. En esta planti
 backend tiene un importador llamado `users`. El botón abre una ventana lateral con cuatro pasos:
 
 1. **Archivo.** La persona elige un archivo CSV o lo suelta ahí. Sube en la bandeja. Un archivo que no es CSV, o muy grande, lo dice.
+   Quien todavía no tiene un archivo usa **Descargar una plantilla**: un archivo vacío con las columnas correctas, con los nombres de la pantalla.
+   **¿Tu lista está en Excel o en Google Sheets?** dice cómo guardarla como CSV. El CSV de Excel en cualquier idioma sirve, con comas o con punto y coma.
 2. **Columnas.** Cada campo del importador tiene una lista con las columnas del archivo. Las que tienen el mismo nombre (u otro nombre
    conocido: «Mail» para «Email») ya vienen elegidas. Un campo obligatorio sin columna dice «Elige una columna para este campo.» y el
    siguiente paso espera. Dos campos en la misma columna reciben un aviso. **No importar** deja fuera un campo opcional.

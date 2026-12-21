@@ -17,15 +17,15 @@
         },
         "not_configured": {
           "label": "Not set up",
-          "body": "{provider} is missing its server or its key, so no email goes out. Set it in the configuration of the project."
+          "body": "{provider} is not connected yet, so no email goes out: nobody gets invitations, receipts or a link to change the password. The person who maintains the app connects it; then send a test here."
         },
         "log": {
           "label": "Off on purpose",
-          "body": "Emails are only written to the log of the server and nobody gets them. Useful while you build."
+          "body": "Emails are not sent: they are only written down on the server. It is meant for building the app. Before you have real customers, ask the person who maintains it to connect an email service."
         },
         "outbox": {
-          "label": "Saved to a folder",
-          "body": "Emails are saved as files on the server so you can open them. Only for development."
+          "label": "Not sent, only saved",
+          "body": "Nobody gets these emails: they are saved in a folder of the server, to look at them while the app is built. Before you have real customers, ask the person who maintains the app to connect an email service."
         }
       },
       "provider": {
@@ -38,7 +38,7 @@
       },
       "fields": {
         "provider": "Sent with",
-        "providerHelp": "The service that delivers your emails. It is chosen in the configuration of the project.",
+        "providerHelp": "The service that delivers your emails, such as Brevo or your own mail server. The person who maintains the app connects it.",
         "from": "Sender",
         "fromHelp": "The address people see in the From line. It must belong to your domain, or the emails land in spam.",
         "fromNone": "Not set",
@@ -70,11 +70,11 @@
         "action": "Send a test email",
         "done": {
           "connected": "Test email sent to {to}",
-          "not_configured": "The test email could not go out: email is not set up.",
-          "log": "Written to the log of the server, not sent: email is off on purpose.",
-          "outbox": "Saved to the folder of the server, not sent."
+          "not_configured": "The test did not go out: the email service is not connected yet. The person who maintains the app connects it.",
+          "log": "It was written down on the server, not sent: nobody gets it.",
+          "outbox": "It was saved on the server, not sent: nobody gets it."
         },
-        "refused": "The email service did not take it. The log of the server says why.",
+        "refused": "The email service did not take it. Check that the sender is an address of your domain, and send another test. If it fails again, the person who maintains the app sees the cause in Logs.",
         "error": {
           "forbidden": "You cannot send test emails.",
           "rateLimited": "Too many emails in a minute. Wait a moment and try again.",

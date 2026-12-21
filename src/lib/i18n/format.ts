@@ -5,6 +5,7 @@
 
 const KILOBYTE = 1024;
 const MEGABYTE = KILOBYTE * KILOBYTE;
+const GIGABYTE = KILOBYTE * MEGABYTE;
 
 /** The size of a file as people read it: "1.2 MB" in English, "1,2 MB" in Spanish and Portuguese. */
 export function formatBytes(bytes: number, locale: string): string {
@@ -13,7 +14,9 @@ export function formatBytes(bytes: number, locale: string): string {
       ? [bytes, "B", 0]
       : bytes < MEGABYTE
         ? [bytes / KILOBYTE, "KB", 0]
-        : [bytes / MEGABYTE, "MB", 1];
+        : bytes < GIGABYTE
+          ? [bytes / MEGABYTE, "MB", 1]
+          : [bytes / GIGABYTE, "GB", 1];
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)} ${unit}`;
 }
 

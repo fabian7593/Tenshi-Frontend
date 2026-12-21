@@ -68,7 +68,9 @@
       "attempts": "尝试次数",
       "attemptsOf": "{done} / {max}",
       "lastError": "最后一个错误",
-      "noError": "无"
+      "noError": "无",
+      "failed": "未能完成。解决原因后，请点击“重试”。最后一个错误在“技术详情”中。",
+      "failedWebhook": "对方工具没有收到通知。连接它的人可以在“Webhook”中看到原因和处理方法。"
     },
     "type": {
       "email_send": "发送电子邮件",

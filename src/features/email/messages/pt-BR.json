@@ -17,15 +17,15 @@
         },
         "not_configured": {
           "label": "Não configurado",
-          "body": "Falta o servidor ou a chave de {provider}, então nenhum email sai. Configure-o na configuração do projeto."
+          "body": "Falta conectar {provider}, por isso nenhum e-mail sai: ninguém recebe convites, recibos nem o link para trocar a senha. Quem mantém o app faz a conexão; depois envie um teste aqui."
         },
         "log": {
           "label": "Desligado de propósito",
-          "body": "Os emails só são escritos no log do servidor e ninguém os recebe. Útil enquanto você constrói."
+          "body": "Os e-mails não são enviados: só ficam anotados no servidor. Serve enquanto o app é construído. Antes de ter clientes de verdade, peça a quem o mantém para conectar um serviço de e-mail."
         },
         "outbox": {
-          "label": "Salvos em uma pasta",
-          "body": "Os emails são salvos como arquivos no servidor para você abri-los. Só para desenvolvimento."
+          "label": "Não são enviados, só guardados",
+          "body": "Ninguém recebe estes e-mails: eles ficam em uma pasta do servidor, para olhar enquanto o app é construído. Antes de ter clientes de verdade, peça a quem o mantém para conectar um serviço de e-mail."
         }
       },
       "provider": {
@@ -38,7 +38,7 @@
       },
       "fields": {
         "provider": "Enviado com",
-        "providerHelp": "O serviço que entrega os seus emails. É escolhido na configuração do projeto.",
+        "providerHelp": "O serviço que entrega seus e-mails, como o Brevo ou seu próprio servidor de e-mail. Quem mantém o app o conecta.",
         "from": "Remetente",
         "fromHelp": "O endereço que as pessoas veem em «De». Deve ser do seu domínio, ou os emails caem no spam.",
         "fromNone": "Não definido",
@@ -70,11 +70,11 @@
         "action": "Enviar um email de teste",
         "done": {
           "connected": "Email de teste enviado para {to}",
-          "not_configured": "O email de teste não pôde sair: o email não está configurado.",
-          "log": "Escrito no log do servidor, não enviado: o email está desligado de propósito.",
-          "outbox": "Salvo na pasta do servidor, não enviado."
+          "not_configured": "O teste não saiu: falta conectar o serviço de e-mail. Quem mantém o app o conecta.",
+          "log": "Ficou anotado no servidor, não foi enviado: ninguém recebe.",
+          "outbox": "Foi guardado no servidor, não enviado: ninguém recebe."
         },
-        "refused": "O serviço de email não o aceitou. O log do servidor diz por quê.",
+        "refused": "O serviço de e-mail não aceitou. Veja se o remetente é um endereço do seu domínio e envie outro teste. Se falhar de novo, o motivo está em Registros.",
         "error": {
           "forbidden": "Você não pode enviar emails de teste.",
           "rateLimited": "Emails demais em um minuto. Espere um momento e tente de novo.",

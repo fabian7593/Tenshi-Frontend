@@ -23,6 +23,8 @@ export interface DataFilter {
   id: string;
   label: string;
   options: readonly { value: string; label: string }[];
+  /** What it says while nothing is chosen, when "{label}: all" would not be true. */
+  all?: string;
 }
 
 export interface DataTableProps<T> {

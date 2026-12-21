@@ -128,6 +128,8 @@ describe("format", () => {
     expect(formatBytes(2048, "ja")).toBe("2 KB");
     expect(formatBytes(1_258_291, "en")).toBe("1.2 MB");
     expect(formatBytes(1_258_291, "pt-BR")).toBe("1,2 MB");
+    expect(formatBytes(1024 ** 3, "es")).toBe("1 GB");
+    expect(formatBytes(2.5 * 1024 ** 3, "es")).toBe("2,5 GB");
   });
 
   it("joins sentences with a space, except in Chinese and Japanese", () => {

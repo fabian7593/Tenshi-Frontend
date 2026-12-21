@@ -53,7 +53,8 @@
       "english": "O servidor escreve este texto para quem mantém o app, em inglês.",
       "routine": {
         "label": "Tarefas automáticas",
-        "show": "Também as que deram certo"
+        "show": "Tarefas automáticas: todas",
+        "all": "Tarefas automáticas: só as que falharam"
       },
       "known": {
         "signedIn": "Entrou na conta",
@@ -78,7 +79,8 @@
         "emailCanceled": "Cancelou a troca de e-mail",
         "taskDone": "Tarefa automática concluída: {task}",
         "taskFailed": "Falhou uma tarefa automática: {task}",
-        "taskNotRun": "Não foi possível iniciar uma tarefa automática: {task}"
+        "taskNotRun": "Não foi possível iniciar uma tarefa automática: {task}",
+        "jobFailed": "Uma tarefa em segundo plano não terminou. Veja em Tarefas em segundo plano, em Com falha"
       },
       "tasks": {
         "ai-exams": "Avaliar os modelos de IA",
@@ -110,7 +112,7 @@
       "helpLabel": "Mais sobre {name}",
       "where": {
         "title": "Onde é guardado",
-        "help": "Na memória deste servidor, ou no Redis, que todos os servidores da plataforma compartilham. É escolhido na configuração do projeto.",
+        "help": "Na memória deste servidor, ou no Redis, que todos os servidores da plataforma compartilham. Quem mantém o app escolhe.",
         "memory": "Na memória deste servidor. Cada servidor tem a sua própria cópia.",
         "redis": "No Redis, compartilhado por todos os servidores da plataforma."
       },
@@ -149,10 +151,15 @@
           "name": "Outros: {name}",
           "holds": "Dados que um módulo do seu projeto mantém à mão.",
           "slower": "as páginas que o usam carregam os seus dados de novo"
+        },
+        "plans": {
+          "name": "Planos",
+          "holds": "O que cada plano inclui e seus limites.",
+          "slower": "as páginas leem os planos de novo"
         }
       },
       "noReads": "Não foi usado desde que o servidor iniciou.",
-      "ready": "Pronto em {percent} % das vezes ({reads} leituras desde que o servidor iniciou).",
+      "ready": "Tinha a resposta pronta {percent} % das vezes ({reads, plural, one {# leitura} other {# leituras}} desde que o servidor iniciou).",
       "clear": "Limpar",
       "cleared": "{name}: limpo",
       "error": {
@@ -198,6 +205,19 @@
       "empty": {
         "title": "Nenhum recurso por etapas",
         "body": "Quando o seu projeto liga um recurso passo a passo, ele aparece aqui com quem o recebe."
+      },
+      "known": {
+        "branding": "Seu logo e suas cores",
+        "white_label": "Marca branca: oculta nossa marca",
+        "custom_domain": "O app no seu próprio domínio",
+        "ai_advanced": "IA avançada: os modelos mais capazes",
+        "ai_attachments": "Arquivos no chat com a IA",
+        "ai_agents": "Agentes que trabalham por você",
+        "ai_complete": "Formulários preenchidos com IA",
+        "ai_search": "Busca por significado",
+        "ai_share": "Conversas compartilhadas com sua empresa",
+        "webhooks": "Avisos automáticos para suas outras ferramentas (webhooks)",
+        "customer_chat": "Um chat para seus clientes no seu site"
       }
     }
   }

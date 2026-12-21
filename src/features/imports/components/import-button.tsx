@@ -11,7 +11,13 @@ import type { ImporterField } from "./step-match";
 export function ImportButton({
   importer,
 }: {
-  importer: { name: string; label: string; fields: readonly ImporterField[] };
+  importer: {
+    name: string;
+    label: string;
+    /** What must stand between the columns, when the importer takes only one; null: any. */
+    delimiter: string | null;
+    fields: readonly ImporterField[];
+  };
 }) {
   const t = useTranslations("imports");
   const [open, setOpen] = useState(false);

@@ -68,7 +68,9 @@
       "attempts": "試行回数",
       "attemptsOf": "{done} / {max}",
       "lastError": "最後のエラー",
-      "noError": "なし"
+      "noError": "なし",
+      "failed": "完了できませんでした。原因を解決したら「再試行」を押してください。最後のエラーは「技術的な詳細」にあります。",
+      "failedWebhook": "相手のツールが通知を受け取れませんでした。接続した人は、理由と対処法を「Webhook」で確認できます。"
     },
     "type": {
       "email_send": "メールを送る",

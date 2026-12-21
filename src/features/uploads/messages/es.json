@@ -54,7 +54,7 @@
       "limits": {
         "title": "Límites",
         "help": "Lo que toda subida debe respetar. Un plan puede permitir archivos más grandes.",
-        "largest": "Archivo más grande (cuando el plan no dice nada)",
+        "largest": "Archivo más grande, si el plan no dice otra cosa",
         "parts": "Tamaño de cada parte",
         "inParts": "Se envían en partes",
         "fromSize": "Archivos de {size} o más",
@@ -62,12 +62,14 @@
         "hours": "{hours, plural, one {# hora} other {# horas}}",
         "previewRows": "Filas revisadas antes de una importación",
         "errorsKept": "Filas con errores guardadas por importación",
-        "where": "Estos límites se definen en la configuración del proyecto."
+        "where": "Estos límites los cambia quien mantiene la app.",
+        "more": "Detalles técnicos"
       },
       "plans": {
         "title": "Archivo más grande por plan",
         "help": "Cada plan puede permitir un archivo más grande distinto. Un plan sin límite propio usa el general.",
-        "default": "El límite general ({size})"
+        "default": "El límite general ({size})",
+        "change": "Cambiarlo en Planes"
       }
     }
   }

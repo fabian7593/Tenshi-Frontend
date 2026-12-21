@@ -62,12 +62,14 @@
         "hours": "{hours, plural, other {# 小时}}",
         "previewRows": "导入前检查的行数",
         "errorsKept": "每次导入保留的错误行数",
-        "where": "这些限制在项目配置中设置。"
+        "where": "这些限制由维护应用的人修改。",
+        "more": "技术详情"
       },
       "plans": {
         "title": "各套餐的最大文件",
         "help": "每个套餐可以允许不同的最大文件。没有自身限制的套餐使用通用限制。",
-        "default": "通用限制（{size}）"
+        "default": "通用限制（{size}）",
+        "change": "在“套餐”中修改"
       }
     }
   }

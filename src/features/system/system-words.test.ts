@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { cachePartKey, hitPercent } from "./cache-words";
-import { flagReach, readableFlagName, type FeatureFlag } from "./flag-words";
+import { flagReach, knownFlag, readableFlagName, type FeatureFlag } from "./flag-words";
 
 const flag = (change: Partial<FeatureFlag>): FeatureFlag => ({
   name: "new_dashboard",
+  label: null,
   description: "",
   reach: "some",
   roles: [],
@@ -43,6 +44,8 @@ describe("feature flags in words", () => {
 
   it("reads the name of a flag as words", () => {
     expect(readableFlagName("new_dashboard")).toBe("New dashboard");
+    expect(knownFlag("customer_chat")).toBe("customer_chat");
+    expect(knownFlag("new_dashboard")).toBeNull();
     expect(readableFlagName("betaReports")).toBe("Beta reports");
     expect(readableFlagName("ai.search-v2")).toBe("Ai search v2");
   });

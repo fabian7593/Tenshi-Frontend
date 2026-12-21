@@ -68,7 +68,9 @@
       "attempts": "Attempts",
       "attemptsOf": "{done} of {max}",
       "lastError": "Last error",
-      "noError": "None"
+      "noError": "None",
+      "failed": "It could not finish. When the cause is solved, press Retry. The last error is under Technical details.",
+      "failedWebhook": "The other tool did not receive the notice. Its owner sees why, and what to do, in Webhooks."
     },
     "type": {
       "email_send": "Send an email",

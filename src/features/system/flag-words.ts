@@ -1,6 +1,8 @@
 /** One feature flag as the backend describes it (`GET /features/flags`), with role and plan names already in words. */
 export interface FeatureFlag {
   name: string;
+  /** The name the project gave it, in the language of the person; null without one. */
+  label: string | null;
   description: string;
   reach: "off" | "everyone" | "some" | "plans_only";
   roles: string[];
@@ -32,6 +34,23 @@ export function flagReach(
   // "some" with nothing that reaches anyone (a share of 0 and no plan) is, in fact, nobody
   return parts.length === 0 ? { kind: "off" } : { kind: "some", parts };
 }
+
+/** The features the plans of the template sell: they have their own words (`system.flags.known.*`). */
+const KNOWN_FLAGS = [
+  "ai_advanced",
+  "ai_agents",
+  "ai_attachments",
+  "ai_complete",
+  "ai_search",
+  "ai_share",
+  "branding",
+  "custom_domain",
+  "customer_chat",
+  "webhooks",
+  "white_label",
+] as const;
+export const knownFlag = (name: string): (typeof KNOWN_FLAGS)[number] | null =>
+  KNOWN_FLAGS.find((known) => known === name) ?? null;
 
 /** "new_dashboard" -> "New dashboard": the name of a flag read as words. */
 export function readableFlagName(name: string): string {

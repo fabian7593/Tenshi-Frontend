@@ -3,7 +3,13 @@
 import { Flag } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge, Card, CardContent, EmptyState } from "@/components/ui";
-import { flagReach, readableFlagName, type FeatureFlag, type FlagPart } from "../flag-words";
+import {
+  flagReach,
+  knownFlag,
+  readableFlagName,
+  type FeatureFlag,
+  type FlagPart,
+} from "../flag-words";
 
 /** Every feature flag, read only, each one described in words ("On for 20 % of people", "Only in the Pro plan"). */
 export function FlagList({ flags }: { flags: readonly FeatureFlag[] }) {
@@ -15,6 +21,12 @@ export function FlagList({ flags }: { flags: readonly FeatureFlag[] }) {
     if (part.kind === "people") return t("parts.people", { count: part.count });
     if (part.kind === "percentage") return t("parts.percentage", { percent: part.value });
     return t("parts.plans", { count: part.names.length, names: format.list(part.names) });
+  };
+
+  // The name the project gave it, the words of the features the plans sell, or its own name read as words
+  const nameOf = (flag: FeatureFlag): string => {
+    const known = knownFlag(flag.name);
+    return flag.label ?? (known === null ? readableFlagName(flag.name) : t(`known.${known}`));
   };
 
   if (flags.length === 0)
@@ -46,7 +58,7 @@ export function FlagList({ flags }: { flags: readonly FeatureFlag[] }) {
                 className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{readableFlagName(flag.name)}</p>
+                  <p className="text-sm font-medium">{nameOf(flag)}</p>
                   <Badge
                     tone={
                       reach.kind === "off"

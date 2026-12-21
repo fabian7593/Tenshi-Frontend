@@ -25,6 +25,10 @@ describe("the logs in words", () => {
     expect(say(logWords("Job tenshi:schedules failed after 3 ms: boom") as LogWords)).toBe(
       "Falló una tarea automática: Empezar las tareas programadas",
     );
+    expect(logWords("Job 9 (webhook.deliver) is dead after 5 attempt(s): answered 404")).toEqual({
+      kind: "known",
+      key: "jobFailed",
+    });
     expect(say(logWords("Job nightly-report done in 12 ms") as LogWords)).toBe(
       "Tarea automática lista: nightly-report",
     );

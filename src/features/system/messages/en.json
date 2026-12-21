@@ -53,7 +53,8 @@
       "english": "The server writes this text for the person who maintains the app, in English.",
       "routine": {
         "label": "Automatic tasks",
-        "show": "Also the ones that went well"
+        "show": "Automatic tasks: all of them",
+        "all": "Automatic tasks: only the ones that failed"
       },
       "known": {
         "signedIn": "Signed in",
@@ -78,7 +79,8 @@
         "emailCanceled": "Canceled the change of email",
         "taskDone": "Automatic task done: {task}",
         "taskFailed": "An automatic task failed: {task}",
-        "taskNotRun": "An automatic task could not start: {task}"
+        "taskNotRun": "An automatic task could not start: {task}",
+        "jobFailed": "A background task could not finish. See it in Background tasks, under Failed"
       },
       "tasks": {
         "ai-exams": "Review the AI models",
@@ -110,7 +112,7 @@
       "helpLabel": "More about {name}",
       "where": {
         "title": "Where it is kept",
-        "help": "In the memory of this server, or in Redis, which every server of the platform shares. It is chosen in the configuration of the project.",
+        "help": "In the memory of this server, or in Redis, which every server of the platform shares. The person who maintains the app chooses it.",
         "memory": "In the memory of this server. Each server keeps its own copy.",
         "redis": "In Redis, shared by every server of the platform."
       },
@@ -149,10 +151,15 @@
           "name": "Other: {name}",
           "holds": "Data a module of your project keeps at hand.",
           "slower": "the pages that use it load their data again"
+        },
+        "plans": {
+          "name": "Plans",
+          "holds": "What each plan includes and its limits.",
+          "slower": "the pages read the plans again"
         }
       },
       "noReads": "Not used since the server started.",
-      "ready": "Ready {percent} % of the time ({reads} reads since the server started).",
+      "ready": "Ready {percent} % of the time ({reads, plural, one {# read} other {# reads}} since the server started).",
       "clear": "Clear",
       "cleared": "{name} cleared",
       "error": {
@@ -198,6 +205,19 @@
       "empty": {
         "title": "No feature flags",
         "body": "When your project turns a feature on step by step, it shows here with who gets it."
+      },
+      "known": {
+        "branding": "Your logo and colors",
+        "white_label": "White label: hide our brand",
+        "custom_domain": "The app on your own domain",
+        "ai_advanced": "Advanced AI: the most capable models",
+        "ai_attachments": "Files in the chat with the AI",
+        "ai_agents": "Agents that work for you",
+        "ai_complete": "Forms filled in with AI",
+        "ai_search": "Search by meaning",
+        "ai_share": "Conversations shared with your company",
+        "webhooks": "Send events to your other tools (webhooks)",
+        "customer_chat": "A chat for your customers on your website"
       }
     }
   }

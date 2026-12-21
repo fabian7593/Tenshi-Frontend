@@ -80,7 +80,7 @@ export function CacheList({ cache, canClear }: { cache: CacheState; canClear: bo
                         ? t("noReads")
                         : t("ready", {
                             percent: hitPercent(part.hits, part.misses),
-                            reads: format.number(reads),
+                            reads,
                           })}
                     </p>
                   </div>

@@ -68,7 +68,9 @@
       "attempts": "Tentativas",
       "attemptsOf": "{done} de {max}",
       "lastError": "Último erro",
-      "noError": "Nenhum"
+      "noError": "Nenhum",
+      "failed": "Não terminou. Quando a causa estiver resolvida, toque em Tentar de novo. O último erro está em Detalhes técnicos.",
+      "failedWebhook": "A outra ferramenta não recebeu o aviso. Quem a conectou vê o motivo, e o que fazer, em Webhooks."
     },
     "type": {
       "email_send": "Enviar um e-mail",

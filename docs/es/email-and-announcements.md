@@ -25,12 +25,12 @@ los clientes solo reciben.
 
 La primera tarjeta lo dice en palabras, con una etiqueta de color:
 
-| Etiqueta                      | Qué significa                                                                                 | Qué hacer                                                      |
-| ----------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **Funciona**                  | Los correos salen por tu proveedor.                                                           | Nada.                                                          |
-| **Sin configurar**            | Al proveedor le falta su servidor o su clave, así que no sale nada.                           | Pídele a tu desarrollador que lo complete en la configuración. |
-| **Apagado a propósito**       | Los correos solo se escriben en el registro del servidor. Útil mientras construyes.           | Nada mientras desarrollas; nunca en producción.                |
-| **Se guardan en una carpeta** | Los correos se guardan como archivos en el servidor para que los abras. Solo para desarrollo. | Lo mismo.                                                      |
+| Etiqueta                          | Qué significa                                                                                 | Qué hacer                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Funciona**                      | Los correos salen por tu proveedor.                                                           | Nada.                                                          |
+| **Sin configurar**                | Al proveedor le falta su servidor o su clave, así que no sale nada.                           | Pídele a tu desarrollador que lo complete en la configuración. |
+| **Apagado a propósito**           | Los correos solo se escriben en el registro del servidor. Útil mientras construyes.           | Nada mientras desarrollas; nunca en producción.                |
+| **No se envían, solo se guardan** | Los correos se guardan como archivos en el servidor para que los abras. Solo para desarrollo. | Lo mismo.                                                      |
 
 Debajo, cada línea tiene una **(i)**: quién envía (tu servidor de correo, Brevo, Resend), la dirección del remitente que
 ve la gente, si los correos salen en segundo plano (y se reintentan cuando el proveedor falla un momento), si se siguen

@@ -240,6 +240,8 @@ export function LogsTable({
     {
       id: "routine",
       label: t("routine.label"),
+      // Left out, the ones that went well do not show: the filter says so
+      all: t("routine.all"),
       options: [{ value: "true", label: t("routine.show") }],
     },
   ];

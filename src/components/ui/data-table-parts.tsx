@@ -82,7 +82,7 @@ export function FilterBar({
               label={filter.label}
               value={active[filter.id] ?? ALL}
               options={[
-                { value: ALL, label: t("filterAll", { name: filter.label }) },
+                { value: ALL, label: filter.all ?? t("filterAll", { name: filter.label }) },
                 ...filter.options,
               ]}
               onValueChange={(value) => {

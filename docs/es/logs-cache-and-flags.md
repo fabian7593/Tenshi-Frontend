@@ -74,7 +74,8 @@ La pantalla lista cada una de tu proyecto, **solo lectura**, cada uno descrito e
 - **Encendido para el rol Administrador, 2 personas elegidas a mano, o el 20 % de la gente.**
 - **Solo en el plan Pro.**
 
-Nunca muestra quiénes son las personas elegidas, solo cuántas.
+Nunca muestra quiénes son las personas elegidas, solo cuántas. Las funciones que venden los planes tienen nombre en cinco idiomas;
+las de tu proyecto toman el nombre y la descripción que escribas en `FEATURE_FLAGS` (`NAME`, `DESCRIPTION`), un texto o uno por idioma.
 
 **¿Por qué no las puedo cambiar aquí?** Viven en la configuración del proyecto (`FEATURE_FLAGS` del backend),
 así cada cambio se revisa como el código y nadie enciende media función por error. Pídele a tu desarrollador que cambie
