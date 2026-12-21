@@ -1,0 +1,56 @@
+{
+  "imports": {
+    "button": "Importar",
+    "title": "Importar {what}",
+    "description": "Agrega muchos a la vez desde un archivo CSV, en cuatro pasos. No se guarda nada hasta el último paso.",
+    "stepsLabel": "Pasos de la importación",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "check": "Revisar el archivo",
+    "start": "{count, plural, one {Importar # fila} other {Importar # filas}}",
+    "finish": "Listo",
+    "steps": {
+      "upload": "Archivo",
+      "match": "Columnas",
+      "preview": "Revisión",
+      "import": "Importar"
+    },
+    "upload": {
+      "help": "Un archivo CSV: su primera fila tiene los nombres de las columnas, y cada fila siguiente es un registro.",
+      "prompt": "Elige un archivo CSV o suéltalo aquí",
+      "rules": "Solo archivos .csv. Los archivos grandes suben en partes y puedes pausarlos.",
+      "remove": "Quitar {name}",
+      "tooBig": "{name} es demasiado grande.",
+      "wrongType": "{name} no es un archivo CSV. Guárdalo como CSV e inténtalo otra vez."
+    },
+    "match": {
+      "help": "Elige qué columna de tu archivo llena cada campo. Las que tienen el mismo nombre ya están emparejadas.",
+      "none": "No importar",
+      "requiredHelp": "Cada fila necesita este campo.",
+      "optionalHelp": "Opcional: déjalo fuera si tu archivo no lo tiene.",
+      "example": "Por ejemplo, la columna llamada «{label}» en tu archivo.",
+      "missing": "Elige una columna para este campo.",
+      "shared": "Otro campo usa esta misma columna. Revisa que esté bien.",
+      "missingAll": "Cada campo obligatorio necesita una columna antes de seguir."
+    },
+    "preview": {
+      "missing": "Algunos campos obligatorios no tienen columna. Vuelve atrás y elige una para cada uno.",
+      "noneGood": "No se puede importar ninguna fila. Corrige el archivo y súbelo otra vez.",
+      "summary": "{good, plural, one {# fila está lista.} other {# filas están listas.}} {failed, plural, =0 {Ninguna fila tiene errores.} one {# fila tiene errores.} other {# filas tienen errores.}}",
+      "partial": "Se revisaron las primeras {rows} filas. La importación revisa el resto.",
+      "problemsTitle": "Filas con errores",
+      "line": "Fila {line}",
+      "more": "{count, plural, one {Y # fila más con errores.} other {Y # filas más con errores.}}",
+      "skipped": "Las filas con errores se saltan. Después de la importación puedes descargarlas, corregirlas e importarlas otra vez."
+    },
+    "result": {
+      "working": "Importando…",
+      "workingRows": "{rows, plural, one {# fila leída hasta ahora.} other {# filas leídas hasta ahora.}}",
+      "background": "Puedes cerrar esta ventana: la importación sigue, y puedes seguirla en Mis tareas.",
+      "failed": "La importación no pudo terminar.",
+      "done": "{added, plural, one {# agregada} other {# agregadas}}, {failed, plural, one {# con errores} other {# con errores}}.",
+      "download": "Descargar las filas con errores",
+      "fixAndRetry": "Corrígelas en el archivo e impórtalo otra vez."
+    }
+  }
+}

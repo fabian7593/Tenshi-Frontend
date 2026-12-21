@@ -1,12 +1,17 @@
 "use client";
 
 import { Fragment } from "react";
+import { RememberedLine, RememberThis, saysSomething } from "@/features/ai-memory";
 import { lastAnswerIndex, summaryIndex, type ChatMessage, type ChatSummary } from "../chat-rules";
 import { AnswerMessage, Unanswered } from "./chat-message";
 import { ChatRun, ChatRunOfAnother } from "./chat-run";
 import { SummaryDivider } from "./context-meter";
 import type { FeedbackOptions } from "./feedback-buttons";
 import { QuestionBubble } from "./question-bubble";
+
+/** A button beside a question shows on hover or focus where there is a mouse (always on a touch screen). */
+const HOVER_ONLY =
+  "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100";
 
 /**
  * The messages of a conversation: the questions, the answers (only the last one offers "Another answer"), the line of
@@ -74,7 +79,21 @@ export function ChatThread({
         return (
           <Fragment key={message.id ?? `new-${String(index)}`}>
             {message.role === "user" ? (
-              <QuestionBubble text={message.content} task={message.task} onSave={onSaveTask} />
+              <QuestionBubble
+                text={message.content}
+                task={message.task}
+                onSave={onSaveTask}
+                actions={
+                  readOnly || message.task !== null ? null : (
+                    <RememberThis
+                      text={message.content}
+                      conversationId={conversationId}
+                      messageId={message.id}
+                      className={HOVER_ONLY}
+                    />
+                  )
+                }
+              />
             ) : (
               <AnswerMessage
                 message={message}
@@ -84,6 +103,10 @@ export function ChatThread({
                 sourcesHref={sourcesHref}
                 onAgain={index === last && message.id !== null ? onAgain : null}
               />
+            )}
+            {/* Phase 4: what the memory kept with this answer, or why not ("Remembered: …" with "Undo") */}
+            {readOnly || !saysSomething(message.memory) ? null : (
+              <RememberedLine memory={message.memory} messageId={message.id} />
             )}
             {after}
           </Fragment>

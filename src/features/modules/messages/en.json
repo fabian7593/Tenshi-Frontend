@@ -1,0 +1,170 @@
+{
+  "modules": {
+    "nav": {
+      "title": "Modules"
+    },
+    "title": "Modules",
+    "description": "The parts of your application and whether they are on.",
+    "readOnly": "This list is read only. Whoever builds the application turns modules on and off in its configuration, and the change works without a restart. Turning one off hides it everywhere: the menu, the pages and the API.",
+    "sections": {
+      "on": "On ({count})",
+      "onHelp": "These parts work now. Their screens show to the people whose role allows them.",
+      "off": "Off ({count})",
+      "offHelp": "These parts do not exist for anyone: no menu, no page and no API. What they saved stays in the database, ready for when they are turned on again."
+    },
+    "none": "None.",
+    "moreAbout": "More about {name}",
+    "states": {
+      "on": "On",
+      "off": "Off",
+      "needs_restart": "On after a restart",
+      "not_in_mode": "Not used here"
+    },
+    "stateHelp": {
+      "needs_restart": "It was turned on after the application started. It works after the next restart.",
+      "not_in_mode": "It only works in a SaaS with companies, and this application works without them."
+    },
+    "facts": {
+      "core": "Always on",
+      "needs": "Needs: {list}",
+      "since": "Since {date}",
+      "keepsData": "Its data is kept"
+    },
+    "technical": "Technical details",
+    "configName": "Name in the configuration:",
+    "names": {
+      "ai": {
+        "title": "AI",
+        "body": "The assistant, its sources, agents and model settings."
+      },
+      "vector": {
+        "title": "Large search libraries",
+        "body": "Keeps the AI's search by meaning fast when the sources are very large."
+      },
+      "audit": {
+        "title": "Audit log",
+        "body": "A record of who did what, and when."
+      },
+      "auth": {
+        "title": "Sign-in",
+        "body": "Accounts, passwords, two-step sign-in and sessions."
+      },
+      "oauth": {
+        "title": "Sign in with other accounts",
+        "body": "Sign in with Google, Microsoft and other providers."
+      },
+      "billing": {
+        "title": "Plans and subscriptions",
+        "body": "What each plan includes, its prices and who pays for what."
+      },
+      "cache": {
+        "title": "Speed-up memory",
+        "body": "Keeps answers for a short time so pages load faster."
+      },
+      "config": {
+        "title": "Settings",
+        "body": "The settings of the application and this list of modules."
+      },
+      "credits": {
+        "title": "AI credits",
+        "body": "A prepaid balance for the AI and what each use costs."
+      },
+      "document": {
+        "title": "Documents",
+        "body": "PDFs the application creates, such as receipts."
+      },
+      "email": {
+        "title": "Email",
+        "body": "Sends emails and respects who unsubscribed."
+      },
+      "embeddings": {
+        "title": "Search by meaning",
+        "body": "Lets the AI find what it needs in its sources by meaning, not only by words."
+      },
+      "health": {
+        "title": "Health check",
+        "body": "Tells the hosting service whether the application is running."
+      },
+      "queue": {
+        "title": "Background tasks",
+        "body": "Runs slow work without making people wait."
+      },
+      "logs": {
+        "title": "Logs",
+        "body": "What the application did, for finding problems."
+      },
+      "mcp": {
+        "title": "Connect your AI",
+        "body": "Lets AI apps such as Claude or ChatGPT work with this application."
+      },
+      "notification": {
+        "title": "Notifications",
+        "body": "The bell, the notices and their templates."
+      },
+      "openapi": {
+        "title": "API documentation",
+        "body": "Describes the API for developers."
+      },
+      "organizations": {
+        "title": "Companies",
+        "body": "Companies, their teams, invitations and roles."
+      },
+      "payments": {
+        "title": "Payments",
+        "body": "Charges, receipts and refunds with the payment provider."
+      },
+      "preferences": {
+        "title": "Preferences",
+        "body": "What each person chooses: language, theme and notices."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "body": "Consents, a copy of your data and deleting an account."
+      },
+      "prompts": {
+        "title": "AI instructions",
+        "body": "Saved instructions the AI uses again and again."
+      },
+      "rag": {
+        "title": "AI sources",
+        "body": "The files and pages the AI answers from."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "Questions about your data, answered with charts."
+      },
+      "roles": {
+        "title": "Roles and permissions",
+        "body": "Who can do what."
+      },
+      "schedules": {
+        "title": "Schedules",
+        "body": "Work the AI does by itself at the times you choose."
+      },
+      "semantic": {
+        "title": "Reused AI answers",
+        "body": "Reuses answers to very similar questions to save credits."
+      },
+      "udc": {
+        "title": "Lists of choices",
+        "body": "The lists that forms offer, such as countries or categories."
+      },
+      "uploads": {
+        "title": "Files",
+        "body": "Uploads that resume after a cut, and imports."
+      },
+      "users": {
+        "title": "People",
+        "body": "The accounts of the application."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "body": "Tells other systems when something happens."
+      },
+      "customer_chat": {
+        "title": "Chat for your customers",
+        "body": "An AI chat each company puts on its own website for its customers."
+      }
+    }
+  }
+}

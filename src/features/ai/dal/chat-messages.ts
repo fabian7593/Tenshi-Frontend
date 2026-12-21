@@ -45,6 +45,8 @@ export const messageWire = z.object({
   cards: z.array(z.unknown()).nullish(),
   run_id: z.string().nullish(),
   unconfirmed: z.boolean().nullish(),
+  /** Phase 4: what the memory kept with this answer (only for its owner). */
+  remembered: z.array(z.object({ id: z.number(), text: z.string() })).nullish(),
   task: z
     .object({
       title: z.string(),
@@ -115,6 +117,14 @@ export function messagesOf(
   });
 }
 
+/** Phase 4: what the memory kept with an answer, drawn under it after a reload as it was live ("Remembered: …"). */
+function keptOf(wire: MessageWire): ChatMessage["memory"] {
+  const saved = (wire.remembered ?? []).map(({ id, text }) => ({ id, text }));
+  return saved.length === 0
+    ? null
+    : { active: true, saved, refused: null, pending: false, credits: 0 };
+}
+
 /** One question or answer (also a stopped one). */
 function messageOf(wire: MessageWire, reader: Reader): ChatMessage | null {
   if (wire.role !== "user" && wire.role !== "assistant") return null;
@@ -136,5 +146,6 @@ function messageOf(wire: MessageWire, reader: Reader): ChatMessage | null {
     unconfirmed: wire.unconfirmed === true,
     runId: wire.run_id ?? null,
     task: wire.task ?? null,
+    memory: keptOf(wire),
   };
 }

@@ -15,6 +15,16 @@ import { brandingNav } from "./branding/nav";
 import { agencyNav } from "./agency/nav";
 import { reportsNav } from "./reports/nav";
 import { schedulesNav } from "./schedules/nav";
+import { modulesNav } from "./modules/nav";
+import { webhooksNav } from "./webhooks/nav";
+import { aiMemoryNav } from "./ai-memory/nav";
+import { customerChatNav } from "./customer-chat/nav";
+import { uploadsNav } from "./uploads/nav";
+import { importsNav } from "./imports/nav";
+import { jobsNav } from "./jobs/nav";
+import { emailNav } from "./email/nav";
+import { systemNav } from "./system/nav";
+import { mcpNav } from "./mcp/nav";
 
 /** Menu entries of every feature. The generator appends the entries of the modules here (phase 1c). */
 export const allNav = [
@@ -35,4 +45,14 @@ export const allNav = [
   ...aiPromptsNav,
   ...schedulesNav,
   ...agencyNav,
+  ...modulesNav,
+  ...webhooksNav,
+  ...aiMemoryNav,
+  ...customerChatNav,
+  ...uploadsNav,
+  ...importsNav,
+  ...jobsNav,
+  ...emailNav,
+  ...systemNav,
+  ...mcpNav,
 ];

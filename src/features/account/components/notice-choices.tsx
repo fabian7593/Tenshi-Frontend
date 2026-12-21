@@ -3,7 +3,7 @@
 import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Switch, toast } from "@/components/ui";
+import { InfoTip, Switch, toast } from "@/components/ui";
 import { setNoticeChoiceAction } from "../actions/notices";
 import { NOTICE_CHANNELS, type NoticeChannel, type NoticeTopic } from "../schemas";
 import { SectionCard } from "./section-card";
@@ -77,6 +77,17 @@ export function NoticeChoices({ topics }: { topics: NoticeTopic[] }) {
   );
 }
 
+/** The topics whose locked channel has its own reason; any other locked one gives the general reason. */
+const WHY_KEYS = new Set([
+  "security",
+  "payments",
+  "plan",
+  "credits",
+  "companies",
+  "platform_payments",
+  "platform_ai",
+]);
+
 /** One channel of a topic: its switch, "Always" with a lock, or nothing when its notices never use it. */
 function ChannelCell({
   topic,
@@ -101,6 +112,10 @@ function ChannelCell({
           <Lock aria-hidden="true" className="size-3.5" />
           <span className="sr-only">{`${topic.name}, ${name}: `}</span>
           {t("always")}
+          <InfoTip
+            label={t("why.label", { topic: topic.name, channel: name })}
+            help={t(`why.${WHY_KEYS.has(topic.key) ? topic.key : "other"}`)}
+          />
         </span>
       ) : (
         <Switch

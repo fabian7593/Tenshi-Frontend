@@ -32,7 +32,7 @@ Pestaña **Marca** del área Empresa, para quien tenga `organization.update` (el
    sube por la web (el token nunca llega al navegador) con la subida reanudable estándar del backend (tus), y luego el
    backend lo asocia a la empresa. **Quitar logo** lo borra.
 2. **Nombre visible.** Se muestra en la barra en lugar del nombre de la empresa, y en el título de cada pestaña de la sesión
-   («Suscripción · Acme Studio»). Vacío significa el nombre de la empresa.
+   («Suscripción ·» y el nombre visible). Vacío significa el nombre de la empresa.
 3. **Color de acento.** Botones, enlaces y el ítem activo del menú. Un selector y un campo hexadecimal. Debajo, **¿Se lee
    bien?** dice en palabras lo que va a juzgar el backend (WCAG 2.x, la regla de accesibilidad habitual):
    - el color necesita un contraste de **3 a 1** contra el fondo de cada tema (claro y oscuro), porque se dibuja como botón,
@@ -201,11 +201,11 @@ Un cliente que deja de trabajar contigo por un tiempo no tiene que cerrarse: **p
 y la página del cliente ofrecen **Pausar** (y **Reanudar** cuando ya está en pausa) a quien tenga
 `organization.client_manage`.
 
-- **Pausar** pregunta antes, con una frase corta: «¿Pausar Bella Bakery? Nadie podrá entrar hasta que lo reanudes. No se
-  borra nada.» Quienes estaban adentro salen en su siguiente página, con un aviso que dice por qué. Un espacio en pausa
+- **Pausar** pregunta antes, con una frase corta con el nombre del cliente. Para una panadería: «¿Pausar la panadería?
+  Nadie podrá entrar hasta que lo reanudes. No se borra nada.» Quienes estaban adentro salen en su siguiente página, con un aviso que dice por qué. Un espacio en pausa
   muestra **En pausa** con una (i), no cuenta contra `client_workspaces` y los números de arriba suman **En pausa**
   (**Activos** cuenta solo los espacios que funcionan, nunca uno en pausa).
-- **Reanudar** necesita lugar en el plan. Con lugar funciona de una vez («Bella Bakery funciona de nuevo.»). Sin lugar
+- **Reanudar** necesita lugar en el plan. Con lugar funciona de una vez («La panadería funciona de nuevo.»). Sin lugar
   (`402 client_workspaces_limit`) se abre la hoja de planes de la app con **Cambiar de plan**, la misma hoja de cuando un
   cliente nuevo no cabe. Pausar otro cliente primero también hace lugar.
 - El backend también pausa espacios solo cuando la agencia pasa a un plan con menos espacios de cliente (los más nuevos
@@ -307,27 +307,30 @@ Mientras el cliente no decide, la agencia no tiene acceso.
 
 ## Ejemplo de principio a fin: una agencia de redes sociales con dos clientes
 
-**Pixel Social** es una agencia. La app corre con `TENANCY.SUB_ACCOUNTS=true`, `ORG_BRANDING=white_label`,
+Una agencia de redes sociales usa tu SaaS. La app corre con `TENANCY.SUB_ACCOUNTS=true`, `ORG_BRANDING=white_label`,
 `SUB_ACCOUNT_BILLING=parent` y el plan **Agency** (funciones `branding`, `white_label`; límite `client_workspaces: 5`).
+Sus clientes son una panadería y un café.
 
-1. **Marca.** Pia (dueña) abre **Marca**, sube el logo, elige `#2563eb`, revisa las dos vistas previas, pone la dirección
-   `pixel-social` y oculta «powered by». Su equipo ahora inicia sesión en `/o/pixel-social/sign-in`.
-2. **Primer cliente.** En **Clientes**, **Nuevo cliente**: _Bella Bakery_. Luego _Casa Cafe_. La hoja «Cambiar plan» se
-   abriría con el sexto.
-3. **Acceso del equipo.** Pia fija: el rol **Gerente** recibe **Gerente** en los espacios, **Todos los clientes**; el rol
+1. **Marca.** La dueña de la agencia abre **Marca**, sube el logo, elige `#2563eb`, revisa las dos vistas previas, pone la
+   dirección `my-agency` y oculta «powered by». Su equipo ahora inicia sesión en `/o/my-agency/sign-in`.
+2. **Primer cliente.** En **Clientes**, **Nuevo cliente**: la panadería. Luego el café. La hoja «Cambiar plan» se abriría
+   con el sexto.
+3. **Acceso del equipo.** La dueña fija: el rol **Gerente** recibe **Gerente** en los espacios, **Todos los clientes**; el rol
    **Miembro** recibe **Editor**, **Solo clientes asignados**; su propio rol **Dueño** recibe **Gerente**, **Todos los
    clientes**, para poder entrar también.
-4. **Asignaciones.** En _Bella Bakery_ asigna a Mia (miembro). Mia entra solo a Bella Bakery; Casa Cafe nunca aparece en su
+4. **Asignaciones.** En la panadería asigna a un miembro. El miembro entra solo a la panadería; el café nunca aparece en su
    selector.
-5. **Trabajo.** Mia elige **Clientes de Pixel Social > Bella Bakery**. La franja dice «Estás en Bella Bakery, de Pixel
-   Social». La facturación dice «Cubierto por Pixel Social»: nada que pagar. Al terminar pulsa **Volver a la agencia**.
-6. **Entrega.** Un año después Bella Bakery quiere su propio espacio. Pia entra, invita a Beto (el panadero) desde
-   **Invitaciones** y él acepta. En **Clientes > Bella Bakery** escribe el correo de Beto y teclea «Bella Bakery».
-7. **El cliente decide.** Beto abre **Empresa > Ajustes** y ve «Pixel Social entregó este espacio». Mantiene la agencia como
-   colaboradora con rol **Soporte**. La cuenta de espacios de Pixel Social baja a uno; Bella Bakery ahora elige su propio plan.
+5. **Trabajo.** El miembro elige la panadería en **Clientes de** la agencia. La franja dice «Estás en la panadería, de la
+   agencia». La facturación dice «Cubierto por la agencia»: nada que pagar. Al terminar pulsa **Volver a la agencia**.
+6. **Entrega.** Un año después la panadería quiere su propio espacio. La dueña de la agencia entra, invita al panadero desde
+   **Invitaciones** y él acepta. En **Clientes >** la panadería escribe el correo del panadero y teclea el nombre de la
+   panadería.
+7. **El cliente decide.** El panadero abre **Empresa > Ajustes** y ve que la agencia le entregó este espacio. Mantiene la
+   agencia como colaboradora con rol **Soporte**. La cuenta de espacios de la agencia baja a uno; la panadería ahora elige
+   su propio plan.
 
-Durante todo el proceso, Beto y su equipo nunca ven «Pixel Social» en ningún lado salvo esa tarjeta (sus propios ajustes,
-donde deciden), y Mia nunca ve Casa Cafe.
+Durante todo el proceso, el panadero y su equipo nunca ven el nombre de la agencia en ningún lado salvo esa tarjeta (sus
+propios ajustes, donde deciden), y el miembro nunca ve el café.
 
 ## Límites de la primera versión
 

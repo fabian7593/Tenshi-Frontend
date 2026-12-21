@@ -12,7 +12,7 @@ el servidor, así que corre con la computadora de la persona apagada y sin nadie
 
 ## Un ejemplo pequeño
 
-Olga quiere saber todos los lunes quién entró al equipo.
+La dueña quiere saber todos los lunes quién entró al equipo.
 
 1. **Programados** → **Programar algo**. La ventana se abre lista para escribir.
 2. En **¿Qué quieres que haga?** escribe: «Dime quién entró al equipo esta semana y qué está pendiente.»
@@ -59,8 +59,8 @@ ese ya elegido. Una tarea con espacios por llenar no se ofrece ahí. Cuando ya h
 
 El servidor no guarda la sesión ni la contraseña de nadie. Esto es lo que pasa, con el lunes a las 8:00:
 
-1. Cada minuto, un trabajo del servidor busca lo que ya toca. A las 8:00 encuentra lo de Olga y lo pone en una cola.
-2. Vuelve a leer a Olga: ¿sigue en la empresa, con qué rol, con qué permisos **ahora**? No se guarda nada del día en que lo programó. Si
+1. Cada minuto, un trabajo del servidor busca lo que ya toca. A las 8:00 encuentra lo de la dueña y lo pone en una cola.
+2. Vuelve a leer a la dueña: ¿sigue en la empresa, con qué rol, con qué permisos **ahora**? No se guarda nada del día en que lo programó. Si
    ya no puede hacerlo, no corre y la tarjeta dice por qué.
 3. Hace la pregunta (o consulta el tablero) como ella, dentro de su empresa, con sus créditos y nunca más allá del tope.
 4. Deja la conversación o el aviso. Si ella pidió un correo, sale.

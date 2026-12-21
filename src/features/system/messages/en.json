@@ -1,0 +1,151 @@
+{
+  "system": {
+    "logs": {
+      "nav": {
+        "title": "Logs"
+      },
+      "title": "Logs",
+      "description": "What happened in the server: errors, refusals and everyday events. Search by date, level, text or person.",
+      "helpLabel": "More about {name}",
+      "search": "Search the message",
+      "from": "From",
+      "to": "To",
+      "person": "Person",
+      "personPlaceholder": "Email of the person",
+      "personHelp": "Write the email of a person, or part of it, to see only what happened to them. For example, the owner of a shop who says they cannot pay.",
+      "level": {
+        "error": "Error",
+        "warning": "Warning",
+        "info": "Info"
+      },
+      "columns": {
+        "when": "When",
+        "level": "Level",
+        "what": "What happened",
+        "who": "Who"
+      },
+      "nobody": "Nobody signed in",
+      "noMessage": "No description",
+      "seeDetails": "See details",
+      "sheet": {
+        "title": "What happened",
+        "technical": "Technical details"
+      },
+      "details": {
+        "method": "Function",
+        "class": "Part of the server",
+        "action": "Action",
+        "type": "Kind",
+        "status": "Answer",
+        "ip": "Address",
+        "environment": "Where",
+        "platform": "System",
+        "device": "Device",
+        "data": "Data"
+      },
+      "empty": {
+        "title": "Nothing in the logs",
+        "body": "Nothing matches these filters. Try other dates or remove a filter."
+      }
+    },
+    "cache": {
+      "nav": {
+        "title": "Cache"
+      },
+      "title": "Cache",
+      "description": "Data the server keeps at hand so pages load faster. Clearing it is safe: nothing is lost and it fills again by itself.",
+      "helpLabel": "More about {name}",
+      "where": {
+        "title": "Where it is kept",
+        "help": "In the memory of this server, or in Redis, which every server of the platform shares. It is chosen in the configuration of the project.",
+        "memory": "In the memory of this server. Each server keeps its own copy.",
+        "redis": "In Redis, shared by every server of the platform."
+      },
+      "parts": {
+        "ai": {
+          "name": "AI answers",
+          "holds": "Answers of the AI to questions it was already asked.",
+          "slower": "the AI answers repeated questions again, and they cost again"
+        },
+        "prompts": {
+          "name": "AI instructions",
+          "holds": "The instructions the AI follows in each feature.",
+          "slower": "the AI reads its instructions again"
+        },
+        "subscription_metrics": {
+          "name": "Business metrics",
+          "holds": "The numbers of the metrics page: income, subscriptions, cancellations.",
+          "slower": "the metrics page calculates its numbers again"
+        },
+        "udc": {
+          "name": "Lists of options",
+          "holds": "The lists the forms offer, such as categories or types.",
+          "slower": "forms load their lists of options again"
+        },
+        "permissions": {
+          "name": "Roles and permissions",
+          "holds": "What each role may do, read on every page.",
+          "slower": "each page reads the permissions of the person again"
+        },
+        "default": {
+          "name": "Other data",
+          "holds": "Small pieces of data the server keeps at hand.",
+          "slower": "some pages load their data again"
+        },
+        "other": {
+          "name": "Other: {name}",
+          "holds": "Data a module of your project keeps at hand.",
+          "slower": "the pages that use it load their data again"
+        }
+      },
+      "noReads": "Not used since the server started.",
+      "ready": "Ready {percent} % of the time ({reads} reads since the server started).",
+      "clear": "Clear",
+      "cleared": "{name} cleared",
+      "error": {
+        "forbidden": "You cannot clear the cache.",
+        "notFound": "That part of the cache does not exist anymore.",
+        "unavailable": "We could not reach the server. Try again."
+      },
+      "confirm": {
+        "title": "Clear {name}?",
+        "body": "For a moment, {slower}. Then everything is fast again. Nothing is lost.",
+        "action": "Clear",
+        "cancel": "Cancel"
+      },
+      "empty": {
+        "title": "The cache is empty",
+        "body": "The server fills it as people use the platform."
+      }
+    },
+    "flags": {
+      "nav": {
+        "title": "Feature flags"
+      },
+      "title": "Feature flags",
+      "description": "Features that are on for everyone, for some people or only in some plans.",
+      "helpLabel": "More about {name}",
+      "readOnly": "They change in the configuration of the project, not here.",
+      "readOnlyHelp": "A flag turns a feature on step by step: first for your team, then for some people, then for everyone. It lives in the configuration so it is reviewed like code and nobody turns on half a feature by mistake. Ask your developer to change it.",
+      "state": {
+        "off": "Off",
+        "everyone": "On",
+        "some": "On for some"
+      },
+      "off": "Off for everyone.",
+      "everyone": "On for everyone.",
+      "some": "On for {who}.",
+      "onlyPlans": "Only in {count, plural, one {the plan} other {the plans}} {names}.",
+      "parts": {
+        "roles": "{count, plural, one {the role} other {the roles}} {names}",
+        "people": "{count, plural, one {# person} other {# people}} chosen by hand",
+        "percentage": "{percent} % of people",
+        "plans": "{count, plural, one {the plan} other {the plans}} {names}"
+      },
+      "empty": {
+        "title": "No feature flags",
+        "body": "When your project turns a feature on step by step, it shows here with who gets it."
+      }
+    }
+  }
+}

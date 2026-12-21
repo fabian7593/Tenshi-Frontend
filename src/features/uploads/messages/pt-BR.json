@@ -1,0 +1,74 @@
+{
+  "uploads": {
+    "nav": {
+      "files": "Arquivos"
+    },
+    "tray": {
+      "title": "Envios",
+      "uploading": "{count, plural, one {Enviando # arquivo} other {Enviando # arquivos}}",
+      "allDone": "Tudo foi enviado",
+      "sent": "{sent} de {size}",
+      "paused": "Pausado. Continua de onde parou.",
+      "needsFile": "A página foi recarregada. Escolha este arquivo de novo para continuar de onde parou.",
+      "notSame": "Esse é outro arquivo. Escolha {name} para continuar.",
+      "done": "Enviado",
+      "progressOf": "Envio de {name}",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "choose": "Escolher o arquivo",
+      "cancel": "Cancelar",
+      "dismiss": "Fechar",
+      "hide": "Ocultar os envios",
+      "show": "Mostrar os envios",
+      "cancelTitle": "Cancelar este envio?",
+      "cancelBody": "O que já foi enviado de {name} é apagado. Você pode enviá-lo de novo depois.",
+      "cancelConfirm": "Cancelar envio",
+      "cancelKeep": "Continuar enviando",
+      "problem": {
+        "too-big": "Este arquivo é maior do que o seu plano permite. Escolha um arquivo menor.",
+        "off": "Os envios estão desligados agora. Tente mais tarde.",
+        "gone": "Este envio expirou. Envie o arquivo de novo.",
+        "failed": "O envio parou. Verifique sua conexão e envie o arquivo de novo."
+      }
+    },
+    "files": {
+      "title": "Arquivos",
+      "description": "Quanto espaço os arquivos da plataforma usam, quem usa mais e os limites dos arquivos.",
+      "used": "Espaço em uso",
+      "usedCaption": "Guardado {where}",
+      "provider": {
+        "local": "neste servidor",
+        "s3": "no armazenamento em nuvem"
+      },
+      "files": "Arquivos guardados",
+      "inProgress": "Envios em andamento",
+      "inProgressCaption": "{size} recebidos até agora",
+      "owners": {
+        "title": "Quem usa mais",
+        "help": "As empresas cujos arquivos ocupam mais espaço (as pessoas, em um app sem empresas).",
+        "empty": "Ainda não há arquivos.",
+        "noCompanyName": "Uma empresa sem nome",
+        "noPersonName": "Uma pessoa sem nome",
+        "usage": "{size} em {files, plural, one {# arquivo} other {# arquivos}}"
+      },
+      "limits": {
+        "title": "Limites",
+        "help": "O que todo envio deve respeitar. Um plano pode permitir arquivos maiores.",
+        "largest": "Maior arquivo (quando o plano não diz nada)",
+        "parts": "Tamanho de cada parte",
+        "inParts": "Enviados em partes",
+        "fromSize": "Arquivos de {size} ou mais",
+        "unfinished": "Envios não terminados são apagados depois de",
+        "hours": "{hours, plural, one {# hora} other {# horas}}",
+        "previewRows": "Linhas verificadas antes de uma importação",
+        "errorsKept": "Linhas com erros guardadas por importação",
+        "where": "Estes limites são definidos na configuração do projeto."
+      },
+      "plans": {
+        "title": "Maior arquivo por plano",
+        "help": "Cada plano pode permitir um maior arquivo diferente. Um plano sem limite próprio usa o geral.",
+        "default": "O limite geral ({size})"
+      }
+    }
+  }
+}

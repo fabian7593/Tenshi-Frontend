@@ -1,0 +1,183 @@
+{
+  "email": {
+    "nav": {
+      "title": "Correo"
+    },
+    "title": "Correo",
+    "description": "Si tus correos salen, un correo de prueba y los anuncios para la gente de tu plataforma.",
+    "status": {
+      "title": "Envío",
+      "helpLabel": "Más sobre {name}",
+      "yes": "Sí",
+      "no": "No",
+      "state": {
+        "connected": {
+          "label": "Funciona",
+          "body": "Los correos salen por {provider}."
+        },
+        "not_configured": {
+          "label": "Sin configurar",
+          "body": "A {provider} le falta su servidor o su clave, así que no sale ningún correo. Configúralo en la configuración del proyecto."
+        },
+        "log": {
+          "label": "Apagado a propósito",
+          "body": "Los correos solo se escriben en el registro del servidor y nadie los recibe. Útil mientras construyes."
+        },
+        "outbox": {
+          "label": "Se guardan en una carpeta",
+          "body": "Los correos se guardan como archivos en el servidor para que puedas abrirlos. Solo para desarrollo."
+        }
+      },
+      "provider": {
+        "smtp": "tu servidor de correo",
+        "brevo": "Brevo",
+        "resend": "Resend",
+        "log": "el registro del servidor",
+        "outbox": "una carpeta del servidor",
+        "custom": "tu propio remitente"
+      },
+      "fields": {
+        "provider": "Se envía con",
+        "providerHelp": "El servicio que entrega tus correos. Se elige en la configuración del proyecto.",
+        "from": "Remitente",
+        "fromHelp": "La dirección que la gente ve en «De». Debe ser de tu dominio, o los correos caen en spam.",
+        "fromNone": "Sin definir",
+        "queue": "Se envía en segundo plano",
+        "queueHelp": "Sí: cada correo espera en una cola y se reintenta si el servicio falla un momento. Las páginas nunca esperan a un correo.",
+        "bounces": "Rebotes seguidos",
+        "bouncesHelp": "Sí: cuando una dirección rebota o te marca como spam, la plataforma deja de enviarle novedades.",
+        "consent": "Los anuncios llegan a",
+        "consentHelp": "Quién puede recibir tus anuncios. Algunos países piden un sí explícito antes de los correos de marketing: la configuración del proyecto puede pedir ese consentimiento.",
+        "consentAll": "Todos los que no se dieron de baja de las novedades",
+        "consentOnly": "Solo quienes aceptaron «{consent}»"
+      },
+      "since": {
+        "title": "Desde que arrancó el servidor",
+        "help": "Lo que este servidor envió desde que arrancó por última vez. Al reiniciar, vuelve a contar desde cero.",
+        "sent": "Enviados",
+        "failed": "Fallidos",
+        "notSent": "No enviados",
+        "notSentCaption": "Direcciones dadas de baja o que rebotaron"
+      },
+      "people": {
+        "title": "Direcciones que no reciben novedades",
+        "help": "Igual reciben lo que deben recibir (un cambio de contraseña, un recibo), nunca anuncios.",
+        "unsubscribed": "Dadas de baja",
+        "bounced": "Rebotaron",
+        "complained": "Marcaron como spam"
+      },
+      "test": {
+        "action": "Enviar un correo de prueba",
+        "done": {
+          "connected": "Correo de prueba enviado a {to}",
+          "not_configured": "El correo de prueba no pudo salir: el correo no está configurado.",
+          "log": "Se escribió en el registro del servidor, no se envió: el correo está apagado a propósito.",
+          "outbox": "Se guardó en la carpeta del servidor, no se envió."
+        },
+        "refused": "El servicio de correo no lo aceptó. El registro del servidor dice por qué.",
+        "error": {
+          "forbidden": "No puedes enviar correos de prueba.",
+          "rateLimited": "Demasiados correos en un minuto. Espera un momento e inténtalo de nuevo.",
+          "unavailable": "No pudimos llegar al servidor. Inténtalo de nuevo."
+        }
+      }
+    },
+    "announcements": {
+      "title": "Anuncios",
+      "description": "Novedades para la gente de tu plataforma: una función nueva, un cambio de precios, una ventana de mantenimiento.",
+      "new": "Nuevo anuncio",
+      "empty": {
+        "title": "Todavía no hay anuncios",
+        "body": "Escribe uno cuando tengas novedades para todos, para la gente de un plan o para algunas empresas. Ves a quién le llega antes de enviarlo."
+      },
+      "status": {
+        "queued": "Esperando para salir",
+        "sending": "Saliendo",
+        "sent": "Enviado",
+        "failed": "En pausa, se volverá a intentar"
+      },
+      "audience": {
+        "everyone": "Todos",
+        "plans": "La gente de {count, plural, one {# plan} other {# planes}}",
+        "companies": "La gente de {count, plural, one {# empresa} other {# empresas}}"
+      },
+      "line": "{when} · {audience} · {languages}",
+      "progress": "Enviado a {sent} de {recipients, plural, one {# persona} other {# personas}}"
+    },
+    "composer": {
+      "title": "Nuevo anuncio",
+      "description": "Elige a quién le llega, escríbelo y revísalo antes de que salga.",
+      "stepsLabel": "Pasos del anuncio",
+      "steps": {
+        "audience": "A quién le llega",
+        "texts": "Qué dice",
+        "review": "Revisar y enviar"
+      },
+      "helpLabel": "Más sobre {name}",
+      "example": "Ejemplo",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "send": "Enviar anuncio",
+      "sent": "Tu anuncio va en camino a {count, plural, one {# persona} other {# personas}}.",
+      "audience": {
+        "label": "A quién le llega",
+        "help": "Solo a personas con la cuenta activa que no se dieron de baja de las novedades. Cada una lo recibe una vez, en su idioma.",
+        "everyone": "Todos",
+        "everyoneHint": "Cada persona de la plataforma",
+        "plans": "La gente de algunos planes",
+        "plansHint": "Quienes pagan esos planes, y sus equipos",
+        "companies": "La gente de algunas empresas",
+        "companiesHint": "Los miembros activos de las empresas que elijas",
+        "plansLabel": "Planes",
+        "plansHelp": "Elige uno o más. Por ejemplo, cuéntale a la gente del plan Pro de un reporte que solo tiene ese plan.",
+        "noPlans": "Todavía no hay planes.",
+        "companySearch": "Buscar una empresa",
+        "companySearchHelp": "Escribe parte de su nombre y pulsa Buscar. Elige todas las que necesites.",
+        "companyPlaceholder": "Nombre de la empresa",
+        "find": "Buscar",
+        "noCompanies": "No hay ninguna empresa con ese nombre.",
+        "chosen": "{count, plural, one {# empresa elegida} other {# empresas elegidas}}",
+        "remove": "Quitar {name}"
+      },
+      "texts": {
+        "intro": "Escríbelo en los idiomas que quieras. Cada persona lee su idioma; si falta, el idioma principal de la plataforma, o el primero que escribiste.",
+        "languages": "Idiomas",
+        "written": "Escrito",
+        "subject": "Asunto",
+        "subjectHelp": "La línea que la gente ve en su bandeja de entrada. Corta y clara.",
+        "subjectExample": "Nuevo: reportes por semana",
+        "body": "Mensaje",
+        "bodyHelp": "Texto simple. Una línea en blanco empieza un párrafo nuevo. El enlace para darse de baja de las novedades se agrega al final.",
+        "bodyExample": "Desde hoy puedes ver tus reportes por semana. Abre Reportes y elige Semanal.",
+        "bodyHint": "Deja un idioma vacío para saltarlo."
+      },
+      "review": {
+        "counting": "Contando a quién le llega…",
+        "recipients": "{count, plural, =0 {No le llega a nadie} one {Le llega a # persona} other {Le llega a # personas}}",
+        "byLanguage": "{count} en {language}",
+        "unsubscribed": "{count, plural, one {# persona queda fuera} other {# personas quedan fuera}}: se dieron de baja de las novedades o su dirección rebotó.",
+        "withoutConsent": "{count, plural, one {# persona queda fuera} other {# personas quedan fuera}}: no aceptaron recibir anuncios.",
+        "preview": "Vista previa",
+        "previewHelp": "El correo como sale, en cada idioma que escribiste. Puede que aquí no se vean las imágenes.",
+        "previewOf": "Vista previa del correo en {language}",
+        "subject": "Asunto:"
+      },
+      "confirm": {
+        "title": "¿Enviar este anuncio?",
+        "body": "{count, plural, one {# persona lo recibe} other {# personas lo reciben}} por correo. Una vez que sale, no se puede recuperar.",
+        "action": "Enviar a {count, plural, one {# persona} other {# personas}}",
+        "cancel": "Cancelar"
+      },
+      "problems": {
+        "noText": "Escribe un asunto y un mensaje en al menos un idioma.",
+        "halfText": "Cada idioma que uses necesita un asunto y un mensaje.",
+        "noAudience": "Elige al menos un plan o una empresa.",
+        "invalid": "Algo del formulario no está bien. Revísalo e inténtalo de nuevo.",
+        "forbidden": "No puedes enviar anuncios.",
+        "noRecipients": "No le llegaría a nadie: todos en este grupo se dieron de baja de las novedades.",
+        "rateLimited": "Demasiados envíos en un minuto. Espera un momento e inténtalo de nuevo.",
+        "unavailable": "No pudimos llegar al servidor. Inténtalo de nuevo."
+      }
+    }
+  }
+}

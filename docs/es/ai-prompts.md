@@ -42,7 +42,7 @@ Manejas la plataforma. Tus clientes dicen que las respuestas del chat son muy la
 | **Activa**          | Responde a todos, o a todos los que no están en la prueba | No: escribe una versión nueva desde ella      |
 | **En el historial** | Se publicó antes. Puedes publicarla de nuevo              | No                                            |
 
-En el historial, cada versión dice quién la publicó y cuándo ("La publicó Sofía Núñez, 12 dic"), y un borrador dice quién lo escribió.
+En el historial, cada versión dice quién la publicó y cuándo ("La publicó _un admin_, 12 dic"), y un borrador dice quién lo escribió.
 Las que vinieron con la app no tienen nombre.
 
 ## ¿Cuál elijo?

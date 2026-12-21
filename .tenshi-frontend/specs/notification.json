@@ -5,10 +5,9 @@
   "icon": "bell",
   "list": {
     "columns": [
-      "code",
-      "language",
       "subject",
-      "type"
+      "type",
+      "language"
     ]
   },
   "helpFields": [
@@ -62,5 +61,8 @@
       "file": "send-test-button",
       "permission": "update"
     }
+  ],
+  "valueLabels": [
+    "type"
   ]
 }

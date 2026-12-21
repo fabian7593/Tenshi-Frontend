@@ -677,7 +677,9 @@
         "ai_agents": "替你工作的智能体",
         "ai_complete": "用 AI 填写表单",
         "ai_search": "按含义搜索",
-        "ai_share": "与公司分享对话"
+        "ai_share": "与公司分享对话",
+        "webhooks": "向你的其他工具发送事件（Webhook）",
+        "customer_chat": "在你的网站上为客户提供聊天"
       },
       "saving": "节省 {percent}% · 每月 {price}",
       "savingPerson": "节省 {percent}% · 每人每月 {price}"

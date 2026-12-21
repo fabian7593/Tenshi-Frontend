@@ -4,6 +4,8 @@ import { InlineAlert, LoadError } from "@/components/ui";
 import { can, hasModule } from "@/lib/session";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { getAutoPay, getMyPacks } from "@/features/credits/server";
+import { CompanyMemoryCard } from "@/features/ai-memory";
+import { companyMemoryOf } from "@/features/ai-memory/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
 import { listMembers } from "@/features/organizations/server";
@@ -41,6 +43,8 @@ export async function OrgAiPage() {
   const session = access.session;
   const billing = hasModule(context, "credits") && can(context, "organization.billing");
   const rulesManager = can(context, "ai.rules");
+  // Phase 4: whether its people may use the memory (who decides what the AI may use)
+  const memoryLoad = companyMemoryOf(session, context).catch(() => null);
   const [t, knowledge, rules, stopped, caps, tiers, autoPay, packs, members] = await Promise.all([
     getTranslations("ai.page"),
     getKnowledge(session),
@@ -56,11 +60,13 @@ export async function OrgAiPage() {
       ? listMembers(session, MEMBER_PAGE)
       : Promise.resolve(null),
   ]);
+  const memory = await memoryLoad;
   return (
     <OrgFrame href={HREF} context={context}>
       <OrgAiTabs />
       <div className="flex flex-col gap-4">
         {knowledge.ok ? <KnowledgeEditor initial={knowledge.value} /> : <LoadError />}
+        {memory === null ? null : <CompanyMemoryCard initial={memory} />}
         {rules.ok ? <RulesEditor initial={rules.value} /> : <LoadError />}
         {stopped === null ? null : stopped.ok ? (
           <StoppedList initial={stopped.value} />

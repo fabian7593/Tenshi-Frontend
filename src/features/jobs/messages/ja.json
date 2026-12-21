@@ -1,0 +1,74 @@
+{
+  "jobs": {
+    "nav": {
+      "mine": "マイタスク",
+      "admin": "バックグラウンドタスク"
+    },
+    "kind": {
+      "import": "インポート",
+      "export": "エクスポート",
+      "report": "レポート",
+      "task": "タスク"
+    },
+    "titled": "{kind}：{title}",
+    "state": {
+      "waiting": "待機中",
+      "working": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "canceled": "キャンセル済み"
+    },
+    "filter": {
+      "all": "すべて",
+      "waiting": "待機中",
+      "working": "実行中",
+      "done": "完了",
+      "failed": "失敗"
+    },
+    "filterLabel": "タスクを表示",
+    "retrying": "失敗しました。まもなく自動で再試行します。",
+    "result": "{added} 行を追加、{failed} 行にエラーがありました。",
+    "failedNoReason": "完了できませんでした。あとでもう一度お試しください。失敗が続く場合はサポートに連絡してください。",
+    "downloadErrors": "エラーのある行をダウンロード",
+    "pagesLabel": "ページ",
+    "previous": "前へ",
+    "next": "次へ",
+    "pageOf": "{page} / {pages} ページ",
+    "mine": {
+      "title": "マイタスク",
+      "description": "ファイルのインポートなど、アプリにバックグラウンドで頼んだ作業です。ページを離れても続きます。",
+      "emptyTitle": "まだタスクはありません",
+      "emptyFilteredTitle": "この状態のタスクはありません",
+      "emptyBody": "ファイルをインポートすると、作業中と完了時にここに表示されます。",
+      "emptyAction": "ホームへ",
+      "seeAll": "すべてのタスクを見る"
+    },
+    "admin": {
+      "title": "バックグラウンドタスク",
+      "description": "プラットフォームがバックグラウンドで実行するすべてのタスク（インポート、メール、Webhook）です。失敗したものは再試行できます。",
+      "emptyTitle": "タスクはありません",
+      "emptyFilteredTitle": "この状態のタスクはありません",
+      "emptyBody": "タスクは待機中、実行中、完了時にここに表示されます。",
+      "seeAll": "すべてのタスクを見る",
+      "bySystem": "プラットフォームが開始",
+      "by": "{name} が開始",
+      "byIn": "{name} が {company} で開始",
+      "retry": "再試行",
+      "cancel": "キャンセル",
+      "retried": "タスクをもう一度実行します。",
+      "canceled": "タスクをキャンセルしました。",
+      "changeFailed": "うまくいきませんでした。",
+      "cancelTitle": "このタスクをキャンセルしますか？",
+      "cancelBody": "このタスクは実行されません。元に戻せません。",
+      "cancelConfirm": "タスクをキャンセル",
+      "cancelKeep": "そのままにする",
+      "technical": "技術的な詳細",
+      "type": "種類",
+      "queue": "キュー",
+      "attempts": "試行回数",
+      "attemptsOf": "{done} / {max}",
+      "lastError": "最後のエラー",
+      "noError": "なし"
+    }
+  }
+}

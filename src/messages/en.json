@@ -273,6 +273,13 @@
       "platform": "Platform",
       "account": "Account"
     },
+    "groups": {
+      "people": "People",
+      "business": "Business",
+      "ai": "AI",
+      "operations": "Operations",
+      "integrations": "Integrations"
+    },
     "actions": "Actions",
     "mainMenu": "Main menu",
     "fullMenu": "Full menu",

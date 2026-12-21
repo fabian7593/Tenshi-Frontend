@@ -57,7 +57,7 @@ campana es la **historia** de lo que pasó. Un pago fallido sale en los dos, y e
 | **El pago… necesita que lo revises**        | Un monto equivocado, o una devolución que el proveedor no aceptó | a quien administra los pagos de la plataforma | El pago                       |
 | **La IA de… no responde**                   | El proveedor rechaza la clave, o tu cuenta con él no tiene saldo | a los súper admins                            | nada: el texto dice qué hacer |
 
-_Ejemplo._ A Acme le quedan 3 créditos y Ana pide algo que necesita 12. Ana ve la [hoja](credits.md) en ese momento. Luis, el dueño, está en otra empresa suya: la campana le dice «Acme se quedó sin créditos de IA», y el botón lo lleva a los créditos de Acme.
+_Ejemplo._ A la empresa A le quedan 3 créditos y un miembro pide algo que necesita 12. El miembro ve la [hoja](credits.md) en ese momento. El dueño está en otra empresa suya: la campana le dice «La empresa A se quedó sin créditos de IA», y el botón lo lleva a los créditos de la empresa A.
 
 **¿Y los de seguridad?** «Tu contraseña cambió», un correo nuevo, 2FA apagado o una cuenta bloqueada van **solo por correo**, nunca en la campana: si entró alguien más, la campana es lo primero que vería y limpiaría. Nadie puede apagarlos.
 
@@ -65,7 +65,9 @@ _Ejemplo._ A Acme le quedan 3 créditos y Ana pide algo que necesita 12. Ana ve 
 
 Un **candado** dice lo que no se puede apagar: los correos de seguridad, y la línea en la campana de todo lo que es de dinero o de accesos. Así nadie se pierde un cobro que falló por un interruptor que tocó hace meses, y quien no quiere el correo lo apaga. GitHub y Vercel hacen lo mismo: temas, canales y unos pocos que siempre llegan.
 
-_Ejemplo._ Luis es dueño de tres empresas y recibe muchos correos. Apaga el correo de **Créditos de IA** y el de **Tu plan**, y deja el de **Pagos**. La campana le sigue avisando de todo.
+Junto a cada **Siempre** hay una **(i)** que dice por qué, en palabras: seguridad, porque si alguien más entró, el correo es como te enteras; pagos, tu plan, créditos y empresas, porque perderlos puede costar dinero o accesos; los avisos de la plataforma, porque es lo que debe atender la gente que la maneja.
+
+_Ejemplo._ La dueña de tres empresas recibe muchos correos. Apaga el correo de **Créditos de IA** y el de **Tu plan**, y deja el de **Pagos**. La campana le sigue avisando de todo.
 
 La lista completa, con el ajuste de cada aviso, está en la guía «Notificaciones y correo» del backend, en «¿Qué avisos manda tu SaaS?».
 

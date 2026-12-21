@@ -1,0 +1,170 @@
+{
+  "modules": {
+    "nav": {
+      "title": "Módulos"
+    },
+    "title": "Módulos",
+    "description": "Las partes de tu aplicación y si están encendidas.",
+    "readOnly": "Esta lista es solo para ver. Quien construye la aplicación enciende y apaga los módulos en su configuración, y el cambio funciona sin reiniciar. Apagar uno lo esconde en todas partes: el menú, las páginas y la API.",
+    "sections": {
+      "on": "Encendidos ({count})",
+      "onHelp": "Estas partes funcionan ahora. Sus pantallas se ven para las personas cuyo rol lo permite.",
+      "off": "Apagados ({count})",
+      "offHelp": "Estas partes no existen para nadie: ni menú, ni página, ni API. Lo que guardaron sigue en la base de datos, listo para cuando se vuelvan a encender."
+    },
+    "none": "Ninguno.",
+    "moreAbout": "Más sobre {name}",
+    "states": {
+      "on": "Encendido",
+      "off": "Apagado",
+      "needs_restart": "Encendido al reiniciar",
+      "not_in_mode": "No se usa aquí"
+    },
+    "stateHelp": {
+      "needs_restart": "Se encendió después de que la aplicación arrancó. Funciona a partir del próximo reinicio.",
+      "not_in_mode": "Solo funciona en un SaaS con empresas, y esta aplicación funciona sin ellas."
+    },
+    "facts": {
+      "core": "Siempre encendido",
+      "needs": "Necesita: {list}",
+      "since": "Desde el {date}",
+      "keepsData": "Sus datos se conservan"
+    },
+    "technical": "Detalles técnicos",
+    "configName": "Nombre en la configuración:",
+    "names": {
+      "ai": {
+        "title": "IA",
+        "body": "El asistente, sus fuentes, los agentes y los ajustes de los modelos."
+      },
+      "vector": {
+        "title": "Bibliotecas grandes de búsqueda",
+        "body": "Mantiene rápida la búsqueda por significado de la IA cuando las fuentes son muy grandes."
+      },
+      "audit": {
+        "title": "Auditoría",
+        "body": "Un registro de quién hizo qué, y cuándo."
+      },
+      "auth": {
+        "title": "Inicio de sesión",
+        "body": "Cuentas, contraseñas, verificación en dos pasos y sesiones."
+      },
+      "oauth": {
+        "title": "Entrar con otras cuentas",
+        "body": "Entrar con Google, Microsoft y otros proveedores."
+      },
+      "billing": {
+        "title": "Planes y suscripciones",
+        "body": "Qué incluye cada plan, sus precios y quién paga qué."
+      },
+      "cache": {
+        "title": "Memoria para ir más rápido",
+        "body": "Guarda respuestas por un rato para que las páginas carguen más rápido."
+      },
+      "config": {
+        "title": "Ajustes",
+        "body": "Los ajustes de la aplicación y esta lista de módulos."
+      },
+      "credits": {
+        "title": "Créditos de IA",
+        "body": "Un saldo prepagado para la IA y lo que cuesta cada uso."
+      },
+      "document": {
+        "title": "Documentos",
+        "body": "Los PDF que crea la aplicación, como los recibos."
+      },
+      "email": {
+        "title": "Correo",
+        "body": "Envía correos y respeta a quien se dio de baja."
+      },
+      "embeddings": {
+        "title": "Búsqueda por significado",
+        "body": "Permite que la IA encuentre en sus fuentes por significado, no solo por palabras."
+      },
+      "health": {
+        "title": "Estado del servicio",
+        "body": "Le dice al servicio de hosting si la aplicación está funcionando."
+      },
+      "queue": {
+        "title": "Tareas en segundo plano",
+        "body": "Hace el trabajo lento sin que nadie tenga que esperar."
+      },
+      "logs": {
+        "title": "Registros",
+        "body": "Lo que hizo la aplicación, para encontrar problemas."
+      },
+      "mcp": {
+        "title": "Conecta tu IA",
+        "body": "Permite que apps de IA como Claude o ChatGPT trabajen con esta aplicación."
+      },
+      "notification": {
+        "title": "Notificaciones",
+        "body": "La campana, los avisos y sus plantillas."
+      },
+      "openapi": {
+        "title": "Documentación de la API",
+        "body": "Describe la API para quienes programan."
+      },
+      "organizations": {
+        "title": "Empresas",
+        "body": "Las empresas, sus equipos, invitaciones y roles."
+      },
+      "payments": {
+        "title": "Pagos",
+        "body": "Cobros, recibos y reembolsos con el proveedor de pagos."
+      },
+      "preferences": {
+        "title": "Preferencias",
+        "body": "Lo que elige cada persona: idioma, tema y avisos."
+      },
+      "privacy": {
+        "title": "Privacidad",
+        "body": "Consentimientos, una copia de tus datos y borrar una cuenta."
+      },
+      "prompts": {
+        "title": "Instrucciones de la IA",
+        "body": "Instrucciones guardadas que la IA usa una y otra vez."
+      },
+      "rag": {
+        "title": "Fuentes de la IA",
+        "body": "Los archivos y páginas de los que responde la IA."
+      },
+      "reports": {
+        "title": "Reportes",
+        "body": "Preguntas sobre tus datos, respondidas con gráficos."
+      },
+      "roles": {
+        "title": "Roles y permisos",
+        "body": "Quién puede hacer qué."
+      },
+      "schedules": {
+        "title": "Programaciones",
+        "body": "Trabajo que la IA hace sola a las horas que elijas."
+      },
+      "semantic": {
+        "title": "Respuestas reutilizadas",
+        "body": "Reutiliza respuestas a preguntas muy parecidas para ahorrar créditos."
+      },
+      "udc": {
+        "title": "Listas de opciones",
+        "body": "Las listas que ofrecen los formularios, como países o categorías."
+      },
+      "uploads": {
+        "title": "Archivos",
+        "body": "Subidas que siguen tras un corte, e importaciones."
+      },
+      "users": {
+        "title": "Personas",
+        "body": "Las cuentas de la aplicación."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "body": "Avisa a otros sistemas cuando pasa algo."
+      },
+      "customer_chat": {
+        "title": "Chat para tus clientes",
+        "body": "Un chat con IA que cada empresa pone en su propio sitio web para sus clientes."
+      }
+    }
+  }
+}

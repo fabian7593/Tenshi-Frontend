@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { ErrorView } from "@/lib/api-error";
+import { useChatMemory } from "@/features/ai-memory";
 import { announceCreditsChanged } from "@/lib/credits-changed";
 import { reloadConversationAction } from "../actions/chat";
 import {
@@ -54,6 +55,7 @@ export function useChatThread({
   onElsewhere: (conversationId: string) => void;
 }) {
   const stream = useChatStream();
+  const memory = useChatMemory();
   const { following, follow, alive, stopFollowed } = useFollow();
   const [conversationId, setConversationId] = useState(conversation?.id ?? null);
   const [messages, setMessages] = useState<readonly ChatMessage[]>(conversation?.messages ?? []);
@@ -148,6 +150,11 @@ export function useChatThread({
     const question = { ...plainMessage("user", message), task: from?.used ?? null };
     const isNew = conversationId === null;
     const id = conversationId ?? newConversationId();
+    // Phase 4: a new chat made private tells the memory first, so not even its first question uses it
+    if (isNew && memory !== null && !(await memory.beforeNew(id))) {
+      if (from === null) setDraft({ text: message, at: Date.now() });
+      return false;
+    }
     setMessages([...before, question]);
     setConversationId(id);
     touch(id, true, from === null ? titleOf(message) : taskTitle(from.used));

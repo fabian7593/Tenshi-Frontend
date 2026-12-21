@@ -1,0 +1,161 @@
+{
+  "webhooks": {
+    "nav": "Webhook",
+    "title": "Webhook",
+    "subtitle": {
+      "organization": "把公司里发生的事发送到你的其他工具：电子表格、聊天频道或你自己的服务器。",
+      "platform": "把所有公司里发生的事发送到你自己的工具。只有你能看到这些目标。",
+      "personal": "把你的账户里发生的事发送到你的其他工具：电子表格、聊天频道或你自己的服务器。"
+    },
+    "empty": {
+      "title": "把这个应用连接到你的其他工具",
+      "description": "Webhook 是一种自动通知：这里发生某件事时，会发送到你选择的地址，由那个工具完成其余的事。",
+      "examplesTitle": "例如",
+      "sheet": "收到付款时，通过 Zapier、Make 或 n8n 在电子表格中新增一行。",
+      "chat": "有人加入团队时，在 Slack 等聊天频道发一条消息。",
+      "server": "你自己的服务器，随着事情发生更新你的系统。"
+    },
+    "add": "添加目标",
+    "limit": "{used} / {max} 个目标",
+    "limitReached": "这里的目标已达上限。删除一个才能添加新的。",
+    "notInPlan": {
+      "title": "你的套餐不包含 Webhook",
+      "description": "更换套餐即可把这里发生的事发送到你的其他工具。你的目标会保留，但在此之前不会向它们发送任何内容。",
+      "changePlan": "更换套餐"
+    },
+    "card": {
+      "options": "“{name}”的选项",
+      "receives": "发送到“{name}”",
+      "allEvents": "所有事件",
+      "events": "{count, plural, other {# 个事件}}",
+      "deliveries": "投递记录",
+      "test": "发送测试",
+      "edit": "编辑",
+      "secret": "更换密钥",
+      "delete": "删除",
+      "resume": "恢复",
+      "pausedByItself": "连续 {count, plural, other {# 次投递}}未送达后，它已自动暂停。请确认地址仍然可用，发送一次测试，然后恢复它。",
+      "failingHelp": "最近的投递没有送达。系统会重试；如果持续失败，它会自动暂停。"
+    },
+    "state": {
+      "working": "正常",
+      "failing": "自 {date} 起失败",
+      "paused": "已暂停",
+      "paused_by_itself": "已自动暂停"
+    },
+    "steps": {
+      "label": "添加目标的步骤",
+      "where": "地址",
+      "what": "内容",
+      "test": "测试"
+    },
+    "form": {
+      "addTitle": "添加目标",
+      "editTitle": "编辑“{name}”",
+      "url": "地址",
+      "urlHelpLabel": "关于地址",
+      "urlHelp": "另一个工具提供的用于接收通知的地址。在 Zapier 中是触发器“Webhooks by Zapier, Catch Hook”；在 Make 中是“Custom webhook”；在 n8n 中是“Webhook”节点。",
+      "urlExample": "https://hooks.zapier.com/hooks/catch/123/abc",
+      "exampleLabel": "示例",
+      "urlPlaceholder": "https://",
+      "name": "名称",
+      "nameHelpLabel": "关于名称",
+      "nameHelp": "方便你识别它。只有你和管理这些目标的人能看到。",
+      "nameExample": "销售表格",
+      "nameHint": "可选",
+      "events": "发送什么",
+      "eventsHelpLabel": "关于事件",
+      "eventsHelp": "选择这个目标接收的内容。“所有事件”也会发送以后新增的事件。",
+      "all": "所有事件",
+      "allHint": "这个列表中的全部内容，以及以后新增的内容。",
+      "other": "其他",
+      "problem": {
+        "empty": "粘贴另一个工具提供的地址。",
+        "invalid": "这不是网址。网址以 https:// 开头",
+        "too_long": "这个地址太长了。",
+        "events": "至少选择一个事件。"
+      },
+      "next": "下一步",
+      "back": "返回",
+      "cancel": "取消",
+      "create": "保存并继续",
+      "save": "保存更改",
+      "saved": "更改已保存",
+      "done": "完成"
+    },
+    "secret": {
+      "title": "“{name}”的新密钥",
+      "label": "密钥",
+      "helpLabel": "关于密钥",
+      "help": "你的服务器用它来确认每条通知都来自这个应用。Zapier、Make 或 n8n 等工具不需要它。",
+      "once": "现在就复制：它只显示这一次。",
+      "copy": "复制",
+      "copied": "已复制",
+      "confirmTitle": "更换“{name}”的密钥？",
+      "confirmBody": "当前密钥会立即失效。校验通知的一方必须改用新密钥。",
+      "confirm": "更换密钥"
+    },
+    "test": {
+      "intro": "发送一条测试通知，确认该地址能收到。",
+      "send": "发送测试",
+      "sending": "正在发送测试…",
+      "arrived": "测试已送达。目标已就绪。",
+      "notArrived": "测试未送达：{reason}",
+      "waiting": "仍在等待回应。稍后查看它的投递记录。"
+    },
+    "result": {
+      "succeeded": "已送达",
+      "pending": "排队中",
+      "retrying": "正在重试",
+      "failed": "未送达",
+      "canceled": "未发送"
+    },
+    "reason": {
+      "answered_error": "该地址返回了错误。请检查另一个工具。",
+      "blocked": "不允许使用该地址。请使用公开地址。",
+      "timeout": "该地址响应时间过长。",
+      "not_found": "该地址不存在。请检查是否填写正确。",
+      "refused": "该地址拒绝了连接。",
+      "unreachable": "无法连接到该地址。",
+      "canceled": "发送前目标已被暂停或删除。",
+      "unknown": "出了点问题。请稍后再试。"
+    },
+    "deliveries": {
+      "title": "“{name}”的投递记录",
+      "description": "最近几天发送的内容，最新的在前。",
+      "empty": "还没有发送任何内容。发送一次测试即可在这里看到。",
+      "testEvent": "测试",
+      "attempts": "{count, plural, other {# 次尝试}}",
+      "again": "重新发送",
+      "againLabel": "重新发送 {date} 的“{event}”",
+      "queued": "已重新发送",
+      "pausedHint": "恢复目标后才能重新发送。",
+      "technical": "技术细节",
+      "code": "响应代码",
+      "duration": "耗时",
+      "durationValue": "{ms} 毫秒",
+      "eventId": "事件 ID",
+      "sent": "发送的内容",
+      "answer": "返回的内容",
+      "loadError": "无法加载投递记录。请重试。"
+    },
+    "pause": {
+      "paused": "已暂停：不会向它发送任何内容",
+      "resumed": "已恢复"
+    },
+    "delete": {
+      "title": "删除“{name}”？",
+      "body": "不会再向该地址发送任何内容，其历史记录也会被删除。此操作无法撤销。",
+      "confirm": "删除",
+      "done": "目标已删除"
+    },
+    "created": "目标已添加",
+    "errors": {
+      "not_in_plan": "你的套餐不包含 Webhook。更换套餐即可使用。",
+      "paused": "目标已暂停。请先恢复它。",
+      "limit_reached": "这里的目标已达上限。删除一个才能添加新的。",
+      "invalid_url": "无法使用该地址。请使用以 https:// 开头的公开地址",
+      "invalid_events": "其中一些事件已不可用。请重新选择。"
+    }
+  }
+}

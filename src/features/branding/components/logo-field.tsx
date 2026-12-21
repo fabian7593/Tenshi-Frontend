@@ -8,6 +8,7 @@ import { Button, InlineAlert, Progress } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { formatBytes } from "@/lib/i18n/format";
+import { trackUpload } from "@/features/uploads";
 import { isUploadsOff, logoProblemOf } from "../rules";
 import type { BrandState, BrandingView } from "../schemas";
 
@@ -82,7 +83,13 @@ export function LogoField({
     }
     setNotice(null);
     setProgress(0);
-    const result = await sendLogo(file, setProgress);
+    // The upload tray shows it while it goes up (spec 130, d5)
+    const tracked = trackUpload(file);
+    const result = await sendLogo(file, (percent) => {
+      setProgress(percent);
+      tracked.progress(percent / 100);
+    });
+    tracked.finish(result.ok);
     setProgress(null);
     if (result.ok) {
       setNotice({ tone: "success", text: t("saved") });

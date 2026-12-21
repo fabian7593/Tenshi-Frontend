@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast, type UploadItem } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { trackFetch } from "@/features/uploads";
 import {
   addExtractedAction,
   extractionAction,
@@ -51,7 +52,8 @@ const wait = (ms: number) =>
 const upload = (file: File): Promise<Response> => {
   const body = new FormData();
   body.append("file", file);
-  return fetch(UPLOAD_ROUTE, { method: "POST", body });
+  // The upload tray shows it while it goes up (spec 130, d5)
+  return trackFetch(file, fetch(UPLOAD_ROUTE, { method: "POST", body }));
 };
 
 /**

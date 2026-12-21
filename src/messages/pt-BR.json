@@ -273,6 +273,13 @@
       "platform": "Plataforma",
       "account": "Conta"
     },
+    "groups": {
+      "people": "Pessoas",
+      "business": "Negócio",
+      "ai": "IA",
+      "operations": "Operações",
+      "integrations": "Integrações"
+    },
     "actions": "Ações",
     "mainMenu": "Menu principal",
     "fullMenu": "Menu completo",

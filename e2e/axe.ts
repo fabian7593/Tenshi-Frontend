@@ -25,7 +25,10 @@ export async function expectNoViolations(page: Page, label: string, modal = fals
   await expect(page, `title of ${label}`).toHaveTitle(/\S/);
   // Colors are judged on the final frame, not in the middle of a fade-in
   await settled(page);
-  const results = await new AxeBuilder({ page }).disableRules(modal ? WHILE_MODAL : []).analyze();
+  const builder = new AxeBuilder({ page }).disableRules(modal ? WHILE_MODAL : []);
+  // What a modal covers is dimmed and hidden on purpose: its colors are judged on the page with nothing open
+  if (modal) builder.exclude('[aria-hidden="true"]');
+  const results = await builder.analyze();
   const summary = results.violations.map((violation) => ({
     rule: violation.id,
     impact: violation.impact,

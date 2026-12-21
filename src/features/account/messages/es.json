@@ -190,7 +190,18 @@
       },
       "always": "Siempre",
       "switch": "{topic}: {channel}",
-      "failed": "No pudimos guardarlo. Inténtalo de nuevo."
+      "failed": "No pudimos guardarlo. Inténtalo de nuevo.",
+      "why": {
+        "label": "Por qué {topic} siempre llega por {channel}",
+        "security": "Un inicio de sesión nuevo o una contraseña cambiada pueden significar que alguien más entró a tu cuenta, por eso estos emails siempre te llegan.",
+        "payments": "Un pago que falla o que te necesita puede detener tu servicio, por eso siempre aparece en la app. Tú eliges si también te llega por email.",
+        "plan": "Un plan que termina o cambia cambia lo que puedes usar, por eso siempre aparece en la app.",
+        "credits": "Los créditos que se acaban o vencen detienen lo que los usa, por eso siempre aparece en la app.",
+        "companies": "Un cambio en tu acceso a una empresa cambia lo que puedes ver y hacer, por eso siempre aparece en la app.",
+        "platform_payments": "Alguien de la plataforma tiene que atender estos pagos, por eso siempre aparecen en la app.",
+        "platform_ai": "Cuando un proveedor de IA deja de funcionar, alguien de la plataforma tiene que actuar, por eso siempre aparece en la app.",
+        "other": "Este aviso es importante para tu cuenta, por eso siempre llega así."
+      }
     }
   }
 }

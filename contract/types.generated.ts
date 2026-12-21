@@ -197,7 +197,7 @@ export interface paths {
         };
         /**
          * One of my conversations and its messages, or one shared with me (another one answers 404)
-         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null. 3.1.15: credits of each answer. 3.1.16: usage of each answer (input_tokens: what the model read, the question with the history and the instructions; output_tokens: what it wrote), 0 for a question. 3.1.23: unconfirmed (it says that it changed something and nothing was) and tools of each answer (the ones of the app it used) and runs: the runs of its messages as they are now, so a change that waits for my approval can be drawn (empty in a shared one). 3.1.25: cards of each answer, as in POST /ai/chat (empty in a shared one). 3.2.3: in a shared one credits and usage are 0, the excerpt of a citation of an attachment is null (the files are only of its owner) and owner may have null in id and name (somebody of the agency, in the workspace of its client). With AI.FEATURES.SHARE off nobody reads the one of another person.
+         * @description kind of each message: message, stopped (an answer the person stopped, 3.1.6) or the ones of a run of agents. 3.1.11: a conversation of another person shared with me answers read_only true and its owner; mine, read_only false and owner null. 3.1.15: credits of each answer. 3.1.16: usage of each answer (input_tokens: what the model read, the question with the history and the instructions; output_tokens: what it wrote), 0 for a question. 3.1.23: unconfirmed (it says that it changed something and nothing was) and tools of each answer (the ones of the app it used) and runs: the runs of its messages as they are now, so a change that waits for my approval can be drawn (empty in a shared one). 3.1.25: cards of each answer, as in POST /ai/chat (empty in a shared one). 3.2.3: in a shared one credits and usage are 0, the excerpt of a citation of an attachment is null (the files are only of its owner) and owner may have null in id and name (somebody of the agency, in the workspace of its client). With AI.FEATURES.SHARE off nobody reads the one of another person. Phase 4: remembered of each answer, what the memory kept with it ([{ id, text }], empty in a shared one or with the memory off).
          */
         get: operations["getAiConversationsById"];
         put?: never;
@@ -737,6 +737,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/memory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the AI remembers about me
+         * @description Phase 4: my memories in this company (the newest first), whether the memory works for me (active: I turned it on and the company allows it), the switches and the limits. mode: explicit (only what I ask to remember) or automatic (also what the AI proposes after an answer, charged in credits). company: null without companies; can_edit says whether I may change it (ai.knowledge). chat: with conversation_id, whether that chat is private. source of each one: asked, automatic or edited. 404 while the memory is off (AI.MEMORY.MODE off, or the chat off).
+         */
+        get: operations["getAiMemory"];
+        put?: never;
+        /**
+         * Remember this
+         * @description Phase 4: keeps one short fact for me in this company (source asked), like "Remember this" on a message of the chat. The same fact again is not kept twice. 400 when it cannot be kept (reason: too_long, sensitive (secrets, passwords, card or identity numbers, e-mails, phones, health) or rules (a blocked word, a competitor or a forbidden topic of the company)); 409 when my memory is off (reason memory_off) or full (reason full, AI.MEMORY.MAX_ITEMS).
+         */
+        post: operations["postAiMemory"];
+        /**
+         * Forget everything about me
+         * @description Phase 4: deletes every memory of mine in this company (the ones of my other companies stay). It cannot be undone.
+         */
+        delete: operations["deleteAiMemory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/memory/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change one of my memories
+         * @description Phase 4: its source becomes edited. 400 when it cannot be kept (reason: too_long, sensitive (secrets, passwords, card or identity numbers, e-mails, phones, health) or rules (a blocked word, a competitor or a forbidden topic of the company)); 404 for one that is not mine.
+         */
+        put: operations["putAiMemoryById"];
+        post?: never;
+        /**
+         * Forget one memory
+         * @description Phase 4: one of mine (also the Undo of "Remembered: …" in the chat). 404 for one that is not mine.
+         */
+        delete: operations["deleteAiMemoryById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/memory/answers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the memory kept from one answer
+         * @description Phase 4: the chat asks it after an answer whose memory.pending is true (automatic mode) until pending is false, to show "Remembered: …" with Undo. credits: what the automatic call cost. 404 for a message that is not mine.
+         */
+        get: operations["getAiMemoryAnswersById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/memory/chats/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Do not use the memory in this chat
+         * @description Phase 4: a private chat neither uses nor keeps memories. :id is one of my conversations, or the new_conversation_id of one I am about to start. 404 for a conversation of another person.
+         */
+        put: operations["putAiMemoryChatsById"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/memory/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the company lets its people use the memory
+         * @description Phase 4: on by default; each person still turns it on for themselves. 409 without companies (reason no_company).
+         */
+        get: operations["getAiMemoryCompany"];
+        /**
+         * Turn the memory on or off for the whole company
+         * @description Phase 4: off, the AI of the company neither keeps nor uses the memories of its people (what they kept stays theirs, until they delete it). Audited (ai_memory.company_updated). 409 without companies (reason no_company).
+         */
+        put: operations["putAiMemoryCompany"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/memory/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn my memory on or off
+         * @description Phase 4: each person decides (off until they turn it on). Off: nothing is kept nor used; what was kept stays until I delete it.
+         */
+        put: operations["putAiMemorySwitch"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai/rules": {
         parameters: {
             query?: never;
@@ -1067,6 +1203,26 @@ export interface paths {
          * @description Public: it needs the API key but no JWT. Every value comes from the configuration and the modules that are on, so a front end can show only what works: registration (AUTH.REGISTRATION_ENABLED), require_email_confirmation (AUTH.REQUIRE_EMAIL_CONFIRMATION), password_recovery (the email provider sends or saves emails), two_factor (TWO_FACTOR.ENCRYPTION_KEY is set), oauth_providers (the providers that are on and configured), tenancy ("single" or "multi"), billing (null when the module billing is off, otherwise timezone: the time zone of the billing dates, trial_payment_method: "end" or "start", renewal_notice_days, paypal_renewal, cancel_reasons, proof_max_bytes and proof_types: the limit and the kinds of the receipt of a manual payment), required_consents (PRIVACY.REQUIRED_CONSENTS), sessions (AUTH.SESSIONS), news_emails (the module email is on) and languages (the languages of the emails). It never has a secret, an address of the server or data of a user. It is kept for 5 seconds (Cache-Control: public, max-age=5).
          */
         get: operations["getAppCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The modules of the application: which are on, and since when
+         * @description For the read-only Modules screen of the super admin. MODULES of tenshi-config.json is the only place that turns a module on or off (live, no restart for most); this list only shows it. state: on (it works), off (MODULES turns it off, or it is off by default), needs_restart (MODULES turns it on, but its tables were not loaded at the start: restart the server), not_in_mode (on, but this kind of SaaS does not use it: organizations in single mode). core: always on. since: when it was turned on or off, as tenshi_modules recorded it (null when unknown). description is the one the module declares, in English.
+         */
+        get: operations["getAppModules"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1848,6 +2004,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/customer-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The chat for the customers of the company
+         * @description Spec 130 (5.10): state on, off or not_in_plan (the plan of the company does not include it: nothing shows to visitors). settings.public_key is null until the first save. usage: the conversations of this month (UTC) and the lower of the limit of the plan and the one of the company. files: the sources it may read. In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         */
+        get: operations["getCustomerChat"];
+        /**
+         * Set up the chat for the customers
+         * @description The whole settings again (a field it does not send takes its default). 400 with the field that is not valid; 402 not_in_plan to turn it on when the plan does not include it. In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         */
+        put: operations["putCustomerChat"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The conversations of the visitors
+         * @description The last first (page, size up to 50). place: website or page (its own page). In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         */
+        get: operations["getCustomerChatConversations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One conversation of a visitor
+         * @description With its messages (role visitor or assistant; kind question, answer, unknown, out_of_bounds, unavailable or limit) and the email the visitor left. 404 when it is not of this company. In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         */
+        get: operations["getCustomerChatConversationsById"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a conversation of a visitor
+         * @description With its messages, for good. 404 when it is not of this company. In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         */
+        delete: operations["deleteCustomerChatConversationsById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A new public key for the chat
+         * @description The line pasted on the website with the old key stops working: paste the new one. 409 not_set_up before the first save. In a company it needs ai.customer_chat (the owner and the admins); in single mode each account has its own chat.
+         */
+        post: operations["postCustomerChatKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/public/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the chat of a company needs to open (public)
+         * @description No JWT, no API key: the public key of the company. 404 when the key does not exist, the chat is off or the plan does not include it (the same answer for all). origins: the websites where it may open (the web puts them in the frame-ancestors of the page).
+         */
+        get: operations["getCustomerChatPublicByKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/public/{key}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A visitor leaves an email to be written to (public)
+         * @description The company is told the first time (the bell and an email to who manages the chat) and the event customer_chat.message_left goes to its webhooks (never the email). 404 no_conversation without a session.
+         */
+        post: operations["postCustomerChatPublicByKeyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer-chat/public/{key}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The conversation of a visitor (public)
+         * @description The messages of the conversation of the token of the browser, to show it again after a reload. 403 origin_not_allowed from a website the company did not list.
+         */
+        get: operations["getCustomerChatPublicByKeyMessages"];
+        put?: never;
+        /**
+         * A visitor asks the chat of a company (public)
+         * @description It answers only from the sources the company chose, with its rules always on, and charges the credits of the company. kind: answer, unknown (the sources do not say it), out_of_bounds (the rules: answer is their message), unavailable (no month left or no credits: nothing charged) or limit (the conversation is full). offer_email: show the field to leave an email. session: the token the browser keeps (send it back). 400 message too_long; 403 origin_not_allowed; 429 too_many (per visitor and per address).
+         */
+        post: operations["postCustomerChatPublicByKeyMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/docs": {
         parameters: {
             query?: never;
@@ -2035,6 +2343,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/email/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The announcements sent, the newest first */
+        get: operations["getEmailAnnouncements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/announcements/audiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What an announcement can be sent to
+         * @description kinds: everyone, plans (with the module billing) and companies (with companies). plans: every plan with its name in the language of Accept-Language. companies: up to 20, by name (?company= searches the name).
+         */
+        get: operations["getEmailAnnouncementsAudiences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/announcements/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How many people get an announcement, and the email in each language
+         * @description Changes nothing. The news rules apply: who unsubscribed, bounced or complained is left out, and with EMAIL.ANNOUNCEMENT_CONSENT who did not give it. by_language: how many get each text (a person whose language has no text gets the default language, else the first one written). previews: the email of each language as I would get it (html and plain text). 400 data { reason: "invalid_texts" | "invalid_audience" }.
+         */
+        post: operations["postEmailAnnouncementsPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/announcements/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send an announcement (through the queue)
+         * @description Saved and handed to the queue (job email.announcement; sent at once when the module queue is off), one email per person in their language, with the one-click unsubscribe. The audience is read again when it is sent: who unsubscribed in between is left out. A retry continues where it stopped, so nobody gets it twice. Audited (email.announcement_sent). 409 data { reason: "no_recipients" } when nobody would get it.
+         */
+        post: operations["postEmailAnnouncementsSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/email/resubscribe/{token}": {
         parameters: {
             query?: never;
@@ -2083,6 +2468,46 @@ export interface paths {
         put?: never;
         /** Send an email to every active user that matches the filters of the query (gender, country_code, role, first_name, last_name) */
         post: operations["postEmailSendEmailAllUsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether email works (for the Email screen of the super admin)
+         * @description Never a secret. state: connected (a provider with its settings: emails go out), not_configured (the provider lacks a host or a key: nothing goes out), log (EMAIL.PROVIDER "log": nothing goes out on purpose) or outbox (saved in a folder, development only). since_start counts what this process sent, failed and did not send (an address that unsubscribed or bounced). people counts the addresses that do not get news.
+         */
+        get: operations["getEmailSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test email to my own address
+         * @description Sent now (never through the queue), in my language. sent false: the provider refused it (the log of the server says why). With state log or outbox nothing leaves the server. At most 10 sends a minute (with the announcements).
+         */
+        post: operations["postEmailTest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2262,6 +2687,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/features/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every feature flag, described (read only, for the super admin)
+         * @description FEATURE_FLAGS of the configuration is the only place that changes a flag; this list only shows it. reach: off (ENABLED false: nobody, the plans neither), everyone, some (some roles, some people, a share of the people and/or the plans that include it) or plans_only (not in FEATURE_FLAGS: only the plans that include it). people is how many user ids FEATURE_FLAGS lists (never the ids). Role and plan names in the language of Accept-Language. Needs module.read (the permission of GET /app/modules).
+         */
+        get: operations["getFeaturesFlags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/forgot_password": {
         parameters: {
             query?: never;
@@ -2306,7 +2751,10 @@ export interface paths {
         /** My CSV imports with their progress, the newest first */
         get: operations["getImports"];
         put?: never;
-        /** Import the rows of a finished CSV upload with a registered importer */
+        /**
+         * Import the rows of a finished CSV upload with a registered importer
+         * @description The import is a task of the person who starts it: it shows in their My tasks (GET /me/jobs), with the name of the file.
+         */
         post: operations["postImports"];
         delete?: never;
         options?: never;
@@ -2323,6 +2771,26 @@ export interface paths {
         };
         /** GET /imports/{id} */
         get: operations["getImportsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{id}/errors.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the rows with errors of an import: the rows as they were in the file, with a last column that says what is wrong
+         * @description Fix them and import this same file again. Only the wrong rows the import kept (UPLOADS.IMPORT_MAX_ERRORS); when the file is no longer in the storage, each line has its number and its problem. A text that begins with = + - or @ never runs as a formula. The answer is the file itself (text/csv, UTF-8).
+         */
+        get: operations["getImportsByIdErrorsCsv"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2348,6 +2816,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/imports/importers/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One importer: what it fills and its columns, in my language (the step "match the columns")
+         * @description label: what it fills ("Customers"); each column: field (what it fills), header (the name the file usually has; aliases: other names that match by themselves), label and hint (for the person, in the language of Accept-Language), required.
+         */
+        get: operations["getImportsImportersByName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview an import: which column fills each field and the rows that would fail and why, before anything is saved
+         * @description Reads up to UPLOADS.IMPORT_PREVIEW_ROWS rows (complete: false when the file has more) and checks each one as the import will. missing: the required fields without a column (the import cannot start until they have one; the rows are not checked then). problems: the first 50 wrong rows (the line of the file and what is wrong); sample: the first good rows. A row the database refuses when it is saved (a duplicate) is only known by the import.
+         */
+        post: operations["postImportsPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs": {
         parameters: {
             query?: never;
@@ -2355,7 +2863,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The jobs of the queue, the newest first */
+        /**
+         * The jobs of the queue, the newest first
+         * @description state filters by the state in words (waiting = pending or failed, working, done, failed = dead, canceled); organization_id by the company a task was started in. Each job also says who started it (started_by, its name) and in which company (organization), and its state in words with what its work gave (kind, state, retrying, reason, result).
+         */
         get: operations["getJobs"];
         put?: never;
         post?: never;
@@ -2450,6 +2961,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the logs (for the Logs screen of the super admin)
+         * @description The newest first, paginated like every list. from and to: a day (2026-12-20, the whole day) or a moment (ISO 8601). level: error (the type ERROR or a status of 500 or more), warning (a refusal: a status from 400 to 499 or the type WARN) or info (the rest). q: a text in the message, the method, the class or the action. person: an email (or a part of it) or a user id. Each row has the person it was about (name and email) and its technical details apart. 400 data { reason: "invalid_date" | "invalid_level" }.
+         */
+        get: operations["getLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mcp": {
         parameters: {
             query?: never;
@@ -2467,6 +2998,41 @@ export interface paths {
         post: operations["postMcp"];
         /** Not used: the MCP server of Tenshi keeps no session (405) */
         delete: operations["deleteMcp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What "Connect your AI" needs: the address of the MCP server, the most days and tokens, my tokens that work, the switch of my company */
+        get: operations["getMcpConnect"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp/organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the people of the company of the session may connect their own AI */
+        get: operations["getMcpOrganization"];
+        /** Lets the people of the company connect their own AI, or not (off: no new token, and the ones they have stop until it is on again) */
+        put: operations["putMcpOrganization"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2520,7 +3086,7 @@ export interface paths {
         put?: never;
         /**
          * Reads the tools of the server and keeps the checked definitions of the allowed ones
-         * @description A tool whose description has instructions for the model is refused. The answer lists every tool of the server.
+         * @description A tool whose description has instructions for the model is refused. The answer lists every tool of the server, and the server keeps that list (offered) to choose its allowed tools.
          */
         post: operations["postMcpServersByIdSync"];
         delete?: never;
@@ -2536,12 +3102,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My MCP tokens (never the token itself: only its start) */
+        /** My MCP tokens (never the token itself: only its start); with companies, the ones of the company of the session */
         get: operations["getMcpTokens"];
         put?: never;
         /**
          * A new MCP token for an MCP client: it is answered once (token), copy it then
-         * @description tools limits the token to some tools (GET /mcp/tools); without it, every tool your role may use. It lives expires_in_days days (MCP.SERVER.TOKEN_DAYS at most). It stops when it is revoked, when your account is not active and when you close all your sessions.
+         * @description tools limits the token to some tools (GET /mcp/tools); without it, every tool your role may use. It ends on expires_at, or after expires_in_days days (MCP.SERVER.TOKEN_DAYS at most). It stops when it is revoked, when your account is not active and when you close all your sessions. With companies it works only in the company of the session, and not while that company turns it off.
          */
         post: operations["postMcpTokens"];
         delete?: never;
@@ -2963,6 +3529,26 @@ export interface paths {
          * @description The invitation must be for your proven email: any other answers 404 (reason not_found). Expired, used or canceled answer 409 (invitation_expired, invitation_used, invitation_revoked); a company at its seat limit answers 402 (seats_limit).
          */
         post: operations["postMeInvitationsByIdAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My tasks: what I started (imports, exports, reports), in words, the newest first
+         * @description Only the tasks started in the company of the session (outside a company, the ones started outside one); never the jobs of the system (emails, webhooks) or of other people. state: waiting (retrying: true when it failed and tries again by itself), working, done, failed (reason: what happened, in words a person can act on; null when the queue knows only a technical error) or canceled. kind: import, export, report... (task when the module did not say). result: small counts ({ rows, added, failed } for an import); link: what it made ({ kind: "import", id }).
+         */
+        get: operations["getMeJobs"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6512,7 +7098,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel an upload (the id of GET /uploads, not the one of tus) */
+        /** Cancel an upload (the id of GET /uploads, or the one tus gave it) */
         post: operations["postUploadsByIdCancel"];
         delete?: never;
         options?: never;
@@ -6529,7 +7115,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pause an upload (the id of GET /uploads, not the one of tus) */
+        /** Pause an upload (the id of GET /uploads, or the one tus gave it) */
         post: operations["postUploadsByIdPause"];
         delete?: never;
         options?: never;
@@ -6546,7 +7132,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Resume an upload (the id of GET /uploads, not the one of tus) */
+        /** Resume an upload (the id of GET /uploads, or the one tus gave it) */
         post: operations["postUploadsByIdResume"];
         delete?: never;
         options?: never;
@@ -6599,6 +7185,26 @@ export interface paths {
         };
         /** GET /uploads/settings */
         get: operations["getUploadsSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/uploads/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The storage of the platform: the space in use and the limits (super admin)
+         * @description used_bytes and files: the finished uploads still kept; in_progress: the uploads not finished yet (active or paused); top_owners: the companies (a person in a SaaS without companies) that use the most; limits: the configuration (UPLOADS); plans: the largest file of each plan (max_file_mb null: the plan has no limit of its own, default_max_file_mb applies), empty without the module billing.
+         */
+        get: operations["getUploadsStorage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6917,6 +7523,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/deliveries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One delivery (to follow a test until it ends) */
+        get: operations["getWebhooksDeliveriesById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/webhooks/deliveries/{id}/redeliver": {
         parameters: {
             query?: never;
@@ -6941,10 +7564,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The webhook endpoints */
+        /** The webhook destinations */
         get: operations["getWebhooksEndpoints"];
         put?: never;
-        /** Create an endpoint; the answer holds its signing secret once */
+        /** Create a destination; the answer holds its signing secret once */
         post: operations["postWebhooksEndpoints"];
         delete?: never;
         options?: never;
@@ -6959,12 +7582,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /webhooks/endpoints/{id} */
+        /** One destination */
         get: operations["getWebhooksEndpointsById"];
-        /** Edit an endpoint (every field is optional) */
+        /** Edit, pause or resume a destination (every field is optional) */
         put: operations["putWebhooksEndpointsById"];
         post?: never;
-        /** DELETE /webhooks/endpoints/{id} */
+        /** Delete a destination and its deliveries */
         delete: operations["deleteWebhooksEndpointsById"];
         options?: never;
         head?: never;
@@ -6978,7 +7601,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The deliveries of an endpoint, the newest first */
+        /** The deliveries of a destination, the newest first */
         get: operations["getWebhooksEndpointsByIdDeliveries"];
         put?: never;
         post?: never;
@@ -6997,7 +7620,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send a test event to the endpoint through the queue */
+        /** Send a test event to the destination through the queue (one attempt, even while it is paused) */
         post: operations["postWebhooksEndpointsByIdPing"];
         delete?: never;
         options?: never;
@@ -7029,7 +7652,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /webhooks/events */
+        /** The events a destination can receive, with their texts and examples; whose destinations, whether the plan includes them and the limits */
         get: operations["getWebhooksEvents"];
         put?: never;
         post?: never;
@@ -12075,7 +12698,7 @@ export interface operations {
                      *                   "id": "cancel-the-one-on-its-way",
                      *                   "skill": "steps",
                      *                   "language": "es",
-                     *                   "request": "Cancela el pedido de Ana que va en camino.",
+                     *                   "request": "Cancela el pedido del cliente que va en camino.",
                      *                   "expected": "Find the customer, list the orders and cancel the one on its way.",
                      *                   "did": "cancel_order(order_id=12345). It answered: Done.",
                      *                   "failed": 2,
@@ -12181,7 +12804,7 @@ export interface operations {
                      *               "id": "cancel-the-one-on-its-way",
                      *               "skill": "steps",
                      *               "language": "es",
-                     *               "request": "Cancela el pedido de Ana que va en camino.",
+                     *               "request": "Cancela el pedido del cliente que va en camino.",
                      *               "expected": "Find the customer, list the orders and cancel the one on its way.",
                      *               "did": "cancel_order(order_id=12345). It answered: Done.",
                      *               "failed": 2,
@@ -13102,6 +13725,571 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getAiMemory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "explicit",
+                     *         "active": true,
+                     *         "person": {
+                     *           "enabled": true
+                     *         },
+                     *         "company": {
+                     *           "enabled": true,
+                     *           "can_edit": false
+                     *         },
+                     *         "chat": {
+                     *           "conversation_id": "4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *           "private": false
+                     *         },
+                     *         "limits": {
+                     *           "max_items": 50,
+                     *           "max_chars_per_item": 300,
+                     *           "max_chars_in_prompt": 2000
+                     *         },
+                     *         "count": 1,
+                     *         "items": [
+                     *           {
+                     *             "id": 12,
+                     *             "text": "Prefers the weekly reports as a table",
+                     *             "source": "asked",
+                     *             "conversation_id": "4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *             "message_id": 310,
+                     *             "credits": 0,
+                     *             "use_count": 4,
+                     *             "last_used_date": "2026-12-20T15:02:11.000Z",
+                     *             "created_date": "2026-12-18T10:00:00.000Z",
+                     *             "updated_date": "2026-12-18T10:00:00.000Z"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "What the AI remembers about me"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postAiMemory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "text": "Prefers the weekly reports as a table",
+                 *       "conversation_id": "4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                 *       "message_id": 310
+                 *     }
+                 */
+                "application/json": {
+                    /** @description At most AI.MEMORY.MAX_CHARS_PER_ITEM characters (300 by default) */
+                    text: string;
+                    /** @description The conversation it came from (optional) */
+                    conversation_id?: string;
+                    /** @description The message it came from (optional) */
+                    message_id?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 12,
+                     *         "text": "Prefers the weekly reports as a table",
+                     *         "source": "asked",
+                     *         "conversation_id": "4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *         "message_id": 310,
+                     *         "credits": 0,
+                     *         "use_count": 4,
+                     *         "last_used_date": "2026-12-20T15:02:11.000Z",
+                     *         "created_date": "2026-12-18T10:00:00.000Z",
+                     *         "updated_date": "2026-12-18T10:00:00.000Z"
+                     *       },
+                     *       "info": "Remember this"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteAiMemory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "deleted": 7
+                     *       },
+                     *       "info": "Forget everything about me"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiMemoryById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "text": "Prefers the weekly reports as a table, with totals"
+                 *     }
+                 */
+                "application/json": {
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 12,
+                     *         "text": "Prefers the weekly reports as a table",
+                     *         "source": "edited",
+                     *         "conversation_id": "4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *         "message_id": 310,
+                     *         "credits": 0,
+                     *         "use_count": 4,
+                     *         "last_used_date": "2026-12-20T15:02:11.000Z",
+                     *         "created_date": "2026-12-18T10:00:00.000Z",
+                     *         "updated_date": "2026-12-18T10:00:00.000Z"
+                     *       },
+                     *       "info": "Change one of my memories"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteAiMemoryById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 12,
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Forget one memory"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiMemoryAnswersById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "message_id": 310,
+                     *         "pending": false,
+                     *         "credits": 1,
+                     *         "saved": [
+                     *           {
+                     *             "id": 12,
+                     *             "text": "Prefers the weekly reports as a table",
+                     *             "source": "automatic"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "What the memory kept from one answer"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiMemoryChatsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "private": true
+                 *     }
+                 */
+                "application/json": {
+                    private: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "conversation_id": "4f0f0f6e-0d1a-4c55-8a7e-6a1f2b3c4d5e",
+                     *         "private": true
+                     *       },
+                     *       "info": "Do not use the memory in this chat"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAiMemoryCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "explicit",
+                     *         "enabled": true,
+                     *         "can_edit": true
+                     *       },
+                     *       "info": "Whether the company lets its people use the memory"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiMemoryCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "enabled": false
+                 *     }
+                 */
+                "application/json": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "mode": "explicit",
+                     *         "enabled": false,
+                     *         "can_edit": true
+                     *       },
+                     *       "info": "Turn the memory on or off for the whole company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putAiMemorySwitch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "enabled": true
+                 *     }
+                 */
+                "application/json": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "enabled": true
+                     *       },
+                     *       "info": "Turn my memory on or off"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getAiRules: {
         parameters: {
             query?: never;
@@ -13418,7 +14606,7 @@ export interface operations {
                  * @example {
                  *       "agent": "meeting-summary",
                  *       "input": {
-                 *         "notes": "Ana sends the quote on Friday. We keep the Sunday hours."
+                 *         "notes": "The seller sends the quote on Friday. We keep the Sunday hours."
                  *       },
                  *       "max_credits": 20
                  *     }
@@ -13833,7 +15021,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "text": "Call Ana tomorrow at 10 about the invoice"
+                 *       "text": "Call the customer tomorrow at 10 about the invoice"
                  *     }
                  */
                 "application/json": {
@@ -13942,7 +15130,7 @@ export interface operations {
                      *               {
                      *                 "name": "email",
                      *                 "label": "Email",
-                     *                 "placeholder": "ana@example.com",
+                     *                 "placeholder": "owner@example.com",
                      *                 "kind": "email",
                      *                 "max": 254,
                      *                 "choices": null
@@ -14691,6 +15879,93 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getAppModules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "modules": [
+                     *           {
+                     *             "name": "users",
+                     *             "description": "Accounts of the application",
+                     *             "core": true,
+                     *             "state": "on",
+                     *             "depends_on": [],
+                     *             "has_data": true,
+                     *             "since": "2026-12-01T15:00:00.000Z"
+                     *           },
+                     *           {
+                     *             "name": "webhooks",
+                     *             "description": "Signed notices to other systems when something happens",
+                     *             "core": false,
+                     *             "state": "on",
+                     *             "depends_on": [
+                     *               "queue"
+                     *             ],
+                     *             "has_data": true,
+                     *             "since": "2026-12-01T15:00:00.000Z"
+                     *           },
+                     *           {
+                     *             "name": "mcp",
+                     *             "description": "MCP server and clients",
+                     *             "core": false,
+                     *             "state": "off",
+                     *             "depends_on": [],
+                     *             "has_data": false,
+                     *             "since": null
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The modules of the application: which are on, and since when"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            modules: {
+                                /** @description The key in MODULES */
+                                name: string;
+                                description: string;
+                                /** @description Always on: MODULES cannot turn it off */
+                                core: boolean;
+                                /** @enum {string} */
+                                state: "on" | "off" | "needs_restart" | "not_in_mode";
+                                /** @description The modules it needs while it is on */
+                                depends_on: string[];
+                                /** @description One of its tables has rows */
+                                has_data: boolean;
+                                /** Format: date-time */
+                                since: string | null;
+                            }[];
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -15794,9 +17069,9 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "first_name": "Ana",
-                 *       "last_name": "Example",
-                 *       "email": "ana@example.com",
+                 *       "first_name": "Example",
+                 *       "last_name": "Owner",
+                 *       "email": "owner@example.com",
                  *       "password": "{{password}}",
                  *       "consents": [
                  *         {
@@ -15842,7 +17117,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "email": "ana@example.com"
+                     *         "email": "owner@example.com"
                      *       },
                      *       "info": "Create an account (the answer is the same whether the email already has one)"
                      *     }
@@ -15874,7 +17149,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": "ana@example.com"
+                 *       "email": "owner@example.com"
                  *     }
                  */
                 "application/json": {
@@ -17283,6 +18558,715 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getCustomerChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "state": "on",
+                     *         "settings": {
+                     *           "enabled": true,
+                     *           "greeting": "Hi! Ask me about our menu and our hours.",
+                     *           "color": "#0f766e",
+                     *           "sources": "chosen",
+                     *           "source_ids": [
+                     *             12,
+                     *             15
+                     *           ],
+                     *           "origins": [
+                     *             "https://www.example.com"
+                     *           ],
+                     *           "hosted_page": true,
+                     *           "monthly_limit": 500,
+                     *           "public_key": "cc_Q2hhdEZvckN1c3RvbWVyc0V4YW1wbGUx",
+                     *           "updated_date": "2026-12-20T15:04:05.000Z"
+                     *         },
+                     *         "usage": {
+                     *           "used": 41,
+                     *           "limit": 500,
+                     *           "plan_limit": 1000,
+                     *           "resets_at": "2027-01-01T00:00:00.000Z"
+                     *         },
+                     *         "files": [
+                     *           {
+                     *             "id": 12,
+                     *             "name": "Menu.pdf",
+                     *             "ready": true
+                     *           },
+                     *           {
+                     *             "id": 15,
+                     *             "name": "Hours and address",
+                     *             "ready": true
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "max_message_chars": 500,
+                     *           "max_origins": 10,
+                     *           "keep_days": 90
+                     *         }
+                     *       },
+                     *       "info": "The chat for the customers of the company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putCustomerChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "enabled": true,
+                 *       "greeting": "Hi! Ask me about our menu and our hours.",
+                 *       "color": "#0f766e",
+                 *       "sources": "chosen",
+                 *       "source_ids": [
+                 *         12,
+                 *         15
+                 *       ],
+                 *       "origins": [
+                 *         "https://www.example.com"
+                 *       ],
+                 *       "hosted_page": true,
+                 *       "monthly_limit": 500
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The chat answers visitors (default false). Turning it on needs a plan that includes it (402 not_in_plan) */
+                    enabled?: boolean;
+                    /** @description The first message a visitor reads (null: the one of the web, in the language of the visitor) */
+                    greeting?: string | null;
+                    /** @description The color of the button and the header (null: the one of the brand) */
+                    color?: string | null;
+                    /**
+                     * @description all: every source of the company; chosen: only source_ids
+                     * @enum {string}
+                     */
+                    sources?: "all" | "chosen";
+                    /** @description The documents of the sources of the company it may read (sources chosen) */
+                    source_ids?: number[];
+                    /** @description The websites where it may open (https://www.example.com; at most CUSTOMER_CHAT.MAX_ORIGINS) */
+                    origins?: string[];
+                    /** @description Its own page on the domain of the application also answers (default true): for a company without a website */
+                    hosted_page?: boolean;
+                    /** @description The conversations a month the company allows itself (null: as many as the plan) */
+                    monthly_limit?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "state": "on",
+                     *         "settings": {
+                     *           "enabled": true,
+                     *           "greeting": "Hi! Ask me about our menu and our hours.",
+                     *           "color": "#0f766e",
+                     *           "sources": "chosen",
+                     *           "source_ids": [
+                     *             12,
+                     *             15
+                     *           ],
+                     *           "origins": [
+                     *             "https://www.example.com"
+                     *           ],
+                     *           "hosted_page": true,
+                     *           "monthly_limit": 500,
+                     *           "public_key": "cc_Q2hhdEZvckN1c3RvbWVyc0V4YW1wbGUx",
+                     *           "updated_date": "2026-12-20T15:04:05.000Z"
+                     *         },
+                     *         "usage": {
+                     *           "used": 41,
+                     *           "limit": 500,
+                     *           "plan_limit": 1000,
+                     *           "resets_at": "2027-01-01T00:00:00.000Z"
+                     *         },
+                     *         "files": [
+                     *           {
+                     *             "id": 12,
+                     *             "name": "Menu.pdf",
+                     *             "ready": true
+                     *           },
+                     *           {
+                     *             "id": 15,
+                     *             "name": "Hours and address",
+                     *             "ready": true
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "max_message_chars": 500,
+                     *           "max_origins": 10,
+                     *           "keep_days": 90
+                     *         }
+                     *       },
+                     *       "info": "Set up the chat for the customers"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            402: components["responses"]["Error402"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getCustomerChatConversations: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": "5b0e8f6c-3a1d-4c2e-9f7a-2d4b6c8e0a12",
+                     *           "created_date": "2026-12-20T15:04:05.000Z",
+                     *           "last_date": "2026-12-20T15:04:05.000Z",
+                     *           "language": "es",
+                     *           "place": "website",
+                     *           "website": "https://www.example.com",
+                     *           "messages": 2,
+                     *           "email_left": true,
+                     *           "preview": "Do you have gluten-free dishes?",
+                     *           "credits": 6
+                     *         }
+                     *       ],
+                     *       "info": "The conversations of the visitors",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getCustomerChatConversationsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "5b0e8f6c-3a1d-4c2e-9f7a-2d4b6c8e0a12",
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "last_date": "2026-12-20T15:04:05.000Z",
+                     *         "language": "es",
+                     *         "place": "website",
+                     *         "website": "https://www.example.com",
+                     *         "messages": [
+                     *           {
+                     *             "role": "visitor",
+                     *             "kind": "question",
+                     *             "content": "Do you have gluten-free dishes?",
+                     *             "created_date": "2026-12-20T15:04:05.000Z"
+                     *           },
+                     *           {
+                     *             "role": "assistant",
+                     *             "kind": "unknown",
+                     *             "content": "",
+                     *             "created_date": "2026-12-20T15:04:05.000Z"
+                     *           }
+                     *         ],
+                     *         "email_left": true,
+                     *         "preview": "Do you have gluten-free dishes?",
+                     *         "credits": 6,
+                     *         "email": "visitor@example.com",
+                     *         "email_date": "2026-12-20T15:04:05.000Z"
+                     *       },
+                     *       "info": "One conversation of a visitor"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    deleteCustomerChatConversationsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": "5b0e8f6c-3a1d-4c2e-9f7a-2d4b6c8e0a12",
+                     *         "deleted": true
+                     *       },
+                     *       "info": "Delete a conversation of a visitor"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postCustomerChatKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "state": "on",
+                     *         "settings": {
+                     *           "enabled": true,
+                     *           "greeting": "Hi! Ask me about our menu and our hours.",
+                     *           "color": "#0f766e",
+                     *           "sources": "chosen",
+                     *           "source_ids": [
+                     *             12,
+                     *             15
+                     *           ],
+                     *           "origins": [
+                     *             "https://www.example.com"
+                     *           ],
+                     *           "hosted_page": true,
+                     *           "monthly_limit": 500,
+                     *           "public_key": "cc_Q2hhdEZvckN1c3RvbWVyc0V4YW1wbGUx",
+                     *           "updated_date": "2026-12-20T15:04:05.000Z"
+                     *         },
+                     *         "usage": {
+                     *           "used": 41,
+                     *           "limit": 500,
+                     *           "plan_limit": 1000,
+                     *           "resets_at": "2027-01-01T00:00:00.000Z"
+                     *         },
+                     *         "files": [
+                     *           {
+                     *             "id": 12,
+                     *             "name": "Menu.pdf",
+                     *             "ready": true
+                     *           },
+                     *           {
+                     *             "id": 15,
+                     *             "name": "Hours and address",
+                     *             "ready": true
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "max_message_chars": 500,
+                     *           "max_origins": 10,
+                     *           "keep_days": 90
+                     *         }
+                     *       },
+                     *       "info": "A new public key for the chat"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getCustomerChatPublicByKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "name": "Example Restaurant",
+                     *         "greeting": "Hi! Ask me about our menu and our hours.",
+                     *         "color": "#0f766e",
+                     *         "max_message_chars": 500,
+                     *         "hosted_page": true,
+                     *         "origins": [
+                     *           "https://www.example.com"
+                     *         ]
+                     *       },
+                     *       "info": "What the chat of a company needs to open (public)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postCustomerChatPublicByKeyEmail: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The website the visitor is on ("https://www.example.com", or "hosted" for the page of its own). Only the web sends it, with its API key; a browser sends Origin */
+                "x-embed-origin"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "session": "Wm9vX2V4YW1wbGVfdG9rZW5fb2ZfYV92aXNpdG9yXzEyMzQ1Njc4",
+                 *       "email": "visitor@example.com"
+                 *     }
+                 */
+                "application/json": {
+                    session: string;
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "saved": true
+                     *       },
+                     *       "info": "A visitor leaves an email to be written to (public)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getCustomerChatPublicByKeyMessages: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The token of the browser of the visitor (from the first answer) */
+                "x-visitor-session"?: string;
+                /** @description The website the visitor is on ("https://www.example.com", or "hosted" for the page of its own). Only the web sends it, with its API key; a browser sends Origin */
+                "x-embed-origin"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "messages": [
+                     *           {
+                     *             "role": "visitor",
+                     *             "kind": "question",
+                     *             "content": "Do you have gluten-free dishes?",
+                     *             "created_date": "2026-12-20T15:04:05.000Z"
+                     *           }
+                     *         ],
+                     *         "email_left": false
+                     *       },
+                     *       "info": "The conversation of a visitor (public)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postCustomerChatPublicByKeyMessages: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The website the visitor is on ("https://www.example.com", or "hosted" for the page of its own). Only the web sends it, with its API key; a browser sends Origin */
+                "x-embed-origin"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "session": null,
+                 *       "message": "Do you have gluten-free dishes?",
+                 *       "language": "en"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The token of the first answer (null the first time) */
+                    session?: string | null;
+                    /** @description At most CUSTOMER_CHAT.MAX_MESSAGE_CHARS characters; no files */
+                    message: string;
+                    /**
+                     * @description The language of the browser of the visitor (default Accept-Language)
+                     * @enum {string}
+                     */
+                    language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "session": "Wm9vX2V4YW1wbGVfdG9rZW5fb2ZfYV92aXNpdG9yXzEyMzQ1Njc4",
+                     *         "kind": "answer",
+                     *         "answer": "Yes: the risotto and the grilled fish are gluten-free.",
+                     *         "offer_email": false,
+                     *         "email_left": false
+                     *       },
+                     *       "info": "A visitor asks the chat of a company (public)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getDocs: {
         parameters: {
             query?: never;
@@ -17905,6 +19889,390 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getEmailAnnouncements: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 3,
+                     *           "subject": "What is new this month",
+                     *           "languages": [
+                     *             "en",
+                     *             "es"
+                     *           ],
+                     *           "audience": "plans",
+                     *           "audience_ids": [
+                     *             "pro"
+                     *           ],
+                     *           "status": "queued",
+                     *           "recipients": 120,
+                     *           "sent": 0,
+                     *           "created_date": "2026-12-20T15:00:00.000Z",
+                     *           "finished_date": null
+                     *         }
+                     *       ],
+                     *       "info": "The announcements sent, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            id?: number;
+                            /** @description The subject in the default language */
+                            subject?: string;
+                            languages?: string[];
+                            /** @enum {string} */
+                            audience?: "everyone" | "plans" | "companies";
+                            audience_ids?: string[];
+                            /** @enum {string} */
+                            status?: "queued" | "sending" | "sent" | "failed";
+                            recipients?: number;
+                            sent?: number;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            finished_date?: string | null;
+                        }[];
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getEmailAnnouncementsAudiences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "kinds": [
+                     *           "everyone",
+                     *           "plans",
+                     *           "companies"
+                     *         ],
+                     *         "plans": [
+                     *           {
+                     *             "code": "pro",
+                     *             "name": "Pro"
+                     *           }
+                     *         ],
+                     *         "companies": [
+                     *           {
+                     *             "id": "6f1c2b9e-1b7a-4c47-9a53-3f1c9d1e2a10",
+                     *             "name": "A restaurant"
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "What an announcement can be sent to"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            kinds?: ("everyone" | "plans" | "companies")[];
+                            plans?: {
+                                code?: string;
+                                name?: string;
+                            }[];
+                            companies?: {
+                                id?: string;
+                                name?: string;
+                            }[];
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postEmailAnnouncementsPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "audience": {
+                 *         "kind": "plans",
+                 *         "ids": [
+                 *           "pro"
+                 *         ]
+                 *       },
+                 *       "texts": {
+                 *         "en": {
+                 *           "subject": "What is new this month",
+                 *           "body": "Reports by week are here."
+                 *         },
+                 *         "es": {
+                 *           "subject": "Novedades del mes",
+                 *           "body": "Ya están los reportes por semana."
+                 *         }
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    audience: {
+                        /** @enum {string} */
+                        kind: "everyone" | "plans" | "companies";
+                        /** @description The plan codes (plans) or the company ids (companies); empty for everyone */
+                        ids?: string[];
+                    };
+                    /** @description One text per language that is on (PREFERENCES.LANGUAGES) */
+                    texts: {
+                        [key: string]: {
+                            subject: string;
+                            /** @description Plain text; a blank line starts a new paragraph */
+                            body: string;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "matching": 135,
+                     *         "recipients": 120,
+                     *         "unsubscribed": 15,
+                     *         "without_consent": 0,
+                     *         "by_language": [
+                     *           {
+                     *             "language": "en",
+                     *             "people": 80
+                     *           },
+                     *           {
+                     *             "language": "es",
+                     *             "people": 40
+                     *           }
+                     *         ],
+                     *         "previews": [
+                     *           {
+                     *             "language": "en",
+                     *             "subject": "What is new this month",
+                     *             "html": "<!DOCTYPE html>...",
+                     *             "text": "What is new this month\n\nReports by week are here."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "How many people get an announcement, and the email in each language"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            /** @description The people of the audience with an active account */
+                            matching?: number;
+                            /** @description The ones that get it */
+                            recipients?: number;
+                            /** @description Left out: they unsubscribed from the news, or their address bounced or complained */
+                            unsubscribed?: number;
+                            /** @description Left out: they did not give EMAIL.ANNOUNCEMENT_CONSENT (0 when it is not set) */
+                            without_consent?: number;
+                            by_language?: {
+                                /** @enum {string} */
+                                language?: "en" | "es" | "pt-BR" | "zh-CN" | "ja";
+                                people?: number;
+                            }[];
+                            previews?: {
+                                language?: string;
+                                subject?: string;
+                                html?: string;
+                                text?: string;
+                            }[];
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postEmailAnnouncementsSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "audience": {
+                 *         "kind": "plans",
+                 *         "ids": [
+                 *           "pro"
+                 *         ]
+                 *       },
+                 *       "texts": {
+                 *         "en": {
+                 *           "subject": "What is new this month",
+                 *           "body": "Reports by week are here."
+                 *         },
+                 *         "es": {
+                 *           "subject": "Novedades del mes",
+                 *           "body": "Ya están los reportes por semana."
+                 *         }
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    audience: {
+                        /** @enum {string} */
+                        kind: "everyone" | "plans" | "companies";
+                        /** @description The plan codes (plans) or the company ids (companies); empty for everyone */
+                        ids?: string[];
+                    };
+                    /** @description One text per language that is on (PREFERENCES.LANGUAGES) */
+                    texts: {
+                        [key: string]: {
+                            subject: string;
+                            /** @description Plain text; a blank line starts a new paragraph */
+                            body: string;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 3,
+                     *         "subject": "What is new this month",
+                     *         "languages": [
+                     *           "en",
+                     *           "es"
+                     *         ],
+                     *         "audience": "plans",
+                     *         "audience_ids": [
+                     *           "pro"
+                     *         ],
+                     *         "status": "queued",
+                     *         "recipients": 120,
+                     *         "sent": 0,
+                     *         "created_date": "2026-12-20T15:00:00.000Z",
+                     *         "finished_date": null
+                     *       },
+                     *       "info": "Send an announcement (through the queue)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            id?: number;
+                            /** @description The subject in the default language */
+                            subject?: string;
+                            languages?: string[];
+                            /** @enum {string} */
+                            audience?: "everyone" | "plans" | "companies";
+                            audience_ids?: string[];
+                            /** @enum {string} */
+                            status?: "queued" | "sending" | "sent" | "failed";
+                            recipients?: number;
+                            sent?: number;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            finished_date?: string | null;
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postEmailResubscribeByToken: {
         parameters: {
             query?: never;
@@ -17966,7 +20334,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": "ana@example.com",
+                 *       "email": "owner@example.com",
                  *       "subject": "Welcome",
                  *       "body_message": "Thanks for joining."
                  *     }
@@ -18068,6 +20436,129 @@ export interface operations {
                 };
             };
             400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getEmailSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "provider": "resend",
+                     *         "state": "connected",
+                     *         "from": "no-reply@example.com",
+                     *         "queue": true,
+                     *         "tracks_bounces": true,
+                     *         "announcement_consent": null,
+                     *         "since_start": {
+                     *           "sent": 120,
+                     *           "failed": 0,
+                     *           "not_sent": 3
+                     *         },
+                     *         "people": {
+                     *           "unsubscribed": 15,
+                     *           "bounced": 2,
+                     *           "complained": 0
+                     *         }
+                     *       },
+                     *       "info": "Whether email works (for the Email screen of the super admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            /** @enum {string} */
+                            provider?: "smtp" | "brevo" | "resend" | "log" | "outbox" | "custom";
+                            /** @enum {string} */
+                            state?: "connected" | "not_configured" | "log" | "outbox";
+                            from?: string;
+                            queue?: boolean;
+                            tracks_bounces?: boolean;
+                            announcement_consent?: string | null;
+                            since_start?: {
+                                sent?: number;
+                                failed?: number;
+                                not_sent?: number;
+                            };
+                            people?: {
+                                unsubscribed?: number;
+                                bounced?: number;
+                                complained?: number;
+                            };
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postEmailTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "sent": true,
+                     *         "to": "owner@example.com",
+                     *         "state": "connected"
+                     *       },
+                     *       "info": "Send a test email to my own address"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            sent?: boolean;
+                            to?: string;
+                            /** @enum {string} */
+                            state?: "connected" | "not_configured" | "log" | "outbox";
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];
@@ -18206,7 +20697,7 @@ export interface operations {
                  *       "type": "email.bounced",
                  *       "data": {
                  *         "to": [
-                 *           "ana@example.com"
+                 *           "owner@example.com"
                  *         ],
                  *         "bounce": {
                  *           "type": "Permanent"
@@ -18599,6 +21090,97 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getFeaturesFlags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "flags": [
+                     *           {
+                     *             "name": "branding",
+                     *             "description": "Only for the plans that include it",
+                     *             "reach": "some",
+                     *             "roles": [],
+                     *             "people": 0,
+                     *             "percentage": 0,
+                     *             "plans": [
+                     *               {
+                     *                 "code": "pro",
+                     *                 "name": "Pro"
+                     *               }
+                     *             ]
+                     *           },
+                     *           {
+                     *             "name": "new_dashboard",
+                     *             "description": "Half of the people see it",
+                     *             "reach": "some",
+                     *             "roles": [],
+                     *             "people": 0,
+                     *             "percentage": 50,
+                     *             "plans": []
+                     *           },
+                     *           {
+                     *             "name": "beta_reports",
+                     *             "description": "",
+                     *             "reach": "off",
+                     *             "roles": [],
+                     *             "people": 0,
+                     *             "percentage": null,
+                     *             "plans": []
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Every feature flag, described (read only, for the super admin)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            flags: {
+                                name?: string;
+                                description?: string;
+                                /** @enum {string} */
+                                reach?: "off" | "everyone" | "some" | "plans_only";
+                                roles?: {
+                                    code?: string;
+                                    name?: string;
+                                }[];
+                                people?: number;
+                                percentage?: number | null;
+                                plans?: {
+                                    code?: string;
+                                    name?: string;
+                                }[];
+                            }[];
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     postForgotPassword: {
         parameters: {
             query?: never;
@@ -18796,6 +21378,10 @@ export interface operations {
                     importer: string;
                     /** @description A finished upload of the user: its row id (GET /uploads) or the id tus gave it (the end of its address) */
                     upload_id: number | string;
+                    /** @description The columns the person matched: field of the importer -> header of the file ("" = that field is not imported). Without it the columns are found by their headers. */
+                    columns?: {
+                        [key: string]: string;
+                    };
                 };
             };
         };
@@ -18874,6 +21460,34 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getImportsByIdErrorsCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getImportsImporters: {
         parameters: {
             query?: never;
@@ -18913,9 +21527,182 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getImportsImportersByName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "name": "customers",
+                     *         "label": "Customers",
+                     *         "delimiter": ",",
+                     *         "columns": [
+                     *           {
+                     *             "field": "name",
+                     *             "header": "name",
+                     *             "aliases": [],
+                     *             "label": "Name",
+                     *             "hint": null,
+                     *             "required": true
+                     *           },
+                     *           {
+                     *             "field": "email",
+                     *             "header": "email",
+                     *             "aliases": [
+                     *               "e-mail"
+                     *             ],
+                     *             "label": "Email",
+                     *             "hint": "Where they get the invitation",
+                     *             "required": true
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "One importer: what it fills and its columns, in my language (the step \"match the columns\")"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    postImportsPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "importer": "customers",
+                 *       "upload_id": 12,
+                 *       "columns": {
+                 *         "email": "E-mail address"
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The name of a registered importer (GET /imports/importers) */
+                    importer: string;
+                    /** @description A finished upload of the user: its row id (GET /uploads) or the id tus gave it (the end of its address) */
+                    upload_id: number | string;
+                    /** @description The columns the person matched: field of the importer -> header of the file ("" = that field is not imported). Without it the columns are found by their headers. */
+                    columns?: {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "importer": "customers",
+                     *         "headers": [
+                     *           "Name",
+                     *           "E-mail address"
+                     *         ],
+                     *         "columns": [
+                     *           {
+                     *             "field": "name",
+                     *             "label": "Name",
+                     *             "required": true,
+                     *             "header": "Name"
+                     *           },
+                     *           {
+                     *             "field": "email",
+                     *             "label": "Email",
+                     *             "required": true,
+                     *             "header": "E-mail address"
+                     *           }
+                     *         ],
+                     *         "missing": [],
+                     *         "rows_checked": 123,
+                     *         "complete": true,
+                     *         "good_rows": 120,
+                     *         "failed_rows": 3,
+                     *         "problems": [
+                     *           {
+                     *             "line": 7,
+                     *             "errors": [
+                     *               "email is required"
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "sample": [
+                     *           {
+                     *             "line": 2,
+                     *             "values": {
+                     *               "name": "A customer",
+                     *               "email": "customer@example.com"
+                     *             }
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "Preview an import: which column fills each field and the rows that would fail and why, before anything is saved"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getJobs: {
         parameters: {
             query?: {
+                state?: "waiting" | "working" | "done" | "failed" | "canceled";
+                organization_id?: string;
                 page?: number;
                 size?: number;
                 sort?: "id" | "type" | "queue" | "status" | "attempts" | "run_at" | "created_date" | "finished_at";
@@ -19223,6 +22010,106 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getLogs: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 812,
+                     *           "created_date": "2026-12-20T15:00:00.000Z",
+                     *           "level": "warning",
+                     *           "message": "Incorrect Password Login",
+                     *           "person": {
+                     *             "id": "6f1c2b9e-1b7a-4c47-9a53-3f1c9d1e2a10",
+                     *             "name": "A waiter",
+                     *             "email": "waiter@example.com"
+                     *           },
+                     *           "details": {
+                     *             "method": "login",
+                     *             "class": null,
+                     *             "action": "LoginTracking",
+                     *             "type": "UNAUTHORIZED",
+                     *             "status": 401,
+                     *             "ip_address": "203.0.113.7",
+                     *             "environment": "web",
+                     *             "platform": "Windows",
+                     *             "device": null,
+                     *             "data": null,
+                     *             "user_id": "6f1c2b9e-1b7a-4c47-9a53-3f1c9d1e2a10"
+                     *           }
+                     *         }
+                     *       ],
+                     *       "info": "Search the logs (for the Logs screen of the super admin)",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            id?: number;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** @enum {string} */
+                            level?: "error" | "warning" | "info";
+                            message?: string;
+                            person?: {
+                                id?: string;
+                                name?: string;
+                                email?: string;
+                            } | null;
+                            details?: {
+                                method?: string | null;
+                                class?: string | null;
+                                action?: string | null;
+                                type?: string | null;
+                                status?: number | null;
+                                ip_address?: string | null;
+                                environment?: string | null;
+                                platform?: string | null;
+                                device?: string | null;
+                                data?: string | null;
+                                user_id?: string | null;
+                            };
+                        }[];
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMcp: {
         parameters: {
             query?: never;
@@ -19364,6 +22251,135 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    getMcpConnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "What \"Connect your AI\" needs: the address of the MCP server, the most days and tokens, my tokens that work, the switch of my company"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMcpOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Whether the people of the company of the session may connect their own AI"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    putMcpOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "tokens_allowed": false
+                 *     }
+                 */
+                "application/json": {
+                    tokens_allowed: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": null,
+                     *       "info": "Lets the people of the company connect their own AI, or not (off: no new token, and the ones they have stop until it is on again)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getMcpServers: {
         parameters: {
             query?: {
@@ -19454,7 +22470,7 @@ export interface operations {
                     /** @description The secret: kept encrypted and never answered */
                     credentials?: string | null;
                     /** @description The tools Tenshi may call (approval: a person approves every call first) */
-                    tools: {
+                    tools?: {
                         name: string;
                         approval?: boolean;
                     }[];
@@ -19723,7 +22739,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "My MCP tokens (never the token itself: only its start)"
+                     *       "info": "My MCP tokens (never the token itself: only its start); with companies, the ones of the company of the session"
                      *     }
                      */
                     "application/json": {
@@ -19762,6 +22778,11 @@ export interface operations {
                     name: string;
                     tools?: string[];
                     expires_in_days?: number;
+                    /**
+                     * Format: date-time
+                     * @description The end date, at most MCP.SERVER.TOKEN_DAYS days ahead (instead of expires_in_days)
+                     */
+                    expires_at?: string;
                 };
             };
         };
@@ -19902,7 +22923,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "legal_name": "Acme S.A.",
+                     *         "legal_name": "Example Bakery S.A.",
                      *         "tax_id": "3-101-123456",
                      *         "address_line1": "Avenida Central 100",
                      *         "address_line2": null,
@@ -19910,7 +22931,7 @@ export interface operations {
                      *         "state": "SJ",
                      *         "postal_code": "10101",
                      *         "country": "CR",
-                     *         "email": "billing@acme.example",
+                     *         "email": "billing@bakery.example",
                      *         "updated_date": "2026-12-01T09:00:00.000Z"
                      *       },
                      *       "info": "The billing details of the owner (the organization in multi-tenant mode): what the receipts show as the buyer"
@@ -19939,12 +22960,12 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "legal_name": "Acme S.A.",
+                 *       "legal_name": "Example Bakery S.A.",
                  *       "tax_id": "3-101-123456",
                  *       "address_line1": "Avenida Central 100",
                  *       "city": "San Jose",
                  *       "country": "CR",
-                 *       "email": "billing@acme.example"
+                 *       "email": "billing@bakery.example"
                  *     }
                  */
                 "application/json": {
@@ -19979,7 +23000,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": {
-                     *         "legal_name": "Acme S.A.",
+                     *         "legal_name": "Example Bakery S.A.",
                      *         "tax_id": "3-101-123456",
                      *         "address_line1": "Avenida Central 100",
                      *         "address_line2": null,
@@ -19987,7 +23008,7 @@ export interface operations {
                      *         "state": "SJ",
                      *         "postal_code": "10101",
                      *         "country": "CR",
-                     *         "email": "billing@acme.example",
+                     *         "email": "billing@bakery.example",
                      *         "updated_date": "2026-12-01T09:00:00.000Z"
                      *       },
                      *       "info": "Save the billing details (a partial update: a field that is missing keeps its value, \"\" or null clears it)"
@@ -20034,7 +23055,7 @@ export interface operations {
                      *       "data": [
                      *         {
                      *           "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *           "name": "Acme Bakery",
+                     *           "name": "Example Bakery",
                      *           "status": "active",
                      *           "agency_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *           "agency_name": "Example Agency",
@@ -20091,8 +23112,8 @@ export interface operations {
                      *       "data": {
                      *         "user": {
                      *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "email": "ana@example.com",
-                     *           "name": "Ana Ejemplo"
+                     *           "email": "owner@example.com",
+                     *           "name": "Example Owner"
                      *         },
                      *         "role": {
                      *           "code": "admin",
@@ -21400,7 +24421,7 @@ export interface operations {
                      *           "organization_name": "Example Inc.",
                      *           "role_code": "member",
                      *           "role_name": "Member",
-                     *           "invited_by_name": "Ana Ejemplo",
+                     *           "invited_by_name": "Example Owner",
                      *           "expires_at": "2026-01-22T10:30:00.000Z"
                      *         }
                      *       ],
@@ -21462,6 +24483,76 @@ export interface operations {
             401: components["responses"]["Error401"];
             402: components["responses"]["Error402"];
             404: components["responses"]["Error404"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getMeJobs: {
+        parameters: {
+            query?: {
+                state?: "waiting" | "working" | "done" | "failed" | "canceled";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": [
+                     *         {
+                     *           "id": 81,
+                     *           "kind": "import",
+                     *           "title": "customers.csv",
+                     *           "state": "done",
+                     *           "retrying": false,
+                     *           "reason": null,
+                     *           "result": {
+                     *             "rows": 123,
+                     *             "added": 120,
+                     *             "failed": 3
+                     *           },
+                     *           "link": {
+                     *             "kind": "import",
+                     *             "id": 12
+                     *           },
+                     *           "created_date": "2026-12-20T15:00:00.000Z",
+                     *           "finished_at": "2026-12-20T15:00:09.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "My tasks: what I started (imports, exports, reports), in words, the newest first",
+                     *       "pagination": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "size": 50,
+                     *         "total_pages": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                        pagination?: components["schemas"]["Pagination"];
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
         };
@@ -22909,10 +26000,10 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": "42",
-                     *         "first_name": "Ana",
-                     *         "last_name": "Example",
-                     *         "full_name": "Ana Example",
-                     *         "email": "ana@example.com",
+                     *         "first_name": "Example",
+                     *         "last_name": "Owner",
+                     *         "full_name": "Example Owner",
+                     *         "email": "owner@example.com",
                      *         "user_name": null,
                      *         "phone_number": "+506 5555 0000",
                      *         "language": "es",
@@ -22968,8 +26059,8 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "first_name": "Ana",
-                 *       "last_name": "Example",
+                 *       "first_name": "Example",
+                 *       "last_name": "Owner",
                  *       "phone_number": "+506 5555 0000",
                  *       "language": "es"
                  *     }
@@ -23000,10 +26091,10 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": "42",
-                     *         "first_name": "Ana",
-                     *         "last_name": "Example",
-                     *         "full_name": "Ana Example",
-                     *         "email": "ana@example.com",
+                     *         "first_name": "Example",
+                     *         "last_name": "Owner",
+                     *         "full_name": "Example Owner",
+                     *         "email": "owner@example.com",
                      *         "user_name": null,
                      *         "phone_number": "+506 5555 0000",
                      *         "language": "es",
@@ -23145,13 +26236,13 @@ export interface operations {
                      *         "issued_at": "2026-01-15T12:00:00.000Z",
                      *         "refunded_total": 0,
                      *         "seller": {
-                     *           "name": "Acme Inc.",
+                     *           "name": "Example Bakery Inc.",
                      *           "tax_id": "3-101-123456",
                      *           "address": [
                      *             "Calle 1",
                      *             "San Jose, CR"
                      *           ],
-                     *           "email": "billing@acme.example"
+                     *           "email": "billing@bakery.example"
                      *         },
                      *         "buyer": {
                      *           "name": "Sam Lee",
@@ -25498,7 +28589,7 @@ export interface operations {
                      *         "accepted_date": null,
                      *         "revoked_date": "2026-01-16T10:30:00.000Z",
                      *         "created_date": "2026-01-15T10:30:00.000Z",
-                     *         "invited_by_name": "Ana Rojas"
+                     *         "invited_by_name": "Example Owner"
                      *       },
                      *       "info": "Cancel a pending invitation"
                      *     }
@@ -25562,7 +28653,7 @@ export interface operations {
                      *         "accepted_date": null,
                      *         "revoked_date": null,
                      *         "created_date": "2026-01-15T10:30:00.000Z",
-                     *         "invited_by_name": "Ana Rojas"
+                     *         "invited_by_name": "Example Owner"
                      *       },
                      *       "info": "One invitation of the active organization"
                      *     }
@@ -25630,7 +28721,7 @@ export interface operations {
                      *           "accepted_date": null,
                      *           "revoked_date": null,
                      *           "created_date": "2026-01-15T10:30:00.000Z",
-                     *           "invited_by_name": "Ana Rojas"
+                     *           "invited_by_name": "Example Owner"
                      *         }
                      *       ],
                      *       "info": "The invitations of the active organization (status: pending, accepted, expired or canceled)",
@@ -25736,7 +28827,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": "ana@example.com",
+                 *       "email": "owner@example.com",
                  *       "role_code": "member"
                  *     }
                  */
@@ -25771,9 +28862,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *         "first_name": "Ana",
-                     *         "last_name": "Rojas",
-                     *         "email": "ana.rojas@example.com",
+                     *         "first_name": "Example",
+                     *         "last_name": "Member",
+                     *         "email": "member@example.com",
                      *         "role_code": "member",
                      *         "status": "active",
                      *         "suspended_reason": null,
@@ -25826,9 +28917,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *         "first_name": "Ana",
-                     *         "last_name": "Rojas",
-                     *         "email": "ana.rojas@example.com",
+                     *         "first_name": "Example",
+                     *         "last_name": "Member",
+                     *         "email": "member@example.com",
                      *         "role_code": "member",
                      *         "status": "removed",
                      *         "suspended_reason": null,
@@ -25896,9 +28987,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *         "first_name": "Ana",
-                     *         "last_name": "Rojas",
-                     *         "email": "ana.rojas@example.com",
+                     *         "first_name": "Example",
+                     *         "last_name": "Member",
+                     *         "email": "member@example.com",
                      *         "role_code": "member",
                      *         "status": "active",
                      *         "suspended_reason": null,
@@ -25961,9 +29052,9 @@ export interface operations {
                      *         "id": 7,
                      *         "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *         "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *         "first_name": "Ana",
-                     *         "last_name": "Rojas",
-                     *         "email": "ana.rojas@example.com",
+                     *         "first_name": "Example",
+                     *         "last_name": "Member",
+                     *         "email": "member@example.com",
                      *         "role_code": "member",
                      *         "status": "active",
                      *         "suspended_reason": null,
@@ -26028,9 +29119,9 @@ export interface operations {
                      *           "id": 7,
                      *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "first_name": "Ana",
-                     *           "last_name": "Rojas",
-                     *           "email": "ana.rojas@example.com",
+                     *           "first_name": "Example",
+                     *           "last_name": "Member",
+                     *           "email": "member@example.com",
                      *           "role_code": "member",
                      *           "status": "active",
                      *           "suspended_reason": null,
@@ -27770,9 +30861,9 @@ export interface operations {
                      *       "data": [
                      *         {
                      *           "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *           "name": "Acme Bakery",
+                     *           "name": "Example Bakery",
                      *           "status": "active",
-                     *           "slug": "acme-bakery-5a7c",
+                     *           "slug": "example-bakery-5a7c",
                      *           "transferred": false,
                      *           "collaborator_role": null,
                      *           "paused": false,
@@ -27815,7 +30906,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "name": "Acme Bakery"
+                 *       "name": "Example Bakery"
                  *     }
                  */
                 "application/json": {
@@ -27839,9 +30930,9 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *         "name": "Acme Bakery",
+                     *         "name": "Example Bakery",
                      *         "status": "active",
-                     *         "slug": "acme-bakery-5a7c",
+                     *         "slug": "example-bakery-5a7c",
                      *         "transferred": false,
                      *         "collaborator_role": null,
                      *         "paused": false,
@@ -27896,9 +30987,9 @@ export interface operations {
                      *       "data": [
                      *         {
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "first_name": "Ana",
-                     *           "last_name": "Rojas",
-                     *           "email": "ana.rojas@example.com",
+                     *           "first_name": "Example",
+                     *           "last_name": "Member",
+                     *           "email": "member@example.com",
                      *           "assigned_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
@@ -27970,9 +31061,9 @@ export interface operations {
                      *       "data": [
                      *         {
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "first_name": "Ana",
-                     *           "last_name": "Rojas",
-                     *           "email": "ana.rojas@example.com",
+                     *           "first_name": "Example",
+                     *           "last_name": "Member",
+                     *           "email": "member@example.com",
                      *           "assigned_by": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
                      *           "created_date": "2026-01-15T10:30:00.000Z"
                      *         }
@@ -28082,9 +31173,9 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *         "name": "Acme Bakery",
+                     *         "name": "Example Bakery",
                      *         "status": "active",
-                     *         "slug": "acme-bakery-5a7c",
+                     *         "slug": "example-bakery-5a7c",
                      *         "transferred": false,
                      *         "collaborator_role": null,
                      *         "paused": true,
@@ -28135,9 +31226,9 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *         "name": "Acme Bakery",
+                     *         "name": "Example Bakery",
                      *         "status": "active",
-                     *         "slug": "acme-bakery-5a7c",
+                     *         "slug": "example-bakery-5a7c",
                      *         "transferred": false,
                      *         "collaborator_role": null,
                      *         "paused": false,
@@ -28176,8 +31267,8 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "email": "carla.mora@example.com",
-                 *       "confirm": "Acme Bakery"
+                 *       "email": "baker@example.com",
+                 *       "confirm": "Example Bakery"
                  *     }
                  */
                 "application/json": {
@@ -28212,9 +31303,9 @@ export interface operations {
                      *       },
                      *       "data": {
                      *         "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *         "name": "Acme Bakery",
+                     *         "name": "Example Bakery",
                      *         "status": "active",
-                     *         "slug": "acme-bakery-5a7c",
+                     *         "slug": "example-bakery-5a7c",
                      *         "transferred": true,
                      *         "collaborator_role": null,
                      *         "paused": false,
@@ -28286,7 +31377,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "id": "5a7c9e11-2b3d-4f60-8a1b-c2d3e4f50617",
-                     *             "name": "Acme Bakery",
+                     *             "name": "Example Bakery",
                      *             "status": "active",
                      *             "transferred": false,
                      *             "covered_by_agency": true,
@@ -28466,9 +31557,9 @@ export interface operations {
                      *         {
                      *           "id": 7,
                      *           "user_id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "first_name": "Ana",
-                     *           "last_name": "Rojas",
-                     *           "email": "ana.rojas@example.com",
+                     *           "first_name": "Example",
+                     *           "last_name": "Member",
+                     *           "email": "member@example.com",
                      *           "role_code": "org_owner",
                      *           "role_name": "Organization owner",
                      *           "status": "active",
@@ -28651,8 +31742,8 @@ export interface operations {
                      *         "credit_balance": 120,
                      *         "owner": {
                      *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "name": "Ana Rojas",
-                     *           "email": "ana.rojas@example.com"
+                     *           "name": "Example Owner",
+                     *           "email": "owner@example.com"
                      *         },
                      *         "owners_count": 1,
                      *         "kind": "standard",
@@ -28727,8 +31818,8 @@ export interface operations {
                      *           "credit_balance": 120,
                      *           "owner": {
                      *             "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *             "name": "Ana Rojas",
-                     *             "email": "ana.rojas@example.com"
+                     *             "name": "Example Owner",
+                     *             "email": "owner@example.com"
                      *           },
                      *           "owners_count": 1,
                      *           "kind": "standard",
@@ -28973,7 +32064,7 @@ export interface operations {
                      *         {
                      *           "id": "3f1c7a9e-6b2d-4e8a-9c41-5d7e0a2b9f10",
                      *           "organization_id": "0e6c1f0a-5b1d-4c0e-8f2a-9b3d4c5e6f70",
-                     *           "user_name": "Ana Soporte",
+                     *           "user_name": "Support Agent",
                      *           "reason": "Ticket 4821: the invoices do not load",
                      *           "mode": "read",
                      *           "started_at": "2026-12-10T08:00:00.000Z",
@@ -29123,7 +32214,7 @@ export interface operations {
                      *           "succeeded_at": "2026-01-15T12:00:00.000Z",
                      *           "organization": {
                      *             "id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
-                     *             "name": "Acme Inc."
+                     *             "name": "Example Bakery Inc."
                      *           },
                      *           "payer": {
                      *             "id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
@@ -29201,7 +32292,7 @@ export interface operations {
                      *         "succeeded_at": "2026-01-15T12:00:00.000Z",
                      *         "organization": {
                      *           "id": "0b7c1f7e-6a57-4d0e-8a53-3f4e0f0b9a11",
-                     *           "name": "Acme Inc."
+                     *           "name": "Example Bakery Inc."
                      *         },
                      *         "payer": {
                      *           "id": "5b9f2f0e-3c1a-4a52-9d0e-1f7a6a2f8c11",
@@ -29364,13 +32455,13 @@ export interface operations {
                      *         "issued_at": "2026-01-15T12:00:00.000Z",
                      *         "refunded_total": 0,
                      *         "seller": {
-                     *           "name": "Acme Inc.",
+                     *           "name": "Example Bakery Inc.",
                      *           "tax_id": "3-101-123456",
                      *           "address": [
                      *             "Calle 1",
                      *             "San Jose, CR"
                      *           ],
-                     *           "email": "billing@acme.example"
+                     *           "email": "billing@bakery.example"
                      *         },
                      *         "buyer": {
                      *           "name": "Sam Lee",
@@ -32987,7 +36078,7 @@ export interface operations {
                      *             "roles": null,
                      *             "shared_with_clients": false,
                      *             "can_edit": true,
-                     *             "updated_by": "Ana Mora",
+                     *             "updated_by": "Example Owner",
                      *             "updated_date": "2026-12-15T15:20:00.000Z"
                      *           }
                      *         ],
@@ -33150,7 +36241,7 @@ export interface operations {
                      *         "roles": null,
                      *         "shared_with_clients": false,
                      *         "can_edit": true,
-                     *         "updated_by": "Ana Mora",
+                     *         "updated_by": "Example Owner",
                      *         "updated_date": "2026-12-15T15:20:00.000Z",
                      *         "widgets": [
                      *           {
@@ -33229,7 +36320,7 @@ export interface operations {
                      *         "roles": null,
                      *         "shared_with_clients": false,
                      *         "can_edit": true,
-                     *         "updated_by": "Ana Mora",
+                     *         "updated_by": "Example Owner",
                      *         "updated_date": "2026-12-15T15:20:00.000Z",
                      *         "widgets": [
                      *           {
@@ -33406,7 +36497,7 @@ export interface operations {
                      *         "roles": null,
                      *         "shared_with_clients": false,
                      *         "can_edit": true,
-                     *         "updated_by": "Ana Mora",
+                     *         "updated_by": "Example Owner",
                      *         "updated_date": "2026-12-15T15:20:00.000Z",
                      *         "widgets": [
                      *           {
@@ -33620,11 +36711,11 @@ export interface operations {
                      *           ],
                      *           "rows": [
                      *             [
-                     *               "Ana Mora",
+                     *               "Member A",
                      *               320
                      *             ],
                      *             [
-                     *               "Luis Vega",
+                     *               "Member B",
                      *               145
                      *             ]
                      *           ],
@@ -33959,11 +37050,11 @@ export interface operations {
                      *         ],
                      *         "rows": [
                      *           [
-                     *             "Ana Mora",
+                     *             "Member A",
                      *             320
                      *           ],
                      *           [
-                     *             "Luis Vega",
+                     *             "Member B",
                      *             145
                      *           ]
                      *         ],
@@ -34147,11 +37238,11 @@ export interface operations {
                      *               ],
                      *               "rows": [
                      *                 [
-                     *                   "Ana Mora",
+                     *                   "Member A",
                      *                   320
                      *                 ],
                      *                 [
-                     *                   "Luis Vega",
+                     *                   "Member B",
                      *                   145
                      *                 ]
                      *               ],
@@ -35566,12 +38657,12 @@ export interface operations {
                      *           "ends_at": null,
                      *           "created_date": "2026-12-01T09:00:00.000Z",
                      *           "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
-                     *           "organization_name": "Acme S.A.",
+                     *           "organization_name": "Example Bakery S.A.",
                      *           "owner": {
                      *             "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *             "first_name": "Ana",
-                     *             "last_name": "Ejemplo",
-                     *             "email": "ana@acme.example"
+                     *             "first_name": "Example",
+                     *             "last_name": "Owner",
+                     *             "email": "owner@bakery.example"
                      *           },
                      *           "plan_name": "Pro"
                      *         }
@@ -35673,12 +38764,12 @@ export interface operations {
                      *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
-                     *         "organization_name": "Acme S.A.",
+                     *         "organization_name": "Example Bakery S.A.",
                      *         "owner": {
                      *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "first_name": "Ana",
-                     *           "last_name": "Ejemplo",
-                     *           "email": "ana@acme.example"
+                     *           "first_name": "Example",
+                     *           "last_name": "Owner",
+                     *           "email": "owner@bakery.example"
                      *         },
                      *         "plan_name": "Pro"
                      *       },
@@ -35773,12 +38864,12 @@ export interface operations {
                      *         "ends_at": null,
                      *         "created_date": "2026-12-01T09:00:00.000Z",
                      *         "organization_id": "0b9c1d52-6a3e-4c1f-8f0a-5e2d7c9b1a34",
-                     *         "organization_name": "Acme S.A.",
+                     *         "organization_name": "Example Bakery S.A.",
                      *         "owner": {
                      *           "id": "7d1b0a52-3c1e-4f5a-9d1e-0a1b2c3d4e5f",
-                     *           "first_name": "Ana",
-                     *           "last_name": "Ejemplo",
-                     *           "email": "ana@acme.example"
+                     *           "first_name": "Example",
+                     *           "last_name": "Owner",
+                     *           "email": "owner@bakery.example"
                      *         },
                      *         "plan_name": "Pro"
                      *       },
@@ -36719,7 +39810,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "Cancel an upload (the id of GET /uploads, not the one of tus)"
+                     *       "info": "Cancel an upload (the id of GET /uploads, or the one tus gave it)"
                      *     }
                      */
                     "application/json": {
@@ -36762,7 +39853,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "Pause an upload (the id of GET /uploads, not the one of tus)"
+                     *       "info": "Pause an upload (the id of GET /uploads, or the one tus gave it)"
                      *     }
                      */
                     "application/json": {
@@ -36805,7 +39896,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "Resume an upload (the id of GET /uploads, not the one of tus)"
+                     *       "info": "Resume an upload (the id of GET /uploads, or the one tus gave it)"
                      *     }
                      */
                     "application/json": {
@@ -37056,6 +40147,81 @@ export interface operations {
                      *       },
                      *       "data": null,
                      *       "info": "GET /uploads/settings"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: unknown;
+                        info?: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
+    getUploadsStorage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "provider": "local",
+                     *         "used_bytes": 734003200,
+                     *         "files": 412,
+                     *         "in_progress": {
+                     *           "count": 2,
+                     *           "bytes": 1048576
+                     *         },
+                     *         "top_owners": [
+                     *           {
+                     *             "id": "8d0c2a4e-3f43-4b7e-9a3c-0d1e2f3a4b5c",
+                     *             "name": "A restaurant",
+                     *             "used_bytes": 524288000,
+                     *             "files": 120
+                     *           }
+                     *         ],
+                     *         "limits": {
+                     *           "default_max_file_mb": 1024,
+                     *           "chunk_size_mb": 8,
+                     *           "resumable_threshold_mb": 10,
+                     *           "expiration_hours": 24,
+                     *           "import_max_errors": 500,
+                     *           "import_preview_rows": 1000
+                     *         },
+                     *         "plans": [
+                     *           {
+                     *             "code": "pro",
+                     *             "name": "Pro",
+                     *             "max_file_mb": 2048
+                     *           },
+                     *           {
+                     *             "code": "free",
+                     *             "name": "Free",
+                     *             "max_file_mb": null
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The storage of the platform: the space in use and the limits (super admin)"
                      *     }
                      */
                     "application/json": {
@@ -38173,9 +41339,11 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
-    postWebhooksDeliveriesByIdRedeliver: {
+    getWebhooksDeliveriesById: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path: {
                 id: string;
@@ -38197,13 +41365,57 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Send a delivery again with the same event id (the receiver can skip repeats)"
+                     *       "data": {
+                     *         "id": 311,
+                     *         "endpoint_id": 7,
+                     *         "event": "payment.succeeded",
+                     *         "event_id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *         "status": "succeeded",
+                     *         "reason": null,
+                     *         "attempts": 1,
+                     *         "response_code": 200,
+                     *         "duration_ms": 182,
+                     *         "response_body": "ok",
+                     *         "last_error": null,
+                     *         "payload": {
+                     *           "id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *           "type": "payment.succeeded",
+                     *           "created_at": "2026-12-20T15:04:05.000Z",
+                     *           "data": {
+                     *             "paymentId": 1042
+                     *           }
+                     *         },
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "delivered_at": "2026-12-20T15:04:05.000Z"
+                     *       },
+                     *       "info": "One delivery (to follow a test until it ends)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            endpoint_id: number;
+                            event: string;
+                            event_id: string;
+                            /** @enum {string} */
+                            status: "pending" | "retrying" | "succeeded" | "failed" | "canceled";
+                            /**
+                             * @description Why it did not arrive, as a stable code the screen says in words
+                             * @enum {string|null}
+                             */
+                            reason?: "answered_error" | "blocked" | "timeout" | "not_found" | "refused" | "unreachable" | "canceled" | null;
+                            attempts: number;
+                            response_code?: number | null;
+                            duration_ms?: number | null;
+                            response_body?: string | null;
+                            last_error?: string | null;
+                            payload?: unknown;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            delivered_at?: string | null;
+                        };
                         info?: string | null;
                     };
                 };
@@ -38216,9 +41428,100 @@ export interface operations {
             500: components["responses"]["Error500"];
         };
     };
+    postWebhooksDeliveriesByIdRedeliver: {
+        parameters: {
+            query?: {
+                space?: "platform";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": {
+                     *         "id": 1,
+                     *         "message": "Success",
+                     *         "http_code": 200
+                     *       },
+                     *       "data": {
+                     *         "id": 312,
+                     *         "endpoint_id": 7,
+                     *         "event": "payment.succeeded",
+                     *         "event_id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *         "status": "pending",
+                     *         "reason": null,
+                     *         "attempts": 0,
+                     *         "response_code": null,
+                     *         "duration_ms": 182,
+                     *         "response_body": "ok",
+                     *         "last_error": null,
+                     *         "payload": {
+                     *           "id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *           "type": "payment.succeeded",
+                     *           "created_at": "2026-12-20T15:04:05.000Z",
+                     *           "data": {
+                     *             "paymentId": 1042
+                     *           }
+                     *         },
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "delivered_at": null
+                     *       },
+                     *       "info": "Send a delivery again with the same event id (the receiver can skip repeats)"
+                     *     }
+                     */
+                    "application/json": {
+                        status: components["schemas"]["ApiStatus"];
+                        data: {
+                            id: number;
+                            endpoint_id: number;
+                            event: string;
+                            event_id: string;
+                            /** @enum {string} */
+                            status: "pending" | "retrying" | "succeeded" | "failed" | "canceled";
+                            /**
+                             * @description Why it did not arrive, as a stable code the screen says in words
+                             * @enum {string|null}
+                             */
+                            reason?: "answered_error" | "blocked" | "timeout" | "not_found" | "refused" | "unreachable" | "canceled" | null;
+                            attempts: number;
+                            response_code?: number | null;
+                            duration_ms?: number | null;
+                            response_body?: string | null;
+                            last_error?: string | null;
+                            payload?: unknown;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            delivered_at?: string | null;
+                        };
+                        info?: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            409: components["responses"]["Error409"];
+            429: components["responses"]["Error429"];
+            500: components["responses"]["Error500"];
+        };
+    };
     getWebhooksEndpoints: {
         parameters: {
             query?: {
+                space?: "platform";
                 page?: number;
                 size?: number;
                 sort?: "id" | "url" | "is_active" | "created_date";
@@ -38246,8 +41549,26 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "The webhook endpoints",
+                     *       "data": [
+                     *         {
+                     *           "id": 7,
+                     *           "user_id": "2a7d9c1e-8b3f-4e6a-b5d4-c3b2a1f0e9d8",
+                     *           "organization_id": "6f1c2b8e-3d4a-4f5b-9c7d-1e2f3a4b5c6d",
+                     *           "url": "https://hooks.zapier.com/hooks/catch/123/abc/",
+                     *           "description": "Orders spreadsheet",
+                     *           "events": [
+                     *             "payment.succeeded"
+                     *           ],
+                     *           "is_active": true,
+                     *           "state": "working",
+                     *           "off_reason": null,
+                     *           "consecutive_failures": 0,
+                     *           "failing_since": null,
+                     *           "created_date": "2026-12-20T15:04:05.000Z",
+                     *           "updated_date": "2026-12-20T15:04:05.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The webhook destinations",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -38258,7 +41579,31 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            /** @description Who created it */
+                            user_id?: string;
+                            /** @description The company it belongs to (null: the platform, or a person without companies) */
+                            organization_id?: string | null;
+                            url: string;
+                            description?: string | null;
+                            events: string[];
+                            is_active: boolean;
+                            /**
+                             * @description What the screens show
+                             * @enum {string}
+                             */
+                            state: "working" | "failing" | "paused" | "paused_by_itself";
+                            /** @description failures: Tenshi paused it after WEBHOOKS.PAUSE_AFTER_FAILURES failures in a row */
+                            off_reason?: string | null;
+                            consecutive_failures?: number;
+                            /** Format: date-time */
+                            failing_since?: string | null;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            updated_date?: string;
+                        }[];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -38273,7 +41618,9 @@ export interface operations {
     };
     postWebhooksEndpoints: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -38284,7 +41631,7 @@ export interface operations {
                  * @example {
                  *       "url": "https://example.com/hooks/tenshi",
                  *       "events": [
-                 *         "payment.paid"
+                 *         "payment.succeeded"
                  *       ],
                  *       "description": "Billing system"
                  *     }
@@ -38300,7 +41647,7 @@ export interface operations {
                     /** @description A note for people */
                     description?: string | null;
                     /**
-                     * @description false pauses the endpoint without deleting it
+                     * @description false pauses the destination without deleting it; true resumes it
                      * @default true
                      */
                     is_active?: boolean;
@@ -38321,13 +41668,56 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Create an endpoint; the answer holds its signing secret once"
+                     *       "data": {
+                     *         "id": 7,
+                     *         "user_id": "2a7d9c1e-8b3f-4e6a-b5d4-c3b2a1f0e9d8",
+                     *         "organization_id": "6f1c2b8e-3d4a-4f5b-9c7d-1e2f3a4b5c6d",
+                     *         "url": "https://hooks.zapier.com/hooks/catch/123/abc/",
+                     *         "description": "Orders spreadsheet",
+                     *         "events": [
+                     *           "payment.succeeded"
+                     *         ],
+                     *         "is_active": true,
+                     *         "state": "working",
+                     *         "off_reason": null,
+                     *         "consecutive_failures": 0,
+                     *         "failing_since": null,
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "updated_date": "2026-12-20T15:04:05.000Z",
+                     *         "secret": "whsec_…"
+                     *       },
+                     *       "info": "Create a destination; the answer holds its signing secret once"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            /** @description Who created it */
+                            user_id?: string;
+                            /** @description The company it belongs to (null: the platform, or a person without companies) */
+                            organization_id?: string | null;
+                            url: string;
+                            description?: string | null;
+                            events: string[];
+                            is_active: boolean;
+                            /**
+                             * @description What the screens show
+                             * @enum {string}
+                             */
+                            state: "working" | "failing" | "paused" | "paused_by_itself";
+                            /** @description failures: Tenshi paused it after WEBHOOKS.PAUSE_AFTER_FAILURES failures in a row */
+                            off_reason?: string | null;
+                            consecutive_failures?: number;
+                            /** Format: date-time */
+                            failing_since?: string | null;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            updated_date?: string;
+                            /** @description The signing secret: shown only in this answer */
+                            secret: string;
+                        };
                         info?: string | null;
                     };
                 };
@@ -38335,13 +41725,17 @@ export interface operations {
             400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
+            409: components["responses"]["Error409"];
             429: components["responses"]["Error429"];
             500: components["responses"]["Error500"];
+            503: components["responses"]["Error503"];
         };
     };
     getWebhooksEndpointsById: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path: {
                 id: string;
@@ -38363,13 +41757,53 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /webhooks/endpoints/{id}"
+                     *       "data": {
+                     *         "id": 7,
+                     *         "user_id": "2a7d9c1e-8b3f-4e6a-b5d4-c3b2a1f0e9d8",
+                     *         "organization_id": "6f1c2b8e-3d4a-4f5b-9c7d-1e2f3a4b5c6d",
+                     *         "url": "https://hooks.zapier.com/hooks/catch/123/abc/",
+                     *         "description": "Orders spreadsheet",
+                     *         "events": [
+                     *           "payment.succeeded"
+                     *         ],
+                     *         "is_active": true,
+                     *         "state": "working",
+                     *         "off_reason": null,
+                     *         "consecutive_failures": 0,
+                     *         "failing_since": null,
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "updated_date": "2026-12-20T15:04:05.000Z"
+                     *       },
+                     *       "info": "One destination"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            /** @description Who created it */
+                            user_id?: string;
+                            /** @description The company it belongs to (null: the platform, or a person without companies) */
+                            organization_id?: string | null;
+                            url: string;
+                            description?: string | null;
+                            events: string[];
+                            is_active: boolean;
+                            /**
+                             * @description What the screens show
+                             * @enum {string}
+                             */
+                            state: "working" | "failing" | "paused" | "paused_by_itself";
+                            /** @description failures: Tenshi paused it after WEBHOOKS.PAUSE_AFTER_FAILURES failures in a row */
+                            off_reason?: string | null;
+                            consecutive_failures?: number;
+                            /** Format: date-time */
+                            failing_since?: string | null;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            updated_date?: string;
+                        };
                         info?: string | null;
                     };
                 };
@@ -38384,7 +41818,9 @@ export interface operations {
     };
     putWebhooksEndpointsById: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path: {
                 id: string;
@@ -38409,7 +41845,7 @@ export interface operations {
                     /** @description A note for people */
                     description?: string | null;
                     /**
-                     * @description false pauses the endpoint without deleting it
+                     * @description false pauses the destination without deleting it; true resumes it
                      * @default true
                      */
                     is_active?: boolean;
@@ -38430,13 +41866,53 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Edit an endpoint (every field is optional)"
+                     *       "data": {
+                     *         "id": 7,
+                     *         "user_id": "2a7d9c1e-8b3f-4e6a-b5d4-c3b2a1f0e9d8",
+                     *         "organization_id": "6f1c2b8e-3d4a-4f5b-9c7d-1e2f3a4b5c6d",
+                     *         "url": "https://hooks.zapier.com/hooks/catch/123/abc/",
+                     *         "description": "Orders spreadsheet",
+                     *         "events": [
+                     *           "payment.succeeded"
+                     *         ],
+                     *         "is_active": false,
+                     *         "state": "paused",
+                     *         "off_reason": null,
+                     *         "consecutive_failures": 0,
+                     *         "failing_since": null,
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "updated_date": "2026-12-20T15:04:05.000Z"
+                     *       },
+                     *       "info": "Edit, pause or resume a destination (every field is optional)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            /** @description Who created it */
+                            user_id?: string;
+                            /** @description The company it belongs to (null: the platform, or a person without companies) */
+                            organization_id?: string | null;
+                            url: string;
+                            description?: string | null;
+                            events: string[];
+                            is_active: boolean;
+                            /**
+                             * @description What the screens show
+                             * @enum {string}
+                             */
+                            state: "working" | "failing" | "paused" | "paused_by_itself";
+                            /** @description failures: Tenshi paused it after WEBHOOKS.PAUSE_AFTER_FAILURES failures in a row */
+                            off_reason?: string | null;
+                            consecutive_failures?: number;
+                            /** Format: date-time */
+                            failing_since?: string | null;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            updated_date?: string;
+                        };
                         info?: string | null;
                     };
                 };
@@ -38451,7 +41927,9 @@ export interface operations {
     };
     deleteWebhooksEndpointsById: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path: {
                 id: string;
@@ -38474,7 +41952,7 @@ export interface operations {
                      *         "http_code": 200
                      *       },
                      *       "data": null,
-                     *       "info": "DELETE /webhooks/endpoints/{id}"
+                     *       "info": "Delete a destination and its deliveries"
                      *     }
                      */
                     "application/json": {
@@ -38495,6 +41973,7 @@ export interface operations {
     getWebhooksEndpointsByIdDeliveries: {
         parameters: {
             query?: {
+                space?: "platform";
                 page?: number;
                 size?: number;
             };
@@ -38519,8 +41998,32 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "The deliveries of an endpoint, the newest first",
+                     *       "data": [
+                     *         {
+                     *           "id": 311,
+                     *           "endpoint_id": 7,
+                     *           "event": "payment.succeeded",
+                     *           "event_id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *           "status": "succeeded",
+                     *           "reason": null,
+                     *           "attempts": 1,
+                     *           "response_code": 200,
+                     *           "duration_ms": 182,
+                     *           "response_body": "ok",
+                     *           "last_error": null,
+                     *           "payload": {
+                     *             "id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *             "type": "payment.succeeded",
+                     *             "created_at": "2026-12-20T15:04:05.000Z",
+                     *             "data": {
+                     *               "paymentId": 1042
+                     *             }
+                     *           },
+                     *           "created_date": "2026-12-20T15:04:05.000Z",
+                     *           "delivered_at": "2026-12-20T15:04:05.000Z"
+                     *         }
+                     *       ],
+                     *       "info": "The deliveries of a destination, the newest first",
                      *       "pagination": {
                      *         "total": 1,
                      *         "page": 1,
@@ -38531,7 +42034,29 @@ export interface operations {
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            endpoint_id: number;
+                            event: string;
+                            event_id: string;
+                            /** @enum {string} */
+                            status: "pending" | "retrying" | "succeeded" | "failed" | "canceled";
+                            /**
+                             * @description Why it did not arrive, as a stable code the screen says in words
+                             * @enum {string|null}
+                             */
+                            reason?: "answered_error" | "blocked" | "timeout" | "not_found" | "refused" | "unreachable" | "canceled" | null;
+                            attempts: number;
+                            response_code?: number | null;
+                            duration_ms?: number | null;
+                            response_body?: string | null;
+                            last_error?: string | null;
+                            payload?: unknown;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            delivered_at?: string | null;
+                        }[];
                         info?: string | null;
                         pagination?: components["schemas"]["Pagination"];
                     };
@@ -38547,7 +42072,9 @@ export interface operations {
     };
     postWebhooksEndpointsByIdPing: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path: {
                 id: string;
@@ -38569,13 +42096,57 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "Send a test event to the endpoint through the queue"
+                     *       "data": {
+                     *         "id": 311,
+                     *         "endpoint_id": 7,
+                     *         "event": "webhook.ping",
+                     *         "event_id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *         "status": "pending",
+                     *         "reason": null,
+                     *         "attempts": 0,
+                     *         "response_code": null,
+                     *         "duration_ms": 182,
+                     *         "response_body": "ok",
+                     *         "last_error": null,
+                     *         "payload": {
+                     *           "id": "evt_3kq7Xh2nB9vLmP4tR8wZcY1d",
+                     *           "type": "payment.succeeded",
+                     *           "created_at": "2026-12-20T15:04:05.000Z",
+                     *           "data": {
+                     *             "paymentId": 1042
+                     *           }
+                     *         },
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "delivered_at": null
+                     *       },
+                     *       "info": "Send a test event to the destination through the queue (one attempt, even while it is paused)"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            endpoint_id: number;
+                            event: string;
+                            event_id: string;
+                            /** @enum {string} */
+                            status: "pending" | "retrying" | "succeeded" | "failed" | "canceled";
+                            /**
+                             * @description Why it did not arrive, as a stable code the screen says in words
+                             * @enum {string|null}
+                             */
+                            reason?: "answered_error" | "blocked" | "timeout" | "not_found" | "refused" | "unreachable" | "canceled" | null;
+                            attempts: number;
+                            response_code?: number | null;
+                            duration_ms?: number | null;
+                            response_body?: string | null;
+                            last_error?: string | null;
+                            payload?: unknown;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            delivered_at?: string | null;
+                        };
                         info?: string | null;
                     };
                 };
@@ -38590,7 +42161,9 @@ export interface operations {
     };
     postWebhooksEndpointsByIdRotateSecret: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path: {
                 id: string;
@@ -38612,13 +42185,56 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
+                     *       "data": {
+                     *         "id": 7,
+                     *         "user_id": "2a7d9c1e-8b3f-4e6a-b5d4-c3b2a1f0e9d8",
+                     *         "organization_id": "6f1c2b8e-3d4a-4f5b-9c7d-1e2f3a4b5c6d",
+                     *         "url": "https://hooks.zapier.com/hooks/catch/123/abc/",
+                     *         "description": "Orders spreadsheet",
+                     *         "events": [
+                     *           "payment.succeeded"
+                     *         ],
+                     *         "is_active": true,
+                     *         "state": "working",
+                     *         "off_reason": null,
+                     *         "consecutive_failures": 0,
+                     *         "failing_since": null,
+                     *         "created_date": "2026-12-20T15:04:05.000Z",
+                     *         "updated_date": "2026-12-20T15:04:05.000Z",
+                     *         "secret": "whsec_…"
+                     *       },
                      *       "info": "A new signing secret: the old one stops working at once, and the answer holds the new one once"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            id: number;
+                            /** @description Who created it */
+                            user_id?: string;
+                            /** @description The company it belongs to (null: the platform, or a person without companies) */
+                            organization_id?: string | null;
+                            url: string;
+                            description?: string | null;
+                            events: string[];
+                            is_active: boolean;
+                            /**
+                             * @description What the screens show
+                             * @enum {string}
+                             */
+                            state: "working" | "failing" | "paused" | "paused_by_itself";
+                            /** @description failures: Tenshi paused it after WEBHOOKS.PAUSE_AFTER_FAILURES failures in a row */
+                            off_reason?: string | null;
+                            consecutive_failures?: number;
+                            /** Format: date-time */
+                            failing_since?: string | null;
+                            /** Format: date-time */
+                            created_date?: string;
+                            /** Format: date-time */
+                            updated_date?: string;
+                            /** @description The signing secret: shown only in this answer */
+                            secret: string;
+                        };
                         info?: string | null;
                     };
                 };
@@ -38633,7 +42249,9 @@ export interface operations {
     };
     getWebhooksEvents: {
         parameters: {
-            query?: never;
+            query?: {
+                space?: "platform";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -38653,17 +42271,79 @@ export interface operations {
                      *         "message": "Success",
                      *         "http_code": 200
                      *       },
-                     *       "data": null,
-                     *       "info": "GET /webhooks/events"
+                     *       "data": {
+                     *         "space": "<space>",
+                     *         "state": "<state>",
+                     *         "limits": {
+                     *           "max_endpoints": 0,
+                     *           "used": 0,
+                     *           "pause_after_failures": 0
+                     *         },
+                     *         "groups": [
+                     *           {
+                     *             "key": "<key>",
+                     *             "name": "<name>",
+                     *             "names": {}
+                     *           }
+                     *         ],
+                     *         "events": [
+                     *           {
+                     *             "name": "<name>",
+                     *             "group": "<group>",
+                     *             "version": 0,
+                     *             "title": "<title>",
+                     *             "description": "<description>",
+                     *             "texts": {},
+                     *             "example": {}
+                     *           }
+                     *         ]
+                     *       },
+                     *       "info": "The events a destination can receive, with their texts and examples; whose destinations, whether the plan includes them and the limits"
                      *     }
                      */
                     "application/json": {
                         status: components["schemas"]["ApiStatus"];
-                        data: unknown;
+                        data: {
+                            /** @enum {string} */
+                            space: "organization" | "platform" | "personal";
+                            /**
+                             * @description not_in_plan: the plan does not include the feature "webhooks"
+                             * @enum {string}
+                             */
+                            state: "on" | "not_in_plan";
+                            limits: {
+                                max_endpoints?: number;
+                                used?: number;
+                                pause_after_failures?: number;
+                            };
+                            groups: {
+                                key?: string;
+                                name?: string;
+                                names?: {
+                                    [key: string]: string;
+                                };
+                            }[];
+                            events: {
+                                name: string;
+                                group: string;
+                                version: number;
+                                title: string;
+                                description: string;
+                                texts?: {
+                                    [key: string]: {
+                                        title?: string;
+                                        description?: string;
+                                    };
+                                };
+                                /** @description The body a destination receives: { id, type, created_at, data } */
+                                example: Record<string, never>;
+                            }[];
+                        };
                         info?: string | null;
                     };
                 };
             };
+            400: components["responses"]["Error400"];
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             429: components["responses"]["Error429"];

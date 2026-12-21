@@ -1,0 +1,210 @@
+{
+  "customerChat": {
+    "nav": "客户聊天",
+    "title": "客户聊天",
+    "subtitle": "放在你网站上的聊天，用你自己的文件全天候回答访客。",
+    "tabs": "客户聊天的各个部分",
+    "tab": {
+      "setup": "设置",
+      "conversations": "对话"
+    },
+    "plan": {
+      "title": "你的套餐不包含客户聊天",
+      "body": "开通后，你网站的访客可以提问，AI 会用你的文件回答，并使用你的额度。更换套餐即可开启。",
+      "change": "更换套餐"
+    },
+    "settings": {
+      "helpLabel": "关于{name}的更多信息",
+      "example": "示例",
+      "saved": "已保存。访客现在就能看到变化。",
+      "notInPlan": "你的套餐不包含客户聊天。",
+      "enabled": {
+        "label": "回答我网站的访客",
+        "hint": "关闭：聊天不会在任何地方打开，也不会产生费用。",
+        "help": "开启后，聊天会在你的网站和它自己的页面上回答。每次对话都会使用你的额度。"
+      },
+      "look": "外观",
+      "greeting": {
+        "label": "第一条消息",
+        "hint": "访客开始输入前聊天显示的内容。留空：显示带有你名字的简短问候。",
+        "help": "访客最先看到的内容。告诉他们可以问什么。",
+        "example": "你好！可以问我菜单、营业时间或如何订座。"
+      },
+      "color": {
+        "label": "颜色",
+        "hint": "按钮和聊天顶部的颜色。",
+        "help": "使用你网站的主色，格式为 #rrggbb。上面的文字会自动变为黑色或白色以便阅读。",
+        "invalid": "请输入类似 #0f766e 的颜色。",
+        "picker": "选择颜色"
+      },
+      "sources": {
+        "title": "可以读取的内容",
+        "help": "聊天只用你公司的这些文件回答。它不会读取其他任何内容，也不会在应用中执行任何操作。",
+        "none": "你的公司还没有文件，聊天将不知道如何回答。",
+        "add": "添加文件",
+        "all": "公司的所有文件",
+        "allHint": "{count, plural, =0 {还没有准备好的文件} other {# 个文件已准备好}}",
+        "chosen": "只用我选择的文件",
+        "chosenHint": "例如菜单和营业时间，但不包括给供应商的价格。",
+        "reading": "仍在读取",
+        "noneChosen": "请至少选择一个文件，否则聊天将不知道如何回答。"
+      },
+      "where": "在哪里打开",
+      "websites": {
+        "label": "你的网站",
+        "hint": "输入每个网址后按 Enter。最多 {max} 个。",
+        "help": "聊天只会在这些网站上打开。在其他网站上，你粘贴的代码不会起作用。",
+        "invalid": "“{value}”不是网站。请按 https://www.example.com 的格式填写。",
+        "tooMany": "最多可以填写 {max} 个网站。",
+        "remove": "移除 {website}",
+        "placeholder": "https://www.example.com"
+      },
+      "hosted": {
+        "label": "独立页面",
+        "hint": "只有聊天的页面，可以作为链接分享（在邮件或社交网络中）。",
+        "help": "适合没有网站的情况，或用来试用聊天。关闭：只有你的网站可以打开它。"
+      },
+      "month": "每月对话",
+      "limit": {
+        "label": "你的每月上限",
+        "hint": "留空：不设自己的上限。",
+        "hintPlan": "留空：使用套餐的上限，{limit, number} 次对话。",
+        "help": "一次对话是一位访客在一天内的交流。本月用完后，新访客只能留下邮箱。",
+        "placeholder": "不设自己的上限"
+      },
+      "save": "保存",
+      "saving": "正在保存…",
+      "nowhere": "已开启，但没有网站也没有独立页面：它不会在任何地方打开。"
+    },
+    "install": {
+      "title": "放到你的网站上",
+      "body": "把这行代码粘贴到你网站每个页面的末尾。聊天按钮会出现在角落。",
+      "helpLabel": "关于{name}的更多信息",
+      "example": "示例",
+      "copy": "复制",
+      "copied": "已复制",
+      "snippet": {
+        "label": "网站代码",
+        "hint": "同一行代码适用于你网站的所有页面。",
+        "help": "如果网站由别人制作，请把这行代码发给对方。它只在你填写的网站上有效。"
+      },
+      "link": {
+        "label": "独立页面的链接",
+        "hint": "可以分享到任何地方。",
+        "help": "任何拿到这个链接的人都可以向聊天提问，无需账户。",
+        "open": "打开"
+      },
+      "technical": {
+        "title": "技术细节",
+        "body": "如果这行代码被复制到了不该出现的地方，请生成新的一行。旧代码会立即失效，因此你需要把新代码粘贴到网站上。",
+        "rotate": "生成新代码"
+      },
+      "rotate": {
+        "title": "生成新代码？",
+        "body": "你网站上的代码会立即失效，页面链接也会失效。粘贴新代码后聊天才会恢复。",
+        "confirm": "生成新代码",
+        "cancel": "取消"
+      }
+    },
+    "usage": {
+      "title": "本月",
+      "helpLabel": "关于本月的更多信息",
+      "help": "每位访客的一次对话只计一次，无论长短。回答会使用你的额度。",
+      "on": "已开启",
+      "off": "已关闭",
+      "used": "{used, number} / {limit, number} 次对话",
+      "usedNoLimit": "{used, plural, =0 {还没有对话} other {# 次对话}}",
+      "bar": "本月已用的对话",
+      "resets": "将于 {date} 重新开始。",
+      "full": "本月已用完：在 {date} 之前，新访客只能留下邮箱。"
+    },
+    "preview": {
+      "title": "预览",
+      "body": "访客看到的样子。",
+      "question": "你们有无麸质的菜吗？",
+      "answer": "有：意式烩饭和烤鱼都不含麸质。"
+    },
+    "conversations": {
+      "keep": "对话会在最后一条消息 {days, plural, other {# 天}}后自动删除。",
+      "keepAlways": "对话会一直保留，直到你删除。",
+      "empty": {
+        "title": "还没有对话",
+        "body": "访客提问后，你会在这里看到。"
+      },
+      "noQuestion": "没有问题",
+      "messages": "{count, plural, other {# 个问题}}",
+      "emailLeft": "留下了邮箱",
+      "read": "查看",
+      "readOne": "查看对话“{question}”",
+      "delete": "删除",
+      "deleteOne": "删除对话“{question}”",
+      "place": {
+        "page": "独立页面",
+        "website": "你的网站"
+      },
+      "sheet": {
+        "title": "对话",
+        "email": "访客留下了邮箱，请回复：",
+        "visitor": "访客",
+        "chat": "聊天",
+        "noText": "（无文字）"
+      },
+      "kind": {
+        "question": "问题",
+        "answer": "回答",
+        "unknown": "不知道答案",
+        "out_of_bounds": "超出你的规则",
+        "unavailable": "无法回答",
+        "limit": "对话过长"
+      },
+      "deleteDialog": {
+        "title": "删除这段对话？",
+        "body": "对话及其所有消息都会被删除，无法恢复。",
+        "confirm": "删除",
+        "cancel": "取消"
+      }
+    },
+    "visitor": {
+      "pageTitle": "聊天",
+      "defaultName": "聊天",
+      "subtitle": "AI 助手 · 用公司的信息回答",
+      "close": "关闭聊天",
+      "open": "打开 {name} 的聊天",
+      "conversation": "对话",
+      "greeting": "你好！我是 {name} 的助手。有什么可以帮你？",
+      "writing": "正在输入…",
+      "message": "你的消息",
+      "placeholder": "输入你的问题…",
+      "send": "发送",
+      "disclaimer": "回答由 AI 生成，可能有误。",
+      "left": "{count, plural, other {还可输入 # 个字符}}",
+      "you": "你",
+      "them": "聊天",
+      "email": {
+        "label": "留下邮箱，团队会联系你",
+        "placeholder": "you@example.com",
+        "send": "发送",
+        "hint": "只有公司的团队能看到。",
+        "sent": "谢谢！团队很快会联系你。",
+        "invalid": "请输入类似 you@example.com 的邮箱。"
+      },
+      "kind": {
+        "unknown": "我还不知道这个问题的答案。留下邮箱，团队会联系你。",
+        "unavailable": "我现在无法回答。留下邮箱，团队会联系你。",
+        "limit": "这段对话太长了。留下邮箱，团队会继续跟进。",
+        "outOfBounds": "这个问题我无法帮忙。"
+      },
+      "problem": {
+        "closed": "此聊天目前不可用。",
+        "tooMany": "短时间内消息太多。请等一分钟再试。",
+        "tooLong": "你的消息太长了：最多 {max, number} 个字符。",
+        "noConversation": "请先提一个问题，再留下邮箱。",
+        "unavailable": "聊天无法回答。请稍后再试。"
+      },
+      "closed": {
+        "title": "此聊天不可用",
+        "body": "它可能已关闭，或者不能在这里打开。请从公司的网站再试一次。"
+      }
+    }
+  }
+}

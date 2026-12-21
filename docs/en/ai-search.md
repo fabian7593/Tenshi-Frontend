@@ -12,7 +12,7 @@ palette is the one of always: the screens.
 
 ## A small example
 
-Lucía, the owner of Panadería Luna, wonders how much they charge for shipping. Somebody uploaded the file `shipping.pdf` weeks ago.
+The owner of a bakery that uses your SaaS wonders how much they charge for shipping. Somebody uploaded the file `shipping.pdf` weeks ago.
 
 1. She presses **Ctrl+K** and writes «how much do we charge for delivery».
 2. No screen is called like that, so the first line is **Ask the AI: “how much do we charge for delivery”**, with «With your sources,

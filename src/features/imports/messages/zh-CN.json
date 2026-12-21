@@ -1,0 +1,56 @@
+{
+  "imports": {
+    "button": "导入",
+    "title": "导入{what}",
+    "description": "通过 CSV 文件一次添加多条，共四步。最后一步之前不会保存任何内容。",
+    "stepsLabel": "导入步骤",
+    "back": "返回",
+    "next": "下一步",
+    "check": "检查文件",
+    "start": "{count, plural, other {导入 # 行}}",
+    "finish": "完成",
+    "steps": {
+      "upload": "文件",
+      "match": "列",
+      "preview": "检查",
+      "import": "导入"
+    },
+    "upload": {
+      "help": "CSV 文件：第一行是列名，之后每一行是一条记录。",
+      "prompt": "选择 CSV 文件或拖放到这里",
+      "rules": "仅限 .csv 文件。大文件分片上传，可以暂停。",
+      "remove": "移除 {name}",
+      "tooBig": "{name} 太大。",
+      "wrongType": "{name} 不是 CSV 文件。请另存为 CSV 后重试。"
+    },
+    "match": {
+      "help": "为每个字段选择文件中对应的列。同名的列已自动匹配。",
+      "none": "不导入",
+      "requiredHelp": "每一行都需要此字段。",
+      "optionalHelp": "可选：如果你的文件没有此列，可以不选。",
+      "example": "例如，你的文件中名为“{label}”的列。",
+      "missing": "请为此字段选择一列。",
+      "shared": "另一个字段也使用了这一列。请确认是否正确。",
+      "missingAll": "每个必填字段都需要一列才能继续。"
+    },
+    "preview": {
+      "missing": "部分必填字段没有对应的列。请返回并为每个字段选择一列。",
+      "noneGood": "没有可以导入的行。请修正文件后重新上传。",
+      "summary": "{good, plural, other {# 行已就绪。}}{failed, plural, =0 {没有行有错误。} other {# 行有错误。}}",
+      "partial": "已检查前 {rows} 行。其余的由导入过程检查。",
+      "problemsTitle": "有错误的行",
+      "line": "第 {line} 行",
+      "more": "{count, plural, other {还有 # 行有错误。}}",
+      "skipped": "有错误的行会被跳过。导入完成后，你可以下载这些行，修正后再次导入。"
+    },
+    "result": {
+      "working": "正在导入…",
+      "workingRows": "{rows, plural, other {目前已读取 # 行。}}",
+      "background": "你可以关闭此窗口：导入会继续进行，你可以在“我的任务”中查看进度。",
+      "failed": "导入未能完成。",
+      "done": "已添加 {added} 行，{failed} 行有错误。",
+      "download": "下载有错误的行",
+      "fixAndRetry": "在文件中修正后再次导入。"
+    }
+  }
+}

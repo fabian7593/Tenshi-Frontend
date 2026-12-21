@@ -273,6 +273,13 @@
       "platform": "平台",
       "account": "账户"
     },
+    "groups": {
+      "people": "人员",
+      "business": "业务",
+      "ai": "AI",
+      "operations": "运维",
+      "integrations": "集成"
+    },
     "actions": "操作",
     "mainMenu": "主菜单",
     "fullMenu": "完整菜单",

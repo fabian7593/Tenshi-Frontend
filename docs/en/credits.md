@@ -41,7 +41,7 @@ same checkout as a plan (`/billing/checkout?kind=pack&price=<id of the pack>`): 
 charged (`GET /me/credits/packs/:id/quote`), and the customer picks the way to pay and presses one button. Who may buy: the owner and anyone with `organization.billing` (in a
 single-company app, the user); the others see a line that says whom to ask.
 
-Example: Olga redeemed a coupon of 20 %. The pack of $5 says «Price $5 · Coupon SUMMER20 − $1 · Total today $4», and $4 is what she pays. A
+Example: the owner redeemed a coupon of 20 %. The pack of $5 says «Price $5 · Coupon SUMMER20 − $1 · Total today $4», and $4 is what she pays. A
 coupon that is only for some plans takes nothing off a pack, and neither does the [balance](subscriptions.md#the-balance), which is for the
 plan.
 
@@ -63,8 +63,8 @@ offers a way to pay by itself.
 | **Automatic top-up**                     | When fewer credits than the number you type are left, the chosen pack is bought by itself, at most N times a month. You pay before you use.                                                                      | "You spend at most $15 a month (3 × $5)."                    |
 | **Use now, pay at the end of the month** | The AI goes on up to a limit of credits, and what was used is charged by packs and when the month ends. Only when the plan has it (`credits_overage`) and the platform turned it on (`CREDITS.OVERAGE.ENABLED`). | "At most $20 when the month ends, at the price of the pack." |
 
-Example: Ana chooses **Automatic top-up** with the Starter pack ($5, 500 credits). The screen offers to buy it when 50 are
-left (a tenth of the pack) and at most 3 times a month; Ana raises it to 4 with **+**, reads "You spend at most $20 a month
+Example: the owner chooses **Automatic top-up** with the Starter pack ($5, 500 credits). The screen offers to buy it when 50 are
+left (a tenth of the pack) and at most 3 times a month; she raises it to 4 with **+**, reads "You spend at most $20 a month
 (4 × $5)" and presses **Save** (`PUT /me/credits/auto-pay`).
 
 - Both ways charge the **principal card**. Without a card that can be charged by itself, the options stay off and a note

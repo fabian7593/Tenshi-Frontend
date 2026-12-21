@@ -13,6 +13,7 @@ export const ROLES_TAB_ID = "org.roles";
 export const organizationsNav: NavEntry[] = [
   {
     id: "platform.organizations",
+    group: "people",
     area: "platform",
     labelKey: "organizations.nav.title",
     icon: "building",

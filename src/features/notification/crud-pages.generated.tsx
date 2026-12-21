@@ -28,7 +28,7 @@ export async function NotificationTabTitle(
       ? null
       : await getNotification(access.session, id);
   const row = found?.ok === true ? found.value : null;
-  const title = row?.code ?? t("detailTitle");
+  const title = row?.subject ?? t("detailTitle");
   return mode === "edit" ? `${t("actions.edit")} · ${title}` : `${title} · ${t("title")}`;
 }
 
@@ -166,7 +166,7 @@ export async function NotificationDetailPage({ id }: { id: string }) {
             }),
     },
   ];
-  const title = row.code ?? t("detailTitle");
+  const title = row.subject ?? t("detailTitle");
   return (
     <>
       <PageHeader

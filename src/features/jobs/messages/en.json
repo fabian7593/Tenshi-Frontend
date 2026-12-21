@@ -1,0 +1,74 @@
+{
+  "jobs": {
+    "nav": {
+      "mine": "My tasks",
+      "admin": "Background tasks"
+    },
+    "kind": {
+      "import": "Import",
+      "export": "Export",
+      "report": "Report",
+      "task": "Task"
+    },
+    "titled": "{kind}: {title}",
+    "state": {
+      "waiting": "Waiting",
+      "working": "Working",
+      "done": "Done",
+      "failed": "Failed",
+      "canceled": "Canceled"
+    },
+    "filter": {
+      "all": "All",
+      "waiting": "Waiting",
+      "working": "Working",
+      "done": "Done",
+      "failed": "Failed"
+    },
+    "filterLabel": "Show tasks",
+    "retrying": "It failed and will try again by itself in a moment.",
+    "result": "{added, plural, one {# added} other {# added}}, {failed, plural, one {# with errors} other {# with errors}}.",
+    "failedNoReason": "It could not finish. Try again later, or ask for help if it keeps failing.",
+    "downloadErrors": "Download the rows with errors",
+    "pagesLabel": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "mine": {
+      "title": "My tasks",
+      "description": "What you asked the app to do in the background, like importing a file. It goes on when you leave the page.",
+      "emptyTitle": "No tasks yet",
+      "emptyFilteredTitle": "No tasks in this state",
+      "emptyBody": "When you import a file, it shows here while it works and when it ends.",
+      "emptyAction": "Go to the start",
+      "seeAll": "See every task"
+    },
+    "admin": {
+      "title": "Background tasks",
+      "description": "Every task the platform runs in the background: imports, emails, webhooks. Retry the ones that failed.",
+      "emptyTitle": "No tasks",
+      "emptyFilteredTitle": "No tasks in this state",
+      "emptyBody": "Tasks show here while they wait, while they run, and when they end.",
+      "seeAll": "See every task",
+      "bySystem": "Started by the platform",
+      "by": "Started by {name}",
+      "byIn": "Started by {name} in {company}",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "retried": "The task will run again.",
+      "canceled": "The task was canceled.",
+      "changeFailed": "That did not work.",
+      "cancelTitle": "Cancel this task?",
+      "cancelBody": "It will not run. This cannot be undone.",
+      "cancelConfirm": "Cancel task",
+      "cancelKeep": "Keep it",
+      "technical": "Technical details",
+      "type": "Type",
+      "queue": "Queue",
+      "attempts": "Attempts",
+      "attemptsOf": "{done} of {max}",
+      "lastError": "Last error",
+      "noError": "None"
+    }
+  }
+}

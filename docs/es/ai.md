@@ -68,7 +68,7 @@ quedarte sin red: la respuesta sigue, y te espera en su conversación.
 
 _Ejemplo, paso a paso._
 
-1. Olga pregunta en un chat nuevo: «Escribe la oferta para Acme con nuestros precios». La conversación aparece enseguida en la lista, con
+1. La dueña pregunta en un chat nuevo: «Escribe la oferta para el cliente nuevo con nuestros precios». La conversación aparece enseguida en la lista, con
    **Respondiendo…**.
 2. No espera. Abre **Fuentes**, o **Nueva conversación** y pregunta otra cosa ahí.
 3. Vuelve y abre la conversación. Si la IA sigue trabajando, dice **Pensando…** y la respuesta sale cuando está lista. Si ya terminó, la
@@ -197,7 +197,7 @@ precio no cubra el costo; con `tavily` no, así que ponlo tú y pruébalo primer
 ### El chat usa la app
 
 Con **La app** encendida en **Usa: …** (dice **Usa: Primero los archivos + la app**), una pregunta puede trabajar en la app:
-«¿quién está en mi equipo?», «invita a ana@example.com». La IA usa las mismas herramientas que los agentes, con los
+«¿quién está en mi equipo?», «invita a someone@example.com». La IA usa las mismas herramientas que los agentes, con los
 permisos de la persona.
 
 - **Lo que solo lee corre solo.** Mientras busca, la respuesta dice **En la app: Listar los miembros…**; debajo de la
@@ -207,7 +207,7 @@ permisos de la persona.
   [**Ejecuciones**](#los-agentes-aiagents-y-airuns), y decidirla en un lugar la decide en los dos. **Ver los pasos** la abre.
   No existe «aprobar siempre».
 
-  _Ejemplo._ «Invita a ana@example.com». La tarjeta dice: **Acción** Invitar a un miembro, **Correo** ana@example.com, **Rol** Miembro.
+  _Ejemplo._ «Invita a someone@example.com». La tarjeta dice: **Acción** Invitar a un miembro, **Correo** someone@example.com, **Rol** Miembro.
 
   | Pulsas            | Qué pasa                                                                                                                                                             |
   | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -440,7 +440,7 @@ A quien no puede descargar, la ventana se lo dice: «Tu rol puede leerlo aquí, 
 subió, o el texto. Pasa por la web, queda escrita en el registro de auditoría y siempre llega como un archivo para guardar
 ([Seguridad](security.md)).
 
-_Ejemplo._ La lista de precios está en **Fuentes**. Luis vende: la abre, lee los precios y le pregunta a la IA por ellos. No se puede llevar
+_Ejemplo._ La lista de precios está en **Fuentes**. Un vendedor la abre, lee los precios y le pregunta a la IA por ellos. No se puede llevar
 el archivo. Para permitírselo, quien maneja los roles le da al suyo **Descargar las fuentes de la empresa**.
 
 **¿Cuál elijo: doy la descarga o no?** No, hasta que alguien necesite el archivo en sí. Leer y preguntarle a la IA le alcanza a casi
@@ -499,12 +499,12 @@ nivel o de arriba (403) y cualquier tope mientras los topes están apagados (409
 
 ### ¿Cuál tope uso?
 
-| Quieres                                           | Usa                        | Ejemplo               |
-| ------------------------------------------------- | -------------------------- | --------------------- |
-| Que la empresa nunca gaste más que su presupuesto | el tope de toda la empresa | 20.000 al mes         |
-| Que todos los de un equipo tengan lo mismo        | el tope del rol            | Ventas: 300 cada uno  |
-| Que un rol no use IA                              | el tope del rol en `0`     | Cliente: 0 («Sin IA») |
-| Que una persona tenga más (o menos) que su equipo | una excepción              | Ana (Ventas): 800     |
+| Quieres                                           | Usa                        | Ejemplo                   |
+| ------------------------------------------------- | -------------------------- | ------------------------- |
+| Que la empresa nunca gaste más que su presupuesto | el tope de toda la empresa | 20.000 al mes             |
+| Que todos los de un equipo tengan lo mismo        | el tope del rol            | Ventas: 300 cada uno      |
+| Que un rol no use IA                              | el tope del rol en `0`     | Cliente: 0 («Sin IA»)     |
+| Que una persona tenga más (o menos) que su equipo | una excepción              | Un vendedor (Ventas): 800 |
 
 Una excepción reemplaza el tope del rol; el tope de la empresa cuenta para todos. Una persona se detiene en el primer
 tope que alcanza.
@@ -566,7 +566,7 @@ plantilla trae dos de muestra (`AI.AGENTS.SAMPLES`):
 **Agentes** (`/ai/agents`) muestra los que puedes arrancar, cada uno con cuántos créditos usa más o menos y si pide
 aprobación. Uno cuyo modelo no pasó su examen no se puede arrancar, y dice por qué.
 
-**Arrancar uno, paso a paso.** Olga quiere el acta de una reunión.
+**Arrancar uno, paso a paso.** La dueña quiere el acta de una reunión.
 
 1. **Agentes** → **Resumir una reunión** → **Usar**.
 2. Pega sus notas. Este agente trabaja solo con ellas, así que no hay nada más que elegir.

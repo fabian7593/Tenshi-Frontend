@@ -92,7 +92,7 @@ Two limits are the same in almost every app, so they have a field of their own:
 | **People per company** | The most people a company may have on this plan. The members count, and the invitations waiting too | No maximum                    | When the backend counts people (`TENANCY.SEATS`)               |
 | **Client workspaces**  | How many workspaces of their own clients an agency may open, each with its people and data apart    | It is not a plan for agencies | When the app has [agencies](branding-and-agency.md#the-agency) |
 
-_Example._ Pro has **People per company** 10. Acme has 9 people and one invitation waiting: it is full. To invite somebody else, it
+_Example._ Pro has **People per company** 10. Company A has 9 people and one invitation waiting: it is full. To invite somebody else, it
 changes plan or cancels the invitation. And Agency has **Client workspaces** 25: a workspace that is paused does not count.
 
 - **With a price per person, People per company does not count**: the company has the people it pays for. See

@@ -7,6 +7,8 @@ import { AccountLayout } from "./account-layout";
 
 const mocks = vi.hoisted(() => ({ context: {} }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/account/companies" }));
+// The tabs that features declare in the menu are tested in src/features/home
+vi.mock("@/features/home", () => ({ moreTabs: () => Promise.resolve([]) }));
 vi.mock("@/features/auth/server", () => ({
   requireContext: () => Promise.resolve({ session: {}, context: mocks.context }),
   loadFeatures: () => Promise.resolve({ SESSIONS_PAGE: false, PRIVACY_PAGE: false }),

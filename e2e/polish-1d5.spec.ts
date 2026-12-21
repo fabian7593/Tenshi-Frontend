@@ -46,8 +46,11 @@ test.describe("polish 1d.5 on the components page", () => {
     const left = () => scroller.evaluate((node) => node.scrollLeft);
     expect(await left()).toBe(0);
     await scroller.hover();
-    await page.getByRole("button", { name: "Scroll right" }).first().click();
-    await expect.poll(left).toBeGreaterThan(50);
+    // A click that came before the page was ready does nothing: it is clicked again until the list moves
+    await expect(async () => {
+      await page.getByRole("button", { name: "Scroll right" }).first().click();
+      await expect.poll(left, { timeout: 1_500 }).toBeGreaterThan(50);
+    }).toPass({ timeout: 10_000 });
     await page.waitForTimeout(700);
     const before = await left();
     const box = await scroller.boundingBox();

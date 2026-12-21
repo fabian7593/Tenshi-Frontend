@@ -63,6 +63,8 @@ const FILE_ROUTES: readonly RegExp[] = [
   // The steps of a run of an agent, live (step 5): the screen asks with `fetch`, which brings the mark
   /^\/ai\/runs\/[^/]+\/events$/,
   /^\/billing\/receipts\/[^/]+\/pdf$/,
+  // The rows with errors of an import, as a CSV (phase 4)
+  /^\/imports\/[^/]+\/errors$/,
   /^\/org\/ai\/usage\/csv$/,
   /^\/platform\/ai\/usage\/csv$/,
   /^\/platform\/metrics\/csv$/,

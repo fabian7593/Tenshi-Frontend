@@ -95,6 +95,26 @@ describe("a conversation of mine", () => {
     expect(JSON.stringify(await read())).not.toContain("salary");
   });
 
+  it("keeps under an answer what the memory kept with it, also after a reload", async () => {
+    const answer = {
+      id: 2,
+      role: "assistant",
+      kind: "message",
+      content: "Done.",
+      remembered: [{ id: 7, text: "I prefer the reports as a table" }],
+    };
+    backend(wire({ messages: [{ id: 1, role: "user", kind: "message", content: "Hi" }, answer] }));
+    const conversation = await read();
+    expect(conversation.messages[0]?.memory).toBeNull();
+    expect(conversation.messages[1]?.memory).toEqual({
+      active: true,
+      saved: [{ id: 7, text: "I prefer the reports as a table" }],
+      refused: null,
+      pending: false,
+      credits: 0,
+    });
+  });
+
   it("does not read the files when no answer cites one", async () => {
     backend(wire({ messages: [] }));
     await read();

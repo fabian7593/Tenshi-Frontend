@@ -279,6 +279,8 @@ describe("nothing goes around the door", () => {
       "/apple-icon",
       "/brand/icon",
       "/brand/logo/file",
+      // The script of the chat for the customers, loaded by the websites of the companies (spec 130, 5.10)
+      "/c/widget.js",
       "/oauth/callback",
       "/oauth/provider/start",
       "/site-access",

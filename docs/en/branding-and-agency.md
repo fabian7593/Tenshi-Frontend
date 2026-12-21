@@ -30,8 +30,8 @@ Tab **Brand** of the Company area, for whoever holds `organization.update` (the 
 1. **Logo.** PNG, JPEG or WebP, up to the size the backend says (512 KB today), between 64 and 2048 pixels per side. The
    file goes up through the web (the token never reaches the browser) with the standard resumable upload of the backend
    (tus), and the backend then attaches it to the company. **Remove logo** takes it off.
-2. **Display name.** Shown in the bar instead of the company name, and in the title of every tab of the session («Subscription ·
-   Acme Studio»). Empty means the company name.
+2. **Display name.** Shown in the bar instead of the company name, and in the title of every tab of the session («Subscription ·»
+   and the display name). Empty means the company name.
 3. **Accent color.** Buttons, links and the active menu item. A picker and a hex field. Under them, **Is it readable?** says
    in words what the backend will judge (WCAG 2.x, the usual accessibility rule):
    - the color needs a contrast of **3 to 1** against the background of each theme (light and dark), because it is drawn as
@@ -198,11 +198,11 @@ row and **New client** for whoever holds `organization.client_manage`. Search an
 A client that stops working with you for a while does not have to be closed: **pause** it. The row menu of the list and
 the page of the client offer **Pause** (and **Resume** once it is paused) to whoever holds `organization.client_manage`.
 
-- **Pause** asks first, in one short sentence: «Pause Bella Bakery? Nobody will be able to enter until you resume it.
-  Nothing is deleted.» The people inside are signed out on their next page, with a notice that says why. A paused space
+- **Pause** asks first, in one short sentence with the name of the client. For a bakery: «Pause the bakery? Nobody will be
+  able to enter until you resume it. Nothing is deleted.» The people inside are signed out on their next page, with a notice that says why. A paused space
   shows **Paused** with an (i), does not count against `client_workspaces`, and the numbers at the top add **Paused**
   (**Active** counts only the spaces that work, never a paused one).
-- **Resume** needs room in the plan. With room it works at once («Bella Bakery works again.»). Without room
+- **Resume** needs room in the plan. With room it works at once («The bakery works again.»). Without room
   (`402 client_workspaces_limit`) the plan sheet of the app opens with **Change plan**, the same sheet as when a new
   client does not fit. Pausing another client first also makes room.
 - The backend also pauses spaces by itself when the agency moves to a plan with fewer client spaces (the newest first;
@@ -302,27 +302,29 @@ Until the client decides, the agency has no access.
 
 ## End-to-end example: a social media agency with two clients
 
-**Pixel Social** is an agency. The app runs with `TENANCY.SUB_ACCOUNTS=true`, `ORG_BRANDING=white_label`,
+A social media agency uses your SaaS. The app runs with `TENANCY.SUB_ACCOUNTS=true`, `ORG_BRANDING=white_label`,
 `SUB_ACCOUNT_BILLING=parent`, and the plan **Agency** (features `branding`, `white_label`; limit `client_workspaces: 5`).
+Its clients are a bakery and a cafe.
 
-1. **Brand.** Pia (owner) opens **Brand**, uploads the logo, picks `#2563eb`, checks both previews, sets the address
-   `pixel-social` and hides "powered by". Her team now signs in at `/o/pixel-social/sign-in`.
-2. **First client.** In **Clients**, **New client**: _Bella Bakery_. Then _Casa Cafe_. The sheet "Change plan" would open
-   at the sixth.
-3. **Team access.** Pia sets: role **Manager** gets **Manager** in the spaces, **All clients**; role **Member** gets
+1. **Brand.** The owner of the agency opens **Brand**, uploads the logo, picks `#2563eb`, checks both previews, sets the
+   address `my-agency` and hides "powered by". Her team now signs in at `/o/my-agency/sign-in`.
+2. **First client.** In **Clients**, **New client**: the bakery. Then the cafe. The sheet "Change plan" would open at the
+   sixth.
+3. **Team access.** The owner sets: role **Manager** gets **Manager** in the spaces, **All clients**; role **Member** gets
    **Editor**, **Assigned clients only**; her own **Owner** role gets **Manager**, **All clients** so she can enter too.
-4. **Assignments.** In _Bella Bakery_, she assigns Mia (member). Mia enters only Bella Bakery; Casa Cafe never shows in her
+4. **Assignments.** In the bakery, she assigns a member. The member enters only the bakery; the cafe never shows in their
    switcher.
-5. **Work.** Mia chooses **Clients of Pixel Social > Bella Bakery**. The strip reads "You are in Bella Bakery, of Pixel
-   Social". Billing says "Covered by Pixel Social": nothing to pay. She presses **Back to the agency** when done.
-6. **Hand-over.** A year later Bella Bakery wants its own space. Pia enters it, invites Beto (the baker) from
-   **Invitations**, and he accepts. In **Clients > Bella Bakery** she writes Beto's email and types "Bella Bakery".
-7. **The client decides.** Beto opens **Company > Settings** and sees "Pixel Social handed this space over to you". He keeps
-   the agency as a **Support** collaborator. Pixel Social's count of client spaces drops to one; Bella Bakery now chooses
-   its own plan.
+5. **Work.** The member chooses the bakery in **Clients of** the agency. The strip reads "You are in the bakery, of the
+   agency". Billing says "Covered by the agency": nothing to pay. The member presses **Back to the agency** when done.
+6. **Hand-over.** A year later the bakery wants its own space. The owner of the agency enters it, invites the baker from
+   **Invitations**, and he accepts. In **Clients >** the bakery she writes the baker's email and types the name of the
+   bakery.
+7. **The client decides.** The baker opens **Company > Settings** and sees that the agency handed this space over to him.
+   He keeps the agency as a **Support** collaborator. The agency's count of client spaces drops to one; the bakery now
+   chooses its own plan.
 
-Throughout, Beto and his staff never see "Pixel Social" anywhere except in that card (their own settings, where they
-decide), and Mia never sees Casa Cafe.
+Throughout, the baker and his staff never see the name of the agency anywhere except in that card (their own settings,
+where they decide), and the member never sees the cafe.
 
 ## Limits of the first version
 

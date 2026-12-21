@@ -46,11 +46,11 @@ test("a tab without a version says what people get, and starts from the default 
   await expect(page.getByText("Version saved: Español", { exact: true })).toBeVisible();
   await expect(tab(page, "Español")).toHaveText("Español");
 
-  // The list has a row per version, each with its language
+  // The list has a row per version, each with its language (the subject first: the code is for the developer)
   await open(page, "/platform/notification");
   await expect(page.getByText("Showing 1 to 13 of 13")).toBeVisible();
-  await expect(page.getByRole("row", { name: /notice_02 en Subject 2/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /notice_02 es Asunto 2/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Subject 2 .*\ben\b/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Asunto 2 .*\bes\b/ })).toBeVisible();
 });
 
 test("the test sends the version of the open tab, once it is saved", async ({ page, request }) => {

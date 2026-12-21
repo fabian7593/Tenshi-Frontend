@@ -54,6 +54,16 @@ Try another look without touching your files: `npm run tf -- preview --template=
 | [Complete with AI, in a form](docs/en/ai-complete.md)                                 | [Completar con IA, en un formulario](docs/es/ai-complete.md)                                      |
 | [Scheduled: tasks and dashboards by themselves](docs/en/schedules.md)                 | [Programados: tareas y tableros que corren solos](docs/es/schedules.md)                           |
 | [The business panel (metrics)](docs/en/business-metrics.md)                           | [El panel de negocio (métricas)](docs/es/business-metrics.md)                                     |
+| [The menu, its groups and the modules](docs/en/menu-and-modules.md)                   | [El menú, sus grupos y los módulos](docs/es/menu-and-modules.md)                                  |
+| [Connect your AI (Claude, Cursor) to the app](docs/en/connect-your-ai.md)             | [Conecta tu IA (Claude, Cursor) a la app](docs/es/connect-your-ai.md)                             |
+| [The AI tools of the platform](docs/en/ai-tools.md)                                   | [Las herramientas de IA de la plataforma](docs/es/ai-tools.md)                                    |
+| [What the AI remembers](docs/en/ai-memory.md)                                         | [Lo que la IA recuerda](docs/es/ai-memory.md)                                                     |
+| [The chat for the customer of your customer](docs/en/customer-chat.md)                | [El chat para el cliente de tu cliente](docs/es/customer-chat.md)                                 |
+| [Webhooks: connect your SaaS to anything](docs/en/webhooks.md)                        | [Webhooks: conecta tu SaaS con cualquier cosa](docs/es/webhooks.md)                               |
+| [Files and imports](docs/en/files-and-imports.md)                                     | [Archivos e importaciones](docs/es/files-and-imports.md)                                          |
+| [Background tasks: «My tasks» and the platform](docs/en/background-tasks.md)          | [Tareas en segundo plano: «Mis tareas» y la plataforma](docs/es/background-tasks.md)              |
+| [Email and announcements](docs/en/email-and-announcements.md)                         | [Correo y anuncios](docs/es/email-and-announcements.md)                                           |
+| [Logs, cache and feature flags](docs/en/logs-cache-and-flags.md)                      | [Registros, caché e interruptores de funciones](docs/es/logs-cache-and-flags.md)                  |
 | [Deployment](docs/en/deployment.md)                                                   | [Despliegue](docs/es/deployment.md)                                                               |
 | [Testing](docs/en/testing.md)                                                         | [Pruebas](docs/es/testing.md)                                                                     |
 | [Generator and skills](docs/en/generator.md)                                          | [Generador y skills](docs/es/generator.md)                                                        |

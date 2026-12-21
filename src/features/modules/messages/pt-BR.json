@@ -1,0 +1,170 @@
+{
+  "modules": {
+    "nav": {
+      "title": "Módulos"
+    },
+    "title": "Módulos",
+    "description": "As partes do seu aplicativo e se estão ligadas.",
+    "readOnly": "Esta lista é só para ver. Quem constrói o aplicativo liga e desliga os módulos na configuração dele, e a mudança funciona sem reiniciar. Desligar um módulo o esconde em todo lugar: o menu, as páginas e a API.",
+    "sections": {
+      "on": "Ligados ({count})",
+      "onHelp": "Estas partes funcionam agora. As telas delas aparecem para as pessoas cuja função permite.",
+      "off": "Desligados ({count})",
+      "offHelp": "Estas partes não existem para ninguém: nem menu, nem página, nem API. O que guardaram continua no banco de dados, pronto para quando forem ligadas de novo."
+    },
+    "none": "Nenhum.",
+    "moreAbout": "Mais sobre {name}",
+    "states": {
+      "on": "Ligado",
+      "off": "Desligado",
+      "needs_restart": "Ligado ao reiniciar",
+      "not_in_mode": "Não usado aqui"
+    },
+    "stateHelp": {
+      "needs_restart": "Foi ligado depois que o aplicativo iniciou. Funciona a partir do próximo reinício.",
+      "not_in_mode": "Só funciona em um SaaS com empresas, e este aplicativo funciona sem elas."
+    },
+    "facts": {
+      "core": "Sempre ligado",
+      "needs": "Precisa de: {list}",
+      "since": "Desde {date}",
+      "keepsData": "Os dados são mantidos"
+    },
+    "technical": "Detalhes técnicos",
+    "configName": "Nome na configuração:",
+    "names": {
+      "ai": {
+        "title": "IA",
+        "body": "O assistente, suas fontes, os agentes e os ajustes dos modelos."
+      },
+      "vector": {
+        "title": "Grandes bibliotecas de busca",
+        "body": "Mantém rápida a busca por significado da IA quando as fontes são muito grandes."
+      },
+      "audit": {
+        "title": "Auditoria",
+        "body": "Um registro de quem fez o quê, e quando."
+      },
+      "auth": {
+        "title": "Login",
+        "body": "Contas, senhas, verificação em duas etapas e sessões."
+      },
+      "oauth": {
+        "title": "Entrar com outras contas",
+        "body": "Entrar com Google, Microsoft e outros provedores."
+      },
+      "billing": {
+        "title": "Planos e assinaturas",
+        "body": "O que cada plano inclui, seus preços e quem paga o quê."
+      },
+      "cache": {
+        "title": "Memória para acelerar",
+        "body": "Guarda respostas por um tempo para que as páginas carreguem mais rápido."
+      },
+      "config": {
+        "title": "Configurações",
+        "body": "As configurações do aplicativo e esta lista de módulos."
+      },
+      "credits": {
+        "title": "Créditos de IA",
+        "body": "Um saldo pré-pago para a IA e quanto custa cada uso."
+      },
+      "document": {
+        "title": "Documentos",
+        "body": "Os PDFs que o aplicativo cria, como os recibos."
+      },
+      "email": {
+        "title": "E-mail",
+        "body": "Envia e-mails e respeita quem cancelou a inscrição."
+      },
+      "embeddings": {
+        "title": "Busca por significado",
+        "body": "Permite que a IA encontre nas fontes pelo significado, não só pelas palavras."
+      },
+      "health": {
+        "title": "Status do serviço",
+        "body": "Informa ao serviço de hospedagem se o aplicativo está funcionando."
+      },
+      "queue": {
+        "title": "Tarefas em segundo plano",
+        "body": "Faz o trabalho lento sem que ninguém precise esperar."
+      },
+      "logs": {
+        "title": "Registros",
+        "body": "O que o aplicativo fez, para encontrar problemas."
+      },
+      "mcp": {
+        "title": "Conecte sua IA",
+        "body": "Permite que apps de IA como Claude ou ChatGPT trabalhem com este aplicativo."
+      },
+      "notification": {
+        "title": "Notificações",
+        "body": "O sino, os avisos e seus modelos."
+      },
+      "openapi": {
+        "title": "Documentação da API",
+        "body": "Descreve a API para quem desenvolve."
+      },
+      "organizations": {
+        "title": "Empresas",
+        "body": "As empresas, suas equipes, convites e funções."
+      },
+      "payments": {
+        "title": "Pagamentos",
+        "body": "Cobranças, recibos e reembolsos com o provedor de pagamentos."
+      },
+      "preferences": {
+        "title": "Preferências",
+        "body": "O que cada pessoa escolhe: idioma, tema e avisos."
+      },
+      "privacy": {
+        "title": "Privacidade",
+        "body": "Consentimentos, uma cópia dos seus dados e excluir uma conta."
+      },
+      "prompts": {
+        "title": "Instruções da IA",
+        "body": "Instruções salvas que a IA usa várias vezes."
+      },
+      "rag": {
+        "title": "Fontes da IA",
+        "body": "Os arquivos e páginas de onde a IA responde."
+      },
+      "reports": {
+        "title": "Relatórios",
+        "body": "Perguntas sobre seus dados, respondidas com gráficos."
+      },
+      "roles": {
+        "title": "Funções e permissões",
+        "body": "Quem pode fazer o quê."
+      },
+      "schedules": {
+        "title": "Agendamentos",
+        "body": "Trabalho que a IA faz sozinha nos horários que você escolher."
+      },
+      "semantic": {
+        "title": "Respostas reutilizadas",
+        "body": "Reutiliza respostas a perguntas muito parecidas para economizar créditos."
+      },
+      "udc": {
+        "title": "Listas de opções",
+        "body": "As listas que os formulários oferecem, como países ou categorias."
+      },
+      "uploads": {
+        "title": "Arquivos",
+        "body": "Envios que continuam após uma queda, e importações."
+      },
+      "users": {
+        "title": "Pessoas",
+        "body": "As contas do aplicativo."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "body": "Avisa outros sistemas quando algo acontece."
+      },
+      "customer_chat": {
+        "title": "Chat para seus clientes",
+        "body": "Um chat com IA que cada empresa coloca no próprio site para seus clientes."
+      }
+    }
+  }
+}

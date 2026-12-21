@@ -40,12 +40,12 @@ export const notificationWire = z.object({
 
 export type NotificationRow = z.infer<typeof notificationWire>;
 
-export const NOTIFICATION_COLUMNS = ["code", "language", "subject", "type"] as const;
+export const NOTIFICATION_COLUMNS = ["subject", "type", "language"] as const;
 
 export const NOTIFICATION_TABLE: TableSpec = {
-  sorts: ["code", "language", "subject", "type"],
+  sorts: ["subject", "type", "language"],
   filters: [],
-  defaultSort: { sort: "code", order: "asc" },
+  defaultSort: { sort: "subject", order: "asc" },
 };
 
 export const notificationAddInput = z.object({

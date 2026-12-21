@@ -1,0 +1,74 @@
+{
+  "uploads": {
+    "nav": {
+      "files": "Files"
+    },
+    "tray": {
+      "title": "Uploads",
+      "uploading": "{count, plural, one {Uploading # file} other {Uploading # files}}",
+      "allDone": "Everything is uploaded",
+      "sent": "{sent} of {size}",
+      "paused": "Paused. It continues where it stopped.",
+      "needsFile": "The page was reloaded. Choose this file again to continue where it stopped.",
+      "notSame": "That is another file. Choose {name} to continue.",
+      "done": "Uploaded",
+      "progressOf": "Upload of {name}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "choose": "Choose the file",
+      "cancel": "Cancel",
+      "dismiss": "Close",
+      "hide": "Hide the uploads",
+      "show": "Show the uploads",
+      "cancelTitle": "Cancel this upload?",
+      "cancelBody": "What was already sent of {name} is deleted. You can upload it again later.",
+      "cancelConfirm": "Cancel upload",
+      "cancelKeep": "Keep uploading",
+      "problem": {
+        "too-big": "This file is bigger than your plan allows. Choose a smaller file.",
+        "off": "Uploads are turned off right now. Try again later.",
+        "gone": "This upload expired. Upload the file again.",
+        "failed": "The upload stopped. Check your connection and upload the file again."
+      }
+    },
+    "files": {
+      "title": "Files",
+      "description": "How much space the files of the platform use, who uses the most, and the limits of the files.",
+      "used": "Space in use",
+      "usedCaption": "Kept {where}",
+      "provider": {
+        "local": "on this server",
+        "s3": "in cloud storage"
+      },
+      "files": "Files kept",
+      "inProgress": "Uploads in progress",
+      "inProgressCaption": "{size} received so far",
+      "owners": {
+        "title": "Who uses the most",
+        "help": "The companies whose files take the most space (the people, in an app without companies).",
+        "empty": "There are no files yet.",
+        "noCompanyName": "A company without a name",
+        "noPersonName": "A person without a name",
+        "usage": "{size} in {files, plural, one {# file} other {# files}}"
+      },
+      "limits": {
+        "title": "Limits",
+        "help": "What every upload must respect. A plan can allow bigger files.",
+        "largest": "Largest file (when the plan says nothing)",
+        "parts": "Size of each part",
+        "inParts": "Sent in parts",
+        "fromSize": "Files of {size} or more",
+        "unfinished": "Unfinished uploads are deleted after",
+        "hours": "{hours, plural, one {# hour} other {# hours}}",
+        "previewRows": "Rows checked before an import",
+        "errorsKept": "Rows with errors kept per import",
+        "where": "These limits are set in the configuration of the project."
+      },
+      "plans": {
+        "title": "Largest file per plan",
+        "help": "Each plan can allow a different largest file. A plan without its own limit uses the general one.",
+        "default": "The general limit ({size})"
+      }
+    }
+  }
+}

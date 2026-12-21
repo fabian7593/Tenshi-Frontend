@@ -1,0 +1,210 @@
+{
+  "customerChat": {
+    "nav": "Chat for your customers",
+    "title": "Chat for your customers",
+    "subtitle": "A chat on your website that answers your visitors with your own files, day and night.",
+    "tabs": "Parts of the chat for your customers",
+    "tab": {
+      "setup": "Set up",
+      "conversations": "Conversations"
+    },
+    "plan": {
+      "title": "Your plan does not include the chat for your customers",
+      "body": "With it, the visitors of your website ask and the AI answers them with your files, using your credits. Change your plan to turn it on.",
+      "change": "Change plan"
+    },
+    "settings": {
+      "helpLabel": "More about {name}",
+      "example": "Example",
+      "saved": "Saved. Your visitors see the changes now.",
+      "notInPlan": "Your plan does not include the chat for your customers.",
+      "enabled": {
+        "label": "Answer the visitors of my website",
+        "hint": "Off: the chat does not open anywhere, and nothing is spent.",
+        "help": "When it is on, the chat answers on your websites and on its own page. Each conversation uses your credits."
+      },
+      "look": "How it looks",
+      "greeting": {
+        "label": "First message",
+        "hint": "What the chat says before the visitor writes. Empty: a short greeting with your name.",
+        "help": "The first thing your visitors read. Say what they can ask.",
+        "example": "Hi! Ask me about our menu, our hours or how to book a table."
+      },
+      "color": {
+        "label": "Color",
+        "hint": "The color of the button and of the top of the chat.",
+        "help": "Use the main color of your website, in the form #rrggbb. The text on it turns black or white to be read well.",
+        "invalid": "Write a color like #0f766e.",
+        "picker": "Choose the color"
+      },
+      "sources": {
+        "title": "What it may read",
+        "help": "The chat answers only with these files of your company. It never reads anything else, and it never does anything in the app.",
+        "none": "Your company has no files yet, so the chat will not know what to answer.",
+        "add": "Add files",
+        "all": "All the files of the company",
+        "allHint": "{count, plural, =0 {No file is ready yet} one {# file ready} other {# files ready}}",
+        "chosen": "Only the files I choose",
+        "chosenHint": "For example the menu and the hours, but not the prices for suppliers.",
+        "reading": "Still being read",
+        "noneChosen": "Choose at least one file, or the chat will not know what to answer."
+      },
+      "where": "Where it opens",
+      "websites": {
+        "label": "Your websites",
+        "hint": "Write each address and press Enter. Up to {max}.",
+        "help": "The chat opens only on these websites. On any other one the line you paste does nothing.",
+        "invalid": "“{value}” is not a website. Write it like https://www.example.com.",
+        "tooMany": "You can list up to {max} websites.",
+        "remove": "Remove {website}",
+        "placeholder": "https://www.example.com"
+      },
+      "hosted": {
+        "label": "Its own page",
+        "hint": "A page with only the chat, to share as a link (in an email, on social networks).",
+        "help": "Useful when you have no website, or to try the chat. Off: only your websites open it."
+      },
+      "month": "Conversations each month",
+      "limit": {
+        "label": "Your limit for the month",
+        "hint": "Empty: no limit of your own.",
+        "hintPlan": "Empty: the limit of your plan, {limit, number} conversations.",
+        "help": "A conversation is one visitor on one day. When the month is used up, new visitors can only leave their email.",
+        "placeholder": "No limit of your own"
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "nowhere": "On, but with no website and no page of its own: it opens nowhere."
+    },
+    "install": {
+      "title": "Put it on your website",
+      "body": "Paste this line in your website, at the end of each page. The button of the chat appears in the corner.",
+      "helpLabel": "More about {name}",
+      "example": "Example",
+      "copy": "Copy",
+      "copied": "Copied",
+      "snippet": {
+        "label": "Line for your website",
+        "hint": "The same line works on every page of your website.",
+        "help": "If someone else makes your website, send them this line. It works only on the websites you listed."
+      },
+      "link": {
+        "label": "Link to its own page",
+        "hint": "Share it wherever you like.",
+        "help": "Anyone with this link can ask the chat, with no account.",
+        "open": "Open"
+      },
+      "technical": {
+        "title": "Technical details",
+        "body": "If the line was copied where it should not be, make a new one. The old line stops working at once, so you must paste the new one in your website.",
+        "rotate": "Make a new line"
+      },
+      "rotate": {
+        "title": "Make a new line?",
+        "body": "The line on your website stops working right now, and so does the link of the page. Paste the new line to bring the chat back.",
+        "confirm": "Make a new line",
+        "cancel": "Cancel"
+      }
+    },
+    "usage": {
+      "title": "This month",
+      "helpLabel": "More about this month",
+      "help": "Each conversation of a visitor counts once, however long it is. The answers use your credits.",
+      "on": "On",
+      "off": "Off",
+      "used": "{used, number} of {limit, number} conversations",
+      "usedNoLimit": "{used, plural, =0 {No conversations yet} one {# conversation} other {# conversations}}",
+      "bar": "Conversations used this month",
+      "resets": "It starts again on {date}.",
+      "full": "The month is used up: new visitors can only leave their email until {date}."
+    },
+    "preview": {
+      "title": "Preview",
+      "body": "This is how your visitors see it.",
+      "question": "Do you have gluten-free dishes?",
+      "answer": "Yes: the risotto and the grilled fish are gluten-free."
+    },
+    "conversations": {
+      "keep": "Conversations are deleted by themselves {days, plural, one {# day} other {# days}} after their last message.",
+      "keepAlways": "Conversations are kept until you delete them.",
+      "empty": {
+        "title": "No conversations yet",
+        "body": "When your visitors ask something, you will read it here."
+      },
+      "noQuestion": "No question",
+      "messages": "{count, plural, one {# question} other {# questions}}",
+      "emailLeft": "Left an email",
+      "read": "Read",
+      "readOne": "Read the conversation “{question}”",
+      "delete": "Delete",
+      "deleteOne": "Delete the conversation “{question}”",
+      "place": {
+        "page": "Its own page",
+        "website": "Your website"
+      },
+      "sheet": {
+        "title": "Conversation",
+        "email": "The visitor left an email for you to write to:",
+        "visitor": "Visitor",
+        "chat": "Chat",
+        "noText": "(no text)"
+      },
+      "kind": {
+        "question": "Question",
+        "answer": "Answer",
+        "unknown": "It did not know",
+        "out_of_bounds": "Outside your rules",
+        "unavailable": "It could not answer",
+        "limit": "Conversation too long"
+      },
+      "deleteDialog": {
+        "title": "Delete this conversation?",
+        "body": "It is deleted with all its messages and cannot be recovered.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      }
+    },
+    "visitor": {
+      "pageTitle": "Chat",
+      "defaultName": "Chat",
+      "subtitle": "AI assistant · answers with the information of the company",
+      "close": "Close the chat",
+      "open": "Open the chat of {name}",
+      "conversation": "Conversation",
+      "greeting": "Hi! I am the assistant of {name}. How can I help you?",
+      "writing": "Writing…",
+      "message": "Your message",
+      "placeholder": "Write your question…",
+      "send": "Send",
+      "disclaimer": "Answers are written by AI and may have mistakes.",
+      "left": "{count, plural, one {# character left} other {# characters left}}",
+      "you": "You",
+      "them": "Chat",
+      "email": {
+        "label": "Leave your email and the team will write to you",
+        "placeholder": "you@example.com",
+        "send": "Send",
+        "hint": "Only the team of the company will see it.",
+        "sent": "Thank you! The team will write to you soon.",
+        "invalid": "Write an email like you@example.com."
+      },
+      "kind": {
+        "unknown": "I do not know that one yet. Leave your email and the team will write to you.",
+        "unavailable": "I cannot answer right now. Leave your email and the team will write to you.",
+        "limit": "This conversation is very long. Leave your email and the team will go on with it.",
+        "outOfBounds": "I cannot help with that one."
+      },
+      "problem": {
+        "closed": "This chat is not available now.",
+        "tooMany": "Too many messages in a short time. Wait a minute and try again.",
+        "tooLong": "Your message is too long: up to {max, number} characters.",
+        "noConversation": "Ask something first, then leave your email.",
+        "unavailable": "The chat could not answer. Try again in a moment."
+      },
+      "closed": {
+        "title": "This chat is not available",
+        "body": "It may be off, or it may not open here. Try again from the website of the company."
+      }
+    }
+  }
+}

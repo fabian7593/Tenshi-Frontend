@@ -67,7 +67,7 @@ lose the network: the answer goes on, and it waits for you in its conversation.
 
 _Example, step by step._
 
-1. Olga asks in a new chat: "Write the offer for Acme with our prices". The conversation is in the list at once, with **Answering…**.
+1. The owner asks in a new chat: "Write the offer for the new client with our prices". The conversation is in the list at once, with **Answering…**.
 2. She does not wait. She opens **Sources**, or **New conversation** and asks something else there.
 3. She comes back and opens the conversation. If the AI is still working, it says **Thinking…** and the answer shows when it is ready. If
    it finished, the answer is there.
@@ -193,7 +193,7 @@ does not cover the cost; with `tavily` it does not, so set it yourself and try i
 ### The chat uses the app
 
 With **The app** on in **Uses: …** (it says **Uses: Files first + the app**), a question may work in the app: "who is in my
-team?", "invite ana@example.com". The AI uses the same tools as the agents, with the permissions of the person.
+team?", "invite someone@example.com". The AI uses the same tools as the agents, with the permissions of the person.
 
 - **What only reads runs alone.** While it looks, the answer says **In the app: List the members…**; under the answer,
   **It used the app: List the members**.
@@ -201,7 +201,7 @@ team?", "invite ana@example.com". The AI uses the same tools as the agents, with
   do in words: the action and its values, never a technical address. It is a run: the same card is in [**Runs**](#the-agents-aiagents-and-airuns),
   and deciding it in one place decides it in both. **See the steps** opens it. There is no "approve always".
 
-  _Example._ "Invite ana@example.com". The card says: **Action** Invite a member, **Email** ana@example.com, **Role** Member.
+  _Example._ "Invite someone@example.com". The card says: **Action** Invite a member, **Email** someone@example.com, **Role** Member.
 
   | You press           | What happens                                                                                                                                                              |
   | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -434,7 +434,7 @@ Who may not download sees it said in the window: "Your role can read it here, no
 as it was uploaded, or the text. It goes through the web, is written in the audit log, and always arrives as a file to save
 ([Security](security.md)).
 
-_Example._ The price list is in **Sources**. Luis sells: he opens it, reads the prices and asks the AI about them. He cannot take the file
+_Example._ The price list is in **Sources**. A salesperson opens it, reads the prices and asks the AI about them. He cannot take the file
 with him. To let him, whoever manages the roles gives his **Download the sources of the company**.
 
 **Which one do I choose: give the download or not?** Not, until somebody needs the file itself. Reading and asking the AI is enough
@@ -489,12 +489,12 @@ or above (403) and any cap while the caps are off (409).
 
 ### Which cap do I use?
 
-| You want                                        | Use                          | Example             |
-| ----------------------------------------------- | ---------------------------- | ------------------- |
-| The company never spends more than its budget   | the cap of the whole company | 20,000 a month      |
-| Everyone of a team has the same allowance       | the cap of the role          | Sales: 300 each     |
-| A role does not use AI at all                   | the cap of the role at `0`   | Client: 0 ("No AI") |
-| One person needs more (or less) than their team | an exception                 | Ana (Sales): 800    |
+| You want                                        | Use                          | Example               |
+| ----------------------------------------------- | ---------------------------- | --------------------- |
+| The company never spends more than its budget   | the cap of the whole company | 20,000 a month        |
+| Everyone of a team has the same allowance       | the cap of the role          | Sales: 300 each       |
+| A role does not use AI at all                   | the cap of the role at `0`   | Client: 0 ("No AI")   |
+| One person needs more (or less) than their team | an exception                 | A seller (Sales): 800 |
 
 An exception replaces the cap of the role; the cap of the company counts for everyone. A person stops at the first cap
 reached.
@@ -554,7 +554,7 @@ with the template (`AI.AGENTS.SAMPLES`):
 **Agents** (`/ai/agents`) lists the ones you may start, each with about how many credits it uses and whether it asks
 for approval. One whose model did not pass its exam cannot be started, and says why.
 
-**Starting one, step by step.** Olga wants the minutes of a meeting.
+**Starting one, step by step.** The owner wants the minutes of a meeting.
 
 1. **Agents** → **Summarize a meeting** → **Use**.
 2. She pastes her notes. This agent works only with them, so there is nothing else to choose.

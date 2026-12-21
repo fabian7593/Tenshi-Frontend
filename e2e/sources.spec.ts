@@ -87,7 +87,8 @@ test.describe("what the AI follows and reads (/ai/sources)", () => {
     await expect(reader.getByTestId("ai-file-text")).toContainText("The text of Catalog 2027.pdf");
     const taken = page.waitForEvent("download");
     await reader.getByTestId("ai-file-download").click();
-    expect((await taken).suggestedFilename()).toBe("Catalog 2027.pdf");
+    // WebKit on Linux writes the spaces of a file name as "_"
+    expect((await taken).suggestedFilename().replaceAll("_", " ")).toBe("Catalog 2027.pdf");
     await reader.getByRole("button", { name: "Close" }).first().click();
     await expect(reader).toHaveCount(0);
 

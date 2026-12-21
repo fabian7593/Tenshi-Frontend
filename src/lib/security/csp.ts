@@ -10,6 +10,11 @@ export interface CspOptions {
     frame: readonly string[];
     connect: readonly string[];
   } | null;
+  /**
+   * The websites that may show this page in a frame (the chat for the customers of a company, `/c/<key>`). Missing or
+   * null: nobody (`'none'`), as on every other page.
+   */
+  frameAncestors?: readonly string[] | null;
 }
 
 /**
@@ -40,7 +45,7 @@ export function buildCsp(options: CspOptions): string {
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${options.frameAncestors?.length ? options.frameAncestors.join(" ") : "'none'"}`,
     "form-action 'self'",
   ];
   if (options.upgradeInsecure === true) directives.push("upgrade-insecure-requests");

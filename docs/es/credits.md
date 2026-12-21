@@ -42,7 +42,7 @@ checkout que un plan (`/billing/checkout?kind=pack&price=<id del paquete>`): el 
 cobra (`GET /me/credits/packs/:id/quote`), y el cliente elige cómo pagar y pulsa un botón. Quién puede comprar: el dueño y quien tenga `organization.billing` (en una app de una
 sola empresa, el usuario); los demás ven una línea que dice a quién pedírselo.
 
-Ejemplo: Olga canjeó un cupón del 20 %. El paquete de $5 dice «Precio $5 · Cupón SUMMER20 − $1 · Total de hoy $4», y paga $4. Un cupón que es
+Ejemplo: la dueña canjeó un cupón del 20 %. El paquete de $5 dice «Precio $5 · Cupón SUMMER20 − $1 · Total de hoy $4», y paga $4. Un cupón que es
 solo para algunos planes no descuenta nada de un paquete, y tampoco el [saldo a favor](subscriptions.md#el-saldo-a-favor), que es para el
 plan.
 
@@ -64,8 +64,8 @@ plataforma ofrece alguna forma de pagar sola.
 | **Recarga automática**              | Cuando quedan menos créditos que el número que pones, se compra solo el paquete elegido, como máximo N veces al mes. Pagas antes de usar.                                                         | «Gastas como máximo $15 al mes (3 × $5)»                  |
 | **Usar ahora y pagar a fin de mes** | La IA sigue hasta un límite de créditos y lo usado se cobra por paquetes y al cerrar el mes. Solo si el plan lo trae (`credits_overage`) y la plataforma lo encendió (`CREDITS.OVERAGE.ENABLED`). | «Como máximo $20 al cerrar el mes, al precio del paquete» |
 
-Ejemplo: Ana elige **Recarga automática** con el paquete Starter ($5, 500 créditos). La pantalla propone comprarlo cuando
-queden 50 (la décima parte del paquete) y como máximo 3 veces al mes; Ana sube a 4 con **+**, ve «Gastas como máximo $20 al
+Ejemplo: la dueña elige **Recarga automática** con el paquete Starter ($5, 500 créditos). La pantalla propone comprarlo cuando
+queden 50 (la décima parte del paquete) y como máximo 3 veces al mes; sube a 4 con **+**, ve «Gastas como máximo $20 al
 mes (4 × $5)» y pulsa **Guardar** (`PUT /me/credits/auto-pay`).
 
 - Las dos formas cobran la **tarjeta principal**. Sin una tarjeta que se pueda cobrar sola, las opciones quedan apagadas y

@@ -1,0 +1,151 @@
+{
+  "system": {
+    "logs": {
+      "nav": {
+        "title": "Registros"
+      },
+      "title": "Registros",
+      "description": "O que aconteceu no servidor: erros, recusas e eventos do dia a dia. Busque por data, nível, texto ou pessoa.",
+      "helpLabel": "Mais sobre {name}",
+      "search": "Buscar na mensagem",
+      "from": "De",
+      "to": "Até",
+      "person": "Pessoa",
+      "personPlaceholder": "Email da pessoa",
+      "personHelp": "Escreva o email de uma pessoa, ou parte dele, para ver só o que aconteceu com ela. Por exemplo, a dona de uma loja que diz que não consegue pagar.",
+      "level": {
+        "error": "Erro",
+        "warning": "Aviso",
+        "info": "Info"
+      },
+      "columns": {
+        "when": "Quando",
+        "level": "Nível",
+        "what": "O que aconteceu",
+        "who": "Quem"
+      },
+      "nobody": "Ninguém conectado",
+      "noMessage": "Sem descrição",
+      "seeDetails": "Ver detalhes",
+      "sheet": {
+        "title": "O que aconteceu",
+        "technical": "Detalhes técnicos"
+      },
+      "details": {
+        "method": "Função",
+        "class": "Parte do servidor",
+        "action": "Ação",
+        "type": "Tipo",
+        "status": "Resposta",
+        "ip": "Endereço",
+        "environment": "Onde",
+        "platform": "Sistema",
+        "device": "Dispositivo",
+        "data": "Dados"
+      },
+      "empty": {
+        "title": "Nada nos logs",
+        "body": "Nada corresponde a estes filtros. Tente outras datas ou remova um filtro."
+      }
+    },
+    "cache": {
+      "nav": {
+        "title": "Cache"
+      },
+      "title": "Cache",
+      "description": "Dados que o servidor mantém à mão para as páginas carregarem mais rápido. Limpar é seguro: nada se perde e ele se enche de novo sozinho.",
+      "helpLabel": "Mais sobre {name}",
+      "where": {
+        "title": "Onde é guardado",
+        "help": "Na memória deste servidor, ou no Redis, que todos os servidores da plataforma compartilham. É escolhido na configuração do projeto.",
+        "memory": "Na memória deste servidor. Cada servidor tem a sua própria cópia.",
+        "redis": "No Redis, compartilhado por todos os servidores da plataforma."
+      },
+      "parts": {
+        "ai": {
+          "name": "Respostas da IA",
+          "holds": "Respostas da IA a perguntas que já lhe fizeram.",
+          "slower": "a IA responde de novo as perguntas repetidas, e elas custam de novo"
+        },
+        "prompts": {
+          "name": "Instruções da IA",
+          "holds": "As instruções que a IA segue em cada recurso.",
+          "slower": "a IA lê as suas instruções de novo"
+        },
+        "subscription_metrics": {
+          "name": "Métricas do negócio",
+          "holds": "Os números da página de métricas: receita, assinaturas, cancelamentos.",
+          "slower": "a página de métricas calcula os seus números de novo"
+        },
+        "udc": {
+          "name": "Listas de opções",
+          "holds": "As listas que os formulários oferecem, como categorias ou tipos.",
+          "slower": "os formulários carregam as suas listas de opções de novo"
+        },
+        "permissions": {
+          "name": "Funções e permissões",
+          "holds": "O que cada função pode fazer, lido em cada página.",
+          "slower": "cada página lê de novo as permissões da pessoa"
+        },
+        "default": {
+          "name": "Outros dados",
+          "holds": "Pequenos dados que o servidor mantém à mão.",
+          "slower": "algumas páginas carregam os seus dados de novo"
+        },
+        "other": {
+          "name": "Outros: {name}",
+          "holds": "Dados que um módulo do seu projeto mantém à mão.",
+          "slower": "as páginas que o usam carregam os seus dados de novo"
+        }
+      },
+      "noReads": "Não foi usado desde que o servidor iniciou.",
+      "ready": "Pronto em {percent} % das vezes ({reads} leituras desde que o servidor iniciou).",
+      "clear": "Limpar",
+      "cleared": "{name}: limpo",
+      "error": {
+        "forbidden": "Você não pode limpar o cache.",
+        "notFound": "Essa parte do cache não existe mais.",
+        "unavailable": "Não conseguimos falar com o servidor. Tente de novo."
+      },
+      "confirm": {
+        "title": "Limpar {name}?",
+        "body": "Por um momento, {slower}. Depois tudo volta a ser rápido. Nada se perde.",
+        "action": "Limpar",
+        "cancel": "Cancelar"
+      },
+      "empty": {
+        "title": "O cache está vazio",
+        "body": "O servidor o preenche conforme as pessoas usam a plataforma."
+      }
+    },
+    "flags": {
+      "nav": {
+        "title": "Chaves de recursos"
+      },
+      "title": "Chaves de recursos",
+      "description": "Recursos ligados para todos, para algumas pessoas ou só em alguns planos.",
+      "helpLabel": "Mais sobre {name}",
+      "readOnly": "Eles mudam na configuração do projeto, não aqui.",
+      "readOnlyHelp": "Um flag liga um recurso passo a passo: primeiro para a sua equipe, depois para algumas pessoas, depois para todos. Ele fica na configuração para ser revisado como o código e ninguém ligar meio recurso por engano. Peça ao seu desenvolvedor para mudá-lo.",
+      "state": {
+        "off": "Desligado",
+        "everyone": "Ligado",
+        "some": "Para alguns"
+      },
+      "off": "Desligado para todos.",
+      "everyone": "Ligado para todos.",
+      "some": "Ligado para {who}.",
+      "onlyPlans": "Só {count, plural, one {no plano} other {nos planos}} {names}.",
+      "parts": {
+        "roles": "{count, plural, one {a função} other {as funções}} {names}",
+        "people": "{count, plural, one {# pessoa escolhida} other {# pessoas escolhidas}} a dedo",
+        "percentage": "{percent} % das pessoas",
+        "plans": "{count, plural, one {o plano} other {os planos}} {names}"
+      },
+      "empty": {
+        "title": "Nenhum feature flag",
+        "body": "Quando o seu projeto liga um recurso passo a passo, ele aparece aqui com quem o recebe."
+      }
+    }
+  }
+}

@@ -56,29 +56,29 @@ Two things depend on you: the proxy in front has to write `X-Forwarded-Host` its
 
 ## Two tabs of the same browser
 
-Olga owns Acme and Globex. She has Acme open in one tab, and in another one she changes to Globex. The session is one for the whole
-browser, so from that moment it is in Globex, while the first tab still says Acme. If she pressed **Pay** there, what would be
+The owner has two companies, A and B. She has company A open in one tab, and in another one she changes to company B. The session is
+one for the whole browser, so from that moment it is in company B, while the first tab still says company A. If she pressed **Pay** there, what would be
 charged?
 
 **Nothing.** Every page carries written for whom it was drawn: the account, the company and whether it is a support visit. The
 browser sends it with everything that page asks for, and the server compares it with the session **before any code of the app
 runs**. If they are not the same, nothing is written, charged, read or downloaded.
 
-What Olga sees in the first tab, almost always before she touches anything:
+What the owner sees in the first tab, almost always before she touches anything:
 
-> **You switched to Globex in another tab.** This tab still shows Acme.
-> [Back to Acme] [Continue in Globex]
+> **You switched to company B in another tab.** This tab still shows company A.
+> [Back to company A] [Continue in company B]
 
-- **Back to Acme** leaves the page as it was, with what she was typing. Now the other tab is the one that tells her.
-- **Continue in Globex** opens the start page of Globex.
+- **Back to company A** leaves the page as it was, with what she was typing. Now the other tab is the one that tells her.
+- **Continue in company B** opens the start page of company B.
 - If she had already pressed something before the window came out, it adds: «Nothing was done or charged.»
 - The window cannot be closed without choosing: the page under it is of somebody the session is not working for any more.
 - Who works in one company, or an app with no companies, only sees it when the session is closed or another account signs in.
 
-**What if the session is closed in the other tab?** Olga signs out in one tab at the end of the day. The other one, still with Acme on
-it, says so at once:
+**What if the session is closed in the other tab?** The owner signs out in one tab at the end of the day. The other one, still with
+company A on it, says so at once:
 
-> **Your session was closed.** This tab still shows Acme.
+> **Your session was closed.** This tab still shows company A.
 > It was closed in another tab of this browser. Sign in to go on.
 > [Sign in]
 
@@ -88,22 +88,22 @@ page that was left open: without a session, whatever it asks for ends at the sig
 **And if nobody closed it there?** A session also ends by itself after a time without use, and it can be closed from another device. Then the
 window does not say that another tab did it:
 
-> **Your session ended.** This tab still shows Acme.
+> **Your session ended.** This tab still shows company A.
 > Sign in again to go on.
 > [Sign in]
 
 The web tells one from the other with a small cookie (`tenshi_signed_out`, httpOnly, one day, only a `1`): it is written when the session is
 closed from this browser and removed when a new one starts.
 
-| What happened in the other tab                                  | The window says                                                           | She can                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------- |
-| She changed company                                             | «You switched to Globex in another tab»                                   | Go back to Acme, or continue in Globex   |
-| She signed out                                                  | «Your session was closed»                                                 | **Sign in**                              |
-| Nothing: the session ran out, or was closed from another device | «Your session ended»                                                      | **Sign in**                              |
-| Another account signed in                                       | «You signed in as … in another tab»                                       | **Continue** with that account           |
-| A support visit started or ended                                | «You entered Globex as support in another tab», «The support visit ended» | Continue, or go back when it is possible |
-| She is in no company any more                                   | «You are no longer in Acme»                                               | **Continue**                             |
-| The web could not tell what changed                             | «This page is out of date»                                                | **Reload**                               |
+| What happened in the other tab                                  | The window says                                                              | She can                                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| She changed company                                             | «You switched to company B in another tab»                                   | Go back to company A, or continue in company B |
+| She signed out                                                  | «Your session was closed»                                                    | **Sign in**                                    |
+| Nothing: the session ran out, or was closed from another device | «Your session ended»                                                         | **Sign in**                                    |
+| Another account signed in                                       | «You signed in as … in another tab»                                          | **Continue** with that account                 |
+| A support visit started or ended                                | «You entered company B as support in another tab», «The support visit ended» | Continue, or go back when it is possible       |
+| She is in no company any more                                   | «You are no longer in company A»                                             | **Continue**                                   |
+| The web could not tell what changed                             | «This page is out of date»                                                   | **Reload**                                     |
 
 **What do I do for my own screens?** Nothing. A new action, also the ones the generator writes, is behind that door from the first day,
 because the door is in front of all of them and not inside each one. Only a **file to download** needs a word: its address goes through

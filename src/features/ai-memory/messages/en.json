@@ -1,0 +1,99 @@
+{
+  "aiMemory": {
+    "nav": {
+      "memory": "What the AI remembers"
+    },
+    "metaTitle": "What the AI remembers",
+    "page": {
+      "title": "What the AI remembers",
+      "body": "The AI can remember a few things about you from one conversation to the next, like how you like your answers. Only you see them.",
+      "bodyCompany": "The AI can remember a few things about you from one conversation to the next, like how you like your answers. Only you see them, and they stay in {name}.",
+      "switch": "Let the AI remember things about me",
+      "switchHelpLabel": "More about the memory",
+      "switchHelp": "On, the AI reads what it remembers before each answer. Off, it neither reads nor keeps anything; what is here stays until you delete it.",
+      "switchExample": "I prefer short answers in bullet points.",
+      "explicit": "It keeps only what you ask: write “Remember that…” in the chat, or press “Remember this” on a message.",
+      "automatic": "It keeps what you ask, and after some answers it also keeps a short fact it noticed. The chat tells you each time, with Undo. Each look costs a few credits.",
+      "never": "It never keeps passwords, card or identity numbers, emails, phones or health details, and it never shares what it keeps with other people or companies.",
+      "companyOff": "Your company turned the memory off, so the AI neither reads nor keeps anything now. What you kept stays here until you delete it.",
+      "listLabel": "What it remembers",
+      "count": "{count} of {max}",
+      "add": "Add",
+      "edit": "Change",
+      "delete": "Delete",
+      "deleteAll": "Delete everything",
+      "source": {
+        "asked": "You asked",
+        "automatic": "The AI noticed",
+        "edited": "You changed it"
+      }
+    },
+    "empty": {
+      "title": "The AI does not remember anything about you yet",
+      "body": "Example: write “Remember that I prefer short answers” in the chat. Only you see what it keeps; it is never shared with other people or companies."
+    },
+    "form": {
+      "addTitle": "Add a memory",
+      "editTitle": "Change a memory",
+      "label": "What the AI should remember",
+      "helpLabel": "More about what the AI should remember",
+      "help": "One short fact about you or how you like to work. The AI reads it before each answer, in every chat of this company.",
+      "example": "I work in sales and prefer answers in bullet points.",
+      "exampleLabel": "Example",
+      "counter": "{count} of {max} characters",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "confirm": {
+      "deleteTitle": "Delete this memory?",
+      "deleteBody": "The AI will not remember it any more. This cannot be undone.",
+      "deleteAllTitle": "Delete everything the AI remembers?",
+      "deleteAllBody": "The AI forgets the {count, plural, one {# thing} other {# things}} it remembers about you here. This cannot be undone.",
+      "delete": "Delete",
+      "deleteAll": "Delete everything",
+      "cancel": "Cancel"
+    },
+    "done": {
+      "saved": "Saved",
+      "deleted": "Forgotten",
+      "deletedAll": "The AI forgot everything about you here",
+      "on": "The memory is on",
+      "off": "The memory is off"
+    },
+    "refused": {
+      "sensitive": "It looks like private data (a password, a number, an email, a phone or health details), and the AI never keeps that.",
+      "rules": "The rules of your company do not allow it.",
+      "too_long": "It is too long: keep it to {max} characters.",
+      "required": "Write what the AI should remember.",
+      "full": "The memory is full: delete something first.",
+      "off": "The memory is off for you or for this chat."
+    },
+    "chat": {
+      "remember": "Remember this",
+      "rememberTitle": "Remember this",
+      "rememberBody": "Keep only the fact worth remembering. The AI reads it before each answer, in every chat; only you see it.",
+      "remembered": "Remembered: {text}",
+      "undo": "Undo",
+      "undone": "Forgotten: {text}",
+      "cost": "Remembering cost {count, plural, one {# credit} other {# credits}}",
+      "looking": "Looking for something to remember…",
+      "notKept": "Not remembered. {reason}",
+      "manage": "See what the AI remembers",
+      "private": "Do not use the memory in this chat",
+      "privateBadge": "Private chat",
+      "privateHelp": "In this chat the AI neither reads nor keeps anything about you.",
+      "privateHelpLabel": "More about a private chat",
+      "privateFailed": "The chat could not be made private"
+    },
+    "company": {
+      "title": "Memory across conversations",
+      "body": "Each person can let the AI remember a few things about them, like how they like their answers. Only that person sees it: nobody in the company, not even you, can read it.",
+      "switch": "Let people use the memory",
+      "helpLabel": "More about the memory of the company",
+      "help": "Off, the AI neither reads nor keeps anything about anyone in this company. What people kept stays theirs until they delete it.",
+      "explicit": "It keeps only what each person asks.",
+      "automatic": "It keeps what each person asks, and also short facts it notices after some answers (a few credits each time).",
+      "readOnly": "Only who decides what the AI may use can change it."
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "aiMemory": {
+    "nav": {
+      "memory": "Lo que la IA recuerda"
+    },
+    "metaTitle": "Lo que la IA recuerda",
+    "page": {
+      "title": "Lo que la IA recuerda",
+      "body": "La IA puede recordar algunas cosas de ti de una conversación a otra, como la forma en que te gustan las respuestas. Solo tú las ves.",
+      "bodyCompany": "La IA puede recordar algunas cosas de ti de una conversación a otra, como la forma en que te gustan las respuestas. Solo tú las ves, y se quedan en {name}.",
+      "switch": "Dejar que la IA recuerde cosas de mí",
+      "switchHelpLabel": "Más sobre la memoria",
+      "switchHelp": "Encendida, la IA lee lo que recuerda antes de cada respuesta. Apagada, no lee ni guarda nada; lo que hay aquí se queda hasta que lo borres.",
+      "switchExample": "Prefiero respuestas cortas en viñetas.",
+      "explicit": "Solo guarda lo que le pides: escribe «Recuerda que…» en el chat o toca «Recordar esto» en un mensaje.",
+      "automatic": "Guarda lo que le pides y, después de algunas respuestas, también un dato corto que notó. El chat te lo dice cada vez, con Deshacer. Cada revisión cuesta unos pocos créditos.",
+      "never": "Nunca guarda contraseñas, números de tarjeta o de identidad, correos, teléfonos ni datos de salud, y nunca comparte lo que guarda con otras personas ni con otras empresas.",
+      "companyOff": "Tu empresa apagó la memoria, así que la IA no lee ni guarda nada ahora. Lo que guardaste se queda aquí hasta que lo borres.",
+      "listLabel": "Lo que recuerda",
+      "count": "{count} de {max}",
+      "add": "Agregar",
+      "edit": "Cambiar",
+      "delete": "Borrar",
+      "deleteAll": "Borrar todo",
+      "source": {
+        "asked": "Lo pediste",
+        "automatic": "La IA lo notó",
+        "edited": "Lo cambiaste"
+      }
+    },
+    "empty": {
+      "title": "La IA todavía no recuerda nada de ti",
+      "body": "Por ejemplo: escribe «Recuerda que prefiero respuestas cortas» en el chat. Solo tú ves lo que guarda; nunca se comparte con otras personas ni con otras empresas."
+    },
+    "form": {
+      "addTitle": "Agregar un recuerdo",
+      "editTitle": "Cambiar un recuerdo",
+      "label": "Lo que la IA debe recordar",
+      "helpLabel": "Más sobre lo que la IA debe recordar",
+      "help": "Un dato corto sobre ti o sobre cómo te gusta trabajar. La IA lo lee antes de cada respuesta, en todos los chats de esta empresa.",
+      "example": "Trabajo en ventas y prefiero respuestas en viñetas.",
+      "exampleLabel": "Ejemplo",
+      "counter": "{count} de {max} caracteres",
+      "save": "Guardar",
+      "cancel": "Cancelar"
+    },
+    "confirm": {
+      "deleteTitle": "¿Borrar este recuerdo?",
+      "deleteBody": "La IA ya no lo recordará. No se puede deshacer.",
+      "deleteAllTitle": "¿Borrar todo lo que la IA recuerda?",
+      "deleteAllBody": "La IA olvida {count, plural, one {la # cosa} other {las # cosas}} que recuerda de ti aquí. No se puede deshacer.",
+      "delete": "Borrar",
+      "deleteAll": "Borrar todo",
+      "cancel": "Cancelar"
+    },
+    "done": {
+      "saved": "Guardado",
+      "deleted": "Olvidado",
+      "deletedAll": "La IA olvidó todo lo de ti aquí",
+      "on": "La memoria está encendida",
+      "off": "La memoria está apagada"
+    },
+    "refused": {
+      "sensitive": "Parece un dato privado (una contraseña, un número, un correo, un teléfono o un dato de salud), y la IA nunca guarda eso.",
+      "rules": "Las reglas de tu empresa no lo permiten.",
+      "too_long": "Es demasiado largo: déjalo en {max} caracteres.",
+      "required": "Escribe lo que la IA debe recordar.",
+      "full": "La memoria está llena: borra algo primero.",
+      "off": "La memoria está apagada para ti o para este chat."
+    },
+    "chat": {
+      "remember": "Recordar esto",
+      "rememberTitle": "Recordar esto",
+      "rememberBody": "Deja solo el dato que vale la pena recordar. La IA lo lee antes de cada respuesta, en todos los chats; solo tú lo ves.",
+      "remembered": "Recordado: {text}",
+      "undo": "Deshacer",
+      "undone": "Olvidado: {text}",
+      "cost": "Recordar costó {count, plural, one {# crédito} other {# créditos}}",
+      "looking": "Buscando algo que recordar…",
+      "notKept": "No se recordó. {reason}",
+      "manage": "Ver lo que la IA recuerda",
+      "private": "No usar la memoria en este chat",
+      "privateBadge": "Chat privado",
+      "privateHelp": "En este chat la IA no lee ni guarda nada de ti.",
+      "privateHelpLabel": "Más sobre un chat privado",
+      "privateFailed": "No se pudo hacer privado el chat"
+    },
+    "company": {
+      "title": "Memoria entre conversaciones",
+      "body": "Cada persona puede dejar que la IA recuerde algunas cosas de ella, como la forma en que le gustan las respuestas. Solo esa persona lo ve: nadie de la empresa, ni siquiera tú, puede leerlo.",
+      "switch": "Dejar que las personas usen la memoria",
+      "helpLabel": "Más sobre la memoria de la empresa",
+      "help": "Apagada, la IA no lee ni guarda nada de nadie en esta empresa. Lo que cada persona guardó sigue siendo suyo hasta que lo borre.",
+      "explicit": "Solo guarda lo que cada persona pide.",
+      "automatic": "Guarda lo que cada persona pide y también datos cortos que nota después de algunas respuestas (unos pocos créditos cada vez).",
+      "readOnly": "Solo quien decide qué puede usar la IA puede cambiarlo."
+    }
+  }
+}

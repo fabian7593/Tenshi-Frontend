@@ -4,7 +4,7 @@ import type { NavArea, NavEntry } from "@/lib/session";
 /** A menu entry as the browser gets it: plain data (the `visible` rule is a function and stays on the server). */
 export type ShellEntry = Pick<
   NavEntry,
-  "id" | "area" | "labelKey" | "icon" | "href" | "order" | "mobile"
+  "id" | "area" | "labelKey" | "icon" | "href" | "order" | "mobile" | "group"
 > & {
   /** The tabs inside this entry's page: the entry stays lit on them, and the command palette lists them too. */
   pageTabs?: readonly ShellTab[];
@@ -125,6 +125,8 @@ export interface ShellProps {
   actions: ShellActions;
   /** The sidebar starts collapsed to icons (the choice is kept in a cookie). */
   sidebarCollapsed?: boolean;
+  /** The groups of the menu the person folded (`area.group`), kept in a cookie. */
+  foldedGroups?: readonly string[];
   /** The brand of the company when it has one that applies: its logo and name replace the app mark. */
   companyBrand?: ShellCompanyBrand | null;
   /** The client spaces the person may enter through their agency (the switcher lists them apart). */

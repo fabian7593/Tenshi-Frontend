@@ -1,0 +1,74 @@
+{
+  "jobs": {
+    "nav": {
+      "mine": "Mis tareas",
+      "admin": "Tareas en segundo plano"
+    },
+    "kind": {
+      "import": "Importación",
+      "export": "Exportación",
+      "report": "Reporte",
+      "task": "Tarea"
+    },
+    "titled": "{kind}: {title}",
+    "state": {
+      "waiting": "En espera",
+      "working": "En curso",
+      "done": "Lista",
+      "failed": "Falló",
+      "canceled": "Cancelada"
+    },
+    "filter": {
+      "all": "Todas",
+      "waiting": "En espera",
+      "working": "En curso",
+      "done": "Listas",
+      "failed": "Fallidas"
+    },
+    "filterLabel": "Mostrar tareas",
+    "retrying": "Falló y lo intentará otra vez por sí sola en un momento.",
+    "result": "{added, plural, one {# agregada} other {# agregadas}}, {failed, plural, one {# con errores} other {# con errores}}.",
+    "failedNoReason": "No pudo terminar. Inténtalo más tarde, o pide ayuda si sigue fallando.",
+    "downloadErrors": "Descargar las filas con errores",
+    "pagesLabel": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {page} de {pages}",
+    "mine": {
+      "title": "Mis tareas",
+      "description": "Lo que le pediste a la app que haga en segundo plano, como importar un archivo. Sigue aunque salgas de la página.",
+      "emptyTitle": "Todavía no hay tareas",
+      "emptyFilteredTitle": "No hay tareas en este estado",
+      "emptyBody": "Cuando importes un archivo, aparece aquí mientras trabaja y cuando termina.",
+      "emptyAction": "Ir al inicio",
+      "seeAll": "Ver todas las tareas"
+    },
+    "admin": {
+      "title": "Tareas en segundo plano",
+      "description": "Cada tarea que la plataforma corre en segundo plano: importaciones, correos, webhooks. Reintenta las que fallaron.",
+      "emptyTitle": "No hay tareas",
+      "emptyFilteredTitle": "No hay tareas en este estado",
+      "emptyBody": "Las tareas aparecen aquí mientras esperan, mientras corren y cuando terminan.",
+      "seeAll": "Ver todas las tareas",
+      "bySystem": "Iniciada por la plataforma",
+      "by": "Iniciada por {name}",
+      "byIn": "Iniciada por {name} en {company}",
+      "retry": "Reintentar",
+      "cancel": "Cancelar",
+      "retried": "La tarea correrá otra vez.",
+      "canceled": "La tarea se canceló.",
+      "changeFailed": "Eso no funcionó.",
+      "cancelTitle": "¿Cancelar esta tarea?",
+      "cancelBody": "No va a correr. Esto no se puede deshacer.",
+      "cancelConfirm": "Cancelar tarea",
+      "cancelKeep": "Mantenerla",
+      "technical": "Detalles técnicos",
+      "type": "Tipo",
+      "queue": "Cola",
+      "attempts": "Intentos",
+      "attemptsOf": "{done} de {max}",
+      "lastError": "Último error",
+      "noError": "Ninguno"
+    }
+  }
+}

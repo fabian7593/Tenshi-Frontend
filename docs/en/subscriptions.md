@@ -53,7 +53,7 @@ One sentence says how much, when and who pays it. The screen never mixes the two
 | By hand, and late                                     | «$35. You still have to pay it», and until when the access stays                                | **Pay now**                                       |
 | The coupon or the balance covers it all               | «Renews by itself on January 9 and you pay nothing»                                             | No: there is nothing to pay, and no card is asked |
 
-**The saved card failed. What does Olga do?** She presses **Pay now** and pays with another card or another way. Her plan is not late any more and
+**The saved card failed. What does the owner do?** She presses **Pay now** and pays with another card or another way. Her plan is not late any more and
 the old card is not tried again for that period. The next periods follow what she paid with: a card its provider keeps is charged by itself; any other way is paid by hand. If she does nothing, the saved card is tried again on the day the page says. The bank transfer is not offered while a
 try is left: it takes days, and both would be charged.
 
@@ -73,7 +73,7 @@ A company can have money in its favor: the time of a plan it paid and did not us
 $5 in your balance. It comes off your next payment of the plan by itself». It pays plans, not packs of credits, and nobody has to do
 anything: it is a line of the order and of the next charge. Each currency has its own balance.
 
-Example: Olga paid $49 for Agency and went to a smaller plan that is prepaid. The $12 she did not use are her balance, and the next
+Example: the owner paid $49 for Agency and went to a smaller plan that is prepaid. The $12 she did not use are her balance, and the next
 payment says «Your balance − $12».
 
 ## Going up and going down (the rule)
@@ -110,7 +110,7 @@ dialog says so and only has **Close**; it never changes anything without paying.
 Only a price that renews is changed for another one that renews. The other two ways are **bought**: the card says **Choose Agency**, the
 [checkout](checkout.md#what-the-order-says-before-paying) opens, and the plan that is bought takes the place of the one there was.
 
-| What Olga has                | What she buys | What the order says                                                                                            |
+| What the owner has           | What she buys | What the order says                                                                                            |
 | ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
 | Pro by the month, or prepaid | Pro for life  | «It starts today and takes the place of your current plan. What you have not used of it stays in your balance» |
 | Basic for life               | Pro           | «It starts today and takes the place of the plan you have for life. That payment is not given back»            |

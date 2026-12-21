@@ -52,7 +52,7 @@ Una frase dice cuánto, cuándo y quién lo paga. La pantalla nunca mezcla las d
 | A mano, y atrasado                                     | «$35. Te falta pagarlo», y hasta cuándo conserva el acceso                                             | **Pagar ahora**                              |
 | El cupón o el saldo lo cubre todo                      | «Se renueva solo el 9 de enero y no pagas nada»                                                        | No: no hay nada que pagar ni se pide tarjeta |
 
-**La tarjeta guardada falló. ¿Qué hace Olga?** Pulsa **Pagar ahora** y paga con otra tarjeta o de otra forma. Su plan deja de estar atrasado y la
+**La tarjeta guardada falló. ¿Qué hace la dueña?** Pulsa **Pagar ahora** y paga con otra tarjeta o de otra forma. Su plan deja de estar atrasado y la
 tarjeta vieja no se prueba más para ese periodo. Los próximos periodos siguen la forma con que pagó: una tarjeta que su proveedor guarda se cobra sola; cualquier otra forma se paga a mano. Si no hace nada, la tarjeta guardada se prueba otra vez el día que dice la página. La transferencia no se
 ofrece mientras quede un intento: tarda días y se cobrarían las dos.
 
@@ -72,7 +72,7 @@ Una empresa puede tener dinero a favor: el tiempo de un plan que pagó y no usó
 descuenta solo de tu próximo pago del plan». Paga planes, no paquetes de créditos, y nadie tiene que hacer nada: es una línea del pedido y
 del próximo cobro. Cada moneda tiene su propio saldo.
 
-Ejemplo: Olga pagó $49 por Agency y pasó a un plan menor que se paga por adelantado. Los $12 que no usó son su saldo, y el próximo pago
+Ejemplo: la dueña pagó $49 por Agency y pasó a un plan menor que se paga por adelantado. Los $12 que no usó son su saldo, y el próximo pago
 dice «Saldo a favor − $12».
 
 ## Subir y bajar (la regla)
@@ -109,7 +109,7 @@ dice y solo tiene **Cerrar**; nunca cambia nada sin pagar.
 Solo un precio que se renueva se cambia por otro que se renueva. Las otras dos formas se **compran**: la tarjeta dice **Elegir Agency**, se
 abre el [checkout](checkout.md#lo-que-dice-el-pedido-antes-de-pagar) y el plan comprado reemplaza al que había.
 
-| Qué tiene Olga                | Qué compra       | Qué dice el pedido                                                                        |
+| Qué tiene la dueña            | Qué compra       | Qué dice el pedido                                                                        |
 | ----------------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
 | Pro por mes, o por adelantado | Pro para siempre | «Empieza hoy y reemplaza tu plan actual. Lo que no usaste de él queda como saldo a favor» |
 | Basic para siempre            | Pro              | «Empieza hoy y reemplaza el plan que tienes para siempre. Ese pago no se devuelve»        |

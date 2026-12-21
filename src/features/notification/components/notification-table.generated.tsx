@@ -25,14 +25,14 @@ export function NotificationTable({
   const t = useTranslations("notification");
   const columns: DataColumn<NotificationRow>[] = [
     {
-      id: "code",
-      header: t("columns.code"),
-      sortKey: "code",
+      id: "subject",
+      header: t("columns.subject"),
+      sortKey: "subject",
       fixed: true,
       card: "title",
       cell: (row) => (
         <>
-          {row.code ?? ""}
+          {row.subject ?? ""}
           {row.is_system === true ? (
             <Badge tone="accent" className="ms-2">
               {t("protected")}
@@ -42,25 +42,21 @@ export function NotificationTable({
       ),
     },
     {
-      id: "language",
-      header: t("columns.language"),
-      sortKey: "language",
-      priority: 2,
-      cell: (row) => row.language ?? "",
-    },
-    {
-      id: "subject",
-      header: t("columns.subject"),
-      sortKey: "subject",
-      priority: 3,
-      cell: (row) => row.subject ?? "",
-    },
-    {
       id: "type",
       header: t("columns.type"),
       sortKey: "type",
-      priority: 4,
-      cell: (row) => row.type ?? "",
+      priority: 2,
+      cell: (row) =>
+        row.type === null || row.type === undefined || row.type === ""
+          ? t("values.none")
+          : t(`values.type.${row.type}`),
+    },
+    {
+      id: "language",
+      header: t("columns.language"),
+      sortKey: "language",
+      priority: 3,
+      cell: (row) => row.language ?? "",
     },
   ];
   return (

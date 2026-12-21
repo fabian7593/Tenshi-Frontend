@@ -4,6 +4,7 @@ import type { NavEntry } from "@/lib/session";
 export const rolesNav: NavEntry[] = [
   {
     id: "platform.roles",
+    group: "people",
     area: "platform",
     labelKey: "roles.nav.title",
     icon: "shield",

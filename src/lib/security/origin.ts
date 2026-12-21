@@ -11,6 +11,11 @@ export interface OriginCheckOptions {
    */
   expectedOrigin: string | null;
   production: boolean;
+  /**
+   * The one method the route takes: `POST` (the default), or `PATCH` for the parts of an upload of the tray (spec 130,
+   * d5), which send bytes and keep the offset of the protocol of resumable uploads.
+   */
+  method?: "POST" | "PATCH";
 }
 
 export type OriginDecision =
@@ -18,11 +23,12 @@ export type OriginDecision =
   | { allowed: false; status: 403 | 405; reason: "method" | "origin" | "fetch_site" };
 
 /**
- * Rules for route handlers that change data (specs/020-security.md section 3): only POST, `Origin` equal to the
- * origin of the site of the request, and `Sec-Fetch-Site: same-origin` (a missing header is refused in production).
+ * Rules for route handlers that change data (specs/020-security.md section 3): only POST (or the one method the route
+ * names), `Origin` equal to the origin of the site of the request, and `Sec-Fetch-Site: same-origin` (a missing header
+ * is refused in production).
  */
 export function checkOrigin(input: OriginCheckInput, options: OriginCheckOptions): OriginDecision {
-  if (input.method.toUpperCase() !== "POST")
+  if (input.method.toUpperCase() !== (options.method ?? "POST"))
     return { allowed: false, status: 405, reason: "method" };
   if (options.expectedOrigin === null || input.origin !== options.expectedOrigin)
     return { allowed: false, status: 403, reason: "origin" };
@@ -47,6 +53,6 @@ export function guardRouteHandler(request: Request, options: OriginCheckOptions)
     options,
   );
   if (decision.allowed) return null;
-  const headers = decision.status === 405 ? { Allow: "POST" } : undefined;
+  const headers = decision.status === 405 ? { Allow: options.method ?? "POST" } : undefined;
   return new Response(null, { status: decision.status, headers });
 }

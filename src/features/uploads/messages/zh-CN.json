@@ -1,0 +1,74 @@
+{
+  "uploads": {
+    "nav": {
+      "files": "文件"
+    },
+    "tray": {
+      "title": "上传",
+      "uploading": "{count, plural, other {正在上传 # 个文件}}",
+      "allDone": "全部上传完成",
+      "sent": "{sent} / {size}",
+      "paused": "已暂停。会从停下的地方继续。",
+      "needsFile": "页面已重新加载。请再次选择此文件，从停下的地方继续。",
+      "notSame": "这是另一个文件。请选择 {name} 以继续。",
+      "done": "已上传",
+      "progressOf": "{name} 的上传",
+      "pause": "暂停",
+      "resume": "继续",
+      "choose": "选择文件",
+      "cancel": "取消",
+      "dismiss": "关闭",
+      "hide": "隐藏上传",
+      "show": "显示上传",
+      "cancelTitle": "取消此上传？",
+      "cancelBody": "{name} 已发送的部分将被删除。你之后可以再次上传。",
+      "cancelConfirm": "取消上传",
+      "cancelKeep": "继续上传",
+      "problem": {
+        "too-big": "此文件超过了你的套餐允许的大小。请选择更小的文件。",
+        "off": "上传功能目前已关闭。请稍后再试。",
+        "gone": "此上传已过期。请重新上传文件。",
+        "failed": "上传已中断。请检查网络连接后重新上传文件。"
+      }
+    },
+    "files": {
+      "title": "文件",
+      "description": "平台文件占用的空间、谁用得最多，以及文件的限制。",
+      "used": "已用空间",
+      "usedCaption": "保存在{where}",
+      "provider": {
+        "local": "此服务器上",
+        "s3": "云存储中"
+      },
+      "files": "已保存的文件",
+      "inProgress": "进行中的上传",
+      "inProgressCaption": "目前已接收 {size}",
+      "owners": {
+        "title": "谁用得最多",
+        "help": "文件占用空间最多的公司（在没有公司的应用中为个人）。",
+        "empty": "还没有文件。",
+        "noCompanyName": "未命名的公司",
+        "noPersonName": "未命名的用户",
+        "usage": "{size}，{files, plural, other {# 个文件}}"
+      },
+      "limits": {
+        "title": "限制",
+        "help": "每次上传都必须遵守的规则。套餐可以允许更大的文件。",
+        "largest": "最大文件（套餐未规定时）",
+        "parts": "每个分片的大小",
+        "inParts": "分片发送",
+        "fromSize": "{size} 及以上的文件",
+        "unfinished": "未完成的上传在多久后删除",
+        "hours": "{hours, plural, other {# 小时}}",
+        "previewRows": "导入前检查的行数",
+        "errorsKept": "每次导入保留的错误行数",
+        "where": "这些限制在项目配置中设置。"
+      },
+      "plans": {
+        "title": "各套餐的最大文件",
+        "help": "每个套餐可以允许不同的最大文件。没有自身限制的套餐使用通用限制。",
+        "default": "通用限制（{size}）"
+      }
+    }
+  }
+}

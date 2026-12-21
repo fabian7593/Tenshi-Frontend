@@ -52,6 +52,15 @@ export interface ProxyDeps {
   providers?: () => Promise<readonly OfferedProvider[]>;
   /** Whose address the request came to (specs/020-security.md, section 8). Missing: every address is the main one. */
   site?: (headers: Headers) => Promise<Site>;
+  /**
+   * Spec 130 (5.10): the pages of the chat for the customers of a company may be framed by its websites, and its script
+   * loaded by them. Null: the strict headers stay. Missing or failing: the strict headers stay.
+   */
+  embed?: (request: {
+    pathname: string;
+    method: string;
+    clientIp: string | undefined;
+  }) => Promise<{ frameAncestors: readonly string[] | null; crossOrigin: boolean } | null>;
 }
 
 /** Headers that only the proxy may set: a copy that came with the request is never trusted. */
@@ -172,6 +181,16 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
       extra = null;
     }
   }
+  const embed =
+    deps.embed === undefined
+      ? null
+      : await deps
+          .embed({
+            pathname,
+            method: request.method,
+            clientIp: clientIpFrom(request.headers, config.trustedProxyHops),
+          })
+          .catch(() => null);
   const security = buildSecurityHeaders({
     nonce,
     production: config.production,
@@ -179,6 +198,9 @@ export async function handleProxy(request: NextRequest, deps: ProxyDeps): Promis
     // The names under the domain of a company are not ours to decide about
     hstsSubDomains: site.kind === "main",
     extra,
+    ...(embed === null
+      ? {}
+      : { frameAncestors: embed.frameAncestors, crossOriginResource: embed.crossOrigin }),
   });
 
   const requestHeaders = new Headers(request.headers);

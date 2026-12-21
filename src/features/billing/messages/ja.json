@@ -677,7 +677,9 @@
         "ai_agents": "あなたに代わって働くエージェント",
         "ai_complete": "AI によるフォーム入力",
         "ai_search": "意味で検索",
-        "ai_share": "会社との会話の共有"
+        "ai_share": "会社との会話の共有",
+        "webhooks": "他のツールへのイベント送信（Webhook）",
+        "customer_chat": "あなたのウェブサイトで顧客向けチャット"
       },
       "saving": "{percent}%お得 · 月あたり{price}",
       "savingPerson": "{percent}%お得 · 1人あたり月{price}"

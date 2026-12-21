@@ -677,7 +677,9 @@
         "ai_agents": "Agentes que trabalham por você",
         "ai_complete": "Formulários preenchidos com IA",
         "ai_search": "Busca por significado",
-        "ai_share": "Conversas compartilhadas com sua empresa"
+        "ai_share": "Conversas compartilhadas com sua empresa",
+        "webhooks": "Avisos automáticos para suas outras ferramentas (webhooks)",
+        "customer_chat": "Um chat para seus clientes no seu site"
       },
       "saving": "Economize {percent}% · {price} por mês",
       "savingPerson": "Economize {percent}% · {price} por pessoa por mês"

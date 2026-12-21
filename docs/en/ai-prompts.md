@@ -42,7 +42,7 @@ You run the platform. Your customers say that the answers of the chat are too lo
 | **Active**         | It answers everybody, or everybody who is not in the test | No: write a new version from it     |
 | **In the history** | It was published before. You can publish it again         | No                                  |
 
-In the history, each version says who published it and when ("Published by Sofía Núñez, Dec 12"), and a draft says who wrote it. The
+In the history, each version says who published it and when ("Published by _an admin_, Dec 12"), and a draft says who wrote it. The
 ones that came with the app have no name.
 
 ## Which one do I choose?

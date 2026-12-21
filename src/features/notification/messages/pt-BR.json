@@ -10,7 +10,7 @@
     "no": "Não",
     "empty": {
       "title": "Ainda não há nada aqui",
-      "body": "Nada corresponde a estes filtros."
+      "body": "Aqui ficam os textos que a sua plataforma envia, no sino e por email. Crie um, ou mude os filtros."
     },
     "columns": {
       "code": "Código",
@@ -195,6 +195,15 @@
       "retry": "Tentar de novo",
       "list": "Suas notificações",
       "choose": "Escolher o que receber"
+    },
+    "values": {
+      "none": "—",
+      "type": {
+        "GENERAL": "Geral",
+        "SYSTEM": "Sistema",
+        "SECURITY": "Segurança",
+        "BILLING": "Cobrança"
+      }
     }
   }
 }

@@ -8,6 +8,7 @@ import type { NavEntry } from "@/lib/session";
 export const metricsNav: NavEntry[] = [
   {
     id: "platform.metrics",
+    group: "business",
     area: "platform",
     labelKey: "metrics.nav",
     icon: "chart",

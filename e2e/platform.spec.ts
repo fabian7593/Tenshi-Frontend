@@ -231,14 +231,16 @@ test.describe("generated feature: notification", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/notification");
     await expect(page.getByRole("heading", { name: "Notification", level: 1 })).toBeVisible();
-    await expect(page.getByRole("cell", { name: /^notice_01/ })).toBeVisible();
+    // The list shows the subject, the type and the language: never the code (nothing technical on screen)
+    await expect(page.getByRole("cell", { name: /^Subject 1\b/ })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^notice_01/ })).toHaveCount(0);
     await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
   });
 
   test("a client does not see the screen", async ({ page }) => {
     await signIn(page, USERS.client);
     await open(page, "/platform/notification");
-    await expect(page.getByText("notice_01", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("cell", { name: /^Subject 1\b/ })).toHaveCount(0);
   });
 
   test("with one active language, creates, shows, edits and deletes a record in the generated screens", async ({
@@ -274,9 +276,10 @@ test.describe("generated feature: notification", () => {
     await expect(page).toHaveURL(/\/platform\/notification$/);
     await expect(page.getByText("Showing 1 to 13 of 13")).toBeVisible();
 
-    // Detail: every field of the contract
+    // Detail: every field of the contract, under its subject
     await open(page, "/platform/notification/13");
-    await expect(page.getByRole("heading", { name: "notice_new", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welcome", level: 1 })).toBeVisible();
+    await expect(page.getByText("notice_new", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Hello there")).toBeVisible();
 
     // Edit
@@ -285,7 +288,8 @@ test.describe("generated feature: notification", () => {
     await page.getByLabel("Subject", { exact: true }).fill("Welcome back");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(/\/platform\/notification\/13$/);
-    await expect(page.getByText("Welcome back")).toBeVisible();
+    // The new subject is the title of the page now
+    await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
 
     // Delete, asking first: cancelling keeps it, confirming removes it
     await page.getByRole("button", { name: "Delete" }).click();
@@ -297,17 +301,17 @@ test.describe("generated feature: notification", () => {
     await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(page).toHaveURL(/\/platform\/notification$/);
     await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
-    await expect(page.getByRole("cell", { name: "notice_new", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("cell", { name: /^Welcome back\b/ })).toHaveCount(0);
   });
 
   test("a user who can only read has no create, edit or delete", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.reader);
     await open(page, "/platform/notification");
-    await expect(page.getByRole("cell", { name: /^notice_01/ })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^Subject 1\b/ })).toBeVisible();
     await expect(page.getByRole("link", { name: "New notification" })).toHaveCount(0);
     await open(page, "/platform/notification/1");
-    await expect(page.getByRole("heading", { name: "notice_01", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Subject 1\b/, level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
     await open(page, "/platform/notification/new");

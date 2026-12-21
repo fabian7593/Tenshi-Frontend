@@ -16,6 +16,8 @@ export const PLAN_INTENT_COOKIE = "tenshi_plan";
 export const PLAN_INTENT_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 /** "1" when the person collapsed the sidebar to icons (a plain cookie: it holds no secret). */
 export const SIDEBAR_COOKIE = "tenshi_sidebar";
+/** The groups of the menu the person folded (`area.group`, comma separated; a plain cookie: it holds no secret). */
+export const NAV_FOLDED_COOKIE = "tenshi_nav_folded";
 /** The company and closing date whose closing notice the person hid (one cookie per company; ends on the closing day). */
 export const CLOSING_HIDDEN_COOKIE = "tenshi_closing_hidden";
 /**

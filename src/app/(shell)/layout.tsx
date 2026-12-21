@@ -11,6 +11,7 @@ import {
   type ShellOrganization,
   type ShellTheme,
 } from "@/components/shell";
+import { foldedGroupsOf } from "@/components/shell/nav-groups";
 import {
   setPreferenceAction,
   signOutAction,
@@ -36,6 +37,7 @@ import {
 } from "@/features/organizations";
 import { AiSearch, hasAiSearch } from "@/features/ai-search";
 import { AppNotices, NeedSheet } from "@/features/notices";
+import { UploadTray } from "@/features/uploads";
 import { AgencyStrip, agencyStrip, enterClientAction } from "@/features/agency";
 import { clientsTabsShow, listEnterable } from "@/features/agency/server";
 import { currentCompanySite } from "@/features/site/server";
@@ -53,7 +55,7 @@ import {
   tabsOf,
   type NavEntry,
 } from "@/lib/session";
-import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
+import { NAV_FOLDED_COOKIE, SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/session/cookies";
 import { frontendConfig, publicConfig } from "../../../tenshi-web.config";
 
 const actions: ShellActions = {
@@ -146,7 +148,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   );
 
   // Plain data only: the `visible` rule of an entry is a function and stays on the server
-  const toShell = ({ id, area, labelKey, icon, href, order, mobile }: NavEntry): ShellEntry => ({
+  const toShell = ({
     id,
     area,
     labelKey,
@@ -154,6 +156,16 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     href,
     order,
     mobile,
+    group,
+  }: NavEntry): ShellEntry => ({
+    id,
+    area,
+    labelKey,
+    icon,
+    href,
+    order,
+    mobile,
+    ...(group === undefined ? {} : { group }),
     pageTabs: tabsOf(nav, { id }, context).map((tab) => ({
       id: tab.id,
       labelKey: tab.labelKey,
@@ -221,6 +233,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
           cookieStore.get(SIDEBAR_COOKIE)?.value === undefined
             ? frontendConfig.LAYOUT.SIDEBAR.START_COLLAPSED
             : cookieStore.get(SIDEBAR_COOKIE)?.value === "1",
+        foldedGroups: foldedGroupsOf(cookieStore.get(NAV_FOLDED_COOKIE)?.value),
       }}
     >
       <BrandStyle
@@ -248,6 +261,8 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
             each page calls `requireContext`, which sends the person to `/accept-terms` before it runs, on the server */}
         <PageMarkProvider value={markOf(session)}>{children}</PageMarkProvider>
         <OtherTabDialog companyName={context.organization?.name ?? null} />
+        {/* The uploads on their way, in a corner of every page (only with the module uploads on) */}
+        {context.modules.has("uploads") ? <UploadTray /> : null}
       </SupportModeProvider>
     </AppShell>
   );

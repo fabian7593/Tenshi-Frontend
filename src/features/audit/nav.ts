@@ -3,6 +3,7 @@ import type { NavEntry } from "@/lib/session";
 export const auditNav: NavEntry[] = [
   {
     id: "platform.audit",
+    group: "operations",
     area: "platform",
     labelKey: "audit.nav.title",
     icon: "scroll",

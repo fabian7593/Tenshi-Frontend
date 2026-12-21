@@ -1,0 +1,161 @@
+{
+  "webhooks": {
+    "nav": "Webhook",
+    "title": "Webhook",
+    "subtitle": {
+      "organization": "会社で起きたことを、スプレッドシート、チャットチャンネル、自社のサーバーなど、ほかのツールに送ります。",
+      "platform": "すべての会社で起きたことを、あなたのツールに送ります。この送信先はあなただけに表示されます。",
+      "personal": "アカウントで起きたことを、スプレッドシート、チャットチャンネル、自分のサーバーなど、ほかのツールに送ります。"
+    },
+    "empty": {
+      "title": "このアプリをほかのツールとつなぐ",
+      "description": "Webhook は自動の通知です。ここで何かが起きると、選んだアドレスに送られ、そのツールが残りを行います。",
+      "examplesTitle": "たとえば",
+      "sheet": "支払いが届いたら、Zapier、Make、n8n でスプレッドシートに新しい行を追加。",
+      "chat": "誰かがチームに参加したら、Slack などのチャットチャンネルにメッセージを送信。",
+      "server": "自社のサーバーで、出来事に合わせてシステムを更新。"
+    },
+    "add": "送信先を追加",
+    "limit": "送信先 {used} / {max}",
+    "limitReached": "ここでの送信先は上限に達しました。追加するには 1 つ削除してください。",
+    "notInPlan": {
+      "title": "Webhook はご利用のプランに含まれていません",
+      "description": "プランを変更すると、ここで起きたことをほかのツールに送れます。送信先は残りますが、それまでは何も送られません。",
+      "changePlan": "プランを変更"
+    },
+    "card": {
+      "options": "「{name}」のオプション",
+      "receives": "「{name}」に送信",
+      "allEvents": "すべてのイベント",
+      "events": "{count, plural, other {# 件のイベント}}",
+      "deliveries": "配信履歴",
+      "test": "テストを送信",
+      "edit": "編集",
+      "secret": "シークレットを変更",
+      "delete": "削除",
+      "resume": "再開",
+      "pausedByItself": "{count, plural, other {# 回}}続けて配信が届かなかったため、自動で一時停止しました。アドレスがまだ使えるか確認し、テストを送ってから再開してください。",
+      "failingHelp": "最近の配信が届いていません。再試行されますが、続く場合は自動で一時停止します。"
+    },
+    "state": {
+      "working": "正常",
+      "failing": "{date} から失敗中",
+      "paused": "一時停止中",
+      "paused_by_itself": "自動で一時停止"
+    },
+    "steps": {
+      "label": "送信先を追加する手順",
+      "where": "送信先",
+      "what": "内容",
+      "test": "テスト"
+    },
+    "form": {
+      "addTitle": "送信先を追加",
+      "editTitle": "「{name}」を編集",
+      "url": "アドレス",
+      "urlHelpLabel": "アドレスについて",
+      "urlHelp": "通知を受け取るために、ほかのツールが用意するアドレスです。Zapier ではトリガー「Webhooks by Zapier, Catch Hook」、Make では「Custom webhook」、n8n では「Webhook」ノードです。",
+      "urlExample": "https://hooks.zapier.com/hooks/catch/123/abc",
+      "exampleLabel": "例",
+      "urlPlaceholder": "https://",
+      "name": "名前",
+      "nameHelpLabel": "名前について",
+      "nameHelp": "どれかわかるようにするためのものです。あなたと、この送信先を管理する人だけに表示されます。",
+      "nameExample": "売上スプレッドシート",
+      "nameHint": "任意",
+      "events": "送る内容",
+      "eventsHelpLabel": "イベントについて",
+      "eventsHelp": "この送信先が受け取る内容を選びます。「すべてのイベント」は、あとから追加されるものも送ります。",
+      "all": "すべてのイベント",
+      "allHint": "このリストのすべてと、あとから追加されるもの。",
+      "other": "その他",
+      "problem": {
+        "empty": "ほかのツールが用意したアドレスを貼り付けてください。",
+        "invalid": "Web アドレスではありません。https:// で始まります",
+        "too_long": "アドレスが長すぎます。",
+        "events": "イベントを 1 つ以上選んでください。"
+      },
+      "next": "次へ",
+      "back": "戻る",
+      "cancel": "キャンセル",
+      "create": "保存して続ける",
+      "save": "変更を保存",
+      "saved": "変更を保存しました",
+      "done": "完了"
+    },
+    "secret": {
+      "title": "「{name}」の新しいシークレット",
+      "label": "シークレット",
+      "helpLabel": "シークレットについて",
+      "help": "各通知がこのアプリから届いたものか、サーバーが確認するために使います。Zapier、Make、n8n などのツールには不要です。",
+      "once": "今コピーしてください。表示されるのはこの 1 回だけです。",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "confirmTitle": "「{name}」のシークレットを変更しますか？",
+      "confirmBody": "現在のシークレットはすぐに使えなくなります。通知を確認する側は新しいものを使う必要があります。",
+      "confirm": "シークレットを変更"
+    },
+    "test": {
+      "intro": "テストの通知を送り、アドレスが受け取れるか確認します。",
+      "send": "テストを送信",
+      "sending": "テストを送信しています…",
+      "arrived": "テストが届きました。送信先の準備ができています。",
+      "notArrived": "テストが届きませんでした：{reason}",
+      "waiting": "まだ応答を待っています。少ししてから配信履歴を確認してください。"
+    },
+    "result": {
+      "succeeded": "届きました",
+      "pending": "順番待ち",
+      "retrying": "再試行中",
+      "failed": "届きませんでした",
+      "canceled": "未送信"
+    },
+    "reason": {
+      "answered_error": "アドレスがエラーを返しました。ほかのツールを確認してください。",
+      "blocked": "そのアドレスは使えません。公開されたアドレスを使ってください。",
+      "timeout": "アドレスの応答に時間がかかりすぎました。",
+      "not_found": "そのアドレスは存在しません。正しく入力されているか確認してください。",
+      "refused": "アドレスが接続を拒否しました。",
+      "unreachable": "アドレスに接続できませんでした。",
+      "canceled": "送信前に送信先が一時停止または削除されました。",
+      "unknown": "問題が発生しました。少ししてからもう一度お試しください。"
+    },
+    "deliveries": {
+      "title": "「{name}」の配信履歴",
+      "description": "最近数日に送られた内容です。新しい順に表示します。",
+      "empty": "まだ何も送られていません。テストを送るとここに表示されます。",
+      "testEvent": "テスト",
+      "attempts": "{count, plural, other {# 回試行}}",
+      "again": "再送信",
+      "againLabel": "{date} の「{event}」を再送信",
+      "queued": "再送信しました",
+      "pausedHint": "再送信するには送信先を再開してください。",
+      "technical": "技術的な詳細",
+      "code": "応答コード",
+      "duration": "時間",
+      "durationValue": "{ms} ミリ秒",
+      "eventId": "イベント ID",
+      "sent": "送った内容",
+      "answer": "返ってきた内容",
+      "loadError": "配信履歴を読み込めませんでした。もう一度お試しください。"
+    },
+    "pause": {
+      "paused": "一時停止しました。何も送られません",
+      "resumed": "再開しました"
+    },
+    "delete": {
+      "title": "「{name}」を削除しますか？",
+      "body": "このアドレスには今後何も送られず、履歴も削除されます。元に戻せません。",
+      "confirm": "削除",
+      "done": "送信先を削除しました"
+    },
+    "created": "送信先を追加しました",
+    "errors": {
+      "not_in_plan": "ご利用のプランに Webhook は含まれていません。使うにはプランを変更してください。",
+      "paused": "送信先は一時停止中です。先に再開してください。",
+      "limit_reached": "ここでの送信先は上限に達しました。追加するには 1 つ削除してください。",
+      "invalid_url": "そのアドレスは使えません。https:// で始まる公開アドレスを使ってください",
+      "invalid_events": "選んだイベントの一部は利用できなくなりました。もう一度選んでください。"
+    }
+  }
+}

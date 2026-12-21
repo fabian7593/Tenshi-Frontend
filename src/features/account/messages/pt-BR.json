@@ -190,7 +190,18 @@
       },
       "always": "Sempre",
       "switch": "{topic}: {channel}",
-      "failed": "Não foi possível salvar. Tente novamente."
+      "failed": "Não foi possível salvar. Tente novamente.",
+      "why": {
+        "label": "Por que {topic} sempre chega por {channel}",
+        "security": "Um novo acesso ou uma senha alterada podem significar que outra pessoa entrou na sua conta, por isso esses emails sempre chegam.",
+        "payments": "Um pagamento que falha ou precisa de você pode parar o seu serviço, por isso sempre aparece no app. Você escolhe se também chega por email.",
+        "plan": "Um plano que termina ou muda altera o que você pode usar, por isso sempre aparece no app.",
+        "credits": "Créditos que acabam ou vencem param o que os usa, por isso sempre aparece no app.",
+        "companies": "Uma mudança no seu acesso a uma empresa muda o que você pode ver e fazer, por isso sempre aparece no app.",
+        "platform_payments": "Alguém da plataforma precisa cuidar desses pagamentos, por isso sempre aparecem no app.",
+        "platform_ai": "Quando um provedor de IA para de funcionar, alguém da plataforma precisa agir, por isso sempre aparece no app.",
+        "other": "Este aviso é importante para a sua conta, por isso sempre chega assim."
+      }
     }
   }
 }

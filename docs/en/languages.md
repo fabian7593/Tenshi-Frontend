@@ -25,7 +25,7 @@ The first of these that exists wins:
 3. **The language of the browser** (`Accept-Language`).
 4. **The default one** (`I18N.DEFAULT_LOCALE`).
 
-**Example.** Yui opens your SaaS in Tokyo. Her browser asks for Japanese, so the price page and the sign-up are in Japanese. She
+**Example.** A person in Tokyo opens your SaaS. Her browser asks for Japanese, so the price page and the sign-up are in Japanese. She
 creates the account: the web tells the backend `ja`, so the email that confirms it is in Japanese too. Months later she works from a
 hotel computer in English: the sign-in page is in English, and once she is in, everything is in Japanese.
 

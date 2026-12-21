@@ -12,6 +12,10 @@ export interface HeaderOptions {
   hstsSubDomains?: boolean;
   /** Extra sources of a payment provider (the routes of the checkout only). */
   extra?: CspOptions["extra"];
+  /** The websites that may frame this page (`/c/<key>`); without them no page may be framed. */
+  frameAncestors?: readonly string[] | null;
+  /** Other websites may load this answer (the script of the chat, `/c/widget.js`). */
+  crossOriginResource?: boolean;
 }
 
 export const PERMISSIONS_POLICY = [
@@ -39,14 +43,18 @@ export function buildSecurityHeaders(options: HeaderOptions): Record<string, str
       development: !options.production,
       upgradeInsecure: options.production && options.secureOrigin,
       extra: options.extra ?? null,
+      frameAncestors: options.frameAncestors ?? null,
     }),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": PERMISSIONS_POLICY,
     "Cross-Origin-Opener-Policy": "same-origin",
-    "Cross-Origin-Resource-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy":
+      options.crossOriginResource === true ? "cross-origin" : "same-origin",
   };
+  // An old browser reads only this header, and DENY would win over the websites of `frame-ancestors`
+  if (options.frameAncestors?.length) delete headers["X-Frame-Options"];
   if (options.production && options.secureOrigin)
     headers["Strict-Transport-Security"] = options.hstsSubDomains === false ? HSTS_AGE : HSTS_VALUE;
   return headers;

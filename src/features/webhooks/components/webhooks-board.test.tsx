@@ -1,0 +1,214 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderIntl } from "../../../../test/render";
+import type { DestinationView, WebhooksView } from "../rules";
+
+/** Phase 4, the webhooks screen: empty with examples, the three steps of a new destination, states, plan. */
+
+const { create, update, remove, rotate, test, delivery, deliveries, again, refresh } = vi.hoisted(
+  () => ({
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    rotate: vi.fn(),
+    test: vi.fn(),
+    delivery: vi.fn(),
+    deliveries: vi.fn(),
+    again: vi.fn(),
+    refresh: vi.fn(),
+  }),
+);
+vi.mock("../actions/webhooks", () => ({
+  createDestinationAction: create,
+  updateDestinationAction: update,
+  deleteDestinationAction: remove,
+  rotateSecretAction: rotate,
+  sendTestAction: test,
+  deliveryAction: delivery,
+  deliveriesAction: deliveries,
+  sendAgainAction: again,
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn() }),
+}));
+
+import { WebhooksBoard } from "./webhooks-board";
+
+const destination = (over: Partial<DestinationView> = {}): DestinationView => ({
+  id: 7,
+  url: "https://hooks.zapier.com/hooks/catch/1/abc",
+  description: "Sales sheet",
+  events: ["payment.succeeded"],
+  active: true,
+  state: "working",
+  failures: 0,
+  failingSince: null,
+  createdAt: "2026-12-01T10:00:00.000Z",
+  ...over,
+});
+const view = (over: Partial<WebhooksView> = {}): WebhooksView => ({
+  space: "organization",
+  state: "on",
+  limits: { max: 10, used: 0, pauseAfter: 20 },
+  groups: [
+    { key: "payments", name: "Payments" },
+    { key: "team", name: "Team" },
+  ],
+  events: [
+    {
+      name: "payment.succeeded",
+      group: "payments",
+      title: "A payment was approved",
+      description: "Money arrived.",
+      example: "{}",
+    },
+    {
+      name: "organization.member_added",
+      group: "team",
+      title: "Someone joined the team",
+      description: "A person became a member.",
+      example: "{}",
+    },
+  ],
+  destinations: [],
+  ...over,
+});
+const sentTest = {
+  id: 40,
+  event: "webhook.ping",
+  status: "pending",
+  reason: null,
+  attempts: 0,
+  responseCode: null,
+  durationMs: null,
+  eventId: "evt_1",
+  payload: "{}",
+  responseBody: null,
+  createdAt: "2026-12-01T10:00:00.000Z",
+  deliveredAt: null,
+};
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("the webhooks screen", () => {
+  it("empty, it says what it is for, with three examples and one button", () => {
+    renderIntl(<WebhooksBoard view={view()} platform={false} billing />);
+    expect(screen.getByText("Connect this app to your other tools")).toBeInTheDocument();
+    expect(within(screen.getByTestId("webhook-examples")).getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: "Add a destination" })).toHaveLength(1);
+  });
+
+  it("adds a destination in three steps: where, what, test; the secret is shown once", async () => {
+    create.mockResolvedValue({
+      ok: true,
+      value: { destination: destination(), secret: "whsec_abc" },
+    });
+    test.mockResolvedValue({ ok: true, value: sentTest });
+    delivery.mockResolvedValue({
+      ok: true,
+      value: { ...sentTest, status: "failed", reason: "answered_error", attempts: 1 },
+    });
+    const { user } = renderIntl(<WebhooksBoard view={view()} platform={false} billing />);
+    await user.click(screen.getByTestId("webhook-add"));
+    const dialog = screen.getByRole("dialog");
+    // Where: the address is checked before going on
+    await user.click(within(dialog).getByTestId("webhook-next"));
+    expect(within(dialog).getByText("Paste the address the other tool gives you.")).toBeVisible();
+    await user.type(within(dialog).getByTestId("webhook-url"), "https://hooks.zapier.com/x");
+    await user.type(within(dialog).getByTestId("webhook-name"), "Sales sheet");
+    await user.click(within(dialog).getByTestId("webhook-next"));
+    // What: every event by default; choosing some shows the catalog with its descriptions
+    await user.click(within(dialog).getByTestId("webhook-events-all"));
+    expect(within(dialog).getByText("Money arrived.")).toBeVisible();
+    await user.click(within(dialog).getByTestId("webhook-event-payment.succeeded"));
+    await user.click(within(dialog).getByTestId("webhook-save"));
+    expect(create).toHaveBeenCalledWith(false, {
+      url: "https://hooks.zapier.com/x",
+      events: ["payment.succeeded"],
+      description: "Sales sheet",
+    });
+    // Test: the secret once, then the result in words
+    expect(await within(dialog).findByDisplayValue("whsec_abc")).toBeVisible();
+    await user.click(within(dialog).getByTestId("webhook-send-test"));
+    await waitFor(
+      () => {
+        expect(within(dialog).getByTestId("webhook-test-result")).toHaveTextContent(
+          "The test did not arrive: the address answered with an error.",
+        );
+      },
+      { timeout: 4000 },
+    );
+    expect(test).toHaveBeenCalledWith(false, 7);
+  });
+
+  it("says the state of each destination in words, and why one paused by itself", () => {
+    renderIntl(
+      <WebhooksBoard
+        view={view({
+          limits: { max: 10, used: 2, pauseAfter: 20 },
+          destinations: [
+            destination(),
+            destination({
+              id: 8,
+              description: null,
+              active: false,
+              state: "paused_by_itself",
+              failures: 20,
+              failingSince: "2026-12-02T10:00:00.000Z",
+            }),
+          ],
+        })}
+        platform={false}
+        billing
+      />,
+    );
+    expect(
+      within(screen.getByTestId("webhook-destination-7")).getByTestId("webhook-state"),
+    ).toHaveTextContent("Working");
+    const paused = screen.getByTestId("webhook-destination-8");
+    expect(within(paused).getByRole("heading", { name: "hooks.zapier.com" })).toBeVisible();
+    expect(within(paused).getByTestId("webhook-state")).toHaveTextContent("Paused by itself");
+    expect(within(paused).getByText(/after 20 deliveries in a row did not arrive/)).toBeVisible();
+    expect(screen.getByTestId("webhook-limit")).toHaveTextContent("2 of 10 destinations");
+  });
+
+  it("without webhooks in the plan, it offers “Change plan” and still lists what exists", () => {
+    renderIntl(
+      <WebhooksBoard
+        view={view({ state: "not_in_plan", destinations: [destination()] })}
+        platform={false}
+        billing
+      />,
+    );
+    expect(screen.getByText("Webhooks are not in your plan")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Change plan" })).toHaveAttribute(
+      "href",
+      "/billing/plans",
+    );
+    expect(screen.queryByTestId("webhook-add")).toBeNull();
+    expect(screen.getByTestId("webhook-destination-7")).toBeVisible();
+  });
+
+  it("asks before deleting, and pauses with the switch", async () => {
+    remove.mockResolvedValue({ ok: true, value: null });
+    update.mockResolvedValue({ ok: true, value: destination({ active: false, state: "paused" }) });
+    const { user } = renderIntl(
+      <WebhooksBoard view={view({ destinations: [destination()] })} platform billing={false} />,
+    );
+    await user.click(screen.getByRole("switch", { name: "Send to “Sales sheet”" }));
+    await waitFor(() => {
+      expect(update).toHaveBeenCalledWith(true, 7, { is_active: false });
+    });
+    await user.click(screen.getByTestId("webhook-destination-7-more"));
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    const confirm = await screen.findByRole("dialog");
+    expect(confirm).toHaveTextContent("This cannot be undone.");
+    await user.click(within(confirm).getByRole("button", { name: "Delete" }));
+    await waitFor(() => {
+      expect(remove).toHaveBeenCalledWith(true, 7);
+    });
+  });
+});

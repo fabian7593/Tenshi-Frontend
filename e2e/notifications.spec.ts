@@ -100,7 +100,8 @@ test.describe("notification screens of the 2.1 backend", () => {
   test("a reader cannot send a test", async ({ page }) => {
     await signIn(page, USERS.reader);
     await open(page, "/platform/notification/3");
-    await expect(page.getByRole("heading", { name: "notice_03", level: 1 })).toBeVisible();
+    // The detail is titled with its subject, as the list shows it
+    await expect(page.getByRole("heading", { name: "Subject 3", level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Send me a test" })).toHaveCount(0);
   });
 

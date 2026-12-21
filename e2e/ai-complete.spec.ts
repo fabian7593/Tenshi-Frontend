@@ -69,7 +69,8 @@ test.describe("a notification written with the AI", () => {
     await expect(page).toHaveURL(/\/platform\/notification$/);
     await expect(page.getByText("Showing 1 to 17 of 17")).toBeVisible();
     await expect(
-      page.getByRole("row", { name: /luna_welcome es Te damos la bienvenida/ }),
+      // The list shows the subject, the type and the language (not the code)
+      page.getByRole("row", { name: /^Te damos la bienvenida .*\bes\b/ }),
     ).toBeVisible();
   });
 

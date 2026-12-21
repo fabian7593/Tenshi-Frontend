@@ -40,6 +40,16 @@ describe("choosing which notices to receive", () => {
     expect(within(payments as HTMLElement).getByText("Payments, In the app:")).toBeInTheDocument();
   });
 
+  it("says why a locked channel always arrives", () => {
+    renderIntl(<NoticeChoices topics={topics} />);
+    expect(
+      screen.getByRole("button", { name: "Why Security always arrives by Email" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Why Payments always arrives by In the app" }),
+    ).toBeInTheDocument();
+  });
+
   it("saves one channel of one topic at a time", async () => {
     save.mockResolvedValue({ ok: true });
     renderIntl(<NoticeChoices topics={topics} />);

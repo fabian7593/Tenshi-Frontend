@@ -35,7 +35,8 @@
 ## 3. Requests from the browser to the web
 
 - **Server Actions**: Next.js compares `Origin` with the host. The proxy in front must send `X-Forwarded-Host`.
-- **Route handlers that change data**: only `POST`; `Origin` must equal the origin of the site the request came to
+- **Route handlers that change data**: only `POST` (the one exception: `PATCH /uploads/files/<id>`, a part of an upload
+  of the tray, spec 130 d5, with the same checks); `Origin` must equal the origin of the site the request came to
   (`TENSHI_FRONTEND_ORIGIN`, or the domain of a company: section 8); `Sec-Fetch-Site` must be `same-origin` (a missing header is
   refused in production).
 - **Every Server Action** reads the identity from the session, never from the request body, and validates its input

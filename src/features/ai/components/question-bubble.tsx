@@ -2,7 +2,7 @@
 
 import { BookmarkPlus, ClipboardList } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/ui";
 import type { UsedTask } from "../tasks-rules";
 import { AnswerText } from "./answer-text";
@@ -15,16 +15,20 @@ export function QuestionBubble({
   text,
   task = null,
   onSave = null,
+  actions = null,
 }: {
   text: string;
   task?: UsedTask | null;
   onSave?: ((text: string) => void) | null;
+  /** Phase 4: more buttons beside it ("Remember this" of the memory). */
+  actions?: ReactNode;
 }) {
   const t = useTranslations("ai.tasks");
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
     <div className="group flex items-start justify-end gap-1" data-testid="chat-question">
+      {actions}
       {task !== null || onSave === null ? null : (
         <IconButton
           label={t("saveAs")}

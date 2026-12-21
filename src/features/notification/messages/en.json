@@ -10,7 +10,7 @@
     "no": "No",
     "empty": {
       "title": "Nothing here yet",
-      "body": "Nothing matches these filters."
+      "body": "The texts your platform sends, in the bell and by email, live here. Create one, or change the filters."
     },
     "columns": {
       "code": "Code",
@@ -195,6 +195,15 @@
       "retry": "Try again",
       "list": "Your notifications",
       "choose": "Choose what to receive"
+    },
+    "values": {
+      "none": "—",
+      "type": {
+        "GENERAL": "General",
+        "SYSTEM": "System",
+        "SECURITY": "Security",
+        "BILLING": "Billing"
+      }
     }
   }
 }

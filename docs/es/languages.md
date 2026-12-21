@@ -25,7 +25,7 @@ Gana el primero de estos que exista:
 3. **El idioma del navegador** (`Accept-Language`).
 4. **El idioma por defecto** (`I18N.DEFAULT_LOCALE`).
 
-**Ejemplo.** Yui abre tu SaaS en Tokio. Su navegador pide japonés, así que la página de precios y el registro están en japonés. Crea la
+**Ejemplo.** Una persona en Tokio abre tu SaaS. Su navegador pide japonés, así que la página de precios y el registro están en japonés. Crea la
 cuenta: la web le dice `ja` al backend, y el correo que la confirma también llega en japonés. Meses después trabaja desde la
 computadora de un hotel, en inglés: la página de entrada está en inglés y, en cuanto entra, todo está en japonés.
 

@@ -1,0 +1,210 @@
+{
+  "customerChat": {
+    "nav": "Chat para seus clientes",
+    "title": "Chat para seus clientes",
+    "subtitle": "Um chat no seu site que responde aos seus visitantes com os seus próprios arquivos, dia e noite.",
+    "tabs": "Partes do chat para seus clientes",
+    "tab": {
+      "setup": "Configurar",
+      "conversations": "Conversas"
+    },
+    "plan": {
+      "title": "Seu plano não inclui o chat para seus clientes",
+      "body": "Com ele, os visitantes do seu site perguntam e a IA responde com os seus arquivos, usando os seus créditos. Mude de plano para ativá-lo.",
+      "change": "Mudar de plano"
+    },
+    "settings": {
+      "helpLabel": "Mais sobre {name}",
+      "example": "Exemplo",
+      "saved": "Salvo. Seus visitantes já veem as mudanças.",
+      "notInPlan": "Seu plano não inclui o chat para seus clientes.",
+      "enabled": {
+        "label": "Responder aos visitantes do meu site",
+        "hint": "Desativado: o chat não abre em lugar nenhum e nada é gasto.",
+        "help": "Ativado, o chat responde nos seus sites e na sua própria página. Cada conversa usa os seus créditos."
+      },
+      "look": "Aparência",
+      "greeting": {
+        "label": "Primeira mensagem",
+        "hint": "O que o chat diz antes de o visitante escrever. Vazio: uma saudação curta com o seu nome.",
+        "help": "A primeira coisa que seus visitantes leem. Diga o que eles podem perguntar.",
+        "example": "Olá! Pergunte sobre o cardápio, o horário ou como reservar uma mesa."
+      },
+      "color": {
+        "label": "Cor",
+        "hint": "A cor do botão e da parte de cima do chat.",
+        "help": "Use a cor principal do seu site, no formato #rrggbb. O texto sobre ela fica preto ou branco para ser bem lido.",
+        "invalid": "Escreva uma cor como #0f766e.",
+        "picker": "Escolher a cor"
+      },
+      "sources": {
+        "title": "O que ele pode ler",
+        "help": "O chat responde apenas com estes arquivos da sua empresa. Nunca lê mais nada e nunca faz nada no app.",
+        "none": "Sua empresa ainda não tem arquivos, então o chat não saberá o que responder.",
+        "add": "Adicionar arquivos",
+        "all": "Todos os arquivos da empresa",
+        "allHint": "{count, plural, =0 {Nenhum arquivo pronto ainda} one {# arquivo pronto} other {# arquivos prontos}}",
+        "chosen": "Só os arquivos que eu escolher",
+        "chosenHint": "Por exemplo o cardápio e o horário, mas não os preços para fornecedores.",
+        "reading": "Ainda sendo lido",
+        "noneChosen": "Escolha pelo menos um arquivo, ou o chat não saberá o que responder."
+      },
+      "where": "Onde ele abre",
+      "websites": {
+        "label": "Seus sites",
+        "hint": "Escreva cada endereço e pressione Enter. Até {max}.",
+        "help": "O chat abre apenas nestes sites. Em qualquer outro, a linha que você cola não faz nada.",
+        "invalid": "“{value}” não é um site. Escreva como https://www.example.com.",
+        "tooMany": "Você pode listar até {max} sites.",
+        "remove": "Remover {website}",
+        "placeholder": "https://www.example.com"
+      },
+      "hosted": {
+        "label": "Página própria",
+        "hint": "Uma página só com o chat, para compartilhar como link (em um e-mail, nas redes sociais).",
+        "help": "Útil quando você não tem site, ou para testar o chat. Desativada: só os seus sites o abrem."
+      },
+      "month": "Conversas por mês",
+      "limit": {
+        "label": "Seu limite do mês",
+        "hint": "Vazio: sem limite próprio.",
+        "hintPlan": "Vazio: o limite do seu plano, {limit, number} conversas.",
+        "help": "Uma conversa é um visitante em um dia. Quando o mês acaba, os novos visitantes só podem deixar o e-mail.",
+        "placeholder": "Sem limite próprio"
+      },
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "nowhere": "Ativado, mas sem sites e sem página própria: não abre em lugar nenhum."
+    },
+    "install": {
+      "title": "Coloque no seu site",
+      "body": "Cole esta linha no seu site, no final de cada página. O botão do chat aparece no canto.",
+      "helpLabel": "Mais sobre {name}",
+      "example": "Exemplo",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "snippet": {
+        "label": "Linha para o seu site",
+        "hint": "A mesma linha funciona em todas as páginas do seu site.",
+        "help": "Se outra pessoa faz o seu site, envie esta linha para ela. Só funciona nos sites que você listou."
+      },
+      "link": {
+        "label": "Link da página própria",
+        "hint": "Compartilhe onde quiser.",
+        "help": "Qualquer pessoa com este link pode perguntar ao chat, sem conta.",
+        "open": "Abrir"
+      },
+      "technical": {
+        "title": "Detalhes técnicos",
+        "body": "Se a linha foi copiada onde não devia, faça uma nova. A linha antiga para de funcionar na hora, então você precisa colar a nova no seu site.",
+        "rotate": "Fazer uma linha nova"
+      },
+      "rotate": {
+        "title": "Fazer uma linha nova?",
+        "body": "A linha do seu site para de funcionar agora mesmo, e o link da página também. Cole a linha nova para o chat voltar.",
+        "confirm": "Fazer uma linha nova",
+        "cancel": "Cancelar"
+      }
+    },
+    "usage": {
+      "title": "Este mês",
+      "helpLabel": "Mais sobre este mês",
+      "help": "Cada conversa de um visitante conta uma vez, não importa o tamanho. As respostas usam os seus créditos.",
+      "on": "Ativado",
+      "off": "Desativado",
+      "used": "{used, number} de {limit, number} conversas",
+      "usedNoLimit": "{used, plural, =0 {Nenhuma conversa ainda} one {# conversa} other {# conversas}}",
+      "bar": "Conversas usadas este mês",
+      "resets": "Recomeça em {date}.",
+      "full": "O mês acabou: os novos visitantes só podem deixar o e-mail até {date}."
+    },
+    "preview": {
+      "title": "Prévia",
+      "body": "É assim que seus visitantes o veem.",
+      "question": "Vocês têm pratos sem glúten?",
+      "answer": "Sim: o risoto e o peixe grelhado não têm glúten."
+    },
+    "conversations": {
+      "keep": "As conversas são apagadas sozinhas {days, plural, one {# dia} other {# dias}} depois da última mensagem.",
+      "keepAlways": "As conversas ficam guardadas até você apagá-las.",
+      "empty": {
+        "title": "Nenhuma conversa ainda",
+        "body": "Quando seus visitantes perguntarem algo, você vai ler aqui."
+      },
+      "noQuestion": "Sem pergunta",
+      "messages": "{count, plural, one {# pergunta} other {# perguntas}}",
+      "emailLeft": "Deixou o e-mail",
+      "read": "Ler",
+      "readOne": "Ler a conversa “{question}”",
+      "delete": "Apagar",
+      "deleteOne": "Apagar a conversa “{question}”",
+      "place": {
+        "page": "Página própria",
+        "website": "Seu site"
+      },
+      "sheet": {
+        "title": "Conversa",
+        "email": "O visitante deixou um e-mail para você responder:",
+        "visitor": "Visitante",
+        "chat": "Chat",
+        "noText": "(sem texto)"
+      },
+      "kind": {
+        "question": "Pergunta",
+        "answer": "Resposta",
+        "unknown": "Não sabia",
+        "out_of_bounds": "Fora das suas regras",
+        "unavailable": "Não conseguiu responder",
+        "limit": "Conversa longa demais"
+      },
+      "deleteDialog": {
+        "title": "Apagar esta conversa?",
+        "body": "Ela é apagada com todas as mensagens e não pode ser recuperada.",
+        "confirm": "Apagar",
+        "cancel": "Cancelar"
+      }
+    },
+    "visitor": {
+      "pageTitle": "Chat",
+      "defaultName": "Chat",
+      "subtitle": "Assistente de IA · responde com as informações da empresa",
+      "close": "Fechar o chat",
+      "open": "Abrir o chat de {name}",
+      "conversation": "Conversa",
+      "greeting": "Olá! Sou o assistente de {name}. Como posso ajudar?",
+      "writing": "Escrevendo…",
+      "message": "Sua mensagem",
+      "placeholder": "Escreva sua pergunta…",
+      "send": "Enviar",
+      "disclaimer": "As respostas são escritas por IA e podem ter erros.",
+      "left": "{count, plural, one {Resta # caractere} other {Restam # caracteres}}",
+      "you": "Você",
+      "them": "Chat",
+      "email": {
+        "label": "Deixe seu e-mail e a equipe vai escrever para você",
+        "placeholder": "voce@example.com",
+        "send": "Enviar",
+        "hint": "Só a equipe da empresa vai ver.",
+        "sent": "Obrigado! A equipe vai escrever para você em breve.",
+        "invalid": "Escreva um e-mail como voce@example.com."
+      },
+      "kind": {
+        "unknown": "Ainda não sei isso. Deixe seu e-mail e a equipe vai escrever para você.",
+        "unavailable": "Não consigo responder agora. Deixe seu e-mail e a equipe vai escrever para você.",
+        "limit": "Esta conversa está muito longa. Deixe seu e-mail e a equipe continua.",
+        "outOfBounds": "Com isso eu não posso ajudar."
+      },
+      "problem": {
+        "closed": "Este chat não está disponível agora.",
+        "tooMany": "Mensagens demais em pouco tempo. Espere um minuto e tente de novo.",
+        "tooLong": "Sua mensagem é longa demais: até {max, number} caracteres.",
+        "noConversation": "Pergunte algo primeiro e depois deixe seu e-mail.",
+        "unavailable": "O chat não conseguiu responder. Tente de novo em um momento."
+      },
+      "closed": {
+        "title": "Este chat não está disponível",
+        "body": "Ele pode estar desativado ou não abrir aqui. Tente de novo pelo site da empresa."
+      }
+    }
+  }
+}

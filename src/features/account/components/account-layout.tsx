@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader, TabNav } from "@/components/ui";
 import { hasModule } from "@/lib/session";
 import { MY_USAGE_HREF, canSeeMyUsage } from "@/features/ai-usage";
+import { moreTabs } from "@/features/home";
 import { AccountCrumbs } from "./account-crumbs";
 import { loadFeatures, requireContext } from "@/features/auth/server";
 
@@ -14,6 +15,19 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
     requireContext(),
     loadFeatures(),
   ]);
+  // The tabs this frame draws by hand; a feature adds its own in its nav.ts (parent "account.home")
+  const drawn = [
+    "/account",
+    "/account/security",
+    "/account/sessions",
+    "/account/connected",
+    "/account/companies",
+    MY_USAGE_HREF,
+    "/account/notifications",
+    "/account/preferences",
+    "/account/privacy",
+  ];
+  const more = await moreTabs("account.home", context, drawn);
   const items = [
     { href: "/account", label: t("tabs.profile"), exact: true },
     { href: "/account/security", label: t("tabs.security") },
@@ -38,6 +52,7 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
         ]
       : []),
     ...(canSeeMyUsage(context) ? [{ href: MY_USAGE_HREF, label: t("tabs.ai") }] : []),
+    ...more,
     { href: "/account/notifications", label: t("tabs.notifications") },
     { href: "/account/preferences", label: t("tabs.preferences") },
     ...(features.PRIVACY_PAGE ? [{ href: "/account/privacy", label: t("tabs.privacy") }] : []),

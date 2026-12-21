@@ -146,6 +146,9 @@ export const USERS: readonly MockUser[] = [
     role: { code: "admin", name: "Administrator", level: 80, system_key: "admin" },
     tenancy: "single",
     permissions: platformPermissions,
+    // The modules of the backend are the project's, the same for everybody: billing is on here too (spec 130, rule 1:
+    // a page of a module that is off answers 404, and one without the permission says "no access")
+    modules: [...base.modules, "billing"],
   },
   {
     ...base,

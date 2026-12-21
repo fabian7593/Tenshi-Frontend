@@ -1,0 +1,183 @@
+{
+  "email": {
+    "nav": {
+      "title": "邮件"
+    },
+    "title": "邮件",
+    "description": "你的邮件是否能发出、测试邮件，以及发给平台用户的公告。",
+    "status": {
+      "title": "发送",
+      "helpLabel": "关于{name}的更多信息",
+      "yes": "是",
+      "no": "否",
+      "state": {
+        "connected": {
+          "label": "正常",
+          "body": "邮件通过{provider}发出。"
+        },
+        "not_configured": {
+          "label": "未设置",
+          "body": "{provider}缺少服务器或密钥，所以没有邮件发出。请在项目配置中设置。"
+        },
+        "log": {
+          "label": "有意关闭",
+          "body": "邮件只写入服务器日志，没有人会收到。适合开发阶段。"
+        },
+        "outbox": {
+          "label": "保存到文件夹",
+          "body": "邮件以文件形式保存在服务器上，方便你打开查看。仅用于开发。"
+        }
+      },
+      "provider": {
+        "smtp": "你的邮件服务器",
+        "brevo": "Brevo",
+        "resend": "Resend",
+        "log": "服务器日志",
+        "outbox": "服务器上的文件夹",
+        "custom": "你自己的发送方式"
+      },
+      "fields": {
+        "provider": "发送方式",
+        "providerHelp": "投递你的邮件的服务，在项目配置中选择。",
+        "from": "发件人",
+        "fromHelp": "收件人在“发件人”一栏看到的地址。它必须属于你的域名，否则邮件会进入垃圾箱。",
+        "fromNone": "未设置",
+        "queue": "后台发送",
+        "queueHelp": "是：每封邮件在队列中等待，服务暂时故障时会重试。页面从不等待邮件。",
+        "bounces": "跟踪退信",
+        "bouncesHelp": "是：当某个地址退信或把你标记为垃圾邮件时，平台会停止向它发送资讯。",
+        "consent": "公告发给",
+        "consentHelp": "谁可以收到你的公告。有些国家要求在发送营销邮件前获得明确同意：项目配置可以要求这项同意。",
+        "consentAll": "所有未退订资讯的人",
+        "consentOnly": "仅限同意“{consent}”的人"
+      },
+      "since": {
+        "title": "自服务器启动以来",
+        "help": "这台服务器自上次启动以来发送的内容。重启后从零开始计数。",
+        "sent": "已发送",
+        "failed": "失败",
+        "notSent": "未发送",
+        "notSentCaption": "已退订或退信的地址"
+      },
+      "people": {
+        "title": "不接收资讯的地址",
+        "help": "他们仍会收到必须收到的邮件（重置密码、收据），但不会收到公告。",
+        "unsubscribed": "已退订",
+        "bounced": "退信",
+        "complained": "标记为垃圾邮件"
+      },
+      "test": {
+        "action": "发送测试邮件",
+        "done": {
+          "connected": "测试邮件已发送到 {to}",
+          "not_configured": "测试邮件无法发出：邮件尚未设置。",
+          "log": "已写入服务器日志，未发送：邮件被有意关闭。",
+          "outbox": "已保存到服务器文件夹，未发送。"
+        },
+        "refused": "邮件服务没有接受它。服务器日志中有原因。",
+        "error": {
+          "forbidden": "你不能发送测试邮件。",
+          "rateLimited": "一分钟内发送的邮件太多。请稍等片刻再试。",
+          "unavailable": "无法连接到服务器。请重试。"
+        }
+      }
+    },
+    "announcements": {
+      "title": "公告",
+      "description": "给平台用户的消息：新功能、价格变化、维护时间。",
+      "new": "新建公告",
+      "empty": {
+        "title": "还没有公告",
+        "body": "当你有消息要告诉所有人、某个套餐的用户或某些公司时，写一条公告。发送前你会看到谁会收到。"
+      },
+      "status": {
+        "queued": "等待发送",
+        "sending": "正在发送",
+        "sent": "已发送",
+        "failed": "已暂停，将会重试"
+      },
+      "audience": {
+        "everyone": "所有人",
+        "plans": "{count} 个套餐的用户",
+        "companies": "{count} 家公司的用户"
+      },
+      "line": "{when} · {audience} · {languages}",
+      "progress": "已发送给 {recipients} 人中的 {sent} 人"
+    },
+    "composer": {
+      "title": "新建公告",
+      "description": "选择接收者、撰写内容，并在发出前检查。",
+      "stepsLabel": "公告的步骤",
+      "steps": {
+        "audience": "发给谁",
+        "texts": "内容",
+        "review": "检查并发送"
+      },
+      "helpLabel": "关于{name}的更多信息",
+      "example": "示例",
+      "next": "下一步",
+      "back": "返回",
+      "send": "发送公告",
+      "sent": "你的公告正在发送给 {count} 人。",
+      "audience": {
+        "label": "发给谁",
+        "help": "只发给账户有效且未退订资讯的人。每人只收到一次，使用其语言。",
+        "everyone": "所有人",
+        "everyoneHint": "平台上的每一个人",
+        "plans": "某些套餐的用户",
+        "plansHint": "为这些套餐付费的人及其团队",
+        "companies": "某些公司的用户",
+        "companiesHint": "你所选公司的活跃成员",
+        "plansLabel": "套餐",
+        "plansHelp": "选择一个或多个。例如，告诉 Pro 套餐的用户只有该套餐才有的报表。",
+        "noPlans": "还没有套餐。",
+        "companySearch": "查找公司",
+        "companySearchHelp": "输入公司名称的一部分，然后点击“查找”。可以选择任意多家。",
+        "companyPlaceholder": "公司名称",
+        "find": "查找",
+        "noCompanies": "没有这个名称的公司。",
+        "chosen": "已选择 {count} 家公司",
+        "remove": "移除 {name}"
+      },
+      "texts": {
+        "intro": "用你想要的语言撰写。每个人阅读自己的语言；如果缺少，则阅读平台的主要语言，或你写的第一种语言。",
+        "languages": "语言",
+        "written": "已填写",
+        "subject": "主题",
+        "subjectHelp": "收件人在收件箱中看到的那一行。简短清楚。",
+        "subjectExample": "新功能：按周查看报表",
+        "body": "正文",
+        "bodyHelp": "纯文本。空一行开始新的段落。退订资讯的链接会自动加在末尾。",
+        "bodyExample": "从今天起，你可以按周查看报表。打开“报表”并选择“每周”。",
+        "bodyHint": "某种语言留空即跳过。"
+      },
+      "review": {
+        "counting": "正在统计接收者…",
+        "recipients": "{count, plural, =0 {没有人会收到} other {# 人会收到}}",
+        "byLanguage": "{language} {count} 人",
+        "unsubscribed": "{count} 人被排除：他们退订了资讯，或地址退信。",
+        "withoutConsent": "{count} 人被排除：他们没有同意接收公告。",
+        "preview": "预览",
+        "previewHelp": "邮件发出时的样子，涵盖你写的每种语言。图片在这里可能不会显示。",
+        "previewOf": "{language}邮件的预览",
+        "subject": "主题："
+      },
+      "confirm": {
+        "title": "发送这条公告？",
+        "body": "{count} 人将通过邮件收到它。发出后无法撤回。",
+        "action": "发送给 {count} 人",
+        "cancel": "取消"
+      },
+      "problems": {
+        "noText": "请至少用一种语言填写主题和正文。",
+        "halfText": "你使用的每种语言都需要主题和正文。",
+        "noAudience": "请至少选择一个套餐或一家公司。",
+        "invalid": "表单中有内容不正确。请检查后重试。",
+        "forbidden": "你不能发送公告。",
+        "noRecipients": "没有人会收到：这个群组里的所有人都退订了资讯。",
+        "rateLimited": "一分钟内发送太多次。请稍等片刻再试。",
+        "unavailable": "无法连接到服务器。请重试。"
+      }
+    }
+  }
+}

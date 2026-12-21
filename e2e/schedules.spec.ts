@@ -213,7 +213,14 @@ test.describe("what runs by itself (step 6b)", () => {
     await dialogOf(page).getByRole("combobox", { name: "How often" }).click();
     await page.getByRole("option", { name: "Once a month" }).click();
     await dialogOf(page).getByRole("combobox", { name: "Day of the month" }).click();
-    await page.getByRole("option", { name: "31", exact: true }).click();
+    // The last day is far down a long list, which WebKit cannot always click: End goes to it with the keyboard
+    await expect(page.getByRole("option", { name: "1", exact: true })).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(page.getByRole("option", { name: "31", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialogOf(page).getByRole("combobox", { name: "Day of the month" })).toContainText(
+      "31",
+    );
     await expect(
       dialogOf(page).getByText("In a shorter month it runs on its last day."),
     ).toBeVisible();

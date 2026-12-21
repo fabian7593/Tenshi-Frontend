@@ -6,6 +6,7 @@ import { generateNonce } from "@/lib/security/nonce";
 import { createRenewer } from "@/lib/session/renew";
 import { offeredProviders } from "@/features/billing/server";
 import { siteOfRequest } from "@/features/site/server";
+import { embedPolicyOf } from "@/features/customer-chat/proxy";
 
 const renewer = createRenewer({ refresh: refreshTokens });
 
@@ -18,6 +19,7 @@ export async function proxy(request: NextRequest) {
     nonce: generateNonce,
     providers: offeredProviders,
     site: siteOfRequest,
+    embed: embedPolicyOf,
   });
 }
 

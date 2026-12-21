@@ -238,6 +238,7 @@ test.describe("the brand page on every screen", () => {
   test("keyboard: the fields and buttons are reached in order and the save works", async ({
     page,
     request,
+    browserName,
   }) => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
@@ -245,8 +246,15 @@ test.describe("the brand page on every screen", () => {
     await page.getByLabel("Display name").focus();
     await page.keyboard.type("Keys Co");
     await page.keyboard.press("Tab");
-    await expect(page.getByLabel("Pick a color")).toBeFocused();
-    await page.keyboard.press("Tab");
+    const picker = page.getByLabel("Pick a color");
+    if (browserName === "webkit") {
+      // WebKit on Linux leaves a color input out of the Tab order: there Tab goes straight to the text field
+      if (await picker.evaluate((node) => node === document.activeElement))
+        await page.keyboard.press("Tab");
+    } else {
+      await expect(picker).toBeFocused();
+      await page.keyboard.press("Tab");
+    }
     await expect(page.getByLabel("Accent color", { exact: true })).toBeFocused();
     await page.keyboard.type("#2563eb");
     await page.getByRole("button", { name: "Save brand" }).focus();

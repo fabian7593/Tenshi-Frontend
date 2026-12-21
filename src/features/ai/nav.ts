@@ -112,6 +112,7 @@ export const aiNav: NavEntry[] = [
   },
   {
     id: AI_PLATFORM_ID,
+    group: "ai",
     area: "platform",
     labelKey: "ai.nav.exams",
     icon: "bot",

@@ -1,0 +1,56 @@
+{
+  "imports": {
+    "button": "Import",
+    "title": "Import {what}",
+    "description": "Add many at once from a CSV file, in four steps. Nothing is saved until the last step.",
+    "stepsLabel": "Steps of the import",
+    "back": "Back",
+    "next": "Next",
+    "check": "Check the file",
+    "start": "{count, plural, one {Import # row} other {Import # rows}}",
+    "finish": "Done",
+    "steps": {
+      "upload": "File",
+      "match": "Columns",
+      "preview": "Check",
+      "import": "Import"
+    },
+    "upload": {
+      "help": "A CSV file: its first row has the names of the columns, and each row after it is one record.",
+      "prompt": "Choose a CSV file or drop it here",
+      "rules": "Only .csv files. Big files go up in parts, and you can pause them.",
+      "remove": "Remove {name}",
+      "tooBig": "{name} is too big.",
+      "wrongType": "{name} is not a CSV file. Save it as CSV and try again."
+    },
+    "match": {
+      "help": "Choose which column of your file fills each field. The ones with the same name are already matched.",
+      "none": "Do not import",
+      "requiredHelp": "Every row needs this field.",
+      "optionalHelp": "Optional: leave it out if your file does not have it.",
+      "example": "For example, the column called \"{label}\" in your file.",
+      "missing": "Choose a column for this field.",
+      "shared": "Another field uses this same column. Check that it is right.",
+      "missingAll": "Every required field needs a column before you can go on."
+    },
+    "preview": {
+      "missing": "Some required fields have no column. Go back and choose one for each.",
+      "noneGood": "No row can be imported. Fix the file and upload it again.",
+      "summary": "{good, plural, one {# row is ready.} other {# rows are ready.}} {failed, plural, =0 {No row has errors.} one {# row has errors.} other {# rows have errors.}}",
+      "partial": "The first {rows} rows were checked. The import checks the rest.",
+      "problemsTitle": "Rows with errors",
+      "line": "Row {line}",
+      "more": "{count, plural, one {And # more row with errors.} other {And # more rows with errors.}}",
+      "skipped": "The rows with errors are skipped. After the import you can download them, fix them and import them again."
+    },
+    "result": {
+      "working": "Importing…",
+      "workingRows": "{rows, plural, one {# row read so far.} other {# rows read so far.}}",
+      "background": "You can close this window: the import goes on, and you can follow it in My tasks.",
+      "failed": "The import could not finish.",
+      "done": "{added, plural, one {# added} other {# added}}, {failed, plural, one {# with errors} other {# with errors}}.",
+      "download": "Download the rows with errors",
+      "fixAndRetry": "Fix them in the file and import it again."
+    }
+  }
+}

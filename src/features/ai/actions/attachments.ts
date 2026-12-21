@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { errorViewOf, type ErrorView } from "@/lib/api-error";
 import { can, hasModule } from "@/lib/session";
@@ -110,6 +109,7 @@ export async function saveAttachmentAction(
   if (!id.success || !attachment.success) return { view: INVALID };
   const result = await saveAttachment(access.session, id.data, attachment.data);
   if (!result.ok) return { view: errorViewOf(result.error) };
-  revalidatePath("/ai/sources");
+  // No revalidation: the chat calls it, and a revalidation draws again the page the person is on. A new chat that just
+  // took its address is another page then, so the chat would start over. The Sources page is read fresh on every visit.
   return { ok: true };
 }

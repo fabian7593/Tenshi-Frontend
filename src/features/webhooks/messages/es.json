@@ -1,0 +1,161 @@
+{
+  "webhooks": {
+    "nav": "Webhooks",
+    "title": "Webhooks",
+    "subtitle": {
+      "organization": "Envía lo que pasa en tu empresa a tus otras herramientas: una hoja de cálculo, un canal de chat o tu propio servidor.",
+      "platform": "Envía lo que pasa en todas las empresas a tus propias herramientas. Solo tú ves estos destinos.",
+      "personal": "Envía lo que pasa en tu cuenta a tus otras herramientas: una hoja de cálculo, un canal de chat o tu propio servidor."
+    },
+    "empty": {
+      "title": "Conecta esta app con tus otras herramientas",
+      "description": "Un webhook es un aviso automático: cuando algo pasa aquí, se envía a una dirección que tú eliges, y esa herramienta hace el resto.",
+      "examplesTitle": "Por ejemplo",
+      "sheet": "Una fila nueva en una hoja de cálculo cuando llega un pago, con Zapier, Make o n8n.",
+      "chat": "Un mensaje en un canal de chat, como Slack, cuando alguien entra al equipo.",
+      "server": "Tu propio servidor, para actualizar tus sistemas a medida que pasan las cosas."
+    },
+    "add": "Agregar un destino",
+    "limit": "{used} de {max} destinos",
+    "limitReached": "Llegaste al máximo de destinos aquí. Borra uno para agregar otro.",
+    "notInPlan": {
+      "title": "Los webhooks no están en tu plan",
+      "description": "Cambia de plan para enviar lo que pasa aquí a tus otras herramientas. Tus destinos se quedan, pero no se les envía nada hasta entonces.",
+      "changePlan": "Cambiar de plan"
+    },
+    "card": {
+      "options": "Opciones de «{name}»",
+      "receives": "Enviar a «{name}»",
+      "allEvents": "Todos los eventos",
+      "events": "{count, plural, one {# evento} other {# eventos}}",
+      "deliveries": "Entregas",
+      "test": "Enviar una prueba",
+      "edit": "Editar",
+      "secret": "Cambiar el secreto",
+      "delete": "Borrar",
+      "resume": "Reanudar",
+      "pausedByItself": "Se pausó solo después de que {count, plural, one {# entrega seguida no llegó} other {# entregas seguidas no llegaron}}. Revisa que la dirección siga funcionando, envía una prueba y reanúdalo.",
+      "failingHelp": "Las últimas entregas no llegaron. Se intentan de nuevo; si sigue así, se pausa solo."
+    },
+    "state": {
+      "working": "Funciona",
+      "failing": "Falla desde el {date}",
+      "paused": "En pausa",
+      "paused_by_itself": "Se pausó solo"
+    },
+    "steps": {
+      "label": "Pasos para agregar un destino",
+      "where": "Dónde",
+      "what": "Qué",
+      "test": "Prueba"
+    },
+    "form": {
+      "addTitle": "Agregar un destino",
+      "editTitle": "Editar «{name}»",
+      "url": "Dirección",
+      "urlHelpLabel": "Sobre la dirección",
+      "urlHelp": "La dirección que te da la otra herramienta para recibir avisos. En Zapier es el disparador «Webhooks by Zapier, Catch Hook»; en Make, «Custom webhook»; en n8n, el nodo «Webhook».",
+      "urlExample": "https://hooks.zapier.com/hooks/catch/123/abc",
+      "exampleLabel": "Ejemplo",
+      "urlPlaceholder": "https://",
+      "name": "Nombre",
+      "nameHelpLabel": "Sobre el nombre",
+      "nameHelp": "Para que sepas cuál es. Solo lo ven tú y quienes administran estos destinos.",
+      "nameExample": "Hoja de ventas",
+      "nameHint": "Opcional",
+      "events": "Qué enviar",
+      "eventsHelpLabel": "Sobre los eventos",
+      "eventsHelp": "Elige qué recibe este destino. «Todos los eventos» también envía los que se agreguen después.",
+      "all": "Todos los eventos",
+      "allHint": "Todo lo de esta lista, y lo que se agregue después.",
+      "other": "Otros",
+      "problem": {
+        "empty": "Pega la dirección que te da la otra herramienta.",
+        "invalid": "Eso no es una dirección web. Empieza con https://",
+        "too_long": "Esa dirección es demasiado larga.",
+        "events": "Elige al menos un evento."
+      },
+      "next": "Siguiente",
+      "back": "Atrás",
+      "cancel": "Cancelar",
+      "create": "Guardar y seguir",
+      "save": "Guardar cambios",
+      "saved": "Cambios guardados",
+      "done": "Listo"
+    },
+    "secret": {
+      "title": "El secreto nuevo de «{name}»",
+      "label": "Secreto",
+      "helpLabel": "Sobre el secreto",
+      "help": "Tu servidor lo usa para comprobar que cada aviso viene de esta app. Herramientas como Zapier, Make o n8n no lo necesitan.",
+      "once": "Cópialo ahora: se muestra solo esta vez.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "confirmTitle": "¿Cambiar el secreto de «{name}»?",
+      "confirmBody": "El secreto actual deja de funcionar de inmediato. Quien compruebe los avisos debe usar el nuevo.",
+      "confirm": "Cambiar el secreto"
+    },
+    "test": {
+      "intro": "Envía un aviso de prueba para comprobar que la dirección lo recibe.",
+      "send": "Enviar una prueba",
+      "sending": "Enviando la prueba…",
+      "arrived": "La prueba llegó. El destino está listo.",
+      "notArrived": "La prueba no llegó: {reason}",
+      "waiting": "Todavía esperamos una respuesta. Mira sus entregas en un momento."
+    },
+    "result": {
+      "succeeded": "Llegó",
+      "pending": "Esperando su turno",
+      "retrying": "Se intenta de nuevo",
+      "failed": "No llegó",
+      "canceled": "No se envió"
+    },
+    "reason": {
+      "answered_error": "la dirección respondió con un error. Revisa la otra herramienta.",
+      "blocked": "esa dirección no se permite. Usa una dirección pública.",
+      "timeout": "la dirección tardó demasiado en responder.",
+      "not_found": "esa dirección no existe. Revisa que esté bien escrita.",
+      "refused": "la dirección rechazó la conexión.",
+      "unreachable": "no se pudo llegar a la dirección.",
+      "canceled": "el destino se pausó o se borró antes de enviarlo.",
+      "unknown": "algo salió mal. Inténtalo de nuevo en un momento."
+    },
+    "deliveries": {
+      "title": "Entregas de «{name}»",
+      "description": "Lo que se envió en los últimos días, lo más nuevo primero.",
+      "empty": "Todavía no se envió nada. Envía una prueba para ver una aquí.",
+      "testEvent": "Prueba",
+      "attempts": "{count, plural, one {# intento} other {# intentos}}",
+      "again": "Enviar de nuevo",
+      "againLabel": "Enviar de nuevo «{event}» del {date}",
+      "queued": "Se envió de nuevo",
+      "pausedHint": "Reanuda el destino para enviar entregas de nuevo.",
+      "technical": "Detalles técnicos",
+      "code": "Código de respuesta",
+      "duration": "Tiempo",
+      "durationValue": "{ms} ms",
+      "eventId": "Id del evento",
+      "sent": "Lo que se envió",
+      "answer": "Lo que respondió",
+      "loadError": "No se pudieron cargar las entregas. Inténtalo de nuevo."
+    },
+    "pause": {
+      "paused": "En pausa: no se le envía nada",
+      "resumed": "Reanudado"
+    },
+    "delete": {
+      "title": "¿Borrar «{name}»?",
+      "body": "No se envía nada más a esta dirección y se borra su historial. Esto no se puede deshacer.",
+      "confirm": "Borrar",
+      "done": "Destino borrado"
+    },
+    "created": "Destino agregado",
+    "errors": {
+      "not_in_plan": "Tu plan no incluye webhooks. Cambia de plan para usarlos.",
+      "paused": "El destino está en pausa. Reanúdalo primero.",
+      "limit_reached": "Llegaste al máximo de destinos aquí. Borra uno para agregar otro.",
+      "invalid_url": "Esa dirección no se puede usar. Usa una dirección pública que empiece con https://",
+      "invalid_events": "Algunos de esos eventos ya no están disponibles. Elígelos de nuevo."
+    }
+  }
+}

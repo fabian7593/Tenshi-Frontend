@@ -68,8 +68,8 @@ Nothing else to install. Turn them on in the settings file of the backend:
 and add the feature `custom_domain` (next to `white_label`) to the plans that include it. The name the companies point their
 CNAME to (`CUSTOM_DOMAIN_TARGET`) is already `APP_DOMAIN`.
 
-How a padlock is born: somebody opens `https://app.acme.com` for the first time; Caddy has nothing for that name and asks the web
-`GET /api/tls/allowed?domain=app.acme.com`; the web asks the backend, which says yes only to a domain that is checked and in
+How a padlock is born: somebody opens `https://app.example.com` for the first time; Caddy has nothing for that name and asks the web
+`GET /api/tls/allowed?domain=app.example.com`; the web asks the backend, which says yes only to a domain that is checked and in
 use. So **nobody can make your server ask for certificates of names that are not of a customer**, which is the usual way to use
 up the limits of Let's Encrypt. The answer is the same for a name that does not exist and for one that is waiting, and the web
 keeps it for a few seconds.

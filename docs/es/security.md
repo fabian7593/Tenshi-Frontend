@@ -58,29 +58,29 @@ Dos cosas dependen de ti: el proxy de delante tiene que escribir él mismo `X-Fo
 
 ## Dos pestañas del mismo navegador
 
-Olga es dueña de Acme y de Globex. Tiene Acme abierta en una pestaña, y en otra cambia a Globex. La sesión es una sola para todo el
-navegador: desde ese momento está en Globex, aunque la primera pestaña siga diciendo Acme. Si ahí pulsara **Pagar**, ¿qué se
+La dueña tiene dos empresas, A y B. Tiene la empresa A abierta en una pestaña, y en otra cambia a la empresa B. La sesión es una sola
+para todo el navegador: desde ese momento está en la empresa B, aunque la primera pestaña siga diciendo empresa A. Si ahí pulsara **Pagar**, ¿qué se
 cobraría?
 
 **Nada.** Cada página lleva escrito para quién se dibujó: la cuenta, la empresa y si es una visita de soporte. El navegador lo manda
 con todo lo que esa página pide, y el servidor lo compara con la sesión **antes de que corra ningún código de la app**. Si no es lo
 mismo, no se escribe, no se cobra, no se lee y no se descarga nada.
 
-Lo que Olga ve en la primera pestaña, casi siempre antes de tocar nada:
+Lo que la dueña ve en la primera pestaña, casi siempre antes de tocar nada:
 
-> **Cambiaste a Globex en otra pestaña.** Esta pestaña todavía muestra Acme.
-> [Volver a Acme] [Seguir en Globex]
+> **Cambiaste a la empresa B en otra pestaña.** Esta pestaña todavía muestra la empresa A.
+> [Volver a la empresa A] [Seguir en la empresa B]
 
-- **Volver a Acme** deja la página como estaba, con lo que ella estaba escribiendo. Ahora es la otra pestaña la que avisa.
-- **Seguir en Globex** abre el inicio de Globex.
+- **Volver a la empresa A** deja la página como estaba, con lo que ella estaba escribiendo. Ahora es la otra pestaña la que avisa.
+- **Seguir en la empresa B** abre el inicio de la empresa B.
 - Si ya había pulsado algo antes de que saliera la ventana, agrega: «No se hizo ni se cobró nada.»
 - La ventana no se puede cerrar sin elegir: la página que está debajo es de alguien para quien la sesión ya no trabaja.
 - Quien trabaja en una sola empresa, o una app sin empresas, solo la ve cuando se cierra la sesión o entra otra cuenta.
 
-**¿Y si la sesión se cierra en la otra pestaña?** Olga cierra la sesión en una pestaña al terminar el día. La otra, que todavía muestra
-Acme, lo dice enseguida:
+**¿Y si la sesión se cierra en la otra pestaña?** La dueña cierra la sesión en una pestaña al terminar el día. La otra, que todavía
+muestra la empresa A, lo dice enseguida:
 
-> **Tu sesión se cerró.** Esta pestaña todavía muestra Acme.
+> **Tu sesión se cerró.** Esta pestaña todavía muestra la empresa A.
 > Se cerró en otra pestaña de este navegador. Inicia sesión para seguir.
 > [Iniciar sesión]
 
@@ -90,22 +90,22 @@ página que quedó abierta: sin sesión, todo lo que pida termina en el inicio d
 **¿Y si nadie la cerró ahí?** Una sesión también termina sola después de un tiempo sin uso, y se puede cerrar desde otro dispositivo.
 Entonces la ventana no dice que fue otra pestaña:
 
-> **Tu sesión terminó.** Esta pestaña todavía muestra Acme.
+> **Tu sesión terminó.** Esta pestaña todavía muestra la empresa A.
 > Inicia sesión de nuevo para seguir.
 > [Iniciar sesión]
 
 La web distingue una cosa de la otra con una cookie pequeña (`tenshi_signed_out`, httpOnly, un día, solo un `1`): se escribe cuando la
 sesión se cierra desde este navegador y se borra cuando empieza una nueva.
 
-| Qué pasó en la otra pestaña                                  | La ventana dice                                                                  | Ella puede                          |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------- |
-| Cambió de empresa                                            | «Cambiaste a Globex en otra pestaña»                                             | Volver a Acme o seguir en Globex    |
-| Cerró la sesión                                              | «Tu sesión se cerró»                                                             | **Iniciar sesión**                  |
-| Nada: la sesión se venció, o se cerró desde otro dispositivo | «Tu sesión terminó»                                                              | **Iniciar sesión**                  |
-| Entró otra cuenta                                            | «Iniciaste sesión como … en otra pestaña»                                        | **Continuar** con esa cuenta        |
-| Empezó o terminó una visita de soporte                       | «Entraste a Globex como soporte en otra pestaña», «La visita de soporte terminó» | Continuar, o volver cuando se puede |
-| Ya no está en ninguna empresa                                | «Ya no estás en Acme»                                                            | **Continuar**                       |
-| La web no pudo saber qué cambió                              | «Esta página quedó desactualizada»                                               | **Recargar**                        |
+| Qué pasó en la otra pestaña                                  | La ventana dice                                                                        | Ella puede                                     |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Cambió de empresa                                            | «Cambiaste a la empresa B en otra pestaña»                                             | Volver a la empresa A o seguir en la empresa B |
+| Cerró la sesión                                              | «Tu sesión se cerró»                                                                   | **Iniciar sesión**                             |
+| Nada: la sesión se venció, o se cerró desde otro dispositivo | «Tu sesión terminó»                                                                    | **Iniciar sesión**                             |
+| Entró otra cuenta                                            | «Iniciaste sesión como … en otra pestaña»                                              | **Continuar** con esa cuenta                   |
+| Empezó o terminó una visita de soporte                       | «Entraste a la empresa B como soporte en otra pestaña», «La visita de soporte terminó» | Continuar, o volver cuando se puede            |
+| Ya no está en ninguna empresa                                | «Ya no estás en la empresa A»                                                          | **Continuar**                                  |
+| La web no pudo saber qué cambió                              | «Esta página quedó desactualizada»                                                     | **Recargar**                                   |
 
 **¿Qué hago en mis propias pantallas?** Nada. Una acción nueva, también las que escribe el generador, queda detrás de esa puerta desde el
 primer día, porque la puerta está delante de todas y no dentro de cada una. Solo un **archivo para descargar** necesita algo: su

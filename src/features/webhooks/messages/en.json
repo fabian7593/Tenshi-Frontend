@@ -1,0 +1,161 @@
+{
+  "webhooks": {
+    "nav": "Webhooks",
+    "title": "Webhooks",
+    "subtitle": {
+      "organization": "Send what happens in your company to your other tools: a spreadsheet, a chat channel or your own server.",
+      "platform": "Send what happens in every company to your own tools. Only you see these destinations.",
+      "personal": "Send what happens in your account to your other tools: a spreadsheet, a chat channel or your own server."
+    },
+    "empty": {
+      "title": "Connect this app to your other tools",
+      "description": "A webhook is an automatic notice: when something happens here, it is sent to an address you choose, and that tool does the rest.",
+      "examplesTitle": "For example",
+      "sheet": "A new row in a spreadsheet when a payment arrives, with Zapier, Make or n8n.",
+      "chat": "A message in a chat channel, like Slack, when someone joins the team.",
+      "server": "Your own server, to update your systems as things happen."
+    },
+    "add": "Add a destination",
+    "limit": "{used} of {max} destinations",
+    "limitReached": "You reached the most destinations here. Delete one to add another.",
+    "notInPlan": {
+      "title": "Webhooks are not in your plan",
+      "description": "Change the plan to send what happens here to your other tools. Your destinations stay, but nothing is sent to them until then.",
+      "changePlan": "Change plan"
+    },
+    "card": {
+      "options": "Options of “{name}”",
+      "receives": "Send to “{name}”",
+      "allEvents": "All events",
+      "events": "{count, plural, one {# event} other {# events}}",
+      "deliveries": "Deliveries",
+      "test": "Send a test",
+      "edit": "Edit",
+      "secret": "Change the secret",
+      "delete": "Delete",
+      "resume": "Resume",
+      "pausedByItself": "It paused by itself after {count, plural, one {# delivery} other {# deliveries}} in a row did not arrive. Check that the address still works, send a test, and resume it.",
+      "failingHelp": "The last deliveries did not arrive. They are tried again; if it goes on, it pauses by itself."
+    },
+    "state": {
+      "working": "Working",
+      "failing": "Failing since {date}",
+      "paused": "Paused",
+      "paused_by_itself": "Paused by itself"
+    },
+    "steps": {
+      "label": "Steps to add a destination",
+      "where": "Where",
+      "what": "What",
+      "test": "Test"
+    },
+    "form": {
+      "addTitle": "Add a destination",
+      "editTitle": "Edit “{name}”",
+      "url": "Address",
+      "urlHelpLabel": "About the address",
+      "urlHelp": "The address the other tool gives you to receive notices. In Zapier it is the trigger “Webhooks by Zapier, Catch Hook”; in Make, “Custom webhook”; in n8n, the node “Webhook”.",
+      "urlExample": "https://hooks.zapier.com/hooks/catch/123/abc",
+      "exampleLabel": "Example",
+      "urlPlaceholder": "https://",
+      "name": "Name",
+      "nameHelpLabel": "About the name",
+      "nameHelp": "So you know which one it is. Only you and the people who manage these destinations see it.",
+      "nameExample": "Sales spreadsheet",
+      "nameHint": "Optional",
+      "events": "What to send",
+      "eventsHelpLabel": "About the events",
+      "eventsHelp": "Choose what this destination receives. “All events” also sends the ones added later.",
+      "all": "All events",
+      "allHint": "Everything on this list, and what is added later.",
+      "other": "Other",
+      "problem": {
+        "empty": "Paste the address the other tool gives you.",
+        "invalid": "That is not a web address. It starts with https://",
+        "too_long": "That address is too long.",
+        "events": "Choose at least one event."
+      },
+      "next": "Next",
+      "back": "Back",
+      "cancel": "Cancel",
+      "create": "Save and continue",
+      "save": "Save changes",
+      "saved": "Changes saved",
+      "done": "Done"
+    },
+    "secret": {
+      "title": "The new secret of “{name}”",
+      "label": "Secret",
+      "helpLabel": "About the secret",
+      "help": "Your server uses it to check that each notice comes from this app. Tools like Zapier, Make or n8n do not need it.",
+      "once": "Copy it now: it is shown only this once.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "confirmTitle": "Change the secret of “{name}”?",
+      "confirmBody": "The current secret stops working at once. Whoever checks the notices must use the new one.",
+      "confirm": "Change the secret"
+    },
+    "test": {
+      "intro": "Send a test notice to check that the address receives it.",
+      "send": "Send a test",
+      "sending": "Sending the test…",
+      "arrived": "The test arrived. The destination is ready.",
+      "notArrived": "The test did not arrive: {reason}",
+      "waiting": "Still waiting for an answer. Look at its deliveries in a moment."
+    },
+    "result": {
+      "succeeded": "Arrived",
+      "pending": "Waiting its turn",
+      "retrying": "Trying again",
+      "failed": "Did not arrive",
+      "canceled": "Not sent"
+    },
+    "reason": {
+      "answered_error": "the address answered with an error. Check the other tool.",
+      "blocked": "that address is not allowed. Use a public address.",
+      "timeout": "the address took too long to answer.",
+      "not_found": "that address does not exist. Check that it is written right.",
+      "refused": "the address refused the connection.",
+      "unreachable": "the address could not be reached.",
+      "canceled": "the destination was paused or deleted before it was sent.",
+      "unknown": "something went wrong. Try again in a moment."
+    },
+    "deliveries": {
+      "title": "Deliveries of “{name}”",
+      "description": "What was sent in the last days, the newest first.",
+      "empty": "Nothing was sent yet. Send a test to see one here.",
+      "testEvent": "Test",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "again": "Send again",
+      "againLabel": "Send again “{event}” of {date}",
+      "queued": "Sent again",
+      "pausedHint": "Resume the destination to send deliveries again.",
+      "technical": "Technical details",
+      "code": "Answer code",
+      "duration": "Time",
+      "durationValue": "{ms} ms",
+      "eventId": "Event id",
+      "sent": "What was sent",
+      "answer": "What it answered",
+      "loadError": "The deliveries could not be loaded. Try again."
+    },
+    "pause": {
+      "paused": "Paused: nothing is sent to it",
+      "resumed": "Resumed"
+    },
+    "delete": {
+      "title": "Delete “{name}”?",
+      "body": "Nothing more is sent to this address and its history is deleted. This cannot be undone.",
+      "confirm": "Delete",
+      "done": "Destination deleted"
+    },
+    "created": "Destination added",
+    "errors": {
+      "not_in_plan": "Your plan does not include webhooks. Change the plan to use them.",
+      "paused": "The destination is paused. Resume it first.",
+      "limit_reached": "You reached the most destinations here. Delete one to add another.",
+      "invalid_url": "That address cannot be used. Use a public address that starts with https://",
+      "invalid_events": "Some of those events are not available any more. Choose them again."
+    }
+  }
+}

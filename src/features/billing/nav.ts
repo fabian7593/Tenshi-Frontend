@@ -33,6 +33,7 @@ export const billingNav: NavEntry[] = [
   },
   {
     id: "platform.plans",
+    group: "business",
     area: "platform",
     labelKey: "billing.nav.plans",
     icon: "tag",
@@ -44,6 +45,7 @@ export const billingNav: NavEntry[] = [
   },
   {
     id: "platform.subscriptions",
+    group: "business",
     area: "platform",
     labelKey: "billing.nav.subscriptions",
     icon: "receipt",
@@ -56,6 +58,7 @@ export const billingNav: NavEntry[] = [
   },
   {
     id: "platform.payments",
+    group: "business",
     area: "platform",
     labelKey: "billing.nav.payments",
     icon: "card",
@@ -67,6 +70,7 @@ export const billingNav: NavEntry[] = [
   },
   {
     id: "platform.coupons",
+    group: "business",
     area: "platform",
     labelKey: "billing.nav.coupons",
     icon: "tag",

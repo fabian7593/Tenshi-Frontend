@@ -45,6 +45,7 @@ export const answerMessage = (answer: ChatAnswer): ChatMessage =>
         tools: answer.tools,
         cards: answer.cards,
         unconfirmed: answer.unconfirmed,
+        memory: answer.memory ?? null,
       };
 
 /** Whether a question that found nothing searched the sources (the backend says it; before 4c, what it asked). */

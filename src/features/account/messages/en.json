@@ -190,7 +190,18 @@
       },
       "always": "Always",
       "switch": "{topic}: {channel}",
-      "failed": "We could not save it. Try again."
+      "failed": "We could not save it. Try again.",
+      "why": {
+        "label": "Why {topic} always arrives by {channel}",
+        "security": "A new sign-in or a changed password could mean someone else is in your account, so these emails always reach you.",
+        "payments": "A payment that fails or needs you can stop your service, so it always shows in the app. You choose whether it also comes by email.",
+        "plan": "A plan that ends or changes changes what you can use, so it always shows in the app.",
+        "credits": "Credits that run out or expire stop what uses them, so it always shows in the app.",
+        "companies": "A change in your access to a company changes what you can see and do, so it always shows in the app.",
+        "platform_payments": "Someone of the platform has to act on these payments, so they always show in the app.",
+        "platform_ai": "When an AI provider stops working, someone of the platform has to act, so it always shows in the app.",
+        "other": "This notice is important for your account, so it always arrives this way."
+      }
     }
   }
 }

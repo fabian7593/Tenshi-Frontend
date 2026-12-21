@@ -4,6 +4,7 @@ import { BookPlus, FileText, Loader2, Paperclip, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { Button, ConfirmDialog, IconButton } from "@/components/ui";
+import { ChatMemoryToggle, useChatMemory } from "@/features/ai-memory";
 import { attachmentPending, type ChatAttachment } from "../chat-rules";
 import type { KnowledgeChoice, KnowledgeKind, KnowledgeView } from "../knowledge-rules";
 import { SOURCE_ACCEPT } from "../sources-rules";
@@ -139,7 +140,9 @@ export function ChatContextBar({
   const input = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState<FileRef | null>(null);
   const picking = knowledge !== null && choice !== null;
-  if (!picking && !attachmentsOn && extra === null) return null;
+  // Phase 4: "Do not use the memory in this chat", while the memory works for the person
+  const remembering = useChatMemory()?.settings.active === true;
+  if (!picking && !attachmentsOn && extra === null && !remembering) return null;
   const { list, adding, cost } = attachments;
   return (
     <div className="flex flex-col gap-2" data-testid="chat-context">
@@ -176,6 +179,7 @@ export function ChatContextBar({
           </>
         ) : null}
         {extra}
+        <ChatMemoryToggle conversationId={conversationId} disabled={busy} />
       </div>
       {list.length > 0 || adding !== null ? (
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("attach.list")}>

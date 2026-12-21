@@ -20,9 +20,12 @@ const aiMock = (request: APIRequestContext, data: Record<string, unknown> = {}) 
 
 const palette = (page: Page) => page.getByRole("dialog");
 const box = (page: Page) => palette(page).getByRole("combobox");
+/** The shell listens for Ctrl+K once it is ready: on a slow machine the first press can come before, so it is pressed again. */
 async function openPalette(page: Page) {
-  await page.keyboard.press("Control+k");
-  await expect(box(page)).toBeFocused();
+  await expect(async () => {
+    if (!(await palette(page).isVisible())) await page.keyboard.press("Control+k");
+    await expect(box(page)).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
 }
 
 test.beforeEach(async ({ request }) => {

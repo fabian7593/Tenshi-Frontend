@@ -1,0 +1,151 @@
+{
+  "system": {
+    "logs": {
+      "nav": {
+        "title": "Registros"
+      },
+      "title": "Registros",
+      "description": "Lo que pasó en el servidor: errores, rechazos y eventos del día a día. Busca por fecha, nivel, texto o persona.",
+      "helpLabel": "Más sobre {name}",
+      "search": "Buscar en el mensaje",
+      "from": "Desde",
+      "to": "Hasta",
+      "person": "Persona",
+      "personPlaceholder": "Correo de la persona",
+      "personHelp": "Escribe el correo de una persona, o parte de él, para ver solo lo que le pasó. Por ejemplo, la dueña de una tienda que dice que no puede pagar.",
+      "level": {
+        "error": "Error",
+        "warning": "Aviso",
+        "info": "Info"
+      },
+      "columns": {
+        "when": "Cuándo",
+        "level": "Nivel",
+        "what": "Qué pasó",
+        "who": "Quién"
+      },
+      "nobody": "Nadie con sesión",
+      "noMessage": "Sin descripción",
+      "seeDetails": "Ver detalles",
+      "sheet": {
+        "title": "Qué pasó",
+        "technical": "Detalles técnicos"
+      },
+      "details": {
+        "method": "Función",
+        "class": "Parte del servidor",
+        "action": "Acción",
+        "type": "Tipo",
+        "status": "Respuesta",
+        "ip": "Dirección",
+        "environment": "Dónde",
+        "platform": "Sistema",
+        "device": "Dispositivo",
+        "data": "Datos"
+      },
+      "empty": {
+        "title": "No hay nada en los registros",
+        "body": "Nada coincide con estos filtros. Prueba otras fechas o quita un filtro."
+      }
+    },
+    "cache": {
+      "nav": {
+        "title": "Caché"
+      },
+      "title": "Caché",
+      "description": "Datos que el servidor tiene a mano para que las páginas carguen más rápido. Vaciarla es seguro: no se pierde nada y se vuelve a llenar sola.",
+      "helpLabel": "Más sobre {name}",
+      "where": {
+        "title": "Dónde se guarda",
+        "help": "En la memoria de este servidor, o en Redis, que comparten todos los servidores de la plataforma. Se elige en la configuración del proyecto.",
+        "memory": "En la memoria de este servidor. Cada servidor tiene su propia copia.",
+        "redis": "En Redis, compartida por todos los servidores de la plataforma."
+      },
+      "parts": {
+        "ai": {
+          "name": "Respuestas de la IA",
+          "holds": "Respuestas de la IA a preguntas que ya le hicieron.",
+          "slower": "la IA vuelve a responder las preguntas repetidas, y vuelven a costar"
+        },
+        "prompts": {
+          "name": "Instrucciones de la IA",
+          "holds": "Las instrucciones que sigue la IA en cada función.",
+          "slower": "la IA vuelve a leer sus instrucciones"
+        },
+        "subscription_metrics": {
+          "name": "Métricas del negocio",
+          "holds": "Los números de la página de métricas: ingresos, suscripciones, cancelaciones.",
+          "slower": "la página de métricas vuelve a calcular sus números"
+        },
+        "udc": {
+          "name": "Listas de opciones",
+          "holds": "Las listas que ofrecen los formularios, como categorías o tipos.",
+          "slower": "los formularios vuelven a cargar sus listas de opciones"
+        },
+        "permissions": {
+          "name": "Roles y permisos",
+          "holds": "Lo que puede hacer cada rol, que se lee en cada página.",
+          "slower": "cada página vuelve a leer los permisos de la persona"
+        },
+        "default": {
+          "name": "Otros datos",
+          "holds": "Pequeños datos que el servidor tiene a mano.",
+          "slower": "algunas páginas vuelven a cargar sus datos"
+        },
+        "other": {
+          "name": "Otros: {name}",
+          "holds": "Datos que un módulo de tu proyecto tiene a mano.",
+          "slower": "las páginas que lo usan vuelven a cargar sus datos"
+        }
+      },
+      "noReads": "No se usó desde que arrancó el servidor.",
+      "ready": "Lista el {percent} % de las veces ({reads} lecturas desde que arrancó el servidor).",
+      "clear": "Vaciar",
+      "cleared": "{name}: vaciado",
+      "error": {
+        "forbidden": "No puedes vaciar la caché.",
+        "notFound": "Esa parte de la caché ya no existe.",
+        "unavailable": "No pudimos llegar al servidor. Inténtalo de nuevo."
+      },
+      "confirm": {
+        "title": "¿Vaciar {name}?",
+        "body": "Por un momento, {slower}. Luego todo vuelve a ser rápido. No se pierde nada.",
+        "action": "Vaciar",
+        "cancel": "Cancelar"
+      },
+      "empty": {
+        "title": "La caché está vacía",
+        "body": "El servidor la llena a medida que la gente usa la plataforma."
+      }
+    },
+    "flags": {
+      "nav": {
+        "title": "Interruptores de funciones"
+      },
+      "title": "Interruptores de funciones",
+      "description": "Funciones que están encendidas para todos, para algunas personas o solo en algunos planes.",
+      "helpLabel": "Más sobre {name}",
+      "readOnly": "Se cambian en la configuración del proyecto, no aquí.",
+      "readOnlyHelp": "Un flag enciende una función paso a paso: primero para tu equipo, luego para algunas personas, luego para todos. Vive en la configuración para que se revise como el código y nadie encienda media función por error. Pide a tu desarrollador que lo cambie.",
+      "state": {
+        "off": "Apagado",
+        "everyone": "Encendido",
+        "some": "Para algunos"
+      },
+      "off": "Apagado para todos.",
+      "everyone": "Encendido para todos.",
+      "some": "Encendido para {who}.",
+      "onlyPlans": "Solo en {count, plural, one {el plan} other {los planes}} {names}.",
+      "parts": {
+        "roles": "{count, plural, one {el rol} other {los roles}} {names}",
+        "people": "{count, plural, one {# persona elegida} other {# personas elegidas}} a mano",
+        "percentage": "el {percent} % de la gente",
+        "plans": "{count, plural, one {el plan} other {los planes}} {names}"
+      },
+      "empty": {
+        "title": "No hay interruptores de funciones",
+        "body": "Cuando tu proyecto enciende una función paso a paso, aparece aquí con quién la recibe."
+      }
+    }
+  }
+}

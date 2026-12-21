@@ -9,7 +9,7 @@ import { clientsTabsShow } from "@/features/agency/server";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { SeatOffer } from "@/features/billing";
 import { loadSeatOffer } from "@/features/billing/server";
-import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { NoAccess, moreTabs, openPage, pageCrumbs } from "@/features/home";
 import { allNav } from "@/features/navigation";
 import { InvitationsTable, type InvitationView } from "./components/invitations-table";
 import { InviteForm } from "./components/invite-form";
@@ -61,6 +61,19 @@ export async function OrgFrame({
   // A company with no client yet is not an agency to the backend, and still creates its first one from here
   const clients =
     inCompany && (await clientsTabsShow((await requireContext()).session, context, saas));
+  // The tabs this frame draws by hand; a feature adds its own in its nav.ts (parent "org.home")
+  const drawn = [
+    "/org/members",
+    "/org/invitations",
+    "/org/roles",
+    "/org/clients",
+    "/org/team-access",
+    "/org/brand",
+    "/org/ai",
+    "/org/ai/usage",
+    "/org/settings",
+  ];
+  const more = inCompany ? await moreTabs("org.home", context, drawn) : [];
   const items = [
     ...(tabs.members ? [{ href: "/org/members", label: t("members") }] : []),
     ...(tabs.invitations ? [{ href: "/org/invitations", label: t("invitations") }] : []),
@@ -69,6 +82,7 @@ export async function OrgFrame({
     ...(clients ? [{ href: "/org/team-access", label: t("teamAccess") }] : []),
     ...(brand ? [{ href: "/org/brand", label: t("brand") }] : []),
     ...(ai === undefined ? [] : [{ href: ai, label: t("ai") }]),
+    ...more,
     ...(tabs.settings ? [{ href: "/org/settings", label: t("settings") }] : []),
   ];
   return (

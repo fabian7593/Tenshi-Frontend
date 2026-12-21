@@ -6,6 +6,7 @@ import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table"
 import { loadPasswordPolicy } from "@/features/auth/server";
 import { CreditsAdjustSection } from "@/features/credits";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
+import { ImportAction } from "@/features/imports/server";
 import {
   getUser,
   listRoleOptions,
@@ -36,6 +37,7 @@ export async function UsersPage({ searchParams }: { searchParams: Promise<Search
         title={t("title")}
         description={t("description")}
         crumbs={await pageCrumbs("/platform/users")}
+        actions={<ImportAction importer="users" />}
       />
       <UsersTable
         rows={list.ok ? list.value.rows : []}

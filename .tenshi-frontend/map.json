@@ -171,6 +171,26 @@
     ]
   },
   {
+    "name": "ai-memory",
+    "routes": [
+      "/account/memory"
+    ],
+    "permissions": [],
+    "operations": [
+      "DELETE /ai/memory",
+      "GET /ai/memory",
+      "GET /ai/memory/company",
+      "POST /ai/memory",
+      "PUT /ai/memory/company",
+      "PUT /ai/memory/switch"
+    ],
+    "tests": [
+      "ai-memory/components/chat-memory.test.tsx",
+      "ai-memory/components/memory-manager.test.tsx",
+      "ai-memory/memory-rules.test.ts"
+    ]
+  },
+  {
     "name": "ai-prompts",
     "routes": [
       "/platform/ai/prompts",
@@ -480,6 +500,48 @@
     ]
   },
   {
+    "name": "customer-chat",
+    "routes": [
+      "/c/[key]",
+      "/customer-chat",
+      "/org/customer-chat"
+    ],
+    "permissions": [],
+    "operations": [
+      "GET /customer-chat",
+      "GET /customer-chat/conversations",
+      "POST /customer-chat/key",
+      "PUT /customer-chat"
+    ],
+    "tests": [
+      "customer-chat/actions/visitor.test.ts",
+      "customer-chat/embed.test.ts",
+      "customer-chat/rules.test.ts",
+      "customer-chat/ticket.test.ts"
+    ]
+  },
+  {
+    "name": "email",
+    "routes": [
+      "/platform/email",
+      "/platform/email/new"
+    ],
+    "permissions": [
+      "send_mail.create"
+    ],
+    "operations": [
+      "GET /email/announcements",
+      "GET /email/announcements/audiences",
+      "GET /email/settings",
+      "POST /email/announcements/preview",
+      "POST /email/announcements/send",
+      "POST /email/test"
+    ],
+    "tests": [
+      "email/schemas.test.ts"
+    ]
+  },
+  {
     "name": "home",
     "routes": [
       "/[area]/[[...path]]"
@@ -488,7 +550,38 @@
     "operations": [],
     "tests": [
       "home/home.test.tsx",
+      "home/more-tabs.test.ts",
       "home/nav.test.ts"
+    ]
+  },
+  {
+    "name": "imports",
+    "routes": [],
+    "permissions": [],
+    "operations": [
+      "POST /imports",
+      "POST /imports/preview"
+    ],
+    "tests": [
+      "imports/rules.test.ts"
+    ]
+  },
+  {
+    "name": "jobs",
+    "routes": [
+      "/platform/jobs",
+      "/tasks"
+    ],
+    "permissions": [
+      "job.get_all",
+      "job.update"
+    ],
+    "operations": [
+      "GET /jobs",
+      "GET /me/jobs"
+    ],
+    "tests": [
+      "jobs/rules.test.ts"
     ]
   },
   {
@@ -502,6 +595,29 @@
     "tests": [
       "legal/components/consent-boxes.test.tsx",
       "legal/legal.test.ts"
+    ]
+  },
+  {
+    "name": "mcp",
+    "routes": [
+      "/account/connect-ai",
+      "/org/connect-ai",
+      "/platform/ai-tools"
+    ],
+    "permissions": [
+      "mcp.connect",
+      "mcp.manage",
+      "mcp.organization"
+    ],
+    "operations": [
+      "GET /mcp/connect",
+      "GET /mcp/organization",
+      "GET /mcp/tokens",
+      "POST /mcp/tokens",
+      "PUT /mcp/organization"
+    ],
+    "tests": [
+      "mcp/rules.test.ts"
     ]
   },
   {
@@ -519,6 +635,19 @@
       "metrics/components/chart-parts.test.tsx",
       "metrics/rules.test.ts"
     ]
+  },
+  {
+    "name": "modules",
+    "routes": [
+      "/platform/modules"
+    ],
+    "permissions": [
+      "module.read"
+    ],
+    "operations": [
+      "GET /app/modules"
+    ],
+    "tests": []
   },
   {
     "name": "notices",
@@ -695,6 +824,46 @@
     ]
   },
   {
+    "name": "system",
+    "routes": [
+      "/platform/cache",
+      "/platform/flags",
+      "/platform/logs"
+    ],
+    "permissions": [
+      "cache.clear",
+      "cache.read",
+      "log.get_all",
+      "module.read"
+    ],
+    "operations": [
+      "GET /cache/stats",
+      "GET /features/flags",
+      "GET /logs"
+    ],
+    "tests": [
+      "system/components/system-screens.test.tsx",
+      "system/system-words.test.ts"
+    ]
+  },
+  {
+    "name": "uploads",
+    "routes": [
+      "/platform/files"
+    ],
+    "permissions": [
+      "upload.storage"
+    ],
+    "operations": [
+      "GET /uploads/settings",
+      "GET /uploads/storage",
+      "POST /uploads/files"
+    ],
+    "tests": [
+      "uploads/rules.test.ts"
+    ]
+  },
+  {
     "name": "users",
     "routes": [
       "/platform/users",
@@ -713,6 +882,24 @@
     "operations": [],
     "tests": [
       "users/actions/users-actions.test.ts"
+    ]
+  },
+  {
+    "name": "webhooks",
+    "routes": [
+      "/account/webhooks",
+      "/org/webhooks",
+      "/platform/webhooks"
+    ],
+    "permissions": [],
+    "operations": [
+      "GET /webhooks/endpoints",
+      "GET /webhooks/events",
+      "POST /webhooks/endpoints"
+    ],
+    "tests": [
+      "webhooks/components/webhooks-board.test.tsx",
+      "webhooks/rules.test.ts"
     ]
   }
 ]

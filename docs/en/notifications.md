@@ -58,7 +58,7 @@ that failed). The bell is the **history** of what happened. A failed payment sho
 | **The payment… needs you to look at it** | A wrong amount, or a refund the provider refused                   | who manages the payments of the platform | The payment                       |
 | **The AI of… is not answering**          | The provider refuses the key, or your account there has no balance | the super admins                         | nothing: the text says what to do |
 
-_Example._ Acme has 3 credits left and Ana asks for something that needs 12. Ana sees the [sheet](credits.md) at that moment. Luis, the owner, is in another company of his: the bell tells him «Acme ran out of AI credits», and the button takes him to the credits of Acme.
+_Example._ Company A has 3 credits left and a member asks for something that needs 12. The member sees the [sheet](credits.md) at that moment. The owner is in another company of his: the bell tells him «Company A ran out of AI credits», and the button takes him to the credits of company A.
 
 **And the security ones?** «Your password was changed», a new email, 2FA turned off or a locked account go **only by email**, never in the bell: if somebody else got in, the bell is the first thing they would see and clear. Nobody can turn them off.
 
@@ -66,7 +66,9 @@ _Example._ Acme has 3 credits left and Ana asks for something that needs 12. Ana
 
 A **lock** says what cannot be turned off: the emails of security, and the line in the bell of everything about money or access. So nobody misses a charge that failed because of a switch they touched months ago, and whoever does not want the email turns it off. GitHub and Vercel do the same: subjects, channels, and a few that always arrive.
 
-_Example._ Luis owns three companies and gets many emails. He turns off the email of **AI credits** and of **Your plan**, and leaves the one of **Payments**. The bell keeps telling him everything.
+Next to each **Always** there is an **(i)** that says why, in words: security, because if somebody else got in, the email is how you find out; payments, your plan, credits and companies, because missing them can cost money or access; the notices of the platform, because they are what the people who run it must act on.
+
+_Example._ The owner of three companies gets many emails. They turn off the email of **AI credits** and of **Your plan**, and leave the one of **Payments**. The bell keeps telling them everything.
 
 The complete list, with the setting of each notice, is in the guide «Notifications and email» of the backend, under «Which notices does your SaaS send?».
 

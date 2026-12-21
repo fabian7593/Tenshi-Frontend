@@ -1,0 +1,151 @@
+{
+  "system": {
+    "logs": {
+      "nav": {
+        "title": "日志"
+      },
+      "title": "日志",
+      "description": "服务器中发生的事情：错误、拒绝和日常事件。可按日期、级别、文字或人员搜索。",
+      "helpLabel": "关于{name}的更多信息",
+      "search": "搜索消息",
+      "from": "从",
+      "to": "到",
+      "person": "人员",
+      "personPlaceholder": "此人的邮箱",
+      "personHelp": "输入某人的邮箱或其中一部分，只看与此人有关的记录。例如，一位说自己无法付款的店主。",
+      "level": {
+        "error": "错误",
+        "warning": "警告",
+        "info": "信息"
+      },
+      "columns": {
+        "when": "时间",
+        "level": "级别",
+        "what": "发生了什么",
+        "who": "人员"
+      },
+      "nobody": "无人登录",
+      "noMessage": "没有描述",
+      "seeDetails": "查看详情",
+      "sheet": {
+        "title": "发生了什么",
+        "technical": "技术细节"
+      },
+      "details": {
+        "method": "函数",
+        "class": "服务器部分",
+        "action": "操作",
+        "type": "类型",
+        "status": "响应",
+        "ip": "地址",
+        "environment": "位置",
+        "platform": "系统",
+        "device": "设备",
+        "data": "数据"
+      },
+      "empty": {
+        "title": "日志中没有内容",
+        "body": "没有符合这些筛选条件的记录。试试其他日期或移除一个筛选条件。"
+      }
+    },
+    "cache": {
+      "nav": {
+        "title": "缓存"
+      },
+      "title": "缓存",
+      "description": "服务器随手保存的数据，让页面加载更快。清空是安全的：不会丢失任何东西，它会自动重新填充。",
+      "helpLabel": "关于{name}的更多信息",
+      "where": {
+        "title": "保存位置",
+        "help": "保存在这台服务器的内存中，或保存在平台所有服务器共享的 Redis 中。在项目配置中选择。",
+        "memory": "保存在这台服务器的内存中。每台服务器有自己的副本。",
+        "redis": "保存在 Redis 中，由平台的所有服务器共享。"
+      },
+      "parts": {
+        "ai": {
+          "name": "AI 回答",
+          "holds": "AI 对已经被问过的问题的回答。",
+          "slower": "AI 会重新回答重复的问题，并再次产生费用"
+        },
+        "prompts": {
+          "name": "AI 指令",
+          "holds": "AI 在每个功能中遵循的指令。",
+          "slower": "AI 会重新读取它的指令"
+        },
+        "subscription_metrics": {
+          "name": "业务指标",
+          "holds": "指标页面的数字：收入、订阅、取消。",
+          "slower": "指标页面会重新计算数字"
+        },
+        "udc": {
+          "name": "选项列表",
+          "holds": "表单提供的列表，例如类别或类型。",
+          "slower": "表单会重新加载选项列表"
+        },
+        "permissions": {
+          "name": "角色和权限",
+          "holds": "每个角色能做什么，每个页面都会读取。",
+          "slower": "每个页面会重新读取此人的权限"
+        },
+        "default": {
+          "name": "其他数据",
+          "holds": "服务器随手保存的小块数据。",
+          "slower": "部分页面会重新加载数据"
+        },
+        "other": {
+          "name": "其他：{name}",
+          "holds": "你项目中某个模块随手保存的数据。",
+          "slower": "使用它的页面会重新加载数据"
+        }
+      },
+      "noReads": "自服务器启动以来未被使用。",
+      "ready": "{percent}% 的情况下已就绪（自服务器启动以来读取 {reads} 次）。",
+      "clear": "清空",
+      "cleared": "已清空{name}",
+      "error": {
+        "forbidden": "你不能清空缓存。",
+        "notFound": "缓存的这一部分已不存在。",
+        "unavailable": "无法连接到服务器。请重试。"
+      },
+      "confirm": {
+        "title": "清空{name}？",
+        "body": "短时间内，{slower}。之后一切都会恢复快速。不会丢失任何东西。",
+        "action": "清空",
+        "cancel": "取消"
+      },
+      "empty": {
+        "title": "缓存是空的",
+        "body": "随着人们使用平台，服务器会填充它。"
+      }
+    },
+    "flags": {
+      "nav": {
+        "title": "功能开关"
+      },
+      "title": "功能开关",
+      "description": "对所有人、部分人或仅在某些套餐中开启的功能。",
+      "helpLabel": "关于{name}的更多信息",
+      "readOnly": "它们在项目配置中修改，而不是在这里。",
+      "readOnlyHelp": "功能开关让一个功能逐步开启：先给你的团队，再给部分人，最后给所有人。它保存在配置中，像代码一样经过审查，以免有人误开半成品功能。请让你的开发人员修改。",
+      "state": {
+        "off": "关闭",
+        "everyone": "开启",
+        "some": "部分开启"
+      },
+      "off": "对所有人关闭。",
+      "everyone": "对所有人开启。",
+      "some": "对{who}开启。",
+      "onlyPlans": "{count, plural, other {仅在套餐 {names} 中。}}",
+      "parts": {
+        "roles": "{count, plural, other {角色 {names}}}",
+        "people": "手动选择的 {count} 人",
+        "percentage": "{percent}% 的人",
+        "plans": "{count, plural, other {套餐 {names}}}"
+      },
+      "empty": {
+        "title": "没有功能开关",
+        "body": "当你的项目逐步开启某个功能时，它会显示在这里，并说明谁能使用。"
+      }
+    }
+  }
+}

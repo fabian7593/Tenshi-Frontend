@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { LoadError, PageHeader } from "@/components/ui";
 import { can, hasModule } from "@/lib/session";
 import { requireContext } from "@/features/auth/server";
+import { ChatMemoryProvider } from "@/features/ai-memory";
+import { chatMemoryOf } from "@/features/ai-memory/server";
 import { getMyCredits, hasWallet } from "@/features/credits/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { CONVERSATION_ID } from "./chat-rules";
@@ -56,6 +58,8 @@ export async function ChatPage({
   const attaching = rag && features.value.pieces.attachments === "on";
   // Step 7: sharing inside the company entered (nothing while it is off)
   const sharing = sharingOf(context, features.value.pieces.share, hasWallet(context));
+  // Phase 4: the memory of the person (without it the chat shows nothing of it)
+  const memoryLoad = chatMemoryOf(session, context, conversationId).catch(() => null);
   const [t, rows, conversation, tiers, options, wallet, attached, knowledge, tasks, shared] =
     await Promise.all([
       getTranslations("ai.chat"),
@@ -95,8 +99,9 @@ export async function ChatPage({
     conversation?.value.readOnly === true
       ? null
       : await getConversationContext(session, conversationId, picks[0]?.value ?? "standard");
+  const memory = await memoryLoad;
   return (
-    <>
+    <ChatMemoryProvider key={conversationId ?? "new"} settings={memory}>
       <PageHeader title={t("title")} crumbs={await pageCrumbs(HREF)} />
       <ChatScreen
         key={conversationId ?? "new"}
@@ -142,6 +147,6 @@ export async function ChatPage({
           attached: attached?.ok === true ? attached.value : [],
         }}
       />
-    </>
+    </ChatMemoryProvider>
   );
 }

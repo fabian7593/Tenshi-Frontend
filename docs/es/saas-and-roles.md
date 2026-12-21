@@ -164,14 +164,14 @@ por invitación; soporte entra a la empresa).
 muestra la marca **Suspendida** y no se puede elegir; el dueño además lee el motivo. Si alguien estaba adentro cuando se
 suspendió, su siguiente petición lo saca (el backend cierra las sesiones y responde `organization_suspended` a un token
 que se coló) y vuelve a iniciar sesión, ahora en otra empresa. Si era su única empresa, cae en la pantalla de
-bienvenida, que dice **«Acme está suspendida: nadie puede entrar hasta que la plataforma la reactive»** (con el motivo
+bienvenida, que dice **«_La empresa_ está suspendida: nadie puede entrar hasta que la plataforma la reactive»** (con el motivo
 para el dueño) en vez de «esperando una invitación».
 
 **Visitas de soporte.** Soporte es el super admin trabajando dentro de una empresa, sin membresía: no ocupa asiento y no
 sale en la lista de miembros. Tiene los permisos del dueño, con dos límites que nunca cambian: no puede traspasar la
 empresa (`organization.transfer`) ni cerrarla (`organization.close`).
 
-- **El banner.** En cada página de la empresa mientras dura la visita: «Estás en Acme Inc. como soporte · solo ver ·
+- **El banner.** En cada página de la empresa mientras dura la visita: «Estás en _la empresa_ como soporte · solo ver ·
   termina a las 15:40», el motivo y **Salir de soporte**. No se puede descartar. La hora se escribe en el idioma y la zona
   horaria del navegador. **Salir de soporte** vuelve a la consola.
 - **Solo ver (`read`).** Todo botón que cambia algo queda apagado, con el motivo «Modo soporte: solo ver» (invitar,
@@ -301,7 +301,7 @@ entrada en el menú existen solo para quien tiene `organization.role_manage`, po
 
 Dos lugares discretos, para que el marco no crezca:
 
-- **El menú de la cuenta** (el avatar): bajo el nombre y el correo, una línea: **Dueño en Acme Inc.**, **Rol: Administrador**
+- **El menú de la cuenta** (el avatar): bajo el nombre y el correo, una línea: **Dueño en _la empresa_**, **Rol: Administrador**
   en una app de una sola empresa, o **Miembro en _el cliente_, por _la agencia_** dentro del espacio de un cliente al que se
   entró por una agencia.
 - **Mi cuenta › Perfil**, la tarjeta **Tu rol**: el nombre en una insignia y una (i) que abre, al pasar el mouse, al enfocarla

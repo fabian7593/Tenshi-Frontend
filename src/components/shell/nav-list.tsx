@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "@/components/ui/link";
+import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { cn, Tooltip } from "@/components/ui";
-import type { ShellGroup } from "./types";
+import { NAV_FOLDED_COOKIE } from "@/lib/session/cookies";
+import type { ShellEntry, ShellGroup } from "./types";
 import { iconFor } from "./icons";
+import { navParts } from "./nav-groups";
 
 /** True when `href` is the current page or one of its parents (the area home only matches itself). */
 export function isActive(pathname: string, href: string, exact: boolean): boolean {
@@ -23,6 +27,36 @@ export function isEntryActive(
   );
 }
 
+interface NavFold {
+  folded: ReadonlySet<string>;
+  toggle: (key: string) => void;
+}
+
+const NavFoldContext = createContext<NavFold>({ folded: new Set(), toggle: () => undefined });
+
+/** The groups of the menu the person folded: shared by the sidebar, the drawer and "More", and kept in a cookie. */
+export function NavFoldProvider({
+  initial,
+  children,
+}: {
+  initial: readonly string[];
+  children: ReactNode;
+}) {
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set(initial));
+  const toggle = useCallback((key: string) => {
+    setFolded((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      // Remembered for the next visit (a plain cookie, it holds no secret)
+      document.cookie = `${NAV_FOLDED_COOKIE}=${encodeURIComponent([...next].join(","))}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      return next;
+    });
+  }, []);
+  const value = useMemo(() => ({ folded, toggle }), [folded, toggle]);
+  return <NavFoldContext.Provider value={value}>{children}</NavFoldContext.Provider>;
+}
+
 /** The menu: one list per area with its heading. Used by the sidebar and by the drawer. */
 export function NavList({
   groups,
@@ -36,6 +70,39 @@ export function NavList({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const { folded, toggle } = useContext(NavFoldContext);
+  const item = (entry: ShellEntry) => {
+    const Icon = iconFor(entry.icon);
+    const active = isEntryActive(pathname, entry);
+    const label = t(entry.labelKey);
+    const link = (
+      <Link
+        href={entry.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted no-underline transition-[color,background-color,transform] duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 active:translate-y-px motion-reduce:active:translate-y-0",
+          collapsed && "justify-center",
+          active &&
+            "bg-accent-soft text-text shadow-[inset_2px_0_0_var(--accent)] hover:bg-accent-soft hover:text-text",
+        )}
+      >
+        <Icon className="size-[18px] shrink-0" aria-hidden="true" />
+        <span className={cn(collapsed && "sr-only")}>{label}</span>
+      </Link>
+    );
+    return (
+      <li key={entry.id}>
+        {collapsed ? (
+          <Tooltip content={label} side="right">
+            {link}
+          </Tooltip>
+        ) : (
+          link
+        )}
+      </li>
+    );
+  };
   return (
     <div className="flex flex-col gap-5">
       {groups.map((group) => {
@@ -61,35 +128,56 @@ export function NavList({
               </div>
             )}
             <ul aria-labelledby={headingId} className="m-0 flex list-none flex-col gap-0.5 p-0">
-              {group.entries.map((entry) => {
-                const Icon = iconFor(entry.icon);
-                const active = isEntryActive(pathname, entry);
-                const label = t(entry.labelKey);
-                const link = (
-                  <Link
-                    href={entry.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted no-underline transition-[color,background-color,transform] duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 active:translate-y-px motion-reduce:active:translate-y-0",
-                      collapsed && "justify-center",
-                      active &&
-                        "bg-accent-soft text-text shadow-[inset_2px_0_0_var(--accent)] hover:bg-accent-soft hover:text-text",
-                    )}
-                  >
-                    <Icon className="size-[18px] shrink-0" aria-hidden="true" />
-                    <span className={cn(collapsed && "sr-only")}>{label}</span>
-                  </Link>
-                );
+              {navParts(group.area, group.entries).map((part) => {
+                if (part.kind === "entry") return item(part.entry);
+                const label = t(`shell.groups.${part.group}`);
+                // Icons only: no fold, a thin line between the groups, as tall as the title of the group, so the icons
+                // stay where they were when the menu collapses
+                if (collapsed) {
+                  return (
+                    <li key={part.key} data-nav-group={part.key} className="mt-1">
+                      <span className="sr-only">{label}</span>
+                      <div aria-hidden="true" className="flex h-9 items-center justify-center">
+                        <span className="h-px w-4 bg-border" />
+                      </div>
+                      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                        {part.entries.map(item)}
+                      </ul>
+                    </li>
+                  );
+                }
+                // The group of the page open now never hides it
+                const holdsActive = part.entries.some((entry) => isEntryActive(pathname, entry));
+                const open = !folded.has(part.key) || holdsActive;
+                const listId = `nav-group-${part.key.replace(".", "-")}`;
                 return (
-                  <li key={entry.id}>
-                    {collapsed ? (
-                      <Tooltip content={label} side="right">
-                        {link}
-                      </Tooltip>
-                    ) : (
-                      link
-                    )}
+                  <li key={part.key} data-nav-group={part.key} className="mt-1">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={listId}
+                      disabled={holdsActive}
+                      onClick={() => {
+                        toggle(part.key);
+                      }}
+                      className="flex min-h-9 w-full items-center justify-between gap-2 rounded-md px-3 text-xs font-semibold text-muted transition-colors duration-[var(--duration)] hover:bg-surface-hover hover:text-text disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-muted"
+                    >
+                      <span>{label}</span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                          "size-4 shrink-0 transition-transform duration-[var(--duration)] motion-reduce:transition-none",
+                          !open && "-rotate-90",
+                        )}
+                      />
+                    </button>
+                    <ul
+                      id={listId}
+                      hidden={!open}
+                      className="m-0 flex list-none flex-col gap-0.5 p-0"
+                    >
+                      {part.entries.map(item)}
+                    </ul>
                   </li>
                 );
               })}

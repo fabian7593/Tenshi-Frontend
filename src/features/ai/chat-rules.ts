@@ -4,6 +4,7 @@
  * may be asked again. Pure; the DAL fills these views from the backend and the hook of the chat reads the live answer.
  */
 
+import type { AnswerMemory } from "@/features/ai-memory";
 import type { RunView } from "./agents-rules";
 import type { UsedTask } from "./tasks-rules";
 import { KNOWLEDGE_KINDS, type KnowledgeChoice, type KnowledgeKind } from "./knowledge-rules";
@@ -172,6 +173,8 @@ export interface ChatMessage {
   run: RunView | null;
   /** 5c: the task a question came from; `null` when the person wrote it. */
   task: UsedTask | null;
+  /** Phase 4: what the memory kept or refused with this answer (live; after a reload, only what it kept). */
+  memory?: AnswerMemory | null;
 }
 
 /** A message with only its text: what a question just sent, or a piece of an answer, has. */
@@ -308,6 +311,8 @@ export interface ChatAnswer {
   run: RunView | null;
   /** 5b: it says that it did something in the app, and nothing was changed. */
   unconfirmed: boolean;
+  /** Phase 4: what the memory kept or refused (null when the memory is off for everybody). */
+  memory?: AnswerMemory | null;
 }
 
 /** One event of a live answer. */

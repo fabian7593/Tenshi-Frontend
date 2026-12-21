@@ -273,6 +273,13 @@
       "platform": "プラットフォーム",
       "account": "アカウント"
     },
+    "groups": {
+      "people": "メンバー",
+      "business": "ビジネス",
+      "ai": "AI",
+      "operations": "運用",
+      "integrations": "連携"
+    },
     "actions": "操作",
     "mainMenu": "メインメニュー",
     "fullMenu": "すべてのメニュー",

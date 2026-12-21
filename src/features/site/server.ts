@@ -77,11 +77,15 @@ export async function onlyAtMain(): Promise<void> {
  * The check of every route handler that changes something: the request must come from a page of the same site it goes to.
  * The domain of a company cannot send to the main address nor to the domain of another one. `null`: it may go on.
  */
-export async function guardSameSite(request: Request): Promise<Response | null> {
+export async function guardSameSite(
+  request: Request,
+  method: "POST" | "PATCH" = "POST",
+): Promise<Response | null> {
   const site = await siteOfRequest(request.headers);
   return guardRouteHandler(request, {
     expectedOrigin: originOf(site),
     production: getConfig().production,
+    method,
   });
 }
 

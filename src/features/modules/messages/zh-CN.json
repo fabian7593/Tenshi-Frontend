@@ -1,0 +1,170 @@
+{
+  "modules": {
+    "nav": {
+      "title": "模块"
+    },
+    "title": "模块",
+    "description": "你的应用由哪些部分组成，以及它们是否已开启。",
+    "readOnly": "此列表仅供查看。构建应用的人在其配置中开启或关闭模块，更改无需重启即可生效。关闭某个模块后，它会在所有地方隐藏：菜单、页面和 API。",
+    "sections": {
+      "on": "已开启（{count}）",
+      "onHelp": "这些部分现在可以使用。其界面会显示给角色允许的人。",
+      "off": "已关闭（{count}）",
+      "offHelp": "这些部分对任何人都不存在：没有菜单、页面或 API。它们保存的内容仍留在数据库中，重新开启时即可使用。"
+    },
+    "none": "无。",
+    "moreAbout": "关于{name}的更多信息",
+    "states": {
+      "on": "已开启",
+      "off": "已关闭",
+      "needs_restart": "重启后开启",
+      "not_in_mode": "此处不使用"
+    },
+    "stateHelp": {
+      "needs_restart": "它在应用启动后才被开启。下次重启后生效。",
+      "not_in_mode": "它只在有公司的 SaaS 中使用，而本应用不使用公司。"
+    },
+    "facts": {
+      "core": "始终开启",
+      "needs": "需要：{list}",
+      "since": "自 {date} 起",
+      "keepsData": "其数据会保留"
+    },
+    "technical": "技术细节",
+    "configName": "配置中的名称：",
+    "names": {
+      "ai": {
+        "title": "AI",
+        "body": "助手、它的资料来源、智能体和模型设置。"
+      },
+      "vector": {
+        "title": "大型检索库",
+        "body": "当资料来源非常大时，保持 AI 按含义搜索的速度。"
+      },
+      "audit": {
+        "title": "审计日志",
+        "body": "记录谁在何时做了什么。"
+      },
+      "auth": {
+        "title": "登录",
+        "body": "账户、密码、两步验证和会话。"
+      },
+      "oauth": {
+        "title": "使用其他账户登录",
+        "body": "使用 Google、Microsoft 等账户登录。"
+      },
+      "billing": {
+        "title": "套餐和订阅",
+        "body": "每个套餐包含什么、价格以及谁为什么付费。"
+      },
+      "cache": {
+        "title": "加速缓存",
+        "body": "短时间保存结果，让页面加载更快。"
+      },
+      "config": {
+        "title": "设置",
+        "body": "应用的设置和这份模块列表。"
+      },
+      "credits": {
+        "title": "AI 额度",
+        "body": "AI 的预付余额以及每次使用的费用。"
+      },
+      "document": {
+        "title": "文档",
+        "body": "应用生成的 PDF，例如收据。"
+      },
+      "email": {
+        "title": "电子邮件",
+        "body": "发送邮件，并尊重已退订的人。"
+      },
+      "embeddings": {
+        "title": "按含义搜索",
+        "body": "让 AI 按含义而不只是按字词在资料中查找。"
+      },
+      "health": {
+        "title": "健康检查",
+        "body": "告诉托管服务应用是否正在运行。"
+      },
+      "queue": {
+        "title": "后台任务",
+        "body": "在后台运行耗时的工作，不让人等待。"
+      },
+      "logs": {
+        "title": "日志",
+        "body": "应用做了什么，用于排查问题。"
+      },
+      "mcp": {
+        "title": "连接你的 AI",
+        "body": "让 Claude、ChatGPT 等 AI 应用与本应用协作。"
+      },
+      "notification": {
+        "title": "通知",
+        "body": "铃铛、通知及其模板。"
+      },
+      "openapi": {
+        "title": "API 文档",
+        "body": "为开发者描述 API。"
+      },
+      "organizations": {
+        "title": "公司",
+        "body": "公司及其团队、邀请和角色。"
+      },
+      "payments": {
+        "title": "付款",
+        "body": "通过支付服务商进行收款、开收据和退款。"
+      },
+      "preferences": {
+        "title": "偏好设置",
+        "body": "每个人的选择：语言、主题和通知。"
+      },
+      "privacy": {
+        "title": "隐私",
+        "body": "同意书、导出你的数据以及删除账户。"
+      },
+      "prompts": {
+        "title": "AI 指令",
+        "body": "AI 反复使用的已保存指令。"
+      },
+      "rag": {
+        "title": "AI 资料来源",
+        "body": "AI 用来回答的文件和网页。"
+      },
+      "reports": {
+        "title": "报告",
+        "body": "用图表回答关于你数据的问题。"
+      },
+      "roles": {
+        "title": "角色和权限",
+        "body": "谁可以做什么。"
+      },
+      "schedules": {
+        "title": "定时任务",
+        "body": "AI 在你选择的时间自动完成的工作。"
+      },
+      "semantic": {
+        "title": "复用 AI 回答",
+        "body": "复用对非常相似问题的回答，以节省额度。"
+      },
+      "udc": {
+        "title": "选项列表",
+        "body": "表单提供的列表，例如国家或类别。"
+      },
+      "uploads": {
+        "title": "文件",
+        "body": "中断后可继续的上传，以及导入。"
+      },
+      "users": {
+        "title": "人员",
+        "body": "应用的账户。"
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "body": "在发生某事时通知其他系统。"
+      },
+      "customer_chat": {
+        "title": "面向客户的聊天",
+        "body": "每家公司放在自己网站上、供其客户使用的 AI 聊天。"
+      }
+    }
+  }
+}

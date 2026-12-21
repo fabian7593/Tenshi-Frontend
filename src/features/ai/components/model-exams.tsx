@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useBrowserZone } from "@/lib/i18n/browser-zone";
 import {
   Badge,
   Button,
@@ -91,6 +92,8 @@ function ModelCard({
   const t = useTranslations("ai.exams");
   const format = useFormatter();
   const locale = useLocale();
+  // "Examined on…" reads in the time zone of the person's device, not the one of the app
+  const zone = useBrowserZone();
   const [asking, setAsking] = useState(false);
   const { exam, progress } = model;
   const cost =
@@ -213,6 +216,7 @@ function ModelCard({
                 date: format.dateTime(new Date(exam.finishedAt), {
                   dateStyle: "medium",
                   timeStyle: "short",
+                  ...(zone === undefined ? {} : { timeZone: zone }),
                 }),
               })}
             </p>

@@ -357,6 +357,8 @@ test.describe("what changed a moment ago", () => {
     request,
   }) => {
     await billing(request, { sub: "pastDueSaved", providers: "full", pollsToSucceed: 1 });
+    // The web keeps the providers of a test before for a second: ask once so this page sees them all (PayPal)
+    await refreshPrices(page);
     await signIn(page, USERS.client);
     await open(page, "/billing");
     const notice = page.getByTestId("subscription-notice");

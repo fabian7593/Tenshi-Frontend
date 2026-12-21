@@ -20,6 +20,7 @@ export const creditsNav: NavEntry[] = [
   },
   {
     id: "platform.credit-packs",
+    group: "business",
     area: "platform",
     labelKey: "credits.nav.packs",
     icon: "coins",
@@ -31,6 +32,7 @@ export const creditsNav: NavEntry[] = [
   },
   {
     id: "platform.credit-rates",
+    group: "business",
     area: "platform",
     labelKey: "credits.nav.rates",
     icon: "cpu",
@@ -42,6 +44,7 @@ export const creditsNav: NavEntry[] = [
   },
   {
     id: "platform.credit-prices",
+    group: "business",
     area: "platform",
     labelKey: "credits.nav.prices",
     icon: "tag",

@@ -3,6 +3,13 @@ import { canAny, hasModule, hasUi, type SessionContext } from "./context";
 export const NAV_AREAS = ["app", "org", "platform", "account"] as const;
 export type NavArea = (typeof NAV_AREAS)[number];
 
+/**
+ * The groups inside an area (spec 130, d3), in the order the menu shows them. A group folds, and the person's choice is
+ * kept; a group with one visible entry shows that entry alone, and an empty group does not show.
+ */
+export const NAV_SUBGROUPS = ["people", "business", "ai", "operations", "integrations"] as const;
+export type NavSubgroup = (typeof NAV_SUBGROUPS)[number];
+
 export interface NavRequirement {
   /** The user needs at least one of these permissions. */
   anyOf?: readonly string[];
@@ -16,6 +23,8 @@ export interface NavEntry {
   labelKey: string;
   icon: string;
   href: string;
+  /** The group of the area it belongs to (the platform menu uses them); without one it shows before the groups. */
+  group?: NavSubgroup;
   /** Backend module of the entry; hidden when the module is off. */
   module?: string;
   requires?: NavRequirement;
@@ -86,15 +95,30 @@ export function tabsOf(
     .sort(byOrder);
 }
 
+/** The entry a page belongs to: the one with the longest `href` that `href` is or starts with. */
+function entryAt(entries: readonly NavEntry[], href: string): NavEntry | undefined {
+  const matches = entries.filter(
+    (entry) => href === entry.href || href.startsWith(`${entry.href}/`),
+  );
+  return matches.sort((a, b) => b.href.length - a.href.length)[0];
+}
+
 /** The same filter for a page: may this user open `href`? Used for "no access" on a hidden route. */
 export function canOpen(
   entries: readonly NavEntry[],
   context: SessionContext,
   href: string,
 ): boolean {
-  const matches = entries.filter(
-    (entry) => href === entry.href || href.startsWith(`${entry.href}/`),
-  );
-  const best = matches.sort((a, b) => b.href.length - a.href.length)[0];
+  const best = entryAt(entries, href);
   return best === undefined ? false : isEntryVisible(best, context);
+}
+
+/** Is the page of `href` part of a module that is off in the project? Then it does not exist (404), for anybody. */
+export function moduleOffAt(
+  entries: readonly NavEntry[],
+  context: SessionContext,
+  href: string,
+): boolean {
+  const best = entryAt(entries, href);
+  return best?.module !== undefined && !hasModule(context, best.module);
 }

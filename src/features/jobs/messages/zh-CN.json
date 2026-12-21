@@ -1,0 +1,74 @@
+{
+  "jobs": {
+    "nav": {
+      "mine": "我的任务",
+      "admin": "后台任务"
+    },
+    "kind": {
+      "import": "导入",
+      "export": "导出",
+      "report": "报告",
+      "task": "任务"
+    },
+    "titled": "{kind}：{title}",
+    "state": {
+      "waiting": "等待中",
+      "working": "进行中",
+      "done": "已完成",
+      "failed": "失败",
+      "canceled": "已取消"
+    },
+    "filter": {
+      "all": "全部",
+      "waiting": "等待中",
+      "working": "进行中",
+      "done": "已完成",
+      "failed": "失败"
+    },
+    "filterLabel": "显示任务",
+    "retrying": "执行失败，稍后会自动重试。",
+    "result": "已添加 {added} 行，{failed} 行有错误。",
+    "failedNoReason": "未能完成。请稍后再试；如果一直失败，请寻求帮助。",
+    "downloadErrors": "下载有错误的行",
+    "pagesLabel": "分页",
+    "previous": "上一页",
+    "next": "下一页",
+    "pageOf": "第 {page} 页，共 {pages} 页",
+    "mine": {
+      "title": "我的任务",
+      "description": "你让应用在后台完成的工作，例如导入文件。离开页面后也会继续进行。",
+      "emptyTitle": "还没有任务",
+      "emptyFilteredTitle": "没有处于此状态的任务",
+      "emptyBody": "导入文件后，它会在进行中和完成后显示在这里。",
+      "emptyAction": "返回首页",
+      "seeAll": "查看所有任务"
+    },
+    "admin": {
+      "title": "后台任务",
+      "description": "平台在后台运行的所有任务：导入、邮件、Webhook。可以重试失败的任务。",
+      "emptyTitle": "没有任务",
+      "emptyFilteredTitle": "没有处于此状态的任务",
+      "emptyBody": "任务在等待、运行和完成时都会显示在这里。",
+      "seeAll": "查看所有任务",
+      "bySystem": "由平台发起",
+      "by": "由 {name} 发起",
+      "byIn": "由 {name} 在 {company} 发起",
+      "retry": "重试",
+      "cancel": "取消",
+      "retried": "该任务将再次运行。",
+      "canceled": "该任务已取消。",
+      "changeFailed": "操作未成功。",
+      "cancelTitle": "取消此任务？",
+      "cancelBody": "它将不会运行。此操作无法撤销。",
+      "cancelConfirm": "取消任务",
+      "cancelKeep": "保留",
+      "technical": "技术详情",
+      "type": "类型",
+      "queue": "队列",
+      "attempts": "尝试次数",
+      "attemptsOf": "{done} / {max}",
+      "lastError": "最后一个错误",
+      "noError": "无"
+    }
+  }
+}

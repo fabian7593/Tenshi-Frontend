@@ -164,14 +164,14 @@ invitation only; support enters the company instead).
 Companies** it shows the mark **Suspended** and cannot be chosen; the owner also reads the reason. If a person was inside
 when it was suspended, their next request takes them out (the backend ends the sessions and answers
 `organization_suspended` to a token that slipped through) and they sign in again, now into another company. If it was
-their only company, they land on the welcome screen, which says **"Acme is suspended: nobody can enter it until the
+their only company, they land on the welcome screen, which says **"_The company_ is suspended: nobody can enter it until the
 platform reactivates it"** (with the reason for the owner) instead of "waiting for an invitation".
 
 **Support visits.** Support is the super admin working inside a company, with no membership: it takes no seat and is not
 in the list of members. It holds the permissions of the owner, with two limits that never change: it cannot hand the
 company over (`organization.transfer`) and it cannot close it (`organization.close`).
 
-- **The banner.** On every page of the company, while the visit lasts: "You are in Acme Inc. as support · view only ·
+- **The banner.** On every page of the company, while the visit lasts: "You are in _the company_ as support · view only ·
   ends at 3:40 PM", the reason, and **Leave support**. It cannot be dismissed. The hour is written in the language and
   the time zone of the browser. **Leave support** returns to the console.
 - **View only (`read`).** Every button that changes something is off, with the reason "Support mode: view only" (invite,
@@ -300,7 +300,7 @@ its menu item exist only for whoever holds `organization.role_manage`, by defaul
 
 Two quiet places, so the frame does not grow:
 
-- **The account menu** (the avatar): under the name and the email, one line, **Owner at Acme Inc.**, **Role: Admin** in a
+- **The account menu** (the avatar): under the name and the email, one line, **Owner at _the company_**, **Role: Admin** in a
   single-tenant app, or **Member at _the client_, through _the agency_** inside a client space entered through an agency.
 - **My account › Profile**, the card **Your role**: the name in a badge and an (i) that opens, on hover, focus or tap, what the
   role lets the person do. The text is the role's description when it has one (backend 2.1x, `role.description` of

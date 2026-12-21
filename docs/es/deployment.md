@@ -68,8 +68,8 @@ No hay que instalar nada más. Enciéndelos en el archivo de configuración del 
 y agrega la función `custom_domain` (junto a `white_label`) a los planes que lo incluyen. El nombre al que las empresas apuntan su
 CNAME (`CUSTOM_DOMAIN_TARGET`) ya es `APP_DOMAIN`.
 
-Cómo nace un candado: alguien abre `https://app.acme.com` por primera vez; Caddy no tiene nada para ese nombre y le pregunta a la
-web `GET /api/tls/allowed?domain=app.acme.com`; la web le pregunta al backend, que solo dice que sí a un dominio comprobado y en
+Cómo nace un candado: alguien abre `https://app.example.com` por primera vez; Caddy no tiene nada para ese nombre y le pregunta a la
+web `GET /api/tls/allowed?domain=app.example.com`; la web le pregunta al backend, que solo dice que sí a un dominio comprobado y en
 uso. Así **nadie puede hacer que tu servidor pida certificados de nombres que no son de un cliente**, que es la forma habitual de
 agotar los límites de Let's Encrypt. La respuesta es la misma para un nombre que no existe y para uno que espera, y la web la
 guarda unos segundos.

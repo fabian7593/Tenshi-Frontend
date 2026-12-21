@@ -1,0 +1,183 @@
+{
+  "email": {
+    "nav": {
+      "title": "Email"
+    },
+    "title": "Email",
+    "description": "Whether your emails go out, a test email, and the announcements to the people of your platform.",
+    "status": {
+      "title": "Delivery",
+      "helpLabel": "More about {name}",
+      "yes": "Yes",
+      "no": "No",
+      "state": {
+        "connected": {
+          "label": "Working",
+          "body": "Emails go out through {provider}."
+        },
+        "not_configured": {
+          "label": "Not set up",
+          "body": "{provider} is missing its server or its key, so no email goes out. Set it in the configuration of the project."
+        },
+        "log": {
+          "label": "Off on purpose",
+          "body": "Emails are only written to the log of the server and nobody gets them. Useful while you build."
+        },
+        "outbox": {
+          "label": "Saved to a folder",
+          "body": "Emails are saved as files on the server so you can open them. Only for development."
+        }
+      },
+      "provider": {
+        "smtp": "your mail server",
+        "brevo": "Brevo",
+        "resend": "Resend",
+        "log": "the log of the server",
+        "outbox": "a folder of the server",
+        "custom": "your own sender"
+      },
+      "fields": {
+        "provider": "Sent with",
+        "providerHelp": "The service that delivers your emails. It is chosen in the configuration of the project.",
+        "from": "Sender",
+        "fromHelp": "The address people see in the From line. It must belong to your domain, or the emails land in spam.",
+        "fromNone": "Not set",
+        "queue": "Sent in the background",
+        "queueHelp": "Yes: each email waits in a queue and is tried again if the service fails for a moment. Pages never wait for an email.",
+        "bounces": "Bounces followed",
+        "bouncesHelp": "Yes: when an address bounces or marks you as spam, the platform stops sending news to it.",
+        "consent": "Announcements go to",
+        "consentHelp": "Who may get your announcements. Some countries ask for an explicit yes before marketing emails: the configuration of the project can ask for that consent.",
+        "consentAll": "Everybody who did not unsubscribe from news",
+        "consentOnly": "Only people who agreed to \"{consent}\""
+      },
+      "since": {
+        "title": "Since the server started",
+        "help": "What this server sent since it last started. A restart counts from zero again.",
+        "sent": "Sent",
+        "failed": "Failed",
+        "notSent": "Not sent",
+        "notSentCaption": "Unsubscribed or bounced addresses"
+      },
+      "people": {
+        "title": "Addresses that get no news",
+        "help": "They still get what they must get (a password reset, a receipt), never announcements.",
+        "unsubscribed": "Unsubscribed",
+        "bounced": "Bounced",
+        "complained": "Marked as spam"
+      },
+      "test": {
+        "action": "Send a test email",
+        "done": {
+          "connected": "Test email sent to {to}",
+          "not_configured": "The test email could not go out: email is not set up.",
+          "log": "Written to the log of the server, not sent: email is off on purpose.",
+          "outbox": "Saved to the folder of the server, not sent."
+        },
+        "refused": "The email service did not take it. The log of the server says why.",
+        "error": {
+          "forbidden": "You cannot send test emails.",
+          "rateLimited": "Too many emails in a minute. Wait a moment and try again.",
+          "unavailable": "We could not reach the server. Try again."
+        }
+      }
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "News for the people of your platform: a new feature, a change of prices, a maintenance window.",
+      "new": "New announcement",
+      "empty": {
+        "title": "No announcements yet",
+        "body": "Write one when you have news for everyone, for the people of a plan or for some companies. You see who gets it before you send it."
+      },
+      "status": {
+        "queued": "Waiting to go out",
+        "sending": "Going out",
+        "sent": "Sent",
+        "failed": "Paused, it will try again"
+      },
+      "audience": {
+        "everyone": "Everyone",
+        "plans": "The people of {count, plural, one {# plan} other {# plans}}",
+        "companies": "The people of {count, plural, one {# company} other {# companies}}"
+      },
+      "line": "{when} · {audience} · {languages}",
+      "progress": "Sent to {sent} of {recipients, plural, one {# person} other {# people}}"
+    },
+    "composer": {
+      "title": "New announcement",
+      "description": "Choose who gets it, write it, and check it before it goes out.",
+      "stepsLabel": "Steps of the announcement",
+      "steps": {
+        "audience": "Who gets it",
+        "texts": "What it says",
+        "review": "Check and send"
+      },
+      "helpLabel": "More about {name}",
+      "example": "Example",
+      "next": "Next",
+      "back": "Back",
+      "send": "Send announcement",
+      "sent": "Your announcement is on its way to {count, plural, one {# person} other {# people}}.",
+      "audience": {
+        "label": "Who gets it",
+        "help": "Only people with an active account who did not unsubscribe from news. Each one gets it once, in their language.",
+        "everyone": "Everyone",
+        "everyoneHint": "Every person of the platform",
+        "plans": "The people of some plans",
+        "plansHint": "Who pays for those plans, and their teams",
+        "companies": "The people of some companies",
+        "companiesHint": "The active members of the companies you choose",
+        "plansLabel": "Plans",
+        "plansHelp": "Choose one or more. For example, tell the people of the Pro plan about a report only that plan has.",
+        "noPlans": "There are no plans yet.",
+        "companySearch": "Find a company",
+        "companySearchHelp": "Write part of its name and press Find. Choose as many as you need.",
+        "companyPlaceholder": "Name of the company",
+        "find": "Find",
+        "noCompanies": "No company with that name.",
+        "chosen": "{count, plural, one {# company chosen} other {# companies chosen}}",
+        "remove": "Remove {name}"
+      },
+      "texts": {
+        "intro": "Write it in the languages you want. Each person reads their language; when it is missing, the main language of the platform, or the first one you wrote.",
+        "languages": "Languages",
+        "written": "Written",
+        "subject": "Subject",
+        "subjectHelp": "The line people see in their inbox. Short and clear.",
+        "subjectExample": "New: reports by week",
+        "body": "Message",
+        "bodyHelp": "Plain text. A blank line starts a new paragraph. The link to unsubscribe from news is added at the end.",
+        "bodyExample": "From today you can see your reports by week. Open Reports and choose Weekly.",
+        "bodyHint": "Leave a language empty to skip it."
+      },
+      "review": {
+        "counting": "Counting who gets it…",
+        "recipients": "{count, plural, =0 {Nobody gets it} one {# person gets it} other {# people get it}}",
+        "byLanguage": "{count} in {language}",
+        "unsubscribed": "{count, plural, one {# person is} other {# people are}} left out: they unsubscribed from news, or their address bounced.",
+        "withoutConsent": "{count, plural, one {# person is} other {# people are}} left out: they did not agree to receive announcements.",
+        "preview": "Preview",
+        "previewHelp": "The email as it goes out, in each language you wrote. Images may not show here.",
+        "previewOf": "Preview of the email in {language}",
+        "subject": "Subject:"
+      },
+      "confirm": {
+        "title": "Send this announcement?",
+        "body": "{count, plural, one {# person gets} other {# people get}} it by email. Once it goes out, it cannot be taken back.",
+        "action": "Send to {count, plural, one {# person} other {# people}}",
+        "cancel": "Cancel"
+      },
+      "problems": {
+        "noText": "Write a subject and a message in at least one language.",
+        "halfText": "Each language you use needs both a subject and a message.",
+        "noAudience": "Choose at least one plan or company.",
+        "invalid": "Something in the form is not right. Check it and try again.",
+        "forbidden": "You cannot send announcements.",
+        "noRecipients": "Nobody would get it: everyone in this group unsubscribed from news.",
+        "rateLimited": "Too many sends in a minute. Wait a moment and try again.",
+        "unavailable": "We could not reach the server. Try again."
+      }
+    }
+  }
+}

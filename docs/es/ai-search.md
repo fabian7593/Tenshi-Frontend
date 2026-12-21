@@ -11,7 +11,7 @@ buscador es el de siempre: las pantallas.
 
 ## Un ejemplo pequeño
 
-Lucía, la dueña de Panadería Luna, se pregunta cuánto cobran por el envío. Alguien subió el archivo `shipping.pdf` hace semanas.
+La dueña de una panadería que usa tu SaaS se pregunta cuánto cobran por el envío. Alguien subió el archivo `shipping.pdf` hace semanas.
 
 1. Pulsa **Ctrl+K** y escribe «cuánto cobramos por llevar el pan».
 2. Ninguna pantalla se llama así, entonces la primera línea es **Preguntar a la IA: «cuánto cobramos por llevar el pan»**, y debajo

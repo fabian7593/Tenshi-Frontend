@@ -38,8 +38,8 @@ const noAppAndShell = ban(
   "lib/ must not depend on components/.",
 );
 const featureInternals = ban(
-  ["@/features/*/*", "!@/features/*/server", "@/features/*/*/**"],
-  "A feature uses another one only through its index.ts or server.ts (import from '@/features/<name>').",
+  ["@/features/*/*", "!@/features/*/server", "!@/features/*/proxy", "@/features/*/*/**"],
+  "A feature uses another one only through its index.ts or server.ts (import from '@/features/<name>'), and src/proxy.ts through its proxy.ts.",
 );
 
 export default tseslint.config(

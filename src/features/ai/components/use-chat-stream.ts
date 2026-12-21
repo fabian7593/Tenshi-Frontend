@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ErrorView } from "@/lib/api-error";
+import { answerMemoryOf } from "@/features/ai-memory";
 import { stopAnswerAction } from "../actions/chat";
 import { runFromAnswer } from "../agents-rules";
 import {
@@ -93,6 +94,7 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     cards: cardsOf(data.cards),
     unconfirmed: data.unconfirmed === true,
     run: runFromAnswer(data.run),
+    memory: answerMemoryOf(data.memory),
   };
 }
 

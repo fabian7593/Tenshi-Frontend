@@ -84,6 +84,23 @@ describe("checkOrigin", () => {
       status: 405,
       reason: "method",
     });
+    expect(checkOrigin({ ...good, method: "PATCH" }, options)).toMatchObject({ status: 405 });
+  });
+
+  it("takes the one method a route names instead of POST (the parts of an upload)", () => {
+    const patch = { ...options, method: "PATCH" as const };
+    expect(checkOrigin({ ...good, method: "PATCH" }, patch)).toEqual({ allowed: true });
+    expect(checkOrigin(good, patch)).toMatchObject({ status: 405 });
+    expect(
+      checkOrigin({ ...good, method: "PATCH", origin: "https://evil.example.com" }, patch),
+    ).toMatchObject({
+      status: 403,
+    });
+    const refused = guardRouteHandler(
+      new Request("https://app.example.com/x", { method: "PUT" }),
+      patch,
+    );
+    expect(refused?.headers.get("allow")).toBe("PATCH");
   });
 
   it("refuses another or missing Origin with 403", () => {

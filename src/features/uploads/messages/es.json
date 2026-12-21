@@ -1,0 +1,74 @@
+{
+  "uploads": {
+    "nav": {
+      "files": "Archivos"
+    },
+    "tray": {
+      "title": "Subidas",
+      "uploading": "{count, plural, one {Subiendo # archivo} other {Subiendo # archivos}}",
+      "allDone": "Todo está subido",
+      "sent": "{sent} de {size}",
+      "paused": "En pausa. Sigue donde se quedó.",
+      "needsFile": "La página se recargó. Elige este archivo otra vez para seguir donde se quedó.",
+      "notSame": "Ese es otro archivo. Elige {name} para seguir.",
+      "done": "Subido",
+      "progressOf": "Subida de {name}",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "choose": "Elegir el archivo",
+      "cancel": "Cancelar",
+      "dismiss": "Cerrar",
+      "hide": "Ocultar las subidas",
+      "show": "Mostrar las subidas",
+      "cancelTitle": "¿Cancelar esta subida?",
+      "cancelBody": "Se borra lo que ya se envió de {name}. Puedes subirlo otra vez después.",
+      "cancelConfirm": "Cancelar subida",
+      "cancelKeep": "Seguir subiendo",
+      "problem": {
+        "too-big": "Este archivo es más grande de lo que tu plan permite. Elige un archivo más pequeño.",
+        "off": "Las subidas están apagadas ahora. Inténtalo más tarde.",
+        "gone": "Esta subida venció. Sube el archivo otra vez.",
+        "failed": "La subida se detuvo. Revisa tu conexión y sube el archivo otra vez."
+      }
+    },
+    "files": {
+      "title": "Archivos",
+      "description": "Cuánto espacio usan los archivos de la plataforma, quién usa más y los límites de los archivos.",
+      "used": "Espacio en uso",
+      "usedCaption": "Guardado {where}",
+      "provider": {
+        "local": "en este servidor",
+        "s3": "en almacenamiento en la nube"
+      },
+      "files": "Archivos guardados",
+      "inProgress": "Subidas en curso",
+      "inProgressCaption": "{size} recibidos hasta ahora",
+      "owners": {
+        "title": "Quién usa más",
+        "help": "Las empresas cuyos archivos ocupan más espacio (las personas, en una app sin empresas).",
+        "empty": "Todavía no hay archivos.",
+        "noCompanyName": "Una empresa sin nombre",
+        "noPersonName": "Una persona sin nombre",
+        "usage": "{size} en {files, plural, one {# archivo} other {# archivos}}"
+      },
+      "limits": {
+        "title": "Límites",
+        "help": "Lo que toda subida debe respetar. Un plan puede permitir archivos más grandes.",
+        "largest": "Archivo más grande (cuando el plan no dice nada)",
+        "parts": "Tamaño de cada parte",
+        "inParts": "Se envían en partes",
+        "fromSize": "Archivos de {size} o más",
+        "unfinished": "Las subidas sin terminar se borran después de",
+        "hours": "{hours, plural, one {# hora} other {# horas}}",
+        "previewRows": "Filas revisadas antes de una importación",
+        "errorsKept": "Filas con errores guardadas por importación",
+        "where": "Estos límites se definen en la configuración del proyecto."
+      },
+      "plans": {
+        "title": "Archivo más grande por plan",
+        "help": "Cada plan puede permitir un archivo más grande distinto. Un plan sin límite propio usa el general.",
+        "default": "El límite general ({size})"
+      }
+    }
+  }
+}

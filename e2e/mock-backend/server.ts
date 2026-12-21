@@ -15,6 +15,7 @@ import { createReportsMock } from "./reports";
 import { createNoticeChoicesMock } from "./notice-choices";
 import { createAiPromptsMock } from "./ai-prompts";
 import { createSchedulesMock } from "./schedules";
+import { createFeatureMocks } from "./feature-mocks";
 import { createPaymentsMock } from "./payments";
 import { createPlansMock } from "./plans";
 import { enforce } from "./plan-fit";
@@ -133,6 +134,12 @@ export function createMockBackend(options: MockOptions) {
   const metrics = createMetricsMock();
   const reports = createReportsMock();
   const schedules = createSchedulesMock(ai.taskTitle);
+  // Phase 4: one file per feature (feature-mocks.ts)
+  const features = createFeatureMocks();
+  const withoutHidden = (modules: string[]): string[] => {
+    const hidden = new Set(features.flatMap((feature) => feature.hides?.() ?? []));
+    return modules.filter((name) => !hidden.has(name));
+  };
   const aiPrompts = createAiPromptsMock();
   const noticeChoices = createNoticeChoicesMock();
   const plans = createPlansMock(payments.providers, () => config.languages);
@@ -343,6 +350,7 @@ export function createMockBackend(options: MockOptions) {
         ...Object.entries(effective.permissions).map(([key, scope]) => ({ key, scope })),
         ...(reports.uses(session.user.email) ? [{ key: "report.use", scope: "all" }] : []),
         ...(schedules.isOn() ? [{ key: "schedule.use", scope: "own" }] : []),
+        ...features.flatMap((feature) => feature.permissions(session.user, session.org)),
         ...aiPrompts.given(session.user.email).map((key) => ({ key, scope: "all" })),
         ...ai.givenTo(session.user.email).map((key) => ({ key, scope: "all" })),
         // The AI of every member of the company (`team` of `/__ai`)
@@ -352,7 +360,7 @@ export function createMockBackend(options: MockOptions) {
       ],
       ...intents.context(session.user.email),
       ui: session.user.ui,
-      modules: [
+      modules: withoutHidden([
         ...session.user.modules.filter(
           (name) => (name !== "billing" || plans.isOn()) && (name !== "credits" || credits.isOn()),
         ),
@@ -361,7 +369,8 @@ export function createMockBackend(options: MockOptions) {
         ...(reports.isOn() ? ["reports"] : []),
         ...(schedules.isOn() ? ["schedules"] : []),
         ...aiPrompts.modules(),
-      ],
+        ...features.flatMap((feature) => feature.modules()),
+      ]),
       tenancy: session.user.tenancy,
       sessions: { max_per_user: config.maxSessions, on_limit: "close_oldest" },
       preferences: {
@@ -404,6 +413,7 @@ export function createMockBackend(options: MockOptions) {
       ai.reset();
       reports.reset();
       schedules.reset();
+      for (const feature of features) feature.reset();
       aiPrompts.reset();
       noticeChoices.reset();
       autoPay.reset();
@@ -493,6 +503,12 @@ export function createMockBackend(options: MockOptions) {
     if (path === "/__reports") {
       const body = await readBody(request);
       return send(response, 200, reports.control(body));
+    }
+    // Phase 4: what each feature turns on for a test (`/__<control>`)
+    const featureControl = features.find((feature) => path === `/__${feature.control}`);
+    if (featureControl !== undefined) {
+      const body = await readBody(request);
+      return send(response, 200, featureControl.setup(body));
     }
     // What runs by itself (`on`): off until a test turns it on
     if (path === "/__schedules") {
@@ -960,6 +976,11 @@ export function createMockBackend(options: MockOptions) {
       );
     }
 
+    // Phase 4: the public doors of a feature (no session)
+    for (const feature of features) {
+      const answer = feature.publicRoute?.(call) ?? null;
+      if (answer !== null) return reply(answer);
+    }
     const session = sessionOf(request);
     if (session === null) return unauthorized(response, record);
 
@@ -1121,6 +1142,24 @@ export function createMockBackend(options: MockOptions) {
       manages: session.org !== null && company().permissions["ai.tasks"] !== undefined,
     });
     if (reportReply !== null) return reply(reportReply);
+    // What the features themselves give (`permissions()`) counts too, as in `/me/context`
+    const featureGiven = new Set(
+      features.flatMap((feature) =>
+        feature.permissions(session.user, session.org).map((given) => given.key),
+      ),
+    );
+    for (const feature of features) {
+      const answer = feature.route(call, {
+        user: session.user,
+        organizationId: session.org,
+        role: member?.role ?? null,
+        can: (permission) =>
+          company().permissions[permission] !== undefined ||
+          session.user.permissions[permission] !== undefined ||
+          featureGiven.has(permission),
+      });
+      if (answer !== null) return reply(answer);
+    }
     const scheduleReply = schedules.route(method, path, call.body, {
       email: session.user.email,
       organizationId: session.org,

@@ -1,0 +1,183 @@
+{
+  "email": {
+    "nav": {
+      "title": "E-mail"
+    },
+    "title": "E-mail",
+    "description": "Se os seus emails saem, um email de teste e os anúncios para as pessoas da sua plataforma.",
+    "status": {
+      "title": "Envio",
+      "helpLabel": "Mais sobre {name}",
+      "yes": "Sim",
+      "no": "Não",
+      "state": {
+        "connected": {
+          "label": "Funcionando",
+          "body": "Os emails saem por {provider}."
+        },
+        "not_configured": {
+          "label": "Não configurado",
+          "body": "Falta o servidor ou a chave de {provider}, então nenhum email sai. Configure-o na configuração do projeto."
+        },
+        "log": {
+          "label": "Desligado de propósito",
+          "body": "Os emails só são escritos no log do servidor e ninguém os recebe. Útil enquanto você constrói."
+        },
+        "outbox": {
+          "label": "Salvos em uma pasta",
+          "body": "Os emails são salvos como arquivos no servidor para você abri-los. Só para desenvolvimento."
+        }
+      },
+      "provider": {
+        "smtp": "o seu servidor de email",
+        "brevo": "Brevo",
+        "resend": "Resend",
+        "log": "o log do servidor",
+        "outbox": "uma pasta do servidor",
+        "custom": "o seu próprio remetente"
+      },
+      "fields": {
+        "provider": "Enviado com",
+        "providerHelp": "O serviço que entrega os seus emails. É escolhido na configuração do projeto.",
+        "from": "Remetente",
+        "fromHelp": "O endereço que as pessoas veem em «De». Deve ser do seu domínio, ou os emails caem no spam.",
+        "fromNone": "Não definido",
+        "queue": "Enviado em segundo plano",
+        "queueHelp": "Sim: cada email espera em uma fila e é tentado de novo se o serviço falhar por um momento. As páginas nunca esperam por um email.",
+        "bounces": "Devoluções acompanhadas",
+        "bouncesHelp": "Sim: quando um endereço é devolvido ou marca você como spam, a plataforma para de enviar novidades para ele.",
+        "consent": "Os anúncios vão para",
+        "consentHelp": "Quem pode receber os seus anúncios. Alguns países pedem um sim explícito antes dos emails de marketing: a configuração do projeto pode pedir esse consentimento.",
+        "consentAll": "Todos que não cancelaram as novidades",
+        "consentOnly": "Só quem aceitou «{consent}»"
+      },
+      "since": {
+        "title": "Desde que o servidor iniciou",
+        "help": "O que este servidor enviou desde o último início. Ao reiniciar, a contagem volta a zero.",
+        "sent": "Enviados",
+        "failed": "Falharam",
+        "notSent": "Não enviados",
+        "notSentCaption": "Endereços cancelados ou devolvidos"
+      },
+      "people": {
+        "title": "Endereços que não recebem novidades",
+        "help": "Ainda recebem o que precisam receber (uma redefinição de senha, um recibo), nunca anúncios.",
+        "unsubscribed": "Cancelados",
+        "bounced": "Devolvidos",
+        "complained": "Marcaram como spam"
+      },
+      "test": {
+        "action": "Enviar um email de teste",
+        "done": {
+          "connected": "Email de teste enviado para {to}",
+          "not_configured": "O email de teste não pôde sair: o email não está configurado.",
+          "log": "Escrito no log do servidor, não enviado: o email está desligado de propósito.",
+          "outbox": "Salvo na pasta do servidor, não enviado."
+        },
+        "refused": "O serviço de email não o aceitou. O log do servidor diz por quê.",
+        "error": {
+          "forbidden": "Você não pode enviar emails de teste.",
+          "rateLimited": "Emails demais em um minuto. Espere um momento e tente de novo.",
+          "unavailable": "Não conseguimos falar com o servidor. Tente de novo."
+        }
+      }
+    },
+    "announcements": {
+      "title": "Anúncios",
+      "description": "Novidades para as pessoas da sua plataforma: um recurso novo, uma mudança de preços, uma janela de manutenção.",
+      "new": "Novo anúncio",
+      "empty": {
+        "title": "Ainda não há anúncios",
+        "body": "Escreva um quando tiver novidades para todos, para as pessoas de um plano ou para algumas empresas. Você vê quem recebe antes de enviar."
+      },
+      "status": {
+        "queued": "Esperando para sair",
+        "sending": "Saindo",
+        "sent": "Enviado",
+        "failed": "Em pausa, vai tentar de novo"
+      },
+      "audience": {
+        "everyone": "Todos",
+        "plans": "As pessoas de {count, plural, one {# plano} other {# planos}}",
+        "companies": "As pessoas de {count, plural, one {# empresa} other {# empresas}}"
+      },
+      "line": "{when} · {audience} · {languages}",
+      "progress": "Enviado para {sent} de {recipients, plural, one {# pessoa} other {# pessoas}}"
+    },
+    "composer": {
+      "title": "Novo anúncio",
+      "description": "Escolha quem recebe, escreva e revise antes de sair.",
+      "stepsLabel": "Passos do anúncio",
+      "steps": {
+        "audience": "Quem recebe",
+        "texts": "O que diz",
+        "review": "Revisar e enviar"
+      },
+      "helpLabel": "Mais sobre {name}",
+      "example": "Exemplo",
+      "next": "Próximo",
+      "back": "Voltar",
+      "send": "Enviar anúncio",
+      "sent": "O seu anúncio está a caminho de {count, plural, one {# pessoa} other {# pessoas}}.",
+      "audience": {
+        "label": "Quem recebe",
+        "help": "Só pessoas com a conta ativa que não cancelaram as novidades. Cada uma recebe uma vez, no seu idioma.",
+        "everyone": "Todos",
+        "everyoneHint": "Cada pessoa da plataforma",
+        "plans": "As pessoas de alguns planos",
+        "plansHint": "Quem paga esses planos, e as suas equipes",
+        "companies": "As pessoas de algumas empresas",
+        "companiesHint": "Os membros ativos das empresas que você escolher",
+        "plansLabel": "Planos",
+        "plansHelp": "Escolha um ou mais. Por exemplo, conte às pessoas do plano Pro sobre um relatório que só esse plano tem.",
+        "noPlans": "Ainda não há planos.",
+        "companySearch": "Encontrar uma empresa",
+        "companySearchHelp": "Escreva parte do nome e toque em Encontrar. Escolha quantas precisar.",
+        "companyPlaceholder": "Nome da empresa",
+        "find": "Encontrar",
+        "noCompanies": "Nenhuma empresa com esse nome.",
+        "chosen": "{count, plural, one {# empresa escolhida} other {# empresas escolhidas}}",
+        "remove": "Remover {name}"
+      },
+      "texts": {
+        "intro": "Escreva nos idiomas que quiser. Cada pessoa lê o seu idioma; quando falta, o idioma principal da plataforma, ou o primeiro que você escreveu.",
+        "languages": "Idiomas",
+        "written": "Escrito",
+        "subject": "Assunto",
+        "subjectHelp": "A linha que as pessoas veem na caixa de entrada. Curta e clara.",
+        "subjectExample": "Novo: relatórios por semana",
+        "body": "Mensagem",
+        "bodyHelp": "Texto simples. Uma linha em branco começa um parágrafo novo. O link para cancelar as novidades é adicionado no final.",
+        "bodyExample": "A partir de hoje você pode ver os seus relatórios por semana. Abra Relatórios e escolha Semanal.",
+        "bodyHint": "Deixe um idioma vazio para pulá-lo."
+      },
+      "review": {
+        "counting": "Contando quem recebe…",
+        "recipients": "{count, plural, =0 {Ninguém recebe} one {# pessoa recebe} other {# pessoas recebem}}",
+        "byLanguage": "{count} em {language}",
+        "unsubscribed": "{count, plural, one {# pessoa fica de fora} other {# pessoas ficam de fora}}: cancelaram as novidades, ou o endereço foi devolvido.",
+        "withoutConsent": "{count, plural, one {# pessoa fica de fora} other {# pessoas ficam de fora}}: não aceitaram receber anúncios.",
+        "preview": "Prévia",
+        "previewHelp": "O email como sai, em cada idioma que você escreveu. As imagens podem não aparecer aqui.",
+        "previewOf": "Prévia do email em {language}",
+        "subject": "Assunto:"
+      },
+      "confirm": {
+        "title": "Enviar este anúncio?",
+        "body": "{count, plural, one {# pessoa recebe} other {# pessoas recebem}} por email. Depois que sai, não dá para desfazer.",
+        "action": "Enviar para {count, plural, one {# pessoa} other {# pessoas}}",
+        "cancel": "Cancelar"
+      },
+      "problems": {
+        "noText": "Escreva um assunto e uma mensagem em pelo menos um idioma.",
+        "halfText": "Cada idioma que você usar precisa de um assunto e de uma mensagem.",
+        "noAudience": "Escolha pelo menos um plano ou uma empresa.",
+        "invalid": "Algo no formulário não está certo. Revise e tente de novo.",
+        "forbidden": "Você não pode enviar anúncios.",
+        "noRecipients": "Ninguém receberia: todos neste grupo cancelaram as novidades.",
+        "rateLimited": "Envios demais em um minuto. Espere um momento e tente de novo.",
+        "unavailable": "Não conseguimos falar com o servidor. Tente de novo."
+      }
+    }
+  }
+}

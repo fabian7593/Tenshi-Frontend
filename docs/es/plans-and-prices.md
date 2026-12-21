@@ -96,7 +96,7 @@ Dos límites son iguales en casi todas las apps, así que tienen su propio campo
 | **Personas por empresa** | El máximo de personas que puede tener una empresa con este plan. Cuentan los miembros y las invitaciones pendientes | Sin máximo                  | Cuando el backend cuenta personas (`TENANCY.SEATS`)               |
 | **Espacios de clientes** | Cuántos espacios de sus propios clientes puede abrir una agencia, cada uno con su gente y sus datos aparte          | No es un plan para agencias | Cuando la app tiene [agencias](branding-and-agency.md#la-agencia) |
 
-_Ejemplo._ Pro tiene **Personas por empresa** 10. Acme tiene 9 personas y una invitación pendiente: está llena. Para invitar a alguien más,
+_Ejemplo._ Pro tiene **Personas por empresa** 10. La empresa A tiene 9 personas y una invitación pendiente: está llena. Para invitar a alguien más,
 cambia de plan o cancela la invitación. Y Agency tiene **Espacios de clientes** 25: un espacio en pausa no cuenta.
 
 - **Con un precio por persona, Personas por empresa no cuenta**: la empresa tiene las personas que paga. Mira

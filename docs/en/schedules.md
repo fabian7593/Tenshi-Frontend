@@ -12,7 +12,7 @@ does the work, so it runs with the computer of the person turned off and with no
 
 ## A small example
 
-Olga wants to know every Monday who joined the team.
+The owner wants to know every Monday who joined the team.
 
 1. **Scheduled** → **Schedule something**. The window opens ready to write.
 2. In **What should it do?** she writes: «Tell me who joined the team this week and what is pending.»
@@ -59,8 +59,8 @@ behind the **(i)** next to «3 of 20».
 
 The server does not keep the session or the password of anybody. This is what happens, with Monday at 8:00:
 
-1. Every minute, a job of the server looks for what is due. At 8:00 it finds the one of Olga and puts it in a queue.
-2. It reads Olga again: is she still in the company, with which role, with which permissions **now**? Nothing is kept from the day she
+1. Every minute, a job of the server looks for what is due. At 8:00 it finds the one of the owner and puts it in a queue.
+2. It reads the owner again: is she still in the company, with which role, with which permissions **now**? Nothing is kept from the day she
    scheduled it. If she may not do it any more, it does not run and the card says why.
 3. It asks the question (or the dashboard) as her, inside her company, with her credits and never over the cap.
 4. It leaves the conversation or the notice. If she asked for an email, it goes out.
