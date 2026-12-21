@@ -13,7 +13,8 @@
       "examplesTitle": "Por ejemplo",
       "sheet": "Una fila nueva en una hoja de cálculo cuando llega un pago, con Zapier, Make o n8n.",
       "chat": "Un mensaje en un canal de chat, como Slack, cuando alguien entra al equipo.",
-      "server": "Tu propio servidor, para actualizar tus sistemas a medida que pasan las cosas."
+      "server": "Tu propio servidor, para actualizar tus sistemas a medida que pasan las cosas.",
+      "sheetCompany": "Una fila nueva en una hoja de cálculo cuando un visitante te deja un mensaje, con Zapier, Make o n8n."
     },
     "add": "Agregar un destino",
     "limit": "{used} de {max} destinos",

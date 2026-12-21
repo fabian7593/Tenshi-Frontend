@@ -41,8 +41,9 @@ const EVENTS = [
   {
     name: "payment.succeeded",
     group: "payments",
-    title: "A payment arrived",
-    description: "A customer paid: a plan, a renewal, credits or a one-time purchase.",
+    title: "A payment was made",
+    description:
+      "A plan, a renewal, credits or a one-time purchase was paid. A company only gets its own payments.",
     companiesOnly: false,
   },
   {

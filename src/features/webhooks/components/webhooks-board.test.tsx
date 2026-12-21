@@ -100,6 +100,8 @@ describe("the webhooks screen", () => {
     expect(screen.getByText("Connect this app to your other tools")).toBeInTheDocument();
     expect(within(screen.getByTestId("webhook-examples")).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: "Add a destination" })).toHaveLength(1);
+    // A company only hears of its own payments: its example is not "when a payment arrives"
+    expect(screen.getByText(/when a visitor leaves you a message/)).toBeInTheDocument();
   });
 
   it("adds a destination in three steps: where, what, test; the secret is shown once", async () => {

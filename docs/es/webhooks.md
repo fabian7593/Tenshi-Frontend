@@ -92,7 +92,7 @@ El dueño de una empresa quiere cada pago en una hoja de Google Sheets.
    `https://hooks.zapier.com/hooks/catch/123/abc`. Cópiala.
 2. En la app, **Empresa → Integraciones → Webhooks → Agregar un destino**.
 3. **Dónde**: pega la dirección. Nombre: «Hoja de ventas». **Siguiente**.
-4. **Qué**: desmarca **Todos los eventos** y marca **Llegó un pago**. **Guardar y seguir**.
+4. **Qué**: desmarca **Todos los eventos** y marca **Se hizo un pago**. **Guardar y seguir**.
 5. **Prueba**: **Enviar una prueba**. La ventana dice «La prueba llegó».
 6. De vuelta en Zapier, **Test trigger**: aparece el aviso de prueba. Agrega la acción **Google Sheets → Create Spreadsheet
    Row** y une las columnas: `data.amount`, `data.currency`, `created_at`.
@@ -311,7 +311,7 @@ eventos del equipo existen solo con empresas.
 
 | Grupo                      | Evento                             | Título en pantalla                  |
 | -------------------------- | ---------------------------------- | ----------------------------------- |
-| Pagos                      | `payment.succeeded`                | Llegó un pago                       |
+| Pagos                      | `payment.succeeded`                | Se hizo un pago                     |
 |                            | `payment.failed`                   | Falló un pago                       |
 |                            | `payment.refunded`                 | Se devolvió un pago                 |
 | Suscripciones              | `subscription.activated`           | Empezó una suscripción              |

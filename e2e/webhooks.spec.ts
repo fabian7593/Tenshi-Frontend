@@ -70,7 +70,9 @@ test.describe("webhooks of a company (phase 4)", () => {
     // What: every event by default; the catalog says what each one is
     await expect(dialog.getByTestId("webhook-events-all")).toBeChecked();
     await dialog.getByTestId("webhook-events-all").uncheck();
-    await expect(dialog.getByText("A customer paid: a plan, a renewal")).toBeVisible();
+    await expect(
+      dialog.getByText("A plan, a renewal, credits or a one-time purchase was paid"),
+    ).toBeVisible();
     await dialog.getByTestId("webhook-event-payment.succeeded").check();
     await dialog.getByTestId("webhook-event-organization.member_added").check();
     await dialog.getByTestId("webhook-save").click();
@@ -123,7 +125,7 @@ test.describe("webhooks of a company (phase 4)", () => {
     await failing.getByTestId("webhook-destination-1-deliveries").click();
     const sheet = page.getByTestId("webhook-deliveries");
     const delivery = sheet.getByTestId("webhook-delivery-1");
-    await expect(delivery.getByText("A payment arrived")).toBeVisible();
+    await expect(delivery.getByText("A payment was made")).toBeVisible();
     await expect(delivery.getByText("Did not arrive")).toBeVisible();
     await expect(delivery.getByText("Internal Server Error")).toBeHidden();
     await delivery.getByText("Technical details").click();

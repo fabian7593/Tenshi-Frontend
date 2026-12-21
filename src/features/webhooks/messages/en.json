@@ -13,7 +13,8 @@
       "examplesTitle": "For example",
       "sheet": "A new row in a spreadsheet when a payment arrives, with Zapier, Make or n8n.",
       "chat": "A message in a chat channel, like Slack, when someone joins the team.",
-      "server": "Your own server, to update your systems as things happen."
+      "server": "Your own server, to update your systems as things happen.",
+      "sheetCompany": "A new row in a spreadsheet when a visitor leaves you a message, with Zapier, Make or n8n."
     },
     "add": "Add a destination",
     "limit": "{used} of {max} destinations",

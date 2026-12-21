@@ -92,7 +92,7 @@ The owner of a company wants every payment in a Google Sheets spreadsheet.
    `https://hooks.zapier.com/hooks/catch/123/abc`. Copy it.
 2. In the app, **Company → Integrations → Webhooks → Add a destination**.
 3. **Where**: paste the address. Name: "Sales spreadsheet". **Next**.
-4. **What**: uncheck **All events** and check **A payment arrived**. **Save and continue**.
+4. **What**: uncheck **All events** and check **A payment was made**. **Save and continue**.
 5. **Test**: **Send a test**. The window says "The test arrived".
 6. Back in Zapier, **Test trigger**: the test notice appears. Add the action **Google Sheets → Create Spreadsheet Row** and
    map the columns: `data.amount`, `data.currency`, `created_at`.
@@ -310,7 +310,7 @@ uploads), and the team events exist only with companies.
 
 | Group                      | Event                              | Title on screen                |
 | -------------------------- | ---------------------------------- | ------------------------------ |
-| Payments                   | `payment.succeeded`                | A payment arrived              |
+| Payments                   | `payment.succeeded`                | A payment was made             |
 |                            | `payment.failed`                   | A payment failed               |
 |                            | `payment.refunded`                 | A payment was refunded         |
 | Subscriptions              | `subscription.activated`           | A subscription started         |

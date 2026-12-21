@@ -13,7 +13,8 @@
       "examplesTitle": "例如",
       "sheet": "收到付款时，通过 Zapier、Make 或 n8n 在电子表格中新增一行。",
       "chat": "有人加入团队时，在 Slack 等聊天频道发一条消息。",
-      "server": "你自己的服务器，随着事情发生更新你的系统。"
+      "server": "你自己的服务器，随着事情发生更新你的系统。",
+      "sheetCompany": "访客留言时，通过 Zapier、Make 或 n8n 在电子表格中新增一行。"
     },
     "add": "添加目标",
     "limit": "{used} / {max} 个目标",
