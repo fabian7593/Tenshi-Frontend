@@ -25,7 +25,7 @@ export const jobsNav: NavEntry[] = [
     group: "operations",
     area: "platform",
     labelKey: "jobs.nav.admin",
-    icon: "activity",
+    icon: "tasks",
     href: JOBS_HREF,
     module: "queue",
     requires: { anyOf: ["job.get_all"] },

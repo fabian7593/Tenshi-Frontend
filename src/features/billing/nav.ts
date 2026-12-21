@@ -73,7 +73,7 @@ export const billingNav: NavEntry[] = [
     group: "business",
     area: "platform",
     labelKey: "billing.nav.coupons",
-    icon: "tag",
+    icon: "ticket",
     href: "/platform/coupons",
     module: "billing",
     requires: { anyOf: ["coupon.get_all", "coupon.update"] },

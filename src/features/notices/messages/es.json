@@ -1,7 +1,7 @@
 {
   "notices": {
     "close": "Descartar este aviso",
-    "askOwner": "Pídeselo al propietario o a un administrador de la empresa.",
+    "askOwner": "Pídeselo al dueño o a un administrador de la empresa.",
     "actions": {
       "payNow": "Pagar ahora",
       "keepPlan": "Mantener mi plan",
@@ -43,14 +43,14 @@
       "credits": {
         "title": "No te quedan créditos",
         "body": "Esta acción necesita créditos y tu billetera está vacía. Compra un paquete para continuar.",
-        "askOwner": "Esta acción necesita créditos y la billetera está vacía. Pídele al propietario o a un administrador de la empresa que compre un paquete.",
+        "askOwner": "Esta acción necesita créditos y la billetera está vacía. Pídele al dueño o a un administrador de la empresa que compre un paquete.",
         "action": "Comprar créditos"
       },
       "action": {
         "title": "Te faltan créditos",
         "body": "Esta acción cuesta {cost, plural, one {# crédito} other {# créditos}} y tienes {available, number}.",
         "bodyNoBalance": "Esta acción cuesta {cost, plural, one {# crédito} other {# créditos}} y no tienes suficientes.",
-        "askOwner": "Pídele al propietario o a un administrador de la empresa que compre un paquete."
+        "askOwner": "Pídele al dueño o a un administrador de la empresa que compre un paquete."
       },
       "seats": {
         "title": "No hay un asiento libre",
@@ -59,7 +59,7 @@
       "upgrade": {
         "title": "Tu plan no incluye esto",
         "body": "Llegaste a un límite de tu plan, o esta función no está en él. Cambia de plan para continuar.",
-        "askOwner": "Llegaste a un límite del plan, o esta función no está en él. Pídele al propietario o a un administrador de la empresa que cambie el plan.",
+        "askOwner": "Llegaste a un límite del plan, o esta función no está en él. Pídele al dueño o a un administrador de la empresa que cambie el plan.",
         "action": "Cambiar de plan"
       },
       "wait": {
@@ -75,7 +75,7 @@
         "personAll": "Usaste todos tus créditos de IA de este mes.",
         "none": "No tienes créditos de IA este mes.",
         "resets": "El tope se reinicia el {date}.",
-        "askOwner": "Pídele al propietario o a un administrador de la empresa que lo suba.",
+        "askOwner": "Pídele al dueño o a un administrador de la empresa que lo suba.",
         "action": "Cambiar los topes",
         "bar": "Créditos de IA usados este mes"
       }

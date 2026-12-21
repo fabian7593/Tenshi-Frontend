@@ -4,6 +4,8 @@ import {
   Blocks,
   Brain,
   Cable,
+  ChartPie,
+  CircleDollarSign,
   Database,
   FileInput,
   FileText,
@@ -18,6 +20,7 @@ import {
   MessageCircle,
   Plug,
   Server,
+  TicketPercent,
   Upload,
   Webhook,
   BookOpen,
@@ -99,6 +102,10 @@ const icons: Record<string, LucideIcon> = {
   activity: Activity,
   gauge: Gauge,
   cable: Cable,
+  // One icon per page of a menu: two entries with the same drawing are read as the same thing
+  pie: ChartPie,
+  ticket: TicketPercent,
+  price: CircleDollarSign,
 };
 
 export function iconFor(name: string): LucideIcon {

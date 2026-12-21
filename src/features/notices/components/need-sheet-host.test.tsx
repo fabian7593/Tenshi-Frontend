@@ -131,9 +131,7 @@ describe("the sheet of a cap of the AI that is used up (phase 3)", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Llegaste al tope de IA de este mes",
     });
-    expect(dialog).toHaveTextContent(
-      "Usaste 30 de 30 créditos de IA este mes. Pídele al propietario",
-    );
+    expect(dialog).toHaveTextContent("Usaste 30 de 30 créditos de IA este mes. Pídele al dueño");
     expect(screen.queryByTestId("need-action")).toBeNull();
   });
 
