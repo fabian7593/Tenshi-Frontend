@@ -104,6 +104,7 @@
       "workspace_paused": "此客户空间已暂停。在代理机构恢复之前，任何人都无法进入。",
       "workspace_not_paused": "该客户空间没有暂停。",
       "already_member": "该人员已在公司中。",
+      "already_invited": "该人员已有来自这家公司的邀请。请在列表中找到它并重新发送。",
       "creation_not_allowed": "此应用不允许你创建公司。请让他人邀请你加入。",
       "organization_limit": "你拥有的公司数量已达到此应用的上限。",
       "organization_closed": "该公司已关闭。",

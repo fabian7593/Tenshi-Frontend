@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     clearChallengeCookie: vi.fn(),
     writeLocaleCookie: vi.fn(),
     writeThemeCookie: vi.fn(),
+    readInvitationToken: vi.fn<() => Promise<string | null>>(() => Promise.resolve(null)),
   },
   readSession: vi.fn(),
   revalidatePath: vi.fn(),
@@ -164,6 +165,12 @@ describe("signInAction", () => {
         signInAction({}, form({ ...credentials, returnTo: "https://evil.example.com" })),
       ),
     ).toBe("REDIRECT /app");
+  });
+
+  it("goes on to the invitation whose link brought the person, also when they already have a company", async () => {
+    mocks.signIn.mockResolvedValue({ ok: true, value: { step: "tokens", tokens } });
+    mocks.write.readInvitationToken.mockResolvedValueOnce("token-of-the-email");
+    expect(await redirectOf(signInAction({}, form(credentials)))).toBe("REDIRECT /welcome");
   });
 
   it("still signs in when the context cannot be read (the page shows the error)", async () => {

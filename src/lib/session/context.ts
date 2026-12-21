@@ -268,15 +268,15 @@ export const needsCompany = (context: SessionContext): boolean =>
 export type AreaPath = "/app" | "/org" | "/platform";
 
 /**
- * Where a user lands after signing in: platform admins on /platform, organization owners and admins on /org,
- * everyone else on /app. Uses the system key of the role, never a role id.
+ * Where a user lands after signing in: platform admins on /platform, organization owners and admins on /org (while they
+ * work in a company: without one that page has nothing for them), everyone else on /app. Uses the system key of the role,
+ * never a role id.
  */
 export function landingPath(context: SessionContext): AreaPath {
   const key = context.role.systemKey;
   if (key === "super_admin") return "/platform";
-  if (key === "admin") return context.tenancy === "single" ? "/platform" : "/org";
-  if (key === "owner") return "/org";
-  return "/app";
+  if (key === "admin" && context.tenancy === "single") return "/platform";
+  return (key === "admin" || key === "owner") && context.organization !== null ? "/org" : "/app";
 }
 
 /**

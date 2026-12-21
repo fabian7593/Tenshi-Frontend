@@ -104,6 +104,7 @@
       "workspace_paused": "Este espacio de cliente está en pausa. Nadie puede entrar hasta que la agencia lo reanude.",
       "workspace_not_paused": "Ese espacio de cliente no está en pausa.",
       "already_member": "Esa persona ya está en la empresa.",
+      "already_invited": "Esa persona ya tiene una invitación de esta empresa. Búscala en la lista y reenvíala.",
       "creation_not_allowed": "Esta app no te deja crear una empresa. Pide que te inviten a una.",
       "organization_limit": "Ya eres dueño del máximo de empresas que permite esta app.",
       "organization_closed": "Esa empresa está cerrada.",
