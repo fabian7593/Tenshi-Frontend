@@ -27,6 +27,7 @@ import { DestinationCard } from "./destination-card";
 import { DestinationDialog } from "./destination-dialog";
 import { TestDialog } from "./test-dialog";
 
+// A company hears of its own payments only: its sheet example is a message of a visitor (sheetCompany)
 const EXAMPLES = [
   { key: "sheet", icon: FileSpreadsheet },
   { key: "chat", icon: MessageSquare },
@@ -157,7 +158,6 @@ export function WebhooksBoard({
                   {EXAMPLES.map(({ key, icon: Icon }) => (
                     <li key={key} className="flex items-start gap-2 text-sm text-muted">
                       <Icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-                      {/* A company hears of its own payments only: its example is a message of a visitor */}
                       {t(`empty.${key === "sheet" && !platform ? "sheetCompany" : key}`)}
                     </li>
                   ))}

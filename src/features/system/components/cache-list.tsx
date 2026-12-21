@@ -1,7 +1,7 @@
 "use client";
 
 import { Database } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   Button,
@@ -24,7 +24,6 @@ import type { CacheState } from "../dal/cache";
  */
 export function CacheList({ cache, canClear }: { cache: CacheState; canClear: boolean }) {
   const t = useTranslations("system.cache");
-  const format = useFormatter();
   const [asking, setAsking] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const nameOf = (name: string) => {
