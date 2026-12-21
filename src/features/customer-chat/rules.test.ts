@@ -5,7 +5,9 @@ import {
   embedOriginOf,
   HOSTED,
   hostedLinkOf,
+  installOf,
   isPublicKey,
+  isUnsaved,
   keyOfPath,
   normalizeOrigin,
   snippetOf,
@@ -13,6 +15,7 @@ import {
   usedPercent,
   visitorLanguageOf,
   type ChatSettings,
+  type ChatView,
 } from "./rules";
 
 const KEY = "cc_Q2hhdEZvckN1c3RvbWVyc0V4YW1wbGUx";
@@ -156,5 +159,68 @@ describe("the form and the month", () => {
     expect(visitorLanguageOf("es")).toBe("es");
     expect(visitorLanguageOf("zh-CN")).toBe("zh-CN");
     expect(visitorLanguageOf("fr")).toBe("en");
+  });
+});
+
+describe("what is missing for the chat to show on a website", () => {
+  const settings: ChatSettings = {
+    enabled: true,
+    greeting: null,
+    color: null,
+    sources: "all",
+    sourceIds: [],
+    origins: ["https://www.example.com"],
+    hostedPage: true,
+    publicKey: KEY,
+    monthlyLimit: null,
+  };
+  const view = (over: Partial<ChatView> = {}): ChatView => ({
+    state: "on",
+    settings,
+    usage: { used: 0, limit: null, planLimit: null, resetsAt: "2027-01-01T00:00:00.000Z" },
+    files: [],
+    seen: [],
+    limits: { maxMessageChars: 500, maxOrigins: 10, keepDays: 90 },
+    ...over,
+  });
+  const seen = (website: string, allowed: boolean) => ({
+    website,
+    allowed,
+    lastAt: "2026-12-01T10:00:00.000Z",
+  });
+
+  it("nothing saved yet: no line to paste", () => {
+    const install = installOf(
+      view({ state: "off", settings: { ...settings, origins: [], publicKey: null } }),
+    );
+    expect(install).toMatchObject({ on: false, listed: false, line: "locked", working: null });
+  });
+
+  it("the line was not opened yet, then it works", () => {
+    expect(installOf(view())).toMatchObject({ on: true, listed: true, line: "waiting" });
+    const mine = seen("https://www.example.com", true);
+    expect(installOf(view({ seen: [mine] }))).toMatchObject({ line: "seen", working: mine });
+    // Turned off, the line is there and the chat is not
+    expect(installOf(view({ state: "off", seen: [mine] }))).toMatchObject({
+      line: "seen",
+      working: null,
+      seen: mine,
+    });
+  });
+
+  it("the line on a website that is not in the list is told apart", () => {
+    const other = seen("https://example.com", false);
+    expect(installOf(view({ seen: [other] }))).toMatchObject({
+      line: "waiting",
+      working: null,
+      refused: [other],
+    });
+  });
+
+  it("knows what is written and not saved", () => {
+    expect(isUnsaved({ ...settings }, settings)).toBe(false);
+    expect(isUnsaved({ ...settings, greeting: "  " }, settings)).toBe(false);
+    expect(isUnsaved({ ...settings, greeting: "Hi" }, settings)).toBe(true);
+    expect(isUnsaved({ ...settings, color: "#12" }, settings)).toBe(true);
   });
 });

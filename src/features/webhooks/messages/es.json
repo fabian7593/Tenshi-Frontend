@@ -98,10 +98,20 @@
     "test": {
       "intro": "Envía un aviso de prueba para comprobar que la dirección lo recibe.",
       "send": "Enviar una prueba",
-      "sending": "Enviando la prueba…",
-      "arrived": "La prueba llegó. El destino está listo.",
-      "notArrived": "La prueba no llegó: {reason}",
-      "waiting": "Todavía esperamos una respuesta. Mira sus entregas en un momento."
+      "sending": "Enviando la prueba a {host}…",
+      "waiting": "Todavía esperamos una respuesta. Mira sus entregas en un momento.",
+      "title": "Prueba de «{name}»",
+      "okTitle": "La prueba llegó",
+      "okBody": "{host} la recibió y respondió que todo está bien. Ahí van a llegar los avisos que elegiste.",
+      "okPaused": "{host} la recibió y respondió que todo está bien. Reanuda el destino para que también le lleguen los avisos.",
+      "failTitle": "La prueba no llegó",
+      "todo": "Qué hacer",
+      "next": "Era solo una prueba: no se perdió nada y no se vuelve a enviar sola. Un aviso de verdad que no llega se intenta hasta {attempts, plural, one {# vez} other {# veces}}.",
+      "nextPause": "Si {count, plural, one {# aviso no llega} other {# avisos seguidos no llegan}}, el destino se pausa solo y te avisamos.",
+      "again": "Enviar otra prueba",
+      "close": "Cerrar",
+      "technical": "Detalles técnicos",
+      "fix": "Cambiar la dirección"
     },
     "result": {
       "succeeded": "Llegó",
@@ -109,16 +119,6 @@
       "retrying": "Se intenta de nuevo",
       "failed": "No llegó",
       "canceled": "No se envió"
-    },
-    "reason": {
-      "answered_error": "la dirección respondió con un error. Revisa la otra herramienta.",
-      "blocked": "esa dirección no se permite. Usa una dirección pública.",
-      "timeout": "la dirección tardó demasiado en responder.",
-      "not_found": "esa dirección no existe. Revisa que esté bien escrita.",
-      "refused": "la dirección rechazó la conexión.",
-      "unreachable": "no se pudo llegar a la dirección.",
-      "canceled": "el destino se pausó o se borró antes de enviarlo.",
-      "unknown": "algo salió mal. Inténtalo de nuevo en un momento."
     },
     "deliveries": {
       "title": "Entregas de «{name}»",
@@ -156,6 +156,64 @@
       "limit_reached": "Llegaste al máximo de destinos aquí. Borra uno para agregar otro.",
       "invalid_url": "Esa dirección no se puede usar. Usa una dirección pública que empiece con https://",
       "invalid_events": "Algunos de esos eventos ya no están disponibles. Elígelos de nuevo."
+    },
+    "problem": {
+      "missing": {
+        "what": "Llegamos a {host}, pero esa dirección no existe ahí.",
+        "todo": "Copia de nuevo la dirección en la otra herramienta: puede faltarle una parte, o allá borraron el webhook."
+      },
+      "denied": {
+        "what": "Llegamos a {host}, pero no nos dejó entrar.",
+        "todo": "Esa herramienta pide una clave o un permiso. Busca ahí la dirección hecha para recibir webhooks: no pide iniciar sesión."
+      },
+      "page": {
+        "what": "La dirección existe, pero es una página normal: no recibe avisos.",
+        "todo": "Busca en la otra herramienta la dirección de su webhook y pega esa aquí."
+      },
+      "moved": {
+        "what": "{host} nos mandó a otra dirección y, por seguridad, no la seguimos.",
+        "todo": "Pega la dirección final que te da la otra herramienta."
+      },
+      "busy": {
+        "what": "{host} está recibiendo demasiados mensajes en este momento.",
+        "todo": "Espera unos minutos y envía otra prueba."
+      },
+      "rejected": {
+        "what": "Llegamos a {host}, pero no aceptó el mensaje.",
+        "todo": "Revisa en la otra herramienta que su webhook esté encendido y que acepte cualquier contenido."
+      },
+      "broken": {
+        "what": "La dirección está bien y el aviso llegó a {host}, pero esa herramienta falló al leerlo.",
+        "todo": "El problema está allá, no aquí. Mira el historial de la otra herramienta, o pregúntale a quien la maneja, y envía otra prueba."
+      },
+      "blocked": {
+        "what": "Esa dirección es privada: solo existe dentro de una red, así que no enviamos nada ahí.",
+        "todo": "Usa una dirección pública, de las que abren desde cualquier computadora."
+      },
+      "timeout": {
+        "what": "{host} tardó demasiado en responder y dejamos de esperar.",
+        "todo": "Revisa que la otra herramienta esté funcionando y envía otra prueba."
+      },
+      "not_found": {
+        "what": "No encontramos {host} en internet.",
+        "todo": "Revisa la dirección letra por letra, o cópiala de nuevo en la otra herramienta."
+      },
+      "refused": {
+        "what": "{host} existe, pero ahí no hay nada que responda.",
+        "todo": "Revisa que la otra herramienta esté funcionando y envía otra prueba."
+      },
+      "unreachable": {
+        "what": "No pudimos conectarnos con {host}.",
+        "todo": "Revisa que la dirección empiece con https:// y abra desde cualquier computadora, y envía otra prueba."
+      },
+      "canceled": {
+        "what": "No se envió: el destino se pausó o se borró antes.",
+        "todo": "Reanúdalo y envía otra prueba."
+      },
+      "unknown": {
+        "what": "Algo salió mal en el camino.",
+        "todo": "Envía otra prueba en un momento."
+      }
     }
   }
 }

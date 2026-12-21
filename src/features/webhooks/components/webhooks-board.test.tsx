@@ -50,7 +50,7 @@ const destination = (over: Partial<DestinationView> = {}): DestinationView => ({
 const view = (over: Partial<WebhooksView> = {}): WebhooksView => ({
   space: "organization",
   state: "on",
-  limits: { max: 10, used: 0, pauseAfter: 20 },
+  limits: { max: 10, used: 0, pauseAfter: 20, maxAttempts: 6 },
   groups: [
     { key: "payments", name: "Payments" },
     { key: "team", name: "Team" },
@@ -136,7 +136,7 @@ describe("the webhooks screen", () => {
     await waitFor(
       () => {
         expect(within(dialog).getByTestId("webhook-test-result")).toHaveTextContent(
-          "The test did not arrive: the address answered with an error.",
+          "The test did not arrive",
         );
       },
       { timeout: 4000 },
@@ -144,11 +144,61 @@ describe("the webhooks screen", () => {
     expect(test).toHaveBeenCalledWith(false, 7);
   });
 
+  it("a test says what the other tool answered, what to do and what happens next, and stays until it is read", async () => {
+    const failed = {
+      ...sentTest,
+      status: "failed",
+      reason: "answered_error",
+      attempts: 1,
+      responseCode: 500,
+      responseBody: "boom",
+    };
+    test.mockResolvedValue({ ok: true, value: failed });
+    const { user } = renderIntl(
+      <WebhooksBoard view={view({ destinations: [destination()] })} platform={false} billing />,
+    );
+    await user.click(screen.getByTestId("webhook-destination-7-more"));
+    await user.click(await screen.findByRole("menuitem", { name: "Send a test" }));
+    const dialog = await screen.findByRole("dialog", { name: "Test of “Sales sheet”" });
+    const result = (await within(dialog).findByText("The test did not arrive")).parentElement;
+    // Whose problem it is, and what a real notice would do
+    expect(result).toHaveTextContent("hooks.zapier.com");
+    expect(result).toHaveTextContent("The problem is there, not here.");
+    expect(result).toHaveTextContent("is tried up to 6 times");
+    // The address is right: it does not offer to change it. The answer is folded
+    expect(within(dialog).queryByRole("button", { name: "Change the address" })).toBeNull();
+    expect(within(dialog).getByText("boom")).not.toBeVisible();
+
+    // Fixed there, sent again from the same place
+    test.mockResolvedValue({ ok: true, value: { ...failed, status: "succeeded", reason: null } });
+    await user.click(within(dialog).getByRole("button", { name: "Send another test" }));
+    await waitFor(() => {
+      expect(within(dialog).getByTestId("webhook-test-result")).toHaveTextContent(
+        "The test arrived",
+      );
+    });
+    expect(test).toHaveBeenCalledTimes(2);
+  });
+
+  it("when the address is wrong, the test leads to change it", async () => {
+    test.mockResolvedValue({
+      ok: true,
+      value: { ...sentTest, status: "failed", reason: "answered_error", responseCode: 404 },
+    });
+    const { user } = renderIntl(
+      <WebhooksBoard view={view({ destinations: [destination()] })} platform={false} billing />,
+    );
+    await user.click(screen.getByTestId("webhook-destination-7-more"));
+    await user.click(await screen.findByRole("menuitem", { name: "Send a test" }));
+    await user.click(await screen.findByRole("button", { name: "Change the address" }));
+    expect(screen.getByTestId("webhook-url")).toHaveValue(destination().url);
+  });
+
   it("says the state of each destination in words, and why one paused by itself", () => {
     renderIntl(
       <WebhooksBoard
         view={view({
-          limits: { max: 10, used: 2, pauseAfter: 20 },
+          limits: { max: 10, used: 2, pauseAfter: 20, maxAttempts: 6 },
           destinations: [
             destination(),
             destination({

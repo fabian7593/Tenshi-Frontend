@@ -50,7 +50,23 @@ export function ChatScreen({
                   onChange={setSettings}
                   onSaved={changed}
                 />
-                <InstallCard view={view} webOrigin={webOrigin} onChanged={changed} />
+                <InstallCard
+                  view={view}
+                  webOrigin={webOrigin}
+                  onChanged={(next) => {
+                    // A new line changes only the key: what is being written stays
+                    setView(next);
+                    setSettings((draft) => ({ ...draft, publicKey: next.settings.publicKey }));
+                  }}
+                  onSeen={setView}
+                  onWebsiteAdded={(next, website) => {
+                    setView(next);
+                    setSettings((draft) => ({
+                      ...draft,
+                      origins: [...new Set([...draft.origins, website])],
+                    }));
+                  }}
+                />
               </div>
               <div className="flex min-w-0 flex-col gap-6">
                 <UsageCard view={view} />

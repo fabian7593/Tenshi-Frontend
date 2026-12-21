@@ -3,7 +3,14 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
-import { TEST_EVENT, type CatalogEvent, type DeliveryView, type DestinationView } from "./rules";
+import {
+  hostOf,
+  problemOf,
+  TEST_EVENT,
+  type CatalogEvent,
+  type DeliveryView,
+  type DestinationView,
+} from "./rules";
 
 /** The refusals of the webhooks that the screen says in its own words (`data.reason` of the backend). */
 const REASONS = [
@@ -44,15 +51,14 @@ export function useWebhookText(events: readonly CatalogEvent[] = []) {
       ? t("deliveries.testEvent")
       : (events.find((event) => event.name === name)?.title ?? name);
 
-  /** Why a delivery did not arrive, in words. */
-  const reasonText = (delivery: DeliveryView): string =>
-    t(`reason.${delivery.reason ?? "unknown"}`);
+  /** Why a delivery to [url] did not arrive and what to do about it, in words. */
+  const problem = (delivery: DeliveryView, url: string): { what: string; todo: string } => {
+    const kind = problemOf(delivery);
+    return {
+      what: t(`problem.${kind}.what`, { host: hostOf(url) }),
+      todo: t(`problem.${kind}.todo`),
+    };
+  };
 
-  /** The result of a delivery, in words. */
-  const result = (delivery: DeliveryView): string =>
-    delivery.status === "failed" || delivery.status === "canceled"
-      ? `${t(`result.${delivery.status}`)}: ${reasonText(delivery)}`
-      : t(`result.${delivery.status}`);
-
-  return { errorText, moment, state, eventTitle, reasonText, result };
+  return { errorText, moment, state, eventTitle, problem };
 }

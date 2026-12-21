@@ -4,7 +4,7 @@ import { FileSpreadsheet, MessageSquare, Plus, Server, Webhook } from "lucide-re
 import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import {
   Button,
   ConfirmDialog,
@@ -25,7 +25,7 @@ import { useWebhookText } from "../use-webhook-text";
 import { DeliveriesSheet } from "./deliveries-sheet";
 import { DestinationCard } from "./destination-card";
 import { DestinationDialog } from "./destination-dialog";
-import { useTest } from "./use-test";
+import { TestDialog } from "./test-dialog";
 
 const EXAMPLES = [
   { key: "sheet", icon: FileSpreadsheet },
@@ -36,6 +36,7 @@ const EXAMPLES = [
 type Open =
   | { kind: "add" }
   | { kind: "edit"; destination: DestinationView }
+  | { kind: "test"; destination: DestinationView }
   | { kind: "deliveries"; destination: DestinationView }
   | { kind: "rotate"; destination: DestinationView }
   | { kind: "secret"; destination: DestinationView; secret: string }
@@ -61,7 +62,9 @@ export function WebhooksBoard({
   const router = useRouter();
   const [open, setOpen] = useState<Open | null>(null);
   const [pending, start] = useTransition();
-  const test = useTest(platform);
+  const refresh = useCallback(() => {
+    router.refresh();
+  }, [router]);
   const { destinations, limits } = view;
   const full = limits.used >= limits.max;
   const inPlan = view.state === "on";
@@ -81,24 +84,6 @@ export function WebhooksBoard({
       () => updateDestinationAction(platform, destination.id, { is_active: active }),
       active ? t("pause.resumed") : t("pause.paused"),
     );
-  };
-
-  const sendTest = (destination: DestinationView) => {
-    start(async () => {
-      const ended = await test.run(destination.id);
-      if (ended.phase === "error") toast({ tone: "danger", title: text.errorText(ended.view) });
-      else if (ended.phase === "waiting") toast({ tone: "info", title: t("test.waiting") });
-      else if (ended.phase === "done")
-        toast(
-          ended.delivery.status === "succeeded"
-            ? { tone: "success", title: t("test.arrived") }
-            : {
-                tone: "danger",
-                title: t("test.notArrived", { reason: text.reasonText(ended.delivery) }),
-              },
-        );
-      router.refresh();
-    });
   };
 
   const rotate = (destination: DestinationView) => {
@@ -206,7 +191,7 @@ export function WebhooksBoard({
                     setOpen({ kind: "deliveries", destination });
                   }}
                   onTest={() => {
-                    sendTest(destination);
+                    setOpen({ kind: "test", destination });
                   }}
                   onEdit={() => {
                     setOpen({ kind: "edit", destination });
@@ -229,7 +214,22 @@ export function WebhooksBoard({
           editing={open.kind === "edit" ? open.destination : null}
           groups={view.groups}
           events={view.events}
+          limits={limits}
           platform={platform}
+          onClose={() => {
+            setOpen(null);
+          }}
+        />
+      ) : null}
+      {open?.kind === "test" ? (
+        <TestDialog
+          destination={open.destination}
+          limits={limits}
+          platform={platform}
+          onEdit={() => {
+            setOpen({ kind: "edit", destination: open.destination });
+          }}
+          onEnded={refresh}
           onClose={() => {
             setOpen(null);
           }}

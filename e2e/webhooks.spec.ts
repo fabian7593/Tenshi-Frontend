@@ -78,9 +78,7 @@ test.describe("webhooks of a company (phase 4)", () => {
     await expect(dialog.getByText("Copy it now: it is shown only this once.")).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Secret" })).toHaveValue(/^whsec_/);
     await dialog.getByTestId("webhook-send-test").click();
-    await expect(dialog.getByTestId("webhook-test-result")).toHaveText(
-      "The test arrived. The destination is ready.",
-    );
+    await expect(dialog.getByTestId("webhook-test-result")).toContainText("The test arrived");
     await dialog.getByTestId("webhook-done").click();
     const card = page.getByTestId("webhook-destination-1");
     await expect(card.getByRole("heading", { name: "Sales sheet" })).toBeVisible();
@@ -97,9 +95,9 @@ test.describe("webhooks of a company (phase 4)", () => {
     await open(page, "/org/webhooks");
     await page.getByTestId("webhook-destination-1-more").click();
     await page.getByRole("menuitem", { name: "Send a test" }).click();
-    await expect(
-      page.getByText("The test did not arrive: the address answered with an error.").first(),
-    ).toBeVisible();
+    const result = page.getByRole("dialog").getByTestId("webhook-test-result");
+    await expect(result).toContainText("The test did not arrive");
+    await expect(result).toContainText("The problem is there, not here.");
   });
 
   test("the states in words: failing since a date, paused by itself; deliveries can be sent again", async ({

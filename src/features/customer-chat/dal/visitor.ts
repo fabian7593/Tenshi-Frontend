@@ -73,6 +73,24 @@ export async function getPublicChat(
   });
 }
 
+/**
+ * `POST /customer-chat/public/:key/opened`: the line of a company was opened on [website], also when the chat does not
+ * show there. The company reads it in its screen. A failure is nothing for the visitor.
+ */
+export async function noteOpened(
+  key: string,
+  website: string,
+  clientIp: string | undefined,
+): Promise<void> {
+  await tenshi().request({
+    method: "POST",
+    path: `${base(key)}/opened`,
+    headers: { [EMBED_ORIGIN_HEADER]: website },
+    ...(clientIp === undefined ? {} : { clientIp }),
+    body: {},
+  });
+}
+
 export interface VisitorCall {
   key: string;
   /** A website of the company, or `hosted`. */

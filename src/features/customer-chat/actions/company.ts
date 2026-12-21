@@ -8,6 +8,7 @@ import { mayManageChat } from "../access";
 import { forgetEmbed } from "../embed";
 import {
   deleteConversation,
+  getChat,
   getConversation,
   getConversations,
   rotateKey,
@@ -66,6 +67,11 @@ export async function saveChatAction(body: unknown): Promise<Answer<ChatView>> {
   const answer = await asManager((session) => saveChat(session, parsed.data));
   if (answer.ok === true) forgetEmbed(answer.value.settings.publicKey);
   return answer;
+}
+
+/** The chat as it is now (did somebody already open the website with the line?). */
+export async function chatAction(): Promise<Answer<ChatView>> {
+  return asManager((session) => getChat(session));
 }
 
 /** A new public key: the line pasted with the old one stops working at once. */

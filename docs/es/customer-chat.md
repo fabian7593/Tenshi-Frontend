@@ -37,8 +37,10 @@ El dueño de un restaurante quiere que su sitio responda preguntas de noche.
    mientras escribe.
 4. **Qué puede leer** → **Solo los archivos que yo elija** → el menú y el horario (no los precios de los proveedores).
 5. **Tus sitios web** → `https://www.restaurante.example` y Enter.
-6. **Guardar**. La tarjeta **Ponlo en tu sitio web** muestra la línea para pegar y el enlace de su propia página.
-7. Copia la línea y la pega en el sitio, al final de cada página (lo puede hacer quien le hace el sitio).
+6. **Guardar**. La tarjeta **Ponlo en tu sitio web** marca los dos primeros pasos (encendido, y la dirección del sitio) y muestra
+   la línea para pegar.
+7. Copia la línea y la pega en el sitio, al final de cada página (lo puede hacer quien le hace el sitio). Abre el sitio, vuelve
+   y toca **Comprobar ahora**: la tarjeta dice **Funciona en https://www.restaurante.example**.
 
 Esa noche un visitante pregunta «¿tienen platos sin gluten?». El chat responde con lo que dice el menú. Otro pregunta «¿puedo
 llevar a mi perro?»: los archivos no lo dicen, así que el chat ofrece dejar el correo. El dueño recibe un aviso (en la campana y
@@ -50,19 +52,19 @@ La página tiene dos pestañas, para que nunca se llene de cosas.
 
 **Configurar**
 
-| Parte                                             | Para qué sirve                                                                                                                                  |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Responder a los visitantes de mi sitio**        | Encendido o apagado. Apagado: el chat no se abre en ningún lado y no se gasta nada                                                              |
-| **Primer mensaje**                                | Lo que dice el chat antes de que el visitante escriba. Vacío: un saludo corto con el nombre de la empresa                                       |
-| **Color**                                         | El color del botón y de la parte de arriba del chat. El texto encima se pone negro o blanco, lo que se lea mejor                                |
-| **Qué puede leer**                                | **Todos los archivos de la empresa**, o **Solo los archivos que yo elija**. Sin archivos todavía, lo dice, con un enlace a **Agregar archivos** |
-| **Tus sitios web**                                | Dónde funciona la línea, hasta 10. Una página del sitio cuenta como el sitio. Lo que no es un sitio se dice en el campo antes de guardar        |
-| **Su propia página**                              | Una página con solo el chat, para compartir como enlace. Sirve sin sitio web, o para probarlo                                                   |
-| **Tu límite del mes**                             | Un límite más bajo que el del plan, si la empresa quiere uno. Vacío: el límite del plan                                                         |
-| **Ponlo en tu sitio web**                         | La línea para pegar y el enlace de su propia página, cada uno con **Copiar**                                                                    |
-| **Detalles técnicos** → **Hacer una línea nueva** | Si la línea se copió donde no debía. Pregunta antes: la línea y el enlace viejos dejan de funcionar de inmediato                                |
-| **Este mes**                                      | Encendido o apagado, y «120 de 1000 conversaciones», con el día en que vuelve a empezar                                                         |
-| **Vista previa**                                  | El chat como lo ve un visitante, con el primer mensaje y el color que se están escribiendo                                                      |
+| Parte                                             | Para qué sirve                                                                                                                                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Responder a los visitantes de mi sitio**        | Encendido o apagado. Apagado: el chat no se abre en ningún lado y no se gasta nada                                                                                                               |
+| **Primer mensaje**                                | Lo que dice el chat antes de que el visitante escriba. Vacío: un saludo corto con el nombre de la empresa                                                                                        |
+| **Color**                                         | El color del botón y de la parte de arriba del chat. El texto encima se pone negro o blanco, lo que se lea mejor                                                                                 |
+| **Qué puede leer**                                | **Todos los archivos de la empresa**, o **Solo los archivos que yo elija**. Sin archivos todavía, lo dice, con un enlace a **Agregar archivos**                                                  |
+| **Tus sitios web**                                | Dónde funciona la línea, hasta 10. Una página del sitio cuenta como el sitio. Lo que no es un sitio se dice en el campo antes de guardar                                                         |
+| **Su propia página**                              | Una página con solo el chat, para compartir como enlace. Sirve sin sitio web, o para probarlo                                                                                                    |
+| **Tu límite del mes**                             | Un límite más bajo que el del plan, si la empresa quiere uno. Vacío: el límite del plan                                                                                                          |
+| **Ponlo en tu sitio web**                         | Tres pasos que se marcan cuando están listos: está encendido, el sitio está en la lista, y la línea está en el sitio. **Comprobar ahora** lo mira otra vez. Abajo, el enlace de su propia página |
+| **Detalles técnicos** → **Hacer una línea nueva** | Si la línea se copió donde no debía. Pregunta antes: la línea y el enlace viejos dejan de funcionar de inmediato                                                                                 |
+| **Este mes**                                      | Encendido o apagado, y «120 de 1000 conversaciones», con el día en que vuelve a empezar                                                                                                          |
+| **Vista previa**                                  | El chat como lo ve un visitante, con el primer mensaje y el color que se están escribiendo                                                                                                       |
 
 **Conversaciones**: las más nuevas primero, con cuándo, dónde (el sitio o su propia página), la primera pregunta, cuántas
 preguntas y **Dejó su correo**. **Leer** la abre completa, con el correo como enlace para contestar. **Borrar** pregunta antes. Las
@@ -103,12 +105,13 @@ entrada del menú no existen.
 
 ## Cuando no se abre
 
-| Qué pasa                                     | Por qué, y qué hacer                                                                          |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| El botón no aparece en el sitio              | La dirección del sitio no está en **Tus sitios web**, o está escrita con otro nombre (`www.`) |
-| «Este chat no está disponible»               | Está apagado, el plan no lo incluye, se hizo una línea nueva, o su propia página está apagada |
-| Todas las respuestas ofrecen dejar el correo | El mes se acabó, la empresa no tiene créditos, o los archivos no hablan de eso                |
-| «Demasiados mensajes en poco tiempo»         | El mismo visitante escribió muchos mensajes en un minuto: protege los créditos de la empresa  |
+| Qué pasa                                     | Por qué, y qué hacer                                                                                                                                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El botón no aparece en el sitio              | **Ponlo en tu sitio web** lo dice. Si la línea está en un sitio que no está en la lista (casi siempre el mismo nombre con o sin `www.`), la tarjeta lo nombra y **Agregar** lo pone en la lista y lo guarda |
+| La tarjeta dice que el sitio no es seguro    | Su dirección empieza con `http://`. El chat solo se abre en `https://`: pídele a quien aloja el sitio que lo active                                                                                         |
+| «Este chat no está disponible»               | Está apagado, el plan no lo incluye, se hizo una línea nueva, o su propia página está apagada                                                                                                               |
+| Todas las respuestas ofrecen dejar el correo | El mes se acabó, la empresa no tiene créditos, o los archivos no hablan de eso                                                                                                                              |
+| «Demasiados mensajes en poco tiempo»         | El mismo visitante escribió muchos mensajes en un minuto: protege los créditos de la empresa                                                                                                                |
 
 ## Cómo se mantiene seguro
 
@@ -116,6 +119,9 @@ entrada del menú no existen.
   no puede hacer: abrirse en otro sitio, pasarse de los límites o leer algo que no sean los archivos elegidos.
 - **Solo los sitios anotados lo pueden mostrar.** La página del chat responde con `frame-ancestors` nombrando esos sitios, así que
   un navegador se niega a mostrarla en cualquier otro. El script `/c/widget.js` es el único archivo que otros sitios pueden cargar.
+- **El visitante nunca ve un cuadro roto.** El marco del chat está oculto hasta que el chat responde desde adentro. En un sitio
+  que no está en la lista, o con el chat apagado, no se ve nada; la web le dice al backend dónde se abrió la línea
+  (`POST /customer-chat/public/:key/opened`, solo con su clave de API), y la empresa lo lee en su tarjeta.
 - **La página no puede mentir sobre dónde está.** Cuando el servidor dibuja la página decide el sitio y lo firma (un ticket con las
   llaves de la web, 12 horas); cada pregunta trae el ticket de vuelta.
 - **Límites por visitante, por dirección y por mes**, en el backend. Un programa fuera de un navegador puede decir cualquier sitio,

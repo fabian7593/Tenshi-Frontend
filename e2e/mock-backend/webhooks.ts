@@ -283,6 +283,7 @@ export function createWebhooksMock(): FeatureMock {
           max_endpoints: MAX_ENDPOINTS,
           used: mine.length,
           pause_after_failures: PAUSE_AFTER,
+          max_attempts: 6,
         },
         groups: GROUPS.filter((group) => events.some((event) => event.group === group.key)),
         events,

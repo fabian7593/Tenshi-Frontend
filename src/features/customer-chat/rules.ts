@@ -61,11 +61,20 @@ export interface ChatFile {
   ready: boolean;
 }
 
+/** A website that opened the line of the chat (`allowed`: it is in the list, so the chat shows there). */
+export interface ChatSighting {
+  website: string;
+  allowed: boolean;
+  lastAt: string;
+}
+
 export interface ChatView {
   state: ChatState;
   settings: ChatSettings;
   usage: ChatUsage;
   files: ChatFile[];
+  /** Where the line of this chat was opened in the last weeks, the last first. */
+  seen: ChatSighting[];
   limits: { maxMessageChars: number; maxOrigins: number; keepDays: number };
 }
 
@@ -220,6 +229,40 @@ export function embedOriginOf(input: {
   }
   return input.hostedPage ? HOSTED : null;
 }
+
+export interface ChatInstall {
+  /** The chat is on (and the plan includes it). */
+  on: boolean;
+  /** There is at least one website in its list. */
+  listed: boolean;
+  line: "locked" | "waiting" | "seen";
+  /** The last website where the line was seen, listed or not. */
+  seen: ChatSighting | null;
+  /** The website where the chat shows right now. */
+  working: ChatSighting | null;
+  /** Websites with the line where the chat does not show: their address is not in the list. */
+  refused: ChatSighting[];
+}
+
+/** What is ready and what is missing for the chat to show on the website of the company. */
+export function installOf(view: ChatView): ChatInstall {
+  const on = view.state === "on";
+  const listed = view.settings.origins.length > 0;
+  const allowed = view.seen.find((one) => one.allowed) ?? null;
+  return {
+    on,
+    listed,
+    line: view.settings.publicKey === null ? "locked" : allowed === null ? "waiting" : "seen",
+    seen: allowed ?? view.seen[0] ?? null,
+    working: on ? allowed : null,
+    refused: view.seen.filter((one) => !one.allowed),
+  };
+}
+
+/** Whether what is written in the form is not saved yet. */
+export const isUnsaved = (settings: ChatSettings, saved: ChatSettings): boolean =>
+  JSON.stringify(bodyOf(settings)) !== JSON.stringify(bodyOf(saved)) ||
+  (settings.color?.trim() ?? "") !== (saved.color ?? "");
 
 /** The used part of the month, 0 to 100 (null: no limit). */
 export const usedPercent = (usage: ChatUsage): number | null =>

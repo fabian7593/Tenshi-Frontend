@@ -21,7 +21,8 @@
       "enabled": {
         "label": "Answer the visitors of my website",
         "hint": "Off: the chat does not open anywhere, and nothing is spent.",
-        "help": "When it is on, the chat answers on your websites and on its own page. Each conversation uses your credits."
+        "help": "When it is on, the chat answers on your websites and on its own page. Each conversation uses your credits.",
+        "hintOn": "On: the visitors of your websites can ask. The answers use your credits."
       },
       "look": "How it looks",
       "greeting": {
@@ -33,9 +34,24 @@
       "color": {
         "label": "Color",
         "hint": "The color of the button and of the top of the chat.",
-        "help": "Use the main color of your website, in the form #rrggbb. The text on it turns black or white to be read well.",
+        "help": "Use the main color of your website. The text on it turns black or white so that it reads well.",
         "invalid": "Write a color like #0f766e.",
-        "picker": "Choose the color"
+        "picker": "Choose another color",
+        "swatches": "Colors to choose",
+        "own": "Another color",
+        "code": "Write the code of the color",
+        "codeLabel": "Code of the color",
+        "codeHint": "If the person who makes your website gave you a code like #0f766e, write it here.",
+        "names": {
+          "green": "Green",
+          "blue": "Blue",
+          "indigo": "Indigo",
+          "violet": "Violet",
+          "pink": "Pink",
+          "red": "Red",
+          "orange": "Orange",
+          "black": "Black"
+        }
       },
       "sources": {
         "title": "What it may read",
@@ -74,14 +90,13 @@
       },
       "save": "Save",
       "saving": "Saving…",
-      "nowhere": "On, but with no website and no page of its own: it opens nowhere."
+      "nowhere": "On, but with no website and no page of its own: it opens nowhere.",
+      "unsaved": "You have changes that are not saved yet.",
+      "check": "Something is missing: look at the field in red, above."
     },
     "install": {
       "title": "Put it on your website",
-      "body": "Paste this line in your website, at the end of each page. The button of the chat appears in the corner.",
-      "off": "The chat is off. Turn it on above and save; then this line works.",
-      "noWebsite": "Write the address of your website in “Your websites” and save. Until then this line does nothing.",
-      "opensAt": "It opens on {websites}.",
+      "body": "Three steps. Each one is ticked when it is ready.",
       "helpLabel": "More about {name}",
       "example": "Example",
       "copy": "Copy",
@@ -107,7 +122,35 @@
         "body": "The line on your website stops working right now, and so does the link of the page. Paste the new line to bring the chat back.",
         "confirm": "Make a new line",
         "cancel": "Cancel"
-      }
+      },
+      "working": "It works on {website}. Last seen {when}.",
+      "step": {
+        "done": "Ready",
+        "todo": "Missing",
+        "label": "Step {number}"
+      },
+      "turnOn": {
+        "title": "Turn the chat on and save",
+        "todo": "Turn on “Answer the visitors of my website” above and press Save.",
+        "done": "It is on."
+      },
+      "website": {
+        "title": "Write the address of your website and save",
+        "todo": "Write it in “Your websites”, above, and press Save. The chat only opens on the websites of that list.",
+        "done": "It opens on {websites}."
+      },
+      "line": {
+        "title": "Paste this line in your website",
+        "locked": "The line appears here when you save for the first time.",
+        "waiting": "We have not seen the line on your website yet. Paste it, open your website and press “Check now”.",
+        "seen": "We saw the line on {website}, {when}.",
+        "seenOff": "The line is already on {website}: only the steps above are missing."
+      },
+      "refused": "The line is on {website}, but that address is not in “Your websites”, so the chat does not show there. If that website is yours, add it.",
+      "add": "Add {website}",
+      "added": "Added. Open that website again: the chat shows there now.",
+      "check": "Check now",
+      "insecure": "The line is on {website}, but that website is not secure (its address starts with http://). The chat only opens on websites whose address starts with https://. Ask who hosts your website to turn it on: it is usually free."
     },
     "usage": {
       "title": "This month",

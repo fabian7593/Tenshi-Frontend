@@ -185,6 +185,10 @@ test.describe("the chat for the customers of your customer (spec 130, 5.10)", ()
     await box.fill("Gluten?");
     await box.press("Enter");
     await expect(frame.getByTestId("chat-log")).toContainText("gluten-free");
+    // The company sees that its line works there
+    await open(page, PAGE);
+    const install = page.getByTestId("chat-install");
+    await expect(install).toContainText(`It works on ${WEBSITE}.`);
     // Another website: the app names only the websites of the company (frame-ancestors), so the browser refuses the frame
     const other = "http://127.0.0.1:4998";
     await website(other);
@@ -201,6 +205,15 @@ test.describe("the chat for the customers of your customer (spec 130, 5.10)", ()
         visitor.frameLocator("iframe[title='Chat']").getByTestId("chat-launcher"),
       ).toHaveCount(0);
     }
+    // Nothing broken shows to a visitor there, and the company reads which address is missing and adds it
+    await expect(visitor.locator("iframe[title='Chat']")).toBeHidden();
+    await install.getByRole("button", { name: "Check now" }).click();
+    await install.getByRole("button", { name: `Add ${other}` }).click();
+    await expect(install).toContainText("Added.");
+    await visitor.goto(`${other}/`);
+    await expect(
+      visitor.frameLocator("iframe[title='Chat']").getByTestId("chat-launcher"),
+    ).toBeVisible();
     await visitor.context().close();
   });
 

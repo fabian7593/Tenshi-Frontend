@@ -34,6 +34,45 @@ export const DELIVERY_REASONS = [
 ] as const;
 export type DeliveryReason = (typeof DELIVERY_REASONS)[number];
 
+/** What went wrong with a delivery, as the screen explains it: what happened and what to do about it. */
+export const PROBLEMS = [
+  "missing",
+  "denied",
+  "page",
+  "moved",
+  "busy",
+  "rejected",
+  "broken",
+  "blocked",
+  "timeout",
+  "not_found",
+  "refused",
+  "unreachable",
+  "canceled",
+  "unknown",
+] as const;
+export type Problem = (typeof PROBLEMS)[number];
+
+/** The code of the answer of the other tool, as a problem somebody can solve. */
+function problemOfCode(code: number): Problem {
+  if (code >= 500) return "broken";
+  if (code >= 300 && code < 400) return "moved";
+  if (code === 404 || code === 410) return "missing";
+  if (code === 401 || code === 403) return "denied";
+  if (code === 405) return "page";
+  return code === 429 ? "busy" : "rejected";
+}
+
+export function problemOf(delivery: Pick<DeliveryView, "reason" | "responseCode">): Problem {
+  if (delivery.reason === "answered_error")
+    return delivery.responseCode === null ? "broken" : problemOfCode(delivery.responseCode);
+  return delivery.reason ?? "unknown";
+}
+
+/** The address itself is what has to change (the other tool may be fine). */
+export const isAddressProblem = (problem: Problem): boolean =>
+  ["missing", "denied", "page", "moved", "blocked", "not_found", "unreachable"].includes(problem);
+
 /** The event of a test ("Send a test"). */
 export const TEST_EVENT = "webhook.ping";
 /** Every event, also the ones added later. */
@@ -85,7 +124,7 @@ export interface DeliveryView {
 export interface WebhooksView {
   space: WebhookSpace;
   state: WebhooksState;
-  limits: { max: number; used: number; pauseAfter: number };
+  limits: { max: number; used: number; pauseAfter: number; maxAttempts: number };
   groups: readonly CatalogGroup[];
   events: readonly CatalogEvent[];
   destinations: readonly DestinationView[];

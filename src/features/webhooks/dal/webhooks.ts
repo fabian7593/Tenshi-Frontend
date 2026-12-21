@@ -31,6 +31,7 @@ const catalogWire = z.object({
     max_endpoints: z.number(),
     used: z.number(),
     pause_after_failures: z.number(),
+    max_attempts: z.number(),
   }),
   groups: z.array(z.object({ key: z.string(), name: z.string() })),
   events: z.array(
@@ -131,6 +132,7 @@ export async function getWebhooks(
       max: wire.limits.max_endpoints,
       used: wire.limits.used,
       pauseAfter: wire.limits.pause_after_failures,
+      maxAttempts: wire.limits.max_attempts,
     },
     groups: wire.groups,
     events: wire.events.map((event) => ({

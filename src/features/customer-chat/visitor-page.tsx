@@ -1,10 +1,11 @@
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
 import { NONCE_HEADER } from "@/lib/security/nonce";
 import { VisitorChat } from "./components/visitor-chat";
-import { getPublicChat } from "./dal/visitor";
+import { getPublicChat, noteOpened } from "./dal/visitor";
 import { embedOriginOf, HOSTED, isPublicKey, visitorLanguageOf } from "./rules";
 import { signTicket } from "./ticket";
 
@@ -24,14 +25,16 @@ export async function VisitorChatPage({ chatKey, search }: { chatKey: string; se
   const framed = requestHeaders.get("sec-fetch-dest") === "iframe";
   const nonce = requestHeaders.get(NONCE_HEADER) ?? undefined;
   const config = getConfig();
-  const chat = isPublicKey(chatKey)
-    ? await getPublicChat(chatKey, clientIpFrom(requestHeaders, config.trustedProxyHops))
-    : null;
+  const clientIp = clientIpFrom(requestHeaders, config.trustedProxyHops);
+  const chat = isPublicKey(chatKey) ? await getPublicChat(chatKey, clientIp) : null;
+  const asked = typeof search.origin === "string" ? search.origin : null;
+  // Also when it does not show there: the company reads in its screen which address is missing
+  if (framed && chat !== null && asked !== null) after(() => noteOpened(chatKey, asked, clientIp));
   const origin =
     chat?.ok === true
       ? embedOriginOf({
           destination: requestHeaders.get("sec-fetch-dest"),
-          asked: typeof search.origin === "string" ? search.origin : null,
+          asked,
           origins: chat.value.origins,
           hostedPage: chat.value.hostedPage,
         })
