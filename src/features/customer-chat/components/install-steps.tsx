@@ -44,7 +44,8 @@ export function InstallSteps({
   const [failed, setFailed] = useState<ErrorView | null>(null);
   const install = installOf(view);
   const key = view.settings.publicKey;
-  // The clock of the server may be some seconds ahead: never "in 3 seconds"
+  // The clock of the server may be some seconds ahead: never "in 3 seconds". The server draws "5 seconds ago" and the
+  // browser, a moment later, "6 seconds ago": the texts with it do not warn of that difference when the page wakes up
   const when = (iso: string) =>
     format.relativeTime(new Date(Math.min(Date.parse(iso), now.getTime())), now);
 
@@ -75,10 +76,12 @@ export function InstallSteps({
         <p className="m-0 text-sm text-muted">{t("body")}</p>
       ) : (
         <InlineAlert tone="success">
-          {t("working", {
-            website: install.working.website,
-            when: when(install.working.lastAt),
-          })}
+          <span suppressHydrationWarning>
+            {t("working", {
+              website: install.working.website,
+              when: when(install.working.lastAt),
+            })}
+          </span>
         </InlineAlert>
       )}
       {install.refused.map((one) => {
@@ -146,7 +149,11 @@ export function InstallSteps({
                 )}
               </Field>
               {install.working === null ? (
-                <p className="m-0 text-sm text-muted" data-testid="chat-line-state">
+                <p
+                  className="m-0 text-sm text-muted"
+                  data-testid="chat-line-state"
+                  suppressHydrationWarning
+                >
                   {install.seen === null
                     ? t("line.waiting")
                     : install.on
