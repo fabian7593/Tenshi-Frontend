@@ -167,7 +167,9 @@
       "model_not_fit": "The AI is not available for now. Try again later."
     },
     "changedTitle": "You changed company or account in another tab",
-    "changedBody": "This file belongs to the other one. Open it again from its own page."
+    "changedBody": "This file belongs to the other one. Open it again from its own page.",
+    "changedAccountTitle": "You changed account in another tab",
+    "changedAccountBody": "This file belongs to the other account. Open it again from its own page."
   },
   "common": {
     "tryAgain": "Try again",

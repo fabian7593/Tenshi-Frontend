@@ -167,7 +167,9 @@
       "model_not_fit": "AI 暂时不可用。请稍后再试。"
     },
     "changedTitle": "你在另一个标签页切换了公司或账户",
-    "changedBody": "此文件属于另一方。请从其所在页面重新打开。"
+    "changedBody": "此文件属于另一方。请从其所在页面重新打开。",
+    "changedAccountTitle": "你在另一个标签页切换了账户",
+    "changedAccountBody": "此文件属于另一个账户。请从其所在页面重新打开。"
   },
   "common": {
     "tryAgain": "重试",

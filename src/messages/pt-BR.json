@@ -167,7 +167,9 @@
       "model_not_fit": "A IA não está disponível no momento. Tente mais tarde."
     },
     "changedTitle": "Você mudou de empresa ou de conta em outra aba",
-    "changedBody": "Este arquivo é da outra. Abra-o de novo na página dele."
+    "changedBody": "Este arquivo é da outra. Abra-o de novo na página dele.",
+    "changedAccountTitle": "Você mudou de conta em outra aba",
+    "changedAccountBody": "Este arquivo é da outra conta. Abra-o de novo na página dele."
   },
   "common": {
     "tryAgain": "Tentar de novo",
