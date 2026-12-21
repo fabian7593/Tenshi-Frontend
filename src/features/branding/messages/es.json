@@ -1,6 +1,8 @@
 {
   "branding": {
-    "nav": { "title": "Marca" },
+    "nav": {
+      "title": "Marca"
+    },
     "page": {
       "title": "Marca",
       "description": "Cómo se ve {name} para su gente y en su propia página de acceso."
@@ -34,23 +36,37 @@
       "failed": "No se pudo subir el logo. Inténtalo de nuevo.",
       "uploadsOff": "Ahora no se puede subir un logo."
     },
+    "identity": "Nombre y color",
     "color": {
-      "title": "Color",
-      "label": "Color de acento",
-      "hint": "Botones, enlaces y el elemento activo del menú. Déjalo vacío para usar el color de la app.",
-      "picker": "Elegir un color",
+      "label": "Color de tu marca",
+      "hint": "Pinta los botones, los enlaces y el elemento activo del menú.",
+      "picker": "Elegir otro color",
+      "other": "Otro color",
+      "write": "Escribir el código del color",
+      "code": "Código del color",
       "reset": "Usar el color de la app",
       "checksTitle": "¿Se lee bien?",
       "light": "En el tema claro",
       "dark": "En el tema oscuro",
       "text": "Texto sobre el color",
-      "ratio": "{name}: {ratio} de {min}.",
-      "ok": "Cumple",
-      "fails": "Muy bajo",
+      "ratio": "{name}: contraste {ratio}, mínimo {min}.",
+      "ok": "se lee bien",
+      "fails": "cuesta leerlo",
       "tooLight": "demasiado claro para este tema",
       "tooDark": "demasiado oscuro para este tema",
       "rule": "El color necesita un contraste de 3 a 1 en cada tema, y su texto de 4,5 a 1 (WCAG AA).",
-      "invalid": "Escribe un color como #1a73e8."
+      "details": "Detalles del contraste",
+      "invalid": "Escribe un color como #1a73e8.",
+      "names": {
+        "blue": "Azul",
+        "sky": "Celeste",
+        "teal": "Verde azulado",
+        "green": "Verde",
+        "purple": "Morado",
+        "pink": "Rosado",
+        "red": "Rojo",
+        "orange": "Anaranjado"
+      }
     },
     "preview": {
       "title": "Vista previa",
@@ -159,6 +175,28 @@
     },
     "save": "Guardar marca",
     "saved": "Marca guardada.",
-    "signIn": { "welcome": "Entra a {name}" }
+    "signIn": {
+      "welcome": "Entra a {name}"
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Ejemplo",
+      "displayName": {
+        "text": "El nombre que lee tu gente junto al logo, en los correos y en tu página de acceso. Vacío: el nombre de la empresa.",
+        "example": "Panadería Luna"
+      },
+      "color": {
+        "text": "Elige el más parecido a tu logo. Sin un color, la app usa el suyo.",
+        "example": "Anaranjado para una panadería con el logo de ese color."
+      },
+      "address": {
+        "text": "El final de la dirección por donde entra tu gente y ve tu logo y tu color. Compártela con ellos.",
+        "example": "panaderia-luna"
+      },
+      "domain": {
+        "text": "Una dirección de tu propio dominio donde abrirá la app con tu marca. Necesitas poder cambiar los ajustes del dominio donde lo compraste.",
+        "example": "app.panaderialuna.com"
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { Button, Field, InlineAlert, Input, submitKeeping } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import { DOMAIN_INPUT_MAX, domainProblem, type DomainState } from "../domain-rules";
 import { DomainRecords } from "./domain-records";
 
@@ -23,6 +24,7 @@ export function DomainWrite({
 }) {
   const t = useTranslations("branding.domain");
   const errors = useErrorText();
+  const help = useFieldHelp("branding.help");
   const [state, action, pending] = useActionState<DomainState, FormData>(async (previous, data) => {
     const next = await save(previous, data);
     // The same domain again changes nothing in the page, so the form itself goes back to its records
@@ -39,6 +41,7 @@ export function DomainWrite({
       <Field
         label={t("write.label")}
         hint={t("write.hint", { example: t("write.example") })}
+        {...help("domain", t("write.label"))}
         error={
           problem === null
             ? undefined

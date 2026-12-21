@@ -1,6 +1,8 @@
 {
   "branding": {
-    "nav": { "title": "品牌" },
+    "nav": {
+      "title": "品牌"
+    },
     "page": {
       "title": "品牌",
       "description": "{name}在成员面前以及自己的登录页面上的样子。"
@@ -34,23 +36,37 @@
       "failed": "无法上传 Logo，请重试。",
       "uploadsOff": "目前无法上传 Logo。"
     },
+    "identity": "名称和颜色",
     "color": {
-      "title": "颜色",
-      "label": "强调色",
-      "hint": "用于按钮、链接和菜单中的当前项。留空则使用应用的颜色。",
-      "picker": "选择颜色",
+      "label": "品牌颜色",
+      "hint": "用于按钮、链接和菜单中的当前项。",
+      "picker": "选择其他颜色",
+      "other": "其他颜色",
+      "write": "输入颜色代码",
+      "code": "颜色代码",
       "reset": "使用应用的颜色",
       "checksTitle": "是否清晰可读？",
       "light": "浅色主题下",
       "dark": "深色主题下",
       "text": "该颜色上的文字",
-      "ratio": "{name}：{ratio}，至少需要 {min}。",
-      "ok": "通过",
-      "fails": "过低",
+      "ratio": "{name}：对比度 {ratio}，至少需要 {min}。",
+      "ok": "清晰易读",
+      "fails": "难以阅读",
       "tooLight": "在此主题下太浅",
       "tooDark": "在此主题下太深",
       "rule": "颜色在每个主题下需要 3:1 的对比度，其上的文字需要 4.5:1（WCAG AA）。",
-      "invalid": "请输入类似 #1a73e8 的颜色值。"
+      "details": "对比度详情",
+      "invalid": "请输入类似 #1a73e8 的颜色值。",
+      "names": {
+        "blue": "蓝色",
+        "sky": "天蓝色",
+        "teal": "青色",
+        "green": "绿色",
+        "purple": "紫色",
+        "pink": "粉色",
+        "red": "红色",
+        "orange": "橙色"
+      }
     },
     "preview": {
       "title": "预览",
@@ -159,6 +175,28 @@
     },
     "save": "保存品牌",
     "saved": "品牌已保存。",
-    "signIn": { "welcome": "登录 {name}" }
+    "signIn": {
+      "welcome": "登录 {name}"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "displayName": {
+        "text": "显示在 Logo 旁边、邮件和登录页面上的名称。留空则使用公司名称。",
+        "example": "月亮面包店"
+      },
+      "color": {
+        "text": "选择与你的 Logo 最接近的颜色。不选择则使用应用自己的颜色。",
+        "example": "Logo 为橙色的面包店可选择橙色。"
+      },
+      "address": {
+        "text": "你的成员登录并看到你的 Logo 和颜色的地址末尾部分。请分享给他们。",
+        "example": "moon-bakery"
+      },
+      "domain": {
+        "text": "以你的品牌打开应用的自有域名地址。你需要能够在购买域名的地方更改其设置。",
+        "example": "app.moonbakery.com"
+      }
+    }
   }
 }
