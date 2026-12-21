@@ -1,4 +1,5 @@
 import "server-only";
+import { deviceOf } from "@/lib/device-of";
 import { z } from "zod";
 import {
   envelope,
@@ -199,7 +200,7 @@ export async function listUserSessions(
       .filter((row) => row.active !== false)
       .map((row) => ({
         id: row.id,
-        userAgent: row.device ?? row.user_agent ?? "",
+        userAgent: deviceOf(row),
         ip: row.ip_address ?? "",
         lastActivityAt: row.last_activity_at ?? row.started_at,
       })),

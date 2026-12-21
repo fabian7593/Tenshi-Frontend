@@ -1,4 +1,5 @@
 import "server-only";
+import { deviceOf } from "@/lib/device-of";
 import { z } from "zod";
 import { envelope, type ApiError, type Result } from "@/lib/tenshi";
 import type { SessionData } from "@/lib/session/payload";
@@ -110,7 +111,7 @@ export async function listSessions(session: SessionData): Promise<Result<Session
         method: row.method ?? "password",
         provider: row.provider ?? null,
         ip: row.ip_address ?? "",
-        userAgent: row.device ?? row.user_agent ?? "",
+        userAgent: deviceOf(row),
         startedAt: row.started_at,
         lastActivityAt: row.last_activity_at ?? row.started_at,
         current: row.current === true,
