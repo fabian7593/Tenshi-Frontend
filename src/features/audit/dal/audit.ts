@@ -16,7 +16,8 @@ const auditWire = z.object({
   role: z.string().nullish(),
   entity: z.string().nullish(),
   entity_id: id,
-  changes: z.unknown(),
+  // A row with no changes may leave the key out
+  changes: z.unknown().optional(),
   ip_address: z.string().nullish(),
   request_id: z.string().nullish(),
 });

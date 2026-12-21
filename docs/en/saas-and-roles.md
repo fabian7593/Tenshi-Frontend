@@ -111,7 +111,9 @@ of its template); only the level of an own role is a slider, between 11 and the 
 
 **Why a switch is off.** The permissions are the ones of the company (the `organization` scope), grouped by module,
 with the name and the description in your language (a permission without texts shows its key). The roles of the platform
-(`/platform/roles`) show the same names, with the key beside them, because whoever edits them also reads the code. Nobody gives a
+(`/platform/roles`) show the same names, in two parts: **On the platform** (it reaches the whole app, for your team) and
+**Inside a company** (it only works inside a company the person belongs to). Their code comes from the name and their place is
+chosen in words («Below Read only, above Customer»): nobody types a code or a number. Nobody gives a
 permission they do not hold. A permission you do not hold has its switch off, with the line "You do not have it, so you
 cannot give it". If the role already has it (someone above you gave it), the switch is on and you may turn it off, but
 not back on: the line says "You do not have it: you can take it away, but not give it back", and its reach cannot

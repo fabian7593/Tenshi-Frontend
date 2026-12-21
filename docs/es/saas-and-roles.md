@@ -111,7 +111,9 @@ el nivel de un rol propio es una barra deslizante, entre 11 y el nivel justo por
 
 **Por qué un interruptor sale apagado.** Los permisos son los de la empresa (el alcance `organization`), agrupados por
 módulo, con el nombre y la descripción en tu idioma (un permiso sin textos muestra su clave). Los roles de la plataforma
-(`/platform/roles`) muestran los mismos nombres, con la clave al lado, porque quien los edita también lee el código. Nadie da un permiso que no
+(`/platform/roles`) muestran los mismos nombres, en dos partes: **En la plataforma** (alcanza toda la app, para tu equipo) y
+**Dentro de una empresa** (solo sirve dentro de una empresa a la que la persona pertenece). Su código sale del nombre y su lugar
+se elige en palabras («Debajo de Solo lectura, sobre Cliente»): nadie escribe un código ni un número. Nadie da un permiso que no
 tiene. Un permiso que no tienes sale con el interruptor apagado y la línea "No lo tienes, así que no puedes darlo". Si el
 rol ya lo tiene (alguien por encima de ti se lo dio), el interruptor sale encendido y puedes apagarlo, pero no volver a
 encenderlo: la línea dice "No lo tienes: puedes quitarlo, pero no volver a darlo", y su alcance no cambia. Quitar un
