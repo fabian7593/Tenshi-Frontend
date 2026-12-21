@@ -1,6 +1,9 @@
 {
   "agency": {
-    "nav": { "clients": "Clientes", "teamAccess": "Acesso da equipe" },
+    "nav": {
+      "clients": "Clientes",
+      "teamAccess": "Acesso da equipe"
+    },
     "clients": {
       "title": "Clientes",
       "description": "Os espaços que você administra para seus clientes.",
@@ -14,7 +17,11 @@
         "members": "Pessoas",
         "billing": "Cobrança"
       },
-      "status": { "active": "Ativo", "suspended": "Suspenso", "closed": "Encerrado" },
+      "status": {
+        "active": "Ativo",
+        "suspended": "Suspenso",
+        "closed": "Encerrado"
+      },
       "filters": {
         "status": "Status",
         "transferred": "Entregue",
@@ -30,7 +37,7 @@
       "open": "Abrir {name}",
       "empty": {
         "title": "Ainda não há clientes",
-        "body": "Crie um espaço para seu primeiro cliente. Ele tem suas próprias pessoas, plano e dados."
+        "body": "Você trabalha para outras empresas? Crie um espaço para cada cliente: ele tem as próprias pessoas e dados, e sua equipe entra com a conta que já tem."
       }
     },
     "overview": {
@@ -44,12 +51,13 @@
       "noPlan": "Sem plano"
     },
     "create": {
-      "title": "Novo cliente",
+      "title": "Novo cliente de {agency}",
       "body": "Só é preciso um nome. Depois você pode convidar pessoas e atribuir sua equipe.",
       "name": "Nome do cliente",
       "submit": "Criar cliente",
       "cancel": "Cancelar",
-      "done": "Cliente criado."
+      "done": "{name} está pronto.",
+      "doneNext": "Abra-o na lista para convidar as pessoas dele ou atribuir sua equipe."
     },
     "detail": {
       "title": "Cliente",
@@ -68,23 +76,25 @@
         "pickPlaceholder": "Escolha uma pessoa",
         "none": "Todas as pessoas da sua equipe já estão atribuídas.",
         "remove": "Remover {name}",
+        "removeTitle": "Remover {name} de {client}?",
         "removeBody": "O acesso a este cliente termina na hora e as sessões abertas nele são encerradas.",
-        "added": "Pessoa atribuída.",
-        "removed": "Atribuição removida.",
+        "added": "{name} já pode entrar em {client}.",
+        "removed": "{name} não está mais atribuído a {client}.",
         "assignedBy": "Atribuído por {name}"
       }
     },
     "transfer": {
-      "title": "Entregar ao cliente",
+      "title": "Entregar {name} ao cliente",
       "body": "O cliente vira o proprietário deste espaço e sua agência deixa de ter acesso a ele. Só o proprietário da agência pode fazer isto.",
-      "steps": "Primeiro entre neste espaço, convide a pessoa em Convites e espere ela aceitar. Só depois digite o e-mail dela aqui.",
-      "stepsPaused": "A pessoa já é membro deste espaço? Digite o e-mail dela aqui: entregar também reativa o espaço. Se não for, primeiro reative o espaço e convide-a.",
-      "email": "E-mail do novo proprietário",
-      "emailHint": "A pessoa já deve ser membro do espaço e não trabalhar na sua agência.",
+      "nobody": "Ninguém de {name} entrou neste espaço ainda. Convide a pessoa que será a proprietária; quando ela aceitar, você a escolhe aqui.",
+      "nobodyPaused": "Ninguém do cliente entrou neste espaço ainda. Primeiro retome-o, convide a pessoa que será a proprietária e, quando ela aceitar, você a escolhe aqui.",
+      "invite": "Convidar alguém de {name}",
+      "person": "Novo proprietário",
+      "personHint": "Só aparecem as pessoas do cliente que já entraram.",
+      "personPlaceholder": "Escolha uma pessoa",
       "open": "Entregar…",
-      "dialogTitle": "Entregar {name}",
+      "dialogTitle": "Entregar {name} a {person}?",
       "explain": "Você vai perder o acesso a {name} e às suas pessoas, dados e cobrança. Isto não pode ser desfeito pela agência; o cliente pode manter você como colaborador.",
-      "typeName": "Digite o nome do espaço para confirmar: {name}",
       "confirm": "Entregar",
       "cancel": "Cancelar",
       "done": "{name} foi entregue."
@@ -156,7 +166,6 @@
       "removeBody": "A agência e suas pessoas perdem o acesso de vez. Isto não pode ser desfeito.",
       "remove": "Remover agência…",
       "removeDialog": "Remover {agency}",
-      "typeName": "Digite o nome da agência para confirmar: {agency}",
       "confirm": "Remover agência",
       "cancel": "Cancelar",
       "removed": "A agência foi removida."
@@ -172,6 +181,31 @@
       "tipLabel": "Mais sobre quem convidar e onde",
       "team": "Sua equipe: convide-a para a agência. Ela chega aos clientes pelas regras de Acesso da equipe.",
       "clients": "As pessoas do seu cliente: convide-as dentro do espaço dele (entre no cliente e vá para Membros)."
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Exemplo",
+      "clientName": {
+        "text": "O nome do espaço do cliente. Sua equipe e as pessoas do cliente o veem, e ele aparece nos convites.",
+        "example": "Café Norte"
+      },
+      "assignPerson": {
+        "text": "Uma pessoa da sua agência que vai trabalhar com este cliente. Só importa para as funções cujo acesso diz “Só os atribuídos”."
+      },
+      "newOwner": {
+        "text": "A pessoa do cliente que passa a ser a proprietária. A partir daí, ela decide o que sua agência pode fazer no espaço."
+      },
+      "agencyRole": {
+        "text": "O máximo que as pessoas da agência podem fazer na sua empresa. Cada uma recebe esta função ou uma menor, nunca uma maior.",
+        "example": "Membro, para que trabalhem sem administrar sua equipe."
+      },
+      "ruleRole": {
+        "text": "O que as pessoas com esta função da agência podem fazer quando entram em um cliente.",
+        "example": "“Sem acesso”: essa função não entra em nenhum cliente."
+      },
+      "ruleScope": {
+        "text": "Em quais clientes entram: em todos, ou só nos que cada pessoa tem atribuídos na página do cliente."
+      }
     }
   }
 }

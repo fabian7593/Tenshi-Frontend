@@ -330,28 +330,27 @@ async function addToClient(
 }
 
 test.describe("handing a client over", () => {
-  test("invite first, then type the email and the name; the client decides about the agency", async ({
+  test("invite first, then choose the person and type the name; the client decides about the agency", async ({
     page,
     request,
     browser,
   }) => {
     await agencyOn(request);
     await signIn(page, USERS.owner);
+    // With nobody of the client inside there is nobody to choose: the card says it and takes the person to invite them
+    await open(page, "/org/clients");
+    await page.getByRole("link", { name: "Bella Bakery" }).first().click();
+    const card = page.getByTestId("transfer-card");
+    await expect(card).toContainText("Nobody of Bella Bakery has joined this space yet");
+    await expect(
+      card.getByRole("button", { name: "Invite someone of Bella Bakery" }),
+    ).toBeVisible();
     await addToClient(page, request, "Bella Bakery");
 
     await page.getByRole("link", { name: "Bella Bakery" }).first().click();
-    const card = page.getByTestId("transfer-card");
-    await expect(card).toContainText("First enter this space and invite the person");
     const typedName = () => page.getByRole("dialog").getByLabel(/^Type .* to confirm$/);
-    // A person who is not in the space is refused on the field
-    await card.getByLabel("Email of the new owner").fill("nobody@example.com");
-    await card.getByRole("button", { name: "Hand over…" }).click();
-    await typedName().fill("Bella Bakery");
-    await page.getByRole("dialog").getByRole("button", { name: "Hand over" }).click();
-    await expect(card).toContainText(/member of the space|not a member|member/i);
-    await page.keyboard.press("Escape");
-
-    await card.getByLabel("Email of the new owner").fill(NEWCOMER);
+    await card.getByRole("combobox", { name: "New owner" }).click();
+    await page.getByRole("option", { name: new RegExp(NEWCOMER) }).click();
     await card.getByRole("button", { name: "Hand over…" }).click();
     const confirm = page.getByRole("dialog").getByRole("button", { name: "Hand over" });
     // The name has to be typed in full

@@ -25,7 +25,8 @@ export const agencyNav: NavEntry[] = [
     icon: "shield",
     href: "/org/team-access",
     requires: { anyOf: ["organization.client_read"] },
-    visible: (context) => context.tenancy === "multi" && context.organization?.kind !== "client",
+    // There is nobody to let in until there is a client: the first one makes the company an agency
+    visible: (context) => context.tenancy === "multi" && context.organization?.kind === "agency",
     order: 16,
     mobile: "more",
     parent: "org.home",

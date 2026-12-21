@@ -1,10 +1,12 @@
+import { Briefcase } from "lucide-react";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { can } from "@/lib/session";
 import { parseTableState, type SearchParams } from "@/lib/table";
 import { loadSaas, requireContext } from "@/features/auth/server";
 import { NoAccess, openPage } from "@/features/home";
 import { OrgFrame } from "@/features/organizations";
-import { LoadError } from "@/components/ui";
+import { EmptyState, LoadError } from "@/components/ui";
 import { createClientAction } from "./actions/clients";
 import { ClientsTable } from "./components/clients-table";
 import { CreateClient } from "./components/create-client";
@@ -45,6 +47,22 @@ export async function ClientsPage({ searchParams }: { searchParams: Promise<Sear
     );
   const found = filterClients(loaded.value.rows, filter);
   const start = (state.page - 1) * state.size;
+  const t = await getTranslations("agency.clients");
+  const create = can(context, "organization.client_manage") ? (
+    <CreateClient agencyName={organization.name} action={createClientAction} />
+  ) : null;
+  // With no client there is nothing to count, search or filter: only what a client space is for, and the button
+  if (!filtering && loaded.value.total === 0)
+    return (
+      <OrgFrame href="/org/clients" context={context}>
+        <EmptyState
+          icon={Briefcase}
+          title={t("empty.title")}
+          description={t("empty.body")}
+          action={create}
+        />
+      </OrgFrame>
+    );
   return (
     <OrgFrame href="/org/clients" context={context}>
       <InviteHelp />
@@ -56,11 +74,7 @@ export async function ClientsPage({ searchParams }: { searchParams: Promise<Sear
         agencyName={organization.name}
         canEnter
         canManage={can(context, "organization.client_manage")}
-        toolbar={
-          can(context, "organization.client_manage") ? (
-            <CreateClient action={createClientAction} />
-          ) : null
-        }
+        toolbar={create}
       />
     </OrgFrame>
   );

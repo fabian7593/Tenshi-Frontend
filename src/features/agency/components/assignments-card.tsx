@@ -17,17 +17,20 @@ import {
   toast,
 } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useFieldHelp } from "@/lib/i18n/use-field-help";
 import { assignAction, unassignAction } from "../actions/clients";
 import type { Assignment } from "../schemas";
 
 /** The people of the agency assigned to one space: the list, "Assign" (a select of the agency members) and "Remove". */
 export function AssignmentsCard({
   clientId,
+  clientName,
   assigned,
   candidates,
   canManage,
 }: {
   clientId: string;
+  clientName: string;
   assigned: readonly Assignment[];
   /** Members of the agency who can still be assigned (the server already left out the ones above the person). */
   candidates: readonly { userId: string; name: string }[];
@@ -36,6 +39,7 @@ export function AssignmentsCard({
   const t = useTranslations("agency.detail.assignments");
   const create = useTranslations("agency.create");
   const errors = useErrorText();
+  const help = useFieldHelp("agency.help");
   const [pick, setPick] = useState("");
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const [removing, setRemoving] = useState<Assignment | null>(null);
@@ -92,7 +96,11 @@ export function AssignmentsCard({
             <p className="m-0 text-sm text-muted">{t("none")}</p>
           ) : (
             <div className="flex flex-wrap items-end gap-3">
-              <Field label={t("pick")} className="min-w-[240px] flex-1">
+              <Field
+                label={t("pick")}
+                className="min-w-[240px] flex-1"
+                {...help("assignPerson", t("pick"))}
+              >
                 {(control) => (
                   <Select
                     id={control.id}
@@ -112,7 +120,10 @@ export function AssignmentsCard({
                 onClick={() => {
                   run(
                     () => assignAction(clientId, pick),
-                    t("added"),
+                    t("added", {
+                      name: candidates.find((item) => item.userId === pick)?.name ?? "",
+                      client: clientName,
+                    }),
                     () => {
                       setPick("");
                     },
@@ -131,7 +142,10 @@ export function AssignmentsCard({
         onOpenChange={(next) => {
           if (!next) setRemoving(null);
         }}
-        title={t("remove", { name: removing === null ? "" : labelOf(removing) })}
+        title={t("removeTitle", {
+          name: removing === null ? "" : labelOf(removing),
+          client: clientName,
+        })}
         description={t("removeBody")}
         confirmLabel={t("remove", { name: removing === null ? "" : labelOf(removing) })}
         cancelLabel={create("cancel")}
@@ -140,7 +154,7 @@ export function AssignmentsCard({
           if (removing === null) return;
           run(
             () => unassignAction(clientId, removing.userId),
-            t("removed"),
+            t("removed", { name: labelOf(removing), client: clientName }),
             () => {
               setRemoving(null);
             },

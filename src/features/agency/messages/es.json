@@ -1,6 +1,9 @@
 {
   "agency": {
-    "nav": { "clients": "Clientes", "teamAccess": "Acceso del equipo" },
+    "nav": {
+      "clients": "Clientes",
+      "teamAccess": "Acceso del equipo"
+    },
     "clients": {
       "title": "Clientes",
       "description": "Los espacios que llevas para tus clientes.",
@@ -14,7 +17,11 @@
         "members": "Personas",
         "billing": "Cobro"
       },
-      "status": { "active": "Activo", "suspended": "Suspendido", "closed": "Cerrado" },
+      "status": {
+        "active": "Activo",
+        "suspended": "Suspendido",
+        "closed": "Cerrado"
+      },
       "filters": {
         "status": "Estado",
         "transferred": "Entregado",
@@ -30,7 +37,7 @@
       "open": "Abrir {name}",
       "empty": {
         "title": "Todavía no hay clientes",
-        "body": "Crea un espacio para tu primer cliente. Tiene su propia gente, plan y datos."
+        "body": "¿Trabajas para otras empresas? Crea un espacio para cada cliente: tiene su propia gente y sus datos, y tu equipo entra con la cuenta que ya tiene."
       }
     },
     "overview": {
@@ -44,12 +51,13 @@
       "noPlan": "Sin plan"
     },
     "create": {
-      "title": "Nuevo cliente",
+      "title": "Nuevo cliente de {agency}",
       "body": "Solo hace falta un nombre. Después puedes invitar gente y asignar a tu equipo.",
       "name": "Nombre del cliente",
       "submit": "Crear cliente",
       "cancel": "Cancelar",
-      "done": "Cliente creado."
+      "done": "{name} está listo.",
+      "doneNext": "Ábrelo en la lista para invitar a su gente o asignar a tu equipo."
     },
     "detail": {
       "title": "Cliente",
@@ -68,23 +76,25 @@
         "pickPlaceholder": "Elige una persona",
         "none": "Todo tu equipo ya está asignado.",
         "remove": "Quitar a {name}",
+        "removeTitle": "¿Quitar a {name} de {client}?",
         "removeBody": "Su acceso a este cliente termina al instante y se cierran sus sesiones abiertas en él.",
-        "added": "Persona asignada.",
-        "removed": "Asignación quitada.",
+        "added": "{name} ya puede entrar a {client}.",
+        "removed": "{name} ya no está asignado a {client}.",
         "assignedBy": "Asignado por {name}"
       }
     },
     "transfer": {
-      "title": "Entregar al cliente",
+      "title": "Entregar {name} al cliente",
       "body": "El cliente pasa a ser el dueño de este espacio y tu agencia deja de tener acceso. Solo lo puede hacer el dueño de la agencia.",
-      "steps": "Primero entra a este espacio e invita a la persona desde Invitaciones, y espera a que acepte. Solo entonces escribe aquí su correo.",
-      "stepsPaused": "¿La persona ya es miembro de este espacio? Escribe aquí su correo: al entregarlo, deja de estar en pausa. Si todavía no lo es, primero reanuda el espacio e invítala.",
-      "email": "Correo del nuevo dueño",
-      "emailHint": "Ya debe ser miembro del espacio y no trabajar en tu agencia.",
+      "nobody": "Todavía no entró nadie de {name} a este espacio. Invita a la persona que será su dueña; cuando acepte, la eliges aquí.",
+      "nobodyPaused": "Todavía no entró nadie del cliente a este espacio. Primero reanúdalo, invita a la persona que será su dueña y, cuando acepte, la eliges aquí.",
+      "invite": "Invitar a alguien de {name}",
+      "person": "Nuevo dueño",
+      "personHint": "Solo aparecen las personas del cliente que ya entraron al espacio.",
+      "personPlaceholder": "Elige una persona",
       "open": "Entregar…",
-      "dialogTitle": "Entregar {name}",
+      "dialogTitle": "¿Entregar {name} a {person}?",
       "explain": "Perderás el acceso a {name} y a su gente, datos y cobros. Esto no se puede deshacer desde la agencia; el cliente puede dejarte como colaboradora.",
-      "typeName": "Escribe el nombre del espacio para confirmar: {name}",
       "confirm": "Entregar",
       "cancel": "Cancelar",
       "done": "{name} fue entregado."
@@ -156,7 +166,6 @@
       "removeBody": "La agencia y su gente pierden el acceso para siempre. Esto no se puede deshacer.",
       "remove": "Quitar agencia…",
       "removeDialog": "Quitar a {agency}",
-      "typeName": "Escribe el nombre de la agencia para confirmar: {agency}",
       "confirm": "Quitar agencia",
       "cancel": "Cancelar",
       "removed": "La agencia fue quitada."
@@ -172,6 +181,31 @@
       "tipLabel": "Más sobre a quién invitar dónde",
       "team": "Tu equipo: invítalo a la agencia. Entra a los clientes con las reglas de Acceso del equipo.",
       "clients": "La gente de tu cliente: invítala dentro de su espacio (entra al cliente y ve a Miembros)."
+    },
+    "help": {
+      "label": "Sobre {field}",
+      "example": "Ejemplo",
+      "clientName": {
+        "text": "El nombre del espacio del cliente. Lo ven tu equipo y la gente del cliente, y sale en las invitaciones.",
+        "example": "Café Norte"
+      },
+      "assignPerson": {
+        "text": "Una persona de tu agencia que trabajará con este cliente. Solo hace falta para los roles cuyo acceso dice «Solo los asignados»."
+      },
+      "newOwner": {
+        "text": "La persona del cliente que pasa a ser la dueña. Desde entonces decide qué puede hacer tu agencia en el espacio."
+      },
+      "agencyRole": {
+        "text": "Lo máximo que la gente de la agencia puede hacer en tu empresa. Cada persona recibe este rol o uno menor, nunca uno mayor.",
+        "example": "Miembro, para que trabajen sin administrar a tu gente."
+      },
+      "ruleRole": {
+        "text": "Lo que pueden hacer las personas con este rol de la agencia cuando entran a un cliente.",
+        "example": "«Sin acceso»: ese rol no entra a ningún cliente."
+      },
+      "ruleScope": {
+        "text": "A qué clientes entran: a todos, o solo a los que cada persona tiene asignados en la página del cliente."
+      }
     }
   }
 }

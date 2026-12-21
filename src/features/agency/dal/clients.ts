@@ -14,10 +14,12 @@ import type { SessionData } from "@/lib/session/payload";
 import {
   assignmentWire,
   overviewWire,
+  possibleOwnerWire,
   workspaceWire,
   type Assignment,
   type ClientRow,
   type ClientTotals,
+  type PossibleOwner,
 } from "../schemas";
 
 /** The calls of the agency about its client spaces (`/organization/clients...`). */
@@ -197,19 +199,39 @@ export async function closeClient(
   return result.ok ? { ok: true, value: true } : result;
 }
 
+const possibleOwnersEnvelope = listEnvelope(possibleOwnerWire);
+
+/** `GET /organization/clients/{id}/possible_owners`: the people of the client the space can be handed over to. */
+export async function listPossibleOwners(
+  session: SessionData,
+  id: string,
+): Promise<Result<PossibleOwner[], ApiError>> {
+  const result = await call(session, "GET", `${base(id)}/possible_owners`, possibleOwnersEnvelope, {
+    query: { page: 1, size: 200 },
+  });
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    value: result.value.data.map((wire) => ({
+      userId: wire.user_id,
+      name: [wire.first_name, wire.last_name].filter((part) => (part ?? "") !== "").join(" "),
+      email: wire.email,
+    })),
+  };
+}
+
 /**
  * `POST /organization/clients/{id}/transfer`: the person becomes the owner of the space and the agency loses its
- * access. The person is an existing member of the space (invited before), given by email; `confirm` is the exact name
- * of the space.
+ * access. The person is one of `listPossibleOwners`; `confirm` is the exact name of the space.
  */
 export async function transferClient(
   session: SessionData,
   id: string,
-  email: string,
+  userId: string,
   confirm: string,
 ): Promise<Result<true, ApiError>> {
   const result = await call(session, "POST", `${base(id)}/transfer`, envelope(workspaceWire), {
-    body: { email, confirm },
+    body: { user_id: userId, confirm },
   });
   return result.ok ? { ok: true, value: true } : result;
 }
