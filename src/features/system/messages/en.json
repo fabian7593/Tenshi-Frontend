@@ -53,8 +53,8 @@
       "english": "The server writes this text for the person who maintains the app, in English.",
       "routine": {
         "label": "Automatic tasks",
-        "show": "Automatic tasks: all of them",
-        "all": "Automatic tasks: only the ones that failed"
+        "show": "Automatic: all",
+        "all": "Automatic: failed only"
       },
       "known": {
         "signedIn": "Signed in",

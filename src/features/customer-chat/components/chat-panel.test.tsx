@@ -56,3 +56,12 @@ describe("asking for a person", () => {
     expect(screen.queryByTestId("chat-ask-person")).toBeNull();
   });
 });
+
+describe("the top of the chat", () => {
+  it("shows what the chat is in full: it may take two lines, never cut with dots", () => {
+    panel(answered, email());
+    const subtitle = screen.getByText("AI assistant · answers with the information of the company");
+    expect(subtitle.className).not.toContain("truncate");
+    expect(subtitle.className).toContain("line-clamp-2");
+  });
+});

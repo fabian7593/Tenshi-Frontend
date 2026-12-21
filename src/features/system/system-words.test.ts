@@ -64,3 +64,16 @@ describe("the cache in words", () => {
     expect(hitPercent(3, 1)).toBe(75);
   });
 });
+
+describe("the filter of the automatic tasks fits its box", () => {
+  // The box of a filter of the log is about 30 letters wide: a longer choice was cut on every computer width
+  it("says its choices in at most 30 letters in every language", async () => {
+    for (const language of ["en", "es", "pt-BR", "ja", "zh-CN"]) {
+      const { system } = (await import(`./messages/${language}.json`)) as {
+        system: { logs: { routine: Record<string, string> } };
+      };
+      for (const text of Object.values(system.logs.routine))
+        expect(text.length).toBeLessThanOrEqual(30);
+    }
+  });
+});

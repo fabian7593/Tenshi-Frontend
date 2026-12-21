@@ -113,7 +113,7 @@ export function ChatPanel({
           <Heading id={titleId} className="m-0 truncate text-base font-semibold">
             {name}
           </Heading>
-          <p className="m-0 truncate text-xs opacity-90">{t("subtitle")}</p>
+          <p className="m-0 line-clamp-2 text-xs opacity-90">{t("subtitle")}</p>
         </div>
         {onClose === undefined ? null : (
           <button

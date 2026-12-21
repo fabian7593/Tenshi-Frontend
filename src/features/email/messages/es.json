@@ -109,7 +109,7 @@
       "description": "Elige a quién le llega, escríbelo y revísalo antes de que salga.",
       "stepsLabel": "Pasos del anuncio",
       "steps": {
-        "audience": "A quién le llega",
+        "audience": "Para quién",
         "texts": "Qué dice",
         "review": "Revisar y enviar"
       },

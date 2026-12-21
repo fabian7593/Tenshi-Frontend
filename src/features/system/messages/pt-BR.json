@@ -53,8 +53,8 @@
       "english": "O servidor escreve este texto para quem mantém o app, em inglês.",
       "routine": {
         "label": "Tarefas automáticas",
-        "show": "Tarefas automáticas: todas",
-        "all": "Tarefas automáticas: só as que falharam"
+        "show": "Automáticas: todas",
+        "all": "Automáticas: só com falha"
       },
       "known": {
         "signedIn": "Entrou na conta",

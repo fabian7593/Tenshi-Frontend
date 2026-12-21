@@ -53,8 +53,8 @@
       "english": "El servidor escribe este texto para quien mantiene la app, en inglés.",
       "routine": {
         "label": "Tareas automáticas",
-        "show": "Tareas automáticas: todas",
-        "all": "Tareas automáticas: solo las que fallaron"
+        "show": "Automáticas: todas",
+        "all": "Automáticas: solo fallidas"
       },
       "known": {
         "signedIn": "Entró a su cuenta",

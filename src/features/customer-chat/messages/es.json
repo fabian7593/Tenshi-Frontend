@@ -11,7 +11,7 @@
     "plan": {
       "title": "Tu plan no incluye el chat para tus clientes",
       "body": "Con él, los visitantes de tu sitio preguntan y la IA les responde con tus archivos, usando tus créditos. Cambia tu plan para encenderlo.",
-      "change": "Cambiar plan"
+      "change": "Cambiar de plan"
     },
     "settings": {
       "helpLabel": "Más sobre {name}",
