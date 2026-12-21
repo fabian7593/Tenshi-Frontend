@@ -333,6 +333,7 @@
         "adding": "Adding it…",
         "reading": "Reading the file…",
         "empty": "No files yet. Add the ones the AI should know: prices, policies, manuals.",
+        "emptyRead": "No files yet. Whoever manages the company adds the ones the AI must know.",
         "fromAgency": "Shared by the agency (read only)"
       },
       "why": {

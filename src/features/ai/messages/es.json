@@ -333,6 +333,7 @@
         "adding": "Agregándolo…",
         "reading": "Leyendo el archivo…",
         "empty": "Todavía no hay archivos. Agrega los que la IA debe conocer: precios, políticas, manuales.",
+        "emptyRead": "Todavía no hay archivos. Quien administra la empresa agrega los que la IA debe conocer.",
         "fromAgency": "Compartidos por la agencia (solo lectura)"
       },
       "why": {

@@ -148,7 +148,6 @@ export function SourceTable({
                       share(row, value);
                     }}
                     label={t("table.shareOne", { name: row.name })}
-                    className="[&>span:last-child]:sr-only"
                   />
                 </td>
               ) : null}

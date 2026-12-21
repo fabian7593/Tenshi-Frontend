@@ -95,6 +95,10 @@ describe("the files of the sources (3.1.27)", () => {
       />,
     );
     expect(screen.getByRole("columnheader", { name: "Shared with clients" })).toBeVisible();
-    expect(screen.getByRole("switch", { name: "Share policy.pdf with my clients" })).toBeChecked();
+    const toggle = screen.getByRole("switch", { name: "Share policy.pdf with my clients" });
+    expect(toggle).toBeChecked();
+    // Its knob is drawn: the switch does not look like a plain pill
+    expect(toggle.querySelector("span")).not.toHaveClass("sr-only");
+    expect(toggle).not.toHaveClass("[&>span:last-child]:sr-only");
   });
 });

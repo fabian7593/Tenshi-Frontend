@@ -122,7 +122,11 @@ export function SourcesPanel({
             {flow.step === "adding" ? t("files.adding") : t("files.reading")}
           </p>
         ) : null}
-        <SourceTable rows={rows} rights={rights} empty={t("files.empty")} />
+        <SourceTable
+          rows={rows}
+          rights={rights}
+          empty={t(rights.add ? "files.empty" : "files.emptyRead")}
+        />
         {shared === null || shared.length === 0 ? null : (
           <section className="flex flex-col gap-2">
             <h3 className="m-0 text-sm font-semibold">{t("files.fromAgency")}</h3>
