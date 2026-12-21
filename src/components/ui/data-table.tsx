@@ -179,7 +179,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
           />
         </div>
         {sortable.length > 0 ? (
-          <div className="w-52 md:hidden">
+          // A whole line on a phone: «When, newest first» and longer columns are never cut
+          <div className="w-full sm:w-52 md:hidden">
             <Select
               label={t("sortBy")}
               value={sortValue}
