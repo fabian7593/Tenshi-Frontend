@@ -26,7 +26,8 @@ test("a tab without a version says what people get, and starts from the default 
 }) => {
   await signIn(page, USERS.superAdmin);
   await open(page, "/platform/notification/2");
-  await expect(page.getByRole("heading", { name: "notice_02", level: 1 })).toBeVisible();
+  // Titled with its subject: the name in the code is for who programs it
+  await expect(page.getByRole("heading", { name: "Subject 2", level: 1 })).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(5);
   await expect(tab(page, "English")).toHaveAttribute("aria-selected", "true");
   await expect(tab(page, "日本語")).toContainText("not translated");
@@ -46,11 +47,11 @@ test("a tab without a version says what people get, and starts from the default 
   await expect(page.getByText("Version saved: Español", { exact: true })).toBeVisible();
   await expect(tab(page, "Español")).toHaveText("Español");
 
-  // The list has a row per version, each with its language (the subject first: the code is for the developer)
+  // The list has one row per notification, in the language of who looks: the new version adds no row
   await open(page, "/platform/notification");
-  await expect(page.getByText("Showing 1 to 13 of 13")).toBeVisible();
-  await expect(page.getByRole("row", { name: /^Subject 2 .*\ben\b/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /^Asunto 2 .*\bes\b/ })).toBeVisible();
+  await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Subject 2 / })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Asunto 2 / })).toHaveCount(0);
 });
 
 test("the test sends the version of the open tab, once it is saved", async ({ page, request }) => {
@@ -76,16 +77,23 @@ test("what is the same in every language is shown once and changes in all the ve
   await signIn(page, USERS.superAdmin);
   await writeSpanish(page);
   const shared = page.getByTestId("template-settings");
-  await expect(shared).toContainText("The same in every language");
-  await shared.getByRole("combobox", { name: "Type" }).click();
-  await expect(page.getByRole("option")).toHaveText(["GENERAL", "SYSTEM", "SECURITY", "BILLING"]);
-  await page.getByRole("option", { name: "SECURITY" }).click();
+  await expect(shared).toContainText("It is the same in every language.");
+  await shared.getByRole("combobox", { name: "What it is about" }).click();
+  await expect(page.getByRole("option")).toHaveText([
+    "General",
+    "Account and company",
+    "Security",
+    "Payments and plans",
+  ]);
+  await page.getByRole("option", { name: "Security" }).click();
   await shared.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved in all the versions", { exact: true })).toBeVisible();
   // The version in Spanish is the row 13 of the mock: it has the new type too
   for (const id of ["2", "13"]) {
     await open(page, `/platform/notification/${id}/edit`);
-    await expect(shared.getByRole("combobox", { name: "Type" })).toContainText("SECURITY");
+    await expect(shared.getByRole("combobox", { name: "What it is about" })).toContainText(
+      "Security",
+    );
   }
 });
 
@@ -148,7 +156,9 @@ for (const theme of THEMES) {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/notification/2");
     await useTheme(page, theme);
-    await page.getByRole("button", { name: "More options" }).click();
+    // The rare options are folded: open every fold before the check
+    for (const fold of await page.locator("summary", { hasText: "More options" }).all())
+      await fold.click();
     await expectNoViolations(page, `template editor ${theme}`);
     await tab(page, "Español").click();
     await expectNoViolations(page, `missing version ${theme}`);

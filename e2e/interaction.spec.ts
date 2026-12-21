@@ -67,7 +67,7 @@ test.describe("interaction states", () => {
     await open(page, "/sign-in");
     await expectHover(page, page.getByRole("button", { name: "Sign in" }), true);
     await expectHover(page, page.getByRole("link", { name: /Forgot/ }));
-    const email = page.getByLabel("Email");
+    const email = page.getByLabel("Email", { exact: true });
     const rest = await look(email);
     await email.hover();
     await settle(page);

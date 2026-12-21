@@ -178,7 +178,7 @@ test.describe("the price page", () => {
 
     await page.getByLabel("First name").fill("Nina");
     await page.getByLabel("Last name").fill("Nuevo");
-    await page.getByLabel("Email").fill("nina.plan@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("nina.plan@example.com");
     await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();

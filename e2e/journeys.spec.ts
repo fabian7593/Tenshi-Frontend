@@ -66,7 +66,7 @@ test.describe("sign-in", () => {
       const alert = alerts(page);
       await expect(alert).toContainText("Email or password incorrect");
       messages.push((await alert.textContent()) ?? "");
-      await expect(page.getByLabel("Email")).toHaveValue(email);
+      await expect(page.getByLabel("Email", { exact: true })).toHaveValue(email);
       await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
     }
     expect(messages[0]).toBe(messages[1]);

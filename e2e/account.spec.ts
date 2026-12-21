@@ -39,9 +39,9 @@ test.describe("public account flows", () => {
     await open(page, "/register");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText("This field is required.").first()).toBeVisible();
-    await page.getByLabel("First name").fill("Nina");
-    await page.getByLabel("Last name").fill("Nuevo");
-    await page.getByLabel("Email").fill("nina@example.com");
+    await page.getByLabel("First name", { exact: true }).fill("Nina");
+    await page.getByLabel("Last name", { exact: true }).fill("Nuevo");
+    await page.getByLabel("Email", { exact: true }).fill("nina@example.com");
     await page.getByLabel("Password", { exact: true }).fill("weak");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText(/does not meet every rule/)).toBeVisible();
@@ -65,7 +65,8 @@ test.describe("public account flows", () => {
     await open(page, `/confirm/${register ?? ""}`);
     await expect(page.getByRole("heading", { name: "Your account is confirmed" })).toBeVisible();
     await open(page, `/confirm/${register ?? ""}`);
-    await expect(page.getByRole("heading", { name: "This link does not work" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This link no longer works" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send me another link" })).toBeVisible();
   });
 
   test("forgot password says the same thing for any email, and the link ends every session", async ({
@@ -74,7 +75,7 @@ test.describe("public account flows", () => {
   }) => {
     for (const email of ["nobody@example.com", USERS.client]) {
       await open(page, "/forgot-password");
-      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Email", { exact: true }).fill(email);
       await page.getByRole("button", { name: "Send the link" }).click();
       await expect(page.getByText(/If an account exists for that email/)).toBeVisible();
     }
@@ -121,21 +122,31 @@ test.describe("account pages", () => {
     await signIn(page, USERS.client);
     await open(page, "/account");
     await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
-    await expect(page.getByLabel("First name")).toHaveValue("Ana");
-    await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute("readonly");
+    await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Ana");
+    // The email is said in words: it changes in its own card, with a link
+    await expect(page.getByText(/^You sign in with /)).toBeVisible();
     await expect(page.getByText(/cannot edit the profile/)).toHaveCount(0);
-    await page.getByLabel("First name").fill("Anita");
+    await page.getByLabel("First name", { exact: true }).fill("Anita");
     await page.getByLabel("Phone", { exact: true }).fill("8888 7777");
-    await page.getByLabel("Picture link").fill("javascript:alert(1)");
+    // The picture is a rare option: folded until it is opened
+    await page.getByText("Add a picture", { exact: true }).click();
+    await page
+      .getByLabel("Web address of the picture", { exact: true })
+      .fill("javascript:alert(1)");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText(/^Enter a link that starts with https/)).toBeVisible();
-    await page.getByLabel("Picture link").fill("https://example.com/ana.png");
+    await page
+      .getByLabel("Web address of the picture", { exact: true })
+      .fill("https://example.com/ana.png");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel("First name")).toHaveValue("Anita");
+    await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Anita");
     await expect(page.getByLabel("Phone", { exact: true })).toHaveValue("8888 7777");
-    await expect(page.getByLabel("Picture link")).toHaveValue("https://example.com/ana.png");
+    await page.getByText("Add a picture", { exact: true }).click();
+    await expect(page.getByLabel("Web address of the picture", { exact: true })).toHaveValue(
+      "https://example.com/ana.png",
+    );
   });
 
   test("the password needs the current one, shows the rules and says the other sessions closed", async ({
@@ -175,23 +186,23 @@ test.describe("account pages", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
     await expect(page.getByText("JBSWY3DPEHPK3PXP")).toBeVisible();
-    await page.getByLabel("Digit 1 of 6").click();
+    await page.getByLabel("Digit 1 of 6", { exact: true }).click();
     await page.keyboard.type("000000");
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect(alerts(page)).toBeVisible();
-    await page.getByLabel("Digit 1 of 6").click();
+    await page.getByLabel("Digit 1 of 6", { exact: true }).click();
     await page.keyboard.type(TEST_CODE);
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect(page.getByText(/Save these recovery codes now/)).toBeVisible();
     await expect(page.getByText("ABCD-0000-WXYZ")).toBeVisible();
     await expect(page.getByRole("button", { name: "Done" })).toBeDisabled();
-    await page.getByLabel("I saved my recovery codes").check();
+    await page.getByLabel("I saved my recovery codes", { exact: true }).check();
     await page.getByRole("button", { name: "Done" }).click();
     await expect(page.getByText("10 recovery codes left")).toBeVisible();
     await page.getByRole("button", { name: "Turn off" }).click();
     const dialog = page.getByRole("dialog", { name: "Turn off two-factor authentication?" });
     await dialog.getByLabel("Password", { exact: true }).fill("wrong-password");
-    await dialog.getByLabel("Verification code").fill(TEST_CODE);
+    await dialog.getByLabel("Verification code", { exact: true }).fill(TEST_CODE);
     await dialog.getByRole("button", { name: "Turn off" }).click();
     await expect(dialog.getByRole("alert")).toContainText("That password or code is not right.");
     await dialog.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
@@ -224,12 +235,17 @@ test.describe("account pages", () => {
     await signIn(page, USERS.client);
     await open(page, "/account/privacy");
     const download = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Download my data" }).click();
+    await page.getByRole("link", { name: "Download the file" }).click();
     expect((await download).suggestedFilename()).toMatch(/^personal-data-\d{4}-\d{2}-\d{2}\.json$/);
-    const news = page.getByRole("switch", { name: "News and offers" });
-    await expect(news).toHaveAttribute("aria-checked", "false");
+    // The news are chosen in one place only: Preferences
+    await expect(page.getByRole("switch", { name: "News and offers" })).toHaveCount(0);
+    await page.getByRole("link", { name: "Go to Preferences" }).click();
+    await expect(page).toHaveURL(/\/account\/preferences/);
+    const news = page.getByRole("switch", { name: "Receive news" });
+    const before = await news.getAttribute("aria-checked");
     await news.click();
-    await expect(news).toHaveAttribute("aria-checked", "true");
+    await expect(news).toHaveAttribute("aria-checked", before === "true" ? "false" : "true");
+    await open(page, "/account/privacy");
     await page.getByRole("button", { name: "Delete my account" }).click();
     const dialog = page.getByRole("dialog", { name: "Delete your account?" });
     const confirm = dialog.getByRole("button", { name: "Delete forever" });

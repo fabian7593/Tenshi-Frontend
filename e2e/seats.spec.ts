@@ -101,7 +101,7 @@ test.describe("choosing how many people", () => {
     await expect(page).toHaveURL(/\/register\?plan=team&price=5&seats=5$/);
     await page.getByLabel("First name").fill("Ana");
     await page.getByLabel("Last name").fill("Client");
-    await page.getByLabel("Email").fill(USERS.client);
+    await page.getByLabel("Email", { exact: true }).fill(USERS.client);
     await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();

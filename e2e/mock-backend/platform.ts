@@ -462,6 +462,8 @@ export function createPlatformMock(
       role: row.role,
       account_status: row.account_status,
       language: row.language,
+      // Like the backend: whether the actor may change this account (nobody manages their level or above)
+      can_manage: row.role !== "super_admin",
     }));
     return page(slice, list.length, number, size);
   }
@@ -474,6 +476,7 @@ export function createPlatformMock(
     role: row.role,
     account_status: row.account_status,
     language: row.language,
+    can_manage: row.role !== "super_admin",
   });
 
   /** Public routes (no session). `null`: not a route of this file. */
@@ -898,7 +901,12 @@ export function createPlatformMock(
         return left < right ? -dir : left > right ? dir : 0;
       });
       return page(
-        list.map((role) => ({ ...role, permission_count: role.grants.length })),
+        // Like the backend: the roles the actor may give (never the super admin)
+        list.map((role) => ({
+          ...role,
+          permission_count: role.grants.length,
+          can_assign: role.system_key !== "super_admin",
+        })),
         list.length,
         1,
         Number(query.get("size") ?? 50),
@@ -960,6 +968,9 @@ export function createPlatformMock(
       let list = audit.filter(
         (row) =>
           (query.get("security") === null || String(row.is_security) === query.get("security")) &&
+          // The topic "access" is the one of the sign-ins and the security events
+          (query.get("topic") === null ||
+            (query.get("topic") === "access") === row.action.startsWith("user.logged")) &&
           (query.get("q") === null ||
             `${row.action} ${row.entity}`
               .toLowerCase()
@@ -1045,7 +1056,7 @@ export function createPlatformMock(
       two_factor: false,
       ip_address: "10.0.0.9",
       user_agent: agent,
-      device: null,
+      device: agent,
       started_at: "2026-11-30T10:00:00.000Z",
       last_activity_at: "2026-11-30T11:00:00.000Z",
       active: true,
