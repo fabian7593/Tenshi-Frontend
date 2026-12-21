@@ -127,7 +127,8 @@
         "password": "パスワードでログイン",
         "switch": "会社の切り替え"
       },
-      "with": "{provider} でログイン"
+      "with": "{provider} でログイン",
+      "closeOthersConfirm": "すべて終了"
     },
     "connected": {
       "title": "連携アカウント",

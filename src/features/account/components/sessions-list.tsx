@@ -121,7 +121,7 @@ export function SessionsList({
         }}
         title={target?.kind === "others" ? t("closeOthersTitle") : t("closeTitle")}
         description={target?.kind === "others" ? t("closeOthersBody") : t("closeBody")}
-        confirmLabel={t("closeConfirm")}
+        confirmLabel={target?.kind === "others" ? t("closeOthersConfirm") : t("closeConfirm")}
         cancelLabel={t("cancel")}
         pending={pending}
         onConfirm={confirm}

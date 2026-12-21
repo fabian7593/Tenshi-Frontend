@@ -12,7 +12,13 @@
       },
       "transferred": "A empresa agora pertence a outra pessoa. Entre de novo para continuar com sua nova função.",
       "resetDone": "Sua senha foi alterada. Entre com a nova.",
-      "metaDescription": "Entre na sua conta."
+      "metaDescription": "Entre na sua conta.",
+      "ended": {
+        "session_closed": "Sua sessão foi encerrada em outro dos seus dispositivos. Entre de novo. Se não foi você, troque sua senha.",
+        "session_closed_by_admin": "A equipe que administra a plataforma encerrou sua sessão. Entre de novo para continuar.",
+        "password_changed": "Sua senha mudou e suas sessões foram encerradas. Entre com a nova. Se não foi você, use “Esqueceu sua senha?”.",
+        "account_suspended": "Sua conta foi suspensa e sua sessão foi encerrada. Fale com quem administra a plataforma."
+      }
     },
     "errors": {
       "accountNotConfirmed": "Confirme seu e-mail para entrar. Enviamos um link quando você criou a conta.",

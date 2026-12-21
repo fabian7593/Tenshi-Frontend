@@ -127,7 +127,8 @@
         "password": "Con la contraseña",
         "switch": "Al cambiar de empresa"
       },
-      "with": "Con {provider}"
+      "with": "Con {provider}",
+      "closeOthersConfirm": "Cerrarlas todas"
     },
     "connected": {
       "title": "Cuentas conectadas",

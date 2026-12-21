@@ -127,7 +127,8 @@
         "password": "With the password",
         "switch": "On changing company"
       },
-      "with": "With {provider}"
+      "with": "With {provider}",
+      "closeOthersConfirm": "Close them all"
     },
     "connected": {
       "title": "Connected accounts",

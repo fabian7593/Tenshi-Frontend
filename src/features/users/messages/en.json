@@ -83,7 +83,8 @@
       "body": "The user will need to sign in again.",
       "cancel": "Cancel",
       "closed": "Sessions closed.",
-      "failed": "The sessions were not closed."
+      "failed": "The sessions were not closed.",
+      "closeAllConfirm": "Close them all"
     },
     "created": "The account is ready. We sent an email to {email} with a link to choose the password; it lasts one day.",
     "noRole": "No role",

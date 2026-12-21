@@ -5,6 +5,7 @@ import Link from "@/components/ui/link";
 import { useActionState } from "react";
 import { Button, Field, InlineAlert, Input, PasswordInput } from "@/components/ui";
 import type { OAuthErrorCode } from "@/lib/config/oauth";
+import type { SessionEndNotice } from "@/lib/session/payload";
 import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
 import { signInAction } from "../actions/sign-in";
 import type { AuthFormState } from "../schemas";
@@ -24,6 +25,8 @@ export interface SignInNotice {
   oauth?: OAuthErrorCode | "generic";
   /** The person just left a company (the sessions in it ended). */
   left?: boolean;
+  /** The session was closed on purpose: from another device, by an administrator, by a new password, or a suspension. */
+  ended?: SessionEndNotice;
   /** The person just handed their company over: the sessions in it ended, and they enter again with their new role. */
   transferred?: boolean;
   /**
@@ -70,6 +73,11 @@ export function SignInForm({
     alert = { tone: "success", text: t("signIn.emailChanged") };
   else if (notice.left === true) alert = { tone: "success", text: t("signIn.left") };
   else if (notice.transferred === true) alert = { tone: "success", text: t("signIn.transferred") };
+  else if (notice.ended !== undefined)
+    alert = {
+      tone: notice.ended === "account_suspended" ? "danger" : "warning",
+      text: t(`signIn.ended.${notice.ended}`),
+    };
   else if (notice.support !== undefined)
     alert = {
       // A paused client space is not a failure: the person is told why, and their other companies are still there

@@ -127,7 +127,8 @@
         "password": "使用密码登录",
         "switch": "切换公司时"
       },
-      "with": "使用 {provider} 登录"
+      "with": "使用 {provider} 登录",
+      "closeOthersConfirm": "全部关闭"
     },
     "connected": {
       "title": "关联账户",

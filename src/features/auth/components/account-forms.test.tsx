@@ -123,6 +123,13 @@ describe("SignInForm extras", () => {
     expect(screen.getByRole("link", { name: "Continue with GitHub" })).toBeInTheDocument();
   });
 
+  it("says why the session was closed, and what to do when it was not the person", () => {
+    renderIntl(<SignInForm notice={{ ended: "session_closed" }} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Your session was closed from another of your devices",
+    );
+  });
+
   it("shows no social buttons by default and the notices of the page", () => {
     renderIntl(<SignInForm notice={{ reset: true }} />);
     expect(screen.queryByRole("link", { name: /Continue with/ })).not.toBeInTheDocument();

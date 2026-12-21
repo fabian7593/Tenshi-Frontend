@@ -109,7 +109,7 @@ test.describe("users: create, edit, role, sessions, delete", () => {
     await expect(page.getByText("The role changed.", { exact: true })).toBeVisible();
     await expect(page.getByText("Mock browser")).toBeVisible();
     await page.getByRole("button", { name: "Close all sessions" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Close session" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Close them all" }).click();
     await expect(page.getByText("Sessions closed.", { exact: true })).toBeVisible();
 
     await open(page, "/platform/users?q=zapata");

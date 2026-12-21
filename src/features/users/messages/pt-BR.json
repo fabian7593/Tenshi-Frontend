@@ -83,7 +83,8 @@
       "body": "O usuário vai precisar entrar de novo.",
       "cancel": "Cancelar",
       "closed": "Sessões encerradas.",
-      "failed": "As sessões não foram encerradas."
+      "failed": "As sessões não foram encerradas.",
+      "closeAllConfirm": "Encerrar todas"
     },
     "created": "A conta está pronta. Enviamos um e-mail para {email} com um link para escolher a senha; ele dura um dia.",
     "noRole": "Sem função",

@@ -52,6 +52,21 @@ export type CompanyEndReason = (typeof COMPANY_END_REASONS)[number];
 export const isCompanyEndReason = (value: unknown): value is CompanyEndReason =>
   (COMPANY_END_REASONS as readonly unknown[]).includes(value);
 
+/**
+ * Why the backend closed a session on purpose (`data.reason` of the `401` of its token): from another device of the
+ * person, by an administrator, a new password, or a suspended account. The sign-in page says it (`?ended=`).
+ */
+export const SESSION_END_NOTICES = [
+  "session_closed",
+  "session_closed_by_admin",
+  "password_changed",
+  "account_suspended",
+] as const;
+export type SessionEndNotice = (typeof SESSION_END_NOTICES)[number];
+
+export const isSessionEndNotice = (value: unknown): value is SessionEndNotice =>
+  (SESSION_END_NOTICES as readonly unknown[]).includes(value);
+
 /** The notice of the sign-in page for a session that ended because of its company (`?support=`), or `null`. */
 export function endNoticeOf(reason: string): "suspended" | "closed" | "paused" | null {
   if (reason === "organization_suspended") return "suspended";

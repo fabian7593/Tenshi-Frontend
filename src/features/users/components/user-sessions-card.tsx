@@ -87,7 +87,7 @@ export function UserSessionsCard({
           }}
           title={target?.id === undefined ? t("closeAllTitle") : t("closeTitle")}
           description={t("body")}
-          confirmLabel={t("closeConfirm")}
+          confirmLabel={target?.id === undefined ? t("closeAllConfirm") : t("closeConfirm")}
           cancelLabel={t("cancel")}
           pending={pending}
           onConfirm={() => {

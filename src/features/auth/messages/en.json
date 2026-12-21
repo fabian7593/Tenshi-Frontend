@@ -12,7 +12,13 @@
       },
       "transferred": "The company now belongs to someone else. Sign in again to continue with your new role.",
       "resetDone": "Your password was changed. Sign in with the new one.",
-      "metaDescription": "Sign in to your account."
+      "metaDescription": "Sign in to your account.",
+      "ended": {
+        "session_closed": "Your session was closed from another of your devices. Sign in again. If it was not you, change your password.",
+        "session_closed_by_admin": "The people who run the platform closed your session. Sign in again to go on.",
+        "password_changed": "Your password changed, so your sessions were closed. Sign in with the new one. If it was not you, use “Forgot your password?”.",
+        "account_suspended": "Your account was suspended and your session was closed. Talk to the people who run the platform."
+      }
     },
     "errors": {
       "accountNotConfirmed": "Confirm your email to sign in. We sent you a link when you registered.",

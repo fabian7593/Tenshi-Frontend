@@ -83,7 +83,8 @@
       "body": "该用户需要重新登录。",
       "cancel": "取消",
       "closed": "会话已关闭。",
-      "failed": "会话未能关闭。"
+      "failed": "会话未能关闭。",
+      "closeAllConfirm": "全部关闭"
     },
     "created": "账户已创建。我们已向 {email} 发送设置密码的链接，有效期为一天。",
     "noRole": "无角色",

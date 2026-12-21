@@ -194,7 +194,7 @@ describe("SessionsList", () => {
     const { user } = renderIntl(<SessionsList rows={rows} />);
     await user.click(screen.getByRole("button", { name: "Close all the others" }));
     await user.click(
-      within(screen.getByRole("dialog")).getByRole("button", { name: "Close session" }),
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Close them all" }),
     );
     expect(actions.closeOthers).toHaveBeenCalled();
   });
