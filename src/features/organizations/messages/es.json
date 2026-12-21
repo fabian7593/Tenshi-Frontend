@@ -86,7 +86,7 @@
       "pausedHelpAgency": "{agency} pausó este espacio de cliente. Nadie puede entrar hasta que {agency} lo reanude. No se borró nada.",
       "pausedNotice": "Ese espacio de cliente está en pausa por su agencia, así que ahora no puedes entrar. No se borró nada: pide a la agencia que lo reanude.",
       "pendingTitle": "Invitaciones pendientes",
-      "none": "No tienes invitaciones pendientes."
+      "none": "Todavía no estás en ninguna empresa. Crea una, o abre el enlace de la invitación que te llegó."
     },
     "settings": {
       "title": "Ajustes de la empresa",

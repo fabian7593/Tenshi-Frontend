@@ -46,7 +46,7 @@ export async function resetPasswordAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const token = text(formData.get("token"));
-  if (!TOKEN_PATTERN.test(token)) return { error: "expired" };
+  if (!TOKEN_PATTERN.test(token)) return { error: "linkExpired" };
   const parsed = resetSchema.safeParse({ password: text(formData.get("password")) });
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error) };
 
@@ -60,9 +60,9 @@ export async function resetPasswordAction(
       const wrong = errorViewOf(error).issues ?? [];
       return wrong.some((issue) => issue.field === "password")
         ? { fields: { password: "weakPassword" } }
-        : { error: "expired" };
+        : { error: "linkExpired" };
     }
-    if (error.kind === "http" && error.status < 500) return { error: "expired" };
+    if (error.kind === "http" && error.status < 500) return { error: "linkExpired" };
     return { error: "unavailable" };
   }
   await clearSessionCookie();

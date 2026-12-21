@@ -83,11 +83,17 @@ describe("ForgotPasswordForm and ResetPasswordForm", () => {
   });
 
   it("the reset form carries the token, ticks the rules and shows a refusal", async () => {
-    actions.reset.mockResolvedValue({ error: "expired" });
+    actions.reset.mockResolvedValue({ error: "linkExpired" });
     const { user } = renderIntl(<ResetPasswordForm token="tok-1234567890" />);
     await user.type(screen.getByLabelText("New password", { selector: "input" }), "Abcdef1!");
     await user.click(screen.getByRole("button", { name: "Change the password" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Your sign-in took too long");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This link expired or was already used. Ask for a new link",
+    );
+    expect(screen.getByRole("link", { name: "Ask for a new link" })).toHaveAttribute(
+      "href",
+      "/forgot-password",
+    );
     const data = actions.reset.mock.calls[0]?.[1] as FormData;
     expect(data.get("token")).toBe("tok-1234567890");
     await waitFor(() => {

@@ -19,7 +19,8 @@
       "accountLocked": "由于尝试次数过多，此账户已被暂时锁定。请稍后再试。",
       "accountLockedWait": "由于尝试次数过多，此账户已被锁定。请在 {time} 后重试。",
       "accountLockedDone": "你现在可以重新尝试登录。",
-      "accountSuspended": "此账户已停用。请联系平台管理人员。"
+      "accountSuspended": "此账户已停用。请联系平台管理人员。",
+      "linkExpired": "此链接已过期或已被使用。"
     },
     "oauthErrors": {
       "generic": "无法通过该服务登录。请重试，或使用你的邮箱。",
@@ -88,9 +89,12 @@
       "title": "确认你的账户",
       "successTitle": "你的账户已确认",
       "successBody": "现在可以登录了。",
-      "expiredTitle": "此链接无效",
-      "expiredBody": "链接已过期或已被使用。请重新注册以获取新链接。",
-      "expiredAction": "注册账户"
+      "expiredTitle": "此链接已失效",
+      "expiredBody": "链接只能使用一次，且有时限。如果你之前打开过，账户已经可以使用：请登录。",
+      "expiredAction": "去登录",
+      "againTitle": "还没确认？重新获取链接",
+      "againHint": "你注册时使用的邮箱。无需重新注册。",
+      "againButton": "给我发送新链接"
     },
     "forgot": {
       "title": "忘记密码？",
@@ -108,6 +112,20 @@
       "expiredTitle": "此链接无效",
       "expiredBody": "链接已过期或已被使用。请重新申请。",
       "expiredAction": "申请新链接"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "email": {
+        "text": "确认账户的链接会发到这里，之后也用它登录。",
+        "example": "you@company.com"
+      },
+      "password": {
+        "text": "只有你知道：我们的团队绝不会向你索要。较长的短语更好记，浏览器也可以保存。"
+      },
+      "recovery": {
+        "text": "你开启两步验证时保存的代码之一。每个只能使用一次。"
+      }
     }
   }
 }

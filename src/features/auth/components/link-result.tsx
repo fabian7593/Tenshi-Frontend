@@ -3,9 +3,11 @@ import Link from "@/components/ui/link";
 import { getTranslations } from "next-intl/server";
 import { Button, EmptyState } from "@/components/ui";
 import { intentQuery, type PlanIntent } from "@/lib/session/plan-intent";
+import { ConfirmAgain } from "./confirm-again";
 
 const EXPIRED_TARGET = {
-  confirm: "/register",
+  // The link works once: whoever opens it again already has the account and only has to sign in
+  confirm: "/sign-in",
   reset: "/forgot-password",
   email: "/account",
   subscription: "/sign-in",
@@ -41,7 +43,7 @@ export async function LinkResult({
     );
   }
   return (
-    <div className="mx-auto w-full max-w-[400px]">
+    <div className="mx-auto flex w-full max-w-[400px] flex-col gap-6">
       <EmptyState
         heading="h1"
         icon={LinkIcon}
@@ -55,6 +57,7 @@ export async function LinkResult({
           </Button>
         }
       />
+      {kind === "confirm" ? <ConfirmAgain /> : null}
     </div>
   );
 }

@@ -19,7 +19,8 @@
       "accountLocked": "Esta cuenta está bloqueada un tiempo por demasiados intentos. Inténtalo más tarde.",
       "accountLockedWait": "Esta cuenta está bloqueada por demasiados intentos. Inténtalo de nuevo en {time}.",
       "accountLockedDone": "Ya puedes intentar entrar otra vez.",
-      "accountSuspended": "Esta cuenta está suspendida. Habla con quienes administran la plataforma."
+      "accountSuspended": "Esta cuenta está suspendida. Habla con quienes administran la plataforma.",
+      "linkExpired": "Este enlace venció o ya se usó."
     },
     "oauthErrors": {
       "generic": "No pudimos entrar con ese proveedor. Inténtalo de nuevo o usa tu correo.",
@@ -88,9 +89,12 @@
       "title": "Confirma tu cuenta",
       "successTitle": "Tu cuenta está confirmada",
       "successBody": "Ya puedes entrar.",
-      "expiredTitle": "Este enlace no sirve",
-      "expiredBody": "Venció o ya se usó. Crea la cuenta de nuevo para recibir otro enlace.",
-      "expiredAction": "Crear una cuenta"
+      "expiredTitle": "Este enlace ya no funciona",
+      "expiredBody": "Sirve una sola vez y por un tiempo. Si ya lo abriste antes, tu cuenta está lista: entra.",
+      "expiredAction": "Ir a entrar",
+      "againTitle": "¿Aún no la confirmas? Pide otro enlace",
+      "againHint": "El que usaste al registrarte. No tienes que crear la cuenta otra vez.",
+      "againButton": "Enviarme otro enlace"
     },
     "forgot": {
       "title": "¿Olvidaste tu contraseña?",
@@ -108,6 +112,20 @@
       "expiredTitle": "Este enlace no sirve",
       "expiredBody": "Venció o ya se usó. Pide uno nuevo.",
       "expiredAction": "Pedir un enlace nuevo"
+    },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "email": {
+        "text": "Ahí te llega el enlace para confirmar la cuenta, y con él entrarás después.",
+        "example": "tu@empresa.com"
+      },
+      "password": {
+        "text": "Solo tú la sabes: nadie de nuestro equipo te la va a pedir. Una frase larga es más fácil de recordar, y tu navegador puede guardarla."
+      },
+      "recovery": {
+        "text": "Uno de los códigos que guardaste al activar la verificación en dos pasos. Cada uno sirve una sola vez."
+      }
     }
   }
 }

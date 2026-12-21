@@ -86,7 +86,7 @@
       "pausedHelpAgency": "{agency} paused this client space. Nobody can enter it until {agency} resumes it. Nothing was deleted.",
       "pausedNotice": "That client space is paused by its agency, so you cannot enter it now. Nothing was deleted: ask the agency to resume it.",
       "pendingTitle": "Pending invitations",
-      "none": "You have no pending invitations."
+      "none": "You are not in any company yet. Create one, or open the link of the invitation you received."
     },
     "settings": {
       "title": "Company settings",

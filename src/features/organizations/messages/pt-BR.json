@@ -86,7 +86,7 @@
       "pausedHelpAgency": "{agency} pausou este espaço do cliente. Ninguém pode entrar até {agency} reativá-lo. Nada foi apagado.",
       "pausedNotice": "Esse espaço do cliente foi pausado pela agência, então você não pode entrar agora. Nada foi apagado: peça à agência para reativá-lo.",
       "pendingTitle": "Convites pendentes",
-      "none": "Você não tem convites pendentes."
+      "none": "Você ainda não está em nenhuma empresa. Crie uma ou abra o link do convite que recebeu."
     },
     "settings": {
       "title": "Configurações da empresa",

@@ -19,7 +19,8 @@
       "accountLocked": "This account is locked for a while after too many attempts. Try again later.",
       "accountLockedWait": "This account is locked after too many attempts. Try again in {time}.",
       "accountLockedDone": "You can try to sign in again now.",
-      "accountSuspended": "This account is suspended. Contact the people who manage the platform."
+      "accountSuspended": "This account is suspended. Contact the people who manage the platform.",
+      "linkExpired": "This link expired or was already used."
     },
     "oauthErrors": {
       "generic": "We could not sign you in with that provider. Try again or use your email.",
@@ -88,9 +89,12 @@
       "title": "Confirm your account",
       "successTitle": "Your account is confirmed",
       "successBody": "You can sign in now.",
-      "expiredTitle": "This link does not work",
-      "expiredBody": "It expired or it was already used. Create the account again to get a new link.",
-      "expiredAction": "Create an account"
+      "expiredTitle": "This link no longer works",
+      "expiredBody": "It works once and only for a while. If you opened it before, your account is ready: sign in.",
+      "expiredAction": "Go to sign in",
+      "againTitle": "Still not confirmed? Get another link",
+      "againHint": "The one you signed up with. You do not have to sign up again.",
+      "againButton": "Send me another link"
     },
     "forgot": {
       "title": "Forgot your password?",
@@ -108,6 +112,20 @@
       "expiredTitle": "This link does not work",
       "expiredBody": "It expired or it was already used. Ask for a new one.",
       "expiredAction": "Ask for a new link"
+    },
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "email": {
+        "text": "The link to confirm your account arrives there, and you sign in with it afterwards.",
+        "example": "you@company.com"
+      },
+      "password": {
+        "text": "Only you know it: nobody on our team will ask you for it. A long phrase is easier to remember, and your browser can save it."
+      },
+      "recovery": {
+        "text": "One of the codes you saved when you turned on the two steps. Each one works once."
+      }
     }
   }
 }

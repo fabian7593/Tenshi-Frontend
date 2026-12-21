@@ -65,6 +65,8 @@ export interface AuthFormState {
     | "unavailable"
     | "consentsRequired"
     | "expired"
+    /** The link of the email expired or was used while the form was open. */
+    | "linkExpired"
     | "accountNotConfirmed"
     | "accountLocked"
     | "accountSuspended";

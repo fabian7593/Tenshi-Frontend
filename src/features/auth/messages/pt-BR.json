@@ -19,7 +19,8 @@
       "accountLocked": "Esta conta está bloqueada por um tempo após muitas tentativas. Tente mais tarde.",
       "accountLockedWait": "Esta conta está bloqueada após muitas tentativas. Tente de novo em {time}.",
       "accountLockedDone": "Você já pode tentar entrar de novo.",
-      "accountSuspended": "Esta conta está suspensa. Fale com quem administra a plataforma."
+      "accountSuspended": "Esta conta está suspensa. Fale com quem administra a plataforma.",
+      "linkExpired": "Este link expirou ou já foi usado."
     },
     "oauthErrors": {
       "generic": "Não foi possível entrar com esse provedor. Tente de novo ou use seu e-mail.",
@@ -88,9 +89,12 @@
       "title": "Confirme sua conta",
       "successTitle": "Sua conta está confirmada",
       "successBody": "Você já pode entrar.",
-      "expiredTitle": "Este link não funciona",
-      "expiredBody": "Ele expirou ou já foi usado. Crie a conta de novo para receber um novo link.",
-      "expiredAction": "Criar uma conta"
+      "expiredTitle": "Este link não funciona mais",
+      "expiredBody": "Ele funciona uma única vez e por um tempo. Se você já o abriu antes, sua conta está pronta: entre.",
+      "expiredAction": "Ir para o login",
+      "againTitle": "Ainda não confirmou? Peça outro link",
+      "againHint": "O que você usou no cadastro. Não é preciso criar a conta de novo.",
+      "againButton": "Enviar outro link"
     },
     "forgot": {
       "title": "Esqueceu a senha?",
@@ -108,6 +112,20 @@
       "expiredTitle": "Este link não funciona",
       "expiredBody": "Ele expirou ou já foi usado. Peça um novo.",
       "expiredAction": "Pedir um novo link"
+    },
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "email": {
+        "text": "É para lá que vai o link para confirmar a conta, e é com ele que você entra depois.",
+        "example": "voce@empresa.com"
+      },
+      "password": {
+        "text": "Só você sabe: ninguém da nossa equipe vai pedir. Uma frase longa é mais fácil de lembrar, e o navegador pode guardá-la."
+      },
+      "recovery": {
+        "text": "Um dos códigos que você guardou ao ativar a verificação em duas etapas. Cada um funciona uma única vez."
+      }
     }
   }
 }
