@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { fromSaved, SAVED_KEY, toSaved, type TrayItem } from "./rules";
+import { fromSaved, SAVED_KEY, toSaved, type TrayItem, type TrayProblem } from "./rules";
 
 /*
   The uploads of the tray, in this tab: a small store every screen can feed (the logo, the files of the AI, an import)
