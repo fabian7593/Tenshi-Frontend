@@ -113,3 +113,17 @@ describe("a tool the app gave no words to", () => {
     );
   });
 });
+
+describe("the state of a step", () => {
+  it("is said in words, and a state this web does not know shows no code", () => {
+    live("web", {
+      steps: [
+        { ...step(1, "search_web"), status: "ok" },
+        { ...step(2, "search_web"), status: "waiting_for_moon" },
+      ],
+      stepsCount: 2,
+    });
+    expect(screen.getAllByText("Done").length).toBeGreaterThan(0);
+    expect(document.body).not.toHaveTextContent("waiting_for_moon");
+  });
+});
