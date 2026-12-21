@@ -95,13 +95,34 @@ test.describe("companies", () => {
     await signIn(page, ACCOUNTS.waiting);
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByTestId("my-invitation")).toHaveCount(0);
-    await expect(page.getByText("You have an invitation")).toHaveCount(0);
+    await expect(page.getByTestId("link-invitation")).toHaveCount(0);
     await page.goto(INVITATION_PATH);
     await expect(page).toHaveURL(/\/welcome$/);
-    await expect(page.getByText("You have an invitation")).toBeVisible();
-    await page.getByRole("button", { name: "Join", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "You were invited to Acme Inc." }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Join Acme Inc." }).click();
     await expect(page).toHaveURL(/\/app$/);
     await expect(switcher(page, "Acme Inc.")).toBeVisible();
+  });
+
+  test("the link of an invitation for somebody else says whose it is, and comes back after signing in", async ({
+    page,
+  }) => {
+    await signIn(page, ACCOUNTS.member);
+    await page.goto(INVITATION_PATH);
+    const card = page.getByTestId("link-invitation");
+    await expect(card).toContainText("You were invited to Acme Inc.");
+    await expect(card).toContainText("w***@example.com");
+    await expect(card.getByRole("button", { name: /^Join/ })).toHaveCount(0);
+    // They came only for the invitation: no form to start another company, and a way back to their own
+    await expect(page.getByLabel("Company name")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Stay in/ })).toBeVisible();
+    await card.getByRole("button", { name: "Use another account" }).click();
+    await expect(page).toHaveURL(/\/sign-in/);
+    // The link is not lost on the way: whoever signs in lands on it, not on their own start page
+    await signIn(page, ACCOUNTS.member);
+    await expect(page).toHaveURL(/\/welcome$/);
   });
 
   test("a proven account that opens the link of its invitation sees it once, in the list", async ({
@@ -111,7 +132,7 @@ test.describe("companies", () => {
     await page.goto("/accept-invitation/inv-good-token-abcdefghijkl");
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByTestId("my-invitation")).toHaveCount(2);
-    await expect(page.getByText("You have an invitation")).toHaveCount(0);
+    await expect(page.getByTestId("link-invitation")).toHaveCount(0);
   });
 
   test("an account that created its own company reaches its invitations from the switcher and joins one", async ({

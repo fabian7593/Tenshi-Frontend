@@ -28,6 +28,8 @@ import { CompanyNameForm } from "./components/company-name-form";
 import { InvitationCard, InvitationList } from "./components/invitation-card";
 import { SignedOutInvitation } from "./components/signed-out-invitation";
 import { blockedBySupport } from "./console-rules";
+import { readLinkInvitation } from "./dal/link-invitation";
+import { showsLinkCard } from "./link-invitation-rules";
 import { listMyInvitations } from "./dal/company";
 import { canHideClosing, isClosingHidden } from "./closing-hidden";
 import { WelcomeAtCompany } from "./welcome-at-company";
@@ -44,9 +46,10 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
   const token = await readInvitationToken();
   // Not signed in, with the link of an invitation in hand: sign in (or create the account) to join
   if (token !== null && (await readSession()) === null) {
-    const features = await loadFeatures();
+    const [features, invitation] = await Promise.all([loadFeatures(), readLinkInvitation(token)]);
     return (
       <SignedOutInvitation
+        invitation={invitation}
         providers={features.oauthProviders}
         registration={features.REGISTRATION}
         oauthError={oauth === undefined ? undefined : oauthErrorCode(oauth)}
@@ -56,16 +59,19 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
   const { session, context } = await requireContext();
   // Whoever already works in a company (or runs the platform) has nothing to do here, unless an invitation waits
   if (!needsCompany(context) && token === null) return redirect(landingPath(context));
-  const [t, listed, mine] = await Promise.all([
+  const [t, listed, mine, invitation] = await Promise.all([
     getTranslations("organizations.welcome"),
     listMyInvitations(session),
     listOrganizations(session),
+    token === null ? null : readLinkInvitation(token),
   ]);
   const suspended = mine.ok ? mine.value.filter((company) => company.suspended) : [];
-  const canCreate = context.canCreateOrganization;
+  // Whoever already works somewhere came only for the invitation: no form to start a company, and a way to go on
+  const outside = needsCompany(context);
+  const canCreate = outside && context.canCreateOrganization;
   // A proven account gets every pending invitation to its email in the list, the one of the link included: the card of
-  // the link is only for an account whose list is empty (an unproven email can join only with the token)
-  const linkCard = token !== null && listed.length === 0;
+  // the link is for any other one (an unproven email can join only with the token; a link may no longer work)
+  const linkCard = showsLinkCard(invitation, listed);
   const hasInvitations = linkCard || listed.length > 0;
   return (
     <div className="mx-auto flex w-full max-w-[460px] flex-col gap-6">
@@ -93,8 +99,14 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
               {t("waitingForYou")}
             </h1>
           )}
-          {linkCard ? (
-            <InvitationCard join={joinInvitationAction} dismiss={dismissInvitationAction} />
+          {linkCard && invitation !== null ? (
+            <InvitationCard
+              invitation={invitation}
+              email={context.user.email}
+              join={joinInvitationAction}
+              dismiss={dismissInvitationAction}
+              signOut={signOutAction}
+            />
           ) : null}
           <InvitationList items={listed} join={joinMyInvitationAction} />
         </section>
@@ -131,6 +143,15 @@ export async function WelcomePage({ oauth }: { oauth?: string } = {}) {
             description={t("waitingEmptyBody")}
           />
         </>
+      )}
+      {outside ? null : (
+        <form action={dismissInvitationAction} className="flex justify-center">
+          <Button type="submit" variant="secondary">
+            {context.organization === null
+              ? t("goHome")
+              : t("goOn", { company: context.organization.name })}
+          </Button>
+        </form>
       )}
       <form action={signOutAction} className="flex justify-center">
         <Button type="submit" variant="ghost">

@@ -55,7 +55,9 @@
       "orStart": "or start your own",
       "suspendedTitle": "{name} is suspended",
       "suspendedBody": "Nobody can enter it until the platform reactivates it.",
-      "suspendedReason": "Reason: {reason}"
+      "suspendedReason": "Reason: {reason}",
+      "goOn": "Stay in {company}",
+      "goHome": "Go to the start page"
     },
     "invitation": {
       "title": "You have an invitation",
@@ -75,6 +77,7 @@
       "mineTitle": "Your companies",
       "search": "Search company",
       "noMatch": "No company matches",
+      "noneYet": "You are not in any company yet. When someone invites you, the invitation shows below.",
       "current": "Current",
       "enter": "Enter",
       "enterCompany": "Enter {name}",
@@ -101,8 +104,10 @@
     "danger": {
       "cancel": "Cancel",
       "leave": {
-        "title": "Leave this company",
+        "title": "Leave {name}",
         "body": "You lose access to it. Your account and your other companies stay as they are.",
+        "ownerBody": "You are the owner of {name}, and a company always has one. To leave, first hand it over to somebody of the team: in Members, open the menu of the person and choose “Hand the company over”.",
+        "ownerButton": "Go to Members",
         "button": "Leave company",
         "confirmTitle": "Leave {name}?",
         "confirmBody": "You will be signed out and you will not be able to come back unless someone invites you again.",
@@ -113,9 +118,9 @@
         "previewFailed": "We could not check what closing would do. Try again in a moment.",
         "undo": "Undo closing",
         "effect": {
-          "later": "It closes on {date}, the last day you paid for.",
+          "later": "It closes on {date}, the last day already paid for.",
           "now": "It closes now.",
-          "charges": "Charges stop today. You will not be charged again.",
+          "charges": "Charges stop today: there will be no more.",
           "membersLater": "{count, plural, one {# person loses access on {date}.} other {# people lose access on {date}.}}",
           "membersNow": "{count, plural, one {# person loses access now.} other {# people lose access now.}}",
           "credits": "{count, plural, one {# credit is lost.} other {# credits are lost.}}",
@@ -170,31 +175,38 @@
       },
       "actions": {
         "changeRole": "Change role",
+        "suspend": "Suspend",
         "reactivate": "Reactivate",
         "transfer": "Hand over the company",
         "remove": "Remove from company"
       },
       "reactivate": {
-        "title": "Reactivate {name}?",
+        "title": "Reactivate {name} in {company}?",
         "body": "They can enter the company again and take a seat of the plan.",
         "bodyPlan": "They were paused when the plan got smaller. Reactivating them takes a free seat of the plan; without one, change the plan first.",
         "confirm": "Reactivate",
-        "done": "Member reactivated."
+        "done": "{name} can enter {company} again."
       },
       "changeRole": {
-        "title": "Change the role of {name}",
-        "body": "You can only give roles below yours. The change applies at once and {name} signs in again.",
+        "title": "Change the role of {name} in {company}",
+        "body": "You can only give roles below yours. The change applies at once and {name} has to sign in again.",
         "role": "Role",
         "pick": "Pick a role",
         "save": "Save role",
         "noRoles": "This company has no role you can give.",
-        "done": "Role changed."
+        "done": "{name} is now {role} in {company}."
       },
       "remove": {
-        "title": "Remove {name}?",
+        "title": "Remove {name} from {company}?",
         "body": "{name} loses access to {company} at once. Their account stays as it is and they can be invited again.",
         "confirm": "Remove",
-        "done": "Member removed."
+        "done": "{name} is no longer in {company}."
+      },
+      "suspend": {
+        "title": "Suspend {name} in {company}?",
+        "body": "{name} cannot enter {company} until you reactivate them. Their role and their work stay, and their seat is free for someone else.",
+        "confirm": "Suspend",
+        "done": "{name} is suspended in {company}."
       }
     },
     "transfer": {
@@ -207,7 +219,7 @@
       "roleHint": "If you let the system choose, you become an administrator when this company has that role, and a member when it does not.",
       "roleDefault": "Let the system choose",
       "confirm": "Hand over",
-      "done": "Company handed over."
+      "done": "{name} is now the owner of {company}."
     },
     "seats": {
       "invite": "Invite",
@@ -224,7 +236,7 @@
       "title": "Invitations",
       "search": "Search by email",
       "otherRole": "Another role",
-      "inviteTitle": "Invite someone",
+      "inviteTitle": "Invite someone to {company}",
       "columns": {
         "email": "Email",
         "status": "State",
@@ -244,18 +256,19 @@
         "revoke": "Cancel invitation"
       },
       "revoke": {
-        "title": "Cancel the invitation to {email}?",
+        "title": "Cancel the invitation of {email} to {company}?",
         "body": "Its link stops working and its seat is free again.",
         "confirm": "Cancel invitation",
-        "cancel": "Keep it"
+        "cancel": "Keep it",
+        "done": "The invitation of {email} is canceled."
       },
       "empty": {
         "title": "No invitations yet",
         "body": "The people you invite appear here with their state."
       },
       "delivery": {
-        "sent": "Invitation sent to {email}.",
-        "created": "Link for {email} is ready.",
+        "sent": "Invitation to {company} sent to {email}.",
+        "created": "The link for {email} to join {company} is ready.",
         "linkHint": "Share it yourself. For safety it is shown only now; if you lose it, create a new one from the list.",
         "preferLink": "Prefer to copy the link?",
         "copy": "Copy link",
@@ -281,17 +294,18 @@
       "tableLabel": "Roles of the company",
       "summaryLine": "{roles, plural, one {# role} other {# roles}} · {people, plural, one {# person} other {# people}}",
       "new": "New role",
-      "hint": "New roles go between levels {min} and {max}. Make only the ones your company needs.",
+      "hint": "From top to bottom: each person only sees and manages the roles below theirs. Make only the ones your company needs.",
       "you": "You",
       "yourRole": "Your role",
       "fixed": "Fixed",
       "edit": "Edit",
       "editRole": "Edit the role {name}",
       "people": "{count, plural, one {# person} other {# people}}",
-      "summary": "Level {level} · {people, plural, one {# person} other {# people}} · {permissions, plural, one {# permission} other {# permissions}}",
+      "summary": "{people, plural, one {# person} other {# people}} · {permissions, plural, one {# permission} other {# permissions}}",
+      "overNobody": "No role",
       "columns": {
         "role": "Role",
-        "level": "Level",
+        "over": "Above",
         "type": "Type",
         "people": "People",
         "permissions": "Permissions",
@@ -338,18 +352,24 @@
       },
       "editor": {
         "newTitle": "New role",
-        "newBody": "Choose a name, a level and what this role can do.",
+        "newBody": "Choose a name, its place and what this role can do in {company}.",
         "kind": {
-          "template": "Template of the platform",
-          "customized": "Customized for your company",
-          "own": "Own role"
+          "template": "Template of the platform, used in {company}",
+          "customized": "Customized for {company}",
+          "own": "Own role of {company}"
         },
         "templateNotice": "Saving makes a copy of this role just for your company. The template of the platform does not change, and from then on your company uses the copy.",
         "name": "Name",
         "description": "Description",
-        "level": "Level",
-        "levelHint": "From {min} to {max}: always below your own level. A higher level is more senior, and people only see and manage the roles below theirs.",
-        "levelFixed": "Level {level}, as the template. A copy keeps the level of its template.",
+        "level": "Place among the roles",
+        "levelAbove": "Above {role}",
+        "levelSame": "Same place as {role}",
+        "levelLowest": "The lowest",
+        "levelOver": "It can manage the people who are: {roles}.",
+        "levelNobody": "It does not manage anybody.",
+        "levelExact": "Adjust the exact place",
+        "levelExactHint": "A higher number is higher up. You only need it to leave room between two roles.",
+        "levelFixed": "It keeps the place of its template.",
         "basedOn": "Based on the template {name}. {count, plural, one {# person has it.} other {# people have it.}}",
         "reset": "Go back to the template",
         "nobodyHasIt": "Nobody has this role.",
@@ -369,7 +389,7 @@
     },
     "console": {
       "title": "Companies",
-      "description": "Every company of the platform. Open one to see it, rename it, suspend it or enter it as support.",
+      "description": "Every company of the platform. Open one to see its state and what you can do with it.",
       "search": "Search by company name or owner email",
       "noPlan": "No plan",
       "covered": "Covered by {agency}",
@@ -455,7 +475,7 @@
         "cancel": "Cancel"
       },
       "rename": {
-        "title": "Rename company",
+        "title": "Rename {name}",
         "body": "The new name shows for every member of the company.",
         "save": "Save name"
       },
@@ -549,6 +569,80 @@
       "enterOther": "Switch to that company and open it",
       "stay": "Stay where I am",
       "notYours": "You are not in that company, or you cannot enter it now."
+    },
+    "help": {
+      "label": "About {field}",
+      "example": "Example",
+      "companyName": {
+        "text": "The name your team, your invitations and your receipts show. You can change it later.",
+        "example": "Moon Bakery"
+      },
+      "inviteEmail": {
+        "text": "The email of the person who will join {company}. They join with that same email, and it takes a seat of the plan until they accept.",
+        "example": "carla@example.com"
+      },
+      "inviteRole": {
+        "text": "What the person will be able to do in {company}. You only see the roles below yours, and you can change it later in Members.",
+        "example": "Member: uses the application, without managing the company."
+      },
+      "memberRole": {
+        "text": "What the person can do in this company from now on. In your other companies nothing changes.",
+        "example": "Administrator: manages the people, the roles and the plan."
+      },
+      "transferRole": {
+        "text": "The role you keep in the company after you stop being its owner.",
+        "example": "Administrator, to keep managing the team."
+      },
+      "roleName": {
+        "text": "How your team recognizes this role when it is given to a person.",
+        "example": "Customer support"
+      },
+      "roleDescription": {
+        "text": "One sentence about what the role is for. It appears in the list of roles.",
+        "example": "Answers the chat of the website and sees the team."
+      },
+      "roleLevel": {
+        "text": "Who is above whom. A person only sees and manages the people whose role is below theirs, and never gives a role at their own level or higher.",
+        "example": "A supervisor goes above the people they supervise."
+      },
+      "closeConfirm": {
+        "text": "It is a check, so nobody closes the company by accident. Write the name exactly as it appears."
+      },
+      "suspendReason": {
+        "text": "Why the company is suspended. The owner receives it by email, so write it for them.",
+        "example": "The last two payments failed. Write to us to fix it."
+      },
+      "supportReason": {
+        "text": "Why you enter this company. Its owner sees it in the settings of the company.",
+        "example": "They asked why their report comes out empty."
+      }
+    },
+    "linkInvitation": {
+      "title": "You were invited to {company}",
+      "role": "You will enter as {role}.",
+      "agency": "{agency} manages {company}.",
+      "signedOut": "Sign in, or create an account, with {hint}. Then you join {company}.",
+      "useOther": "Use another account",
+      "close": "Got it",
+      "other": {
+        "body": "The invitation is for {hint} and you are signed in as {email}. Sign in with that account to join {company}."
+      },
+      "gone": {
+        "title": "This invitation link no longer works",
+        "body": "They may have sent you a newer one: open the last email. If it does not work either, ask the person who invited you to send it again."
+      },
+      "accepted": {
+        "title": "The invitation to {company} was already used",
+        "body": "If you already joined, {company} is in your list of companies. If not, ask the person who invited you for a new one."
+      },
+      "expired": {
+        "title": "The invitation to {company} expired",
+        "body": "Ask the person who invited you to send it again: it takes them one click."
+      },
+      "canceled": {
+        "title": "The invitation to {company} was canceled",
+        "body": "If you think it is a mistake, ask the person who invited you."
+      }
     }
   }
 }

@@ -831,6 +831,7 @@ export function createMockBackend(options: MockOptions) {
     if (refused !== null) return reply(refused);
     const publicReply =
       platform.publicRoute(call) ??
+      companies.publicRoute(call) ??
       plans.publicRoute(call) ??
       branding.publicRoute(call) ??
       domains.publicRoute(call);

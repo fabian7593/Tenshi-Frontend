@@ -14,6 +14,8 @@ import {
 import { InvitationCard, InvitationList } from "./components/invitation-card";
 import { SignedOutInvitation } from "./components/signed-out-invitation";
 import { listMyInvitations } from "./dal/company";
+import { readLinkInvitation } from "./dal/link-invitation";
+import { showsLinkCard } from "./link-invitation-rules";
 
 /**
  * `/welcome` at the own domain of a company: only the invitation that brought the person, the one of the link they opened
@@ -25,13 +27,18 @@ export async function WelcomeAtCompany({ site }: { site: CompanySite }) {
   if (signedIn === null) {
     if (token === null) return redirect("/sign-in");
     return (
-      <SignedOutInvitation providers={[]} registration={(await loadFeatures()).REGISTRATION} />
+      <SignedOutInvitation
+        invitation={await readLinkInvitation(token)}
+        providers={[]}
+        registration={(await loadFeatures()).REGISTRATION}
+      />
     );
   }
-  const { session } = await requireGuestContext();
-  const [t, listed] = await Promise.all([
+  const { session, context } = await requireGuestContext();
+  const [t, listed, invitation] = await Promise.all([
     getTranslations("organizations.welcome"),
     listMyInvitations(session, site.organizationId),
+    token === null ? null : readLinkInvitation(token),
   ]);
   if (token === null && listed.length === 0) return redirect("/app");
   return (
@@ -41,8 +48,14 @@ export async function WelcomeAtCompany({ site }: { site: CompanySite }) {
           {t("waitingForYou")}
         </h1>
         {/* The list already has the invitation of the link when it is of this company: one card, not two */}
-        {token !== null && listed.length === 0 ? (
-          <InvitationCard join={joinInvitationAction} dismiss={dismissInvitationAction} />
+        {invitation !== null && showsLinkCard(invitation, listed) ? (
+          <InvitationCard
+            invitation={invitation}
+            email={context.user.email}
+            join={joinInvitationAction}
+            dismiss={dismissInvitationAction}
+            signOut={signOutAction}
+          />
         ) : null}
         <InvitationList items={listed} join={joinMyInvitationAction} />
       </section>

@@ -697,6 +697,25 @@ export function createCompaniesMock() {
           companies.get(id)?.paused !== true)),
 
     /** The routes of the companies; `null` when the call is not one of them. */
+    /** `POST /public/invitation`: what the link of an invitation says, to anybody who has it. */
+    publicRoute(call: Call): Reply | null {
+      if (call.method !== "POST" || call.path !== "/public/invitation") return null;
+      const item = invitations.find((one) => one.token === call.body.token);
+      const company = item === undefined ? undefined : companies.get(item.organizationId);
+      if (item === undefined || company === undefined || company.status === "closed")
+        return refuse(404, "not_found");
+      const agency = company.parentId == null ? undefined : companies.get(company.parentId);
+      return ok({
+        id: item.id,
+        organization_name: company.name,
+        agency_name: agency?.name ?? null,
+        role_name: item.roleName === "" ? null : item.roleName,
+        email_hint: `${item.email.slice(0, 1)}***${item.email.slice(item.email.lastIndexOf("@"))}`,
+        status: statusOf(item),
+        expires_at: item.expiresAt,
+      });
+    },
+
     route(call: Call, who: CompanyCall): Reply | null {
       const { method, path, body, query } = call;
       const name = (value: unknown): string | Reply => {

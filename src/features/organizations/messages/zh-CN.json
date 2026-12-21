@@ -55,7 +55,9 @@
       "orStart": "或创建自己的公司",
       "suspendedTitle": "{name}已停用",
       "suspendedBody": "在平台重新启用之前，任何人都无法进入。",
-      "suspendedReason": "原因：{reason}"
+      "suspendedReason": "原因：{reason}",
+      "goOn": "继续留在{company}",
+      "goHome": "前往首页"
     },
     "invitation": {
       "title": "你收到一个邀请",
@@ -75,6 +77,7 @@
       "mineTitle": "你的公司",
       "search": "搜索公司",
       "noMatch": "没有匹配的公司",
+      "noneYet": "你还没有加入任何公司。有人邀请你时，邀请会显示在下方。",
       "current": "当前",
       "enter": "进入",
       "enterCompany": "进入{name}",
@@ -101,8 +104,10 @@
     "danger": {
       "cancel": "取消",
       "leave": {
-        "title": "退出此公司",
+        "title": "退出{name}",
         "body": "你将失去对它的访问权限。你的账户和其他公司不受影响。",
+        "ownerBody": "你是{name}的所有者，而公司必须始终有一位所有者。如需退出，请先将公司转让给团队中的某个人：在“成员”中打开该成员的菜单，选择“转让公司”。",
+        "ownerButton": "前往成员",
         "button": "退出公司",
         "confirmTitle": "要退出{name}吗？",
         "confirmBody": "你将退出登录，并且除非有人再次邀请你，否则无法返回。",
@@ -113,9 +118,9 @@
         "previewFailed": "无法检查关闭后的影响。请稍后重试。",
         "undo": "撤销关闭",
         "effect": {
-          "later": "将于 {date} 关闭，即你已付费的最后一天。",
+          "later": "将于 {date} 关闭，即已付费的最后一天。",
           "now": "将立即关闭。",
-          "charges": "从今天起停止扣款。你不会再被扣款。",
+          "charges": "从今天起停止扣款，之后不会再有扣款。",
           "membersLater": "{count, number} 人将于 {date} 失去访问权限。",
           "membersNow": "{count, number} 人将立即失去访问权限。",
           "credits": "将失去 {count, number} 积分。",
@@ -170,31 +175,38 @@
       },
       "actions": {
         "changeRole": "更改角色",
+        "suspend": "暂停",
         "reactivate": "重新启用",
         "transfer": "转让公司",
         "remove": "从公司移除"
       },
       "reactivate": {
-        "title": "要重新启用{name}吗？",
+        "title": "要在{company}重新启用{name}吗？",
         "body": "对方可以再次进入公司，并占用套餐的一个席位。",
         "bodyPlan": "对方因套餐降级而被暂停。重新启用会占用套餐的一个空余席位；如果没有空余席位，请先更换套餐。",
         "confirm": "重新启用",
-        "done": "成员已重新启用。"
+        "done": "{name}可以重新进入{company}。"
       },
       "changeRole": {
-        "title": "更改{name}的角色",
+        "title": "更改{name}在{company}的角色",
         "body": "你只能授予级别低于自己的角色。更改立即生效，{name}需要重新登录。",
         "role": "角色",
         "pick": "选择角色",
         "save": "保存角色",
         "noRoles": "此公司没有你可以授予的角色。",
-        "done": "角色已更改。"
+        "done": "{name}现在是{company}的{role}。"
       },
       "remove": {
-        "title": "要移除{name}吗？",
+        "title": "要将{name}从{company}移除吗？",
         "body": "{name}将立即失去对{company}的访问权限。其账户不受影响，之后可以再次邀请。",
         "confirm": "移除",
-        "done": "成员已移除。"
+        "done": "{name}已不在{company}。"
+      },
+      "suspend": {
+        "title": "要在{company}暂停{name}吗？",
+        "body": "在你重新启用之前，{name}无法进入{company}。其角色和工作内容会保留，席位可供他人使用。",
+        "confirm": "暂停",
+        "done": "已在{company}暂停{name}。"
       }
     },
     "transfer": {
@@ -207,7 +219,7 @@
       "roleHint": "如果由系统选择，当公司有管理员角色时你将成为管理员，否则成为成员。",
       "roleDefault": "由系统选择",
       "confirm": "转让",
-      "done": "公司已转让。"
+      "done": "{name}现在是{company}的所有者。"
     },
     "seats": {
       "invite": "邀请",
@@ -224,7 +236,7 @@
       "title": "邀请",
       "search": "按邮箱搜索",
       "otherRole": "其他角色",
-      "inviteTitle": "邀请他人",
+      "inviteTitle": "邀请他人加入{company}",
       "columns": {
         "email": "邮箱",
         "status": "状态",
@@ -244,18 +256,19 @@
         "revoke": "取消邀请"
       },
       "revoke": {
-        "title": "要取消发给 {email} 的邀请吗？",
+        "title": "要取消 {email} 加入{company}的邀请吗？",
         "body": "邀请链接将失效，席位会重新空出。",
         "confirm": "取消邀请",
-        "cancel": "保留"
+        "cancel": "保留",
+        "done": "已取消发给 {email} 的邀请。"
       },
       "empty": {
         "title": "还没有邀请",
         "body": "你邀请的人及其状态会显示在这里。"
       },
       "delivery": {
-        "sent": "邀请已发送至 {email}。",
-        "created": "发给 {email} 的链接已准备好。",
+        "sent": "加入{company}的邀请已发送至 {email}。",
+        "created": "{email} 加入{company}的链接已准备好。",
         "linkHint": "请自行分享。出于安全考虑，链接只在此时显示；如果丢失，请在列表中创建新链接。",
         "preferLink": "想直接复制链接？",
         "copy": "复制链接",
@@ -281,17 +294,18 @@
       "tableLabel": "公司的角色",
       "summaryLine": "{roles, number} 个角色 · {people, number} 人",
       "new": "新建角色",
-      "hint": "新角色的级别在 {min} 到 {max} 之间。只创建公司需要的角色即可。",
+      "hint": "从上到下排列：每个人只能看到并管理低于自己角色的角色。只创建公司需要的角色即可。",
       "you": "你",
       "yourRole": "你的角色",
       "fixed": "固定",
       "edit": "编辑",
       "editRole": "编辑角色{name}",
       "people": "{count, number} 人",
-      "summary": "级别 {level} · {people, number} 人 · {permissions, number} 项权限",
+      "summary": "{people, number} 人 · {permissions, number} 项权限",
+      "overNobody": "没有角色",
       "columns": {
         "role": "角色",
-        "level": "级别",
+        "over": "高于",
         "type": "类型",
         "people": "人数",
         "permissions": "权限",
@@ -338,18 +352,24 @@
       },
       "editor": {
         "newTitle": "新建角色",
-        "newBody": "选择名称、级别以及此角色可以执行的操作。",
+        "newBody": "选择名称、位置以及此角色在{company}可以执行的操作。",
         "kind": {
-          "template": "平台模板",
-          "customized": "为你的公司自定义",
-          "own": "自有角色"
+          "template": "{company}正在使用的平台模板",
+          "customized": "为{company}自定义",
+          "own": "{company}的自有角色"
         },
         "templateNotice": "保存时会为你的公司创建此角色的副本。平台模板不会改变，此后你的公司将使用该副本。",
         "name": "名称",
         "description": "描述",
-        "level": "级别",
-        "levelHint": "从 {min} 到 {max}：始终低于你自己的级别。级别越高职权越大，每个人只能查看和管理级别低于自己的角色。",
-        "levelFixed": "级别 {level}，与模板相同。副本保留模板的级别。",
+        "level": "在角色中的位置",
+        "levelAbove": "高于{role}",
+        "levelSame": "与{role}同级",
+        "levelLowest": "最低",
+        "levelOver": "可以管理以下角色的人员：{roles}。",
+        "levelNobody": "不管理任何人。",
+        "levelExact": "精确调整位置",
+        "levelExactHint": "数字越大位置越高。只有需要在两个角色之间留出空间时才用得到。",
+        "levelFixed": "保留其模板的位置。",
         "basedOn": "基于模板{name}。{count, number} 人拥有此角色。",
         "reset": "恢复为模板",
         "nobodyHasIt": "没有人拥有此角色。",
@@ -369,7 +389,7 @@
     },
     "console": {
       "title": "公司",
-      "description": "平台上的所有公司。打开一家公司即可查看、重命名、停用或以支持身份进入。",
+      "description": "平台上的所有公司。打开任意一家即可查看其状态和可执行的操作。",
       "search": "按公司名称或所有者邮箱搜索",
       "noPlan": "无套餐",
       "covered": "由{agency}付费",
@@ -455,7 +475,7 @@
         "cancel": "取消"
       },
       "rename": {
-        "title": "重命名公司",
+        "title": "重命名{name}",
         "body": "新名称会显示给公司的所有成员。",
         "save": "保存名称"
       },
@@ -549,6 +569,80 @@
       "enterOther": "进入该公司并打开",
       "stay": "留在当前公司",
       "notYours": "您不属于该公司，或目前无法进入。"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "companyName": {
+        "text": "团队、邀请和收据中显示的名称。以后可以更改。",
+        "example": "月亮面包店"
+      },
+      "inviteEmail": {
+        "text": "将加入{company}的人的邮箱。对方必须使用同一邮箱加入，从邀请起即占用套餐的一个席位。",
+        "example": "carla@example.com"
+      },
+      "inviteRole": {
+        "text": "此人在{company}可以执行的操作。你只能看到低于自己的角色，以后可在“成员”中更改。",
+        "example": "成员：使用应用，但不管理公司。"
+      },
+      "memberRole": {
+        "text": "此人今后在这家公司可以执行的操作。其他公司不受影响。",
+        "example": "管理员：管理人员、角色和套餐。"
+      },
+      "transferRole": {
+        "text": "你不再是所有者后在公司保留的角色。",
+        "example": "管理员，以便继续管理团队。"
+      },
+      "roleName": {
+        "text": "团队在授予他人时用来识别此角色的名称。",
+        "example": "客户支持"
+      },
+      "roleDescription": {
+        "text": "用一句话说明此角色的用途，会显示在角色列表中。",
+        "example": "回复网站聊天并查看团队。"
+      },
+      "roleLevel": {
+        "text": "决定谁在谁之上。每个人只能看到并管理角色低于自己的人，也不能授予与自己同级或更高的角色。",
+        "example": "主管应位于其所管理人员之上。"
+      },
+      "closeConfirm": {
+        "text": "这是为了防止误关公司而进行的确认。请按显示内容准确输入名称。"
+      },
+      "suspendReason": {
+        "text": "暂停公司的原因。所有者会通过邮件收到，请写给对方看。",
+        "example": "最近两次付款失败。请联系我们解决。"
+      },
+      "supportReason": {
+        "text": "你进入这家公司的原因。其所有者可在公司设置中看到。",
+        "example": "对方询问报告为空的原因。"
+      }
+    },
+    "linkInvitation": {
+      "title": "你受邀加入{company}",
+      "role": "你的角色将是{role}。",
+      "agency": "{company}由{agency}管理。",
+      "signedOut": "请使用 {hint} 登录或创建账号，然后即可加入{company}。",
+      "useOther": "使用其他账号",
+      "close": "知道了",
+      "other": {
+        "body": "该邀请发给 {hint}，而你当前登录的是 {email}。请用受邀账号登录以加入{company}。"
+      },
+      "gone": {
+        "title": "此邀请链接已失效",
+        "body": "对方可能已发送更新的链接：请打开最近一封邮件。如果仍无法使用，请让邀请你的人重新发送。"
+      },
+      "accepted": {
+        "title": "加入{company}的邀请已被使用",
+        "body": "如果你已加入，{company}会出现在你的公司列表中。如果没有，请让邀请你的人重新发送邀请。"
+      },
+      "expired": {
+        "title": "加入{company}的邀请已过期",
+        "body": "请让邀请你的人重新发送，只需点一下。"
+      },
+      "canceled": {
+        "title": "加入{company}的邀请已被取消",
+        "body": "如果你认为这是误操作，请联系邀请你的人。"
+      }
     }
   }
 }

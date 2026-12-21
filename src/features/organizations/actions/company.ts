@@ -24,6 +24,7 @@ import {
   renameCompany,
   undoClose,
 } from "../dal/company";
+import { readLinkInvitation } from "../dal/link-invitation";
 import { canHideClosing, closingStamp } from "../closing-hidden";
 import { readCompanyName, type CompanyState } from "../schemas";
 
@@ -175,6 +176,11 @@ export async function joinMyInvitationAction(invitationId: unknown): Promise<Com
     return { view: { kind: "refused", reason: "not_found" } };
   const accepted = await acceptMyInvitation(session, invitationId);
   if (!accepted.ok) return failed(accepted.error);
+  // The link that brought them may be this same invitation: used now, it must not come back on the next sign-in
+  const token = await readInvitationToken();
+  const link = token === null ? null : await readLinkInvitation(token);
+  if (link?.kind === "gone" || (link?.kind === "found" && link.id === invitationId))
+    await clearInvitationToken();
   return enterJoined(session, accepted.value.organizationId);
 }
 
