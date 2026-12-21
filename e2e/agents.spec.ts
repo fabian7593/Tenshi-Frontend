@@ -21,6 +21,9 @@ test.describe("the agents (step 5)", () => {
     await open(page, "/ai/agents");
     await expect(page.getByText("Agents are not in your plan")).toBeVisible();
     await expect(page.getByTestId("ai-agents")).toHaveCount(0);
+    // The runs say the same, not "we could not load this page"
+    await open(page, "/ai/runs");
+    await expect(page.getByText("Agents are not in your plan")).toBeVisible();
   });
 
   test("the owner asks to invite someone: the run waits for the approval, shows exactly what it will do, and invites on Approve", async ({

@@ -195,6 +195,22 @@ export async function RunsPage() {
       crumbs={await pageCrumbs(RUNS_HREF)}
     />
   );
+  // The plan has no agents: the runs say the same as the agents, with the button that changes the plan
+  if (features.ok && features.value.pieces.agents === "not_in_plan") {
+    const agents = await getTranslations("ai.agents");
+    return (
+      <>
+        {header}
+        {await sectionTabs(0, features.value.pieces)}
+        <NotInPlan
+          context={context}
+          icon={Bot}
+          title={agents("notInPlan.title")}
+          description={agents("notInPlan.description")}
+        />
+      </>
+    );
+  }
   return (
     <>
       {header}
