@@ -13,7 +13,13 @@ import {
 } from "../actions/attachments";
 import { extractionAction, sourceLimitsAction } from "../actions/sources";
 import { attachmentPending, type ChatAttachment } from "../chat-rules";
-import { extractionProblem, fileKindOf, type FailReason } from "../sources-rules";
+import {
+  extractionProblem,
+  fileKindOf,
+  HEAD_BYTES,
+  looksLikeItsName,
+  type FailReason,
+} from "../sources-rules";
 
 /** How often a file being read is asked about, and how many times at most (about two minutes). */
 const POLL_MS = 1500;
@@ -177,6 +183,18 @@ export function useChatAttachments({
     if (kind === null) {
       fail("type");
       return;
+    }
+    // An empty file, or a renamed program, is refused before it goes up (the same as in the sources)
+    if (file.size === 0) {
+      fail("empty");
+      return;
+    }
+    if (kind === "extracted") {
+      const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer());
+      if (!looksLikeItsName(file.name, head)) {
+        fail("notWhatItSays");
+        return;
+      }
     }
     setAdding(file.name);
     if (kind === "extracted") {
