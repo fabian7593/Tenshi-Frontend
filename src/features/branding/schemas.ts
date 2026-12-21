@@ -16,6 +16,8 @@ export const brandingWire = z.object({
   level: z.enum(["none", "basic", "white_label"]),
   applied: z.boolean(),
   plan: z.string().max(80).nullish(),
+  /** The name of the plan in the language of the person (the code above is never shown). */
+  plan_name: z.string().max(120).nullish(),
   features: z.object({ branding: z.boolean(), white_label: z.boolean() }),
   name: z.string().max(200).nullish(),
   display_name: z.string().max(200).nullish(),
@@ -54,6 +56,7 @@ export interface BrandingView {
   mode: "basic" | "white_label";
   /** What applies now, the switch and the plan together (`none`: the plan has no branding feature). */
   level: BrandingLevel;
+  /** The name of the plan, to say it in words (`null`: say "your plan"); never its code. */
   plan: string | null;
   hasFeature: boolean;
   hasWhiteLabel: boolean;

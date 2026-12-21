@@ -196,6 +196,7 @@ export function createBrandingMock(
       level,
       applied: level !== "none",
       plan: company?.planName.toLowerCase() ?? null,
+      plan_name: company?.planName ?? null,
       features: { branding: plan !== "none", white_label: plan === "white_label" },
       name: company?.name ?? "",
       display_name: brand.displayName,
@@ -250,6 +251,7 @@ export function createBrandingMock(
     refuse(402, "feature_not_in_plan", {
       feature,
       plan: store.company(id)?.planName.toLowerCase() ?? null,
+      plan_name: store.company(id)?.planName ?? null,
       upgrade_available: true,
     });
 

@@ -69,7 +69,7 @@ export function AgencyAccessCard({
   return (
     <Card data-testid="agency-access" className="max-w-[560px]">
       <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
+        <CardTitle>{access.agencyName}</CardTitle>
         <p className="m-0 text-sm text-muted">
           {access.state === "pending"
             ? t("pending", { agency: access.agencyName })

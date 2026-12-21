@@ -384,10 +384,10 @@
         "cancel": "取消",
         "create": "创建角色",
         "save": "保存更改",
-        "created": "角色已创建。",
-        "saved": "角色已保存。",
-        "resetDone": "角色已恢复为模板。",
-        "deleteDone": "角色已删除。",
+        "created": "已创建角色“{name}”。",
+        "saved": "已保存角色“{name}”。",
+        "resetDone": "“{name}”已恢复为模板。",
+        "deleteDone": "已删除角色“{name}”。",
         "catalogFailedTitle": "无法加载权限",
         "catalogFailedBody": "请稍后重试。"
       }

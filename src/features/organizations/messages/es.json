@@ -111,7 +111,7 @@
       "leave": {
         "title": "Salir de {name}",
         "body": "Pierdes el acceso a ella. Tu cuenta y tus otras empresas siguen igual.",
-        "ownerBody": "Eres el dueño de {name} y una empresa siempre tiene uno. Para salir, primero traspásala a alguien del equipo: en Miembros, abre el menú de la persona y elige «Traspasar la empresa».",
+        "ownerBody": "{name} es tuya y una empresa siempre tiene un dueño. Para salir, primero traspásala a alguien del equipo: en Miembros, abre el menú de la persona y elige «Traspasar la empresa».",
         "ownerButton": "Ir a Miembros",
         "button": "Salir de la empresa",
         "confirmTitle": "¿Salir de {name}?",
@@ -384,10 +384,10 @@
         "cancel": "Cancelar",
         "create": "Crear rol",
         "save": "Guardar cambios",
-        "created": "Rol creado.",
-        "saved": "Rol guardado.",
-        "resetDone": "El rol volvió a la plantilla.",
-        "deleteDone": "Rol borrado.",
+        "created": "Rol {name} creado.",
+        "saved": "Rol {name} guardado.",
+        "resetDone": "{name} volvió a la plantilla.",
+        "deleteDone": "Rol {name} borrado.",
         "catalogFailedTitle": "No pudimos cargar los permisos",
         "catalogFailedBody": "Inténtalo de nuevo en un momento."
       }

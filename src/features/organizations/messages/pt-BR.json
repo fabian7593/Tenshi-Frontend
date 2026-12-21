@@ -111,7 +111,7 @@
       "leave": {
         "title": "Sair de {name}",
         "body": "Você perde o acesso a ela. Sua conta e suas outras empresas continuam como estão.",
-        "ownerBody": "Você é o proprietário de {name}, e uma empresa sempre tem um. Para sair, primeiro transfira-a para alguém da equipe: em Membros, abra o menu da pessoa e escolha “Transferir a empresa”.",
+        "ownerBody": "{name} é sua, e uma empresa sempre tem um proprietário. Para sair, primeiro transfira-a para alguém da equipe: em Membros, abra o menu da pessoa e escolha “Transferir a empresa”.",
         "ownerButton": "Ir para Membros",
         "button": "Sair da empresa",
         "confirmTitle": "Sair de {name}?",
@@ -384,10 +384,10 @@
         "cancel": "Cancelar",
         "create": "Criar função",
         "save": "Salvar alterações",
-        "created": "Função criada.",
-        "saved": "Função salva.",
-        "resetDone": "A função voltou para o modelo.",
-        "deleteDone": "Função excluída.",
+        "created": "Função {name} criada.",
+        "saved": "Função {name} salva.",
+        "resetDone": "{name} voltou ao modelo.",
+        "deleteDone": "Função {name} excluída.",
         "catalogFailedTitle": "Não foi possível carregar as permissões",
         "catalogFailedBody": "Tente de novo em instantes."
       }

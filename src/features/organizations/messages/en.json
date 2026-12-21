@@ -384,10 +384,10 @@
         "cancel": "Cancel",
         "create": "Create role",
         "save": "Save changes",
-        "created": "Role created.",
-        "saved": "Role saved.",
-        "resetDone": "The role went back to the template.",
-        "deleteDone": "Role deleted.",
+        "created": "Role {name} created.",
+        "saved": "Role {name} saved.",
+        "resetDone": "{name} is back to its template.",
+        "deleteDone": "Role {name} deleted.",
         "catalogFailedTitle": "We could not load the permissions",
         "catalogFailedBody": "Try again in a moment."
       }

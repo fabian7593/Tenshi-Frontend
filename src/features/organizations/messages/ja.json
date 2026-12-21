@@ -384,10 +384,10 @@
         "cancel": "キャンセル",
         "create": "ロールを作成",
         "save": "変更を保存",
-        "created": "ロールを作成しました。",
-        "saved": "ロールを保存しました。",
-        "resetDone": "ロールをテンプレートに戻しました。",
-        "deleteDone": "ロールを削除しました。",
+        "created": "ロール「{name}」を作成しました。",
+        "saved": "ロール「{name}」を保存しました。",
+        "resetDone": "「{name}」をテンプレートに戻しました。",
+        "deleteDone": "ロール「{name}」を削除しました。",
         "catalogFailedTitle": "権限を読み込めませんでした",
         "catalogFailedBody": "しばらくしてからお試しください。"
       }

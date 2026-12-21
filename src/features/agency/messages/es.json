@@ -150,7 +150,7 @@
       "back": "Volver a la agencia"
     },
     "enter": {
-      "notAssigned": "No estás asignado a este cliente.",
+      "notAssigned": "Este cliente no está asignado a ti.",
       "failed": "No se pudo entrar a este cliente."
     },
     "decision": {

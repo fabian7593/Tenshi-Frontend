@@ -110,7 +110,7 @@ export function RoleEditor({
         level: levelFree ? level : null,
         permissions: grantsToSend(chosen, initial, listed),
       });
-      if (result.ok === true) done(role === null ? t("created") : t("saved"));
+      if (result.ok === true) done(role === null ? t("created", { name }) : t("saved", { name }));
       else setFailure(result.view ?? { kind: "unavailable" });
     });
   };
@@ -118,7 +118,7 @@ export function RoleEditor({
     if (role === null) return;
     startTransition(async () => {
       const result = await resetRoleAction(role.code);
-      if (result.ok === true) done(t("resetDone"));
+      if (result.ok === true) done(t("resetDone", { name: role.name }));
       else setDialogError(errors.text(result.view));
     });
   };
@@ -127,7 +127,7 @@ export function RoleEditor({
     startTransition(async () => {
       const result = await deleteRoleAction(role.code, typed);
       if (result.ok === true) {
-        done(t("deleteDone"));
+        done(t("deleteDone", { name: role.name }));
         return;
       }
       // The people who still hold it are counted by the web's own text, in numbers the person understands

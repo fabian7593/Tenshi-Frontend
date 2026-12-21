@@ -95,7 +95,7 @@ export function RolesLadder({ rows }: { rows: readonly LadderRow[] }) {
               <td className="px-4 py-3.5 max-lg:p-0">
                 <KindBadge role={role} />
               </td>
-              <td className="px-4 py-3.5 text-muted max-lg:hidden">
+              <td className="whitespace-nowrap px-4 py-3.5 text-muted max-lg:hidden">
                 {t("people", { count: role.membersCount })}
               </td>
               <td className="px-4 py-3.5 text-muted max-lg:hidden">{role.permissionCount}</td>
