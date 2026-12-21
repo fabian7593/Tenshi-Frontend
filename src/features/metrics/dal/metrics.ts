@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { envelope, ok, tenshi, type ApiError, type Result } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import type { MetricsView } from "../rules";
 
@@ -103,6 +104,8 @@ export async function getMetrics(
   const result = await tenshi().request({
     path: "/subscriptions/metrics",
     accessToken: session.at,
+    // In the language of who reads: the backend names the plans in it
+    headers: await languageHeader(),
     query,
     schema: envelope(metricsWire),
   });

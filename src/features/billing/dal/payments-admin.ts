@@ -10,6 +10,7 @@ import {
   type Output,
   type Result,
 } from "@/lib/tenshi";
+import { languageHeader } from "@/lib/i18n/backend-language";
 import type { SessionData } from "@/lib/session/payload";
 import { getConfig } from "@/lib/config/server";
 import type { ReceiptView } from "../payment-list-rules";
@@ -30,7 +31,7 @@ import { fullWire, toReceiptView, type ReceiptPdf } from "./receipts";
  * the others, because the backend itself waits for the provider, and carries an `Idempotency-Key`.
  */
 
-function call<S extends z.ZodType>(
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -48,6 +49,8 @@ function call<S extends z.ZodType>(
     path,
     accessToken: session.at,
     schema,
+    // In the language of who reads: the backend names the plans in it
+    headers: await languageHeader(),
     ...(pays === true ? { timeoutMs: getConfig().apiPaymentTimeoutMs } : {}),
     ...rest,
   });
