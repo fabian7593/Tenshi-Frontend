@@ -11,7 +11,8 @@ const badgeVariants = cva(
         accent: "bg-accent-soft text-accent",
         pink: "bg-accent-2-soft text-accent-2",
         violet: "bg-violet-soft text-violet",
-        success: "bg-success/8 text-success",
+        // A touch of the text color keeps the green readable on the grey of a card too (WCAG AA, 4.5)
+        success: "bg-success/8 text-[color-mix(in_srgb,var(--success)_85%,var(--text))]",
         warning: "bg-warning/10 text-text",
         danger: "bg-danger/8 text-danger",
       },
