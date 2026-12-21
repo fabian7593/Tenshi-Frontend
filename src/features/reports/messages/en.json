@@ -233,6 +233,7 @@
       "edit": "Change the details",
       "copy": "Make a copy",
       "copyOf": "{title} (copy)",
+      "copyTitle": "A copy of «{title}»",
       "copied": "Copy made: this one is yours",
       "saved": "Saved",
       "added": "Chart added",

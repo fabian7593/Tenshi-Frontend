@@ -233,6 +233,7 @@
       "edit": "Cambiar los datos",
       "copy": "Hacer una copia",
       "copyOf": "{title} (copia)",
+      "copyTitle": "Una copia de «{title}»",
       "copied": "Copia hecha: este es tuyo",
       "saved": "Guardado",
       "added": "Gráfico agregado",

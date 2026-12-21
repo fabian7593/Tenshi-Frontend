@@ -233,6 +233,7 @@
       "edit": "修改详情",
       "copy": "创建副本",
       "copyOf": "{title}（副本）",
+      "copyTitle": "“{title}”的副本",
       "copied": "副本已创建：这是你自己的报表",
       "saved": "已保存",
       "added": "图表已添加",

@@ -166,6 +166,8 @@ test.describe("the dashboards (step 6)", () => {
     // Mine stays mine; the copy is the one of the company
     await page.getByTestId("board-more").click();
     await page.getByRole("menuitem", { name: "Make a copy" }).click();
+    // The window says it makes a copy, not a new dashboard
+    await expect(page.getByRole("dialog", { name: "A copy of «The credits»" })).toBeVisible();
     await page.getByRole("radio", { name: "Only some roles" }).click();
     await page.getByRole("checkbox", { name: "Support" }).check();
     await expectNoViolations(page, "who sees a dashboard");

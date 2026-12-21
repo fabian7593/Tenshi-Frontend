@@ -242,6 +242,7 @@ export function BoardScreen({
       {details === null ? null : (
         <BoardDialog
           id={details === "edit" ? board.id : null}
+          {...(details === "edit" ? {} : { heading: t("copyTitle", { title: board.title }) })}
           initial={
             details === "edit"
               ? draft

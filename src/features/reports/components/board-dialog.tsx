@@ -35,9 +35,12 @@ export function BoardDialog({
   writer,
   onClose,
   onSaved,
+  heading,
 }: {
   /** The dashboard to change, or null for a new one. */
   id: string | null;
+  /** The title of the window when it is not a plain new one or a change (a copy). */
+  heading?: string;
   initial: DashboardDraft;
   writer: BoardWriter;
   onClose: () => void;
@@ -73,7 +76,7 @@ export function BoardDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={id === null ? t("newTitle") : t("editTitle")}
+      title={heading ?? (id === null ? t("newTitle") : t("editTitle"))}
       className="max-w-xl"
     >
       <form
