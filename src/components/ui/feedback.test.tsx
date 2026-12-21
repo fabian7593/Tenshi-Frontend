@@ -19,8 +19,10 @@ import {
 } from "./dropdown-menu";
 import { EmptyState } from "./empty-state";
 import { ErrorState } from "./error-state";
+import { Field } from "./field";
 import { HScroll } from "./h-scroll";
 import { InlineAlert } from "./inline-alert";
+import { Input } from "./input";
 import { PageHeader } from "./page-header";
 import { Select } from "./select";
 import { Sheet } from "./sheet";
@@ -47,6 +49,26 @@ describe("Dialog", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     expect(screen.getByRole("button", { name: "Open" })).toHaveFocus();
+  });
+
+  it("gives the focus to the first field, not to the (i) of its label, and Escape closes it", async () => {
+    const onOpenChange = vi.fn();
+    const { user } = renderIntl(
+      <Dialog open onOpenChange={onOpenChange} title="New client">
+        <Field label="Client name" help="The name your team sees." helpLabel="About Client name">
+          {(control) => <Input {...control} />}
+        </Field>
+      </Dialog>,
+    );
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Client name" })).toHaveFocus();
+    });
+    expect(screen.getByRole("button", { name: "About Client name" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("has a close button with a name", async () => {

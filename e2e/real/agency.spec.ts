@@ -38,7 +38,7 @@ test("an agency creates a client, enters it, hands it over to an invited person 
   await open(page, "/org/clients");
   await expect(page.getByText("No clients yet")).toBeVisible();
   await page.getByTestId("new-client").click();
-  await page.getByLabel("Client name").fill("Real Client");
+  await page.getByLabel("Client name", { exact: true }).fill("Real Client");
   await page.getByRole("button", { name: "Create client" }).click();
   await expect(page.getByRole("link", { name: "Real Client" }).first()).toBeVisible();
   await expect(page.getByText("Covered by Agency Co").first()).toBeVisible();

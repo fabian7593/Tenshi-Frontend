@@ -62,7 +62,7 @@ test("a company on a plan with white label saves its brand and wears it on its o
 
   const slug =
     `brand-${real.settings.runId}-${Math.random().toString(36).slice(2, 6)}`.toLowerCase();
-  await page.getByLabel("Display name").fill("Brand Studio");
+  await page.getByLabel("Display name", { exact: true }).fill("Brand Studio");
   await page.getByLabel("Color code", { exact: true }).fill("#2563eb");
   await page.getByRole("textbox", { name: "Address" }).fill(slug);
   await page.getByTestId("logo-input").setInputFiles({

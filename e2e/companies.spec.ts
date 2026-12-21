@@ -39,7 +39,7 @@ test.describe("companies", () => {
     await signIn(page, ACCOUNTS.noCompany);
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole("heading", { name: "Create your company" })).toBeVisible();
-    await page.getByLabel("Company name").fill("Nova Labs");
+    await page.getByLabel("Company name", { exact: true }).fill("Nova Labs");
     await page.getByRole("button", { name: "Create company" }).click();
     await expect(page).toHaveURL(/\/app$/);
     await expect(switcher(page, "Nova Labs")).toBeVisible();
@@ -49,7 +49,7 @@ test.describe("companies", () => {
     await signIn(page, ACCOUNTS.waiting);
     await expect(page).toHaveURL(/\/welcome$/);
     await expect(page.getByRole("heading", { name: "Waiting for an invitation" })).toBeVisible();
-    await expect(page.getByLabel("Company name")).toHaveCount(0);
+    await expect(page.getByLabel("Company name", { exact: true })).toHaveCount(0);
   });
 
   test("the invitations of the account are listed above the form and joined by id", async ({
@@ -68,7 +68,7 @@ test.describe("companies", () => {
     await expect(rows.nth(1)).toContainText("Omar Owner invited you as member");
     // The list sits above the form to create a company
     const listBox = await rows.first().boundingBox();
-    const formBox = await page.getByLabel("Company name").boundingBox();
+    const formBox = await page.getByLabel("Company name", { exact: true }).boundingBox();
     expect(listBox!.y).toBeLessThan(formBox!.y);
     await first.getByRole("button", { name: "Join Acme Inc." }).click();
     await expect(page).toHaveURL(/\/app$/);
@@ -116,7 +116,7 @@ test.describe("companies", () => {
     await expect(card).toContainText("w***@example.com");
     await expect(card.getByRole("button", { name: /^Join/ })).toHaveCount(0);
     // They came only for the invitation: no form to start another company, and a way back to their own
-    await expect(page.getByLabel("Company name")).toHaveCount(0);
+    await expect(page.getByLabel("Company name", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^Stay in/ })).toBeVisible();
     await card.getByRole("button", { name: "Use another account" }).click();
     await expect(page).toHaveURL(/\/sign-in/);
@@ -140,7 +140,7 @@ test.describe("companies", () => {
   }) => {
     await signIn(page, ACCOUNTS.invited);
     await expect(page).toHaveURL(/\/welcome$/);
-    await page.getByLabel("Company name").fill("Ivan Labs");
+    await page.getByLabel("Company name", { exact: true }).fill("Ivan Labs");
     await page.getByRole("button", { name: "Create company" }).click();
     await expect(page).toHaveURL(/\/app$/);
     // A discreet dot on the button, with a name a screen reader can read
@@ -263,7 +263,7 @@ test.describe("companies", () => {
     await open(page, "/app");
     await switcher(page, "Initech").click();
     await page.getByRole("menuitem", { name: "New company" }).click();
-    await page.getByRole("dialog").getByLabel("Company name").fill("Second Co");
+    await page.getByRole("dialog").getByLabel("Company name", { exact: true }).fill("Second Co");
     await page.getByRole("dialog").getByRole("button", { name: "Create company" }).click();
     await expect(switcher(page, "Second Co")).toBeVisible();
     await switcher(page, "Second Co").click();
@@ -298,9 +298,9 @@ test.describe("companies", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     const confirm = page.getByRole("button", { name: /^Schedule closing for/ });
     await expect(confirm).toBeDisabled();
-    await page.getByLabel("Type Hooli to confirm").fill("Hoo");
+    await page.getByLabel("Type Hooli to confirm", { exact: true }).fill("Hoo");
     await expect(confirm).toBeDisabled();
-    await page.getByLabel("Type Hooli to confirm").fill("Hooli");
+    await page.getByLabel("Type Hooli to confirm", { exact: true }).fill("Hooli");
     await expect(confirm).toBeEnabled();
     await confirm.click();
     const scheduled = page.getByTestId("close-scheduled");
@@ -321,7 +321,7 @@ test.describe("companies", () => {
     await signIn(page, USERS.owner);
     await open(page, "/org/settings");
     await expect(page.getByRole("heading", { name: "Danger zone" })).toBeVisible();
-    await page.getByLabel("Type Acme Inc. to confirm").fill("Acme Inc.");
+    await page.getByLabel("Type Acme Inc. to confirm", { exact: true }).fill("Acme Inc.");
     await page.getByRole("button", { name: /^Schedule closing for/ }).click();
     await expect(page.getByTestId("close-scheduled")).toBeVisible();
     await page.context().clearCookies();
@@ -388,10 +388,10 @@ test.describe("companies", () => {
   }) => {
     await signIn(page, ACCOUNTS.noCompany);
     await expect(page).toHaveURL(/\/welcome$/);
-    await page.getByLabel("Company name").fill("Duplicate Co");
+    await page.getByLabel("Company name", { exact: true }).fill("Duplicate Co");
     await page.getByRole("button", { name: "Create company" }).click();
     await expect(page.getByText("Company name is already taken.")).toBeVisible();
-    await page.getByLabel("Company name").fill("Weird Co");
+    await page.getByLabel("Company name", { exact: true }).fill("Weird Co");
     await page.getByRole("button", { name: "Create company" }).click();
     await expect(page.getByText("Company name is not valid.")).toBeVisible();
     const body = (await page.locator("body").innerText()) + (await page.content());

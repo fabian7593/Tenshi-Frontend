@@ -40,17 +40,17 @@ test.describe("the brand of the company", () => {
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
     await expect(page.getByTestId("brand-form")).toBeVisible();
-    await expect(page.getByLabel("Address")).toHaveCount(0);
+    await expect(page.getByLabel("Address", { exact: true })).toHaveCount(0);
     await expect(page.getByLabel("Hide “powered by”")).toHaveCount(0);
 
-    await page.getByLabel("Display name").fill("Acme Studio");
+    await page.getByLabel("Display name", { exact: true }).fill("Acme Studio");
     await writeColor(page, "#2563eb");
     // Both themes are judged in words before saving
     await expect(page.getByTestId("color-checks")).toContainText("reads well");
     await save(page);
     await expect(page.getByText("Brand saved.").first()).toBeVisible();
     await open(page, "/org/brand");
-    await expect(page.getByLabel("Display name")).toHaveValue("Acme Studio");
+    await expect(page.getByLabel("Display name", { exact: true })).toHaveValue("Acme Studio");
     // The shell wears the name of the company brand
     await expect(page.locator("aside").getByText("Acme Studio").first()).toBeVisible();
     // And so does the tab of the browser, on every page of the session
@@ -141,7 +141,7 @@ test.describe("the brand of the company", () => {
     await tenancy(request, { branding: "white_label", plan: { "org-1": "basic" } });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await expect(page.getByLabel("Address")).toHaveCount(0);
+    await expect(page.getByLabel("Address", { exact: true })).toHaveCount(0);
     await expect(page.getByTestId("plan-white-label")).toContainText(
       "need a plan with white label",
     );
@@ -191,7 +191,7 @@ test.describe("the sign-in page of a company", () => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await page.getByLabel("Display name").fill("Acme Studio");
+    await page.getByLabel("Display name", { exact: true }).fill("Acme Studio");
     await writeColor(page, "#2563eb");
     await page.getByRole("textbox", { name: "Address" }).fill("acme-studio");
     await page.getByTestId("logo-input").setInputFiles(logo());
@@ -249,7 +249,7 @@ test.describe("the brand page on every screen", () => {
     await tenancy(request, { branding: "white_label" });
     await signIn(page, USERS.owner);
     await open(page, "/org/brand");
-    await page.getByLabel("Display name").focus();
+    await page.getByLabel("Display name", { exact: true }).focus();
     await page.keyboard.type("Keys Co");
     // A ready color is a button: Tab reaches it and Enter chooses it
     const blue = page.getByRole("button", { name: "Blue", exact: true });

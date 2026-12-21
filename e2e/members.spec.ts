@@ -252,7 +252,9 @@ test.describe("seats and invitations", () => {
     await page.getByRole("radio", { name: /Copy a link/ }).click();
     await page.getByRole("button", { name: "Create link" }).click();
     const delivery = page.getByTestId("delivery");
-    await expect(delivery).toContainText(`Link for ${ACCOUNTS.newcomer} is ready.`);
+    await expect(delivery).toContainText(
+      `The link for ${ACCOUNTS.newcomer} to join Acme Inc. is ready.`,
+    );
     await expect(delivery).toContainText("shown only now");
     await expect(delivery.getByRole("button", { name: "Copy link" })).toBeVisible();
     await expect(
@@ -286,7 +288,9 @@ test.describe("seats and invitations", () => {
     };
     // "Resend email" sends it; "New link" only makes the link, shown right there
     await act("Resend email");
-    await expect(page.getByTestId("delivery")).toContainText("Invitation sent to");
+    await expect(page.getByTestId("delivery")).toContainText(
+      "Invitation to Acme Inc. sent to wes.waiting@example.com.",
+    );
     await act("New link");
     await expect(page.getByTestId("delivery")).toContainText("is ready");
     await expect(
