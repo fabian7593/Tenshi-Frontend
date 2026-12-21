@@ -58,6 +58,7 @@
     "charts": {
       "emptyTitle": "Sem IA nestes dias",
       "emptyBody": "Quando alguém pedir algo à IA, aparecerá aqui. Escolha outro período para ver dias anteriores.",
+      "emptyMine": "Quando você pedir algo à IA, vai aparecer aqui. Escolha outro período para ver dias anteriores.",
       "credits": "Créditos",
       "tokens": "Tokens",
       "requests": "Usos",
@@ -151,6 +152,8 @@
         "hint": "O que cada modelo deixa com o preço de hoje. O que cai abaixo de {percent}% para até você ajustar quantos créditos gasta. Seu crédito mais barato traz {price}.",
         "hintPlain": "Quanto custou cada modelo nestes dias.",
         "model": "Modelo",
+        "codeLabel": "Mais sobre {name}",
+        "code": "O provedor o chama de {code}.",
         "cost": "Custo real",
         "margin": "Margem",
         "local": "No seu servidor, grátis",

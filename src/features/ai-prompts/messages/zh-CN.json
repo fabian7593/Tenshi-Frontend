@@ -87,6 +87,14 @@
       "rag_answer": {
         "name": "根据文件回答",
         "about": "只根据文件回答一个问题，并注明出处。"
+      },
+      "ai_memory_extract": {
+        "name": "要记住此人的哪些信息",
+        "about": "回答之后，挑选此人工作方式中值得记住的内容。仅在记忆自动运行时使用。"
+      },
+      "customer_chat_answer": {
+        "name": "客户聊天",
+        "about": "仅根据公司选定的文件回答其网站访客。"
       }
     },
     "dialog": {
@@ -94,14 +102,21 @@
       "newBody": "用于由开发者接入的应用功能。接下来您可以写第一个版本。",
       "edit": "编辑用途",
       "key": "标识",
-      "keyHelp": "应用代码用来调用它的名称。之后无法更改，请先与开发者商定。",
+      "developer": "供开发人员使用",
+      "nameWrong": "请输入名称。",
+      "nameExample": "客服回复",
+      "nameHelp": "你在列表中识别它的名称。写明 AI 要做的工作。",
+      "name": "名称",
+      "keyHelp": "应用代码用它来调用。它由名称生成，开发人员也可以改成别的。之后不能更改。",
       "keyHint": "小写英文单词，不含空格，用点连接。",
       "keyShown": "列表中显示为：{name}",
       "keyWrong": "只能使用小写英文字母、数字、点和下划线，并以字母开头。",
       "helpLabel": "关于{name}的更多信息",
       "example": "示例",
       "about": "用途",
-      "aboutHint": "用一句话说明，方便查看列表的人理解。例如：回复客服消息。",
+      "aboutHint": "显示在名称下方。",
+      "aboutExample": "回复客服消息。",
+      "aboutHelp": "写给之后查看列表、不熟悉应用此部分的人的一句话。",
       "cancel": "取消",
       "create": "创建并编写",
       "save": "保存"
@@ -110,7 +125,7 @@
       "changed": "刚刚有人更改了正在使用的版本。请查看当前情况后再决定。",
       "gone": "此提示词或版本已不存在。请返回列表。",
       "conflict": {
-        "create": "已有使用此标识的提示词。请换一个。",
+        "create": "已有同名的提示词，请换一个名称。",
         "write": "有人发布了此草稿，它已不能再改。请把您写的内容存为新版本。",
         "decide": "以目前的版本状态无法完成。请刷新页面后重试。",
         "preview": "目前无法显示此版本。请刷新页面后重试。"
@@ -199,6 +214,8 @@
       "changeTitle": "更改测试",
       "body": "一部分人使用它，其余的人继续使用当前版本。每个人始终使用同一个版本。",
       "version": "要测试的版本",
+      "versionExample": "v3，你刚写的、回答更短的版本。",
+      "versionHelp": "一部分人将收到的文本。其他人继续使用当前文本。",
       "draft": "v{version}（草稿）",
       "published": "v{version}",
       "percent": "使用它的人所占百分比",
@@ -237,16 +254,22 @@
       "model": "模型：之前 {before}，现在 {after}",
       "shape": "回答的格式也有变化（由开发者决定）。",
       "compare": "比较对象",
+      "compareHelp": "用来对比的版本：新增和删除的内容以不同颜色标出。",
       "active": "v{version}（使用中）",
       "v": "v{version}",
-      "legend": "− 为 v{before} 的内容，+ 为 v{after} 的内容。"
+      "legend": "− 为 v{before} 的内容，+ 为 v{after} 的内容。",
+      "helpLabel": "关于{name}",
+      "example": "示例"
     },
     "preview": {
       "body": "填写示例，查看 AI 会收到的文本。不会产生消耗。",
       "noBlanks": "此版本没有需要填写的内容：AI 会直接收到这段文本。",
       "goesIn": "将填入文本中的 {blank}",
       "show": "查看文本",
-      "result": "AI 会收到的内容"
+      "result": "AI 会收到的内容",
+      "sampleHelp": "应用每次都会填充此部分。写一个示例，即可查看 AI 会收到的完整文本。",
+      "helpLabel": "关于{name}",
+      "example": "示例"
     },
     "text": {
       "copy": "复制文本",
@@ -286,7 +309,9 @@
       "long": "文本过长：最多 {max, number} 个字符。",
       "empty": "请写明 AI 要做什么。",
       "notes": "更改说明",
-      "notesHint": "可选。有助于区分各个版本。例如：回答更简短。",
+      "notesExample": "回答更简短。",
+      "notesHelp": "用几个字将此版本与其他版本区分开，显示在列表和结果中。",
+      "notesHint": "可选。",
       "creativity": "创造性",
       "creativityHelp": "从 0 到 2。为 0 时每次回答几乎相同，适合处理数据；数值越高，变化越多。",
       "creativityExample": "从文本中提取日期用 0，撰写广告用 0.8。",

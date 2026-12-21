@@ -30,7 +30,7 @@ describe("the instructions of the chat", () => {
     save.mockReset();
   });
 
-  it("writes those of the company and says what they add to each message", async () => {
+  it("writes those of the company, and says it kept them in the text of the box", async () => {
     const saved = view({
       space: { ...view().space!, text: "We are a bakery.", tokens: 12 },
       tokensPerMessage: 12,
@@ -45,7 +45,11 @@ describe("the instructions of the chat", () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledWith({ scope: "space", text: "We are a bakery." });
     });
-    expect(await screen.findByText(/about 12 tokens to each message\./)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(company).toHaveValue("We are a bakery.");
+    });
+    // Words, not what only a machine counts
+    expect(document.body).not.toHaveTextContent(/token/);
     // A plain company has nothing to share
     expect(screen.queryByRole("switch")).toBeNull();
   });

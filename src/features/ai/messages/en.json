@@ -173,9 +173,9 @@
         "askAdmin": "Ask whoever runs the company to add the files."
       },
       "context": {
-        "label": "{short} {percent}: how much of this conversation the AI is keeping in mind",
-        "title": "The context of this conversation",
-        "body": "The AI reads {used} of the {room} tokens that fit in this conversation.",
+        "label": "{short} {percent}: how full this conversation is",
+        "title": "The space of this conversation",
+        "body": "The AI keeps a whole conversation in mind while it fits. This one uses {percent} of the space.",
         "tokens": "{count, plural, one {# token} other {# tokens}}",
         "parts": {
           "instructions": "Instructions",
@@ -200,7 +200,9 @@
         "dividerCost": "{count, plural, one {# credit} other {# credits}}",
         "show": "See the summary",
         "hide": "Hide the summary",
-        "short": "Memory"
+        "short": "Space used",
+        "technical": "Technical details",
+        "tokensRead": "It reads {used} of the {room} tokens that fit."
       },
       "knowledge": {
         "uses": "Uses: {mix}",
@@ -290,7 +292,7 @@
       "subtitle": "What the AI follows and reads before it answers.",
       "instructions": {
         "title": "Instructions for the AI",
-        "body": "They go with every question, so keep them short. Today they add about {tokens} tokens to each message.",
+        "body": "They go with every question and are part of what it costs: better short.",
         "space": {
           "company": "Of the company",
           "agency": "Of the agency",
@@ -305,7 +307,6 @@
         "agency": "Of the agency (read only)",
         "mine": "Mine",
         "mineHint": "Only you get them, in every company: how you like the answers.",
-        "tokensAdded": "adds about {tokens} tokens to each message",
         "count": "{chars} of {max} characters",
         "spacePlaceholder": "For example: we are a bakery in Heredia; answer in a friendly tone and never promise delivery times.",
         "minePlaceholder": "For example: answer in short bullet points.",
@@ -496,7 +497,7 @@
       },
       "agency": "Rules of your agency (they also apply)",
       "platform": "Forbidden on the whole platform (they also apply)",
-      "tokens": "The rules add about {tokens} tokens to each question.",
+      "tokens": "The rules go with every question and are part of what it costs: better short.",
       "checkOff": "The check of the topic is off on this platform: only the words and the competitors are checked.",
       "save": "Save",
       "saving": "Saving…",
@@ -741,9 +742,15 @@
         "off": "The exam of the chat is off: any model answers in the chat."
       },
       "sameModel": "The agents use the models of the chat.",
-      "ownModel": "The agents use a model of their own (profile “{profile}”).",
-      "where": "The model and the minimum are set in the configuration file (AI.AGENTS).",
-      "provider": "{provider} · profile: {profiles}",
+      "ownModel": "The agents use a model of their own.",
+      "where": "The model and the minimum are changed by who installs the app, in its configuration.",
+      "provider": "From {provider}",
+      "settings": "Where it is set",
+      "lastError": "Last error",
+      "profiles": "Profiles that use it",
+      "model": "Model",
+      "technical": "Technical details",
+      "providerFree": "On your server, with {provider}",
       "part": {
         "chat": "In the chat",
         "app": "In the app"
@@ -762,7 +769,6 @@
       "chatNotAllowed": "It does not answer in the chat: that level of AI is paused until another model passes.",
       "progress": "Exam in progress: {done} of {total} answers",
       "progressLabel": "Progress of the exam",
-      "error": "The last exam could not be done: {error}",
       "errorPlain": "The last exam could not be done. Try again.",
       "result": "{passed} of {total} right: {percent}%. It needs {min}%.",
       "resultLabel": "Result of the exam",
@@ -997,6 +1003,82 @@
       },
       "of": "Conversation of {name}",
       "ofSomeone": "Conversation of somebody else"
+    },
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "agentField": {
+        "text": "What the agent needs to start. Write it as you would tell a person."
+      },
+      "runCap": {
+        "text": "The most credits this run may spend. When it gets there it stops and asks you whether to go on.",
+        "example": "50 for a short text, 200 to look in many files."
+      },
+      "companyCap": {
+        "text": "The most AI credits the whole company may spend in a month. When it is reached, the AI waits for the next month or for somebody to raise it.",
+        "example": "1,000, if you buy 2,000 a month and want half of them for later."
+      },
+      "roleCap": {
+        "text": "The most credits each person with this role may spend in a month. It is for each one, not for all of them together.",
+        "example": "200 for the team, and empty for who runs the company."
+      },
+      "exceptionWho": {
+        "text": "The person who gets a limit of their own, different from the one of their role.",
+        "example": "who writes all the proposals and needs more than the rest."
+      },
+      "exceptionCredits": {
+        "text": "The most credits this person may spend in a month. It wins over the limit of their role.",
+        "example": "500 to give them more, 0 to leave them without AI."
+      },
+      "sharePeople": {
+        "text": "Look for somebody of your company by their name or their email. Only who you choose sees the conversation."
+      },
+      "business": {
+        "text": "What your company does, in a sentence. The AI uses it to tell which questions are about your business.",
+        "example": "A bakery that sells bread and cakes, to families and to restaurants."
+      },
+      "competitors": {
+        "text": "The companies the AI must not name, compare you with nor recommend. Write each name and press Enter.",
+        "example": "the two other bakeries of the neighborhood."
+      },
+      "words": {
+        "text": "A question or an answer with one of these words stops, and the person reads your message instead.",
+        "example": "a word that insults, or the name of a project that is still a secret."
+      },
+      "message": {
+        "text": "What the person reads when these rules stop a question or an answer. Tell them what to do next.",
+        "example": "I can only help with orders and products. For anything else, write to us."
+      },
+      "changes": {
+        "text": "What you want to be different. The AI proposes it again with your change, and waits for your approval before doing it.",
+        "example": "Send it to Ana, not to Luis."
+      },
+      "answer": {
+        "text": "The agent stopped because it needs this to go on. Answer in your own words."
+      },
+      "taskName": {
+        "text": "The name of the task in the list and in the chat. Start with what it does.",
+        "example": "Write to a customer who is late"
+      },
+      "taskLine": {
+        "text": "One sentence under the name, so that others know what they will get.",
+        "example": "A friendly reminder of a bill, ready to copy."
+      },
+      "taskText": {
+        "text": "What is asked of the AI. What changes each time goes between square brackets: the task asks for it before it starts.",
+        "example": "Write to [customer] about the bill of [month], in a friendly tone."
+      },
+      "taskField": {
+        "text": "What changes each time this task is used. It goes in what the AI is asked for, as you write it."
+      },
+      "spaceInstructions": {
+        "text": "What the AI must know and follow in every conversation of this place: the tone, who your customers are, what never to promise.",
+        "example": "We are a bakery. Answer warmly and never promise delivery times."
+      },
+      "myInstructions": {
+        "text": "How you like the answers. Nobody else sees them nor gets them.",
+        "example": "Answer in short bullets."
+      }
     }
   }
 }

@@ -173,9 +173,9 @@
         "askAdmin": "请公司的管理员添加文件。"
       },
       "context": {
-        "label": "{short} {percent}：AI 记住了此对话的多少内容",
-        "title": "此对话的上下文",
-        "body": "AI 读取此对话可容纳的 {room} 个令牌中的 {used} 个。",
+        "label": "{short} {percent}：此对话已占用多少",
+        "title": "此对话的空间",
+        "body": "只要放得下，AI 就会记着整个对话。此对话已用空间的 {percent}。",
         "tokens": "{count} 个令牌",
         "parts": {
           "instructions": "指示",
@@ -200,7 +200,9 @@
         "dividerCost": "{count} 积分",
         "show": "查看摘要",
         "hide": "隐藏摘要",
-        "short": "记忆"
+        "short": "已用空间",
+        "technical": "技术细节",
+        "tokensRead": "它读取可容纳的 {room} 个令牌中的 {used} 个。"
       },
       "knowledge": {
         "uses": "使用：{mix}",
@@ -290,7 +292,7 @@
       "subtitle": "AI 在回答前遵循和阅读的内容。",
       "instructions": {
         "title": "给 AI 的指示",
-        "body": "它们会随每个问题一起发送，所以尽量简短。目前每条消息约增加 {tokens} 个 token。",
+        "body": "它们会随每个问题一起发送并计入费用：越短越好。",
         "space": {
           "company": "公司的",
           "agency": "代理机构的",
@@ -305,7 +307,6 @@
         "agency": "代理机构的（只读）",
         "mine": "我的",
         "mineHint": "只有你会收到，在你所有的公司中：你喜欢的回答方式。",
-        "tokensAdded": "每条消息约增加 {tokens} 个 token",
         "count": "{chars} / {max} 个字符",
         "spacePlaceholder": "例如：我们是埃雷迪亚的一家面包店；请用亲切的语气回答，绝不承诺送达时间。",
         "minePlaceholder": "例如：用简短的要点回答。",
@@ -496,7 +497,7 @@
       },
       "agency": "你的代理机构的规则（同样适用）",
       "platform": "整个平台禁止（同样适用）",
-      "tokens": "规则为每个问题增加约 {tokens} 个 token。",
+      "tokens": "规则会随每个问题一起发送并计入费用：越短越好。",
       "checkOff": "此平台已关闭话题检查：只检查词语和竞争对手。",
       "save": "保存",
       "saving": "正在保存…",
@@ -741,9 +742,15 @@
         "off": "聊天考试已关闭：任何模型都可以在聊天中回答。"
       },
       "sameModel": "智能体使用聊天的模型。",
-      "ownModel": "智能体使用自己的模型（配置“{profile}”）。",
-      "where": "模型和最低分在配置文件（AI.AGENTS）中设置。",
-      "provider": "{provider} · 配置：{profiles}",
+      "ownModel": "代理使用专属模型。",
+      "where": "模型和最低分由安装应用的人在其配置中更改。",
+      "provider": "来自 {provider}",
+      "settings": "在哪里设置",
+      "lastError": "最近的错误",
+      "profiles": "使用它的配置",
+      "model": "模型",
+      "technical": "技术细节",
+      "providerFree": "在你的服务器上，使用 {provider}",
       "part": {
         "chat": "聊天",
         "app": "应用"
@@ -762,7 +769,6 @@
       "chatNotAllowed": "不会在聊天中回答：在其他模型通过之前，该级别的 AI 暂停使用。",
       "progress": "考试进行中：{done}/{total} 个回答",
       "progressLabel": "考试进度",
-      "error": "上次考试未能完成：{error}",
       "errorPlain": "上次考试未能完成。请重试。",
       "result": "{total} 个中答对 {passed} 个：{percent}%。需要 {min}%。",
       "resultLabel": "考试结果",
@@ -997,6 +1003,82 @@
       },
       "of": "{name} 的对话",
       "ofSomeone": "他人的对话"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "agentField": {
+        "text": "代理开始工作所需的内容。像对人说话那样写即可。"
+      },
+      "runCap": {
+        "text": "本次运行最多可使用的积分。达到上限时会停下来，并询问你是否继续。",
+        "example": "短文本用 50，查找很多文件用 200。"
+      },
+      "companyCap": {
+        "text": "整个公司一个月内最多可使用的 AI 积分。达到上限后，AI 会等到下个月或有人提高上限。",
+        "example": "如果每月购买 2,000 积分并想留一半，就写 1,000。"
+      },
+      "roleCap": {
+        "text": "拥有此角色的每个人一个月内最多可使用的积分。是每人的上限，不是所有人合计。",
+        "example": "团队成员写 200，公司负责人留空。"
+      },
+      "exceptionWho": {
+        "text": "将拥有自己的上限（与其角色不同）的人。",
+        "example": "负责撰写所有提案、需要比其他人更多积分的人。"
+      },
+      "exceptionCredits": {
+        "text": "此人一个月内最多可使用的积分。优先于其角色的上限。",
+        "example": "想多给一些就写 500，不让其使用 AI 就写 0。"
+      },
+      "sharePeople": {
+        "text": "按姓名或邮箱查找公司里的人。只有你选择的人才能看到对话。"
+      },
+      "business": {
+        "text": "用一句话说明公司做什么。AI 据此判断哪些问题与业务有关。",
+        "example": "一家向家庭和餐馆出售面包和蛋糕的面包店。"
+      },
+      "competitors": {
+        "text": "AI 不得提及、比较或推荐的公司。逐个输入名称并按回车键。",
+        "example": "附近的另外两家面包店。"
+      },
+      "words": {
+        "text": "包含这些词的问题或回答会被拦下，对方会看到你写的提示。",
+        "example": "冒犯性的词，或仍需保密的项目名称。"
+      },
+      "message": {
+        "text": "当规则拦下问题或回答时，对方看到的内容。请告诉对方接下来可以怎么做。",
+        "example": "我只能协助处理订单和产品方面的问题。其他事宜请联系我们。"
+      },
+      "changes": {
+        "text": "你想改动的地方。AI 会按你的修改重新提出方案，并在执行前等待你的批准。",
+        "example": "发给 Ana，不要发给 Luis。"
+      },
+      "answer": {
+        "text": "代理因需要此信息才能继续而停下。请用自己的话回答。"
+      },
+      "taskName": {
+        "text": "任务在列表和聊天中显示的名称。先写它做什么。",
+        "example": "给逾期的客户写信"
+      },
+      "taskLine": {
+        "text": "名称下方的一句话，让其他人知道会得到什么。",
+        "example": "一封友好的账单提醒，可直接复制。"
+      },
+      "taskText": {
+        "text": "向 AI 提出的请求。每次会变的内容放在方括号中：任务开始前会询问。",
+        "example": "以友好的语气给 [客户] 写信，说明 [月份] 的账单。"
+      },
+      "taskField": {
+        "text": "每次使用此任务时会变的内容。会原样放进给 AI 的请求中。"
+      },
+      "spaceInstructions": {
+        "text": "AI 在此处所有对话中必须了解并遵守的内容：语气、客户是谁、绝不能承诺什么。",
+        "example": "我们是一家面包店。语气亲切，绝不承诺送货时间。"
+      },
+      "myInstructions": {
+        "text": "你喜欢的回答方式。其他人看不到，也不受影响。",
+        "example": "用简短的要点回答。"
+      }
     }
   }
 }

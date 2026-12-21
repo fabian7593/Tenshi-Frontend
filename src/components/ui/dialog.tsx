@@ -23,6 +23,19 @@ export interface DialogProps {
   mustChoose?: boolean;
 }
 
+const FIELD = ["input:not([type=hidden])", "textarea", "select", "[role=combobox]", "[role=radio]"]
+  .map((selector) => `${selector}:not(:disabled)`)
+  .join(", ");
+
+/** The (i) of the first field would take the focus and open its note alone over the window: the field takes it. */
+function firstField(content: EventTarget | null): HTMLElement | null {
+  if (!(content instanceof HTMLElement)) return null;
+  const first = content.querySelector(`button:not(:disabled), a[href], ${FIELD}`);
+  return first?.hasAttribute("data-info-tip") === true
+    ? content.querySelector<HTMLElement>(FIELD)
+    : null;
+}
+
 /** A centered window over the page. Focus is trapped, Escape closes it and focus returns to the trigger. */
 export function Dialog({
   open,
@@ -48,9 +61,13 @@ export function Dialog({
         <DialogPrimitive.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
           {...(mustChoose ? { role: "alertdialog" } : {})}
-          onOpenAutoFocus={() => {
+          onOpenAutoFocus={(event) => {
             opener.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            const field = firstField(event.target);
+            if (field === null) return;
+            event.preventDefault();
+            field.focus();
           }}
           onCloseAutoFocus={(event) => {
             if (trigger !== undefined || opener.current === null || !opener.current.isConnected)

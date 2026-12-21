@@ -1,9 +1,10 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Suspense, use } from "react";
 import { Button } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import type { BoardAnswers } from "./board-grid";
 
 /** "Run now" of an open report: its charts are read again, and beside it the time of the data that is on the screen. */
@@ -39,8 +40,8 @@ export function RunAgain({
 
 function RanAt({ answers }: { answers: Promise<BoardAnswers> }) {
   const t = useTranslations("reports.screen");
-  const format = useFormatter();
+  const moment = useMoment();
   const read = use(answers);
   if (!read.ok) return null;
-  return <>{t("ranAt", { time: format.dateTime(new Date(read.at), { timeStyle: "medium" }) })}</>;
+  return <>{t("ranAt", { time: moment(read.at, { timeStyle: "medium" }) })}</>;
 }

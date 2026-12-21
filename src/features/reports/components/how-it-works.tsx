@@ -25,7 +25,11 @@ export function HowItWorks({ canSchedule }: { canSchedule: boolean }) {
                 <h3 className="m-0 text-sm font-semibold">{t(`${step}.title`)}</h3>
                 <p className="m-0 text-sm text-muted">
                   {t.rich(`${step}.text`, {
-                    link: (words) => <Link href="/schedules">{words}</Link>,
+                    link: (words) => (
+                      <Link href="/schedules" className="text-accent underline">
+                        {words}
+                      </Link>
+                    ),
                   })}
                 </p>
               </div>

@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Download, Trash2 } from "lucide-react";
 import { Badge, ConfirmDialog, IconButton, Switch, toast } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { removeSourceAction, shareSourceAction } from "../actions/sources";
 import type { FileRef } from "../files-rules";
@@ -40,7 +41,7 @@ export function SourceTable({
   empty: string;
 }) {
   const t = useTranslations("ai.sources");
-  const format = useFormatter();
+  const moment = useMoment();
   const errors = useErrorText();
   const router = useRouter();
   const [removing, setRemoving] = useState<SourceRow | null>(null);
@@ -132,7 +133,7 @@ export function SourceTable({
               <td className="hidden py-2.5 pr-6 whitespace-nowrap sm:table-cell">
                 {row.fromAgency ? t("table.agency") : (row.uploadedBy ?? "—")}
                 <span className="block text-xs text-muted">
-                  {format.dateTime(new Date(row.updated), { dateStyle: "medium" })}
+                  {moment(row.updated, { dateStyle: "medium" })}
                 </span>
               </td>
               {withActions ? (

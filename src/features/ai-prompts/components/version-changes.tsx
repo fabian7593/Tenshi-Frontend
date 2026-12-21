@@ -34,7 +34,13 @@ export function VersionChanges({
   ];
   return (
     <div className="flex flex-col gap-4">
-      <Field label={t("compare")} className="max-w-xs">
+      <Field
+        label={t("compare")}
+        help={t("compareHelp")}
+        helpLabel={t("helpLabel", { name: t("compare") })}
+        exampleLabel={t("example")}
+        className="max-w-xs"
+      >
         {(control) => (
           <Select
             id={control.id}

@@ -58,6 +58,7 @@
     "charts": {
       "emptyTitle": "No AI in these days",
       "emptyBody": "When somebody asks the AI something, it appears here. Choose another period to see older days.",
+      "emptyMine": "When you ask the AI for something, it will show up here. Choose another period to see earlier days.",
       "credits": "Credits",
       "tokens": "Tokens",
       "requests": "Uses",
@@ -151,6 +152,8 @@
         "hint": "What each model leaves with the price of today. One below {percent}% is stopped until you adjust what it spends in credits. Your cheapest credit brings in {price}.",
         "hintPlain": "What each model cost in these days.",
         "model": "Model",
+        "codeLabel": "More about {name}",
+        "code": "Its provider calls it {code}.",
         "cost": "Real cost",
         "margin": "Margin",
         "local": "On your server, free",

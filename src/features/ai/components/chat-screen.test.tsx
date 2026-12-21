@@ -212,6 +212,30 @@ describe("the chat", () => {
     });
   });
 
+  it("takes the address of the new conversation also when the code answers at once, without a beginning", async () => {
+    fetchMock.mockImplementation(
+      liveAnswer([
+        [
+          "done",
+          {
+            conversation_id: "c-10",
+            message_id: 13,
+            answer: "Done, I will remember it: short answers.",
+            finish_reason: "stop",
+            credits: 0,
+            usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0 },
+            citations: [],
+          },
+        ],
+      ]),
+    );
+    draw();
+    ask("Remember that I like short answers");
+    expect(await screen.findByTestId("chat-answer")).toHaveTextContent("I will remember it");
+    // A reload shows the same conversation, not an empty one
+    expect(window.location.pathname).toBe("/ai/chat/c-10");
+  });
+
   it("gives the question back when a cap or the credits refuse it, and leaves the reason to the sheet", async () => {
     fetchMock.mockImplementation(
       refusal(402, { kind: "refused", reason: "credit_cap", facts: { limit: 100, used: 100 } }),
@@ -570,7 +594,7 @@ describe("the chat is not lost when the person leaves (3.1.27)", () => {
       "You have 45 credits left (90%)",
     );
     expect(screen.getByTestId("chat-available")).toHaveAttribute("href", "/credits");
-    expect(screen.getByTestId("chat-context-meter")).toHaveTextContent("Memory 3%");
+    expect(screen.getByTestId("chat-context-meter")).toHaveTextContent("Space used 3%");
   });
 
   it('"New conversation" before the answer begins starts empty too, and tells the backend that nobody reads it', async () => {

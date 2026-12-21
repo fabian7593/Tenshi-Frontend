@@ -12,6 +12,7 @@ import {
   InlineAlert,
   RadioGroup,
 } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { loadStoppedAction } from "../actions/rules";
@@ -25,6 +26,7 @@ export function StoppedList({ initial }: { initial: StoppedPage }) {
   const t = useTranslations("ai.rules.stopped");
   const rules = useTranslations("ai.rules.rule");
   const format = useFormatter();
+  const moment = useMoment();
   const errors = useErrorText();
   const [page, setPage] = useState(initial);
   const [error, setError] = useState<ErrorView | null>(null);
@@ -89,10 +91,7 @@ export function StoppedList({ initial }: { initial: StoppedPage }) {
                 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 text-sm"
               >
                 <span className="text-muted tabular-nums">
-                  {format.dateTime(new Date(item.date), {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                  {moment(item.date, { dateStyle: "medium", timeStyle: "short" })}
                 </span>
                 <span className="font-medium">{item.person ?? t("unknown")}</span>
                 <span>{rules(item.rule)}</span>

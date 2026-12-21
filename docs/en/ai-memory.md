@@ -36,6 +36,15 @@ answers 404 and the pages answer it).
 
 Example: a support SaaS for small shops picks `explicit`; a writing assistant used daily may pick `automatic`.
 
+## What the chat answers
+
+A message that only asks to remember is answered by the code, in the language of the message, without the model and without credits:
+
+- "Remember that I buy bread on Mondays" → "Done, I will remember it: I buy bread on Mondays." with **Undo** under it.
+- With a question in the same message, the fact is kept and only the question is answered, with "Remembered: …" under the answer.
+- With the memory of the person off, the chat says so and has the button **Turn the memory on and remember it** right there. When the
+  company turned it off, the chat says that and offers no button: the person cannot change it.
+
 ## What it never keeps
 
 - Passwords, keys, card, account or identity numbers, emails and phones.

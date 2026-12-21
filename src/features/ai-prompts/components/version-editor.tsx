@@ -175,7 +175,14 @@ export function VersionEditor({
             )}
           </Field>
           <BlanksWarning names={newBlanks(blanks.names, versionOf(prompt, prompt.active))} />
-          <Field label={t("notes")} hint={t("notesHint")}>
+          <Field
+            label={t("notes")}
+            help={t("notesHelp")}
+            example={t("notesExample")}
+            helpLabel={t("helpLabel", { name: t("notes") })}
+            exampleLabel={t("example")}
+            hint={t("notesHint")}
+          >
             {(control) => (
               <Input
                 {...control}

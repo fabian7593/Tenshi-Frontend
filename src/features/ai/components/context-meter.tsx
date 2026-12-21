@@ -3,7 +3,7 @@
 import { Layers } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, cn, Dialog, InlineAlert, Progress } from "@/components/ui";
+import { Accordion, Button, cn, Dialog, InlineAlert, Progress } from "@/components/ui";
 import { contextNear, contextTone, type ChatContext, type ChatSummary } from "../chat-rules";
 import { AnswerText } from "./answer-text";
 
@@ -122,22 +122,7 @@ export function ContextMeter({
     >
       <div className="flex flex-col gap-3" data-testid="chat-context-detail">
         <Progress label={t("title")} value={context.percent} tone={tone} showValue />
-        <p className="m-0 text-sm">
-          {t("body", { used: format.number(context.used), room: format.number(context.room) })}
-        </p>
-        {parts.length === 0 ? null : (
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
-            {parts.map((part) => (
-              <li key={part} className="flex justify-between gap-4">
-                <span className="text-muted">{t(`parts.${part}`)}</span>
-                <span className="tabular-nums">{t("tokens", { count: context.parts[part] })}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="m-0 text-sm text-muted">
-          {t("reserved", { reserved: format.number(context.reserved) })}
-        </p>
+        <p className="m-0 text-sm">{t("body", { percent })}</p>
         <p className="m-0 text-sm">
           {context.autoSummary ? t("auto", { at: context.summaryAt }) : t("manual")}
         </p>
@@ -146,6 +131,40 @@ export function ContextMeter({
             {t("nothing")}
           </p>
         ) : null}
+        <Accordion
+          headingLevel={3}
+          items={[
+            {
+              value: "technical",
+              title: t("technical"),
+              content: (
+                <div className="flex flex-col gap-3 text-sm">
+                  <p className="m-0">
+                    {t("tokensRead", {
+                      used: format.number(context.used),
+                      room: format.number(context.room),
+                    })}
+                  </p>
+                  {parts.length === 0 ? null : (
+                    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                      {parts.map((part) => (
+                        <li key={part} className="flex justify-between gap-4">
+                          <span className="text-muted">{t(`parts.${part}`)}</span>
+                          <span className="tabular-nums">
+                            {t("tokens", { count: context.parts[part] })}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="m-0 text-muted">
+                    {t("reserved", { reserved: format.number(context.reserved) })}
+                  </p>
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
     </Dialog>
   );

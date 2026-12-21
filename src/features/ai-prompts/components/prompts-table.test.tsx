@@ -69,28 +69,52 @@ describe("the list of prompts (P18)", () => {
     );
   });
 
-  it("creates one: it shows how it will be read, and says the identifier is taken in its field", async () => {
+  it("creates one by its name: nobody writes an identifier, and the name says it when it is taken", async () => {
     const { user } = draw();
     await user.click(screen.getByTestId("prompt-new"));
-    const key = screen.getByRole("textbox", { name: /Identifier/ });
-    await user.type(key, "Support reply");
+    const name = screen.getByRole("textbox", { name: "Name" });
+    expect(name).toHaveFocus();
     await user.click(screen.getByTestId("prompt-save"));
-    expect(key).toHaveAttribute("aria-invalid", "true");
+    expect(name).toHaveAccessibleDescription(/Write a name/);
     expect(create).not.toHaveBeenCalled();
 
-    await user.clear(key);
-    await user.type(key, "Support.reply");
-    expect(screen.getByText("In the list: Support reply")).toBeInTheDocument();
+    await user.type(name, "Support reply");
     await user.type(screen.getByRole("textbox", { name: /What it is for/ }), "Answers support");
     create.mockResolvedValueOnce({ view: { kind: "refused", reason: "prompt_conflict" } });
     await user.click(screen.getByTestId("prompt-save"));
     expect(await screen.findByText(/There is already a prompt/)).toBeInTheDocument();
+    expect(name).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("textbox", { name: /What it is for/ })).toHaveValue("Answers support");
 
+    await user.type(name, "s");
     create.mockResolvedValueOnce({ ok: true, value: null });
     await user.click(screen.getByTestId("prompt-save"));
-    expect(create).toHaveBeenLastCalledWith({ key: "support.reply", about: "Answers support" });
-    expect(push).toHaveBeenCalledWith("/platform/ai/prompts/support.reply");
+    expect(create).toHaveBeenLastCalledWith({ key: "support_replys", about: "Answers support" });
+    expect(push).toHaveBeenCalledWith("/platform/ai/prompts/support_replys");
+  });
+
+  it("lets the developer write another identifier, folded, and says there what is wrong with it", async () => {
+    const { user } = draw();
+    await user.click(screen.getByTestId("prompt-new"));
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Support reply");
+    expect(screen.queryByRole("textbox", { name: "Identifier" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "For the developer" }));
+    const key = screen.getByRole("textbox", { name: "Identifier" });
+    expect(key).toHaveValue("support_reply");
+    await user.clear(key);
+    await user.type(key, "Support reply");
+    await user.click(screen.getByTestId("prompt-save"));
+    expect(screen.getByRole("textbox", { name: "Identifier" })).toHaveAccessibleDescription(
+      /Use only lowercase letters/,
+    );
+    expect(create).not.toHaveBeenCalled();
+
+    const again = screen.getByRole("textbox", { name: "Identifier" });
+    await user.clear(again);
+    await user.type(again, "Support.reply");
+    create.mockResolvedValueOnce({ ok: true, value: null });
+    await user.click(screen.getByTestId("prompt-save"));
+    expect(create).toHaveBeenLastCalledWith({ key: "support.reply", about: "" });
   });
 
   it("has no button for who may not create", () => {

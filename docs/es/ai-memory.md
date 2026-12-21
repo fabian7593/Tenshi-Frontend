@@ -37,6 +37,15 @@ backend responde 404 y las páginas lo respetan).
 Por ejemplo: un SaaS de soporte para tiendas pequeñas elige `explicit`; un asistente de escritura de uso diario puede elegir
 `automatic`.
 
+## Qué responde el chat
+
+Un mensaje que solo pide recordar lo contesta el código, en el idioma del mensaje, sin el modelo y sin créditos:
+
+- «Recuerda que compro pan los lunes» → «Listo, lo recordaré: compro pan los lunes.», con **Deshacer** debajo.
+- Con una pregunta en el mismo mensaje, el dato se guarda y solo se contesta la pregunta, con «Recordado: …» debajo de la respuesta.
+- Con la memoria de la persona apagada, el chat lo dice y trae ahí mismo el botón **Encender la memoria y recordarlo**. Cuando la apagó
+  la empresa, el chat dice eso y no ofrece el botón: la persona no puede cambiarlo.
+
 ## Lo que nunca guarda
 
 - Contraseñas, claves, números de tarjeta, de cuenta o de identidad, correos y teléfonos.

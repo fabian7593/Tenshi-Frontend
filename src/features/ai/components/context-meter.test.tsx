@@ -122,12 +122,14 @@ describe("the meter of the context", () => {
     );
     const meter = screen.getByTestId("chat-context-meter");
     expect(meter).toHaveTextContent("27%");
-    expect(meter).toHaveAccessibleName(
-      "Memory 27%: how much of this conversation the AI is keeping in mind",
-    );
+    expect(meter).toHaveAccessibleName("Space used 27%: how full this conversation is");
     fireEvent.click(meter);
     const detail = screen.getByTestId("chat-context-detail");
-    expect(detail).toHaveTextContent("The AI reads 1,920 of the 7,168 tokens");
+    expect(detail).toHaveTextContent("This one uses 27% of the space.");
+    // The tokens are for who asks for them: folded
+    expect(detail).not.toHaveTextContent("1,920");
+    fireEvent.click(within(detail).getByRole("button", { name: "Technical details" }));
+    expect(detail).toHaveTextContent("It reads 1,920 of the 7,168 tokens that fit.");
     expect(detail).toHaveTextContent("Instructions120 tokens");
     expect(detail).toHaveTextContent("Messages1,800 tokens");
     expect(detail).not.toHaveTextContent("Summary of the earlier part");

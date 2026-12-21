@@ -22,6 +22,9 @@ export const aiPromptsNav: NavEntry[] = [
     order: 90,
     mobile: "more",
     parent: "platform.ai",
+    // The models and the use are only for the super admin: who holds this permission still finds it in the menu
+    group: "ai",
+    alone: true,
   },
   {
     id: "platform.ai-search",
@@ -34,5 +37,8 @@ export const aiPromptsNav: NavEntry[] = [
     order: 91,
     mobile: "more",
     parent: "platform.ai",
+    // The models and the use are only for the super admin: who holds this permission still finds it in the menu
+    group: "ai",
+    alone: true,
   },
 ];

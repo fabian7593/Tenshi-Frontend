@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Field, Textarea } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import { continueRunAction, type RunState as ActionState } from "../actions/agents";
 import { CHANGES_MAX, type pendingCallOf } from "../agents-rules";
 import { useToolText } from "./run-texts";
@@ -24,6 +25,7 @@ export function RunApproval({
   act: (work: () => Promise<ActionState>, done?: () => void) => void;
 }) {
   const t = useTranslations("ai.runs.live.approval");
+  const help = useHelp("ai.help");
   const toolText = useToolText();
   const [changes, setChanges] = useState<string | null>(null);
 
@@ -92,7 +94,12 @@ export function RunApproval({
             );
           }}
         >
-          <Field label={t("changesLabel")} hint={t("changesHint")} required>
+          <Field
+            label={t("changesLabel")}
+            {...help("changes", t("changesLabel"))}
+            hint={t("changesHint")}
+            required
+          >
             {(control) => (
               <Textarea
                 {...control}

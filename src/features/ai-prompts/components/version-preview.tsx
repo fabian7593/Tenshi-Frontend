@@ -67,7 +67,14 @@ export function VersionPreview({
     >
       <p className="m-0 text-sm text-muted">{t("body")}</p>
       {version.blanks.map((name) => (
-        <Field key={name} label={readableKey(name)} hint={t("goesIn", { blank: `{{${name}}}` })}>
+        <Field
+          key={name}
+          label={readableKey(name)}
+          help={t("sampleHelp")}
+          helpLabel={t("helpLabel", { name: readableKey(name) })}
+          exampleLabel={t("example")}
+          hint={t("goesIn", { blank: `{{${name}}}` })}
+        >
           {(control) => (
             <Textarea
               {...control}

@@ -87,6 +87,14 @@
       "rag_answer": {
         "name": "Respuesta con los archivos",
         "about": "Responde una pregunta solo con los archivos, y dice dónde lo leyó."
+      },
+      "ai_memory_extract": {
+        "name": "Qué recordar de una persona",
+        "about": "Después de una respuesta, elige qué vale la pena recordar de cómo trabaja la persona. Solo cuando la memoria funciona sola."
+      },
+      "customer_chat_answer": {
+        "name": "Chat para tus clientes",
+        "about": "Cómo le responde a quien visita el sitio web de una empresa, solo con los archivos que ella eligió."
       }
     },
     "dialog": {
@@ -94,14 +102,21 @@
       "newBody": "Para una parte de tu app que conecta el desarrollador. Después escribes su primera versión.",
       "edit": "Editar para qué sirve",
       "key": "Identificador",
-      "keyHelp": "El nombre con el que lo pide el código de la app. Después no se puede cambiar: acuérdalo con el desarrollador.",
+      "developer": "Para el desarrollador",
+      "nameWrong": "Escribe un nombre.",
+      "nameExample": "Respuesta de soporte",
+      "nameHelp": "Cómo la vas a reconocer en la lista. Di cuál es el trabajo de la IA.",
+      "name": "Nombre",
+      "keyHelp": "Con esto lo llama el código de la app. Sale del nombre; el desarrollador puede querer otro. Después no se puede cambiar.",
       "keyHint": "Palabras en minúscula y sin espacios, unidas con puntos.",
       "keyShown": "En la lista: {name}",
       "keyWrong": "Usa solo minúsculas sin tildes, números, puntos y guiones bajos, y empieza con una letra.",
       "helpLabel": "Más sobre {name}",
       "example": "Ejemplo",
       "about": "Para qué sirve",
-      "aboutHint": "Una frase, para quien lee la lista. Ejemplo: responde los mensajes de soporte.",
+      "aboutHint": "Se ve debajo del nombre.",
+      "aboutExample": "Responde los mensajes de soporte.",
+      "aboutHelp": "Una frase para quien lea la lista después y no conozca esta parte de la app.",
       "cancel": "Cancelar",
       "create": "Crear y escribirlo",
       "save": "Guardar"
@@ -110,7 +125,7 @@
       "changed": "Otra persona acaba de cambiar qué versión responde. Mira cómo quedó y decide de nuevo.",
       "gone": "Este prompt o esta versión ya no existe. Vuelve a la lista.",
       "conflict": {
-        "create": "Ya hay un prompt con este identificador. Usa otro.",
+        "create": "Ya hay un prompt con este nombre. Usa otro.",
         "write": "Otra persona publicó este borrador, así que ya no puede cambiar. Guarda lo que escribiste como una versión nueva.",
         "decide": "No se puede hacer con las versiones como están ahora. Recarga la página e inténtalo de nuevo.",
         "preview": "Esta versión no se puede mostrar ahora. Recarga la página e inténtalo de nuevo."
@@ -199,6 +214,8 @@
       "changeTitle": "Cambiar la prueba",
       "body": "Una parte de las personas la recibe y el resto sigue con la de hoy. Cada persona recibe siempre la misma.",
       "version": "Versión a probar",
+      "versionExample": "v3, la que acabas de escribir con respuestas más cortas.",
+      "versionHelp": "El texto que recibirá una parte de las personas. El resto sigue con el de hoy.",
       "draft": "v{version} (borrador)",
       "published": "v{version}",
       "percent": "Personas que la reciben, en porcentaje",
@@ -237,16 +254,22 @@
       "model": "Modelo: antes {before}, ahora {after}",
       "shape": "También cambia la forma de la respuesta (la decide el desarrollador).",
       "compare": "Comparar con",
+      "compareHelp": "La versión con la que se compara: lo que se agregó va en un color y lo que se quitó en otro.",
       "active": "v{version} (activa)",
       "v": "v{version}",
-      "legend": "Con − lo que decía v{before}, con + lo que dice v{after}."
+      "legend": "Con − lo que decía v{before}, con + lo que dice v{after}.",
+      "helpLabel": "Más sobre {name}",
+      "example": "Ejemplo"
     },
     "preview": {
       "body": "Llena un ejemplo y mira el texto que recibiría la IA. No gasta nada.",
       "noBlanks": "Esta versión no tiene nada por llenar: la IA recibe este texto tal cual.",
       "goesIn": "Va donde el texto dice {blank}",
       "show": "Ver el texto",
-      "result": "Lo que recibiría la IA"
+      "result": "Lo que recibiría la IA",
+      "sampleHelp": "La app llena esta parte cada vez. Escribe un ejemplo para leer el texto completo como lo recibiría la IA.",
+      "helpLabel": "Más sobre {name}",
+      "example": "Ejemplo"
     },
     "text": {
       "copy": "Copiar el texto",
@@ -286,7 +309,9 @@
       "long": "El texto es demasiado largo: el máximo son {max, number} caracteres.",
       "empty": "Escribe qué tiene que hacer la IA.",
       "notes": "Qué cambiaste",
-      "notesHint": "Opcional. Ayuda a distinguir las versiones. Ejemplo: respuestas más cortas.",
+      "notesExample": "respuestas más cortas.",
+      "notesHelp": "Unas palabras para distinguir esta versión de las otras, en la lista y en los resultados.",
+      "notesHint": "Opcional.",
       "creativity": "Creatividad",
       "creativityHelp": "De 0 a 2. Con 0 la IA responde casi igual cada vez, bueno para datos. Con más, varía y sorprende más.",
       "creativityExample": "0 para sacar una fecha de un texto, 0,8 para escribir un anuncio.",

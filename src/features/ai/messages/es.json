@@ -173,9 +173,9 @@
         "askAdmin": "Pide a quien administra la empresa que agregue los archivos."
       },
       "context": {
-        "label": "{short} {percent}: cuánto de esta conversación tiene presente la IA",
-        "title": "El contexto de esta conversación",
-        "body": "La IA lee {used} de los {room} tokens que caben en esta conversación.",
+        "label": "{short} {percent}: cuánto de esta conversación está lleno",
+        "title": "El espacio de esta conversación",
+        "body": "La IA tiene presente toda la conversación mientras quepa. Esta usa el {percent} del espacio.",
         "tokens": "{count, plural, one {# token} other {# tokens}}",
         "parts": {
           "instructions": "Instrucciones",
@@ -200,7 +200,9 @@
         "dividerCost": "{count, plural, one {# crédito} other {# créditos}}",
         "show": "Ver el resumen",
         "hide": "Ocultar el resumen",
-        "short": "Memoria"
+        "short": "Espacio usado",
+        "technical": "Detalles técnicos",
+        "tokensRead": "Lee {used} de los {room} tokens que caben."
       },
       "knowledge": {
         "uses": "Usa: {mix}",
@@ -290,7 +292,7 @@
       "subtitle": "Lo que la IA sigue y lee antes de responder.",
       "instructions": {
         "title": "Instrucciones para la IA",
-        "body": "Van con cada pregunta, así que mejor cortas. Hoy suman unos {tokens} tokens a cada mensaje.",
+        "body": "Van con cada pregunta y son parte de lo que cuesta: mejor cortas.",
         "space": {
           "company": "De la empresa",
           "agency": "De la agencia",
@@ -305,7 +307,6 @@
         "agency": "De la agencia (solo lectura)",
         "mine": "Las mías",
         "mineHint": "Solo las recibes tú, en todas tus empresas: cómo te gustan las respuestas.",
-        "tokensAdded": "suma unos {tokens} tokens a cada mensaje",
         "count": "{chars} de {max} caracteres",
         "spacePlaceholder": "Por ejemplo: somos una panadería en Heredia; responde con un tono cercano y nunca prometas tiempos de entrega.",
         "minePlaceholder": "Por ejemplo: responde en viñetas cortas.",
@@ -496,7 +497,7 @@
       },
       "agency": "Reglas de tu agencia (también aplican)",
       "platform": "Prohibido en toda la plataforma (también aplica)",
-      "tokens": "Las reglas suman unos {tokens} tokens a cada pregunta.",
+      "tokens": "Las reglas van con cada pregunta y son parte de lo que cuesta: mejor cortas.",
       "checkOff": "La revisión del tema está apagada en esta plataforma: solo se revisan las palabras y los competidores.",
       "save": "Guardar",
       "saving": "Guardando…",
@@ -741,9 +742,15 @@
         "off": "El examen del chat está apagado: cualquier modelo responde en el chat."
       },
       "sameModel": "Los agentes usan los modelos del chat.",
-      "ownModel": "Los agentes usan un modelo propio (perfil «{profile}»).",
-      "where": "El modelo y el mínimo se cambian en el archivo de configuración (AI.AGENTS).",
-      "provider": "{provider} · perfil: {profiles}",
+      "ownModel": "Los agentes usan un modelo propio.",
+      "where": "El modelo y el mínimo los cambia quien instala la app, en su configuración.",
+      "provider": "De {provider}",
+      "settings": "Dónde se configura",
+      "lastError": "Último error",
+      "profiles": "Perfiles que lo usan",
+      "model": "Modelo",
+      "technical": "Detalles técnicos",
+      "providerFree": "En tu servidor, con {provider}",
       "part": {
         "chat": "En el chat",
         "app": "En la app"
@@ -762,7 +769,6 @@
       "chatNotAllowed": "No responde en el chat: ese nivel de IA queda en pausa hasta que otro modelo apruebe.",
       "progress": "Examen en curso: {done} de {total} respuestas",
       "progressLabel": "Avance del examen",
-      "error": "El último examen no se pudo hacer: {error}",
       "errorPlain": "El último examen no se pudo hacer. Inténtalo de nuevo.",
       "result": "{passed} de {total} bien: {percent} %. Necesita {min} %.",
       "resultLabel": "Resultado del examen",
@@ -997,6 +1003,82 @@
       },
       "of": "Conversación de {name}",
       "ofSomeone": "Conversación de otra persona"
+    },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "agentField": {
+        "text": "Lo que el agente necesita para empezar. Escríbelo como se lo dirías a una persona."
+      },
+      "runCap": {
+        "text": "Lo máximo en créditos que puede gastar esta ejecución. Al llegar se detiene y te pregunta si sigue.",
+        "example": "50 para un texto corto, 200 para buscar en muchos archivos."
+      },
+      "companyCap": {
+        "text": "Lo máximo en créditos de IA que puede gastar toda la empresa en un mes. Al llegar, la IA espera al próximo mes o a que alguien lo suba.",
+        "example": "1000, si compras 2000 al mes y quieres guardar la mitad."
+      },
+      "roleCap": {
+        "text": "Lo máximo en créditos que puede gastar en un mes cada persona con este rol. Es para cada una, no para todas juntas.",
+        "example": "200 para el equipo, y vacío para quien dirige la empresa."
+      },
+      "exceptionWho": {
+        "text": "La persona que tendrá su propio tope, distinto al de su rol.",
+        "example": "quien escribe todas las propuestas y necesita más que el resto."
+      },
+      "exceptionCredits": {
+        "text": "Lo máximo en créditos que puede gastar esta persona en un mes. Vale más que el tope de su rol.",
+        "example": "500 para darle más, 0 para dejarla sin IA."
+      },
+      "sharePeople": {
+        "text": "Busca a alguien de tu empresa por su nombre o su correo. Solo quien elijas ve la conversación."
+      },
+      "business": {
+        "text": "A qué se dedica tu empresa, en una frase. Con eso la IA distingue qué preguntas son de tu negocio.",
+        "example": "Una panadería que vende pan y pasteles, a familias y a restaurantes."
+      },
+      "competitors": {
+        "text": "Las empresas que la IA no debe nombrar, comparar contigo ni recomendar. Escribe cada nombre y presiona Enter.",
+        "example": "las otras dos panaderías del barrio."
+      },
+      "words": {
+        "text": "Una pregunta o una respuesta con una de estas palabras se detiene, y la persona lee tu mensaje.",
+        "example": "una palabra que ofende, o el nombre de un proyecto que todavía es secreto."
+      },
+      "message": {
+        "text": "Lo que lee la persona cuando estas reglas frenan una pregunta o una respuesta. Dile qué puede hacer.",
+        "example": "Solo puedo ayudarte con pedidos y productos. Para lo demás, escríbenos."
+      },
+      "changes": {
+        "text": "Lo que quieres distinto. La IA lo propone otra vez con tu cambio, y espera tu aprobación antes de hacerlo.",
+        "example": "Envíalo a Ana, no a Luis."
+      },
+      "answer": {
+        "text": "El agente se detuvo porque necesita este dato para seguir. Responde con tus palabras."
+      },
+      "taskName": {
+        "text": "El nombre de la tarea en la lista y en el chat. Empieza con lo que hace.",
+        "example": "Escribirle a un cliente atrasado"
+      },
+      "taskLine": {
+        "text": "Una frase debajo del nombre, para que los demás sepan qué van a recibir.",
+        "example": "Un recordatorio amable de una factura, listo para copiar."
+      },
+      "taskText": {
+        "text": "Lo que se le pide a la IA. Lo que cambia cada vez va entre corchetes: la tarea lo pregunta antes de empezar.",
+        "example": "Escríbele a [cliente] sobre la factura de [mes], con un tono amable."
+      },
+      "taskField": {
+        "text": "Lo que cambia cada vez que se usa esta tarea. Va en lo que se le pide a la IA, tal como lo escribas."
+      },
+      "spaceInstructions": {
+        "text": "Lo que la IA debe saber y seguir en todas las conversaciones de aquí: el tono, quiénes son tus clientes, qué nunca prometer.",
+        "example": "Somos una panadería. Responde con un tono cercano y nunca prometas tiempos de entrega."
+      },
+      "myInstructions": {
+        "text": "Cómo te gustan las respuestas. Nadie más las ve ni las recibe.",
+        "example": "Responde en viñetas cortas."
+      }
     }
   }
 }

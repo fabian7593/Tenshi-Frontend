@@ -62,7 +62,14 @@ async function UsageSection({
       {data === null ? (
         <LoadError />
       ) : (
-        <UsageBoard base={base} query={asked} data={data} credits={credits} limit={limit} />
+        <UsageBoard
+          base={base}
+          query={asked}
+          data={data}
+          credits={credits}
+          limit={limit}
+          mine={reach === "mine"}
+        />
       )}
     </div>
   );

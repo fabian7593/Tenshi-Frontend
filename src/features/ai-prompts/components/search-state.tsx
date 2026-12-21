@@ -12,6 +12,7 @@ import {
   Progress,
   toast,
 } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { readSearchAction, rebuildSearchAction } from "../actions/search";
@@ -34,6 +35,7 @@ const POLL_MS = 4000;
 export function SearchState({ initial, mayRebuild }: { initial: SearchView; mayRebuild: boolean }) {
   const t = useTranslations("aiPrompts.search");
   const format = useFormatter();
+  const moment = useMoment();
   const errors = useErrorText();
   const [view, setView] = useState(initial);
   const [asking, setAsking] = useState(false);
@@ -95,7 +97,7 @@ export function SearchState({ initial, mayRebuild }: { initial: SearchView; mayR
             view.finishedAt === null
               ? t("ready.detail")
               : t("ready.since", {
-                  date: format.dateTime(new Date(view.finishedAt), { dateStyle: "medium" }),
+                  date: moment(view.finishedAt, { dateStyle: "medium" }),
                 })
           }
           help={t("ready.help")}

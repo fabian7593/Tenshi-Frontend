@@ -13,6 +13,7 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { saveTaskAction } from "../actions/tasks";
@@ -57,6 +58,7 @@ export function TaskEditor({
   onSaved: () => void;
 }) {
   const t = useTranslations("ai.tasks.editor");
+  const help = useHelp("ai.help");
   const kind = useTranslations("ai.chat.knowledge.kind");
   const errors = useErrorText();
   const [draft, setDraft] = useState<TaskDraft>(() => draftOf(task, text));
@@ -111,7 +113,7 @@ export function TaskEditor({
         }}
         data-testid="task-editor"
       >
-        <Field label={t("name")} required error={problem("title")}>
+        <Field label={t("name")} {...help("taskName", t("name"))} required error={problem("title")}>
           {(control) => (
             <Input
               {...control}
@@ -126,7 +128,7 @@ export function TaskEditor({
             />
           )}
         </Field>
-        <Field label={t("line")}>
+        <Field label={t("line")} {...help("taskLine", t("line"))}>
           {(control) => (
             <Input
               {...control}
@@ -142,6 +144,7 @@ export function TaskEditor({
         </Field>
         <Field
           label={t("text")}
+          {...help("taskText", t("text"))}
           required
           hint={t("textHint")}
           error={problem("text") ?? problem("blanks")}

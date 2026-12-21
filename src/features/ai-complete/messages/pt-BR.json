@@ -6,6 +6,8 @@
     "help": "Escreva o que você precisa com suas palavras e a IA propõe um valor para cada campo. Você decide quais ficam, e nada é salvo até você salvar o formulário.",
     "helpPaid": "Escreva o que você precisa com suas palavras e a IA propõe um valor para cada campo. Você decide quais ficam, e nada é salvo até você salvar o formulário. Cada proposta usa créditos, como uma pergunta no chat, e aqui você vê quantos.",
     "describe": "Descreva o que você precisa",
+    "describeHelp": "Diga como diria a uma pessoa: para que é e para quem. A IA preenche o formulário e você revisa cada coisa antes de salvar.",
+    "describeLabel": "Mais sobre {field}",
     "describeHint": "O que já está escrito no formulário fica, a menos que você peça para mudar.",
     "propose": "Escrever uma proposta",
     "cancel": "Cancelar",

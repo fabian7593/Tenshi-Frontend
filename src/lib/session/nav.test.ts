@@ -100,6 +100,24 @@ describe("filterNav", () => {
     // The tab still closes its own page
     expect(canOpen([company, ...tabs], context, "/org/secret")).toBe(false);
   });
+
+  it("a tab that may stand alone takes the place of the page the person may not open", () => {
+    const closed = entry("models", { href: "/ai", requires: { anyOf: ["x"] } });
+    const usage = entry("usage", { href: "/ai/usage", parent: "models", order: 1 });
+    const prompts = entry("prompts", {
+      href: "/ai/prompts",
+      parent: "models",
+      alone: true,
+      order: 3,
+    });
+    const search = entry("search", { href: "/ai/search", parent: "models", alone: true, order: 4 });
+    const names = (first: NavEntry) =>
+      filterNav([first, usage, prompts, search], makeContext()).flatMap((group) =>
+        group.entries.map((item) => item.id),
+      );
+    expect(names(closed)).toEqual(["prompts"]);
+    expect(names(entry("models", { href: "/ai" }))).toEqual(["models"]);
+  });
 });
 
 describe("splitMobile", () => {

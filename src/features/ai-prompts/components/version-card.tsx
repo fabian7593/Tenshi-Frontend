@@ -1,9 +1,10 @@
 "use client";
 
 import { FlaskConical, Pencil, Plus } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, CardContent, Tabs } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import type { PromptRights } from "../access";
 import { newBlanks, versionOf, type PromptDetail, type PromptVersion } from "../rules";
 import { useVersionStory } from "../use-version-story";
@@ -31,7 +32,7 @@ export function VersionCard({
   onTest: () => void;
 }) {
   const t = useTranslations("aiPrompts.version");
-  const format = useFormatter();
+  const moment = useMoment();
   const story = useVersionStory();
   const [tab, setTab] = useState("changes");
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
@@ -50,10 +51,7 @@ export function VersionCard({
           <h2 className="m-0 text-base font-semibold">{t("title", { version: number })}</h2>
           <VersionBadge prompt={prompt} version={version} />
           <span className="text-[13px] text-muted [overflow-wrap:anywhere]">
-            {story(
-              version,
-              format.dateTime(new Date(version.at), { dateStyle: "medium", timeStyle: "short" }),
-            )}
+            {story(version, moment(version.at, { dateStyle: "medium", timeStyle: "short" }))}
           </span>
         </div>
         {note === null ? null : (

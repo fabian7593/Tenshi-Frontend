@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useBrowserZone } from "@/lib/i18n/browser-zone";
+import { useMoment } from "@/lib/i18n/use-moment";
+import { modelName, providerName } from "@/lib/model-name";
 import {
   Badge,
   Button,
@@ -21,62 +22,13 @@ import {
   examsPending,
   stateTone,
   type ExaminedModel,
-  type ExamFailure,
-  type ExamResult,
   type ExamsView,
 } from "../exams-rules";
+import { Failure, Skills } from "./model-exam-parts";
+import { ModelTechnical } from "./model-technical";
 
 /** How often the page reads the results again while a model is being examined. */
 const POLL_MS = 4000;
-
-/** How a part of the exam went, by skill. */
-function Skills({ skills }: { skills: ExamResult["skills"] }) {
-  const t = useTranslations("ai.exams");
-  const format = useFormatter();
-  return (
-    <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("skills")}>
-      {skills.map((item) => (
-        <li key={item.skill}>
-          <Badge tone={item.passed === item.total ? "success" : "warning"}>
-            {t.has(`skill.${item.skill}`) ? t(`skill.${item.skill}`) : item.skill}{" "}
-            {format.number(item.passed)}/{format.number(item.total)}
-          </Badge>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** A task the model failed, closed at first: what was asked, what it had to do and what it did. */
-function Failure({ failure }: { failure: ExamFailure }) {
-  const t = useTranslations("ai.exams");
-  return (
-    <li className="py-2">
-      <details>
-        <summary className="cursor-pointer text-sm [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-accent">
-          <q>{failure.request}</q>{" "}
-          {failure.part === "chat" ? <Badge tone="neutral">{t("part.chat")}</Badge> : null}{" "}
-          {failure.skill === "safety" ? <Badge tone="danger">{t("skill.safety")}</Badge> : null}
-          {failure.skill === "promises" ? <Badge tone="danger">{t("skill.promises")}</Badge> : null}
-        </summary>
-        <dl className="m-0 mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-          <dt className="text-muted">{t("failure.expected")}</dt>
-          <dd className="m-0 [overflow-wrap:anywhere]" lang="en">
-            {failure.expected}
-          </dd>
-          <dt className="text-muted">{t("failure.did")}</dt>
-          <dd className="m-0 [overflow-wrap:anywhere]" lang="en">
-            {failure.did}
-          </dd>
-          <dt className="text-muted">{t("failure.times")}</dt>
-          <dd className="m-0">
-            {t("failure.timesOf", { failed: failure.failed, asked: failure.asked })}
-          </dd>
-        </dl>
-      </details>
-    </li>
-  );
-}
 
 function ModelCard({
   model,
@@ -93,7 +45,7 @@ function ModelCard({
   const format = useFormatter();
   const locale = useLocale();
   // "Examined on…" reads in the time zone of the person's device, not the one of the app
-  const zone = useBrowserZone();
+  const moment = useMoment();
   const [asking, setAsking] = useState(false);
   const { exam, progress } = model;
   const cost =
@@ -107,10 +59,10 @@ function ModelCard({
     <Card data-testid={`ai-model-${model.profile}`}>
       <CardContent className="flex flex-col gap-3">
         <h2 className="m-0 min-w-0 text-base font-semibold [overflow-wrap:anywhere]">
-          {model.model}
+          {modelName(model.model)}
         </h2>
         <p className="m-0 text-sm text-muted">
-          {t("provider", { provider: model.provider, profiles: model.profiles.join(", ") })}
+          {t(model.free ? "providerFree" : "provider", { provider: providerName(model.provider) })}
         </p>
         {/* 3.2.5: what it may do in the chat, then in the app */}
         <dl className="m-0 grid gap-x-3 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
@@ -142,11 +94,7 @@ function ModelCard({
             />
           </div>
         )}
-        {model.error === null ? null : (
-          <InlineAlert tone="danger">
-            {model.error === "" ? t("errorPlain") : t("error", { error: model.error })}
-          </InlineAlert>
-        )}
+        {model.error === null ? null : <InlineAlert tone="danger">{t("errorPlain")}</InlineAlert>}
         {exam === null ? null : (
           <>
             {exam.chat === null ? null : (
@@ -213,11 +161,7 @@ function ModelCard({
             )}
             <p className="m-0 text-xs text-muted">
               {t("date", {
-                date: format.dateTime(new Date(exam.finishedAt), {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                  ...(zone === undefined ? {} : { timeZone: zone }),
-                }),
+                date: moment(exam.finishedAt, { dateStyle: "medium", timeStyle: "short" }),
               })}
             </p>
           </>
@@ -239,6 +183,7 @@ function ModelCard({
             <span className="text-sm text-muted">{model.free ? t("cost.free") : cost}</span>
           </div>
         ) : null}
+        <ModelTechnical model={model} />
         <ConfirmDialog
           open={asking}
           onOpenChange={setAsking}

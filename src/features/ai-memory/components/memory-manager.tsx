@@ -1,7 +1,7 @@
 "use client";
 
 import { Brain, Pencil, Plus, Trash2 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import {
   Badge,
@@ -16,6 +16,7 @@ import {
   Switch,
   toast,
 } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import type { ErrorView } from "@/lib/api-error";
 import {
   addMemoryAction,
@@ -52,7 +53,7 @@ export function MemoryManager({
   const confirm = useTranslations("aiMemory.confirm");
   const done = useTranslations("aiMemory.done");
   const empty = useTranslations("aiMemory.empty");
-  const format = useFormatter();
+  const moment = useMoment();
   const texts = useMemoryText(initial.limits.maxChars);
   const listTitle = useId();
   const [view, setView] = useState(initial);
@@ -126,7 +127,7 @@ export function MemoryManager({
   };
   const dateOf = (iso: string) => {
     const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? "" : format.dateTime(date, { dateStyle: "medium" });
+    return Number.isNaN(date.getTime()) ? "" : moment(date, { dateStyle: "medium" });
   };
   const addButton = (
     <Button
@@ -209,7 +210,7 @@ export function MemoryManager({
                 data-testid="memory-item"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
-                  <p className="m-0 [overflow-wrap:anywhere]">{item.text}</p>
+                  <p className="m-0 first-letter:uppercase [overflow-wrap:anywhere]">{item.text}</p>
                   <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted">
                     <Badge tone={TONES[item.source]}>{t(`source.${item.source}`)}</Badge>
                     <span>{dateOf(item.updatedAt)}</span>

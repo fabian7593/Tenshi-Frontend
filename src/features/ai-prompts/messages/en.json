@@ -87,6 +87,14 @@
       "rag_answer": {
         "name": "Answer from the files",
         "about": "It answers one question only with the files, and says where it read it."
+      },
+      "ai_memory_extract": {
+        "name": "What to remember about a person",
+        "about": "After an answer, picks what is worth remembering about how the person works. Only when the memory works by itself."
+      },
+      "customer_chat_answer": {
+        "name": "Chat for your customers",
+        "about": "How it answers a visitor of the website of a company, only with the files it chose."
       }
     },
     "dialog": {
@@ -94,14 +102,21 @@
       "newBody": "For a part of your app that the developer connects. After this you write its first version.",
       "edit": "Edit what it is for",
       "key": "Identifier",
-      "keyHelp": "The name the code of the app asks for it by. It cannot change later, so agree on it with the developer.",
+      "developer": "For the developer",
+      "nameWrong": "Write a name.",
+      "nameExample": "Support reply",
+      "nameHelp": "How you will recognize it in the list. Say the job of the AI.",
+      "name": "Name",
+      "keyHelp": "What the code of the app calls it by. It is made from the name; the developer may want another one. It cannot change later.",
       "keyHint": "Lowercase words without spaces, joined with dots.",
       "keyShown": "In the list: {name}",
       "keyWrong": "Use only lowercase letters without accents, numbers, dots and underscores, and start with a letter.",
       "helpLabel": "More about {name}",
       "example": "Example",
       "about": "What it is for",
-      "aboutHint": "One sentence, for who reads the list. Example: answers the messages of support.",
+      "aboutHint": "It shows under the name.",
+      "aboutExample": "It answers the messages of support.",
+      "aboutHelp": "One sentence for who reads the list later and does not know this part of the app.",
       "cancel": "Cancel",
       "create": "Create and write it",
       "save": "Save"
@@ -110,7 +125,7 @@
       "changed": "Another person has just changed which version answers. Look at how it is now and decide again.",
       "gone": "This prompt or this version is no longer there. Go back to the list.",
       "conflict": {
-        "create": "There is already a prompt with this identifier. Use another one.",
+        "create": "There is already a prompt with this name. Use another one.",
         "write": "Another person published this draft, so it can no longer change. Save what you wrote as a new version.",
         "decide": "It cannot be done with the versions as they are now. Reload the page and try again.",
         "preview": "This version cannot be shown now. Reload the page and try again."
@@ -199,6 +214,8 @@
       "changeTitle": "Change the test",
       "body": "A part of the people get it and the rest keep the one of today. Each person always gets the same one.",
       "version": "Version to test",
+      "versionExample": "v3, the one you just wrote with shorter answers.",
+      "versionHelp": "The text that a part of the people will receive. The rest keeps the one of today.",
       "draft": "v{version} (draft)",
       "published": "v{version}",
       "percent": "People who get it, in percent",
@@ -237,16 +254,22 @@
       "model": "Model: before {before}, now {after}",
       "shape": "The form of the answer also changes (the developer decides it).",
       "compare": "Compare with",
+      "compareHelp": "The version to compare with: what was added is marked in one color and what was removed in another.",
       "active": "v{version} (active)",
       "v": "v{version}",
-      "legend": "With − what v{before} said, with + what v{after} says."
+      "legend": "With − what v{before} said, with + what v{after} says.",
+      "helpLabel": "More about {name}",
+      "example": "Example"
     },
     "preview": {
       "body": "Fill in an example and see the text the AI would get. It spends nothing.",
       "noBlanks": "This version has nothing to fill in: the AI gets this text as it is.",
       "goesIn": "It goes where the text says {blank}",
       "show": "See the text",
-      "result": "What the AI would get"
+      "result": "What the AI would get",
+      "sampleHelp": "The app fills this part each time. Write a sample here to read the whole text as the AI would get it.",
+      "helpLabel": "More about {name}",
+      "example": "Example"
     },
     "text": {
       "copy": "Copy the text",
@@ -286,7 +309,9 @@
       "long": "The text is too long: the most is {max, number} characters.",
       "empty": "Write what the AI has to do.",
       "notes": "What you changed",
-      "notesHint": "Optional. It helps to tell the versions apart. Example: shorter answers.",
+      "notesExample": "shorter answers.",
+      "notesHelp": "A few words to tell this version from the others, in the list of versions and in the results.",
+      "notesHint": "Optional.",
       "creativity": "Creativity",
       "creativityHelp": "From 0 to 2. With 0 the AI answers almost the same each time, good for data. With more, it varies and surprises more.",
       "creativityExample": "0 to take a date out of a text, 0.8 to write an ad.",

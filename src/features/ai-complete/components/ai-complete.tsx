@@ -209,7 +209,14 @@ function Ask({
       {outcome?.kind === "failed" ? (
         <InlineAlert tone="danger">{textOf(outcome.view)}</InlineAlert>
       ) : null}
-      <Field label={t("describe")} hint={t("describeHint")}>
+      <Field
+        label={t("describe")}
+        help={t("describeHelp")}
+        example={example}
+        helpLabel={t("describeLabel", { field: t("describe") })}
+        exampleLabel={t("exampleLabel")}
+        hint={t("describeHint")}
+      >
         {(control) => (
           <Textarea
             {...control}
