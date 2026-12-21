@@ -170,6 +170,18 @@ describe("the space on a phone", () => {
 });
 
 describe("AppShell menu", () => {
+  it("brings the entry of this page into sight in a menu longer than the screen", () => {
+    const seen: (string | null)[] = [];
+    // jsdom has no layout: the call is what counts
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this.getAttribute("href"));
+    };
+    navigation.pathname = "/org/members";
+    renderShell(makeProps());
+    expect(new Set(seen)).toEqual(new Set(["/org"]));
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
   it("lists the areas it was given with translated names and marks the current page", () => {
     renderShell(makeProps());
     const sidebar = screen.getByRole("complementary");

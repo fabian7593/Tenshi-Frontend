@@ -4,7 +4,16 @@ import Link from "@/components/ui/link";
 import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { cn, Tooltip } from "@/components/ui";
 import { NAV_FOLDED_COOKIE } from "@/lib/session/cookies";
 import type { ShellEntry, ShellGroup } from "./types";
@@ -74,6 +83,11 @@ export function NavList({
   const t = useTranslations();
   const pathname = usePathname();
   const { folded, toggle } = useContext(NavFoldContext);
+  const list = useRef<HTMLDivElement>(null);
+  // A menu longer than the screen shows where the person is: the entry of this page is never left out of sight
+  useEffect(() => {
+    list.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: "nearest" });
+  }, [pathname]);
   const item = (entry: ShellEntry) => {
     const Icon = iconFor(entry.icon);
     const active = isEntryActive(pathname, entry);
@@ -84,7 +98,7 @@ export function NavList({
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted no-underline transition-[color,background-color,transform] duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 active:translate-y-px motion-reduce:active:translate-y-0",
+          "flex min-h-11 scroll-my-14 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted no-underline transition-[color,background-color,transform] duration-[var(--duration)] hover:bg-surface-hover hover:text-text active:bg-surface-2 active:translate-y-px motion-reduce:active:translate-y-0",
           collapsed && "justify-center",
           active &&
             "bg-accent-soft text-text shadow-[inset_2px_0_0_var(--accent)] hover:bg-accent-soft hover:text-text",
@@ -107,7 +121,7 @@ export function NavList({
     );
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div ref={list} className="flex flex-col gap-5">
       {groups.map((group) => {
         const headingId = `nav-area-${group.area}`;
         return (
