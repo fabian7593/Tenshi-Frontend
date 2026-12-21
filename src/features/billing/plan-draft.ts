@@ -166,15 +166,20 @@ export function draftIssues(draft: PlanDraft, creating: boolean): ApiIssue[] {
       issues.push(issue(field, "invalid"));
   }
   const metrics = draft.limits.map(metricOf);
-  const badLimit = draft.limits.some(
-    (row, index) => !KEY.test(metrics[index] ?? "") || readWhole(row.limit, 0, LIMIT_MAX) === null,
-  );
-  if (badLimit) issues.push(issue("limits", "invalid"));
+  // Each limit has its own field, so the problem goes beside it; a name that could not be one is of the whole list
+  if (metrics.some((metric) => !KEY.test(metric))) issues.push(issue("limits", "invalid"));
   else if (new Set(metrics).size !== metrics.length) issues.push(issue("limits", "duplicate"));
-  const badCredit = draft.credits.some(
-    (row) => !KEY.test(row.type.trim()) || readWhole(row.credits, 0, 2 ** 31) === null,
-  );
-  if (badCredit) issues.push(issue("credits", "invalid"));
+  for (const [index, row] of draft.limits.entries())
+    if (readWhole(row.limit, 0, LIMIT_MAX) === null)
+      issues.push(
+        issue(`limits.${metrics[index] ?? ""}`, row.limit.trim() === "" ? "required" : "invalid"),
+      );
+  // A kind of credit left empty is one the plan does not give
+  for (const row of draft.credits)
+    if (row.credits.trim() !== "" && readWhole(row.credits, 0, 2 ** 31) === null)
+      issues.push(issue(`credits.${row.type.trim()}`, "invalid"));
+  if (draft.credits.some((row) => !KEY.test(row.type.trim())))
+    issues.push(issue("credits", "invalid"));
   else if (new Set(draft.credits.map((row) => row.type.trim())).size !== draft.credits.length)
     issues.push(issue("credits", "duplicate"));
   if (draft.features.some((feature) => !KEY.test(feature)))
@@ -198,7 +203,7 @@ export function planBody(draft: PlanDraft, creating: boolean): Record<string, un
   // The backend sets what is kept and owed of every credit at once: the ones the editor does not show go back as they were
   const rollover: Record<string, number> = {};
   const overage: Record<string, number> = {};
-  for (const row of draft.credits) {
+  for (const row of draft.credits.filter((item) => item.credits.trim() !== "")) {
     const type = row.type.trim();
     credits[type] = Number(row.credits);
     if (Number(row.credits) > 0 && (row.rollover ?? 0) > 0) rollover[type] = row.rollover ?? 0;
@@ -230,6 +235,7 @@ export function previewOf(
   draft: PlanDraft,
   prices: readonly PriceView[],
   currency: string,
+  names?: PlanView["names"],
 ): PlanView {
   return {
     id: 0,
@@ -267,5 +273,6 @@ export function previewOf(
     activeSubscribers: 0,
     trialSubscribers: 0,
     translations: {},
+    ...(names === undefined ? {} : { names }),
   };
 }

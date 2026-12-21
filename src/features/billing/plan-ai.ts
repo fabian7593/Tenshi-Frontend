@@ -13,7 +13,17 @@ export const AI_CREDIT = "ai";
 /** The feature of the advanced level. */
 export const ADVANCED_FEATURE = "ai_advanced";
 /** The pieces a plan may have to include (`AI.PLAN_FEATURES` of the backend); each one is the feature `ai_<piece>`. */
-export const AI_PLAN_PIECES = ["attachments", "agents", "complete", "search", "share"] as const;
+export const AI_PLAN_PIECES = [
+  "attachments",
+  "agents",
+  "tasks",
+  "complete",
+  "search",
+  "web",
+  "reports",
+  "share",
+  "instructions",
+] as const;
 export type AiPlanPiece = (typeof AI_PLAN_PIECES)[number];
 /** The limits of the sources (the module rag); without one, there is no such limit. */
 export const RAG_DOCUMENTS = "rag.documents";

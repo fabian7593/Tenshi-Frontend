@@ -39,12 +39,22 @@ export const planWire = z.object({
   currency: z.string(),
   prices: z.array(priceWire),
   features: z.array(z.string()),
-  limits: z.array(z.object({ metric: z.string(), limit: z.number(), period: limitPeriodWire })),
+  // Backend 2.1, phase 5: the names of what the modules declare, in the language of the request
+  feature_names: z.record(z.string(), z.string()).optional(),
+  limits: z.array(
+    z.object({
+      metric: z.string(),
+      limit: z.number(),
+      period: limitPeriodWire,
+      name: z.string().nullish(),
+    }),
+  ),
   // Backend 3.1.3: the most unused credits kept for the next period, and the most used and paid at the end of it
   credits: z.array(
     z.object({
       type: z.string(),
       credits: z.number(),
+      name: z.string().nullish(),
       rollover_max: z.number().optional(),
       overage_max: z.number().optional(),
     }),
@@ -75,6 +85,13 @@ export function toPriceView(wire: PriceWire): PriceView {
   };
 }
 
+const namesOf = (
+  pairs: readonly (readonly [string, string | null | undefined])[],
+): Record<string, string> =>
+  Object.fromEntries(
+    pairs.flatMap(([code, name]) => (name === null || name === undefined ? [] : [[code, name]])),
+  );
+
 export function toPlanView(wire: PlanWire): PlanView {
   return {
     id: wire.id,
@@ -86,7 +103,7 @@ export function toPlanView(wire: PlanWire): PlanView {
     status: wire.status ?? "active",
     prices: wire.prices.map(toPriceView),
     features: wire.features,
-    limits: wire.limits,
+    limits: wire.limits.map(({ metric, limit, period }) => ({ metric, limit, period })),
     credits: wire.credits.map((credit) => ({
       type: credit.type,
       credits: credit.credits,
@@ -96,6 +113,11 @@ export function toPlanView(wire: PlanWire): PlanView {
     activeSubscribers: wire.active_subscribers ?? 0,
     trialSubscribers: wire.trial_subscribers ?? 0,
     translations: wire.translations ?? {},
+    names: {
+      features: wire.feature_names ?? {},
+      limits: namesOf(wire.limits.map((limit) => [limit.metric, limit.name])),
+      credits: namesOf(wire.credits.map((credit) => [credit.type, credit.name])),
+    },
   };
 }
 

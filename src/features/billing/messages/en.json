@@ -666,7 +666,11 @@
         "members": "people",
         "client_workspaces": "client workspaces",
         "exports_per_month": "exports",
-        "rag": { "documents": "files in your sources", "storage_mb": "MB of files" }
+        "rag": {
+          "documents": "files in your sources",
+          "storage_mb": "MB of files"
+        },
+        "customer_chat_conversations_per_month": "conversations in the chat of your website"
       },
       "features": {
         "branding": "Your logo and colors",
@@ -679,10 +683,19 @@
         "ai_search": "Search by meaning",
         "ai_share": "Conversations shared with your company",
         "webhooks": "Send events to your other tools (webhooks)",
-        "customer_chat": "A chat for your customers on your website"
+        "customer_chat": "A chat for your customers on your website",
+        "ai_tasks": "Tasks the AI does from a card",
+        "ai_web": "AI answers with the web",
+        "ai_reports": "Reports you ask for in your own words",
+        "ai_instructions": "Your own instructions for the AI"
       },
       "saving": "Save {percent}% · {price} a month",
-      "savingPerson": "Save {percent}% · {price} per person a month"
+      "savingPerson": "Save {percent}% · {price} per person a month",
+      "limitOf": {
+        "uploads": {
+          "max_file_mb": "Files of up to {amount} MB"
+        }
+      }
     },
     "plans": {
       "title": "Plans",
@@ -726,7 +739,7 @@
     "editor": {
       "newTitle": "New plan",
       "newBody": "Name it, set what it includes and, if you want, its first price. You see the card as visitors will.",
-      "editBody": "Code: {code}",
+      "editBody": "What you change also counts for whoever already has this plan.",
       "archivedBody": "This plan is archived: it is not sold any more and takes no new prices.",
       "readOnly": "You can look at this plan but not change it.",
       "created": "Plan created",
@@ -748,18 +761,18 @@
         "title": "Basics",
         "name": "Name",
         "code": "Code",
-        "codeHint": "Lower case letters, digits, - or _. It never changes after the plan is created.",
+        "codeHint": "It comes out of the name; you do not need to change it. After the plan is created it stays the same.",
         "codeFixed": "The code never changes: subscriptions and payments keep it.",
         "description": "Description",
         "public": "Shown on the price page",
         "publicHint": "A plan that is not shown can still be given by hand or reached by its code.",
         "default": "The plan everybody starts with",
-        "defaultHint": "People without a subscription have this plan. Only one plan is the default."
+        "defaultHint": "People without a subscription have this plan. Only one plan is the default.",
+        "technical": "Technical details"
       },
       "limits": {
         "title": "Limits",
         "body": "How much the plan allows of each thing.",
-        "empty": "No other limits.",
         "name": "What is limited",
         "amount": "Limit",
         "period": "Per",
@@ -769,28 +782,57 @@
           "month": "Month",
           "lifetime": "In total"
         },
-        "remove": "Remove limit",
-        "add": "Add another limit",
         "members": "People per company",
         "membersHint": "Empty: no maximum.",
         "clientWorkspaces": "Client workspaces",
-        "clientWorkspacesHint": "Empty: it is not a plan for agencies."
+        "clientWorkspacesHint": "Empty: it is not a plan for agencies.",
+        "named": {
+          "day": "{name} per day",
+          "week": "{name} per week",
+          "month": "{name} per month",
+          "lifetime": "{name}"
+        },
+        "whenEmpty": {
+          "unlimited": "Empty: no limit.",
+          "none": "Empty: the plan does not include it.",
+          "default": "Empty: {value}, the usual value of the app."
+        },
+        "off": "Your app has this turned off now: it changes nothing until it is turned on.",
+        "more": "More limits",
+        "own": {
+          "title": "Of your app",
+          "kept": "Limits this plan already had. Only whoever programs your app knows what each one does.",
+          "add": "Add a limit of your app that is not on the list",
+          "body": "Only if whoever programs your app asked for it: they tell you the name.",
+          "button": "Add the limit",
+          "amountMissing": "Say how many too."
+        },
+        "removeNamed": "Remove {name}"
       },
       "features": {
         "title": "Features",
-        "body": "What the plan unlocks. Each one is a name your app checks.",
-        "hint": "Type a name and press Enter, for example priority_matching.",
-        "placeholder": "Add a feature",
-        "remove": "Remove {name}"
+        "body": "What whoever pays this plan can use. Turn on what it includes.",
+        "off": "Your app has this turned off now: it changes nothing until it is turned on.",
+        "own": {
+          "title": "Of your app",
+          "unknown": "Only whoever programs your app knows what it opens.",
+          "add": "Add a feature of your app that is not on the list",
+          "body": "Only if whoever programs your app asked for it: they tell you the name.",
+          "name": "Name of the feature",
+          "button": "Add the feature",
+          "wrong": "Write it as they gave it to you: it starts with a letter, with no spaces or accents."
+        }
       },
       "credits": {
         "title": "Other credits",
         "body": "Only if your app sells something else by credits, for example SMS. The ones of the AI are in the section above.",
-        "empty": "None: most plans do not need them.",
         "type": "Kind of credit",
-        "amount": "Credits",
-        "remove": "Remove credits",
-        "add": "Add credits"
+        "noneHint": "Empty: the plan does not give them.",
+        "own": {
+          "add": "Your app sells something else by credits",
+          "body": "Whoever programs your app tells you the name of the credit.",
+          "button": "Add this kind of credit"
+        }
       },
       "ai": {
         "title": "Artificial intelligence",
@@ -813,14 +855,22 @@
           "agents": "Agents",
           "complete": "Complete with AI",
           "search": "Search by meaning",
-          "share": "Share conversations"
+          "share": "Share conversations",
+          "tasks": "Tasks with cards",
+          "web": "Answers from the web",
+          "reports": "Reports asked in words",
+          "instructions": "Its own instructions for the AI"
         },
         "pieceHint": {
           "attachments": "Attach files to a conversation so the AI reads them.",
           "agents": "Agents that work on their own and ask before anything important.",
           "complete": "The button that fills a form from a short description.",
           "search": "Ctrl+K finds what you mean, not only the exact words.",
-          "share": "Share a conversation with the company, read only."
+          "share": "Share a conversation with the company, read only.",
+          "tasks": "The person fills in a card and the AI delivers the finished work.",
+          "web": "The chat searches the internet and says where each thing comes from.",
+          "reports": "Ask about the data in your own words and get a chart or a table.",
+          "instructions": "The company and each person write how they want the AI to answer."
         },
         "risk": {
           "title": "Can this plan lose money?",
@@ -1495,7 +1545,7 @@
           "text": "When the count starts again: each day, week or month. “In total” never starts again."
         },
         "features": {
-          "text": "A part of your app that only the plans with this name open. The others see it with the offer to change plan. It is the name your code asks for.",
+          "text": "The name whoever programs your app gave to a part of it. Only the plans that have it open that part; the others see it with the offer to change plans.",
           "example": "priority_support"
         },
         "creditType": {
@@ -1548,6 +1598,19 @@
         },
         "share": {
           "text": "The rest of the company reads the conversation, with its answers. They do not write in it: to go on, each one makes a copy."
+        },
+        "tasks": {
+          "text": "Ready-made cards for jobs that repeat, such as a reply to a customer or a summary. Each one asks for a few details and shows the credits it will spend."
+        },
+        "web": {
+          "text": "The person turns it on in the chat when the question is about something recent. Each answer lists the pages it used. It spends more credits than a normal question."
+        },
+        "reports": {
+          "text": "Only over the data the person may already see. The result can be saved and opened again.",
+          "example": "“Sales by month this year”"
+        },
+        "instructions": {
+          "text": "For example the tone, the words of the business or what the AI should never promise. They count in every question."
         }
       },
       "price": {

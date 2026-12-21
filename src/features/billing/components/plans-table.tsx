@@ -84,7 +84,9 @@ export function PlansTable({
           <Link href={`/platform/plans/${row.id}`} className="truncate font-semibold">
             {row.name}
           </Link>
-          <span className="truncate text-xs text-muted">{row.code}</span>
+          {row.description === null ? null : (
+            <span className="truncate text-xs text-muted">{row.description}</span>
+          )}
         </span>
       ),
     },

@@ -26,6 +26,16 @@ const price = (patch: Partial<PriceDraft>): PriceDraft => ({
 });
 
 describe("draftIssues", () => {
+  it("each wrong limit is told on its own, and a credit left empty is not sent", () => {
+    const wrong = { ...valid, limits: [{ name: "exports", period: "month" as const, limit: "" }] };
+    expect(draftIssues(wrong, true)).toEqual([
+      { field: "limits.exports_per_month", code: "required" },
+    ]);
+    const empty = { ...valid, credits: [{ type: "sms", credits: "" }] };
+    expect(draftIssues(empty, true)).toEqual([]);
+    expect(planBody(empty, true).credits).toEqual({});
+  });
+
   it("accepts a complete plan", () => {
     expect(draftIssues(valid, true)).toEqual([]);
   });

@@ -11,10 +11,11 @@ import { SUBSCRIPTIONS_TABLE } from "./admin-rules";
 import { PlanEditor } from "./components/plan-editor";
 import { PlansTable } from "./components/plans-table";
 import { SubscriptionsTable } from "./components/subscriptions-table";
-import { getPlan, listPlans } from "./dal/plans";
+import { getPlan, getPlanOptions, listPlans } from "./dal/plans";
 import { listSubscriptions } from "./dal/subscriptions-admin";
 import { PLANS_TABLE } from "./list-rules";
 import { AI_PLAN_PIECES } from "./plan-ai";
+import { NO_OPTIONS } from "./plan-options";
 import { loadPlanChoices } from "./plan-choices";
 
 const HREF = "/platform/plans";
@@ -127,7 +128,8 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
   const aiOn = hasModule(context, "ai");
   const creditsOn = hasModule(context, "credits");
   // The AI of a plan (phase 3): the pieces sold by plan, and the margins (only the super admin; 409 without credits)
-  const [saas, capabilities, features, margins] = await Promise.all([
+  const [options, saas, capabilities, features, margins] = await Promise.all([
+    getPlanOptions(session),
     loadSaas(),
     loadCapabilities(),
     aiOn ? getAiFeatures(session) : Promise.resolve(null),
@@ -153,7 +155,7 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
     <>
       <PageHeader
         title={title}
-        description={plan === null ? t("newBody") : t("editBody", { code: plan.code })}
+        description={plan === null ? t("newBody") : t("editBody")}
         crumbs={await pageCrumbs(HREF, title)}
       />
       {plan?.status === "archived" ? (
@@ -166,6 +168,7 @@ export async function PlanEditorPage({ id }: { id: string | null }) {
         ai={ai}
         seats={!saas.companies ? "none" : saas.seats ? "on" : "off"}
         agencies={saas.companies && saas.subAccounts}
+        options={options.ok ? options.value : NO_OPTIONS}
         languages={capabilityList(capabilities, "languages")}
         can={{
           create: can(context, "plan.create"),

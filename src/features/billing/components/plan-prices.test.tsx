@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
 import type { MarginsView } from "../plan-ai";
+import { NO_OPTIONS } from "../plan-options";
 import type { PlanView, PriceView } from "../plan-rules";
 import { keepUnsold } from "../unsold-price";
 
@@ -64,6 +65,7 @@ const draw = (value: PlanView | null, money: MarginsView = margins()) =>
       }}
       seats="on"
       agencies={false}
+      options={NO_OPTIONS}
       languages={["en"]}
       can={{ create: true, update: true, priceCreate: true, priceUpdate: true }}
     />,

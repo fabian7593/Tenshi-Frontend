@@ -2,6 +2,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import type { PlanOptions } from "../plan-options";
 import type { PlanView, PriceView } from "../plan-rules";
 
 const { savePrice, refresh } = vi.hoisted(() => ({ savePrice: vi.fn(), refresh: vi.fn() }));
@@ -48,6 +49,40 @@ const plan = (patch: Partial<PlanView> = {}): PlanView => ({
   translations: {},
   ...patch,
 });
+const known = { description: "What it does.", declared: true, available: true };
+const options: PlanOptions = {
+  groups: [
+    { key: "company", name: "The company and its brand" },
+    { key: "app", name: "Of your app" },
+  ],
+  features: [
+    { code: "branding", name: "Its logo and its colors", group: "company", ...known },
+    { code: "custom_domain", name: "Its own domain", group: "company", ...known, available: false },
+  ],
+  limits: [
+    {
+      metric: "exports_per_month",
+      period: "month",
+      name: "Exports",
+      group: "app",
+      ...known,
+      whenEmpty: "unlimited",
+      defaultValue: null,
+      max: null,
+    },
+    {
+      metric: "uploads.max_file_mb",
+      period: "lifetime",
+      name: "Largest file, in MB",
+      group: "files",
+      ...known,
+      whenEmpty: "default",
+      defaultValue: 25,
+      max: null,
+    },
+  ],
+  credits: [],
+};
 const draw = (value: PlanView | null, agencies = true) =>
   renderIntl(
     <PlanEditor
@@ -57,6 +92,7 @@ const draw = (value: PlanView | null, agencies = true) =>
       ai={{ pieces: [], ragOn: true, margins: null }}
       seats="on"
       agencies={agencies}
+      options={options}
       languages={["en"]}
       can={{ create: true, update: true, priceCreate: true, priceUpdate: true }}
     />,
@@ -72,9 +108,58 @@ describe("the fields of a plan (3.1.27)", () => {
     draw(plan());
     expect(screen.getByTestId("plan-limit-members")).toHaveValue("10");
     expect(screen.getByTestId("plan-limit-clientWorkspaces")).toHaveValue("3");
-    expect(screen.getAllByTestId("limit-row")).toHaveLength(1);
+    expect(screen.queryByTestId("limit-row")).toBeNull();
+    expect(screen.getByTestId("plan-limit-exports_per_month")).toHaveValue("50");
+    expect(screen.getByLabelText("Exports per month")).toBeInTheDocument();
     fireEvent.change(screen.getByTestId("plan-limit-members"), { target: { value: "25" } });
     expect(screen.getByTestId("price-includes")).toHaveTextContent("Up to 25 people");
+  });
+
+  it("nobody types a code: the features are a list with switches, and what they do is written", () => {
+    draw(plan({ features: ["old_reports"] }));
+    const card = screen.getByTestId("price-includes");
+    expect(screen.getByTestId("feature-branding")).toHaveTextContent("What it does.");
+    // Off in the app and not in this plan: it would change nothing, so it is not offered
+    expect(screen.queryByTestId("feature-custom_domain")).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Its logo and its colors" }));
+    expect(card).toHaveTextContent("Your logo and colors");
+    // One the plan already had and nobody declares stays, apart, until somebody turns it off
+    expect(screen.getByTestId("features-app")).toHaveTextContent("Old reports");
+    fireEvent.click(screen.getByRole("switch", { name: "Old reports" }));
+    expect(card).not.toHaveTextContent("Old reports");
+  });
+
+  it("one of the app that nobody declared can still be added, folded, and a wrong name is told beside it", () => {
+    draw(plan());
+    fireEvent.change(screen.getByTestId("own-feature"), { target: { value: "with spaces" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add the feature" }));
+    expect(screen.getByText(/It starts with a letter|it starts with a letter/)).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("own-feature"), { target: { value: "priority_matching" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add the feature" }));
+    expect(screen.getByRole("switch", { name: "Priority matching" })).toBeChecked();
+    fireEvent.change(screen.getByTestId("own-credit"), { target: { value: "sms" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add this kind of credit" }));
+    fireEvent.change(screen.getByTestId("plan-credit-sms"), { target: { value: "100" } });
+    expect(screen.getByTestId("price-includes")).toHaveTextContent("100 Sms credits");
+    // Erasing the number to write another one never takes the field away
+    fireEvent.change(screen.getByTestId("plan-credit-sms"), { target: { value: "" } });
+    expect(screen.getByTestId("plan-credit-sms")).toBeInTheDocument();
+  });
+
+  it("an empty limit says what it means, and a wrong one is told beside its field", () => {
+    draw(plan({ limits: [] }));
+    expect(screen.getByText("Empty: 25, the usual value of the app.")).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("plan-limit-exports_per_month"), {
+      target: { value: "many" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save plan" }));
+    expect(screen.getByLabelText("Exports per month")).toHaveAccessibleDescription(/not valid/);
+  });
+
+  it("the code of a new plan comes out of its name", () => {
+    draw(null);
+    fireEvent.change(screen.getByLabelText("Name", { exact: false, selector: "[name=name]" }), { target: { value: "Plan Básico" } });
+    expect(screen.getByLabelText("Code", { selector: "[name=code]" })).toHaveValue("plan-basico");
   });
 
   it("an app without agencies does not ask for client workspaces, unless the plan already has them", () => {

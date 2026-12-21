@@ -29,6 +29,7 @@ import {
   type PlanDraft,
   type PriceDraft,
 } from "../plan-draft";
+import { namesOf, type PlanOptions } from "../plan-options";
 import type { PlanView } from "../plan-rules";
 import { EMPTY_TERMS, termPrices, termsWrong } from "../term-rules";
 import { keepUnsold } from "../unsold-price";
@@ -36,7 +37,9 @@ import type { SeatPricing } from "./charge-field";
 import { FormSection } from "./form-section";
 import { PlanAi } from "./plan-ai";
 import { PlanBasics } from "./plan-basics";
-import { PlanCredits, PlanFeatures, PlanLimits } from "./plan-limits";
+import { PlanCredits } from "./plan-credits";
+import { PlanFeatures } from "./plan-features";
+import { PlanLimits } from "./plan-limits";
 import { PlanPreview } from "./plan-preview";
 import { PriceFields } from "./price-fields";
 import { PricesSection } from "./prices-section";
@@ -64,6 +67,7 @@ export function PlanEditor({
   ai,
   seats,
   agencies,
+  options,
   languages,
   can,
 }: {
@@ -77,6 +81,8 @@ export function PlanEditor({
   seats: SeatPricing;
   /** The app has agencies: a plan can give workspaces for their clients. */
   agencies: boolean;
+  /** What a plan can include, by name: the lists of the sections. */
+  options: PlanOptions;
   /** The active languages of the platform: the name and the description can be written in each one. */
   languages: readonly string[];
   can: EditorPermissions;
@@ -111,7 +117,12 @@ export function PlanEditor({
   const first = typed?.ok === true ? [typed.preview] : [];
   const sold = plan?.prices ?? first;
   const discounts = termPrices({ prices: sold }, terms);
-  const preview = previewOf(draft, plan?.prices ?? [...first, ...discounts], currency);
+  const preview = previewOf(
+    draft,
+    plan?.prices ?? [...first, ...discounts],
+    currency,
+    namesOf(options),
+  );
   const people = readWhole(draft.members, 1, LIMIT_MAX);
 
   const save = () => {
@@ -183,10 +194,11 @@ export function PlanEditor({
               onChange={setDraft}
               issues={issues}
               shows={{ people: seats === "on", agencies }}
+              options={options}
             />
           </FormSection>
           <FormSection id="features" title={t("features.title")} description={t("features.body")}>
-            <PlanFeatures draft={draft} onChange={setDraft} issues={issues} />
+            <PlanFeatures draft={draft} onChange={setDraft} issues={issues} options={options} />
           </FormSection>
           {ai === null ? null : (
             <FormSection id="ai" title={t("ai.title")} description={t("ai.body")}>
@@ -206,7 +218,7 @@ export function PlanEditor({
           )}
           {creditsOn ? (
             <FormSection id="credits" title={t("credits.title")} description={t("credits.body")}>
-              <PlanCredits draft={draft} onChange={setDraft} issues={issues} />
+              <PlanCredits draft={draft} onChange={setDraft} issues={issues} options={options} />
             </FormSection>
           ) : null}
           {plan !== null ? (

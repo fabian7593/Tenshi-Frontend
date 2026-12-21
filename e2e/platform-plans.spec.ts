@@ -52,7 +52,8 @@ test.describe("the plans of the platform", () => {
     await page.getByRole("link", { name: "New plan" }).click();
     await expect(page).toHaveURL(/\/platform\/plans\/new$/);
     await page.getByLabel("Name", { exact: true }).fill("Starter");
-    await page.getByLabel("Code", { exact: true }).fill("starter");
+    // The code comes out of the name: nobody has to write it
+    await expect(page.getByLabel("Code", { exact: true })).toHaveValue("starter");
     await page.getByLabel("Description", { exact: true }).fill("A small plan to begin with.");
     // The amount is typed in decimals; the screen shows what it will be stored as, and the card previews it
     await page.getByLabel("Amount", { exact: true }).fill("5.50");
@@ -77,7 +78,6 @@ test.describe("the plans of the platform", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/plans/new");
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Terms");
-    await page.getByRole("textbox", { name: "Code" }).fill("terms");
     await page.getByTestId("plan-limit-members").fill("8");
     await page.getByRole("textbox", { name: "Amount" }).fill("10");
     await page.getByTestId("term-6").fill("10");
@@ -121,6 +121,7 @@ test.describe("the plans of the platform", () => {
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/plans/new");
     await page.getByLabel("Name", { exact: true }).fill("Another Pro");
+    await page.getByText("Technical details").click();
     await page.getByLabel("Code", { exact: true }).fill("pro");
     await page.getByRole("button", { name: "Create plan" }).click();
     await expect(page.getByText(/A plan with this code already exists/)).toBeVisible();
@@ -247,7 +248,6 @@ test.describe("the plans of the platform", () => {
 
     await open(page, "/platform/plans/new");
     await page.getByLabel("Name", { exact: true }).fill("Crew");
-    await page.getByLabel("Code", { exact: true }).fill("crew");
     await page.getByLabel("Amount", { exact: true }).fill("7");
     await page.getByRole("radio", { name: /^Per person/ }).check();
     const preview = page.getByRole("complementary", { name: "Preview" });

@@ -666,7 +666,11 @@
         "members": "人员",
         "client_workspaces": "客户空间",
         "exports_per_month": "导出",
-        "rag": { "documents": "资料来源文件", "storage_mb": "MB 文件空间" }
+        "rag": {
+          "documents": "资料来源文件",
+          "storage_mb": "MB 文件空间"
+        },
+        "customer_chat_conversations_per_month": "次网站聊天对话"
       },
       "features": {
         "branding": "你的 Logo 和颜色",
@@ -679,10 +683,19 @@
         "ai_search": "按含义搜索",
         "ai_share": "与公司分享对话",
         "webhooks": "向你的其他工具发送事件（Webhook）",
-        "customer_chat": "在你的网站上为客户提供聊天"
+        "customer_chat": "在你的网站上为客户提供聊天",
+        "ai_tasks": "AI 根据卡片完成任务",
+        "ai_web": "AI 结合网络回答",
+        "ai_reports": "用自己的话请求报表",
+        "ai_instructions": "你自己的 AI 指示"
       },
       "saving": "节省 {percent}% · 每月 {price}",
-      "savingPerson": "节省 {percent}% · 每人每月 {price}"
+      "savingPerson": "节省 {percent}% · 每人每月 {price}",
+      "limitOf": {
+        "uploads": {
+          "max_file_mb": "单个文件最大 {amount} MB"
+        }
+      }
     },
     "plans": {
       "title": "套餐",
@@ -726,7 +739,7 @@
     "editor": {
       "newTitle": "新建套餐",
       "newBody": "为它命名，设置包含的内容，如有需要再设置第一个价格。你会看到与访客相同的卡片。",
-      "editBody": "代码：{code}",
+      "editBody": "你的更改也会对已使用此套餐的人生效。",
       "archivedBody": "此套餐已归档：不再销售，也不能添加新价格。",
       "readOnly": "你可以查看此套餐，但不能更改。",
       "created": "套餐已创建",
@@ -748,18 +761,18 @@
         "title": "基本信息",
         "name": "名称",
         "code": "代码",
-        "codeHint": "小写字母、数字、- 或 _。套餐创建后无法更改。",
+        "codeHint": "根据名称自动生成，无需修改。创建套餐后不再改变。",
         "codeFixed": "代码永远不会改变：订阅和付款会保留它。",
         "description": "描述",
         "public": "在价格页面显示",
         "publicHint": "未显示的套餐仍可手动授予，或通过代码访问。",
         "default": "所有人起始使用的套餐",
-        "defaultHint": "没有订阅的人使用此套餐。只能有一个默认套餐。"
+        "defaultHint": "没有订阅的人使用此套餐。只能有一个默认套餐。",
+        "technical": "技术细节"
       },
       "limits": {
         "title": "限额",
         "body": "套餐对每一项的允许数量。",
-        "empty": "没有其他限制。",
         "name": "限制对象",
         "amount": "限额",
         "period": "每",
@@ -769,28 +782,57 @@
           "month": "月",
           "lifetime": "总计"
         },
-        "remove": "移除限额",
-        "add": "添加其他限制",
         "members": "每家公司的人数",
         "membersHint": "留空：无上限。",
         "clientWorkspaces": "客户工作区",
-        "clientWorkspacesHint": "留空：不是代理商套餐。"
+        "clientWorkspacesHint": "留空：不是代理商套餐。",
+        "named": {
+          "day": "{name}（每天）",
+          "week": "{name}（每周）",
+          "month": "{name}（每月）",
+          "lifetime": "{name}"
+        },
+        "whenEmpty": {
+          "unlimited": "留空：无限制。",
+          "none": "留空：套餐不包含此项。",
+          "default": "留空：{value}，应用的常规值。"
+        },
+        "off": "你的应用目前已关闭此功能：开启之前不会有任何变化。",
+        "more": "更多限制",
+        "own": {
+          "title": "你的应用",
+          "kept": "此套餐原有的限制。只有开发你应用的人知道每一项的作用。",
+          "add": "添加列表中没有的应用限制",
+          "body": "仅在开发你应用的人要求时使用：由对方告诉你名称。",
+          "button": "添加限制",
+          "amountMissing": "请同时填写数量。"
+        },
+        "removeNamed": "移除{name}"
       },
       "features": {
         "title": "功能",
-        "body": "套餐解锁的功能。每一项都是你的应用会检查的名称。",
-        "hint": "输入名称并按 Enter，例如 priority_matching。",
-        "placeholder": "添加功能",
-        "remove": "移除 {name}"
+        "body": "付费使用此套餐的人可以使用的功能。开启套餐包含的项目。",
+        "off": "你的应用目前已关闭此功能：开启之前不会有任何变化。",
+        "own": {
+          "title": "你的应用",
+          "unknown": "只有开发你应用的人知道它会开启什么。",
+          "add": "添加列表中没有的应用功能",
+          "body": "仅在开发你应用的人要求时使用：由对方告诉你名称。",
+          "name": "功能名称",
+          "button": "添加功能",
+          "wrong": "请按对方提供的填写：以字母开头，不含空格。"
+        }
       },
       "credits": {
         "title": "其他积分",
         "body": "仅当应用按积分出售其他内容（如短信）时使用。AI 积分在上方部分。",
-        "empty": "无：大多数套餐不需要。",
         "type": "积分类型",
-        "amount": "积分",
-        "remove": "移除积分",
-        "add": "添加积分"
+        "noneHint": "留空：套餐不提供。",
+        "own": {
+          "add": "你的应用用积分出售其他内容",
+          "body": "积分名称由开发你应用的人提供。",
+          "button": "添加此类积分"
+        }
       },
       "ai": {
         "title": "人工智能",
@@ -813,14 +855,22 @@
           "agents": "智能体",
           "complete": "用 AI 填写",
           "search": "按含义搜索",
-          "share": "分享对话"
+          "share": "分享对话",
+          "tasks": "任务卡片",
+          "web": "来自网络的回答",
+          "reports": "用文字请求的报表",
+          "instructions": "自己的 AI 指示"
         },
         "pieceHint": {
           "attachments": "在对话中附加文件，让 AI 读取。",
           "agents": "自主工作、重要事项先征求同意的智能体。",
           "complete": "根据简短描述填写表单的按钮。",
           "search": "Ctrl+K 按你的意思查找，而不只是匹配原词。",
-          "share": "以只读方式与公司分享对话。"
+          "share": "以只读方式与公司分享对话。",
+          "tasks": "用户填写卡片，AI 交付完成的工作。",
+          "web": "聊天会搜索互联网并注明出处。",
+          "reports": "用自己的话询问数据，得到图表或表格。",
+          "instructions": "公司和每个人写下希望 AI 如何回答。"
         },
         "risk": {
           "title": "这个套餐会亏钱吗？",
@@ -1495,7 +1545,7 @@
           "text": "何时重新计数：每天、每周或每月。“总计”不会重新计数。"
         },
         "features": {
-          "text": "只有包含此名称的套餐才能使用的应用功能。其他套餐会看到更换套餐的提示。这是代码查询的名称。",
+          "text": "开发你应用的人为应用某一部分起的名称。只有包含它的套餐才能打开该部分；其他套餐会看到更换套餐的提示。",
           "example": "priority_support"
         },
         "creditType": {
@@ -1548,6 +1598,19 @@
         },
         "share": {
           "text": "公司其他成员可以阅读对话及其回答，但不能在其中写入。要继续，每个人需自己创建副本。"
+        },
+        "tasks": {
+          "text": "用于重复工作的现成卡片，例如回复客户或撰写摘要。每张卡片只需少量信息，并显示将消耗的积分。"
+        },
+        "web": {
+          "text": "当问题涉及近期内容时，用户可在聊天中开启。每个回答都会列出所用网页。比普通问题消耗更多积分。"
+        },
+        "reports": {
+          "text": "仅限用户已有权限查看的数据。结果可以保存并再次打开。",
+          "example": "“今年每月的销售额”"
+        },
+        "instructions": {
+          "text": "例如语气、业务用语，或 AI 绝不能承诺的内容。对每个问题都有效。"
         }
       },
       "price": {
