@@ -21,7 +21,7 @@
     "gate": {
       "metaTitle": "Aceite os termos",
       "title": "Aceite os termos para continuar",
-      "description": "Atualizamos os textos abaixo. Aceite-os para continuar usando o app.",
+      "description": "Para usar o app, aceite os textos abaixo. Se você já os aceitou, eles mudaram desde então.",
       "submit": "Aceitar e continuar",
       "failed": "Não foi possível salvar sua resposta. Tente de novo.",
       "account": "Ir para minha conta"
