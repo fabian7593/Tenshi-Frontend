@@ -96,6 +96,11 @@ export async function requestEmailChange(
   });
 }
 
+/** `DELETE /me/email`: takes back a change that waits for its link (the link stops working). */
+export async function cancelEmailChange(session: SessionData): Promise<Result<unknown, ApiError>> {
+  return authed(session, "DELETE", "/me/email", anyEnvelope);
+}
+
 /** The "Receive news" switch: `PUT /me/profile` with `news_emails` (409 `email_undeliverable` when the address bounced). */
 export async function setNewsEmails(
   session: SessionData,

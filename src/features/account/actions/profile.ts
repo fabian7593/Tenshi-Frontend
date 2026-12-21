@@ -4,8 +4,16 @@ import { revalidatePath } from "next/cache";
 import { resolveLocale } from "@/lib/i18n/locale";
 import { writeLocaleCookie, writeSessionCookie } from "@/lib/session/write";
 import { failedRulesOf, fieldErrorsOf, reasonOf } from "@/lib/validation";
-import { changePassword, requestEmailChange, saveProfile, setNewsEmails } from "../dal/profile";
 import {
+  cancelEmailChange,
+  changePassword,
+  requestEmailChange,
+  saveProfile,
+  setNewsEmails,
+} from "../dal/profile";
+import { setConsent } from "../dal/privacy";
+import {
+  CONSENT_VERSION,
   emailChangeSchema,
   passwordChangeSchema,
   profileSchema,
@@ -101,12 +109,25 @@ export async function changeEmailAction(
   return stateOf(error);
 }
 
+/** Takes back a change of email that still waits for its link. */
+export async function cancelEmailChangeAction(): Promise<AccountState> {
+  const access = await actionContext();
+  if (access === null) return { error: "notAllowed" };
+  const result = await cancelEmailChange(access.session);
+  if (!result.ok) return stateOf(result.error);
+  revalidatePath("/account");
+  return { ok: true };
+}
+
 /** The "Receive news" switch: saves at once. */
 export async function setNewsEmailsAction(on: boolean): Promise<AccountState> {
   const access = await actionContext();
   if (access === null) return { error: "notAllowed" };
   const result = await setNewsEmails(access.session, on);
   if (!result.ok) return stateOf(result.error);
+  // The same choice as a consent, for a project that asks one for its announcements (EMAIL.ANNOUNCEMENT_CONSENT of the
+  // backend). The switch is already saved: a backend without the privacy module only says there is no such address.
+  await setConsent(access.session, { type: "marketing", version: CONSENT_VERSION, granted: on });
   revalidatePath("/account/preferences");
   return { ok: true };
 }

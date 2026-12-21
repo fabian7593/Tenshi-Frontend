@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { type z } from "zod";
+import { reasonOfError } from "@/lib/api-error";
+import { codeFromName } from "@/lib/code-from-name";
 import { createRole, deleteRole, saveGrants, updateRole } from "../dal/roles";
 import { ROLE_CODE, permissionGrantsSchema, roleSchema, type RolesState } from "../schemas";
 import { allowed, stateOf, text } from "./state";
@@ -15,17 +17,22 @@ const fieldsOf = (error: z.ZodError): RolesState["fields"] => {
 
 function parseRole(formData: FormData) {
   return roleSchema.safeParse({
-    code: text(formData.get("code")),
     name: text(formData.get("name")),
     description: text(formData.get("description")),
     level: text(formData.get("level")),
     isPublic: formData.get("isPublic") === "on",
     isDefault: formData.get("isDefault") === "on",
-    isOrgAssignable: formData.get("isOrgAssignable") === "on",
+    isOrgAssignable:
+      formData.get("marksCompanies") === "on"
+        ? formData.get("isOrgAssignable") === "on"
+        : undefined,
   });
 }
 
-/** Creates a role (`role.manage`). */
+/** How many numbered codes are tried when a role with the same name exists. */
+const CODE_ATTEMPTS = 20;
+
+/** Creates a role (`role.manage`). Its code comes from the name; a taken one gets `_2`, `_3`... */
 export async function createRoleAction(
   _previous: RolesState,
   formData: FormData,
@@ -34,10 +41,16 @@ export async function createRoleAction(
   if (access === null) return { error: "forbidden" };
   const parsed = parseRole(formData);
   if (!parsed.success) return { fields: fieldsOf(parsed.error) };
-  const result = await createRole(access.session, parsed.data);
-  if (!result.ok) return stateOf(result.error);
-  revalidatePath("/platform/roles");
-  return redirect(`/platform/roles/${encodeURIComponent(parsed.data.code)}`);
+  for (let attempt = 1; ; attempt += 1) {
+    const code = codeFromName(parsed.data.name, "role", attempt);
+    const result = await createRole(access.session, { ...parsed.data, code });
+    if (result.ok) {
+      revalidatePath("/platform/roles");
+      return redirect(`/platform/roles/${encodeURIComponent(code)}?created=1`);
+    }
+    if (reasonOfError(result.error) !== "code_taken" || attempt === CODE_ATTEMPTS)
+      return stateOf(result.error);
+  }
 }
 
 /** Edits the details of a role; the code never changes. */
@@ -48,8 +61,10 @@ export async function updateRoleAction(
   const access = await allowed("role.manage");
   if (access === null) return { error: "forbidden" };
   const parsed = parseRole(formData);
+  const code = text(formData.get("code"));
   if (!parsed.success) return { fields: fieldsOf(parsed.error) };
-  const result = await updateRole(access.session, parsed.data.code, parsed.data);
+  if (!ROLE_CODE.test(code)) return { error: "invalid" };
+  const result = await updateRole(access.session, code, parsed.data);
   if (!result.ok) return stateOf(result.error);
   revalidatePath("/platform/roles");
   return { ok: true };

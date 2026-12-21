@@ -37,7 +37,7 @@ export async function createUserAction(
       : { fields: { password: "weakPassword" }, passwordRules: rules };
   }
   revalidatePath("/platform/users");
-  return redirect(`/platform/users/${result.value.id}`);
+  return redirect(`/platform/users/${result.value.id}?created=1`);
 }
 
 /** Edits name, email and status; a changed role goes through `changeRoleAction`. */

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireContext } from "@/features/auth/server";
 import { errorViewOf } from "@/lib/api-error";
+import { codeFromName } from "@/lib/code-from-name";
 import { can } from "@/lib/session";
 import { fieldErrorsOf } from "@/lib/validation";
 import { editNotification } from "./dal/notification.generated";
@@ -20,6 +21,8 @@ export interface TemplateFailure {
 export interface SavedTemplate {
   saved: string[];
   failure: TemplateFailure | null;
+  /** The name a new one got, once something of it was saved: the rest of its languages go to the same one. */
+  code?: string;
 }
 
 const ID_PATTERN = /^[\w-]{1,100}$/;
@@ -41,7 +44,8 @@ const codeInput = notificationAddInput.pick({ code: true });
 const input = z.object({
   /** It does not exist yet: the first version creates it. */
   isNew: z.boolean(),
-  code: z.string(),
+  /** `null` in a new one: nobody writes a code, it comes from the subject. */
+  code: z.string().nullable(),
   settings: settingsInput.nullable(),
   /** Any version of the notification, to change what they share; `null` in a new one. */
   sharedId: z.string().regex(ID_PATTERN).nullable(),
@@ -55,6 +59,26 @@ const input = z.object({
     )
     .max(50),
 });
+
+const isMissing = (error: Parameters<typeof errorViewOf>[0]): boolean =>
+  error.kind === "http" && error.status === 404;
+
+/** How many times a name that is taken gets another number. */
+const ATTEMPTS = 50;
+
+/** A name no notification has, from the subject: "Welcome!" is `welcome`, and the next one `welcome_2`. */
+async function freeCode(
+  session: Parameters<typeof listVersions>[0],
+  subject: string,
+): Promise<{ code: string } | { state: TemplateFailure["state"] }> {
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+    const code = codeFromName(subject, "notification", attempt);
+    const found = await listVersions(session, code);
+    if (found.ok ? found.value.length === 0 : isMissing(found.error)) return { code };
+    if (!found.ok) return { state: { ok: false, view: errorViewOf(found.error) } };
+  }
+  return { state: { ok: false, view: { kind: "refused", reason: "code_exists", field: "code" } } };
+}
 
 const stopped = (
   language: string | null,
@@ -81,8 +105,9 @@ export async function saveTemplateAction(template: unknown): Promise<SavedTempla
   )
     return stopped(null, { ok: false, view: { kind: "forbidden" } });
 
-  const code = codeInput.safeParse(parsed.data);
-  if (!code.success) return stopped(null, { ok: false, fields: fieldErrorsOf(code.error) });
+  const named = parsed.data.code === null ? null : codeInput.safeParse(parsed.data);
+  if (named?.success === false)
+    return stopped(null, { ok: false, fields: fieldErrorsOf(named.error) });
   const ready: { id: string | null; language: string; texts: z.infer<typeof textsInput> }[] = [];
   for (const { id, language, texts } of versions) {
     const read = textsInput.safeParse(texts);
@@ -90,15 +115,20 @@ export async function saveTemplateAction(template: unknown): Promise<SavedTempla
     ready.push({ id, language, texts: read.data });
   }
 
-  if (isNew) {
+  let code = named?.data.code ?? "";
+  if (named === null) {
+    const free = await freeCode(session, ready[0]?.texts.subject ?? "");
+    if ("state" in free) return stopped(null, free.state);
+    code = free.code;
+  } else if (isNew) {
     // The backend takes a code that exists in another language as one more version of it: here it would change somebody else's
-    const found = await listVersions(session, code.data.code);
+    const found = await listVersions(session, code);
     if (found.ok && found.value.length > 0)
       return stopped(null, {
         ok: false,
         view: { kind: "refused", reason: "code_exists", field: "code" },
       });
-    if (!found.ok && !(found.error.kind === "http" && found.error.status === 404))
+    if (!found.ok && !isMissing(found.error))
       return stopped(null, { ok: false, view: errorViewOf(found.error) });
   }
 
@@ -111,14 +141,17 @@ export async function saveTemplateAction(template: unknown): Promise<SavedTempla
     const shared = isNew && index === 0 && settings !== null ? settings : {};
     const result =
       id === null
-        ? await addVersion(session, { code: code.data.code, language, ...shared, ...texts })
+        ? await addVersion(session, { code, language, ...shared, ...texts })
         : await editNotification(session, id, texts);
     if (!result.ok) {
       if (saved.length > 0) revalidatePath("/platform/notification", "layout");
-      return stopped(language, { ok: false, view: errorViewOf(result.error) }, saved);
+      return {
+        ...stopped(language, { ok: false, view: errorViewOf(result.error) }, saved),
+        ...(saved.length > 0 ? { code } : {}),
+      };
     }
     saved.push(language);
   }
   revalidatePath("/platform/notification", "layout");
-  return { saved, failure: null };
+  return { saved, failure: null, ...(isNew ? { code } : {}) };
 }

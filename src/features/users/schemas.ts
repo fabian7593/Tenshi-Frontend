@@ -30,7 +30,8 @@ export const createUserSchema = z.object({
   firstName: textField(250),
   lastName: textField(250),
   email: emailField,
-  password: passwordServerField,
+  /** Empty: the person chooses their own with the link of the email. */
+  password: z.union([z.literal("").transform(() => undefined), passwordServerField]),
   roleCode: z.string().trim().min(1, "required").max(100),
 });
 

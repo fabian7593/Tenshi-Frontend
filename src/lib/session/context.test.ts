@@ -10,6 +10,7 @@ import {
   meContextSchema,
   scopeOf,
   shownRole,
+  type SessionContext,
 } from "./context";
 
 const wire = {
@@ -163,17 +164,28 @@ describe("context", () => {
     const at = (
       key: "super_admin" | "admin" | "client" | "owner" | null,
       tenancy: "single" | "multi",
+      rest: Partial<SessionContext> = {},
     ) =>
       landingPath(
-        makeContext({ role: { code: "x", name: "x", level: 1, systemKey: key }, tenancy }),
+        makeContext({ role: { code: "x", name: "x", level: 1, systemKey: key }, tenancy, ...rest }),
       );
+    const inside = {
+      organization: { id: "o", name: "O", role: "r", closesAt: null, kind: "standard" as const },
+    };
     expect(at("super_admin", "single")).toBe("/platform");
     expect(at("super_admin", "multi")).toBe("/platform");
     expect(at("admin", "single")).toBe("/platform");
-    expect(at("admin", "multi")).toBe("/org");
-    expect(at("owner", "multi")).toBe("/org");
+    expect(at("admin", "multi", inside)).toBe("/org");
+    expect(at("owner", "multi", inside)).toBe("/org");
+    // Nobody lands on a page that refuses them: the role of a company without a company
+    expect(at("admin", "multi", { organization: null })).toBe("/app");
+    // The team of the platform, by what its role reaches; inside a company it works there
+    const reads = { permissions: new Map([["user.get_all", "all" as const]]), organization: null };
+    expect(at(null, "multi", reads)).toBe("/platform");
+    expect(at(null, "multi", { ...reads, ...inside })).toBe("/app");
+    expect(at(null, "multi", { permissions: new Map([["user.get_all", "own"]]) })).toBe("/app");
     expect(at("client", "multi")).toBe("/app");
-    expect(at(null, "single")).toBe("/app");
+    expect(at(null, "single", { permissions: new Map() })).toBe("/app");
   });
 });
 

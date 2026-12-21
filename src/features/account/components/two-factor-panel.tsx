@@ -3,6 +3,7 @@
 import { submitKeeping } from "@/components/ui";
 import { ShieldCheck, ShieldOff } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useHelp } from "@/lib/i18n/use-help";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { Badge, Button, Dialog, Field, InlineAlert, Input, PasswordInput } from "@/components/ui";
@@ -22,6 +23,7 @@ function DisableDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("account.twoFactor");
+  const help = useHelp("account.help");
   const fields = useTranslations("auth.fields");
   const [state, action, pending] = useActionState<AccountState, FormData>(
     disableTwoFactorAction,
@@ -37,13 +39,20 @@ function DisableDialog({
     >
       <form onSubmit={submitKeeping(action)} className="flex flex-col gap-4">
         <FormStatus state={state} />
-        <Field label={t("password")} error={missing === undefined ? undefined : fields(missing)}>
+        <Field
+          label={t("password")}
+          {...help("currentPassword", t("password"))}
+          error={missing === undefined ? undefined : fields(missing)}
+          required
+        >
           {(control) => (
             <PasswordInput {...control} name="password" autoComplete="current-password" />
           )}
         </Field>
         <Field
           label={t("codeLabel")}
+          {...help("code", t("codeLabel"))}
+          required
           error={state.fields?.code === undefined ? undefined : fields(state.fields.code)}
         >
           {(control) => (

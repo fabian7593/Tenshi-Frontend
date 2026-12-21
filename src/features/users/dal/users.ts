@@ -24,6 +24,8 @@ const userWire = z.object({
   user_name: text,
   email: z.string(),
   role: text,
+  role_name: text,
+  can_manage: z.boolean().nullish(),
   language: text,
   account_status: text,
 });
@@ -35,6 +37,10 @@ export interface UserRow {
   fullName: string;
   email: string;
   roleCode: string;
+  /** The name of the role in the language of the page; empty when the role no longer exists. */
+  roleName: string;
+  /** Whether the person who looks may change this account (it is below them, and it is not theirs). */
+  canManage: boolean;
   status: string;
   language: string;
 }
@@ -49,12 +55,14 @@ const toRow = (wire: z.infer<typeof userWire>): UserRow => {
     fullName: wire.full_name ?? `${firstName} ${lastName}`.trim(),
     email: wire.email,
     roleCode: wire.role ?? "",
+    roleName: wire.role_name ?? "",
+    canManage: wire.can_manage === true,
     status: wire.account_status ?? "",
     language: wire.language ?? "",
   };
 };
 
-function call<S extends z.ZodType>(
+async function call<S extends z.ZodType>(
   session: SessionData,
   method: HttpMethod,
   path: string,
@@ -65,7 +73,9 @@ function call<S extends z.ZodType>(
     headers?: Record<string, string>;
   } = {},
 ): Promise<Result<Output<S>, ApiError>> {
-  return tenshi().request({ method, path, accessToken: session.at, schema, ...options });
+  // The names of the roles come in the language of the page
+  const headers = await languageHeader();
+  return tenshi().request({ method, path, accessToken: session.at, schema, headers, ...options });
 }
 
 /** `GET /User/get_all` with `page`, `size`, `sort`, `order`, `q` and the filters; `total` comes with the answer. */
@@ -88,9 +98,16 @@ export async function getUser(
   return result.ok ? { ok: true, value: toRow(result.value.data) } : result;
 }
 
+/** `POST /User/add`. Without a password the person chooses it with the link of the email they receive. */
 export async function createUser(
   session: SessionData,
-  input: { firstName: string; lastName: string; email: string; password: string; roleCode: string },
+  input: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password?: string;
+    roleCode: string;
+  },
 ): Promise<Result<UserRow, ApiError>> {
   const result = await call(session, "POST", "/User/add", envelope(userWire), {
     body: {
@@ -205,13 +222,25 @@ export async function closeUserSessions(
 }
 
 const roleOptionsWire = listEnvelope(
-  z.object({ code: z.string(), name: z.string().nullish(), level: z.number().nullish() }),
+  z.object({
+    code: z.string(),
+    name: z.string().nullish(),
+    description: z.string().nullish(),
+    level: z.number().nullish(),
+    is_default: z.boolean().nullish(),
+    can_assign: z.boolean().nullish(),
+  }),
 );
 
 export interface RoleOption {
   code: string;
   name: string;
+  description: string;
   level: number;
+  /** The one new accounts receive. */
+  isDefault: boolean;
+  /** Whether the person may give it to an account of the platform (the backend knows the rules). */
+  canGive: boolean;
 }
 
 /** `GET /roles`: roles to choose from (names for the table, options for the forms). */
@@ -220,7 +249,6 @@ export async function listRoleOptions(
 ): Promise<Result<RoleOption[], ApiError>> {
   const result = await call(session, "GET", "/roles", roleOptionsWire, {
     query: { size: 200 },
-    headers: await languageHeader(),
   });
   return result.ok
     ? {
@@ -228,7 +256,10 @@ export async function listRoleOptions(
         value: result.value.data.map((role) => ({
           code: role.code,
           name: role.name ?? role.code,
+          description: role.description ?? "",
           level: role.level ?? 0,
+          isDefault: role.is_default === true,
+          canGive: role.can_assign === true,
         })),
       }
     : result;

@@ -4,24 +4,250 @@
       "title": "Auditoría"
     },
     "title": "Auditoría",
-    "description": "Qué pasó en la plataforma y quién lo hizo.",
-    "search": "Buscar en el registro",
+    "description": "Qué pasó en la plataforma y quién lo hizo. Toca una línea para verla completa.",
+    "search": "Buscar por el nombre o el correo de una persona",
     "from": "Desde",
     "to": "Hasta",
-    "security": "Seguridad",
-    "yes": "Sí",
-    "no": "No",
     "empty": {
-      "title": "Nada en el registro",
-      "body": "Nada coincide con estos filtros."
+      "title": "Todavía no hay nada",
+      "body": "Aquí aparecerá lo que se haga en la plataforma."
     },
     "columns": {
       "when": "Cuándo",
-      "action": "Acción",
-      "entity": "Entidad",
       "actor": "Quién",
-      "security": "Seguridad",
-      "ip": "IP"
+      "what": "Qué pasó"
+    },
+    "topic": "Sobre",
+    "topics": {
+      "access": "Ingresos y seguridad",
+      "accounts": "Cuentas y privacidad",
+      "roles": "Roles y permisos",
+      "companies": "Empresas",
+      "money": "Planes, pagos y créditos",
+      "ai": "Inteligencia artificial",
+      "platform": "Ajustes de la plataforma",
+      "data": "Otros cambios"
+    },
+    "nobody": "Sin una sesión",
+    "gone": "Una cuenta que ya no existe",
+    "role": "rol: {role}",
+    "details": "Detalles",
+    "ip": "Desde la dirección de internet",
+    "close": "Cerrar",
+    "technical": {
+      "title": "Detalles técnicos",
+      "action": "Evento",
+      "on": "Registro",
+      "request": "Solicitud",
+      "changes": "Qué cambió"
+    },
+    "reasons": {
+      "wrong_password": "Contraseña equivocada",
+      "unknown_account": "No hay ninguna cuenta con ese correo",
+      "account_locked": "Cuenta bloqueada por muchos intentos",
+      "account_suspended": "Cuenta suspendida",
+      "account_not_confirmed": "Correo sin confirmar",
+      "wrong_two_factor_code": "Código del segundo paso equivocado"
+    },
+    "actions": {
+      "user": {
+        "logged_in": "Entró",
+        "login_failed": "No pudo entrar",
+        "logged_out": "Salió",
+        "two_factor_enabled": "Activó el segundo paso",
+        "two_factor_disabled": "Desactivó el segundo paso",
+        "password_changed": "Cambió la contraseña",
+        "registered": "Creó su cuenta",
+        "profile_updated": "Cambió su perfil",
+        "role_changed": "Cambió el rol",
+        "email_change_requested": "Pidió cambiar el correo",
+        "email_changed": "Cambió el correo",
+        "email_status_changed": "Cambió el estado de un correo"
+      },
+      "session": {
+        "revoked": "Cerró una sesión"
+      },
+      "oauth": {
+        "linked": "Conectó otra cuenta para entrar",
+        "unlinked": "Desconectó otra cuenta"
+      },
+      "consent": {
+        "granted": "Aceptó los términos o un permiso",
+        "revoked": "Retiró un permiso"
+      },
+      "privacy": {
+        "data_exported": "Descargó sus datos",
+        "account_deleted": "Borró su cuenta"
+      },
+      "role": {
+        "permissions_changed": "Cambió lo que puede hacer un rol"
+      },
+      "module": {
+        "enabled": "Encendió una parte de la app",
+        "disabled": "Apagó una parte de la app"
+      },
+      "config": {
+        "changed": "Cambió los ajustes de la plataforma"
+      },
+      "cache": {
+        "cleared": "Vació la caché"
+      },
+      "email": {
+        "announcement_sent": "Envió un anuncio"
+      },
+      "payment": {
+        "succeeded": "Pagó",
+        "failed": "Falló un pago",
+        "refunded": "Devolvió un pago",
+        "manual_approved": "Aprobó un pago a mano",
+        "manual_rejected": "Rechazó un pago a mano",
+        "refund_resolved": "Cerró una devolución pendiente"
+      },
+      "payment_method": {
+        "added": "Agregó un método de pago",
+        "removed": "Quitó un método de pago",
+        "role_changed": "Cambió qué método de pago se usa",
+        "backup_charged": "Se cobró al método de pago de respaldo"
+      },
+      "receipt": {
+        "issued": "Se emitió un recibo"
+      },
+      "billing_details": {
+        "updated": "Cambió los datos de facturación"
+      },
+      "subscription": {
+        "activated": "Empezó un plan",
+        "renewed": "Se renovó el plan",
+        "renewal_failed": "No se pudo renovar el plan",
+        "past_due": "El pago del plan está atrasado",
+        "canceled": "Canceló el plan",
+        "resumed": "Retomó el plan",
+        "changed": "Cambió de plan",
+        "change_canceled": "Canceló un cambio de plan",
+        "expired": "Terminó el plan",
+        "provider_changed": "Pasó el plan a otra empresa de cobros"
+      },
+      "coupon": {
+        "redeemed": "Usó un cupón"
+      },
+      "credits": {
+        "adjusted": "Ajustó créditos"
+      },
+      "organization": {
+        "created": "Creó una empresa",
+        "updated": "Cambió los datos de una empresa",
+        "closed": "Se cerró la empresa",
+        "closing_scheduled": "Pidió cerrar una empresa",
+        "closing_canceled": "Canceló el cierre de una empresa",
+        "member_added": "Entró a una empresa",
+        "member_changed": "Cambió a un miembro",
+        "member_removed": "Quitó a un miembro",
+        "invitation_created": "Invitó a alguien",
+        "invitation_accepted": "Aceptó una invitación",
+        "invitation_revoked": "Canceló una invitación",
+        "invitation_resent": "Envió otra vez una invitación",
+        "role_created": "Creó un rol en una empresa",
+        "role_updated": "Cambió un rol de una empresa",
+        "role_deleted": "Borró un rol de una empresa",
+        "role_reset": "Dejó un rol de una empresa como venía",
+        "switched": "Cambió de empresa",
+        "ownership_transferred": "Traspasó una empresa",
+        "client_created": "Creó un cliente de una agencia",
+        "client_entered": "Entró a un cliente de la agencia",
+        "client_paused": "Se pausó un cliente de la agencia",
+        "client_resumed": "Se reactivó un cliente de la agencia",
+        "client_transferred": "Entregó un cliente de la agencia",
+        "client_assignment_changed": "Cambió quién trabaja con un cliente",
+        "agency_rule_changed": "Cambió lo que hace el equipo de la agencia en sus clientes",
+        "agency_access_changed": "Cambió el acceso de una agencia",
+        "domain_verified": "La dirección web de una empresa quedó lista",
+        "domain_failed": "La dirección web de una empresa dejó de funcionar",
+        "suspended": "Suspendió una empresa",
+        "reactivated": "Reactivó una empresa",
+        "support_started": "Entró a una empresa para ayudar",
+        "support_ended": "Terminó de ayudar a una empresa",
+        "plan_fit_enforced": "Se pausó lo que no cabía en el plan"
+      },
+      "tenant": {
+        "bypassed": "Una tarea de la plataforma trabajó en varias empresas"
+      },
+      "ai_prompt": {
+        "integrity_failed": "Alguien cambió por fuera las instrucciones de la IA"
+      },
+      "ai": {
+        "guardrail_blocked": "La IA detuvo un mensaje"
+      },
+      "rag_document": {
+        "ingested": "Agregó una fuente para la IA",
+        "downloaded": "Descargó una fuente de la IA",
+        "sharing_changed": "Cambió quién ve una fuente de la IA"
+      },
+      "mcp": {
+        "tool_called": "Un asistente conectado usó una herramienta",
+        "tool_denied": "A un asistente conectado se le negó una herramienta"
+      },
+      "customer_chat": {
+        "key_rotated": "Renovó la clave del chat para clientes"
+      }
+    },
+    "verbs": {
+      "created": "Creó: {thing}",
+      "updated": "Cambió: {thing}",
+      "company_updated": "Cambió: {thing}",
+      "deleted": "Borró: {thing}",
+      "archived": "Archivó: {thing}",
+      "published": "Publicó: {thing}",
+      "activated": "Activó: {thing}",
+      "rolled_back": "Volvió a una versión anterior: {thing}",
+      "started": "Empezó: {thing}",
+      "continued": "Continuó: {thing}",
+      "canceled": "Canceló: {thing}",
+      "closed": "Cerró: {thing}",
+      "paused": "Pausó: {thing}",
+      "resumed": "Reanudó: {thing}",
+      "shared": "Compartió: {thing}",
+      "synced": "Actualizó sus herramientas: {thing}",
+      "experiment_started": "Empezó una prueba: {thing}",
+      "experiment_stopped": "Terminó una prueba: {thing}",
+      "exam_started": "Empezó un examen: {thing}",
+      "reindex_started": "Preparó de nuevo: {thing}",
+      "conversation_deleted": "Borró una conversación: {thing}"
+    },
+    "things": {
+      "user": "cuenta",
+      "role": "rol",
+      "organization": "empresa",
+      "notification": "texto de un aviso",
+      "user_notification": "aviso",
+      "plan": "plan",
+      "plan_price": "precio de un plan",
+      "coupon": "cupón",
+      "subscription": "suscripción",
+      "credit_pack": "paquete de créditos",
+      "credit_action_price": "precio de una acción en créditos",
+      "ai_credit_rate": "tarifa de créditos de un modelo",
+      "ai_prompt": "instrucciones de la IA",
+      "ai_prompt_version": "versión de las instrucciones de la IA",
+      "ai_instructions": "instrucciones del chat",
+      "ai_rules": "reglas de la IA",
+      "ai_knowledge": "lo que sabe la IA",
+      "ai_memory": "memoria de la IA",
+      "ai_model": "modelo de la IA",
+      "ai_run": "trabajo de un agente",
+      "ai_task": "tarea de la IA",
+      "ai_conversation": "conversación",
+      "rag_document": "fuente de la IA",
+      "embeddings": "búsqueda por significado",
+      "mcp_server": "servidor de herramientas",
+      "customer_chat": "chat para clientes",
+      "report_dashboard": "tablero",
+      "schedule": "tarea programada",
+      "upload": "archivo",
+      "document": "documento",
+      "semantic_note": "nota",
+      "webhook_endpoint": "aviso automático a otro sistema",
+      "unit_dynamic_central": "lista de opciones",
+      "consent": "permiso"
     }
   }
 }

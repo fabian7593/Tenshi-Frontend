@@ -4,10 +4,10 @@
       "title": "Funções"
     },
     "title": "Funções e permissões",
-    "description": "O que cada tipo de usuário pode fazer.",
-    "search": "Buscar por nome ou código",
+    "description": "O que cada tipo de pessoa pode fazer. Uma função só gerencia as que estão abaixo dela.",
+    "search": "Buscar por nome",
     "new": "Nova função",
-    "newDescription": "Crie uma função e depois escolha as permissões dela.",
+    "newDescription": "Diga para que serve; depois você escolhe o que ela pode fazer.",
     "open": "Abrir",
     "empty": {
       "title": "Nenhuma função",
@@ -15,20 +15,17 @@
     },
     "columns": {
       "name": "Função",
-      "level": "Nível",
       "permissions": "Permissões",
-      "flags": "Tipo"
+      "flags": "Detalhes"
     },
     "everything": "Tudo",
-    "public": "Pública",
-    "default": "Padrão",
+    "public": "Escolhida no cadastro",
+    "default": "Contas novas",
     "system": "Do sistema",
-    "yes": "Sim",
-    "no": "Não",
     "delete": {
       "action": "Excluir",
       "title": "Excluir a função {name}?",
-      "body": "Os usuários com esta função a perdem. Digite o código dela para confirmar."
+      "body": "Ninguém pode mais ter essa função. Escreva o nome dela para confirmar."
     },
     "cancel": "Cancelar",
     "deleted": "Função excluída.",
@@ -43,47 +40,111 @@
       "notFound": "Essa função não existe."
     },
     "fields": {
-      "invalidCode": "Até 100 letras, dígitos ou _ . : -",
       "required": "Este campo é obrigatório.",
       "tooLong": "Isso é longo demais.",
       "invalidLevel": "Um número inteiro de 1 a 99."
     },
     "form": {
-      "code": "Código",
-      "codeHint": "Letras, dígitos e _ . : - . Não pode mudar depois.",
       "name": "Nome",
       "description": "Descrição",
-      "level": "Nível",
-      "levelHint": "Uma função pode gerenciar funções abaixo do nível dela (100 é o superadministrador).",
+      "level": "Posição",
+      "levelHint": "Ela gerencia as funções e as pessoas abaixo dela.",
       "options": "Opções",
-      "isPublic": "Pública",
-      "isPublicHint": "As pessoas podem escolhê-la ao se cadastrar.",
-      "isDefault": "Padrão",
-      "isDefaultHint": "As contas novas recebem esta função.",
-      "isOrgAssignable": "As empresas podem atribuí-la",
-      "isOrgAssignableHint": "Os proprietários das empresas podem dar esta função aos seus membros.",
+      "isPublic": "Pode ser escolhida no cadastro",
+      "isPublicHint": "Deixe desligado nas funções da sua equipe.",
+      "isDefault": "As contas novas recebem esta função",
+      "isDefaultHint": "Só uma função pode ser esta: ao ligar, a outra deixa de ser.",
+      "isOrgAssignable": "As empresas podem dar esta função",
+      "isOrgAssignableHint": "O dono de uma empresa o vê ao convidar pessoas ou alterar um membro.",
       "create": "Criar função",
       "save": "Salvar alterações",
-      "back": "Voltar para funções"
+      "back": "Voltar para funções",
+      "placeTop": "No topo, acima de {below}",
+      "placeBottom": "No fim, abaixo de {above}",
+      "placeBetween": "Abaixo de {above}, acima de {below}",
+      "more": "Mais opções"
     },
     "permissions": {
-      "title": "Permissões",
-      "body": "Agrupadas por módulo. Só aparecem os módulos ativados. Você só pode dar permissões que tem.",
-      "selectModule": "Selecionar o módulo",
-      "scopeOf": "Alcance de {key}",
+      "title": "O que ela pode fazer",
+      "body": "Abra um grupo e marque o que esta função pode fazer. As partes do app que estão desligadas não aparecem.",
+      "selectModule": "Todo este grupo",
+      "scopeOf": "De quem: {name}",
       "scope": {
-        "all": "Tudo",
-        "own": "Só o próprio"
+        "all": "De todos",
+        "own": "Só o que é seu"
       },
-      "save": "Salvar permissões",
-      "saved": "Permissões salvas.",
-      "failed": "As permissões não foram salvas."
+      "save": "Salvar o que ela pode fazer",
+      "saved": "Salvo. Vale a partir de agora para todos com esta função.",
+      "failed": "Não foi salvo.",
+      "bodyReadOnly": "Abra um grupo para ver o que esta função pode fazer.",
+      "everything": "Esta função pode fazer tudo, sempre. Nada pode ser retirado dela.",
+      "area": {
+        "platform": "Na plataforma",
+        "organization": "Dentro de uma empresa"
+      },
+      "areaHint": {
+        "platform": "Alcança o app inteiro e todas as empresas: para as pessoas da sua equipe.",
+        "organization": "Só funciona dentro de uma empresa à qual a pessoa pertence. Sua equipe não precisa disso para cuidar da plataforma."
+      },
+      "count": "{on} de {total}",
+      "notYours": "Você não tem, por isso não pode dar.",
+      "modules": {
+        "ai": "Inteligência artificial",
+        "audit": "Auditoria",
+        "auth": "Sessões e acessos",
+        "billing": "Planos e assinaturas",
+        "cache": "Cache",
+        "config": "Partes do app",
+        "credits": "Créditos",
+        "customer_chat": "Chat para clientes",
+        "document": "Documentos",
+        "email": "E-mail",
+        "embeddings": "Busca por significado",
+        "logs": "Registros técnicos",
+        "mcp": "Assistentes de IA conectados",
+        "notification": "Notificações",
+        "openapi": "Referência da API",
+        "organizations": "Empresas",
+        "payments": "Pagamentos",
+        "prompts": "Instruções da IA",
+        "queue": "Tarefas em segundo plano",
+        "rag": "Fontes da IA",
+        "reports": "Painéis",
+        "roles": "Funções",
+        "schedules": "Tarefas agendadas",
+        "semantic": "Notas",
+        "udc": "Listas de opções",
+        "uploads": "Arquivos",
+        "users": "Usuários",
+        "webhooks": "Avisos automáticos a outros sistemas"
+      }
     },
     "members": {
       "title": "{count, plural, one {# pessoa tem esta função} other {# pessoas têm esta função}}",
       "none": "Ninguém tem esta função ainda.",
       "list": "Pessoas com esta função",
       "seeAll": "Ver todas em Usuários"
+    },
+    "created": "A função está pronta. Agora escolha o que ela pode fazer, abaixo.",
+    "companyRole": "É uma função das pessoas de uma empresa. Ela é dada dentro da empresa (membros e convites), nunca aqui: na plataforma ela não abre nada.",
+    "ofCompanies": "Das empresas",
+    "technical": "Detalhes técnicos",
+    "technicalCode": "Nome da função na API:",
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "name": {
+        "text": "O que as pessoas veem: o trabalho de quem tem esta função.",
+        "example": "Atendimento ao cliente"
+      },
+      "description": {
+        "text": "Uma frase com o que essa pessoa faz, para que quem der funções depois não precise adivinhar.",
+        "example": "Atende os clientes e vê os pagamentos, sem alterar nada"
+      },
+      "level": {
+        "text": "Quem fica acima e quem fica abaixo. Ninguém pode alterar uma pessoa ou uma função da sua posição ou acima dela.",
+        "example": "Suporte fica abaixo de Operações: Operações gerencia Suporte, e não o contrário"
+      }
     }
   }
 }

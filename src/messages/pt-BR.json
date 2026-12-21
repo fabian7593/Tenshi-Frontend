@@ -129,6 +129,7 @@
       "email_undeliverable": "Esse endereço não pode receber e-mails.",
       "wrong_two_factor_code": "Esse código não está correto ou expirou.",
       "last_super_admin": "O último superadministrador não pode ser removido nem alterado.",
+      "company_role": "Essa função só serve dentro de uma empresa: dê-a na página de membros da empresa.",
       "role_in_use": "Ainda há pessoas ou convites com essa função. Mude a função deles primeiro e depois exclua.",
       "custom_roles_disabled": "Neste app as funções da empresa são fixas: não podem ser alteradas.",
       "code_taken": "Já existe uma função com um nome parecido. Escolha outro nome.",

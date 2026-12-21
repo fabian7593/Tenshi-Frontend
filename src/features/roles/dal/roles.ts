@@ -32,6 +32,7 @@ const catalogWire = z.object({
   module: z.string().nullish(),
   name: z.string().nullish(),
   description: z.string().nullish(),
+  scope: z.enum(["platform", "organization"]).nullish(),
   scoped: z.boolean().nullish(),
   is_ui: z.boolean().nullish(),
 });
@@ -53,6 +54,8 @@ export interface PermissionInfo {
   /** What the permission lets do, in the language of the page; `null` when it declares no text (the key is shown). */
   name: string | null;
   description: string;
+  /** Where it reaches: the whole platform, or inside a company (multi-tenant). */
+  area: "platform" | "organization";
   scoped: boolean;
   isUi: boolean;
 }
@@ -137,6 +140,7 @@ export async function listPermissionCatalog(
           module: (item.module ?? "core").toLowerCase(),
           name: item.name ?? null,
           description: item.description ?? "",
+          area: item.scope ?? "platform",
           scoped: item.scoped === true,
           isUi: item.is_ui === true,
         })),
@@ -151,7 +155,7 @@ export interface RoleBody {
   level: number;
   isPublic: boolean;
   isDefault: boolean;
-  isOrgAssignable: boolean;
+  isOrgAssignable?: boolean;
 }
 
 const wireBody = (input: RoleBody) => ({

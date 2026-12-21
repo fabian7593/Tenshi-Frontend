@@ -4,10 +4,10 @@
       "title": "Roles"
     },
     "title": "Roles y permisos",
-    "description": "Lo que puede hacer cada tipo de usuario.",
-    "search": "Buscar por nombre o código",
+    "description": "Lo que puede hacer cada tipo de persona. Un rol solo maneja a los que están debajo.",
+    "search": "Buscar por nombre",
     "new": "Nuevo rol",
-    "newDescription": "Crea un rol y luego elige sus permisos.",
+    "newDescription": "Di para qué es; después eliges lo que puede hacer.",
     "open": "Abrir",
     "empty": {
       "title": "No hay roles",
@@ -15,20 +15,17 @@
     },
     "columns": {
       "name": "Rol",
-      "level": "Nivel",
       "permissions": "Permisos",
-      "flags": "Tipo"
+      "flags": "Detalles"
     },
     "everything": "Todo",
-    "public": "Público",
-    "default": "Por defecto",
+    "public": "Se elige al registrarse",
+    "default": "Cuentas nuevas",
     "system": "Del sistema",
-    "yes": "Sí",
-    "no": "No",
     "delete": {
       "action": "Borrar",
       "title": "¿Borrar el rol {name}?",
-      "body": "Los usuarios con este rol lo pierden. Escribe su código para confirmar."
+      "body": "Nadie puede tenerlo todavía. Escribe su nombre para confirmar."
     },
     "cancel": "Cancelar",
     "deleted": "Rol borrado.",
@@ -43,47 +40,111 @@
       "notFound": "Ese rol no existe."
     },
     "fields": {
-      "invalidCode": "Hasta 100 letras, dígitos o _ . : -",
       "required": "Este campo es obligatorio.",
       "tooLong": "Es demasiado largo.",
       "invalidLevel": "Un número entero de 1 a 99."
     },
     "form": {
-      "code": "Código",
-      "codeHint": "Letras, dígitos y _ . : - . No se puede cambiar después.",
       "name": "Nombre",
       "description": "Descripción",
-      "level": "Nivel",
-      "levelHint": "Un rol puede gestionar los roles por debajo de su nivel (100 es el super admin).",
+      "level": "Lugar",
+      "levelHint": "Maneja los roles y a las personas que están debajo.",
       "options": "Opciones",
-      "isPublic": "Público",
-      "isPublicHint": "Las personas pueden elegirlo al registrarse.",
-      "isDefault": "Por defecto",
-      "isDefaultHint": "Las cuentas nuevas reciben este rol.",
-      "isOrgAssignable": "Las organizaciones pueden darlo",
-      "isOrgAssignableHint": "Los dueños de organizaciones pueden dar este rol a sus miembros.",
+      "isPublic": "Se puede elegir al registrarse",
+      "isPublicHint": "Déjalo apagado en los roles de tu equipo.",
+      "isDefault": "Las cuentas nuevas lo reciben",
+      "isDefaultHint": "Solo un rol puede serlo: al encenderlo se le quita al otro.",
+      "isOrgAssignable": "Las empresas pueden darlo",
+      "isOrgAssignableHint": "El dueño de una empresa lo ve al invitar personas o cambiar a un miembro.",
       "create": "Crear rol",
       "save": "Guardar cambios",
-      "back": "Volver a roles"
+      "back": "Volver a roles",
+      "placeTop": "Arriba del todo, sobre {below}",
+      "placeBottom": "Abajo del todo, debajo de {above}",
+      "placeBetween": "Debajo de {above}, sobre {below}",
+      "more": "Más opciones"
     },
     "permissions": {
-      "title": "Permisos",
-      "body": "Agrupados por módulo. Solo aparecen los módulos encendidos. Solo puedes dar permisos que tienes.",
-      "selectModule": "Seleccionar el módulo",
-      "scopeOf": "Alcance de {key}",
+      "title": "Lo que puede hacer",
+      "body": "Abre un grupo y marca lo que este rol puede hacer. No aparecen las partes de la app que están apagadas.",
+      "selectModule": "Todo este grupo",
+      "scopeOf": "De quién: {name}",
       "scope": {
-        "all": "Todos",
-        "own": "Propios"
+        "all": "De todos",
+        "own": "Solo lo suyo"
       },
-      "save": "Guardar permisos",
-      "saved": "Permisos guardados.",
-      "failed": "No se guardaron los permisos."
+      "save": "Guardar lo que puede hacer",
+      "saved": "Guardado. Desde ahora aplica a todos los que tienen este rol.",
+      "failed": "No se guardó.",
+      "bodyReadOnly": "Abre un grupo para ver lo que este rol puede hacer.",
+      "everything": "Este rol puede hacerlo todo, siempre. No se le puede quitar nada.",
+      "area": {
+        "platform": "En la plataforma",
+        "organization": "Dentro de una empresa"
+      },
+      "areaHint": {
+        "platform": "Alcanza toda la app y a todas las empresas: para las personas de tu equipo.",
+        "organization": "Solo sirve dentro de una empresa a la que la persona pertenece. Tu equipo no lo necesita para atender la plataforma."
+      },
+      "count": "{on} de {total}",
+      "notYours": "Tú no lo tienes, así que no puedes darlo.",
+      "modules": {
+        "ai": "Inteligencia artificial",
+        "audit": "Auditoría",
+        "auth": "Sesiones e ingresos",
+        "billing": "Planes y suscripciones",
+        "cache": "Caché",
+        "config": "Partes de la app",
+        "credits": "Créditos",
+        "customer_chat": "Chat para clientes",
+        "document": "Documentos",
+        "email": "Correo",
+        "embeddings": "Búsqueda por significado",
+        "logs": "Registros técnicos",
+        "mcp": "Asistentes de IA conectados",
+        "notification": "Notificaciones",
+        "openapi": "Referencia de la API",
+        "organizations": "Empresas",
+        "payments": "Pagos",
+        "prompts": "Instrucciones de la IA",
+        "queue": "Tareas en segundo plano",
+        "rag": "Fuentes de la IA",
+        "reports": "Tableros",
+        "roles": "Roles",
+        "schedules": "Tareas programadas",
+        "semantic": "Notas",
+        "udc": "Listas de opciones",
+        "uploads": "Archivos",
+        "users": "Usuarios",
+        "webhooks": "Avisos automáticos a otros sistemas"
+      }
     },
     "members": {
       "title": "{count, plural, one {# persona tiene este rol} other {# personas tienen este rol}}",
       "none": "Nadie tiene este rol todavía.",
       "list": "Personas con este rol",
       "seeAll": "Ver todas en Usuarios"
+    },
+    "created": "El rol está listo. Ahora elige lo que puede hacer, más abajo.",
+    "companyRole": "Es un rol de las personas de una empresa. Se da dentro de la empresa (miembros e invitaciones), nunca aquí: en la plataforma no abre nada.",
+    "ofCompanies": "De las empresas",
+    "technical": "Detalles técnicos",
+    "technicalCode": "Nombre del rol en la API:",
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "name": {
+        "text": "Lo que ve la gente: el trabajo de quien lo tiene.",
+        "example": "Atención al cliente"
+      },
+      "description": {
+        "text": "Una frase con lo que hace esa persona, para que quien dé roles después no tenga que adivinar.",
+        "example": "Atiende a los clientes y ve sus pagos, sin cambiar nada"
+      },
+      "level": {
+        "text": "Quién queda arriba y quién abajo. Nadie puede cambiar a una persona o un rol de su mismo lugar o de más arriba.",
+        "example": "Soporte va debajo de Operaciones: Operaciones maneja a Soporte, y no al revés"
+      }
     }
   }
 }

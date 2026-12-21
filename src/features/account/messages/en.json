@@ -35,21 +35,23 @@
       "userName": "User name",
       "phone": "Phone",
       "save": "Save changes",
-      "email": "Email",
-      "emailHint": "To change it, contact support.",
-      "userNameHint": "It cannot be changed here.",
-      "language": "Language",
-      "avatarUrl": "Picture link",
-      "avatarUrlHint": "A link that starts with https:// or a path that starts with /. Leave it empty to remove the picture."
+      "userNameHint": "It cannot be changed.",
+      "avatarUrl": "Web address of the picture",
+      "avatarUrlHint": "The picture must already be on the internet. Leave it empty to remove it.",
+      "more": "Add a picture"
     },
     "email": {
-      "title": "Change your email",
-      "description": "We send a link to the new address. The change happens when you open it.",
+      "title": "Email",
       "newEmail": "New email",
       "currentPassword": "Current password",
       "submit": "Send the link",
-      "sent": "We sent a link to the new address. Open it to finish the change.",
-      "pending": "Waiting for you to confirm {email}. Open the link we sent there."
+      "pending": "We sent a link to {email}. Open it to finish the change. Until then you keep signing in with your current email.",
+      "now": "You sign in with {email}. Notices also arrive there.",
+      "change": "Change the email",
+      "cancel": "Cancel",
+      "cancelChange": "Cancel the change",
+      "canceled": "The change was canceled. The link no longer works.",
+      "cancelFailed": "We could not cancel the change. Try again."
     },
     "news": {
       "title": "News",
@@ -107,20 +109,25 @@
       "limitOne": "This platform allows only one session: when you sign in somewhere else, this one is closed.",
       "limitMany": "This platform allows up to {count} sessions: when you go over, the oldest is closed.",
       "title": "Your sessions",
-      "description": "Where your account is signed in. Close the ones you do not recognize.",
+      "description": "The devices where your account is open. Close the ones you do not recognize.",
       "none": "No sessions",
       "current": "This session",
       "unknownDevice": "Unknown device",
       "lastActivity": "Last activity: {when}",
       "close": "Close",
       "closeOthers": "Close all the others",
-      "closed": "Session closed.",
+      "closed": "Done: that session is closed.",
       "closeTitle": "Close this session?",
       "closeBody": "The device will need to sign in again.",
       "closeOthersTitle": "Close every other session?",
       "closeOthersBody": "Every device except this one will need to sign in again.",
       "closeConfirm": "Close session",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "methods": {
+        "password": "With the password",
+        "switch": "On changing company"
+      },
+      "with": "With {provider}"
     },
     "connected": {
       "title": "Connected accounts",
@@ -142,25 +149,29 @@
     },
     "privacy": {
       "export": {
-        "title": "Export my data",
-        "body": "Download everything the application keeps about you, as a JSON file.",
-        "action": "Download my data"
+        "title": "Download my data",
+        "body": "A file with everything the app keeps about you: your profile, your sessions and what you accepted.",
+        "action": "Download the file"
       },
       "consents": {
-        "title": "Consents",
-        "body": "What you agreed to. You can change your mind at any time.",
+        "title": "What you accepted",
+        "body": "The texts you accepted to use the app, and whether you want news.",
         "terms": {
-          "title": "Terms of use",
-          "body": "Rules for using the service."
+          "title": "Terms of use"
         },
         "privacy": {
-          "title": "Privacy policy",
-          "body": "How your data is handled."
+          "title": "Privacy policy"
         },
         "marketing": {
           "title": "News and offers",
           "body": "Emails about novelties. Optional."
-        }
+        },
+        "accepted": "Accepted",
+        "acceptedOn": "You accepted it on {date}",
+        "read": "Read",
+        "readText": "Read: {text}",
+        "newsElsewhere": "You choose it in Preferences.",
+        "newsGo": "Go to Preferences"
       },
       "delete": {
         "sectionTitle": "Delete my account",
@@ -179,7 +190,8 @@
     },
     "role": {
       "title": "Your role",
-      "description": "What you can see and do here depends on it."
+      "description": "What you can see and do here depends on it.",
+      "everything": "You run the platform: you can see and do everything here. The platform always keeps at least one person with this role."
     },
     "notices": {
       "title": "What to receive",
@@ -201,6 +213,50 @@
         "platform_payments": "Someone of the platform has to act on these payments, so they always show in the app.",
         "platform_ai": "When an AI provider stops working, someone of the platform has to act, so it always shows in the app.",
         "other": "This notice is important for your account, so it always arrives this way."
+      }
+    },
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "firstName": {
+        "text": "Your name as others see it: your team, and in the emails we send you."
+      },
+      "phone": {
+        "text": "Optional. Choose the country and write the number; only who manages the accounts sees it.",
+        "example": "+506 8888 7777"
+      },
+      "userName": {
+        "text": "The short name of your account. You sign in with your email, not with it."
+      },
+      "avatarUrl": {
+        "text": "Open the picture in your browser, copy the address at the top and paste it here.",
+        "example": "https://example.com/ana.png"
+      },
+      "newEmail": {
+        "text": "The address you want to sign in with from now on. You must be able to open its inbox.",
+        "example": "ana@example.com"
+      },
+      "currentPassword": {
+        "text": "The one you use today to sign in. We ask for it to be sure it is you."
+      },
+      "newPassword": {
+        "text": "Long and different from the ones you use on other sites. The list below says what it needs."
+      },
+      "language": {
+        "text": "The language of the screens and of the emails we send you."
+      },
+      "theme": {
+        "text": "Light or dark screen. With «Of my device» it follows your phone or computer."
+      },
+      "deletePassword": {
+        "text": "The one you use to sign in. If you only sign in with another service, use a code of your app instead."
+      },
+      "deleteCode": {
+        "text": "The 6 digits your two-factor app shows now."
+      },
+      "code": {
+        "text": "Open the app where you saved this account: it shows 6 digits that change every 30 seconds.",
+        "example": "482 913"
       }
     }
   }

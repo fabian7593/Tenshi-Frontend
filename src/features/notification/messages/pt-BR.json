@@ -4,92 +4,61 @@
       "title": "Notificações"
     },
     "title": "Notificações",
-    "description": "Os textos das notificações e dos e-mails que a plataforma envia.",
-    "search": "Buscar",
-    "yes": "Sim",
-    "no": "Não",
+    "description": "O que sua plataforma diz às pessoas, no sino e por e-mail. Quase todas saem sozinhas; aqui você muda o que elas dizem.",
+    "search": "Buscar pelo que diz",
     "empty": {
-      "title": "Ainda não há nada aqui",
-      "body": "Aqui ficam os textos que a sua plataforma envia, no sino e por email. Crie um, ou mude os filtros."
+      "title": "Nenhuma notificação corresponde",
+      "body": "Tente outra palavra ou remova os filtros."
     },
     "columns": {
-      "code": "Código",
-      "type": "Tipo",
-      "subject": "Assunto",
-      "language": "Idioma"
+      "type": "Sobre o quê",
+      "title": "O que diz",
+      "channel": "Como chega",
+      "origin": "Texto"
     },
     "fields": {
       "action_text": "Texto do botão",
       "action_url": "Link do botão",
-      "another_message": "Outra mensagem",
-      "code": "Código",
-      "created_date": "Criada em",
+      "another_message": "Texto para suas próprias telas",
+      "code": "Nome no código",
       "email_message": "Mensagem do e-mail",
-      "email_template": "Modelo do e-mail",
-      "id": "Id",
-      "is_deleted": "Excluída",
-      "language": "Idioma",
+      "email_template": "Design do e-mail",
       "notification_message": "Mensagem no app",
       "required_send_email": "Enviar também por e-mail",
       "subject": "Assunto",
-      "text_from_email_message_json": "Usar os textos de emailMessages.json",
-      "type": "Tipo",
-      "is_system": "Do sistema",
-      "customized": "Texto alterado por você",
-      "editable": "O texto pode ser alterado"
+      "text_from_email_message_json": "Usar os textos do código do projeto",
+      "type": "Sobre o que é"
     },
     "helpMore": "Mais sobre {field}",
     "exampleWord": "Exemplo",
     "help": {
-      "code": "Nome único desta notificação. O sistema usa esse nome para encontrá-la, por isso ele não pode se repetir.",
-      "type": "O grupo da notificação. A lista vem da configuração: GENERAL, SYSTEM, SECURITY e BILLING por padrão.",
-      "subject": "O título da notificação e o assunto do e-mail. Você pode escrever o texto ou o nome de uma mensagem de emailMessages.json.",
-      "email_message": "O corpo do e-mail. Você pode escrever o texto ou o nome de uma mensagem de emailMessages.json.",
-      "another_message": "Um texto extra para suas próprias telas. Não é usado no e-mail.",
-      "notification_message": "O texto que aparece no app. Não é usado no e-mail.",
+      "code": "Só para quem programa seu projeto: o nome usado para enviá-la. Deixe vazio e ele sai do assunto. Depois não dá para mudar.",
+      "type": "Agrupa as notificações, para encontrá-las facilmente na lista.",
+      "subject": "O título no sino e o assunto do e-mail. Curto: é a primeira coisa que se lê.",
+      "email_message": "O que o e-mail diz, depois do assunto.",
+      "another_message": "Só se seu projeto tem uma tela que o mostra. O sino e o e-mail não o usam.",
+      "notification_message": "O que o sino diz, abaixo do título. Basta uma frase curta.",
       "required_send_email": "Ative para enviar esta notificação também por e-mail.",
-      "text_from_email_message_json": "Quando ativado, o assunto e a mensagem do e-mail não vêm deste registro: são buscados em emailMessages.json pelo nome enviado com a notificação, no idioma de quem a recebe. Quando desativado, o assunto e a mensagem escritos aqui são usados como estão.",
-      "email_template": "O design do e-mail a ser usado, escrito sem a extensão .html. Deixe vazio para usar o design padrão.",
+      "text_from_email_message_json": "Ligado: o que você escreve aqui não é usado, e os textos vêm de um arquivo do projeto. Deixe desligado, a menos que quem programa peça.",
+      "email_template": "Como o e-mail aparece. O design padrão serve para quase tudo.",
       "action_url": "Para onde a pessoa vai ao clicar na notificação ou no botão do e-mail.",
-      "action_text": "O texto do botão do e-mail. Deixe vazio se o e-mail não tiver botão.",
-      "language": "O idioma desta versão. Cada pessoa recebe a versão escrita no idioma dela.",
-      "is_system": "Sim = a plataforma precisa dela: você pode editar os textos, e sempre fica pelo menos uma versão.",
-      "customized": "Sim = as pessoas recebem o texto que você escreveu. Não = recebem o texto original.",
-      "editable": "Não = o texto vem do código do seu projeto."
+      "action_text": "O texto do botão do e-mail. Deixe vazio se o e-mail não tiver botão."
     },
     "examples": {
       "code": "boas_vindas_usuario",
-      "type": "GENERAL",
+      "type": "Pagamentos e planos",
       "subject": "Boas-vindas à plataforma",
       "email_message": "Olá, sua conta está pronta.",
       "another_message": "Boas-vindas! Sua conta está pronta.",
       "notification_message": "Sua conta está pronta.",
-      "email_template": "notificationEmail",
       "action_url": "https://example.com/start",
-      "action_text": "Começar",
-      "language": "pt-BR"
+      "action_text": "Começar"
     },
     "new": "Nova notificação",
     "newDescription": "Preencha os campos e salve. Escreva os textos no idioma padrão da plataforma.",
     "requiredNote": "Os campos marcados com * são obrigatórios.",
-    "editTitle": "Editar registro",
-    "detailTitle": "Registro",
-    "emptyValue": "Vazio",
-    "protected": "Do sistema",
-    "detailDescription": "Tudo o que está salvo sobre este registro.",
-    "actions": {
-      "open": "Abrir",
-      "edit": "Editar"
-    },
     "form": {
       "create": "Criar",
-      "save": "Salvar alterações",
-      "cancel": "Cancelar"
-    },
-    "delete": {
-      "action": "Excluir",
-      "title": "Excluir este registro?",
-      "body": "Ele será removido da lista. Isto não pode ser desfeito por aqui.",
       "cancel": "Cancelar"
     },
     "errors": {
@@ -126,8 +95,8 @@
       "cancel": "Cancelar",
       "deleted": "Versão excluída: {language}",
       "more": "Mais opções",
-      "sharedTitle": "Igual em todos os idiomas",
-      "sharedBody": "Uma mudança aqui vale para todas as versões.",
+      "sharedTitle": "Como é enviada",
+      "sharedBody": "É igual em todos os idiomas.",
       "sharedSave": "Salvar",
       "sharedSaved": "Salvo em todas as versões",
       "defaultDesign": "O design padrão",
@@ -141,7 +110,8 @@
       "otherLanguage": "Se você deixar este idioma vazio, as pessoas dele recebem a versão em {language}.",
       "created": "Notificação criada",
       "partly": "Foi salvo: {languages}. O próximo não: corrija aqui e pressione o botão de novo.",
-      "createRest": "Salvar o restante"
+      "createRest": "Salvar o restante",
+      "oneDescription": "Mude o que ela diz e salve."
     },
     "notice": {
       "description": "A plataforma envia este aviso sozinha. Deixe o texto original ou escreva o seu.",
@@ -200,10 +170,24 @@
       "none": "—",
       "type": {
         "GENERAL": "Geral",
-        "SYSTEM": "Sistema",
+        "SYSTEM": "Conta e empresa",
         "SECURITY": "Segurança",
-        "BILLING": "Cobrança"
+        "BILLING": "Pagamentos e planos"
+      },
+      "app": "No app",
+      "both": "No app e por e-mail",
+      "origin": {
+        "original": "Original",
+        "customized": "Alterado por você",
+        "own": "Escrito por você"
       }
+    },
+    "readOnly": "Você pode lê-la. Para alterá-la é preciso uma permissão que sua função não tem.",
+    "technical": {
+      "title": "Detalhes técnicos",
+      "body": "Quem programa seu projeto usa este nome para enviá-la.",
+      "copy": "Copiar o nome",
+      "copied": "Copiado"
     }
   }
 }

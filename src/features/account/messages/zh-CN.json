@@ -35,21 +35,23 @@
       "userName": "用户名",
       "phone": "电话",
       "save": "保存更改",
-      "email": "邮箱",
-      "emailHint": "如需更改，请联系支持团队。",
-      "userNameHint": "无法在此处更改。",
-      "language": "语言",
-      "avatarUrl": "头像链接",
-      "avatarUrlHint": "以 https:// 开头的链接，或以 / 开头的路径。留空则移除头像。"
+      "userNameHint": "无法更改。",
+      "avatarUrl": "照片的网址",
+      "avatarUrlHint": "照片必须已经在互联网上。留空即可移除。",
+      "more": "添加照片"
     },
     "email": {
-      "title": "更改邮箱",
-      "description": "我们会向新地址发送一个链接。打开链接后更改才会生效。",
+      "title": "邮箱",
       "newEmail": "新邮箱",
       "currentPassword": "当前密码",
       "submit": "发送链接",
-      "sent": "我们已向新地址发送链接。打开它即可完成更改。",
-      "pending": "等待你确认 {email}。请打开我们发送到该邮箱的链接。"
+      "pending": "我们已向 {email} 发送链接。打开它即可完成更改。在此之前，你仍使用当前邮箱登录。",
+      "now": "你使用 {email} 登录，通知也会发送到这里。",
+      "change": "更改邮箱",
+      "cancel": "取消",
+      "cancelChange": "取消更改",
+      "canceled": "已取消更改，该链接已失效。",
+      "cancelFailed": "无法取消更改，请重试。"
     },
     "news": {
       "title": "产品动态",
@@ -107,20 +109,25 @@
       "limitOne": "此平台只允许一个会话：当你在其他地方登录时，当前会话会关闭。",
       "limitMany": "此平台最多允许 {count} 个会话：超出时，最早的会话会关闭。",
       "title": "你的会话",
-      "description": "你的账户登录的位置。请关闭你不认识的会话。",
+      "description": "你的账户已登录的设备。请关闭你不认识的设备。",
       "none": "没有会话",
       "current": "当前会话",
       "unknownDevice": "未知设备",
       "lastActivity": "最近活动：{when}",
       "close": "关闭",
       "closeOthers": "关闭所有其他会话",
-      "closed": "会话已关闭。",
+      "closed": "已完成：该会话已关闭。",
       "closeTitle": "要关闭此会话吗？",
       "closeBody": "该设备需要重新登录。",
       "closeOthersTitle": "要关闭所有其他会话吗？",
       "closeOthersBody": "除此设备外，所有设备都需要重新登录。",
       "closeConfirm": "关闭会话",
-      "cancel": "取消"
+      "cancel": "取消",
+      "methods": {
+        "password": "使用密码登录",
+        "switch": "切换公司时"
+      },
+      "with": "使用 {provider} 登录"
     },
     "connected": {
       "title": "关联账户",
@@ -142,25 +149,29 @@
     },
     "privacy": {
       "export": {
-        "title": "导出我的数据",
-        "body": "以 JSON 文件形式下载应用保存的所有与你有关的数据。",
-        "action": "下载我的数据"
+        "title": "下载我的数据",
+        "body": "一个包含应用保存的关于你的全部信息的文件：个人资料、会话以及你接受过的内容。",
+        "action": "下载文件"
       },
       "consents": {
-        "title": "同意事项",
-        "body": "你同意过的内容。你可以随时改变主意。",
+        "title": "你已接受的内容",
+        "body": "你为使用应用而接受的条款，以及是否接收资讯。",
         "terms": {
-          "title": "使用条款",
-          "body": "使用本服务的规则。"
+          "title": "使用条款"
         },
         "privacy": {
-          "title": "隐私政策",
-          "body": "你的数据如何被处理。"
+          "title": "隐私政策"
         },
         "marketing": {
           "title": "动态和优惠",
           "body": "关于新动态的邮件。可选。"
-        }
+        },
+        "accepted": "已接受",
+        "acceptedOn": "你于 {date} 接受",
+        "read": "阅读",
+        "readText": "阅读：{text}",
+        "newsElsewhere": "在“偏好设置”中选择。",
+        "newsGo": "前往偏好设置"
       },
       "delete": {
         "sectionTitle": "删除我的账户",
@@ -179,7 +190,8 @@
     },
     "role": {
       "title": "你的角色",
-      "description": "你在这里能看到和做什么取决于它。"
+      "description": "你在这里能看到和做什么取决于它。",
+      "everything": "你是平台负责人：在这里可以查看和操作一切。平台始终至少保留一位拥有此角色的人。"
     },
     "notices": {
       "title": "接收内容",
@@ -201,6 +213,50 @@
         "platform_payments": "平台需要有人处理这些付款，所以它们总会显示在应用中。",
         "platform_ai": "AI 服务商停止工作时，平台需要有人处理，所以它总会显示在应用中。",
         "other": "这条通知对你的账户很重要，所以总会以这种方式送达。"
+      }
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "firstName": {
+        "text": "其他人看到的你的名字：团队成员，以及我们发给你的邮件。"
+      },
+      "phone": {
+        "text": "可选。选择国家并填写号码；只有管理账户的人能看到。",
+        "example": "+86 138 0013 8000"
+      },
+      "userName": {
+        "text": "你账户的短名称。登录使用邮箱，而不是它。"
+      },
+      "avatarUrl": {
+        "text": "在浏览器中打开照片，复制顶部的地址并粘贴到这里。",
+        "example": "https://example.com/ana.png"
+      },
+      "newEmail": {
+        "text": "你今后想用来登录的邮箱。你必须能打开它的收件箱。",
+        "example": "ana@example.com"
+      },
+      "currentPassword": {
+        "text": "你目前登录使用的密码。我们用它确认是你本人。"
+      },
+      "newPassword": {
+        "text": "要长，且与其他网站不同。下方列表说明了要求。"
+      },
+      "language": {
+        "text": "界面和我们发给你的邮件所用的语言。"
+      },
+      "theme": {
+        "text": "浅色或深色界面。选择跟随设备时，会随你的手机或电脑变化。"
+      },
+      "deletePassword": {
+        "text": "你登录使用的密码。如果只通过其他服务登录，请改用应用中的验证码。"
+      },
+      "deleteCode": {
+        "text": "双重验证应用当前显示的 6 位数字。"
+      },
+      "code": {
+        "text": "打开保存此账户的应用：它会显示每 30 秒变化一次的 6 位数字。",
+        "example": "482 913"
       }
     }
   }

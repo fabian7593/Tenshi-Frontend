@@ -267,15 +267,39 @@ export const needsCompany = (context: SessionContext): boolean =>
 
 export type AreaPath = "/app" | "/org" | "/platform";
 
+/** What the people who run the platform can see of everybody (any of them makes a role one of the platform). */
+const PLATFORM_WORK = [
+  "user.get_all",
+  "organization.get_all",
+  "subscription.get_all",
+  "payment.get_all",
+  "notification.get_all",
+  "audit.get_all",
+] as const;
+
 /**
- * Where a user lands after signing in: platform admins on /platform, organization owners and admins on /org,
- * everyone else on /app. Uses the system key of the role, never a role id.
+ * Whether the person runs the platform: the super admin, the admin of an app without companies, or somebody of the team
+ * with a role of its own (support, accounting...) that reaches everybody's data and is not inside a company now.
+ */
+export const runsPlatform = (context: SessionContext): boolean => {
+  const key = context.role.systemKey;
+  if (key === "super_admin") return true;
+  if (key !== null) return key === "admin" && context.tenancy === "single";
+  return (
+    context.organization === null &&
+    PLATFORM_WORK.some((permission) => context.permissions.get(permission) === "all")
+  );
+};
+
+/**
+ * Where a user lands after signing in: the people of the platform on /platform, organization owners and admins on /org,
+ * everyone else on /app. Uses the system key of the role, never a role id. Nobody lands on a page that refuses them: an
+ * account whose role is of a company but works in none goes to /app.
  */
 export function landingPath(context: SessionContext): AreaPath {
   const key = context.role.systemKey;
-  if (key === "super_admin") return "/platform";
-  if (key === "admin") return context.tenancy === "single" ? "/platform" : "/org";
-  if (key === "owner") return "/org";
+  if (runsPlatform(context)) return "/platform";
+  if ((key === "admin" || key === "owner") && context.organization !== null) return "/org";
   return "/app";
 }
 

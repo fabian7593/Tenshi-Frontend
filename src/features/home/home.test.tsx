@@ -100,10 +100,18 @@ describe("the first thing to do", () => {
   });
 
   it("is what the platform sells for its team", () => {
-    expect(firstStepOf("platform", person(["plan.get_all", "user.get_all"]))).toBe("sell");
-    expect(firstStepOf("platform", person(["user.get_all"], { modules: new Set(["users"]) }))).toBe(
-      "users",
-    );
+    const team = {
+      role: { code: "team", name: "Team", level: 80, systemKey: null },
+    } as Partial<SessionContext>;
+    expect(
+      firstStepOf("platform", person(["plan.create", "plan.get_all", "user.get_all"], team)),
+    ).toBe("sell");
+    // Who only looks at the plans is not told to create them
+    const both = { ...team, modules: new Set(["billing", "users"]) };
+    expect(firstStepOf("platform", person(["plan.get_all", "user.get_all"], both))).toBe("users");
+    expect(
+      firstStepOf("platform", person(["user.get_all"], { ...team, modules: new Set(["users"]) })),
+    ).toBe("users");
   });
 
   it("is the account of the person when there is nothing else they can open", () => {

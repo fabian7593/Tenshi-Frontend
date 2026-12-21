@@ -5,16 +5,19 @@ import { hasModule } from "@/lib/session";
 import { MY_USAGE_HREF, canSeeMyUsage } from "@/features/ai-usage";
 import { moreTabs } from "@/features/home";
 import { AccountCrumbs } from "./account-crumbs";
-import { loadFeatures, requireContext } from "@/features/auth/server";
+import { loadFeatures, loadOAuthProviders, requireContext } from "@/features/auth/server";
 
 /** Frame of every account page: the title and the tabs of its sections. */
 export async function AccountLayout({ children }: { children: ReactNode }) {
-  const [t, shell, { context }, features] = await Promise.all([
+  const [t, shell, { context }, features, offered] = await Promise.all([
     getTranslations("account"),
     getTranslations("shell"),
     requireContext(),
     loadFeatures(),
+    loadOAuthProviders(),
   ]);
+  // Without a provider to connect the page would be empty, and nothing on it could be done
+  const providers = hasModule(context, "oauth") ? offered : [];
   // The tabs this frame draws by hand; a feature adds its own in its nav.ts (parent "account.home")
   const drawn = [
     "/account",
@@ -32,9 +35,7 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
     { href: "/account", label: t("tabs.profile"), exact: true },
     { href: "/account/security", label: t("tabs.security") },
     ...(features.SESSIONS_PAGE ? [{ href: "/account/sessions", label: t("tabs.sessions") }] : []),
-    ...(hasModule(context, "oauth")
-      ? [{ href: "/account/connected", label: t("tabs.connected") }]
-      : []),
+    ...(providers.length > 0 ? [{ href: "/account/connected", label: t("tabs.connected") }] : []),
     ...(context.tenancy === "multi"
       ? [
           {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useHelp } from "@/lib/i18n/use-help";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Field, Select, toast } from "@/components/ui";
@@ -26,6 +27,7 @@ export function PreferencesForm({
   setPreference: Save;
 }) {
   const t = useTranslations("account.preferences");
+  const help = useHelp("account.help");
   const shell = useTranslations("shell");
   const router = useRouter();
   const [theme, setTheme] = useState<Theme>(initialTheme);
@@ -45,7 +47,7 @@ export function PreferencesForm({
     <SectionCard title={t("title")} description={t("description")}>
       <div className="grid max-w-xl gap-5 md:grid-cols-2">
         {locales.length < 2 ? null : (
-          <Field label={t("language")}>
+          <Field label={t("language")} {...help("language", t("language"))}>
             {(control) => (
               <Select
                 id={control.id}
@@ -64,7 +66,7 @@ export function PreferencesForm({
             )}
           </Field>
         )}
-        <Field label={t("theme")}>
+        <Field label={t("theme")} {...help("theme", t("theme"))}>
           {(control) => (
             <Select
               id={control.id}

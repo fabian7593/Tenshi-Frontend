@@ -7,7 +7,7 @@
     "description": "Todas las personas con una cuenta en la plataforma.",
     "search": "Buscar por nombre o correo",
     "new": "Nuevo usuario",
-    "newDescription": "Crea una cuenta y elige su rol.",
+    "newDescription": "Solo su nombre, su correo y su rol. La contraseña la elige cada persona.",
     "detailDescription": "Cuenta {email}",
     "empty": {
       "title": "Aún no hay usuarios",
@@ -31,8 +31,8 @@
       "deactivate": "Desactivar",
       "delete": "Borrar"
     },
-    "activated": "Activado.",
-    "deactivated": "Desactivado.",
+    "activated": "Ya puede entrar otra vez.",
+    "deactivated": "Ya no puede entrar. Puedes volver a activarla cuando quieras.",
     "deleted": "Borrado.",
     "failed": "El cambio fue rechazado.",
     "cancel": "Cancelar",
@@ -45,21 +45,24 @@
       "lastName": "Apellido",
       "email": "Correo",
       "role": "Rol",
-      "password": "Contraseña",
+      "password": "Una contraseña para la primera vez (opcional)",
       "status": "Estado",
       "create": "Crear usuario",
       "save": "Guardar cambios",
-      "back": "Volver a usuarios"
+      "back": "Volver a usuarios",
+      "emailTells": "Le enviamos un correo con un enlace para elegir su contraseña.",
+      "more": "Más opciones"
     },
     "saved": "Guardado.",
     "role": {
       "title": "Rol",
-      "body": "Cambiar el rol cierra las sesiones del usuario.",
+      "body": "Al cambiar el rol se cierran sus sesiones: entra otra vez con el nuevo.",
       "change": "Cambiar el rol",
       "confirmTitle": "¿Dar el rol {role}?",
-      "confirmBody": "El usuario recibe todos los permisos del rol. Solo puedes dar roles cuyos permisos tienes completos."
+      "confirmBody": "Recibe todo lo que este rol puede hacer y pierde lo que solo podía con el actual.",
+      "has": "Su rol es {role}."
     },
-    "roleChanged": "El rol cambió.",
+    "roleChanged": "Listo: ahora el rol es {role}. Se cerraron sus sesiones.",
     "errors": {
       "invalid": "Revisa lo que escribiste e inténtalo de nuevo.",
       "forbidden": "No tienes permiso para hacer esto.",
@@ -81,6 +84,49 @@
       "cancel": "Cancelar",
       "closed": "Sesiones cerradas.",
       "failed": "No se cerraron las sesiones."
+    },
+    "created": "La cuenta está lista. Enviamos un correo a {email} con un enlace para elegir la contraseña; dura un día.",
+    "noRole": "Sin rol",
+    "notManageable": "No puedes cambiar a estas personas: son de tu nivel o de más arriba.",
+    "noRoleToGive": "Tu rol no puede dar ningún rol, así que no puedes crear cuentas. Pídeselo a alguien de más arriba.",
+    "cannotGiveDefault": "No puedes dar el rol {role}, el de las cuentas comunes: tiene permisos que el tuyo no tiene.",
+    "yourself": "Esta es tu propia cuenta. Tu nombre, tu correo y tu contraseña se cambian en Tu cuenta.",
+    "yourAccount": "Ir a tu cuenta",
+    "above": "Puedes ver esta cuenta, pero no cambiarla: es de tu nivel o de más arriba.",
+    "stop": {
+      "title": "{count, plural, one {¿Desactivar a {name}?} other {¿Desactivar a # personas?}}",
+      "body": "Deja de poder entrar y sus sesiones abiertas se cierran al momento. No se borra nada."
+    },
+    "statusHint": {
+      "active": "Puede entrar.",
+      "pending": "Todavía no confirmó el correo.",
+      "suspended": "No puede entrar y sus sesiones se cierran. No se borra nada.",
+      "closed": "La cuenta se cerró."
+    },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "firstName": {
+        "text": "Como la saludamos en la app y en los correos.",
+        "example": "Elena"
+      },
+      "email": {
+        "text": "Con él entra y ahí recibe los avisos. Tiene que ser suyo: allá va el enlace para elegir la contraseña.",
+        "example": "elena@example.com"
+      },
+      "emailEdit": {
+        "text": "Con él entra. Si lo cambias, le avisamos al correo que tenía.",
+        "example": "elena@example.com"
+      },
+      "role": {
+        "text": "Lo que podrá ver y hacer en la plataforma. Solo aparecen los roles que puedes dar."
+      },
+      "password": {
+        "text": "Solo si quieres que entre antes de abrir el correo. Díctasela tú y pídele que la cambie."
+      },
+      "status": {
+        "text": "Desactiva a quien no debe entrar por ahora; después la puedes volver a activar."
+      }
     }
   }
 }

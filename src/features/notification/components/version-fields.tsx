@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import {
-  Accordion,
   Field,
+  Fold,
   InfoTip,
   Input,
   Switch,
@@ -97,36 +97,25 @@ export function VersionFields({
       {field("notificationMessage")}
       {field("actionText")}
       {field("actionUrl")}
-      <Accordion
-        headingLevel={2}
-        items={[
-          {
-            value: "more",
-            title: t("versions.more"),
-            content: (
-              <div className="flex flex-col gap-5 pt-1 text-text">
-                {field("anotherMessage")}
-                <div className="flex items-center justify-between gap-4">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold">
-                    {fromFile}
-                    <InfoTip
-                      label={t("helpMore", { field: fromFile })}
-                      help={t("help.text_from_email_message_json")}
-                    />
-                  </span>
-                  <Switch
-                    label={fromFile}
-                    checked={texts.fromMessagesFile}
-                    onCheckedChange={(fromMessagesFile) => {
-                      onChange({ fromMessagesFile });
-                    }}
-                  />
-                </div>
-              </div>
-            ),
-          },
-        ]}
-      />
+      <Fold title={t("versions.more")} bodyClassName="flex flex-col gap-5">
+        {field("anotherMessage")}
+        <div className="flex items-center justify-between gap-4">
+          <span className="flex items-center gap-1.5 text-sm font-semibold">
+            {fromFile}
+            <InfoTip
+              label={t("helpMore", { field: fromFile })}
+              help={t("help.text_from_email_message_json")}
+            />
+          </span>
+          <Switch
+            label={fromFile}
+            checked={texts.fromMessagesFile}
+            onCheckedChange={(fromMessagesFile) => {
+              onChange({ fromMessagesFile });
+            }}
+          />
+        </div>
+      </Fold>
     </div>
   );
 }

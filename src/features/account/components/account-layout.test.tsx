@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../messages/en.json";
 import { AccountLayout } from "./account-layout";
 
-const mocks = vi.hoisted(() => ({ context: {} }));
+const mocks = vi.hoisted(() => ({ context: {}, providers: [] as string[] }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/account/companies" }));
 // The tabs that features declare in the menu are tested in src/features/home
 vi.mock("@/features/home", () => ({ moreTabs: () => Promise.resolve([]) }));
 vi.mock("@/features/auth/server", () => ({
   requireContext: () => Promise.resolve({ session: {}, context: mocks.context }),
   loadFeatures: () => Promise.resolve({ SESSIONS_PAGE: false, PRIVACY_PAGE: false }),
+  loadOAuthProviders: () => Promise.resolve(mocks.providers),
 }));
 vi.mock("next-intl/server", () => ({
   getTranslations: (namespace: string) => {
@@ -40,6 +41,24 @@ async function show() {
     </NextIntlClientProvider>,
   );
 }
+
+describe("AccountLayout, the Connected accounts tab", () => {
+  it("is there only when there is a service to connect: without one the page could do nothing", async () => {
+    mocks.context = {
+      tenancy: "single",
+      pendingInvitations: 0,
+      modules: new Set<string>(["oauth"]),
+    };
+    mocks.providers = [];
+    await show();
+    expect(screen.queryByRole("link", { name: "Connected accounts" })).toBeNull();
+    cleanup();
+    mocks.providers = ["google"];
+    await show();
+    expect(screen.getByRole("link", { name: "Connected accounts" })).toBeInTheDocument();
+    mocks.providers = [];
+  });
+});
 
 describe("AccountLayout, the Companies tab", () => {
   beforeEach(() => {

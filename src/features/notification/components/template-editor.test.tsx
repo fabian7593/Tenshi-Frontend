@@ -243,11 +243,13 @@ describe("a version", () => {
 
   it("keeps under More options what is for who writes the code", async () => {
     const { user } = show();
-    expect(screen.queryByLabelText("Extra message")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "More options" }));
-    await user.click(await screen.findByRole("switch", { name: "Texts from emailMessages.json" }));
+    expect(screen.getByLabelText("Text for your own screens")).not.toBeVisible();
+    await user.click(screen.getAllByText("More options")[0] as HTMLElement);
+    await user.click(
+      await screen.findByRole("switch", { name: "Take the texts from the code of the project" }),
+    );
     expect(tab(/English/)).toHaveTextContent("not saved");
-    expect(screen.getByLabelText("Extra message")).toBeInTheDocument();
+    expect(screen.getByLabelText("Text for your own screens")).toBeVisible();
   });
 });
 
@@ -255,11 +257,14 @@ describe("what every version shares", () => {
   it("is shown once, outside the tabs, and saves apart", async () => {
     const { user } = show({ settings: { type: "OLD", emailTemplate: "gone", sendEmail: false } });
     const card = screen.getByTestId("template-settings");
-    expect(card).toHaveTextContent("A change here applies to all the versions.");
+    expect(card).toHaveTextContent("It is the same in every language.");
     // A saved value the backend no longer offers stays chosen
-    expect(within(card).getByRole("combobox", { name: "Type" })).toHaveTextContent("OLD");
-    expect(within(card).getByRole("combobox", { name: "Email template" })).toHaveTextContent(
-      "gone",
+    expect(within(card).getByRole("combobox", { name: "What it is about" })).toHaveTextContent(
+      "Old",
+    );
+    await user.click(within(card).getByText("More options"));
+    expect(within(card).getByRole("combobox", { name: "Design of the email" })).toHaveTextContent(
+      "Gone",
     );
     const save = within(card).getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
@@ -281,7 +286,8 @@ describe("what every version shares", () => {
     });
     const { user } = show();
     const card = screen.getByTestId("template-settings");
-    expect(within(card).getByRole("combobox", { name: "Email template" })).toHaveTextContent(
+    await user.click(within(card).getByText("More options"));
+    expect(within(card).getByRole("combobox", { name: "Design of the email" })).toHaveTextContent(
       "The default design",
     );
     await user.click(within(card).getByRole("switch", { name: "Also send by email" }));

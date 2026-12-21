@@ -7,7 +7,7 @@
     "description": "平台上拥有账户的所有人。",
     "search": "按姓名或邮箱搜索",
     "new": "新建用户",
-    "newDescription": "创建账户并选择角色。",
+    "newDescription": "只需姓名、邮箱和角色。密码由本人自行设置。",
     "detailDescription": "账户 {email}",
     "empty": {
       "title": "还没有用户",
@@ -31,8 +31,8 @@
       "deactivate": "停用",
       "delete": "删除"
     },
-    "activated": "已启用。",
-    "deactivated": "已停用。",
+    "activated": "现在可以重新登录了。",
+    "deactivated": "已无法登录。你可以随时重新启用。",
     "deleted": "已删除。",
     "failed": "更改被拒绝。",
     "cancel": "取消",
@@ -45,21 +45,24 @@
       "lastName": "姓氏",
       "email": "邮箱",
       "role": "角色",
-      "password": "密码",
+      "password": "初始密码（可选）",
       "status": "状态",
       "create": "创建用户",
       "save": "保存更改",
-      "back": "返回用户列表"
+      "back": "返回用户列表",
+      "emailTells": "我们会发送一封包含设置密码链接的邮件。",
+      "more": "更多选项"
     },
     "saved": "已保存。",
     "role": {
       "title": "角色",
-      "body": "更改角色会结束该用户的会话。",
+      "body": "更改角色会关闭其会话：需以新角色重新登录。",
       "change": "更改角色",
       "confirmTitle": "要授予{role}角色吗？",
-      "confirmBody": "该用户将获得此角色的所有权限。你只能授予自己完全拥有其权限的角色。"
+      "confirmBody": "将获得此角色的全部权限，并失去仅属于当前角色的权限。",
+      "has": "其角色为 {role}。"
     },
-    "roleChanged": "角色已更改。",
+    "roleChanged": "已完成：角色现为 {role}。其会话已关闭。",
     "errors": {
       "invalid": "请检查你输入的内容，然后重试。",
       "forbidden": "你没有执行此操作的权限。",
@@ -81,6 +84,49 @@
       "cancel": "取消",
       "closed": "会话已关闭。",
       "failed": "会话未能关闭。"
+    },
+    "created": "账户已创建。我们已向 {email} 发送设置密码的链接，有效期为一天。",
+    "noRole": "无角色",
+    "notManageable": "你无法更改这些人员：他们与你同级或级别更高。",
+    "noRoleToGive": "你的角色不能分配任何角色，因此无法创建账户。请联系级别更高的人员。",
+    "cannotGiveDefault": "你无法分配普通账户的角色 {role}：它包含你的角色没有的权限。",
+    "yourself": "这是你自己的账户。姓名、邮箱和密码请在“你的账户”中更改。",
+    "yourAccount": "前往你的账户",
+    "above": "你可以查看此账户，但无法更改：它与你同级或级别更高。",
+    "stop": {
+      "title": "{count, plural, other {停用 {name}（{count, number} 人）？}}",
+      "body": "将无法登录，已打开的会话会立即关闭。不会删除任何内容。"
+    },
+    "statusHint": {
+      "active": "可以登录。",
+      "pending": "尚未确认邮箱。",
+      "suspended": "无法登录，会话会关闭。不会删除任何内容。",
+      "closed": "账户已关闭。"
+    },
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "firstName": {
+        "text": "我们在应用和邮件中对其的称呼。",
+        "example": "晓明"
+      },
+      "email": {
+        "text": "用于登录和接收通知。必须是本人的邮箱：设置密码的链接会发送到那里。",
+        "example": "xiaoming@example.com"
+      },
+      "emailEdit": {
+        "text": "用于登录。如果更改，我们会通知其原邮箱。",
+        "example": "xiaoming@example.com"
+      },
+      "role": {
+        "text": "决定其在平台上可以查看和操作的内容。仅显示你可以分配的角色。"
+      },
+      "password": {
+        "text": "仅当你希望其在打开邮件前登录时使用。请亲自告知并让其修改。"
+      },
+      "status": {
+        "text": "停用暂时不应登录的人；之后可以重新启用。"
+      }
     }
   }
 }

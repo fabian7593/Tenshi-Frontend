@@ -4,92 +4,61 @@
       "title": "通知"
     },
     "title": "通知",
-    "description": "プラットフォームが送る通知とメールの文章です。",
-    "search": "検索",
-    "yes": "はい",
-    "no": "いいえ",
+    "description": "プラットフォームがベルとメールで伝える内容です。ほとんどは自動で送られ、ここでは文面を変更できます。",
+    "search": "文面で検索",
     "empty": {
-      "title": "まだ何もありません",
-      "body": "プラットフォームがベルとメールで送る文章はここにあります。新しく作成するか、絞り込みを変えてください。"
+      "title": "一致するお知らせはありません",
+      "body": "別の言葉で試すか、フィルターを外してください。"
     },
     "columns": {
-      "code": "コード",
       "type": "種類",
-      "subject": "件名",
-      "language": "言語"
+      "title": "内容",
+      "channel": "届き方",
+      "origin": "文面"
     },
     "fields": {
       "action_text": "ボタンの文字",
       "action_url": "ボタンのリンク先",
-      "another_message": "その他の本文",
-      "code": "コード",
-      "created_date": "作成日",
+      "another_message": "独自の画面用のテキスト",
+      "code": "コード内の名前",
       "email_message": "メール本文",
-      "email_template": "メールのテンプレート",
-      "id": "ID",
-      "is_deleted": "削除済み",
-      "language": "言語",
+      "email_template": "メールのデザイン",
       "notification_message": "アプリ内の本文",
       "required_send_email": "メールでも送信",
       "subject": "件名",
-      "text_from_email_message_json": "emailMessages.jsonの文章を使用",
-      "type": "種類",
-      "is_system": "システム",
-      "customized": "あなたが変更した文章",
-      "editable": "文章を変更できる"
+      "text_from_email_message_json": "文面をプロジェクトのコードから使う",
+      "type": "種類"
     },
     "helpMore": "{field}の詳細",
     "exampleWord": "例",
     "help": {
-      "code": "この通知の一意の名前です。システムが通知を見つけるために使うため、重複できません。",
-      "type": "この通知が属するグループです。一覧は設定から取得され、初期値はGENERAL、SYSTEM、SECURITY、BILLINGです。",
-      "subject": "通知のタイトルとメールの件名です。文章を直接書くか、emailMessages.jsonのメッセージ名を指定できます。",
-      "email_message": "メールの本文です。文章を直接書くか、emailMessages.jsonのメッセージ名を指定できます。",
-      "another_message": "独自の画面で使える追加の文章です。メールには使われません。",
-      "notification_message": "アプリに表示する文章です。メールには使われません。",
+      "code": "プロジェクトを開発する人向けです。送信時に使う名前で、空欄なら件名から作られます。後から変更できません。",
+      "type": "お知らせを分類し、一覧で見つけやすくします。",
+      "subject": "ベルのタイトルとメールの件名です。最初に読まれるので短くします。",
+      "email_message": "件名の後に続くメールの本文です。",
+      "another_message": "プロジェクトに表示する画面がある場合だけ使います。ベルとメールには使われません。",
+      "notification_message": "ベルのタイトルの下に表示される文です。短い一文で十分です。",
       "required_send_email": "オンにすると、この通知をメールでも送信します。",
-      "text_from_email_message_json": "オンの場合、件名とメール本文はこのレコードからではなく、通知と一緒に送られる名前をもとに、受信者の言語でemailMessages.jsonから取得されます。オフの場合は、ここに書いた件名と本文がそのまま使われます。",
-      "email_template": "使用するメールのデザインです。拡張子.htmlを付けずに入力します。空欄にすると標準のデザインが使われます。",
+      "text_from_email_message_json": "オンにすると、ここに書いた文面は使われず、プロジェクトのファイルの文面が使われます。開発者に頼まれた場合以外はオフにします。",
+      "email_template": "メールの見た目です。ほとんどの場合、標準のデザインで十分です。",
       "action_url": "通知またはメールのボタンをクリックしたときの移動先です。",
-      "action_text": "メールのボタンの文字です。ボタンがない場合は空欄にしてください。",
-      "language": "このバージョンの言語です。受け取る人の言語で書かれたバージョンが送られます。",
-      "is_system": "はい＝プラットフォームに必要な通知です。文章は編集できますが、少なくとも1つのバージョンが必ず残ります。",
-      "customized": "はい＝あなたが書いた文章が届きます。いいえ＝元の文章が届きます。",
-      "editable": "いいえ＝文章はプロジェクトのコードで決まっています。"
+      "action_text": "メールのボタンの文字です。ボタンがない場合は空欄にしてください。"
     },
     "examples": {
       "code": "welcome_user",
-      "type": "GENERAL",
+      "type": "支払いとプラン",
       "subject": "プラットフォームへようこそ",
       "email_message": "こんにちは。アカウントの準備ができました。",
       "another_message": "ようこそ！アカウントの準備ができました。",
       "notification_message": "アカウントの準備ができました。",
-      "email_template": "notificationEmail",
       "action_url": "https://example.com/start",
-      "action_text": "始める",
-      "language": "ja"
+      "action_text": "始める"
     },
     "new": "新しい通知",
     "newDescription": "項目を入力して保存してください。文章はプラットフォームの標準の言語で書きます。",
     "requiredNote": "*の付いた項目は必須です。",
-    "editTitle": "レコードを編集",
-    "detailTitle": "レコード",
-    "emptyValue": "空欄",
-    "protected": "システム",
-    "detailDescription": "このレコードに保存されているすべての情報です。",
-    "actions": {
-      "open": "開く",
-      "edit": "編集"
-    },
     "form": {
       "create": "作成",
-      "save": "変更を保存",
-      "cancel": "キャンセル"
-    },
-    "delete": {
-      "action": "削除",
-      "title": "このレコードを削除しますか？",
-      "body": "一覧から削除されます。ここから元に戻すことはできません。",
       "cancel": "キャンセル"
     },
     "errors": {
@@ -126,8 +95,8 @@
       "cancel": "キャンセル",
       "deleted": "バージョンを削除しました：{language}",
       "more": "その他のオプション",
-      "sharedTitle": "すべての言語で共通",
-      "sharedBody": "ここでの変更はすべてのバージョンに適用されます。",
+      "sharedTitle": "送信方法",
+      "sharedBody": "すべての言語で共通です。",
       "sharedSave": "保存",
       "sharedSaved": "すべてのバージョンに保存しました",
       "defaultDesign": "標準のデザイン",
@@ -141,7 +110,8 @@
       "otherLanguage": "この言語を空のままにすると、その言語の人には{language}版が届きます。",
       "created": "通知を作成しました",
       "partly": "保存済み：{languages}。次の言語は保存できませんでした。ここで修正し、もう一度ボタンを押してください。",
-      "createRest": "残りを保存"
+      "createRest": "残りを保存",
+      "oneDescription": "文面を変更して保存します。"
     },
     "notice": {
       "description": "このお知らせはプラットフォームが自動で送ります。元の文章のままでも、自分の文章に変えてもかまいません。",
@@ -200,10 +170,24 @@
       "none": "—",
       "type": {
         "GENERAL": "一般",
-        "SYSTEM": "システム",
+        "SYSTEM": "アカウントと会社",
         "SECURITY": "セキュリティ",
-        "BILLING": "請求"
+        "BILLING": "支払いとプラン"
+      },
+      "app": "アプリ内",
+      "both": "アプリ内とメール",
+      "origin": {
+        "original": "元の文面",
+        "customized": "変更済み",
+        "own": "あなたが作成"
       }
+    },
+    "readOnly": "閲覧のみできます。変更には、あなたのロールにない権限が必要です。",
+    "technical": {
+      "title": "技術的な詳細",
+      "body": "プロジェクトを開発する人は、この名前を使って送信します。",
+      "copy": "名前をコピー",
+      "copied": "コピーしました"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { LoadError, PageHeader } from "@/components/ui";
+import { Button, InlineAlert, LoadError, PageHeader } from "@/components/ui";
+import Link from "@/components/ui/link";
 import { can } from "@/lib/session";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadPasswordPolicy } from "@/features/auth/server";
@@ -59,6 +60,7 @@ export async function UsersPage({ searchParams }: { searchParams: Promise<Search
 export async function NewUserPage() {
   const access = await openPage("/platform/users");
   if (access === null || !can(access.context, "user.create")) return <NoAccess />;
+  // Without the permission to give roles the list says which ones may be given all the same (GET /roles)
   const [t, roles] = await Promise.all([getTranslations("users"), listRoleOptions(access.session)]);
   return (
     <>
@@ -67,17 +69,38 @@ export async function NewUserPage() {
         description={t("newDescription")}
         crumbs={await pageCrumbs("/platform/users", t("new"))}
       />
-      {roles.ok ? (
-        <UserForm roles={roles.value} policy={await loadPasswordPolicy()} />
-      ) : (
+      {!roles.ok ? (
         <LoadError />
+      ) : roles.value.some((role) => role.canGive) ? (
+        <div className="flex max-w-3xl flex-col gap-5">
+          {roles.value.some((role) => role.isDefault && !role.canGive) ? (
+            <InlineAlert tone="info">
+              {t("cannotGiveDefault", {
+                role: roles.value.find((role) => role.isDefault)?.name ?? "",
+              })}
+            </InlineAlert>
+          ) : null}
+          <UserForm
+            roles={roles.value.filter((role) => role.canGive)}
+            policy={await loadPasswordPolicy()}
+          />
+        </div>
+      ) : (
+        <InlineAlert tone="warning">{t("noRoleToGive")}</InlineAlert>
       )}
     </>
   );
 }
 
 /** `/platform/users/[id]`: edit, role and sessions of one user. */
-export async function UserDetailPage({ id }: { id: string }) {
+export async function UserDetailPage({
+  id,
+  created = false,
+}: {
+  id: string;
+  /** Just made: the page says so, and that the person got an email. */
+  created?: boolean;
+}) {
   const access = await openPage("/platform/users");
   if (access === null) return <NoAccess />;
   if (!idSchema.safeParse(id).success) notFound();
@@ -89,14 +112,15 @@ export async function UserDetailPage({ id }: { id: string }) {
     return <LoadError />;
   }
   const t = await getTranslations("users");
-  const canRole = can(context, "role.assign");
   const canSessions = can(context, "session.read");
   const [roles, sessions] = await Promise.all([
     listRoleOptions(session),
     canSessions ? listUserSessions(session, id) : Promise.resolve(null),
   ]);
   const userName = user.value.fullName === "" ? user.value.email : user.value.fullName;
-  const roleList: readonly RoleOption[] = roles.ok ? roles.value : [];
+  const givable: readonly RoleOption[] = roles.ok ? roles.value.filter((role) => role.canGive) : [];
+  const self = context.user.id === id;
+  const { canManage, roleCode, roleName } = user.value;
   return (
     <>
       <PageHeader
@@ -105,10 +129,33 @@ export async function UserDetailPage({ id }: { id: string }) {
         description={t("detailDescription", { email: user.value.email })}
       />
       <div className="flex max-w-3xl flex-col gap-5">
-        <UserForm user={user.value} roles={roleList} canEdit={can(context, "user.update")} />
-        {canRole && roleList.length > 0 ? (
-          <UserRoleCard userId={id} current={user.value.roleCode} roles={roleList} />
+        {created ? (
+          <InlineAlert tone="success">{t("created", { email: user.value.email })}</InlineAlert>
         ) : null}
+        {self ? (
+          <InlineAlert tone="info">
+            <span className="flex flex-col items-start gap-2">
+              {t("yourself")}
+              <Button asChild size="sm">
+                <Link href="/account">{t("yourAccount")}</Link>
+              </Button>
+            </span>
+          </InlineAlert>
+        ) : canManage || !can(context, "user.update") ? null : (
+          <InlineAlert tone="info">{t("above")}</InlineAlert>
+        )}
+        <UserForm
+          user={user.value}
+          roles={givable}
+          canEdit={canManage && can(context, "user.update")}
+        />
+        <UserRoleCard
+          userId={id}
+          current={roleCode}
+          currentName={roleName === "" ? t("noRole") : roleName}
+          roles={givable}
+          canChange={canManage && can(context, "role.assign") && givable.length > 0}
+        />
         {context.tenancy === "single" ? (
           <CreditsAdjustSection session={session} context={context} ownerType="user" ownerId={id} />
         ) : null}
@@ -116,7 +163,7 @@ export async function UserDetailPage({ id }: { id: string }) {
           <UserSessionsCard
             userId={id}
             sessions={sessions.value}
-            canRevoke={can(context, "session.revoke")}
+            canRevoke={canManage && can(context, "session.revoke")}
           />
         ) : null}
       </div>

@@ -129,6 +129,7 @@
       "email_undeliverable": "Esa dirección no puede recibir correos.",
       "wrong_two_factor_code": "Ese código no es correcto o venció.",
       "last_super_admin": "No se puede quitar ni cambiar al último super administrador.",
+      "company_role": "Ese rol solo sirve dentro de una empresa: dáselo desde la página de miembros de la empresa.",
       "role_in_use": "Todavía hay personas o invitaciones con ese rol. Cámbiales el rol primero y luego bórralo.",
       "custom_roles_disabled": "En esta app los roles de la empresa son fijos: no se pueden cambiar.",
       "code_taken": "Ya existe un rol con un nombre parecido. Elige otro nombre.",

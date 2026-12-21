@@ -35,21 +35,23 @@
       "userName": "Nombre de usuario",
       "phone": "Teléfono",
       "save": "Guardar cambios",
-      "email": "Correo",
-      "emailHint": "Para cambiarlo, escribe a soporte.",
-      "userNameHint": "No se puede cambiar aquí.",
-      "language": "Idioma",
-      "avatarUrl": "Enlace de la foto",
-      "avatarUrlHint": "Un enlace que empiece con https:// o una ruta que empiece con /. Déjalo vacío para quitar la foto."
+      "userNameHint": "No se puede cambiar.",
+      "avatarUrl": "Dirección web de la foto",
+      "avatarUrlHint": "La foto ya debe estar en internet. Déjalo vacío para quitarla.",
+      "more": "Agregar una foto"
     },
     "email": {
-      "title": "Cambiar el correo",
-      "description": "Enviamos un enlace al correo nuevo. El cambio ocurre cuando lo abres.",
+      "title": "Correo",
       "newEmail": "Correo nuevo",
       "currentPassword": "Contraseña actual",
       "submit": "Enviar el enlace",
-      "sent": "Enviamos un enlace al correo nuevo. Ábrelo para terminar el cambio.",
-      "pending": "Esperando que confirmes {email}. Abre el enlace que enviamos allí."
+      "pending": "Enviamos un enlace a {email}. Ábrelo para terminar el cambio. Mientras tanto sigues entrando con tu correo actual.",
+      "now": "Entras con {email}. Ahí también te llegan los avisos.",
+      "change": "Cambiar el correo",
+      "cancel": "Cancelar",
+      "cancelChange": "Cancelar el cambio",
+      "canceled": "Se canceló el cambio. El enlace ya no funciona.",
+      "cancelFailed": "No pudimos cancelar el cambio. Inténtalo de nuevo."
     },
     "news": {
       "title": "Novedades",
@@ -107,20 +109,25 @@
       "limitOne": "Esta plataforma permite una sola sesión: al entrar en otro lugar se cierra esta.",
       "limitMany": "Esta plataforma permite hasta {count} sesiones: al pasarte, se cierra la más vieja.",
       "title": "Tus sesiones",
-      "description": "Dónde está abierta tu cuenta. Cierra las que no reconozcas.",
+      "description": "Los dispositivos donde está abierta tu cuenta. Cierra los que no reconozcas.",
       "none": "Sin sesiones",
       "current": "Esta sesión",
       "unknownDevice": "Dispositivo desconocido",
       "lastActivity": "Última actividad: {when}",
       "close": "Cerrar",
       "closeOthers": "Cerrar todas las demás",
-      "closed": "Sesión cerrada.",
+      "closed": "Listo: esa sesión se cerró.",
       "closeTitle": "¿Cerrar esta sesión?",
       "closeBody": "El dispositivo tendrá que entrar de nuevo.",
       "closeOthersTitle": "¿Cerrar todas las otras sesiones?",
       "closeOthersBody": "Todos los dispositivos, menos este, tendrán que entrar de nuevo.",
       "closeConfirm": "Cerrar sesión",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "methods": {
+        "password": "Con la contraseña",
+        "switch": "Al cambiar de empresa"
+      },
+      "with": "Con {provider}"
     },
     "connected": {
       "title": "Cuentas conectadas",
@@ -142,25 +149,29 @@
     },
     "privacy": {
       "export": {
-        "title": "Exportar mis datos",
-        "body": "Descarga todo lo que la aplicación guarda sobre ti, en un archivo JSON.",
-        "action": "Descargar mis datos"
+        "title": "Descargar mis datos",
+        "body": "Un archivo con todo lo que la app guarda sobre ti: tu perfil, tus sesiones y lo que aceptaste.",
+        "action": "Descargar el archivo"
       },
       "consents": {
-        "title": "Consentimientos",
-        "body": "Lo que aceptaste. Puedes cambiar de opinión cuando quieras.",
+        "title": "Lo que aceptaste",
+        "body": "Los textos que aceptaste para usar la app, y si quieres novedades.",
         "terms": {
-          "title": "Términos de uso",
-          "body": "Reglas para usar el servicio."
+          "title": "Términos de uso"
         },
         "privacy": {
-          "title": "Política de privacidad",
-          "body": "Cómo se tratan tus datos."
+          "title": "Política de privacidad"
         },
         "marketing": {
           "title": "Novedades y ofertas",
           "body": "Correos con novedades. Es opcional."
-        }
+        },
+        "accepted": "Aceptado",
+        "acceptedOn": "Lo aceptaste el {date}",
+        "read": "Leer",
+        "readText": "Leer: {text}",
+        "newsElsewhere": "Se elige en Preferencias.",
+        "newsGo": "Ir a Preferencias"
       },
       "delete": {
         "sectionTitle": "Borrar mi cuenta",
@@ -179,7 +190,8 @@
     },
     "role": {
       "title": "Tu rol",
-      "description": "De él depende lo que puedes ver y hacer aquí."
+      "description": "De él depende lo que puedes ver y hacer aquí.",
+      "everything": "Diriges la plataforma: aquí puedes ver y hacer todo. Siempre queda al menos una persona con este rol."
     },
     "notices": {
       "title": "Qué recibir",
@@ -193,14 +205,58 @@
       "failed": "No pudimos guardarlo. Inténtalo de nuevo.",
       "why": {
         "label": "Por qué {topic} siempre llega por {channel}",
-        "security": "Un inicio de sesión nuevo o una contraseña cambiada pueden significar que alguien más entró a tu cuenta, por eso estos emails siempre te llegan.",
-        "payments": "Un pago que falla o que te necesita puede detener tu servicio, por eso siempre aparece en la app. Tú eliges si también te llega por email.",
+        "security": "Un inicio de sesión nuevo o una contraseña cambiada pueden significar que alguien más entró a tu cuenta, por eso estos correos siempre te llegan.",
+        "payments": "Un pago que falla o que te necesita puede detener tu servicio, por eso siempre aparece en la app. Tú eliges si también te llega por correo.",
         "plan": "Un plan que termina o cambia cambia lo que puedes usar, por eso siempre aparece en la app.",
         "credits": "Los créditos que se acaban o vencen detienen lo que los usa, por eso siempre aparece en la app.",
         "companies": "Un cambio en tu acceso a una empresa cambia lo que puedes ver y hacer, por eso siempre aparece en la app.",
         "platform_payments": "Alguien de la plataforma tiene que atender estos pagos, por eso siempre aparecen en la app.",
         "platform_ai": "Cuando un proveedor de IA deja de funcionar, alguien de la plataforma tiene que actuar, por eso siempre aparece en la app.",
         "other": "Este aviso es importante para tu cuenta, por eso siempre llega así."
+      }
+    },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "firstName": {
+        "text": "Tu nombre como lo ven los demás: tu equipo, y en los correos que te enviamos."
+      },
+      "phone": {
+        "text": "Opcional. Elige el país y escribe el número; solo lo ve quien administra las cuentas.",
+        "example": "+506 8888 7777"
+      },
+      "userName": {
+        "text": "El nombre corto de tu cuenta. Para entrar usas tu correo, no este nombre."
+      },
+      "avatarUrl": {
+        "text": "Abre la foto en el navegador, copia la dirección de arriba y pégala aquí.",
+        "example": "https://example.com/ana.png"
+      },
+      "newEmail": {
+        "text": "El correo con el que quieres entrar desde ahora. Tienes que poder abrir su bandeja.",
+        "example": "ana@example.com"
+      },
+      "currentPassword": {
+        "text": "La que usas hoy para entrar. La pedimos para estar seguros de que eres tú."
+      },
+      "newPassword": {
+        "text": "Larga y distinta de las que usas en otros sitios. La lista de abajo dice qué necesita."
+      },
+      "language": {
+        "text": "El idioma de las pantallas y de los correos que te enviamos."
+      },
+      "theme": {
+        "text": "Pantalla clara u oscura. Con la opción del dispositivo sigue a tu teléfono o computadora."
+      },
+      "deletePassword": {
+        "text": "La que usas para entrar. Si solo entras con otro servicio, usa un código de tu app."
+      },
+      "deleteCode": {
+        "text": "Los 6 dígitos que muestra ahora tu app de verificación."
+      },
+      "code": {
+        "text": "Abre la app donde guardaste esta cuenta: muestra 6 dígitos que cambian cada 30 segundos.",
+        "example": "482 913"
       }
     }
   }

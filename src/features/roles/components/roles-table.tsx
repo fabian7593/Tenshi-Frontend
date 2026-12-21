@@ -13,7 +13,6 @@ import {
   DropdownMenuItem,
   toast,
   type DataColumn,
-  type DataFilter,
 } from "@/components/ui";
 import type { TableState } from "@/lib/table";
 import { deleteRoleAction } from "../actions/roles";
@@ -26,22 +25,21 @@ export function RolesTable({
   total,
   state,
   canManage,
+  companies = false,
   error,
 }: {
   rows: readonly Role[];
   total: number;
   state: TableState;
   canManage: boolean;
+  /** With companies, the roles of their people say so. */
+  companies?: boolean;
   error?: boolean;
 }) {
   const t = useTranslations("roles");
   const errors = useErrorText();
   const [deleting, setDeleting] = useState<Role | null>(null);
   const [pending, startTransition] = useTransition();
-  const yesNo = [
-    { value: "true", label: t("yes") },
-    { value: "false", label: t("no") },
-  ];
   const columns: DataColumn<Role>[] = [
     {
       id: "name",
@@ -57,11 +55,14 @@ export function RolesTable({
           >
             {row.name}
           </Link>
-          <span className="truncate font-mono text-[12px] text-muted">{row.code}</span>
+          {row.description === "" ? null : (
+            <span className="line-clamp-2 max-w-[52ch] text-[13px] text-muted">
+              {row.description}
+            </span>
+          )}
         </div>
       ),
     },
-    { id: "level", header: t("columns.level"), sortKey: "level", cell: (row) => row.level },
     {
       id: "permissions",
       header: t("columns.permissions"),
@@ -76,14 +77,13 @@ export function RolesTable({
         <span className="flex flex-wrap gap-1.5">
           {row.isPublic ? <Badge tone="accent">{t("public")}</Badge> : null}
           {row.isDefault ? <Badge tone="pink">{t("default")}</Badge> : null}
+          {companies && (row.systemKey === "admin" || row.systemKey === "owner") ? (
+            <Badge tone="violet">{t("ofCompanies")}</Badge>
+          ) : null}
           {row.systemKey === null ? null : <Badge>{t("system")}</Badge>}
         </span>
       ),
     },
-  ];
-  const filters: DataFilter[] = [
-    { id: "is_public", label: t("public"), options: yesNo },
-    { id: "is_default", label: t("default"), options: yesNo },
   ];
   return (
     <>
@@ -96,7 +96,6 @@ export function RolesTable({
         rowId={(row) => row.code}
         rowLabel={(row) => row.name}
         columns={columns}
-        filters={filters}
         searchPlaceholder={t("search")}
         error={error}
         empty={{ icon: ShieldCheck, title: t("empty.title"), description: t("empty.body") }}
@@ -135,7 +134,7 @@ export function RolesTable({
         }}
         title={t("delete.title", { name: deleting?.name ?? "" })}
         description={t("delete.body")}
-        confirmText={deleting?.code ?? ""}
+        confirmText={deleting?.name ?? ""}
         confirmLabel={t("delete.action")}
         cancelLabel={t("cancel")}
         pending={pending}

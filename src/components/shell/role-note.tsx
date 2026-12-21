@@ -35,7 +35,7 @@ export function RoleLine({ role }: { role: ShellRole }) {
 }
 
 /** The role of the person, its name in a badge and what it lets them do in a tip (hover, focus or tap). */
-export function RoleSummary({ role }: { role: ShellRole }) {
+export function RoleSummary({ role, note }: { role: ShellRole; note?: string }) {
   const t = useTranslations("shell.role");
   const help = useRoleHelp();
   return (
@@ -52,7 +52,7 @@ export function RoleSummary({ role }: { role: ShellRole }) {
         )}
       </div>
       <p className="m-0 text-sm text-muted">
-        {role.organization === null ? t("whoChanges") : t("whoChangesCompany")}
+        {note ?? (role.organization === null ? t("whoChanges") : t("whoChangesCompany"))}
       </p>
     </div>
   );

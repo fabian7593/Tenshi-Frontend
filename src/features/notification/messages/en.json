@@ -4,92 +4,61 @@
       "title": "Notification"
     },
     "title": "Notification",
-    "description": "The texts of the notifications and emails that the platform sends.",
-    "search": "Search",
-    "yes": "Yes",
-    "no": "No",
+    "description": "What your platform tells people, in the bell and by email. Most go out by themselves; here you change what they say.",
+    "search": "Search by what it says",
     "empty": {
-      "title": "Nothing here yet",
-      "body": "The texts your platform sends, in the bell and by email, live here. Create one, or change the filters."
+      "title": "No notification matches",
+      "body": "Try another word or remove the filters."
     },
     "columns": {
-      "code": "Code",
-      "type": "Type",
-      "subject": "Subject",
-      "language": "Language"
+      "type": "About",
+      "title": "What it says",
+      "channel": "How it arrives",
+      "origin": "Text"
     },
     "fields": {
       "action_text": "Button text",
       "action_url": "Button link",
-      "another_message": "Extra message",
-      "code": "Code",
-      "created_date": "Created",
+      "another_message": "Text for your own screens",
+      "code": "Name in the code",
       "email_message": "Email message",
-      "email_template": "Email template",
-      "id": "Id",
-      "is_deleted": "Deleted",
-      "language": "Language",
+      "email_template": "Design of the email",
       "notification_message": "Message in the app",
       "required_send_email": "Also send by email",
       "subject": "Subject",
-      "text_from_email_message_json": "Texts from emailMessages.json",
-      "type": "Type",
-      "is_system": "System",
-      "customized": "Text changed by you",
-      "editable": "Its text can change"
+      "text_from_email_message_json": "Take the texts from the code of the project",
+      "type": "What it is about"
     },
     "helpMore": "More about {field}",
     "exampleWord": "Example",
     "help": {
-      "code": "Unique name of this notification. The system uses it to find the notification, so it cannot repeat.",
-      "type": "The group this notification belongs to. The list comes from the configuration: GENERAL, SYSTEM, SECURITY and BILLING by default.",
-      "subject": "The title of the notification and the subject line of the email. You can write the text, or the name of a message from emailMessages.json.",
-      "email_message": "The body of the email. You can write the text, or the name of a message from emailMessages.json.",
-      "another_message": "An extra text for your own screens. It is not used in the email.",
-      "notification_message": "The text to show in the app. It is not used in the email.",
+      "code": "Only for who programs your project: the name used to send it. Leave it empty and it is made from the subject. It cannot change later.",
+      "type": "It groups the notifications, so each one is easy to find in the list.",
+      "subject": "The title in the bell and the subject of the email. Short: people read it first.",
+      "email_message": "What the email says, after its subject.",
+      "another_message": "Only if your project has a screen that shows it. The bell and the email do not use it.",
+      "notification_message": "What the bell says, under the title. One short sentence is enough.",
       "required_send_email": "Turn on to also send this notification by email.",
-      "text_from_email_message_json": "When on, the subject and the email message are not taken from this record. They are looked up in emailMessages.json by the name sent with the notification, in the language of the person who receives it. When off, the subject and the email message written here are used as they are.",
-      "email_template": "The email design to use, written without the .html extension. Leave empty to use the default design.",
+      "text_from_email_message_json": "On: what you write here is ignored, and the texts come from a file of the project. Leave it off unless who programs it asks you.",
+      "email_template": "How the email looks. The default design works for almost everything.",
       "action_url": "Where the person goes when they click the notification or the button of the email.",
-      "action_text": "The text of the button in the email. Leave empty if the email has no button.",
-      "language": "The language of this version. Each person gets the version written in their language.",
-      "is_system": "Yes = the platform needs it: you can edit its texts, and at least one version always stays.",
-      "customized": "Yes = people get the text you wrote. No = they get the original text.",
-      "editable": "No = its text comes from the code of your project."
+      "action_text": "The text of the button in the email. Leave empty if the email has no button."
     },
     "examples": {
       "code": "welcome_user",
-      "type": "GENERAL",
+      "type": "Payments and plans",
       "subject": "Welcome to the platform",
       "email_message": "Hello, your account is ready.",
       "another_message": "Welcome! Your account is ready.",
       "notification_message": "Your account is ready.",
-      "email_template": "notificationEmail",
       "action_url": "https://example.com/start",
-      "action_text": "Get started",
-      "language": "en"
+      "action_text": "Get started"
     },
     "new": "New notification",
     "newDescription": "Fill in the fields and save. Write the texts in the default language of the platform.",
     "requiredNote": "Fields marked with * are required.",
-    "editTitle": "Edit record",
-    "detailTitle": "Record",
-    "emptyValue": "Empty",
-    "protected": "System",
-    "detailDescription": "Everything saved about this record.",
-    "actions": {
-      "open": "Open",
-      "edit": "Edit"
-    },
     "form": {
       "create": "Create",
-      "save": "Save changes",
-      "cancel": "Cancel"
-    },
-    "delete": {
-      "action": "Delete",
-      "title": "Delete this record?",
-      "body": "It will be removed from the list. This cannot be undone from here.",
       "cancel": "Cancel"
     },
     "errors": {
@@ -126,8 +95,8 @@
       "cancel": "Cancel",
       "deleted": "Version deleted: {language}",
       "more": "More options",
-      "sharedTitle": "The same in every language",
-      "sharedBody": "A change here applies to all the versions.",
+      "sharedTitle": "How it is sent",
+      "sharedBody": "It is the same in every language.",
       "sharedSave": "Save",
       "sharedSaved": "Saved in all the versions",
       "defaultDesign": "The default design",
@@ -141,7 +110,8 @@
       "otherLanguage": "Leave this language empty and its people get the one in {language}.",
       "created": "Notification created",
       "partly": "Saved: {languages}. The next one was not saved: fix it here and press the button again.",
-      "createRest": "Save the rest"
+      "createRest": "Save the rest",
+      "oneDescription": "Change what it says and save."
     },
     "notice": {
       "description": "The platform sends this notice by itself. Leave its original text, or write yours.",
@@ -200,10 +170,24 @@
       "none": "—",
       "type": {
         "GENERAL": "General",
-        "SYSTEM": "System",
+        "SYSTEM": "Account and company",
         "SECURITY": "Security",
-        "BILLING": "Billing"
+        "BILLING": "Payments and plans"
+      },
+      "app": "In the app",
+      "both": "In the app and by email",
+      "origin": {
+        "original": "Original",
+        "customized": "Changed by you",
+        "own": "Written by you"
       }
+    },
+    "readOnly": "You can read it. Changing it needs a permission your role does not have.",
+    "technical": {
+      "title": "Technical details",
+      "body": "Who programs your project uses this name to send it.",
+      "copy": "Copy the name",
+      "copied": "Copied"
     }
   }
 }

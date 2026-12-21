@@ -133,7 +133,14 @@ export function NoticePanel({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="flex min-w-0 flex-col gap-5">
           {TEXTS.map(({ key, name, max, rows, required }) => (
-            <Field key={key} label={t(`fields.${name}`)} error={errorOf(name)} required={required}>
+            <Field
+              key={key}
+              label={t(`fields.${name}`)}
+              help={t(`help.${name}`)}
+              helpLabel={t("helpMore", { field: t(`fields.${name}`) })}
+              error={errorOf(name)}
+              required={required}
+            >
               {(control) => {
                 const shared = {
                   ...control,

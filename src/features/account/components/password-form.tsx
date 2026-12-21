@@ -2,6 +2,7 @@
 
 import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
+import { useHelp } from "@/lib/i18n/use-help";
 import { useActionState, useState } from "react";
 import { Button, Field, PasswordChecklist, PasswordInput, useRuleMessages } from "@/components/ui";
 import type { PasswordPolicy } from "@/lib/validation";
@@ -21,15 +22,26 @@ function PasswordFields({
   policy?: PasswordPolicy;
 }) {
   const t = useTranslations("account");
+  const help = useHelp("account.help");
   const [password, setPassword] = useState("");
   return (
     <>
-      <Field label={t("password.current")} error={currentError}>
+      <Field
+        label={t("password.current")}
+        {...help("currentPassword", t("password.current"))}
+        error={currentError}
+        required
+      >
         {(control) => (
           <PasswordInput {...control} name="currentPassword" autoComplete="current-password" />
         )}
       </Field>
-      <Field label={t("password.new")} error={newError}>
+      <Field
+        label={t("password.new")}
+        {...help("newPassword", t("password.new"))}
+        error={newError}
+        required
+      >
         {(control) => (
           <PasswordInput
             {...control}
