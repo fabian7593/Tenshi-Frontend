@@ -52,7 +52,9 @@ cuánto lleva («2,1 MB de 8 MB») y lo que la persona puede hacer:
 - **Las otras subidas de la app también se reportan aquí.** El logo de la marca y los archivos de la IA aparecen en la bandeja mientras
   suben (esas no tienen pausa: son pequeñas y van en una sola pieza).
 - **Los errores dicen qué hacer**: «Este archivo es más grande de lo que tu plan permite. Elige un archivo más pequeño.», «Esta subida
-  venció. Sube el archivo otra vez.», «La subida se detuvo. Revisa tu conexión y sube el archivo otra vez.»
+  venció. Sube el archivo otra vez.», «La subida se detuvo. Revisa tu conexión y sube el archivo otra vez.» Un archivo que llegó pero
+  no se pudo usar (vacío, o que no es un PDF de verdad) nunca culpa a la conexión: «El archivo llegó, pero no se pudo usar. La página
+  donde lo subiste dice por qué.» Importar rechaza un archivo vacío antes de enviarlo. Un archivo de la IA de hasta 20 MB sube entero.
 
 Cómo viaja: el archivo sube en partes de 4 MB como máximo a través de la web (`PATCH /uploads/files/{id}`), nunca directo del navegador
 al backend, así la llave de la sesión nunca llega al navegador. Si se cae la conexión, la subida queda en pausa en vez de fallar.

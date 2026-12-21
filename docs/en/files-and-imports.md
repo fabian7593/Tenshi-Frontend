@@ -51,7 +51,9 @@ The tray opens by itself in the bottom corner when a file starts to go up. For e
 - **The other uploads of the app report here too.** The logo of the brand and the files of the AI show in the tray while they go up
   (those have no pause: they are small and go in one piece).
 - **Errors say what to do**: «This file is bigger than your plan allows. Choose a smaller file.», «This upload expired. Upload the
-  file again.», «The upload stopped. Check your connection and upload the file again.»
+  file again.», «The upload stopped. Check your connection and upload the file again.» A file that arrived but could not be used
+  (empty, or not really a PDF) never blames the connection: «The file arrived but could not be used. The page where you added it
+  says why.» An import refuses an empty file before sending it. A file of the AI of up to 20 MB goes up whole.
 
 How it travels: the file goes up in parts of at most 4 MB through the web (`PATCH /uploads/files/{id}`), never straight from the
 browser to the backend, so the key of the session never reaches the browser. If the connection drops, the upload pauses instead of
