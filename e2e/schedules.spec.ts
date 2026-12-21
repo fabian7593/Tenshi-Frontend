@@ -68,7 +68,7 @@ test.describe("what runs by itself (step 6b)", () => {
     await dialog.getByText("More options").click();
     await dialog.getByRole("combobox", { name: "On the clock of" }).click();
     await page.getByPlaceholder("Search a city").fill("costa");
-    await page.getByRole("option", { name: "America/Costa Rica" }).click();
+    await page.getByRole("option", { name: "Costa Rica (GMT-6)" }).click();
     await page.getByTestId("schedule-save").click();
     const card = page.getByTestId("schedule-1");
     await expect(card.getByTestId("schedule-when")).toHaveText(

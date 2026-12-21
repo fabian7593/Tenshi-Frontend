@@ -17,7 +17,7 @@ La dueña quiere saber todos los lunes quién entró al equipo.
 1. **Programados** → **Programar algo**. La ventana se abre lista para escribir.
 2. En **¿Qué quieres que haga?** escribe: «Dime quién entró al equipo esta semana y qué está pendiente.»
 3. **Cada cuánto** → **Algunos días de la semana** → lunes. **A qué hora** → 8:00.
-4. La última línea lo repite: «Cada lunes · 8:00 a. m. · hora de America/Costa Rica. Se ejecuta solo, aunque tengas la app cerrada.»
+4. La última línea lo repite: «Cada lunes · 8:00 a. m. · hora de Costa Rica (GMT-6). Se ejecuta solo, aunque tengas la app cerrada.»
 5. **Programar y ejecutar ahora**. Se guarda y corre una vez en ese momento, así ve el resultado sin esperar al lunes: la tarjeta dice
    **En cola**, después **En curso** y después **Listo**, con **Abrir la conversación**.
 
@@ -93,7 +93,7 @@ El servidor no guarda la sesión ni la contraseña de nadie. Esto es lo que pasa
   que termina. El historial lo marca **Ejecutado a mano**.
 - **El interruptor** lo apaga sin perderlo. Al encenderlo otra vez, sigue desde su próxima hora.
 - **Programar algo** abre la ventana. Con el máximo de cada persona («20 de 20») el botón no está: elimina uno para agregar otro.
-- **Historial** tiene las últimas 30 veces. Se guardan 90 días (`SCHEDULES.HISTORY_DAYS`).
+- **Historial** tiene las últimas 30 veces, cada una a la hora de tu propio reloj (la próxima vez lleva la de su ciudad, que nombra). Se guardan 90 días (`SCHEDULES.HISTORY_DAYS`).
 - **Eliminar** pregunta antes. Lo que se pierde es su historial; la tarea, el reporte y las conversaciones que dejó se quedan.
 
 | La última vez dice…              | Significa                                                                       |

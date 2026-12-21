@@ -288,5 +288,18 @@ export function daysShape({
 export const pageLink = (link: string | null | undefined): string | null =>
   link != null && /^\/(?!\/)[^\s\\]*$/.test(link) ? link : null;
 
-/** "America/Costa Rica": the name of a zone as it is read. */
-export const zoneName = (zone: string): string => zone.replaceAll("_", " ");
+/**
+ * "Costa Rica (GMT-6)": the city of a time zone and its hour against GMT today, as a person reads it; never its
+ * identifier ("America/Costa_Rica").
+ */
+export const zoneName = (zone: string): string => {
+  const city = (zone.split("/").pop() ?? zone).replaceAll("_", " ");
+  try {
+    const offset = new Intl.DateTimeFormat("en", { timeZone: zone, timeZoneName: "shortOffset" })
+      .formatToParts(new Date())
+      .find((part) => part.type === "timeZoneName")?.value;
+    return offset === undefined || zone === "UTC" ? city : `${city} (${offset})`;
+  } catch {
+    return city;
+  }
+};

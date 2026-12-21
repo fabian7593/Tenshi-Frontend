@@ -144,6 +144,18 @@ afterEach(() => {
 });
 
 describe("what is scheduled", () => {
+  it("says when a past time ran on the clock of the person, not on the one of the city it was written for", () => {
+    board([schedule({ timeZone: "Pacific/Kiritimati", last: aRun() })]);
+    const mine = new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(new Date(aRun().at));
+    const theirs = new Intl.DateTimeFormat("en", {
+      timeStyle: "short",
+      timeZone: "Pacific/Kiritimati",
+    }).format(new Date(aRun().at));
+    const last = screen.getByTestId("schedule-last");
+    expect(last.textContent?.replace(/\s/g, " ")).toContain(mine.replace(/\s/g, " "));
+    expect(last.textContent?.replace(/\s/g, " ")).not.toContain(theirs.replace(/\s/g, " "));
+  });
+
   it("says what, when on its own clock, its values, its cap and how the last one went", () => {
     board([schedule({ last: aRun() })]);
     const card = screen.getByTestId("schedule-1");
@@ -151,7 +163,7 @@ describe("what is scheduled", () => {
       /Every Monday and Friday · 6:00\sPM/,
     );
     expect(within(card).getByTestId("schedule-next")).toHaveTextContent(
-      /Next: Dec 18, 2026, 6:00\sPM · America\/Costa Rica time/,
+      /Next: Dec 18, 2026, 6:00\sPM · Costa Rica \(GMT-6\) time/,
     );
     expect(card).toHaveTextContent("Ana");
     expect(card).toHaveTextContent("At most 40 credits each time");

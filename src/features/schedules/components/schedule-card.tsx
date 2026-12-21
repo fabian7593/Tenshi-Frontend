@@ -134,12 +134,7 @@ export function ScheduleCard({
             {last === null ? (
               <p className="m-0 text-sm text-muted">{t("never")}</p>
             ) : (
-              <RunLine
-                run={last}
-                kind={schedule.kind}
-                timeZone={schedule.timeZone}
-                credits={credits}
-              />
+              <RunLine run={last} kind={schedule.kind} credits={credits} />
             )}
           </div>
           <Button

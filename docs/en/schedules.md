@@ -17,7 +17,7 @@ The owner wants to know every Monday who joined the team.
 1. **Scheduled** → **Schedule something**. The window opens ready to write.
 2. In **What should it do?** she writes: «Tell me who joined the team this week and what is pending.»
 3. **How often** → **Some days of the week** → Monday. **At what time** → 8:00.
-4. The last line says it back: «Every Monday · 8:00 AM · America/Costa Rica time. It runs by itself, even with the app closed.»
+4. The last line says it back: «Every Monday · 8:00 AM · Costa Rica (GMT-6) time. It runs by itself, even with the app closed.»
 5. **Schedule and run now**. It is saved, and it runs once at that moment, so she sees the result without waiting for Monday: the
    card says **In line**, then **Running**, then **Done** with **Open the conversation**.
 
@@ -93,7 +93,7 @@ The server does not keep the session or the password of anybody. This is what ha
   ends. The history marks it **Run by hand**.
 - **The switch** turns it off without losing it. Turned on again, it goes on from its next time.
 - **Schedule something** opens the window. At the maximum of each person («20 of 20») the button is not there: delete one to add another.
-- **History** has the last 30 times. They are kept 90 days (`SCHEDULES.HISTORY_DAYS`).
+- **History** has the last 30 times, each at the hour of your own clock (the next time keeps the one of its city, which it names). They are kept 90 days (`SCHEDULES.HISTORY_DAYS`).
 - **Delete** asks first. What it loses is its history; the task, the report and the conversations it left stay.
 
 | The last time says…                     | It means                                                                              |
