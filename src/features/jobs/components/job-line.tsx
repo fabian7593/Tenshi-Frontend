@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Accordion, Button, ConfirmDialog, DescriptionList, toast } from "@/components/ui";
+import { Button, ConfirmDialog, DescriptionList, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { changeJobAction } from "../actions/jobs";
 import type { JobView } from "../dal/jobs";
@@ -76,28 +76,22 @@ export function JobLine({ job, mayChange }: { job: JobView; mayChange: boolean }
             ) : null}
           </div>
         ) : null}
-        <Accordion
-          headingLevel={2}
-          items={[
-            {
-              value: "technical",
-              title: t("technical"),
-              content: (
-                <DescriptionList
-                  items={[
-                    { label: t("type"), value: job.type },
-                    { label: t("queue"), value: job.queue },
-                    {
-                      label: t("attempts"),
-                      value: t("attemptsOf", { done: job.attempts, max: job.maxAttempts }),
-                    },
-                    { label: t("lastError"), value: job.lastError ?? t("noError") },
-                  ]}
-                />
-              ),
-            },
-          ]}
-        />
+        {/* Folded as a line of text, like the other technical details: a box on every task made the list heavy */}
+        <details className="text-[13px]" data-testid="job-technical">
+          <summary className="cursor-pointer font-medium text-muted">{t("technical")}</summary>
+          <DescriptionList
+            className="mt-2"
+            items={[
+              { label: t("type"), value: job.type },
+              { label: t("queue"), value: job.queue },
+              {
+                label: t("attempts"),
+                value: t("attemptsOf", { done: job.attempts, max: job.maxAttempts }),
+              },
+              { label: t("lastError"), value: job.lastError ?? t("noError") },
+            ]}
+          />
+        </details>
       </div>
       <ConfirmDialog
         open={canceling}

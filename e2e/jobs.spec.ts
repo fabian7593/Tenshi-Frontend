@@ -100,7 +100,7 @@ test.describe("background tasks (super admin)", () => {
     const webhook = lineOf(page, "Task: Webhook deliver");
     await expect(webhook.getByText("Started by the platform")).toBeVisible();
     await expect(webhook.getByText("HTTP 500 from the receiver")).toBeHidden();
-    await webhook.getByRole("button", { name: "Technical details" }).click();
+    await webhook.getByText("Technical details").click();
     await expect(webhook.getByText("HTTP 500 from the receiver")).toBeVisible();
     await expectNoViolations(page, "the background tasks");
 
