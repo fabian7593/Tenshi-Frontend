@@ -174,7 +174,7 @@ permission again in the server; the backend decides.
 
 Needs `credit_pack.get_all` to see and `credit_pack.update` to change. The list shows every pack, the inactive ones too, with
 its credits, price, order and state. **New pack** asks for a name, the credits, the price (whole currency units with decimals,
-`7.00`, saved as minor units) and the currency (three letters). **After a pack exists, its credits, price and currency never
+`7.00`, saved as minor units) and the currency, chosen by its name from a list with search ("US Dollar (USD)"). **After a pack exists, its credits, price and currency never
 change** (the backend only lets you edit the name, whether it is on sale and the order): if a price changes, deactivate the pack
 and create another one, so old receipts keep saying what the customer really bought. A pack that was sold cannot be deleted;
 deactivate it. Each field has an **(i)** that says what it is for, with an example when it helps.
@@ -226,10 +226,14 @@ Needs `ai_credit_rate.get_all` / `ai_credit_rate.update`. A rate says how many c
 model (input, output and, optionally, cached input). **Every AI call is charged with the rate of its model.** A change applies to
 the next calls; what was already charged does not change, and the screen says so. The default rate (`*` provider, `*` model) always
 exists and cannot be deleted: it is what any model without its own rate costs. Each field has an **(i)** that says what it is, with
-an example: input is what the AI reads, output what it writes, and cached input what it had already read a moment ago.
+an example: input is what the AI reads, output what it writes, and cached input what it had already read a moment ago. The
+provider and the model of a new rate are chosen from lists (`GET /ai_credit_rate/options`): every provider Tenshi knows, the
+ones your AI settings use marked "your app uses it" and first, and for each provider its models; **Every provider** and **Every
+model** say the default in words. Only a model the lists do not have yet is written, after choosing **Another model…**. The
+providers are named as people know them ("OpenAI", "Google Gemini"), also in the table.
 
 **Which one do I choose?** One rate is enough while you use one cheap model: edit the default one. Add a rate when a model costs you
-more than the rest, with its exact name; a rate that sells a model for less than it costs you cannot be saved.
+more than the rest, choosing it from the list; a rate that sells a model for less than it costs you cannot be saved.
 
 ### Adjusting a wallet
 

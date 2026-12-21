@@ -53,7 +53,8 @@ describe("the prices of the actions in the platform", () => {
     );
     const paid = screen.getByTestId("price-row-product_description");
     expect(paid).toHaveTextContent("Write a product description");
-    expect(paid).toHaveTextContent("product_description");
+    // The code of the app is not on the list: it is folded in the dialog, for whoever writes that code
+    expect(paid).not.toHaveTextContent("product_description");
     expect(within(paid).getByText("5")).toBeInTheDocument();
     expect(within(paid).getByText("Charges")).toBeInTheDocument();
     expect(within(screen.getByTestId("price-row-share_link")).getByText("Free")).toBeVisible();

@@ -13,7 +13,7 @@ export interface FieldHelp {
  * or two sentences, and an example when it helps. The texts are `credits.help.<area>.<field>` of the messages.
  */
 export function useFieldHelp(
-  area: "pack" | "price" | "rate",
+  area: "pack" | "price" | "rate" | "adjust" | "autoPay",
 ): (field: string, label: string) => FieldHelp {
   const t = useTranslations("credits.help");
   return (field, label) => {

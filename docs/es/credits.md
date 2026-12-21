@@ -174,7 +174,7 @@ servidor; el backend decide.
 
 Necesita `credit_pack.get_all` para ver y `credit_pack.update` para cambiar. La lista muestra todos los paquetes, también los
 inactivos, con sus créditos, precio, orden y estado. **Nuevo paquete** pide nombre, créditos, precio (unidades enteras de
-moneda con decimales, `7.00`, guardado en unidades menores) y moneda (tres letras). **Una vez creado, los créditos, el precio y
+moneda con decimales, `7.00`, guardado en unidades menores) y moneda, elegida por su nombre de una lista con búsqueda («Dólar estadounidense (USD)»). **Una vez creado, los créditos, el precio y
 la moneda de un paquete nunca cambian** (el backend solo deja editar el nombre, si está a la venta y el orden): si cambia el
 precio, desactiva el paquete y crea otro, así los recibos viejos siguen diciendo lo que el cliente compró de verdad. Un paquete
 que se vendió no se puede borrar; desactívalo. Cada campo tiene una **(i)** que dice para qué sirve, con un ejemplo cuando ayuda.
@@ -227,10 +227,14 @@ proveedor y modelo (entrada, salida y, opcionalmente, entrada en caché). **Cada
 modelo.** Un cambio se aplica a las próximas llamadas; lo ya cobrado no cambia, y la pantalla lo dice. La tarifa por defecto (proveedor
 `*`, modelo `*`) siempre existe y no se puede borrar: es lo que cuesta cualquier modelo sin tarifa propia. Cada campo tiene una
 **(i)** que dice qué es, con un ejemplo: entrada es lo que la IA lee, salida lo que escribe, y entrada en caché lo que ya había leído
-hace un momento.
+hace un momento. El proveedor y el modelo de una tarifa nueva se eligen de listas (`GET /ai_credit_rate/options`): cada proveedor
+que Tenshi conoce, los que usa tu configuración de IA marcados «lo usa tu app» y primero, y para cada proveedor sus modelos;
+**Todos los proveedores** y **Todos los modelos** dicen con palabras la tarifa por defecto. Solo se escribe un modelo que las listas
+todavía no tienen, después de elegir **Otro modelo…**. Los proveedores se nombran como la gente los conoce («OpenAI», «Google
+Gemini»), también en la tabla.
 
 **¿Cuál elijo?** Una sola tarifa alcanza mientras uses un modelo barato: edita la tarifa por defecto. Agrega una tarifa cuando un
-modelo te cueste más que el resto, con su nombre exacto; una tarifa que vende un modelo por menos de lo que te cuesta no se puede
+modelo te cueste más que el resto, eligiéndolo de la lista; una tarifa que vende un modelo por menos de lo que te cuesta no se puede
 guardar.
 
 ### Ajustar una billetera

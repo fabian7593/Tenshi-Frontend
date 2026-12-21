@@ -217,7 +217,7 @@
           "price": "Preço",
           "priceHint": "Unidades da moeda com decimais, por exemplo 7,00.",
           "currency": "Moeda",
-          "currencyHint": "Três letras, por exemplo BRL.",
+          "currencyHint": "A moeda em que o pacote é cobrado.",
           "isActive": "À venda",
           "sortOrder": "Ordem",
           "sortOrderHint": "Os números menores vêm primeiro.",
@@ -225,7 +225,9 @@
           "save": "Salvar",
           "cancel": "Cancelar",
           "saved": "Pacote salvo",
-          "deleted": "Pacote excluído"
+          "deleted": "Pacote excluído",
+          "currencySearch": "Busque uma moeda",
+          "currencyNone": "Nenhuma moeda tem esse nome."
         }
       },
       "prices": {
@@ -257,7 +259,9 @@
           "isActiveHint": "Desligado: é usada sem gastar créditos.",
           "save": "Salvar",
           "cancel": "Cancelar",
-          "saved": "Salvo. Vale a partir do próximo uso."
+          "saved": "Salvo. Vale a partir do próximo uso.",
+          "technical": "Detalhes técnicos",
+          "code": "Nome da ação no código do app:"
         }
       },
       "rates": {
@@ -285,9 +289,9 @@
           "createTitle": "Nova tarifa",
           "editTitle": "Editar tarifa",
           "provider": "Provedor",
-          "providerHint": "Use * para qualquer provedor.",
+          "providerHint": "«Todos os provedores» vale para os que não têm tarifa própria.",
           "model": "Modelo",
-          "modelHint": "Use * para qualquer modelo.",
+          "modelHint": "«Todos os modelos» vale para os modelos sem tarifa própria.",
           "input": "Créditos de entrada por milhão de tokens",
           "output": "Créditos de saída por milhão de tokens",
           "cached": "Créditos de entrada em cache por milhão de tokens",
@@ -296,7 +300,29 @@
           "save": "Salvar",
           "cancel": "Cancelar",
           "saved": "Tarifa salva",
-          "deleted": "Tarifa excluída"
+          "deleted": "Tarifa excluída",
+          "anyProvider": "Todos os provedores",
+          "anyModel": "Todos os modelos",
+          "anyModelOf": "Todos os modelos de {provider}",
+          "inUse": "{name} (seu app usa)",
+          "otherModel": "Outro modelo…",
+          "otherName": "Nome do modelo",
+          "otherHint": "Como o provedor escreve.",
+          "search": "Buscar",
+          "nothing": "Nada corresponde."
+        },
+        "providers": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "gemini": "Google Gemini",
+          "ollama": "Ollama",
+          "groq": "Groq",
+          "together": "Together AI",
+          "openrouter": "OpenRouter",
+          "lmstudio": "LM Studio",
+          "vllm": "vLLM",
+          "openai_compatible": "Um servidor compatível com OpenAI",
+          "fake": "IA de teste (sem IA real)"
         }
       },
       "adjust": {
@@ -367,12 +393,12 @@
       },
       "rate": {
         "provider": {
-          "text": "A empresa que oferece o modelo de IA, escrita como na configuração de IA do seu app. Uma tarifa com o nome exato vale mais que uma com *.",
-          "example": "anthropic"
+          "text": "A empresa que oferece o modelo de IA. Os que seu app usa dizem isso. Uma tarifa própria vence «Todos os provedores».",
+          "example": "Anthropic"
         },
         "model": {
-          "text": "O nome exato do modelo nesse provedor. Dê uma tarifa própria a um modelo que custe mais que os outros para você; os demais usam a tarifa padrão.",
-          "example": "claude-opus-4-5"
+          "text": "O modelo desse provedor. Dê uma tarifa própria a um modelo que custa mais que o resto; os outros usam a tarifa padrão.",
+          "example": "claude-haiku-4-5"
         },
         "input": {
           "text": "O que a IA lê: a pergunta, a conversa e os arquivos. Um token é um pedaço de palavra, e cada chamada cobra só os que usou.",
@@ -385,6 +411,37 @@
         "cached": {
           "text": "O que a IA já tinha lido há pouco, como o início de uma conversa longa. Muitos provedores cobram menos por isso, e aqui você pode repassar esse desconto ao cliente.",
           "example": "25"
+        },
+        "other": {
+          "text": "Um modelo que a lista ainda não tem, por exemplo um que você vai adicionar em breve às configurações de IA. Escreva o nome como o provedor escreve.",
+          "example": "gpt-4o-mini"
+        }
+      },
+      "adjust": {
+        "amount": {
+          "text": "Créditos que são somados (um número positivo) ou tirados (um negativo).",
+          "example": "500"
+        },
+        "reason": {
+          "text": "Por que você ajusta. Fica escrito no histórico e na auditoria.",
+          "example": "Compensação por uma queda"
+        }
+      },
+      "autoPay": {
+        "pack": {
+          "text": "O pacote comprado cada vez que restam poucos créditos."
+        },
+        "threshold": {
+          "text": "Quando restam menos créditos que este número, o pacote é comprado sozinho.",
+          "example": "100"
+        },
+        "times": {
+          "text": "No máximo esta quantidade de compras em um mês, para que um erro nunca cobre sem fim.",
+          "example": "3"
+        },
+        "limit": {
+          "text": "O máximo que a IA pode usar além dos seus créditos em um mês. É cobrado no fim do mês.",
+          "example": "2000"
         }
       }
     }

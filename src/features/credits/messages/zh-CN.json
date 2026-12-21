@@ -217,7 +217,7 @@
           "price": "价格",
           "priceHint": "以货币单位填写，可带小数，例如 7.00。",
           "currency": "货币",
-          "currencyHint": "三个字母，例如 CNY。",
+          "currencyHint": "收取此套餐费用所用的货币。",
           "isActive": "在售",
           "sortOrder": "顺序",
           "sortOrderHint": "数字小的排在前面。",
@@ -225,7 +225,9 @@
           "save": "保存",
           "cancel": "取消",
           "saved": "积分包已保存",
-          "deleted": "积分包已删除"
+          "deleted": "积分包已删除",
+          "currencySearch": "搜索货币",
+          "currencyNone": "没有这个名称的货币。"
         }
       },
       "prices": {
@@ -257,7 +259,9 @@
           "isActiveHint": "关闭后，使用时不消耗积分。",
           "save": "保存",
           "cancel": "取消",
-          "saved": "已保存。从下次使用起生效。"
+          "saved": "已保存。从下次使用起生效。",
+          "technical": "技术详情",
+          "code": "应用代码中的操作名称："
         }
       },
       "rates": {
@@ -285,9 +289,9 @@
           "createTitle": "新建费率",
           "editTitle": "编辑费率",
           "provider": "服务商",
-          "providerHint": "使用 * 表示任意服务商。",
+          "providerHint": "“所有提供商”适用于没有专属费率的提供商。",
           "model": "模型",
-          "modelHint": "使用 * 表示任意模型。",
+          "modelHint": "“所有模型”适用于没有专属费率的模型。",
           "input": "每百万 token 的输入积分",
           "output": "每百万 token 的输出积分",
           "cached": "每百万 token 的缓存输入积分",
@@ -296,7 +300,29 @@
           "save": "保存",
           "cancel": "取消",
           "saved": "费率已保存",
-          "deleted": "费率已删除"
+          "deleted": "费率已删除",
+          "anyProvider": "所有提供商",
+          "anyModel": "所有模型",
+          "anyModelOf": "{provider} 的所有模型",
+          "inUse": "{name}（你的应用正在使用）",
+          "otherModel": "其他模型…",
+          "otherName": "模型名称",
+          "otherHint": "按提供商的写法填写。",
+          "search": "搜索",
+          "nothing": "没有匹配项。"
+        },
+        "providers": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "gemini": "Google Gemini",
+          "ollama": "Ollama",
+          "groq": "Groq",
+          "together": "Together AI",
+          "openrouter": "OpenRouter",
+          "lmstudio": "LM Studio",
+          "vllm": "vLLM",
+          "openai_compatible": "兼容 OpenAI 的服务器",
+          "fake": "测试用 AI（没有真实 AI）"
         }
       },
       "adjust": {
@@ -367,12 +393,12 @@
       },
       "rate": {
         "provider": {
-          "text": "提供 AI 模型的公司，写法与你应用的 AI 设置一致。名称完全匹配的费率优先于使用 * 的费率。",
-          "example": "anthropic"
+          "text": "提供 AI 模型的公司。你的应用正在使用的会标明。专属费率优先于“所有提供商”。",
+          "example": "Anthropic"
         },
         "model": {
-          "text": "该服务商的模型的准确名称。成本高于其他模型的，请单独设置费率；其余模型使用默认费率。",
-          "example": "claude-opus-4-5"
+          "text": "该提供商的模型。为比其他模型更贵的模型设置专属费率；其余模型使用默认费率。",
+          "example": "claude-haiku-4-5"
         },
         "input": {
           "text": "AI 读取的内容：问题、对话和文件。token 是词的一小部分，每次调用只按实际用量计费。",
@@ -385,6 +411,37 @@
         "cached": {
           "text": "AI 刚刚读过的内容，例如长对话的开头。许多服务商对这部分收费更低，你可以在这里把优惠让给客户。",
           "example": "25"
+        },
+        "other": {
+          "text": "列表中还没有的模型，例如你即将加入 AI 设置的模型。按提供商的写法填写名称。",
+          "example": "gpt-4o-mini"
+        }
+      },
+      "adjust": {
+        "amount": {
+          "text": "要增加的积分（正数）或要扣除的积分（负数）。",
+          "example": "500"
+        },
+        "reason": {
+          "text": "调整的原因，会写入历史记录和审计日志。",
+          "example": "故障补偿"
+        }
+      },
+      "autoPay": {
+        "pack": {
+          "text": "每次积分不足时购买的套餐。"
+        },
+        "threshold": {
+          "text": "剩余积分少于这个数时，会自动购买套餐。",
+          "example": "100"
+        },
+        "times": {
+          "text": "每月最多购买的次数，避免出错时无限扣款。",
+          "example": "3"
+        },
+        "limit": {
+          "text": "每月 AI 可以超出你积分使用的上限，在月底收费。",
+          "example": "2000"
         }
       }
     }

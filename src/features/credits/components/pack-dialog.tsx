@@ -2,7 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, Dialog, Field, InfoTip, Input, Switch, TranslationsField } from "@/components/ui";
+import {
+  Button,
+  CurrencySelect,
+  Dialog,
+  Field,
+  InfoTip,
+  Input,
+  Switch,
+  TranslationsField,
+} from "@/components/ui";
 import {
   translationsDraft,
   translationsPatch,
@@ -160,12 +169,15 @@ export function PackDialog({
             hint={t("currencyHint")}
           >
             {(control) => (
-              <Input
+              <CurrencySelect
                 {...control}
-                maxLength={3}
+                label={t("currency")}
                 value={draft.currency}
-                onChange={(event) => {
-                  set({ currency: event.target.value.toUpperCase() });
+                first={["USD"]}
+                searchPlaceholder={t("currencySearch")}
+                emptyText={t("currencyNone")}
+                onValueChange={(value) => {
+                  set({ currency: value });
                 }}
               />
             )}

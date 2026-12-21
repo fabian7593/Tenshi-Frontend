@@ -217,7 +217,7 @@
           "price": "Price",
           "priceHint": "Whole currency units with decimals, for example 7.00.",
           "currency": "Currency",
-          "currencyHint": "Three letters, for example USD.",
+          "currencyHint": "The currency the pack is charged in.",
           "isActive": "On sale",
           "sortOrder": "Order",
           "sortOrderHint": "Smaller numbers first.",
@@ -225,7 +225,9 @@
           "save": "Save",
           "cancel": "Cancel",
           "saved": "Pack saved",
-          "deleted": "Pack deleted"
+          "deleted": "Pack deleted",
+          "currencySearch": "Search a currency",
+          "currencyNone": "No currency has that name."
         }
       },
       "prices": {
@@ -257,7 +259,9 @@
           "isActiveHint": "Off: it is used without spending credits.",
           "save": "Save",
           "cancel": "Cancel",
-          "saved": "Saved. It applies from the next use."
+          "saved": "Saved. It applies from the next use.",
+          "technical": "Technical details",
+          "code": "Name of the action in the code of the app:"
         }
       },
       "rates": {
@@ -285,9 +289,9 @@
           "createTitle": "New rate",
           "editTitle": "Edit rate",
           "provider": "Provider",
-          "providerHint": "Use * for any provider.",
+          "providerHint": "«Every provider» counts for the ones without a rate of their own.",
           "model": "Model",
-          "modelHint": "Use * for any model.",
+          "modelHint": "«Every model» counts for the models without a rate of their own.",
           "input": "Input credits per million tokens",
           "output": "Output credits per million tokens",
           "cached": "Cached input credits per million tokens",
@@ -296,7 +300,29 @@
           "save": "Save",
           "cancel": "Cancel",
           "saved": "Rate saved",
-          "deleted": "Rate deleted"
+          "deleted": "Rate deleted",
+          "anyProvider": "Every provider",
+          "anyModel": "Every model",
+          "anyModelOf": "Every model of {provider}",
+          "inUse": "{name} (your app uses it)",
+          "otherModel": "Another model…",
+          "otherName": "Name of the model",
+          "otherHint": "As the provider writes it.",
+          "search": "Search",
+          "nothing": "Nothing matches."
+        },
+        "providers": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "gemini": "Google Gemini",
+          "ollama": "Ollama",
+          "groq": "Groq",
+          "together": "Together AI",
+          "openrouter": "OpenRouter",
+          "lmstudio": "LM Studio",
+          "vllm": "vLLM",
+          "openai_compatible": "A server compatible with OpenAI",
+          "fake": "Test AI (no real AI)"
         }
       },
       "adjust": {
@@ -367,12 +393,12 @@
       },
       "rate": {
         "provider": {
-          "text": "The company that runs the AI model, written as in the AI settings of your app. A rate with the exact name wins over one with *.",
-          "example": "anthropic"
+          "text": "The company that runs the AI model. The ones your app uses say so. A rate of its own wins over «Every provider».",
+          "example": "Anthropic"
         },
         "model": {
-          "text": "The exact name of the model at that provider. Give its own rate to a model that costs you more than the rest; the others use the default rate.",
-          "example": "claude-opus-4-5"
+          "text": "The model of that provider. Give its own rate to a model that costs you more than the rest; the others use the default rate.",
+          "example": "claude-haiku-4-5"
         },
         "input": {
           "text": "What the AI reads: the question, the conversation and the files. A token is a piece of a word, and each call charges only the ones it used.",
@@ -385,6 +411,37 @@
         "cached": {
           "text": "What the AI had already read a moment ago, such as the start of a long conversation. Many providers charge you less for it, and here you can pass that on to the customer.",
           "example": "25"
+        },
+        "other": {
+          "text": "A model the list does not have yet, for example one you will add to the AI settings soon. Write its name as the provider does.",
+          "example": "gpt-4o-mini"
+        }
+      },
+      "adjust": {
+        "amount": {
+          "text": "Credits to add (a positive number) or to take (a negative one).",
+          "example": "500"
+        },
+        "reason": {
+          "text": "Why you adjust. It is written in the history and in the audit.",
+          "example": "Compensation for an outage"
+        }
+      },
+      "autoPay": {
+        "pack": {
+          "text": "The pack that is bought each time few credits are left."
+        },
+        "threshold": {
+          "text": "When fewer credits than this are left, the pack is bought by itself.",
+          "example": "100"
+        },
+        "times": {
+          "text": "At most this many purchases in a month, so a mistake never charges without end.",
+          "example": "3"
+        },
+        "limit": {
+          "text": "The most the AI can use beyond your credits in a month. It is charged at the end of the month.",
+          "example": "2000"
         }
       }
     }

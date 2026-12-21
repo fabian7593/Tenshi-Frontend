@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { currencyDecimals, formatMinorUnits } from "./currency";
+import { currencyDecimals, currencyOptions, formatMinorUnits } from "./currency";
 import {
   decimalSeparator,
   formatMoney,
@@ -12,6 +12,20 @@ import { formatMinor } from "@/features/metrics/rules";
 /** Only the digits and the separator: "$ 35.000,50" is "35000,50". */
 const bare = (text: string, locale: string): string =>
   text.replaceAll(decimalSeparator(locale) === "," ? /[^\d,]/g : /[^\d.]/g, "");
+
+describe("the currencies to choose from", () => {
+  it("are named in the language of the person, with the chosen ones first and each one once", () => {
+    const options = currencyOptions("es", ["USD", "CRC", "USD", "bad"]);
+    expect(options.slice(0, 2)).toEqual([
+      { value: "USD", label: "Dólar estadounidense (USD)" },
+      { value: "CRC", label: "Colón costarricense (CRC)" },
+    ]);
+    expect(options.filter((option) => option.value === "USD")).toHaveLength(1);
+    expect(options.some((option) => option.value === "bad")).toBe(false);
+    expect(options.length).toBeGreaterThan(100);
+    expect(currencyOptions("en", ["EUR"])[0]).toEqual({ value: "EUR", label: "Euro (EUR)" });
+  });
+});
 
 describe("the decimals of a currency", () => {
   it("are the ones of the backend, not the ones of Intl", () => {

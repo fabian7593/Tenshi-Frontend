@@ -27,7 +27,7 @@ import { PricesAdmin } from "./components/prices-admin";
 import { RatesAdmin } from "./components/rates-admin";
 import { getAutoPay } from "./dal/auto-pay";
 import { getClientsUse, getMyCredits, getMyHistory, getMyPacks, getMyPrices } from "./dal/wallet";
-import { listActionPrices, listPacks, listRates } from "./dal/platform";
+import { listActionPrices, listPacks, listRateOptions, listRates } from "./dal/platform";
 import { HISTORY_SIZE, parseHistoryQuery, type ActionPriceView } from "./rules";
 import { CREDIT_PERMISSIONS as P } from "./state";
 
@@ -287,9 +287,10 @@ export async function CreditPricesPage() {
 export async function CreditRatesPage() {
   const access = await openPlatform("/platform/credit-rates");
   if (access === null) return <NoAccess />;
-  const [t, list] = await Promise.all([
+  const [t, list, options] = await Promise.all([
     getTranslations("credits.platform.rates"),
     listRates(access.session),
+    listRateOptions(access.session),
   ]);
   const permissions = Object.values(P).filter((key) => can(access.context, key));
   return (
@@ -304,7 +305,15 @@ export async function CreditRatesPage() {
           {t("notice")}
         </p>
       </InlineAlert>
-      {list.ok ? <RatesAdmin rates={list.value} permissions={permissions} /> : <LoadError />}
+      {list.ok ? (
+        <RatesAdmin
+          rates={list.value}
+          options={options.ok ? options.value : []}
+          permissions={permissions}
+        />
+      ) : (
+        <LoadError />
+      )}
     </>
   );
 }

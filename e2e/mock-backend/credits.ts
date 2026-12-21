@@ -365,7 +365,7 @@ export function createCreditsMock(
   const adminRoute = (call: Call, holds: (permission: string) => boolean): Reply | null => {
     const { method, path, query, body } = call;
     const pack = /^\/credit_pack\/(get_all|get|add|edit|delete)$/.exec(path);
-    const rate = /^\/ai_credit_rate\/(get_all|get|add|edit|delete)$/.exec(path);
+    const rate = /^\/ai_credit_rate\/(get_all|options|get|add|edit|delete)$/.exec(path);
     const id = Number(query.get("id"));
     if (pack !== null) {
       const action = pack[1];
@@ -432,6 +432,7 @@ export function createCreditsMock(
       const action = rate[1];
       const need: Record<string, string> = {
         get_all: "ai_credit_rate.get_all",
+        options: "ai_credit_rate.get_all",
         get: "ai_credit_rate.get_by_id",
         add: "ai_credit_rate.create",
         edit: "ai_credit_rate.update",
@@ -439,6 +440,20 @@ export function createCreditsMock(
       };
       if (!holds(need[action ?? ""] ?? "")) return refuse(403, "forbidden");
       if (action === "get_all" && method === "GET") return ok(rates);
+      // The providers and models the editor offers: the fake one in use, and the ones Tenshi knows
+      if (action === "options" && method === "GET") {
+        return ok({
+          providers: [
+            {
+              provider: "fake",
+              configured: true,
+              models: [{ model: "fake-chat", configured: true }],
+            },
+            { provider: "anthropic", configured: false, models: [] },
+            { provider: "openai", configured: false, models: [] },
+          ],
+        });
+      }
       const found = rates.find((item) => item.id === id);
       if (action === "get") return found === undefined ? refuse(404, "not_found") : ok(found);
       const whole = (value: unknown) => Number.isInteger(value) && Number(value) >= 0;

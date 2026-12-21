@@ -8,6 +8,7 @@ import {
   Dialog,
   EmptyState,
   Field,
+  Folded,
   InfoTip,
   Input,
   Switch,
@@ -156,6 +157,12 @@ function PriceDialog({
         onChange={setTexts}
         original={{ name, description }}
       />
+      {/* The name the code of the app gives the action: for whoever writes that code, folded */}
+      <Folded title={t("technical")}>
+        <span className="text-xs text-muted">
+          {t("code")} <code className="[overflow-wrap:anywhere]">{price.code}</code>
+        </span>
+      </Folded>
       {failure === undefined ? null : (
         <p role="alert" className="m-0 text-[13px] font-medium text-danger">
           {failure}
@@ -228,9 +235,6 @@ export function PricesAdmin({
                     <span className="block font-semibold [overflow-wrap:anywhere]">
                       {price.translations[locale]?.name || price.name}
                     </span>
-                    <code className="block text-xs text-muted [overflow-wrap:anywhere]">
-                      {price.code}
-                    </code>
                     {price.declared ? null : (
                       <span className="block text-xs text-muted">{t("undeclared")}</span>
                     )}

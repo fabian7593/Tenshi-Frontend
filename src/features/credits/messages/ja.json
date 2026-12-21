@@ -217,7 +217,7 @@
           "price": "価格",
           "priceHint": "通貨の単位で入力します。小数も使えます（例：7.00）。",
           "currency": "通貨",
-          "currencyHint": "アルファベット3文字（例：JPY）。",
+          "currencyHint": "パックを請求する通貨です。",
           "isActive": "販売中",
           "sortOrder": "順序",
           "sortOrderHint": "小さい数字が先に表示されます。",
@@ -225,7 +225,9 @@
           "save": "保存",
           "cancel": "キャンセル",
           "saved": "パックを保存しました",
-          "deleted": "パックを削除しました"
+          "deleted": "パックを削除しました",
+          "currencySearch": "通貨を検索",
+          "currencyNone": "その名前の通貨はありません。"
         }
       },
       "prices": {
@@ -257,7 +259,9 @@
           "isActiveHint": "オフにすると、クレジットを使わずに利用できます。",
           "save": "保存",
           "cancel": "キャンセル",
-          "saved": "保存しました。次回の利用から適用されます。"
+          "saved": "保存しました。次回の利用から適用されます。",
+          "technical": "技術的な詳細",
+          "code": "アプリのコードでのアクション名:"
         }
       },
       "rates": {
@@ -285,9 +289,9 @@
           "createTitle": "新しいレート",
           "editTitle": "レートを編集",
           "provider": "プロバイダー",
-          "providerHint": "*を入力するとすべてのプロバイダーが対象になります。",
+          "providerHint": "「すべてのプロバイダー」は、専用の料金がないプロバイダーに適用されます。",
           "model": "モデル",
-          "modelHint": "*を入力するとすべてのモデルが対象になります。",
+          "modelHint": "「すべてのモデル」は、専用の料金がないモデルに適用されます。",
           "input": "100万トークンあたりの入力クレジット",
           "output": "100万トークンあたりの出力クレジット",
           "cached": "100万トークンあたりのキャッシュ入力クレジット",
@@ -296,7 +300,29 @@
           "save": "保存",
           "cancel": "キャンセル",
           "saved": "レートを保存しました",
-          "deleted": "レートを削除しました"
+          "deleted": "レートを削除しました",
+          "anyProvider": "すべてのプロバイダー",
+          "anyModel": "すべてのモデル",
+          "anyModelOf": "{provider} のすべてのモデル",
+          "inUse": "{name}（アプリで使用中）",
+          "otherModel": "その他のモデル…",
+          "otherName": "モデル名",
+          "otherHint": "プロバイダーの表記どおりに入力します。",
+          "search": "検索",
+          "nothing": "一致するものがありません。"
+        },
+        "providers": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "gemini": "Google Gemini",
+          "ollama": "Ollama",
+          "groq": "Groq",
+          "together": "Together AI",
+          "openrouter": "OpenRouter",
+          "lmstudio": "LM Studio",
+          "vllm": "vLLM",
+          "openai_compatible": "OpenAI 互換のサーバー",
+          "fake": "テスト用 AI（実際の AI なし）"
         }
       },
       "adjust": {
@@ -367,12 +393,12 @@
       },
       "rate": {
         "provider": {
-          "text": "AIモデルを提供する会社です。アプリのAI設定と同じ書き方で入力します。正確な名前のレートは、*のレートより優先されます。",
-          "example": "anthropic"
+          "text": "AI モデルを提供する会社です。アプリで使っているものにはその旨が表示されます。専用の料金は「すべてのプロバイダー」より優先されます。",
+          "example": "Anthropic"
         },
         "model": {
-          "text": "そのプロバイダーでのモデルの正確な名前です。ほかより費用が高いモデルには専用のレートを設定します。それ以外は既定のレートを使います。",
-          "example": "claude-opus-4-5"
+          "text": "そのプロバイダーのモデルです。ほかより費用がかかるモデルには専用の料金を設定し、残りは既定の料金を使います。",
+          "example": "claude-haiku-4-5"
         },
         "input": {
           "text": "AIが読む量です（質問、会話、ファイル）。トークンは単語の一部で、使った分だけが計算されます。",
@@ -385,6 +411,37 @@
         "cached": {
           "text": "長い会話の始まりなど、AIが少し前に読んだ内容です。多くのプロバイダーはこの分を安くしており、ここでその割引をお客様に反映できます。",
           "example": "25"
+        },
+        "other": {
+          "text": "リストにまだないモデルです。たとえば、近いうちに AI 設定に追加する予定のモデルです。プロバイダーの表記どおりに名前を入力します。",
+          "example": "gpt-4o-mini"
+        }
+      },
+      "adjust": {
+        "amount": {
+          "text": "追加するクレジット（正の数）または差し引くクレジット（負の数）です。",
+          "example": "500"
+        },
+        "reason": {
+          "text": "調整の理由です。履歴と監査ログに記録されます。",
+          "example": "障害の補償"
+        }
+      },
+      "autoPay": {
+        "pack": {
+          "text": "クレジットが少なくなるたびに購入するパックです。"
+        },
+        "threshold": {
+          "text": "残りのクレジットがこの数より少なくなると、パックが自動で購入されます。",
+          "example": "100"
+        },
+        "times": {
+          "text": "1か月の購入回数の上限です。誤りがあっても際限なく請求されません。",
+          "example": "3"
+        },
+        "limit": {
+          "text": "1か月にクレジットを超えて AI が使える上限です。月末に請求されます。",
+          "example": "2000"
         }
       }
     }
