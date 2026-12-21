@@ -12,6 +12,7 @@ import {
   type ShellTheme,
 } from "@/components/shell";
 import { foldedGroupsOf } from "@/components/shell/nav-groups";
+import { accountNavFor } from "@/features/account/nav";
 import {
   setPreferenceAction,
   signOutAction,
@@ -20,7 +21,9 @@ import {
 } from "@/features/auth";
 import {
   listOrganizations,
+  loadFeatures,
   loadLocales,
+  loadOAuthProviders,
   loadSaas,
   peekContext,
   requireFrameContext,
@@ -83,19 +86,29 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const { session, context } = await requireFrameContext();
   // An account that works in no company yet creates one or joins one before anything else
   if (needsCompany(context)) return redirect("/welcome");
-  const [locale, locales, cookieStore, saas, requestHeaders] = await Promise.all([
-    getLocale(),
-    loadLocales(),
-    cookies(),
-    loadSaas(),
-    headers(),
-  ]);
+  const [locale, locales, cookieStore, saas, requestHeaders, features, providers] =
+    await Promise.all([
+      getLocale(),
+      loadLocales(),
+      cookies(),
+      loadSaas(),
+      headers(),
+      loadFeatures(),
+      loadOAuthProviders(),
+    ]);
   // The Roles tab of the company exists only where each company edits its roles; the Brand and Clients tabs only where
   // the app turns company branding and client spaces on
-  const everywhere = navFor(allNav, saas.customRoles, {
-    branding: saas.branding !== "off",
-    subAccounts: await clientsTabsShow(session, context, saas),
-  });
+  const everywhere = accountNavFor(
+    navFor(allNav, saas.customRoles, {
+      branding: saas.branding !== "off",
+      subAccounts: await clientsTabsShow(session, context, saas),
+    }),
+    {
+      sessions: features.SESSIONS_PAGE,
+      connected: providers.length > 0,
+      privacy: features.PRIVACY_PAGE,
+    },
+  );
   // At the own domain of a company the menu has no platform: those pages are only at the main address
   const site = await currentCompanySite();
   const nav =

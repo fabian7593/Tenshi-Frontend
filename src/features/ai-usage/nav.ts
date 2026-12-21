@@ -24,6 +24,18 @@ export const aiUsageNav: NavEntry[] = [
     parent: "org.home",
   },
   {
+    id: "account.ai-usage",
+    area: "account",
+    labelKey: "account.tabs.ai",
+    icon: "chart",
+    href: MY_USAGE_HREF,
+    module: "ai",
+    visible: canSeeMyUsage,
+    order: 5,
+    mobile: "more",
+    parent: "account.home",
+  },
+  {
     id: "platform.ai-usage",
     area: "platform",
     labelKey: "aiUsage.nav.platform",
