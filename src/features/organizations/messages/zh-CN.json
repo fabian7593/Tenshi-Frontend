@@ -216,7 +216,7 @@
     },
     "transfer": {
       "title": "将{company}转让给{name}",
-      "body": "{name}将成为{company}的所有者",
+      "body": "{name}将成为{company}的所有者。",
       "effectOwner": "{name}可以关闭公司、管理账单并再次转让公司。",
       "effectYou": "你将以下方选择的角色留在公司。除非{name}转让给你，否则你无法收回所有权。",
       "effectSignIn": "你在此公司的会话将结束：你需要以新角色重新登录。",

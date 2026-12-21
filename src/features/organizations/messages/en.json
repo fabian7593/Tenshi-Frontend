@@ -216,7 +216,7 @@
     },
     "transfer": {
       "title": "Hand {company} over to {name}",
-      "body": "{name} becomes the owner of {company}",
+      "body": "{name} becomes the owner of {company}.",
       "effectOwner": "{name} can close the company, manage billing and hand it over again.",
       "effectYou": "You stay in the company with the role you choose below. You cannot take the ownership back unless {name} hands it over.",
       "effectSignIn": "Your session in this company ends: you sign in again with your new role.",

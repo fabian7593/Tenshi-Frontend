@@ -63,6 +63,13 @@ describe("the companies of the platform", () => {
     expect(within(casa as HTMLElement).getByTestId("kind-badge")).toHaveTextContent(
       "Client of Acme Inc.",
     );
+    // The column has room: the name of the agency wraps instead of ending in "…"
+    expect(within(casa as HTMLElement).getByTestId("kind-badge")).toHaveClass("whitespace-normal");
+    expect(
+      within(casa as HTMLElement)
+        .getByTestId("kind-badge")
+        .querySelector(".truncate"),
+    ).toBeNull();
     expect(within(casa as HTMLElement).getByTestId("company-paused")).toHaveTextContent("Paused");
     expect(casa).toHaveTextContent("No owner");
     // The plan of a client space its agency pays for is the one of the agency

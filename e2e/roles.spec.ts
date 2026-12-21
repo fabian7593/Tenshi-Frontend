@@ -391,6 +391,24 @@ test.describe("the roles on a phone", () => {
   });
 });
 
+test.describe("the roles on a laptop", () => {
+  test("next to the menu, at 1024 pixels, the table fits: the button of each row is whole", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await signIn(page, ACCOUNTS.owner);
+    await open(page, "/org/roles");
+    await expect(roleRow(page, "manager")).toContainText("Edit");
+    const table = page.getByTestId("roles-table");
+    const spare = await table.evaluate(
+      (element) => (element.parentElement?.clientWidth ?? 0) - element.scrollWidth,
+    );
+    expect(spare).toBeGreaterThanOrEqual(0);
+    // People and permissions are still said, under the name of the role
+    await expect(roleRow(page, "manager")).toContainText("permission");
+  });
+});
+
 test.describe("accessibility of the roles", () => {
   for (const theme of THEMES) {
     test(`the ladder, the editors and the windows pass axe, ${theme} theme`, async ({ page }) => {

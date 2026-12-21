@@ -216,7 +216,7 @@
     },
     "transfer": {
       "title": "Traspasar {company} a {name}",
-      "body": "{name} pasa a ser el dueño de {company}",
+      "body": "{company} pasa a ser de {name}.",
       "effectOwner": "{name} puede cerrar la empresa, gestionar los cobros y volver a traspasarla.",
       "effectYou": "Sigues en la empresa con el rol que elijas abajo. No puedes recuperar la propiedad a menos que {name} te la traspase.",
       "effectSignIn": "Tu sesión en esta empresa termina: vuelves a entrar con tu nuevo rol.",
@@ -224,7 +224,7 @@
       "roleHint": "Si dejas que el sistema elija, quedas como administrador si la empresa tiene ese rol, y como miembro si no lo tiene.",
       "roleDefault": "Que el sistema elija",
       "confirm": "Traspasar",
-      "done": "{name} ahora es el dueño de {company}."
+      "done": "{company} ahora es de {name}."
     },
     "seats": {
       "invite": "Invitar",

@@ -53,14 +53,28 @@ export function CompanyStatusBadges({ company }: { company: CompanyRow }) {
   );
 }
 
-/** The kind of a company in the console: the same mark as the switcher, and "Standard" in words (here it is a column). */
+/**
+ * The kind of a company in the console: the same mark as the switcher, and "Standard" in words (here it is a column).
+ * A client says its agency whole: the switcher cuts a long name to fit its menu, a column has room to wrap it.
+ */
 export function CompanyKind({ company }: { company: Pick<CompanyRow, "kind" | "agencyName"> }) {
   const t = useTranslations("organizations.console");
-  return company.kind === "standard" ? (
-    <span className="text-sm text-muted">{t("kind.standard")}</span>
-  ) : (
-    <KindBadge organization={company} />
-  );
+  const kinds = useTranslations("shell.company.kind");
+  const agency = company.agencyName?.trim() ?? "";
+  if (company.kind === "standard")
+    return <span className="text-sm text-muted">{t("kind.standard")}</span>;
+  if (company.kind === "client")
+    return (
+      <Badge
+        tone="neutral"
+        className="h-auto py-0.5 text-left whitespace-normal"
+        data-testid="kind-badge"
+        data-kind="client"
+      >
+        {agency === "" ? kinds("client") : kinds("clientOf", { agency })}
+      </Badge>
+    );
+  return <KindBadge organization={company} />;
 }
 
 /** The oldest owner of a company: name and email, and "+N" when it has more owners. */

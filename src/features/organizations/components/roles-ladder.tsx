@@ -30,7 +30,8 @@ function KindBadge({ role }: { role: CompanyRole }) {
 /**
  * The roles of the company, the highest first: role, the roles below it (what its level means, in names), type, people
  * and permissions. Only the roles the company has appear (nothing is assumed), and nothing above the person is drawn
- * (the backend does not send it). On a phone each row is a card.
+ * (the backend does not send it). On a phone each row is a card; next to the menu of a laptop (below 1280 px) people
+ * and permissions go under the name, so the button of the last column is never cut.
  */
 export function RolesLadder({ rows }: { rows: readonly LadderRow[] }) {
   const t = useTranslations("organizations.roles");
@@ -55,10 +56,10 @@ export function RolesLadder({ rows }: { rows: readonly LadderRow[] }) {
             <th scope="col" className="px-4 py-3 text-start font-semibold">
               {t("columns.type")}
             </th>
-            <th scope="col" className="px-4 py-3 text-start font-semibold">
+            <th scope="col" className="px-4 py-3 text-start font-semibold max-xl:hidden">
               {t("columns.people")}
             </th>
-            <th scope="col" className="px-4 py-3 text-start font-semibold">
+            <th scope="col" className="px-4 py-3 text-start font-semibold max-xl:hidden">
               {t("columns.permissions")}
             </th>
             <th scope="col" className="px-4 py-3 text-end font-semibold">
@@ -84,7 +85,7 @@ export function RolesLadder({ rows }: { rows: readonly LadderRow[] }) {
                 <span className="mt-1 block text-[13px] text-muted lg:hidden">
                   {t("columns.over")}: {over(role)}
                 </span>
-                <span className="mt-1 block text-[13px] text-muted lg:hidden">
+                <span className="mt-1 block text-[13px] text-muted xl:hidden">
                   {t("summary", {
                     people: role.membersCount,
                     permissions: role.permissionCount,
@@ -95,11 +96,11 @@ export function RolesLadder({ rows }: { rows: readonly LadderRow[] }) {
               <td className="px-4 py-3.5 max-lg:p-0">
                 <KindBadge role={role} />
               </td>
-              <td className="whitespace-nowrap px-4 py-3.5 text-muted max-lg:hidden">
+              <td className="whitespace-nowrap px-4 py-3.5 text-muted max-xl:hidden">
                 {t("people", { count: role.membersCount })}
               </td>
-              <td className="px-4 py-3.5 text-muted max-lg:hidden">{role.permissionCount}</td>
-              <td className="px-4 py-3.5 text-end max-lg:p-0 max-lg:text-start">
+              <td className="px-4 py-3.5 text-muted max-xl:hidden">{role.permissionCount}</td>
+              <td className="whitespace-nowrap px-4 py-3.5 text-end max-lg:p-0 max-lg:text-start">
                 {isYours ? (
                   <span className="text-[13px] text-muted">{t("yourRole")}</span>
                 ) : canEdit ? (

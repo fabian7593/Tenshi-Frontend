@@ -216,7 +216,7 @@
     },
     "transfer": {
       "title": "Transferir {company} para {name}",
-      "body": "{name} passa a ser o proprietário de {company}",
+      "body": "{company} passa a ser de {name}.",
       "effectOwner": "{name} pode encerrar a empresa, gerenciar a cobrança e transferi-la de novo.",
       "effectYou": "Você continua na empresa com a função que escolher abaixo. Você não pode recuperar a propriedade, a menos que {name} a transfira.",
       "effectSignIn": "Sua sessão nesta empresa termina: você entra de novo com sua nova função.",
@@ -224,7 +224,7 @@
       "roleHint": "Se você deixar o sistema escolher, vira administrador quando a empresa tem essa função, e membro quando não tem.",
       "roleDefault": "Deixar o sistema escolher",
       "confirm": "Transferir",
-      "done": "{name} agora é o proprietário de {company}."
+      "done": "{company} agora é de {name}."
     },
     "seats": {
       "invite": "Convidar",
