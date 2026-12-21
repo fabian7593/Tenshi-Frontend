@@ -152,8 +152,8 @@ describe("what is scheduled", () => {
       timeZone: "Pacific/Kiritimati",
     }).format(new Date(aRun().at));
     const last = screen.getByTestId("schedule-last");
-    expect(last.textContent?.replace(/\s/g, " ")).toContain(mine.replace(/\s/g, " "));
-    expect(last.textContent?.replace(/\s/g, " ")).not.toContain(theirs.replace(/\s/g, " "));
+    expect(last.textContent.replace(/\s/g, " ")).toContain(mine.replace(/\s/g, " "));
+    expect(last.textContent.replace(/\s/g, " ")).not.toContain(theirs.replace(/\s/g, " "));
   });
 
   it("says what, when on its own clock, its values, its cap and how the last one went", () => {
