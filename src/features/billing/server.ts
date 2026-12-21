@@ -16,3 +16,6 @@ export type { BillingNoticeSource } from "./dal/notice-source";
 export { canManageBilling } from "./access";
 /** The money helpers (minor units, formatting) other features use, so the amounts read the same everywhere. */
 export { decimalSeparator, formatMoney, fromMinorUnits, minorDigits, toMinorUnits } from "./money";
+/** My plan: the start page proposes one to who has none. */
+export { getMySubscription } from "./dal/subscription";
+export { listPlans } from "./dal/plans";

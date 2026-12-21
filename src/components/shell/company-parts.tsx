@@ -136,7 +136,15 @@ export function NewCompanyDialog({
     >
       <form onSubmit={submitKeeping(action)} className="flex flex-col gap-4" noValidate>
         {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
-        <Field label={t("name")} error={fieldError} required>
+        <Field
+          label={t("name")}
+          error={fieldError}
+          required
+          help={t("nameHelp")}
+          helpLabel={t("nameHelpLabel")}
+          example={t("nameExample")}
+          exampleLabel={t("exampleLabel")}
+        >
           {(control) => <Input {...control} name="name" autoComplete="organization" />}
         </Field>
         <div className="flex flex-wrap justify-end gap-2">

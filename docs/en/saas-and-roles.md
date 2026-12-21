@@ -256,22 +256,59 @@ Turning a switch off keeps the data and stops using it; turning it on again brin
 - **Leaving:** `POST /me/organization/leave`. The last owner cannot leave (`last_owner`): they transfer first.
 - **One free trial per owner account**, not per company.
 
-## The first screen: what to do first
+## Where am I: the name of the company, always in sight
 
-Whoever signs in for the first time does not read an explanation of the software: they read **what to do first**, with one button.
+Somebody who works in two companies must never doubt in which one they are. In a SaaS with companies the app says it in the same
+places on every page:
 
-| Who                                   | What it says             | Its button       |
-| ------------------------------------- | ------------------------ | ---------------- |
-| Who may invite people                 | Start with your team     | Invite my team   |
-| Who pays, in an app without companies | Start with your plan     | See the plans    |
-| Who runs the platform                 | Start with what you sell | See my plans     |
-| Who looks after the accounts          | Start with your users    | See the users    |
-| Anybody else                          | Start with your account  | Go to my account |
+- **Under the logo**, and on top of the phone (also inside **More**): the whole name of the company, never cut, and what it is.
+- **In the menu**, the section of the company carries its name.
+- **In the switcher** of the top bar; a long name is cut there on a phone, and the tooltip has it whole.
 
-The first one that fits is the one that shows; nobody is sent to a page they cannot open. The order is in one list
-(`src/features/home/first-step.ts`): put your own first step there («Create your first project») when your product has one.
+| Who                                                 | What they read                                         |
+| --------------------------------------------------- | ------------------------------------------------------ |
+| Lucía, in her company                               | Panadería Luna · Company                               |
+| Andrés, in his agency                               | Agencia Horizonte · Agency                             |
+| Andrés, inside the space of a client                | Café Norte · Client of Agencia Horizonte               |
+| Diego, who works in that client                     | Café Norte · Company (he never reads about the agency) |
+| The super admin, or a person of the platform's team | The platform · The whole app                           |
+| Elena, who has no company yet                       | No company · Create or join one                        |
 
-**Which one do I choose?** The step after which the person **sees the app be useful**. In a product for teams it is inviting
+It is the **real name** of the company. The logo next to it may show another one, when the company or its agency has a brand of its
+own. In a SaaS without companies this line does not exist.
+
+## The start page: what can I do here
+
+After signing in, each person lands on the page that is theirs:
+
+| Who                                                                      | Lands on    |
+| ------------------------------------------------------------------------ | ----------- |
+| The super admin, and the team of the platform (a role without a company) | `/platform` |
+| The owner and the admin of a company                                     | `/org`      |
+| Everybody else                                                           | `/app`      |
+| Who has no company yet, and needs one                                    | `/welcome`  |
+
+The start page (`/app`, and `/platform` for the platform) says, from top to bottom:
+
+1. **Where they are and with which role**: «You are in Panadería Luna as Support».
+2. **The first thing to do**, with one button, only while it is not done:
+
+| Who                   | What it says             | Its button     | It goes away when                |
+| --------------------- | ------------------------ | -------------- | -------------------------------- |
+| Who has no company    | Start with your company  | Create or join | they enter one                   |
+| Who may invite people | Start with your team     | Invite my team | there are two people             |
+| Who pays              | Start with your plan     | See the plans  | there is a plan                  |
+| Who runs the platform | Start with what you sell | See my plans   | there is one plan in the catalog |
+
+3. **What they can do here**: one card for each page, with a sentence that says what it is for. It uses the same filter as the menu,
+   so a card always opens: a member sees the chat and their notifications; «Support» sees the inbox of the customers; the owner
+   also sees the team, the plan and the credits.
+
+**For developers.** The steps are one list (`src/features/home/first-step.ts`): put your own there («Create your first project») with
+the question that says whether it is done. The cards are `src/features/home/cards.ts`: **the pages of your own modules go first on
+their own**, and their sentence is `home.cards.<id of the entry>` in the texts (without it, the card shows only its name).
+
+**Which first step do I choose?** The step after which the person **sees the app be useful**. In a product for teams it is inviting
 somebody; in one a person uses alone, creating the first thing. One step, not a list of seven.
 
 ## The role ladder

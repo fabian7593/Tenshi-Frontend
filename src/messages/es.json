@@ -6,7 +6,7 @@
     "generic": "Algo salió mal. Inténtalo de nuevo.",
     "forbidden": "No tienes acceso a esta página.",
     "notFound": "Esta página no existe.",
-    "tooManyRequests": "Demasiadas peticiones. Inténtalo en un momento.",
+    "tooManyRequests": "Demasiados intentos seguidos. Prueba de nuevo en un momento.",
     "backendUnavailable": "El servicio no responde. Inténtalo de nuevo.",
     "noAccessTitle": "No tienes acceso",
     "noAccessBody": "Tu rol no incluye esta página. Si crees que debería, pídeselo a quien administra tu cuenta.",
@@ -155,7 +155,7 @@
       "already_canceled": "Esa suscripción ya terminó.",
       "idempotency_key_reused": "Ese intento ya se usó con otros datos. Inténtalo de nuevo.",
       "invalid_request": "Revisa lo que elegiste e inténtalo de nuevo.",
-      "payment_needed": "Este paso necesita un pago. Elige cómo pagar en el checkout.",
+      "payment_needed": "Este paso necesita un pago. Elige cómo pagar en la página de pago.",
       "trial_not_available": "Ya usaste tu prueba gratis. No se cobró nada.",
       "payment_being_verified": "Estamos confirmando tu último pago. No vuelvas a pagar.",
       "quota_exceeded": "Llegaste a un límite de tu plan. Vuelve a empezar cuando se reinicie el periodo.",
@@ -211,6 +211,9 @@
     "scroll": {
       "previous": "Desplazar a la izquierda",
       "next": "Desplazar a la derecha"
+    },
+    "tabs": {
+      "all": "Todas"
     },
     "phone": {
       "country": "País del teléfono",
@@ -269,7 +272,7 @@
   "shell": {
     "areas": {
       "app": "Espacio de trabajo",
-      "org": "Organización",
+      "org": "Empresa",
       "platform": "Plataforma",
       "account": "Cuenta"
     },
@@ -311,9 +314,13 @@
     },
     "company": {
       "name": "Nombre de la empresa",
+      "nameHelp": "El nombre que leen tu equipo y tus clientes, por ejemplo en los recibos. Puedes cambiarlo después en los ajustes.",
+      "nameHelpLabel": "Más sobre el nombre de la empresa",
+      "nameExample": "Panadería Luna",
+      "exampleLabel": "Ejemplo",
       "new": "Nueva empresa",
       "newTitle": "Crear una empresa",
-      "newBody": "Serás su propietario y después podrás invitar a tu equipo.",
+      "newBody": "Serás su dueño y después podrás invitar a tu equipo.",
       "create": "Crear empresa",
       "cancel": "Cancelar",
       "all": "Todas las empresas",
@@ -366,12 +373,22 @@
         "client": "Usa la aplicación y maneja su propia cuenta. No administra a otras personas.",
         "custom": "Un rol creado para esta aplicación o por tu empresa. Lo que puede hacer lo eligió quien administra los roles: el menú muestra solo lo que puede abrir."
       }
+    },
+    "space": {
+      "platform": "La plataforma",
+      "none": "Sin empresa",
+      "company": "Empresa",
+      "agency": "Agencia",
+      "client": "Cliente de {agency}",
+      "platformNote": "Toda la app",
+      "noneNote": "Crea una o entra a una",
+      "label": "Estás en: {name}"
     }
   },
   "auth": {
     "brand": {
       "eyebrow": "El framework SaaS con IA",
-      "tagline": "Usuarios, organizaciones, pagos y agentes de IA listos desde el primer día.",
+      "tagline": "Usuarios, empresas, pagos y agentes de IA listos desde el primer día.",
       "openSource": "Código abierto"
     },
     "signIn": {
@@ -420,25 +437,23 @@
       "platform": "Resumen"
     },
     "greeting": "Hola, {name}",
-    "areas": {
-      "app": {
-        "title": "Tu espacio de trabajo",
-        "description": "Aquí aparecerá lo que usas cada día."
-      },
-      "org": {
-        "title": "Tu organización",
-        "description": "Miembros, invitaciones y ajustes de tu organización."
-      },
-      "platform": {
-        "title": "La plataforma",
-        "description": "Usuarios, roles, planes y pagos de toda la plataforma."
-      },
-      "account": {
-        "title": "Tu cuenta",
-        "description": "Tu perfil, tu seguridad y tus preferencias."
-      }
+    "platformTitle": "La plataforma",
+    "where": {
+      "company": "Estás en {company} como {role}.",
+      "companyNoRole": "Estás en {company}.",
+      "client": "Estás en {company}, cliente de {agency}, como {role}.",
+      "platform": "Estás en la plataforma como {role}. Ves toda la app, no una empresa.",
+      "platformNoRole": "Estás en la plataforma. Ves toda la app, no una empresa.",
+      "platformSingle": "Aquí cuidas toda la app.",
+      "single": "Elige por dónde empezar.",
+      "none": "Todavía no estás en ninguna empresa."
     },
     "first": {
+      "company": {
+        "title": "Empieza por tu empresa",
+        "body": "Crea la tuya o entra a la que te invitó.",
+        "action": "Crear o entrar"
+      },
       "invite": {
         "title": "Empieza por tu equipo",
         "body": "Invita a quienes trabajan contigo. A cada persona le llega un correo para entrar.",
@@ -453,17 +468,45 @@
         "title": "Empieza por lo que vendes",
         "body": "Crea tus planes y ponles precio. Es lo que tus clientes verán y comprarán.",
         "action": "Ver mis planes"
-      },
-      "users": {
-        "title": "Empieza por tus usuarios",
-        "body": "Mira quién tiene cuenta y qué puede hacer cada persona.",
-        "action": "Ver los usuarios"
-      },
-      "profile": {
-        "title": "Empieza por tu cuenta",
-        "body": "Revisa tu nombre y tu idioma, y protege tu cuenta.",
-        "action": "Ir a mi cuenta"
       }
+    },
+    "cardsTitle": "Lo que puedes hacer aquí",
+    "cards": {
+      "notifications": "Lo nuevo que te toca a ti.",
+      "app-ai-chat": "Pregúntale a la IA y responde con tus archivos.",
+      "org-customer-chat": "Lo que preguntan los visitantes de tu sitio web y quién dejó su correo.",
+      "app-customer-chat": "Lo que preguntan los visitantes de tu sitio web y quién dejó su correo.",
+      "app-reports": "Tus números en gráficos. Pide uno con tus palabras.",
+      "app-ai-agents": "Encarga una tarea completa a la IA. Pregunta antes de cambiar algo.",
+      "app-ai-sources": "Los archivos que la IA lee antes de responder.",
+      "app-schedules": "Trabajo que la IA hace sola, el día y a la hora que elijas.",
+      "app-tasks": "Cómo van tus importaciones y tareas largas.",
+      "org-clients": "Los espacios de tus clientes: entra a uno o agrega otro.",
+      "org-members": "Quién trabaja contigo y qué puede hacer cada persona.",
+      "app-subscription": "Tu plan, tus pagos y tus recibos.",
+      "app-credits": "Cuántos créditos de IA quedan y en qué se usaron.",
+      "platform-organizations": "Todas las empresas: su dueño, su plan y su estado.",
+      "platform-users": "Todas las personas con cuenta y qué pueden hacer.",
+      "platform-metrics": "Ingresos del mes, clientes nuevos y quién se fue.",
+      "platform-subscriptions": "Quién paga qué y a quién se le termina.",
+      "platform-payments": "Cada pago y si necesita que lo revises.",
+      "platform-plans": "Lo que vendes: precios, límites y qué incluye cada plan.",
+      "platform-ai": "Qué modelos de IA responden y qué tan bien lo hacen.",
+      "platform-email": "Si tus correos salen, y anuncios para tu gente.",
+      "platform-audit": "Quién hizo qué, y cuándo.",
+      "platform-logs": "Lo que pasó en el servidor: errores y rechazos.",
+      "platform-jobs": "Las tareas que corren detrás de la app y las que fallaron.",
+      "platform-roles": "Qué puede hacer cada tipo de persona.",
+      "platform-coupons": "Códigos de descuento que tus clientes escriben al pagar.",
+      "platform-credit-packs": "Los paquetes de créditos de IA que tus clientes pueden comprar.",
+      "platform-credit-prices": "Cuántos créditos cuesta cada acción de la app.",
+      "platform-credit-rates": "Cuántos créditos gasta cada modelo de IA.",
+      "platform-files": "Cuánto espacio usan los archivos y quién usa más.",
+      "platform-cache": "Los datos que se tienen a mano para que las páginas carguen rápido.",
+      "platform-flags": "Qué funciones están encendidas y para quién.",
+      "platform-modules": "Las partes de la app y si están encendidas.",
+      "platform-webhooks": "Avisa solo a otras herramientas cuando pasa algo.",
+      "platform-mcp": "Herramientas de otros sistemas que la IA puede usar."
     }
   }
 }

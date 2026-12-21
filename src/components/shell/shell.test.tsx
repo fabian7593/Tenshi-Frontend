@@ -149,7 +149,7 @@ describe("AppShell menu", () => {
     const sidebar = screen.getByRole("complementary");
     const menu = within(sidebar).getByRole("navigation", { name: "Main menu" });
     expect(within(menu).getByRole("list", { name: "Workspace" })).toBeInTheDocument();
-    expect(within(menu).getByRole("list", { name: "Organization" })).toBeInTheDocument();
+    expect(within(menu).getByRole("list", { name: "Company" })).toBeInTheDocument();
     expect(within(menu).queryByText("Platform")).not.toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: "Home" })).toHaveAttribute(
       "aria-current",

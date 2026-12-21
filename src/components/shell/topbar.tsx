@@ -52,6 +52,7 @@ export function Topbar({
         {props.tenancy === "multi" ? (
           <OrgSwitcher
             name={props.organizationName}
+            space={props.space ?? null}
             organizations={props.organizations}
             switchOrganization={actions.switchOrganization}
             createCompany={actions.createCompany}

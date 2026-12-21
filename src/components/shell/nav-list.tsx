@@ -62,11 +62,14 @@ export function NavList({
   groups,
   onNavigate,
   collapsed = false,
+  companyName = null,
 }: {
   groups: readonly ShellGroup[];
   onNavigate?: () => void;
   /** Icons only (the sidebar collapsed): the name stays for screen readers and as a tooltip. */
   collapsed?: boolean;
+  /** The company of the session: its section of the menu carries its name. */
+  companyName?: string | null;
 }) {
   const t = useTranslations();
   const pathname = usePathname();
@@ -112,11 +115,13 @@ export function NavList({
             <p
               id={headingId}
               className={cn(
-                "mb-1.5 h-4 px-3 text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-muted",
+                "mb-1.5 h-4 truncate px-3 text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-muted",
                 collapsed && "sr-only",
               )}
             >
-              {t(`shell.areas.${group.area}`)}
+              {group.area === "org" && companyName !== null
+                ? companyName
+                : t(`shell.areas.${group.area}`)}
             </p>
             {collapsed && (
               <div

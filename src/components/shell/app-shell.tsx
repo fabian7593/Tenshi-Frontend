@@ -12,6 +12,7 @@ import { NavFoldProvider, NavList } from "./nav-list";
 import { PhoneBar } from "./phone-bar";
 import { placementOf } from "./placement";
 import { SearchEntry } from "./search-entry";
+import { SpaceLine } from "./space-line";
 import { Sidebar } from "./sidebar";
 import { TabBar } from "./tab-bar";
 import { Topbar } from "./topbar";
@@ -104,6 +105,11 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
                 image={props.companyBrand?.logo ?? null}
               />
             </div>
+            <SpaceLine
+              space={props.space}
+              brand={props.companyBrand?.name ?? props.brand}
+              className="shrink-0"
+            />
             <SearchEntry
               onOpen={() => {
                 setDrawerOpen(false);
@@ -113,6 +119,7 @@ export function AppShell({ props, children }: { props: ShellProps; children: Rea
               <nav aria-label={t("mainMenu")}>
                 <NavList
                   groups={props.groups}
+                  companyName={props.space?.name ?? null}
                   onNavigate={() => {
                     setDrawerOpen(false);
                   }}

@@ -7,8 +7,8 @@ import {
   type SessionContext,
 } from "@/lib/session";
 import { allNav } from "../navigation";
+import type { SessionData } from "@/lib/session/payload";
 import { AreaHome, NoAccess } from "./components/area-home";
-import { firstStepOf } from "./first-step";
 
 const isArea = (value: string): value is NavArea =>
   (NAV_AREAS as readonly string[]).includes(value);
@@ -21,10 +21,12 @@ export function AreaPage({
   area,
   path,
   context,
+  session,
 }: {
   area: string;
   path: readonly string[];
   context: SessionContext;
+  session: SessionData;
 }) {
   if (!isArea(area)) notFound();
   const home = allNav.find((entry) => entry.href === `/${area}`);
@@ -39,5 +41,7 @@ export function AreaPage({
     if (!canOpen(allNav, context, href)) return <NoAccess />;
     notFound(); // declared and allowed, but this phase has no screen for it yet
   }
-  return <AreaHome area={area} name={context.user.name} first={firstStepOf(area, context)} />;
+  // The company and the account have a page of their own, before this one
+  if (area !== "app" && area !== "platform") notFound();
+  return <AreaHome area={area} context={context} session={session} />;
 }

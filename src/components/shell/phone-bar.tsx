@@ -9,11 +9,13 @@ import { CreditsChip } from "@/features/credits/components/credits-chip";
 import { NotificationsButton } from "./notifications-button";
 import { OrgSwitcher } from "./org-switcher";
 import { placementOf } from "./placement";
+import { SpaceLine } from "./space-line";
 import { ThemeMenu } from "./theme-menu";
 import type { ShellProps, ShellTheme } from "./types";
 
 /**
- * Top block of the phone (structure of option C): logo, organization, and filled icon buttons. The page header
+ * Top block of the phone (structure of option C): logo, organization, filled icon buttons, and under them the whole name
+ * of the space (the button of the companies cuts a long one). The page header
  * that follows shares its surface and rounded bottom corners, so both read as one colored block.
  */
 export function PhoneBar({
@@ -31,7 +33,7 @@ export function PhoneBar({
   const t = useTranslations("shell");
   const palette = usePalette();
   return (
-    <header className="flex items-center gap-2 bg-surface px-4 pt-3.5 md:hidden">
+    <header className="flex flex-wrap items-center gap-2 bg-surface px-4 pt-3.5 md:hidden">
       {onOpenDrawer === undefined ? null : (
         <IconButton label={t("openMenu")} variant="filled" tooltip={false} onClick={onOpenDrawer}>
           <Menu aria-hidden="true" />
@@ -47,6 +49,7 @@ export function PhoneBar({
         {props.tenancy === "multi" ? (
           <OrgSwitcher
             name={props.organizationName}
+            space={props.space ?? null}
             organizations={props.organizations}
             switchOrganization={props.actions.switchOrganization}
             createCompany={props.actions.createCompany}
@@ -76,6 +79,7 @@ export function PhoneBar({
           variant="filled"
         />
       ) : null}
+      <SpaceLine space={props.space} compact className="basis-full" />
     </header>
   );
 }

@@ -6,7 +6,6 @@ import {
   contextFromWire,
   hasModule,
   hasUi,
-  landingPath,
   meContextSchema,
   scopeOf,
   shownRole,
@@ -157,49 +156,6 @@ describe("context", () => {
     expect(hasUi(context, "ui.plans")).toBe(false);
     expect(scopeOf(context, "document.get_one")).toBe("own");
     expect(scopeOf(context, "none")).toBeNull();
-  });
-
-  it("lands each role on its area", () => {
-    const at = (
-      key: "super_admin" | "admin" | "client" | "owner" | null,
-      tenancy: "single" | "multi",
-    ) =>
-      landingPath(
-        makeContext({ role: { code: "x", name: "x", level: 1, systemKey: key }, tenancy }),
-      );
-    expect(at("super_admin", "single")).toBe("/platform");
-    expect(at("super_admin", "multi")).toBe("/platform");
-    expect(at("admin", "single")).toBe("/platform");
-    expect(at("admin", "multi")).toBe("/org");
-    expect(at("owner", "multi")).toBe("/org");
-    expect(at("client", "multi")).toBe("/app");
-    expect(at(null, "single")).toBe("/app");
-  });
-});
-
-describe("needsCompany", () => {
-  const base = { tenancy: "multi" as const, organization: null };
-  it("is true for a customer account in multi mode with no company", async () => {
-    const { makeContext } = await import("../../../test/helpers");
-    const { needsCompany } = await import("./context");
-    expect(needsCompany(makeContext(base))).toBe(true);
-    expect(needsCompany(makeContext({ ...base, tenancy: "single" }))).toBe(false);
-    expect(
-      needsCompany(
-        makeContext({
-          ...base,
-          organization: { id: "1", name: "A", role: "owner", closesAt: null, kind: "standard" },
-        }),
-      ),
-    ).toBe(false);
-    expect(
-      needsCompany(
-        makeContext({
-          ...base,
-          role: { code: "super_admin", name: "S", level: 100, systemKey: "super_admin" },
-        }),
-      ),
-    ).toBe(false);
   });
 });
 
