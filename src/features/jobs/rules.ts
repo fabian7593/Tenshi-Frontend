@@ -51,7 +51,30 @@ export type TaskKind = (typeof KINDS)[number];
 export const kindOf = (raw: string | null | undefined): TaskKind =>
   KINDS.find((kind) => kind === raw) ?? "task";
 
-/** A job of the system has no title of its own: its type, in words ("webhook.deliver" is "Webhook deliver"). */
+/** The work the app does by itself, by its key in the messages (`jobs.type.*`): the type with "_" for its dots. */
+const KNOWN_TYPES = [
+  "email_send",
+  "email_announcement",
+  "webhook_deliver",
+  "ai_run",
+  "ai_exam",
+  "ai_index_messages",
+  "ai_memory_extract",
+  "rag_ingest",
+  "schedule_run",
+  "embeddings_reindex",
+  "tenshi_text_extract",
+  "billing_charge_renewal",
+  "payments_process_event",
+  "uploads_checksum",
+  "event_credits_period_grant",
+] as const;
+export function knownType(type: string): (typeof KNOWN_TYPES)[number] | null {
+  const key = type.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
+  return KNOWN_TYPES.find((known) => known === key) ?? null;
+}
+
+/** A job of the project has no title of its own: its type, in words ("webhook.deliver" is "Webhook deliver"). */
 export function typeTitle(type: string): string {
   const words = type.replace(/[._-]+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);

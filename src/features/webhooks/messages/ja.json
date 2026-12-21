@@ -35,13 +35,17 @@
       "delete": "削除",
       "resume": "再開",
       "pausedByItself": "{count, plural, other {# 回}}続けて配信が届かなかったため、自動で一時停止しました。アドレスがまだ使えるか確認し、テストを送ってから再開してください。",
-      "failingHelp": "最近の配信が届いていません。再試行されますが、続く場合は自動で一時停止します。"
+      "failingHelp": "最近の配信が届いていません。再試行されますが、続く場合は自動で一時停止します。",
+      "untestedHelp": "最近は何も送信していません。テストを送って届くか確認してください。",
+      "lastFailedHelp": "直前の送信は届きませんでした。テストを送ると、理由と対処方法がわかります。"
     },
     "state": {
       "working": "正常",
       "failing": "{date} から失敗中",
       "paused": "一時停止中",
-      "paused_by_itself": "自動で一時停止"
+      "paused_by_itself": "自動で一時停止",
+      "untested": "未確認",
+      "last_failed": "直前の送信が届いていません"
     },
     "steps": {
       "label": "送信先を追加する手順",

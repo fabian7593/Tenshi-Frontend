@@ -45,7 +45,7 @@
     },
     "admin": {
       "title": "后台任务",
-      "description": "平台在后台运行的所有任务：导入、邮件、Webhook。可以重试失败的任务。",
+      "description": "在大家继续工作时，应用自己做的事：发送邮件、读取文件、通知其他工具。如果有任务失败，打开它查看，原因解决后再运行一次。",
       "emptyTitle": "没有任务",
       "emptyFilteredTitle": "没有处于此状态的任务",
       "emptyBody": "任务在等待、运行和完成时都会显示在这里。",
@@ -69,6 +69,23 @@
       "attemptsOf": "{done} / {max}",
       "lastError": "最后一个错误",
       "noError": "无"
+    },
+    "type": {
+      "email_send": "发送电子邮件",
+      "email_announcement": "发送公告",
+      "webhook_deliver": "通知另一个工具（Webhook）",
+      "ai_run": "AI 智能体的工作",
+      "ai_exam": "AI 模型的考试",
+      "ai_index_messages": "让聊天内容可以搜索",
+      "ai_memory_extract": "记住聊天中的重要内容",
+      "rag_ingest": "为 AI 读取文件",
+      "schedule_run": "定时任务",
+      "embeddings_reindex": "重新准备按含义搜索",
+      "tenshi_text_extract": "读取文件中的文字",
+      "billing_charge_renewal": "收取续订费用",
+      "payments_process_event": "记录一笔付款",
+      "uploads_checksum": "检查上传的文件",
+      "event_credits_period_grant": "发放本周期的积分"
     }
   }
 }

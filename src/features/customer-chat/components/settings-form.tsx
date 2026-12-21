@@ -272,7 +272,7 @@ export function SettingsForm({
       {/* Next to the button that was pressed: the form is long and its top is out of sight */}
       {notice === undefined ? null : <InlineAlert tone="danger">{notice}</InlineAlert>}
       {result !== null && "ok" in result ? (
-        <InlineAlert tone="success">{t("saved")}</InlineAlert>
+        <InlineAlert tone="success">{t(view.settings.enabled ? "saved" : "savedOff")}</InlineAlert>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" disabled={pending} data-testid="chat-save">

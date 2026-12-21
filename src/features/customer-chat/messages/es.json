@@ -92,7 +92,8 @@
       "saving": "Guardando…",
       "nowhere": "Encendido, pero sin sitios ni página propia: no se abre en ningún lado.",
       "unsaved": "Tienes cambios sin guardar.",
-      "check": "Falta algo: mira el campo en rojo, arriba."
+      "check": "Falta algo: mira el campo en rojo, arriba.",
+      "savedOff": "Guardado. El chat está apagado: nadie lo ve hasta que lo enciendas."
     },
     "install": {
       "title": "Ponlo en tu sitio web",
@@ -150,7 +151,8 @@
       "add": "Agregar {website}",
       "added": "Agregado. Abre ese sitio otra vez: el chat ya se ve ahí.",
       "check": "Comprobar ahora",
-      "insecure": "La línea está en {website}, pero ese sitio no es seguro (su dirección empieza con http://). El chat solo se abre en sitios cuya dirección empieza con https://. Pídele a quien aloja tu sitio que lo active: suele ser gratis."
+      "insecure": "La línea está en {website}, pero ese sitio no es seguro (su dirección empieza con http://). El chat solo se abre en sitios cuya dirección empieza con https://. Pídele a quien aloja tu sitio que lo active: suele ser gratis.",
+      "addedOff": "Agregado. El chat está apagado: enciéndelo (paso 1) y se verá en ese sitio."
     },
     "usage": {
       "title": "Este mes",

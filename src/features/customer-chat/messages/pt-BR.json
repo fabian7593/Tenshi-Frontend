@@ -92,7 +92,8 @@
       "saving": "Salvando…",
       "nowhere": "Ativado, mas sem sites e sem página própria: não abre em lugar nenhum.",
       "unsaved": "Você tem alterações não salvas.",
-      "check": "Falta algo: veja o campo em vermelho, acima."
+      "check": "Falta algo: veja o campo em vermelho, acima.",
+      "savedOff": "Salvo. O chat está desligado: ninguém o vê até você ligá-lo."
     },
     "install": {
       "title": "Coloque no seu site",
@@ -150,7 +151,8 @@
       "add": "Adicionar {website}",
       "added": "Adicionado. Abra esse site de novo: o chat já aparece lá.",
       "check": "Verificar agora",
-      "insecure": "A linha está em {website}, mas esse site não é seguro (o endereço começa com http://). O chat só abre em sites cujo endereço começa com https://. Peça a quem hospeda o seu site para ativar: costuma ser grátis."
+      "insecure": "A linha está em {website}, mas esse site não é seguro (o endereço começa com http://). O chat só abre em sites cujo endereço começa com https://. Peça a quem hospeda o seu site para ativar: costuma ser grátis.",
+      "addedOff": "Adicionado. O chat está desligado: ligue-o (passo 1) e ele aparece nesse site."
     },
     "usage": {
       "title": "Este mês",

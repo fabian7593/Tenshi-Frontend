@@ -16,10 +16,10 @@ The servers are of the whole platform, not of one company. The backend side: `do
 
 The super admin wants the agents to search the documents of the company.
 
-1. **AI tools** → **Add a server**.
+1. **AI tools** → **Connect a system**.
 2. **Name**: «Our docs» (it is saved as `our_docs`). **Address**: the one the documentation of that system gives, for
    example `https://docs.example.com/mcp`. **What it is for**: «The documents of the company».
-3. **How it asks for its key** → **A key in Authorization (Bearer)**, and the **Key** the system gave.
+3. **Key**: the one the system gave. Empty if it asks for none.
 4. **Add and check its tools**. The app asks the server what it offers, and the choice opens.
 5. **search** on, with **Ask a person first** off (it only reads). **create_page** on, with **Ask a person first** on (it
    changes something outside). **Save**.
@@ -28,16 +28,16 @@ The super admin wants the agents to search the documents of the company.
 
 ## The screen
 
-With no servers, the page says what it is for, with an example, and one button: **Add a server**. Each server is a card with
+With no systems, the page says what it is for, with an example, and one button: **Connect a system**. Each server is a card with
 its name, **On** or **Off**, what it is for, how many tools reach the agents, and when it was last checked.
 
-| Field                       | (i) says                                                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Name**                    | A short name. The agents see its tools with it in front (`our_docs__search`), and it cannot change later |
-| **Address**                 | The address of the MCP server, from the documentation of the system you connect                          |
-| **What it is for**          | A few words on what the server does. The agents read them to know when to use it                         |
-| **How it asks for its key** | No key, a key in Authorization (Bearer), or a key in a header of its own (then **Name of the header**)   |
-| **Key**                     | It is kept encrypted and never shown again. When changing a server, empty means «keep the one there is»  |
+| Field                                                | (i) says                                                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**                                             | A short name. The agents see its tools with it in front (`our_docs__search`), and it cannot change later                                          |
+| **Address**                                          | That system gives it: its documentation calls it «MCP server» or «MCP address»                                                                    |
+| **What it is for**                                   | A few words on what the server does. The agents read them to know when to use it                                                                  |
+| **Key**                                              | It is kept encrypted and never shown again. When changing a system, empty means «keep the one there is»; **Remove the saved key** takes it away   |
+| **How the key is sent** (under **Advanced options**) | **The usual way** (`Authorization: Bearer`) for almost every system; **With a name of its own** when its documentation gives the name of a header |
 
 - **Choose tools** lists every tool the server offered. A new one starts with **Ask a person first** on: the safe start.
   A tool whose description tries to give orders to the AI is **Blocked** and cannot be chosen; its reason is under

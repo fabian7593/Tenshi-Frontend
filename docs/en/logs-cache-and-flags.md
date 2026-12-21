@@ -30,9 +30,15 @@ Each row says, in words: **when**, the **level**, **what happened** and **who** 
 
 - **Level**: **Error** (something failed and somebody saw it fail), **Warning** (a refusal: a wrong password, a page
   that does not exist, too many requests), **Info** (everything else).
-- **Text** of the message, in the search box.
-- **From** and **To**: whole days.
-- **Person**: the email, or part of it.
+- **Text**, in the search box: the words you see on the screen, or the ones of the server.
+- **From** and **To**: whole days, in the time zone of the app.
+- **Person**: the name or the email, or a part of them, and the magnifying glass. In the menu of a row, **See only this
+  person** does the same.
+- **Automatic tasks**: the ones that went well are left out, because they run every minute and would hide the rest; this
+  filter brings them. One that failed is always there.
+
+What happens every day is said in your language ("Signed in", "Tried to sign in with a wrong password"). The rest shows as
+the server wrote it, in English, and its details say so.
 
 The newest lines come first. **See details** opens the line on the side; the function, the part of the server, the
 answer code, the address and the device are folded under **Technical details**, for when your developer asks for them.

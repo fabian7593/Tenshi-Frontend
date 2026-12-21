@@ -35,13 +35,17 @@
       "delete": "Excluir",
       "resume": "Retomar",
       "pausedByItself": "Ele pausou sozinho depois que {count, plural, one {# entrega seguida não chegou} other {# entregas seguidas não chegaram}}. Confira se o endereço ainda funciona, envie um teste e retome-o.",
-      "failingHelp": "As últimas entregas não chegaram. Elas são tentadas de novo; se continuar assim, ele pausa sozinho."
+      "failingHelp": "As últimas entregas não chegaram. Elas são tentadas de novo; se continuar assim, ele pausa sozinho.",
+      "untestedHelp": "Nada foi enviado a ele ultimamente. Envie um teste para saber se chega.",
+      "lastFailedHelp": "O último envio não chegou. Envie um teste para ver por quê e o que fazer."
     },
     "state": {
       "working": "Funcionando",
       "failing": "Falhando desde {date}",
       "paused": "Pausado",
-      "paused_by_itself": "Pausou sozinho"
+      "paused_by_itself": "Pausou sozinho",
+      "untested": "Sem teste",
+      "last_failed": "O último não chegou"
     },
     "steps": {
       "label": "Etapas para adicionar um destino",

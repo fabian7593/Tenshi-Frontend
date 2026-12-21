@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity } from "lucide-react";
+import { Activity, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -10,6 +10,7 @@ import {
   DataTable,
   DescriptionList,
   DropdownMenuItem,
+  IconButton,
   InfoTip,
   Input,
   Sheet,
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui";
 import { buildTableHref, withChange, type TableState } from "@/lib/table";
 import type { LogRow } from "../dal/logs";
+import { logWords, sayLog } from "../log-words";
 import { LOG_LEVELS, LOGS_TABLE, type LogLevel } from "../schemas";
 
 const TONE: Record<LogLevel, "danger" | "warning" | "neutral"> = {
@@ -26,6 +28,16 @@ const TONE: Record<LogLevel, "danger" | "warning" | "neutral"> = {
   info: "neutral",
 };
 
+/** What happened, in the words of the person when the message is one the app writes; else as the server wrote it. */
+function useLogText() {
+  const t = useTranslations("system.logs");
+  return (row: LogRow): string => {
+    if (row.message === "") return t("noMessage");
+    const words = logWords(row.message);
+    return words === null ? row.message : sayLog(words, t);
+  };
+}
+
 /** The dates and the person of the search: filters of the table, so they live in the URL like the others. */
 function LogFilters({ state }: { state: TableState }) {
   const t = useTranslations("system.logs");
@@ -33,6 +45,12 @@ function LogFilters({ state }: { state: TableState }) {
   const pathname = usePathname();
   const [, startTransition] = useTransition();
   const [person, setPerson] = useState(state.filters.person ?? "");
+  // "See only this person" and "Clear" change it from outside
+  const [applied, setApplied] = useState(state.filters.person);
+  if (applied !== state.filters.person) {
+    setApplied(state.filters.person);
+    setPerson(state.filters.person ?? "");
+  }
   const set = (name: "from" | "to" | "person", value: string) => {
     const rest = Object.fromEntries(Object.entries(state.filters).filter(([key]) => key !== name));
     const filters = value.trim() === "" ? rest : { ...rest, [name]: value.trim() };
@@ -83,14 +101,14 @@ function LogFilters({ state }: { state: TableState }) {
           value={person}
           maxLength={100}
           placeholder={t("personPlaceholder")}
-          className="w-56"
+          className="w-48"
           onChange={(event) => {
             setPerson(event.target.value);
           }}
-          onBlur={() => {
-            if (person.trim() !== (state.filters.person ?? "")) set("person", person);
-          }}
         />
+        <IconButton type="submit" label={t("personSearch")}>
+          <Search aria-hidden />
+        </IconButton>
         <InfoTip label={t("helpLabel", { name: t("person") })} help={t("personHelp")} />
       </form>
     </div>
@@ -101,7 +119,10 @@ function LogFilters({ state }: { state: TableState }) {
 function LogDetails({ row, onClose }: { row: LogRow | null; onClose: () => void }) {
   const t = useTranslations("system.logs");
   const format = useFormatter();
+  const textOf = useLogText();
   if (row === null) return null;
+  const text = textOf(row);
+  const asWritten = row.message !== "" && text === row.message;
   return (
     <Sheet
       open
@@ -115,7 +136,8 @@ function LogDetails({ row, onClose }: { row: LogRow | null; onClose: () => void 
         <Badge tone={TONE[row.level]} className="self-start">
           {t(`level.${row.level}`)}
         </Badge>
-        <p className="break-words text-sm">{row.message === "" ? t("noMessage") : row.message}</p>
+        <p className="break-words text-sm">{text}</p>
+        {asWritten ? <p className="m-0 text-[13px] text-muted">{t("english")}</p> : null}
         <DescriptionList
           items={[
             {
@@ -138,7 +160,12 @@ function LogDetails({ row, onClose }: { row: LogRow | null; onClose: () => void 
                 title: t("sheet.technical"),
                 content: (
                   <DescriptionList
-                    items={row.details.map((detail) => ({
+                    items={[
+                      ...(asWritten || row.message === ""
+                        ? []
+                        : [{ key: "message", value: row.message }]),
+                      ...row.details,
+                    ].map((detail) => ({
                       label: t(`details.${detail.key}`),
                       value: <span className="font-mono text-[13px]">{detail.value}</span>,
                     }))}
@@ -168,6 +195,9 @@ export function LogsTable({
   const t = useTranslations("system.logs");
   const format = useFormatter();
   const [open, setOpen] = useState<LogRow | null>(null);
+  const textOf = useLogText();
+  const router = useRouter();
+  const pathname = usePathname();
   const columns: DataColumn<LogRow>[] = [
     {
       id: "when",
@@ -185,11 +215,7 @@ export function LogsTable({
     {
       id: "what",
       header: t("columns.what"),
-      cell: (row) => (
-        <span className="line-clamp-2 break-words">
-          {row.message === "" ? t("noMessage") : row.message}
-        </span>
-      ),
+      cell: (row) => <span className="line-clamp-2 break-words">{textOf(row)}</span>,
     },
     {
       id: "who",
@@ -211,6 +237,11 @@ export function LogsTable({
       label: t("columns.level"),
       options: LOG_LEVELS.map((level) => ({ value: level, label: t(`level.${level}`) })),
     },
+    {
+      id: "routine",
+      label: t("routine.label"),
+      options: [{ value: "true", label: t("routine.show") }],
+    },
   ];
   return (
     <>
@@ -221,20 +252,37 @@ export function LogsTable({
         state={state}
         spec={LOGS_TABLE}
         rowId={(row) => row.id}
-        rowLabel={(row) => row.message.slice(0, 80)}
+        rowLabel={(row) => textOf(row).slice(0, 80)}
         columns={columns}
         filters={filters}
         searchPlaceholder={t("search")}
         error={error}
-        rowActions={(row) => (
-          <DropdownMenuItem
-            onSelect={() => {
-              setOpen(row);
-            }}
-          >
-            {t("seeDetails")}
-          </DropdownMenuItem>
-        )}
+        rowActions={(row) => {
+          const { person } = row;
+          return (
+            <>
+              <DropdownMenuItem
+                onSelect={() => {
+                  setOpen(row);
+                }}
+              >
+                {t("seeDetails")}
+              </DropdownMenuItem>
+              {person === null ? null : (
+                <DropdownMenuItem
+                  onSelect={() => {
+                    const filters = { ...state.filters, person: person.email };
+                    router.replace(
+                      buildTableHref(pathname, withChange(state, { filters, page: 1 }), LOGS_TABLE),
+                    );
+                  }}
+                >
+                  {t("onlyPerson")}
+                </DropdownMenuItem>
+              )}
+            </>
+          );
+        }}
         empty={{ icon: Activity, title: t("empty.title"), description: t("empty.body") }}
         toolbar={<LogFilters state={state} />}
       />

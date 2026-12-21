@@ -5,14 +5,14 @@
         "title": "Registros"
       },
       "title": "Registros",
-      "description": "O que aconteceu no servidor: erros, recusas e eventos do dia a dia. Busque por data, nível, texto ou pessoa.",
+      "description": "O que aconteceu no servidor: quem entrou, o que foi recusado e o que falhou. Venha aqui quando uma pessoa disser que algo não funciona: procure o nome dela.",
       "helpLabel": "Mais sobre {name}",
       "search": "Buscar na mensagem",
       "from": "De",
       "to": "Até",
       "person": "Pessoa",
-      "personPlaceholder": "Email da pessoa",
-      "personHelp": "Escreva o email de uma pessoa, ou parte dele, para ver só o que aconteceu com ela. Por exemplo, a dona de uma loja que diz que não consegue pagar.",
+      "personPlaceholder": "Nome ou e-mail",
+      "personHelp": "Escreva o nome ou o e-mail de uma pessoa, ou uma parte, para ver só o que aconteceu com ela. Por exemplo, a dona de uma loja que diz que não consegue pagar.",
       "level": {
         "error": "Erro",
         "warning": "Aviso",
@@ -41,11 +41,64 @@
         "environment": "Onde",
         "platform": "Sistema",
         "device": "Dispositivo",
-        "data": "Dados"
+        "data": "Dados",
+        "message": "Texto do servidor"
       },
       "empty": {
         "title": "Nada nos logs",
         "body": "Nada corresponde a estes filtros. Tente outras datas ou remova um filtro."
+      },
+      "personSearch": "Procurar esta pessoa",
+      "onlyPerson": "Ver só esta pessoa",
+      "english": "O servidor escreve este texto para quem mantém o app, em inglês.",
+      "routine": {
+        "label": "Tarefas automáticas",
+        "show": "Também as que deram certo"
+      },
+      "known": {
+        "signedIn": "Entrou na conta",
+        "signedOut": "Saiu da conta",
+        "signedOutAll": "Saiu da conta em todos os dispositivos",
+        "wrongPassword": "Tentou entrar com a senha errada",
+        "unknownAccount": "Alguém tentou entrar com um e-mail sem conta",
+        "passwordTooLong": "Alguém tentou entrar com uma senha longa demais",
+        "locked": "Não conseguiu entrar: a conta está bloqueada por alguns minutos por muitas senhas erradas",
+        "notConfirmed": "Não conseguiu entrar: ainda não confirmou o e-mail",
+        "suspended": "Não conseguiu entrar: a conta está suspensa",
+        "registered": "Criou uma conta",
+        "registeredAgain": "Alguém tentou se cadastrar com um e-mail que já tem conta",
+        "recovered": "Recuperou uma conta apagada",
+        "confirmationSent": "Pediu de novo o e-mail de confirmação",
+        "forgot": "Pediu um link para trocar uma senha esquecida",
+        "reset": "Trocou uma senha esquecida",
+        "passwordChanged": "Trocou a senha",
+        "wrongCurrent": "Tentou trocar a senha, mas a atual estava errada",
+        "emailRequested": "Pediu para trocar o e-mail",
+        "emailChanged": "Trocou o e-mail",
+        "emailCanceled": "Cancelou a troca de e-mail",
+        "taskDone": "Tarefa automática concluída: {task}",
+        "taskFailed": "Falhou uma tarefa automática: {task}",
+        "taskNotRun": "Não foi possível iniciar uma tarefa automática: {task}"
+      },
+      "tasks": {
+        "ai-exams": "Avaliar os modelos de IA",
+        "ai-runs": "Continuar o trabalho dos agentes de IA",
+        "credits": "Expirar e renovar créditos",
+        "custom-domains": "Verificar os domínios das empresas",
+        "embeddings": "Preparar os arquivos para a IA",
+        "organization-closings": "Encerrar as empresas que pediram",
+        "payments-reconcile": "Conferir os pagamentos com o provedor",
+        "purge-audit-logs": "Apagar o histórico de atividade antigo",
+        "purge-auth-tickets": "Apagar etapas de acesso vencidas",
+        "purge-customer-chat": "Apagar conversas antigas de visitantes",
+        "purge-jobs": "Apagar tarefas em segundo plano concluídas",
+        "purge-revoked-tokens": "Apagar sessões encerradas",
+        "purge-schedule-runs": "Apagar execuções antigas de tarefas agendadas",
+        "purge-user-sessions": "Apagar sessões antigas",
+        "purge-webhook-deliveries": "Apagar entregas antigas de webhooks",
+        "schedules": "Iniciar as tarefas agendadas",
+        "subscriptions": "Renovar as assinaturas",
+        "uploads-cleanup": "Apagar envios que nunca terminaram"
       }
     },
     "cache": {
@@ -120,13 +173,13 @@
     },
     "flags": {
       "nav": {
-        "title": "Chaves de recursos"
+        "title": "Recursos por etapas"
       },
-      "title": "Chaves de recursos",
-      "description": "Recursos ligados para todos, para algumas pessoas ou só em alguns planos.",
+      "title": "Recursos por etapas",
+      "description": "Recursos que chegam às pessoas aos poucos: a todos, a algumas pessoas ou só a alguns planos. Aqui você vê quem tem cada um.",
       "helpLabel": "Mais sobre {name}",
-      "readOnly": "Eles mudam na configuração do projeto, não aqui.",
-      "readOnlyHelp": "Um flag liga um recurso passo a passo: primeiro para a sua equipe, depois para algumas pessoas, depois para todos. Ele fica na configuração para ser revisado como o código e ninguém ligar meio recurso por engano. Peça ao seu desenvolvedor para mudá-lo.",
+      "readOnly": "Aqui só se olha. Para mudar quem recebe um recurso, peça a quem mantém o app: isso muda na configuração do projeto.",
+      "readOnlyHelp": "Um recurso novo é ligado por etapas: primeiro para a sua equipe, depois para algumas pessoas, depois para todos. Ele fica na configuração para que alguém o revise antes de mudar e ninguém ligue meio recurso por engano.",
       "state": {
         "off": "Desligado",
         "everyone": "Ligado",
@@ -143,7 +196,7 @@
         "plans": "{count, plural, one {o plano} other {os planos}} {names}"
       },
       "empty": {
-        "title": "Nenhum feature flag",
+        "title": "Nenhum recurso por etapas",
         "body": "Quando o seu projeto liga um recurso passo a passo, ele aparece aqui com quem o recebe."
       }
     }

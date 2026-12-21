@@ -103,7 +103,17 @@ export interface DestinationView {
   state: DestinationState;
   failures: number;
   failingSince: string | null;
+  /** The newest delivery, a test included; `null` when nothing was sent lately. */
+  last: { arrived: boolean } | null;
   createdAt: string;
+}
+
+/** What the card says of a destination. "It works" only when the newest delivery arrived: never of one nobody tested. */
+export type DestinationHealth = DestinationState | "untested" | "last_failed";
+export function healthOf(destination: Pick<DestinationView, "state" | "last">): DestinationHealth {
+  if (destination.state !== "working") return destination.state;
+  if (destination.last === null) return "untested";
+  return destination.last.arrived ? "working" : "last_failed";
 }
 
 export interface DeliveryView {

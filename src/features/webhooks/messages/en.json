@@ -35,13 +35,17 @@
       "delete": "Delete",
       "resume": "Resume",
       "pausedByItself": "It paused by itself after {count, plural, one {# delivery} other {# deliveries}} in a row did not arrive. Check that the address still works, send a test, and resume it.",
-      "failingHelp": "The last deliveries did not arrive. They are tried again; if it goes on, it pauses by itself."
+      "failingHelp": "The last deliveries did not arrive. They are tried again; if it goes on, it pauses by itself.",
+      "untestedHelp": "Nothing was sent to it lately. Send a test to know that it arrives.",
+      "lastFailedHelp": "The last thing we sent did not arrive. Send a test to see why and what to do."
     },
     "state": {
       "working": "Working",
       "failing": "Failing since {date}",
       "paused": "Paused",
-      "paused_by_itself": "Paused by itself"
+      "paused_by_itself": "Paused by itself",
+      "untested": "Not tested",
+      "last_failed": "The last one did not arrive"
     },
     "steps": {
       "label": "Steps to add a destination",
@@ -107,7 +111,7 @@
       "failTitle": "The test did not arrive",
       "todo": "What to do",
       "next": "This was only a test: nothing was lost, and it is not sent again by itself. A real notice that does not arrive is tried up to {attempts, plural, one {# time} other {# times}}.",
-      "nextPause": "If {count, plural, one {# notice} other {# notices in a row}} never {count, plural, one {arrives} other {arrive}}, the destination pauses by itself and we tell you.",
+      "nextPause": "If {count, plural, one {# notice never arrives} other {# notices in a row never arrive}}, the destination pauses by itself and we tell you.",
       "again": "Send another test",
       "close": "Close",
       "technical": "Technical details",

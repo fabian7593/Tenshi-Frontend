@@ -44,6 +44,7 @@ const destination = (over: Partial<DestinationView> = {}): DestinationView => ({
   state: "working",
   failures: 0,
   failingSince: null,
+  last: { arrived: true },
   createdAt: "2026-12-01T10:00:00.000Z",
   ...over,
 });
@@ -142,6 +143,30 @@ describe("the webhooks screen", () => {
       { timeout: 4000 },
     );
     expect(test).toHaveBeenCalledWith(false, 7);
+  });
+
+  it("never says that a destination works when nothing arrived there: it offers a test", async () => {
+    test.mockResolvedValue({ ok: true, value: { ...sentTest, status: "succeeded" } });
+    const { user } = renderIntl(
+      <WebhooksBoard
+        view={view({
+          destinations: [
+            destination(),
+            destination({ id: 8, last: null }),
+            destination({ id: 9, last: { arrived: false } }),
+          ],
+        })}
+        platform={false}
+        billing
+      />,
+    );
+    const states = screen.getAllByTestId("webhook-state").map((badge) => badge.textContent);
+    expect(states).toEqual(["Working", "Not tested", "The last one did not arrive"]);
+    // The one that works keeps its test in the menu; the other two show it on the card
+    const buttons = screen.getAllByRole("button", { name: "Send a test" });
+    expect(buttons).toHaveLength(2);
+    await user.click(buttons[1] as HTMLElement);
+    expect(await screen.findByRole("dialog")).toBeVisible();
   });
 
   it("a test says what the other tool answered, what to do and what happens next, and stays until it is read", async () => {

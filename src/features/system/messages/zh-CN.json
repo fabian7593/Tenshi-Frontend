@@ -5,14 +5,14 @@
         "title": "日志"
       },
       "title": "日志",
-      "description": "服务器中发生的事情：错误、拒绝和日常事件。可按日期、级别、文字或人员搜索。",
+      "description": "服务器上发生的事：谁登录了、什么被拒绝、什么失败了。当有人说某功能不能用时，请在这里搜索他的名字。",
       "helpLabel": "关于{name}的更多信息",
       "search": "搜索消息",
       "from": "从",
       "to": "到",
       "person": "人员",
-      "personPlaceholder": "此人的邮箱",
-      "personHelp": "输入某人的邮箱或其中一部分，只看与此人有关的记录。例如，一位说自己无法付款的店主。",
+      "personPlaceholder": "姓名或邮箱",
+      "personHelp": "输入某人的姓名或邮箱（或其中一部分），只查看与他有关的内容。例如，说自己无法付款的店主。",
       "level": {
         "error": "错误",
         "warning": "警告",
@@ -41,11 +41,64 @@
         "environment": "位置",
         "platform": "系统",
         "device": "设备",
-        "data": "数据"
+        "data": "数据",
+        "message": "服务器原文"
       },
       "empty": {
         "title": "日志中没有内容",
         "body": "没有符合这些筛选条件的记录。试试其他日期或移除一个筛选条件。"
+      },
+      "personSearch": "搜索此人",
+      "onlyPerson": "只看此人",
+      "english": "这段文字由服务器用英文写给维护应用的人。",
+      "routine": {
+        "label": "自动任务",
+        "show": "也显示成功的任务"
+      },
+      "known": {
+        "signedIn": "已登录",
+        "signedOut": "已退出登录",
+        "signedOutAll": "已在所有设备上退出登录",
+        "wrongPassword": "尝试用错误的密码登录",
+        "unknownAccount": "有人尝试用没有账户的邮箱登录",
+        "passwordTooLong": "有人尝试用过长的密码登录",
+        "locked": "无法登录：密码错误次数过多，账户被锁定几分钟",
+        "notConfirmed": "无法登录：邮箱尚未确认",
+        "suspended": "无法登录：账户已被停用",
+        "registered": "创建了账户",
+        "registeredAgain": "有人尝试用已有账户的邮箱注册",
+        "recovered": "恢复了已删除的账户",
+        "confirmationSent": "再次请求确认邮件",
+        "forgot": "请求了重设密码的链接",
+        "reset": "重设了忘记的密码",
+        "passwordChanged": "更改了密码",
+        "wrongCurrent": "尝试更改密码，但当前密码不正确",
+        "emailRequested": "请求更改邮箱",
+        "emailChanged": "更改了邮箱",
+        "emailCanceled": "取消了邮箱更改",
+        "taskDone": "自动任务已完成：{task}",
+        "taskFailed": "自动任务失败：{task}",
+        "taskNotRun": "自动任务无法启动：{task}"
+      },
+      "tasks": {
+        "ai-exams": "检查 AI 模型",
+        "ai-runs": "继续 AI 智能体的工作",
+        "credits": "积分过期与更新",
+        "custom-domains": "检查公司的域名",
+        "embeddings": "为 AI 准备文件",
+        "organization-closings": "关闭申请注销的公司",
+        "payments-reconcile": "与支付服务商核对付款",
+        "purge-audit-logs": "删除旧的操作记录",
+        "purge-auth-tickets": "删除过期的登录步骤",
+        "purge-customer-chat": "删除访客的旧对话",
+        "purge-jobs": "删除已完成的后台任务",
+        "purge-revoked-tokens": "删除已关闭的会话",
+        "purge-schedule-runs": "删除定时任务的旧记录",
+        "purge-user-sessions": "删除旧会话",
+        "purge-webhook-deliveries": "删除旧的 Webhook 投递记录",
+        "schedules": "启动定时任务",
+        "subscriptions": "续订订阅",
+        "uploads-cleanup": "删除未完成的上传"
       }
     },
     "cache": {
@@ -120,13 +173,13 @@
     },
     "flags": {
       "nav": {
-        "title": "功能开关"
+        "title": "分阶段开放的功能"
       },
-      "title": "功能开关",
-      "description": "对所有人、部分人或仅在某些套餐中开启的功能。",
+      "title": "分阶段开放的功能",
+      "description": "逐步向用户开放的功能：所有人、部分人，或仅某些套餐。在这里可以看到谁拥有每项功能。",
       "helpLabel": "关于{name}的更多信息",
-      "readOnly": "它们在项目配置中修改，而不是在这里。",
-      "readOnlyHelp": "功能开关让一个功能逐步开启：先给你的团队，再给部分人，最后给所有人。它保存在配置中，像代码一样经过审查，以免有人误开半成品功能。请让你的开发人员修改。",
+      "readOnly": "这里只能查看。要更改谁能使用某项功能，请联系维护应用的人：在项目配置中修改。",
+      "readOnlyHelp": "新功能分阶段开启：先给你的团队，再给部分人，最后给所有人。它保存在配置中，更改前会有人审查，避免误开半成品功能。",
       "state": {
         "off": "关闭",
         "everyone": "开启",
@@ -143,7 +196,7 @@
         "plans": "{count, plural, other {套餐 {names}}}"
       },
       "empty": {
-        "title": "没有功能开关",
+        "title": "没有分阶段开放的功能",
         "body": "当你的项目逐步开启某个功能时，它会显示在这里，并说明谁能使用。"
       }
     }

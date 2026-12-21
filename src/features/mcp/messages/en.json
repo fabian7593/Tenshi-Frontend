@@ -40,7 +40,8 @@
       "technical": "Technical details",
       "address": "Address of the app for assistants",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "addressHelp": "Where an assistant connects to this app. The steps to connect an AI already include it: you only need it if another tool asks for it."
     },
     "newKey": {
       "title": "Connect an AI",
@@ -63,7 +64,8 @@
       "key": "Your key",
       "copy": "Copy",
       "copied": "Copied",
-      "done": "I copied it, done"
+      "done": "I copied it, done",
+      "keyHelp": "It lets your assistant in as you. Do not send it by chat or email: whoever has it can do what you can do here."
     },
     "paste": {
       "label": "Your assistant",
@@ -103,13 +105,13 @@
     },
     "tools": {
       "title": "AI tools",
-      "subtitle": "Other systems whose tools the agents of the app may use. You choose which tools: nothing else reaches the agents.",
-      "add": "Add a server",
+      "subtitle": "Other systems whose tools the AI of the app may use. You choose which tools: nothing else reaches the agents.",
+      "add": "Connect a system",
       "empty": {
         "title": "No AI tools yet",
-        "description": "For example: add the server of your documents, let the agents search them, and ask a person before they write a page."
+        "description": "For example: connect the system of your documents, let the agents search them, and ask a person to approve before they write a page."
       },
-      "listLabel": "Servers of AI tools",
+      "listLabel": "Connected systems",
       "on": "On",
       "off": "Off",
       "activeOf": "The agents may use {name}",
@@ -121,9 +123,9 @@
       "edit": "Change",
       "remove": "Remove",
       "checked": "Checked: the agents get the tools you chose",
-      "notReached": "The server did not answer. Check its address and its key, then try again.",
+      "notReached": "The system did not answer. Check its address and its key, and try again.",
       "savedChoose": "Saved. Now choose its tools",
-      "savedNotReached": "Saved, but the server did not answer. Check its address and its key.",
+      "savedNotReached": "Saved, but the system did not answer. Check its address and its key.",
       "toolsSaved": "The agents get the tools you chose",
       "removeTitle": "Remove “{name}”?",
       "removeBody": "The agents stop using its tools at once, and its key is deleted. You can add it again later.",
@@ -135,7 +137,7 @@
       "keyLabel": "Key",
       "keyTypes": {
         "none": "No key",
-        "bearer": "In Authorization (Bearer)",
+        "bearer": "Sent the usual way (Authorization: Bearer)",
         "header": "In its own header"
       },
       "keyIn": "In the header {header}",
@@ -143,37 +145,41 @@
       "seconds": "{count, plural, one {# second} other {# seconds}}"
     },
     "server": {
-      "addTitle": "Add a server",
+      "addTitle": "Connect another system",
       "editTitle": "Change {name}",
-      "body": "The system you connect gives the address of its MCP server and, if it asks for one, a key.",
+      "body": "So the AI can use the tools of another system, like your documents or your calendar. That system gives you an address and, sometimes, a key.",
       "name": "Name",
-      "nameHelp": "A short name for this server. The agents see its tools with it in front, and it cannot change later.",
+      "nameHelp": "A short name to recognise this system. The agents see its tools with it in front, and it cannot change later.",
       "nameAs": "Saved as {name}",
       "nameMissing": "Write a name that starts with a letter.",
       "url": "Address",
-      "urlHelp": "The address of the MCP server, from the documentation of the system you connect.",
+      "urlHelp": "That system gives it to you: its documentation calls it “MCP server” or “MCP address”.",
       "urlWrong": "Write a full address that starts with https://",
       "description": "What it is for",
-      "descriptionHelp": "A few words on what the server does. The agents read them to know when to use it.",
+      "descriptionHelp": "A few words on what this system does. The agents read them to know when to use it.",
       "descriptionExample": "The documents of the company",
-      "auth": "How it asks for its key",
-      "authHelp": "The documentation of the server says it. Most use Authorization (Bearer).",
+      "auth": "How the key is sent",
+      "authHelp": "Almost every system uses the usual way. Change it only if its documentation gives the name of a header.",
       "authTypes": {
-        "none": "It needs no key",
-        "bearer": "A key in Authorization (Bearer)",
-        "header": "A key in a header of its own"
+        "bearer": "The usual way",
+        "header": "With a name of its own"
       },
-      "header": "Name of the header",
-      "headerHelp": "The header the server reads the key from.",
-      "headerWrong": "Write the name of a header: letters, numbers and dashes.",
+      "header": "Name it is sent with",
+      "headerHelp": "The documentation of that system calls it “header”.",
+      "headerWrong": "Write that name with letters, numbers and dashes.",
       "key": "Key",
-      "keyHelp": "The key the server gave you. It is kept encrypted and never shown again.",
+      "keyHelp": "The key that system gave you, sometimes called “token” or “API key”. It is kept encrypted and never shown again.",
       "keyKept": "A key is kept. Write a new one only to change it.",
-      "keyMissing": "Write the key of the server.",
-      "refused": "It could not be saved. Check that the name is not used by another server and that the address is public and starts with https://",
+      "keyMissing": "Write the key, or choose the usual way below.",
+      "refused": "It could not be saved. Check that no other system uses that name and that the address is public and starts with https://",
       "cancel": "Cancel",
       "add": "Add and check its tools",
-      "save": "Save and check its tools"
+      "save": "Save and check its tools",
+      "nameExample": "documents",
+      "keyHint": "Leave it empty if the system does not ask for one.",
+      "keyRemove": "Remove the saved key",
+      "keyRemoved": "The saved key is removed when you save.",
+      "advanced": "Advanced options"
     },
     "choose": {
       "title": "Tools of {name}",

@@ -5,14 +5,14 @@
         "title": "Registros"
       },
       "title": "Registros",
-      "description": "Lo que pasó en el servidor: errores, rechazos y eventos del día a día. Busca por fecha, nivel, texto o persona.",
+      "description": "Lo que pasó en el servidor: quién entró, qué se rechazó y qué falló. Entra aquí cuando una persona dice que algo no le funciona: busca su nombre.",
       "helpLabel": "Más sobre {name}",
       "search": "Buscar en el mensaje",
       "from": "Desde",
       "to": "Hasta",
       "person": "Persona",
-      "personPlaceholder": "Correo de la persona",
-      "personHelp": "Escribe el correo de una persona, o parte de él, para ver solo lo que le pasó. Por ejemplo, la dueña de una tienda que dice que no puede pagar.",
+      "personPlaceholder": "Nombre o correo",
+      "personHelp": "Escribe el nombre o el correo de una persona, o una parte, para ver solo lo que le pasó. Por ejemplo, la dueña de una tienda que dice que no puede pagar.",
       "level": {
         "error": "Error",
         "warning": "Aviso",
@@ -41,11 +41,64 @@
         "environment": "Dónde",
         "platform": "Sistema",
         "device": "Dispositivo",
-        "data": "Datos"
+        "data": "Datos",
+        "message": "Texto del servidor"
       },
       "empty": {
         "title": "No hay nada en los registros",
         "body": "Nada coincide con estos filtros. Prueba otras fechas o quita un filtro."
+      },
+      "personSearch": "Buscar a esta persona",
+      "onlyPerson": "Ver solo a esta persona",
+      "english": "El servidor escribe este texto para quien mantiene la app, en inglés.",
+      "routine": {
+        "label": "Tareas automáticas",
+        "show": "También las que salieron bien"
+      },
+      "known": {
+        "signedIn": "Entró a su cuenta",
+        "signedOut": "Cerró su sesión",
+        "signedOutAll": "Cerró su sesión en todos los dispositivos",
+        "wrongPassword": "Intentó entrar con una contraseña equivocada",
+        "unknownAccount": "Alguien intentó entrar con un correo que no tiene cuenta",
+        "passwordTooLong": "Alguien intentó entrar con una contraseña demasiado larga",
+        "locked": "No pudo entrar: la cuenta está bloqueada unos minutos por demasiadas contraseñas equivocadas",
+        "notConfirmed": "No pudo entrar: todavía no confirmó su correo",
+        "suspended": "No pudo entrar: la cuenta está suspendida",
+        "registered": "Creó una cuenta",
+        "registeredAgain": "Alguien intentó registrarse con un correo que ya tiene cuenta",
+        "recovered": "Recuperó una cuenta borrada",
+        "confirmationSent": "Pidió otra vez el correo para confirmar su cuenta",
+        "forgot": "Pidió un enlace para cambiar una contraseña olvidada",
+        "reset": "Cambió una contraseña olvidada",
+        "passwordChanged": "Cambió su contraseña",
+        "wrongCurrent": "Intentó cambiar su contraseña, pero la actual estaba equivocada",
+        "emailRequested": "Pidió cambiar su correo",
+        "emailChanged": "Cambió su correo",
+        "emailCanceled": "Canceló el cambio de correo",
+        "taskDone": "Tarea automática lista: {task}",
+        "taskFailed": "Falló una tarea automática: {task}",
+        "taskNotRun": "No pudo empezar una tarea automática: {task}"
+      },
+      "tasks": {
+        "ai-exams": "Revisar los modelos de IA",
+        "ai-runs": "Seguir el trabajo de los agentes de IA",
+        "credits": "Vencer y renovar créditos",
+        "custom-domains": "Revisar los dominios de las empresas",
+        "embeddings": "Preparar los archivos para la IA",
+        "organization-closings": "Cerrar las empresas que lo pidieron",
+        "payments-reconcile": "Comparar los pagos con el proveedor",
+        "purge-audit-logs": "Borrar el historial de actividad viejo",
+        "purge-auth-tickets": "Borrar los pasos de entrada vencidos",
+        "purge-customer-chat": "Borrar conversaciones viejas de visitantes",
+        "purge-jobs": "Borrar tareas en segundo plano terminadas",
+        "purge-revoked-tokens": "Borrar sesiones cerradas",
+        "purge-schedule-runs": "Borrar resultados viejos de tareas programadas",
+        "purge-user-sessions": "Borrar sesiones viejas",
+        "purge-webhook-deliveries": "Borrar entregas viejas de webhooks",
+        "schedules": "Empezar las tareas programadas",
+        "subscriptions": "Renovar las suscripciones",
+        "uploads-cleanup": "Borrar subidas que nunca terminaron"
       }
     },
     "cache": {
@@ -120,13 +173,13 @@
     },
     "flags": {
       "nav": {
-        "title": "Interruptores de funciones"
+        "title": "Funciones por etapas"
       },
-      "title": "Interruptores de funciones",
-      "description": "Funciones que están encendidas para todos, para algunas personas o solo en algunos planes.",
+      "title": "Funciones por etapas",
+      "description": "Funciones que llegan a la gente poco a poco: a todos, a algunas personas o solo a algunos planes. Aquí ves quién tiene cada una.",
       "helpLabel": "Más sobre {name}",
-      "readOnly": "Se cambian en la configuración del proyecto, no aquí.",
-      "readOnlyHelp": "Un flag enciende una función paso a paso: primero para tu equipo, luego para algunas personas, luego para todos. Vive en la configuración para que se revise como el código y nadie encienda media función por error. Pide a tu desarrollador que lo cambie.",
+      "readOnly": "Aquí solo se mira. Para cambiar quién recibe una función, pídeselo a quien mantiene la app: se cambia en la configuración del proyecto.",
+      "readOnlyHelp": "Una función nueva se enciende por etapas: primero para tu equipo, después para algunas personas, después para todos. Está en la configuración para que alguien la revise antes de cambiarla y nadie encienda media función por error.",
       "state": {
         "off": "Apagado",
         "everyone": "Encendido",
@@ -143,7 +196,7 @@
         "plans": "{count, plural, one {el plan} other {los planes}} {names}"
       },
       "empty": {
-        "title": "No hay interruptores de funciones",
+        "title": "Todavía no hay funciones por etapas",
         "body": "Cuando tu proyecto enciende una función paso a paso, aparece aquí con quién la recibe."
       }
     }

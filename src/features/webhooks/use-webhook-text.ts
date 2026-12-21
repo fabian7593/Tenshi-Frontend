@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import {
+  healthOf,
   hostOf,
   problemOf,
   TEST_EVENT,
@@ -43,7 +44,7 @@ export function useWebhookText(events: readonly CatalogEvent[] = []) {
   const state = (destination: DestinationView): string =>
     destination.state === "failing"
       ? t("state.failing", { date: moment(destination.failingSince ?? destination.createdAt) })
-      : t(`state.${destination.state}`);
+      : t(`state.${healthOf(destination)}`);
 
   /** The title of an event as the catalog writes it; a test is "Test"; an unknown one keeps its name. */
   const eventTitle = (name: string): string =>

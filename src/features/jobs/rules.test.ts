@@ -7,6 +7,7 @@ import {
   kindOf,
   pageOf,
   stateOf,
+  knownType,
   typeTitle,
 } from "./rules";
 
@@ -45,6 +46,9 @@ describe("the tasks in words", () => {
   });
 
   it("names a job of the system by its type, in words", () => {
+    expect(knownType("webhook.deliver")).toBe("webhook_deliver");
+    expect(knownType("event:credits.period_grant")).toBe("event_credits_period_grant");
+    expect(knownType("orders.export")).toBeNull();
     expect(typeTitle("webhook.deliver")).toBe("Webhook deliver");
     expect(typeTitle("email_send")).toBe("Email send");
     expect(typeTitle("")).toBe("");

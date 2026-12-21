@@ -45,7 +45,7 @@
     },
     "admin": {
       "title": "Background tasks",
-      "description": "Every task the platform runs in the background: imports, emails, webhooks. Retry the ones that failed.",
+      "description": "What the app does by itself while people keep working: send emails, read files, tell other tools. If one failed, open it, and run it again when the cause is solved.",
       "emptyTitle": "No tasks",
       "emptyFilteredTitle": "No tasks in this state",
       "emptyBody": "Tasks show here while they wait, while they run, and when they end.",
@@ -69,6 +69,23 @@
       "attemptsOf": "{done} of {max}",
       "lastError": "Last error",
       "noError": "None"
+    },
+    "type": {
+      "email_send": "Send an email",
+      "email_announcement": "Send an announcement",
+      "webhook_deliver": "Tell another tool (webhook)",
+      "ai_run": "Work of an AI agent",
+      "ai_exam": "Exam of an AI model",
+      "ai_index_messages": "Get the chats ready to be searched",
+      "ai_memory_extract": "Remember what matters of a chat",
+      "rag_ingest": "Read a file for the AI",
+      "schedule_run": "Scheduled task",
+      "embeddings_reindex": "Prepare the search by meaning again",
+      "tenshi_text_extract": "Read the text of a file",
+      "billing_charge_renewal": "Charge a renewal",
+      "payments_process_event": "Record a payment",
+      "uploads_checksum": "Check an uploaded file",
+      "event_credits_period_grant": "Give the credits of the period"
     }
   }
 }

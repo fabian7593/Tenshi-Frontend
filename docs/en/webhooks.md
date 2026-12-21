@@ -237,12 +237,14 @@ Editing a destination has the first two steps.
 **The list.** Each destination is a card with its name (or the site of its address), its state in words, what it receives, a
 switch to pause it, and a menu (**Send a test**, **Edit**, **Change the secret**, **Delete**).
 
-| State                    | When                                                                             | What to do                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Working**              | The last delivery arrived                                                        | Nothing                                                                          |
-| **Failing since** a date | The last deliveries did not arrive; they are tried again                         | Check the other tool; send a test                                                |
-| **Paused**               | Someone turned the switch off                                                    | Turn it on to send again                                                         |
-| **Paused by itself**     | 20 deliveries in a row did not arrive (by default). The admins get a notice once | Fix the address, send a test (a test is sent even while paused), then **Resume** |
+| State                           | When                                                                             | What to do                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Working**                     | The last delivery arrived                                                        | Nothing                                                                          |
+| **Not tested**                  | Nothing was sent to it lately                                                    | Send a test: the card has the button                                             |
+| **The last one did not arrive** | A test failed                                                                    | Send another test: it says what happened and what to do                          |
+| **Failing since** a date        | The last deliveries did not arrive; they are tried again                         | Check the other tool; send a test                                                |
+| **Paused**                      | Someone turned the switch off                                                    | Turn it on to send again                                                         |
+| **Paused by itself**            | 20 deliveries in a row did not arrive (by default). The admins get a notice once | Fix the address, send a test (a test is sent even while paused), then **Resume** |
 
 **When a test does not arrive.** The window stays open and says it for somebody who never saw a webhook:
 

@@ -1,17 +1,17 @@
-# Registros, caché y interruptores de funciones
+# Registros, caché y funciones por etapas
 
 Tres pantallas del super admin, en el menú de la plataforma, dentro de **Operaciones**. Responden tres preguntas de todos
 los días de quien maneja un SaaS: _¿qué falló?_ (**Registros**), _¿por qué sigue apareciendo este dato viejo?_ (**Caché**) y
-_¿quién tiene la función nueva?_ (**Interruptores de funciones**). Cada una existe solo donde el backend tiene su módulo encendido
+_¿quién tiene la función nueva?_ (**Funciones por etapas**). Cada una existe solo donde el backend tiene su módulo encendido
 (**registros**, **cache**, **preferences**).
 
 ## Quién ve qué
 
-| Rol                                    | Registros | Caché                                         | Interruptores de funciones |
-| -------------------------------------- | --------- | --------------------------------------------- | -------------------------- |
-| **Super admin** (maneja la plataforma) | Sí        | Sí, y **Vaciar** con el permiso para vaciarla | Sí, solo lectura           |
-| **Dueño o admin de una empresa**       | No        | No                                            | No                         |
-| **Miembro** o **cliente**              | No        | No                                            | No                         |
+| Rol                                    | Registros | Caché                                         | Funciones por etapas |
+| -------------------------------------- | --------- | --------------------------------------------- | -------------------- |
+| **Super admin** (maneja la plataforma) | Sí        | Sí, y **Vaciar** con el permiso para vaciarla | Sí, solo lectura     |
+| **Dueño o admin de una empresa**       | No        | No                                            | No                   |
+| **Miembro** o **cliente**              | No        | No                                            | No                   |
 
 El admin de una empresa nunca lee los registros de la plataforma, ni los de otra empresa: lo rechaza el backend, no solo el
 menú. Una línea del registro puede llevar el correo de cualquier persona y la dirección desde la que entró, así que se queda
@@ -31,9 +31,15 @@ Cada fila dice, en palabras: **cuándo**, el **nivel**, **qué pasó** y **quié
 
 - **Nivel**: **Error** (algo falló y alguien lo vio fallar), **Aviso** (un rechazo: una contraseña equivocada, una página
   que no existe, demasiadas solicitudes), **Info** (todo lo demás).
-- **Texto** del mensaje, en la caja de búsqueda.
-- **Desde** y **Hasta**: días completos.
-- **Persona**: el correo, o parte de él.
+- **Texto**, en la caja de búsqueda: las palabras que ves en la pantalla, o las del servidor.
+- **Desde** y **Hasta**: días completos, en la zona horaria de la app.
+- **Persona**: el nombre o el correo, o parte de ellos, y la lupa. En el menú de una fila, **Ver solo a esta persona** hace
+  lo mismo.
+- **Tareas automáticas**: las que salieron bien quedan fuera, porque corren cada minuto y taparían lo demás; este filtro las
+  trae. Una que falló siempre está.
+
+Lo que pasa todos los días se dice en tu idioma («Entró a su cuenta», «Intentó entrar con una contraseña equivocada»). Lo
+demás sale como lo escribió el servidor, en inglés, y sus detalles lo dicen.
 
 Las líneas más nuevas salen primero. **Ver detalles** abre la línea a un lado; la función, la parte del servidor, el
 código de respuesta, la dirección y el dispositivo quedan plegados en **Detalles técnicos**, para cuando tu desarrollador
@@ -57,12 +63,12 @@ lento por un momento, por ejemplo «cada página vuelve a leer los permisos de l
 datos directamente en la base de datos (un rol, una lista de opciones) y las pantallas siguen mostrando lo viejo. Vaciar
 **Respuestas de la IA** hace que las preguntas repetidas vuelvan a costar.
 
-## Interruptores de funciones
+## Funciones por etapas
 
-Un flag enciende una función paso a paso: primero para tu equipo, luego para algunas personas, luego para todos. Los
+Una función por etapas se enciende poco a poco: primero para tu equipo, luego para algunas personas, luego para todos. Los
 productos grandes lo hacen todo el tiempo (GitHub, Vercel y Linear lanzan así la mayoría de sus funciones).
 
-La pantalla lista cada flag de tu proyecto, **solo lectura**, cada uno descrito en palabras:
+La pantalla lista cada una de tu proyecto, **solo lectura**, cada uno descrito en palabras:
 
 - **Encendido para todos.** / **Apagado para todos.**
 - **Encendido para el rol Administrador, 2 personas elegidas a mano, o el 20 % de la gente.**
@@ -70,7 +76,7 @@ La pantalla lista cada flag de tu proyecto, **solo lectura**, cada uno descrito 
 
 Nunca muestra quiénes son las personas elegidas, solo cuántas.
 
-**¿Por qué no los puedo cambiar aquí?** Los flags viven en la configuración del proyecto (`FEATURE_FLAGS` del backend),
+**¿Por qué no las puedo cambiar aquí?** Viven en la configuración del proyecto (`FEATURE_FLAGS` del backend),
 así cada cambio se revisa como el código y nadie enciende media función por error. Pídele a tu desarrollador que cambie
 uno; la pantalla muestra el estado nuevo en cuanto el backend lo lee.
 

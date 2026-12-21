@@ -82,6 +82,7 @@ export function ConnectAi({
   company: string | null;
 }) {
   const t = useTranslations("mcp.connect");
+  const help = useTranslations("mcp");
   const errors = useErrorText();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
@@ -153,7 +154,11 @@ export function ConnectAi({
               value: "technical",
               title: t("technical"),
               content: (
-                <Field label={t("address")}>
+                <Field
+                  label={t("address")}
+                  help={t("addressHelp")}
+                  helpLabel={help("moreAbout", { field: t("address") })}
+                >
                   {(control) => (
                     <CopyField
                       {...control}

@@ -7,12 +7,13 @@ import { Accordion, Button, ConfirmDialog, DescriptionList, toast } from "@/comp
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { changeJobAction } from "../actions/jobs";
 import type { JobView } from "../dal/jobs";
-import { canCancel, canRetry, typeTitle } from "../rules";
+import { canCancel, canRetry, knownType, typeTitle } from "../rules";
 import { TaskLine } from "./task-line";
 
 /** A job of the platform for the super admin: the task in words, who started it and where, Retry or Cancel. */
 export function JobLine({ job, mayChange }: { job: JobView; mayChange: boolean }) {
   const t = useTranslations("jobs.admin");
+  const typeWords = useTranslations("jobs.type");
   const errors = useErrorText();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -30,6 +31,9 @@ export function JobLine({ job, mayChange }: { job: JobView; mayChange: boolean }
     });
   };
 
+  const known = knownType(job.type);
+  const title = known === null ? typeTitle(job.type) : typeWords(known);
+
   const who =
     job.startedBy === null
       ? t("bySystem")
@@ -38,11 +42,7 @@ export function JobLine({ job, mayChange }: { job: JobView; mayChange: boolean }
         : t("byIn", { name: job.startedBy, company: job.organization });
 
   return (
-    <TaskLine
-      task={
-        job.title === null && job.kind === "task" ? { ...job, title: typeTitle(job.type) } : job
-      }
-    >
+    <TaskLine task={job.title === null && job.kind === "task" ? { ...job, title } : job}>
       <span>{who}</span>
       <div className="flex w-full flex-col gap-2">
         {mayChange && (canRetry(job.status) || canCancel(job.status)) ? (

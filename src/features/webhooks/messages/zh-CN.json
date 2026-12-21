@@ -35,13 +35,17 @@
       "delete": "删除",
       "resume": "恢复",
       "pausedByItself": "连续 {count, plural, other {# 次投递}}未送达后，它已自动暂停。请确认地址仍然可用，发送一次测试，然后恢复它。",
-      "failingHelp": "最近的投递没有送达。系统会重试；如果持续失败，它会自动暂停。"
+      "failingHelp": "最近的投递没有送达。系统会重试；如果持续失败，它会自动暂停。",
+      "untestedHelp": "最近没有向它发送任何内容。发送一次测试，确认能否送达。",
+      "lastFailedHelp": "上一次发送未送达。发送一次测试，查看原因和处理办法。"
     },
     "state": {
       "working": "正常",
       "failing": "自 {date} 起失败",
       "paused": "已暂停",
-      "paused_by_itself": "已自动暂停"
+      "paused_by_itself": "已自动暂停",
+      "untested": "未测试",
+      "last_failed": "上一次未送达"
     },
     "steps": {
       "label": "添加目标的步骤",

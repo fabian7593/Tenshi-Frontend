@@ -16,10 +16,10 @@ Los servidores son de toda la plataforma, no de una empresa. El lado del backend
 
 El super admin quiere que los agentes busquen en los documentos de la empresa.
 
-1. **Herramientas de IA** → **Agregar un servidor**.
+1. **Herramientas de IA** → **Conectar un sistema**.
 2. **Nombre**: «Nuestros docs» (se guarda como `nuestros_docs`). **Dirección**: la que da la documentación de ese sistema,
    por ejemplo `https://docs.example.com/mcp`. **Para qué sirve**: «Los documentos de la empresa».
-3. **Cómo pide su llave** → **Una llave en Authorization (Bearer)**, y la **Llave** que dio el sistema.
+3. **Llave**: la que dio el sistema. Vacía si no pide ninguna.
 4. **Agregar y revisar sus herramientas**. La aplicación le pregunta al servidor qué ofrece, y se abre la elección.
 5. **search** encendida, con **Pedir primero a una persona** apagado (solo lee). **create_page** encendida, con **Pedir
    primero a una persona** encendido (cambia algo afuera). **Guardar**.
@@ -28,17 +28,17 @@ El super admin quiere que los agentes busquen en los documentos de la empresa.
 
 ## La pantalla
 
-Sin servidores, la página dice para qué sirve, con un ejemplo, y un botón: **Agregar un servidor**. Cada servidor es una
+Sin sistemas, la página dice para qué sirve, con un ejemplo, y un botón: **Conectar un sistema**. Cada servidor es una
 tarjeta con su nombre, **Encendido** o **Apagado**, para qué sirve, cuántas herramientas llegan a los agentes y cuándo se
 revisó por última vez.
 
-| Campo                  | La (i) dice                                                                                                                |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Nombre**             | Un nombre corto. Los agentes ven sus herramientas con él adelante (`nuestros_docs__search`), y no se puede cambiar después |
-| **Dirección**          | La dirección del servidor MCP, de la documentación del sistema que conectas                                                |
-| **Para qué sirve**     | Unas palabras sobre lo que hace el servidor. Los agentes las leen para saber cuándo usarlo                                 |
-| **Cómo pide su llave** | Sin llave, una llave en Authorization (Bearer), o una llave en un encabezado propio (entonces **Nombre del encabezado**)   |
-| **Llave**              | Se guarda cifrada y nunca se vuelve a mostrar. Al cambiar un servidor, vacía quiere decir «conservar la que hay»           |
+| Campo                                                  | La (i) dice                                                                                                                                                     |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nombre**                                             | Un nombre corto. Los agentes ven sus herramientas con él adelante (`nuestros_docs__search`), y no se puede cambiar después                                      |
+| **Dirección**                                          | La da ese sistema: en su documentación se llama «servidor MCP» o «dirección MCP»                                                                                |
+| **Para qué sirve**                                     | Unas palabras sobre lo que hace el servidor. Los agentes las leen para saber cuándo usarlo                                                                      |
+| **Llave**                                              | Se guarda cifrada y nunca se vuelve a mostrar. Al cambiar un sistema, vacía quiere decir «conservar la que hay»; **Quitar la llave guardada** la borra          |
+| **Cómo se envía la llave** (en **Opciones avanzadas**) | **De la forma habitual** (`Authorization: Bearer`) para casi todos los sistemas; **Con un nombre propio** cuando su documentación da el nombre de un encabezado |
 
 - **Elegir herramientas** lista cada herramienta que ofreció el servidor. Una nueva empieza con **Pedir primero a una
   persona** encendido: el comienzo seguro. Una herramienta cuya descripción intenta darle órdenes a la IA está

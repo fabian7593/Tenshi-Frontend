@@ -5,14 +5,14 @@
         "title": "Logs"
       },
       "title": "Logs",
-      "description": "What happened in the server: errors, refusals and everyday events. Search by date, level, text or person.",
+      "description": "What happened on the server: who signed in, what was refused and what failed. Look here when a person says that something does not work: search for their name.",
       "helpLabel": "More about {name}",
       "search": "Search the message",
       "from": "From",
       "to": "To",
       "person": "Person",
-      "personPlaceholder": "Email of the person",
-      "personHelp": "Write the email of a person, or part of it, to see only what happened to them. For example, the owner of a shop who says they cannot pay.",
+      "personPlaceholder": "Name or email",
+      "personHelp": "Write the name or the email of a person, or a part of it, to see only what happened to them. For example, the owner of a shop who says that she cannot pay.",
       "level": {
         "error": "Error",
         "warning": "Warning",
@@ -41,11 +41,64 @@
         "environment": "Where",
         "platform": "System",
         "device": "Device",
-        "data": "Data"
+        "data": "Data",
+        "message": "Text of the server"
       },
       "empty": {
         "title": "Nothing in the logs",
         "body": "Nothing matches these filters. Try other dates or remove a filter."
+      },
+      "personSearch": "Search this person",
+      "onlyPerson": "See only this person",
+      "english": "The server writes this text for the person who maintains the app, in English.",
+      "routine": {
+        "label": "Automatic tasks",
+        "show": "Also the ones that went well"
+      },
+      "known": {
+        "signedIn": "Signed in",
+        "signedOut": "Signed out",
+        "signedOutAll": "Signed out on every device",
+        "wrongPassword": "Tried to sign in with a wrong password",
+        "unknownAccount": "Somebody tried to sign in with an email that has no account",
+        "passwordTooLong": "Somebody tried to sign in with a password that is too long",
+        "locked": "Could not sign in: the account is locked for some minutes after too many wrong passwords",
+        "notConfirmed": "Could not sign in: the email is not confirmed yet",
+        "suspended": "Could not sign in: the account is suspended",
+        "registered": "Created an account",
+        "registeredAgain": "Somebody tried to register with an email that already has an account",
+        "recovered": "Recovered a deleted account",
+        "confirmationSent": "Asked for the confirmation email again",
+        "forgot": "Asked for a link to change a forgotten password",
+        "reset": "Changed a forgotten password",
+        "passwordChanged": "Changed the password",
+        "wrongCurrent": "Tried to change the password, but the current one was wrong",
+        "emailRequested": "Asked to change the email",
+        "emailChanged": "Changed the email",
+        "emailCanceled": "Canceled the change of email",
+        "taskDone": "Automatic task done: {task}",
+        "taskFailed": "An automatic task failed: {task}",
+        "taskNotRun": "An automatic task could not start: {task}"
+      },
+      "tasks": {
+        "ai-exams": "Review the AI models",
+        "ai-runs": "Continue the work of the AI agents",
+        "credits": "Expire and renew credits",
+        "custom-domains": "Check the domains of the companies",
+        "embeddings": "Prepare the files for the AI",
+        "organization-closings": "Close the companies that asked for it",
+        "payments-reconcile": "Compare the payments with the provider",
+        "purge-audit-logs": "Delete old activity records",
+        "purge-auth-tickets": "Delete sign-in steps that expired",
+        "purge-customer-chat": "Delete old conversations of visitors",
+        "purge-jobs": "Delete finished background tasks",
+        "purge-revoked-tokens": "Delete closed sessions",
+        "purge-schedule-runs": "Delete old runs of scheduled tasks",
+        "purge-user-sessions": "Delete old sessions",
+        "purge-webhook-deliveries": "Delete old webhook deliveries",
+        "schedules": "Start the scheduled tasks",
+        "subscriptions": "Renew the subscriptions",
+        "uploads-cleanup": "Delete uploads that never ended"
       }
     },
     "cache": {
@@ -123,10 +176,10 @@
         "title": "Feature flags"
       },
       "title": "Feature flags",
-      "description": "Features that are on for everyone, for some people or only in some plans.",
+      "description": "Features that reach people little by little: everyone, some people, or only some plans. Here you see who has each one.",
       "helpLabel": "More about {name}",
-      "readOnly": "They change in the configuration of the project, not here.",
-      "readOnlyHelp": "A flag turns a feature on step by step: first for your team, then for some people, then for everyone. It lives in the configuration so it is reviewed like code and nobody turns on half a feature by mistake. Ask your developer to change it.",
+      "readOnly": "Here you only look. To change who gets a feature, ask the person who maintains the app: it changes in the configuration of the project.",
+      "readOnlyHelp": "A new feature is turned on step by step: first for your team, then for some people, then for everyone. It lives in the configuration so somebody reviews it before it changes, and nobody turns on half a feature by mistake.",
       "state": {
         "off": "Off",
         "everyone": "On",

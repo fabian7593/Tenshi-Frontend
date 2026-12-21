@@ -15,14 +15,10 @@ import {
 import { issuesOf, type ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { saveServerAction } from "../actions/mcp";
-import {
-  AUTH_TYPES,
-  isHeaderName,
-  isServerUrl,
-  serverNameOf,
-  type AuthType,
-  type ServerView,
-} from "../rules";
+import { isHeaderName, isServerUrl, serverNameOf, type AuthType, type ServerView } from "../rules";
+
+const WAYS = ["bearer", "header"] as const;
+type Way = (typeof WAYS)[number];
 
 /**
  * Adds an external MCP server, or changes the address, the description or the key of one ([server]). Its name never
@@ -46,20 +42,23 @@ export function ServerSheet({
   const [name, setName] = useState("");
   const [url, setUrl] = useState(server?.url ?? "");
   const [description, setDescription] = useState(server?.description ?? "");
-  const [auth, setAuth] = useState<AuthType>(server?.authType ?? "none");
+  // How the key is sent: the usual way for almost every system, so the choice stays folded
+  const [way, setWay] = useState<Way>(server?.authType === "header" ? "header" : "bearer");
   const [header, setHeader] = useState(server?.authHeader ?? "");
   const [key, setKey] = useState("");
+  const [removed, setRemoved] = useState(false);
   const [shown, setShown] = useState(false);
   const [failure, setFailure] = useState<ErrorView | null>(null);
   const [pending, startTransition] = useTransition();
   const creating = server === null;
   const slug = serverNameOf(name);
-  const keptKey = server !== null && server.hasCredentials && server.authType === auth;
+  const keptKey = server?.hasCredentials === true && !removed;
+  const auth: AuthType = key === "" && !keptKey && way === "bearer" ? "none" : way;
   const problems = {
     name: creating && slug === "" ? t("nameMissing") : null,
     url: isServerUrl(url) ? null : t("urlWrong"),
     header: auth === "header" && !isHeaderName(header) ? t("headerWrong") : null,
-    key: auth !== "none" && key === "" && !keptKey ? t("keyMissing") : null,
+    key: way === "header" && key === "" && !keptKey ? t("keyMissing") : null,
   };
   const serverIssue = (field: string) => {
     const [first] = issuesOf(failure ?? undefined, field);
@@ -77,13 +76,7 @@ export function ServerSheet({
       description: description.trim() === "" ? null : description.trim(),
       auth_type: auth,
       auth_header: auth === "header" ? header.trim() : null,
-      ...(auth === "none"
-        ? server?.hasCredentials === true
-          ? { credentials: null }
-          : {}
-        : key === ""
-          ? {}
-          : { credentials: key }),
+      ...(key === "" ? (removed ? { credentials: null } : {}) : { credentials: key }),
     };
     startTransition(async () => {
       const answer = await saveServerAction(server?.id ?? null, body);
@@ -121,7 +114,7 @@ export function ServerSheet({
             required
             hint={slug === "" ? undefined : t("nameAs", { name: slug })}
             help={t("nameHelp")}
-            example="docs"
+            example={t("nameExample")}
             helpLabel={help("moreAbout", { field: t("name") })}
             exampleLabel={help("example")}
             error={shownProblem("name", "name")}
@@ -181,68 +174,85 @@ export function ServerSheet({
           )}
         </Field>
         <Field
-          label={t("auth")}
-          help={t("authHelp")}
-          helpLabel={help("moreAbout", { field: t("auth") })}
+          label={t("key")}
+          hint={removed && key === "" ? t("keyRemoved") : keptKey ? t("keyKept") : t("keyHint")}
+          help={t("keyHelp")}
+          helpLabel={help("moreAbout", { field: t("key") })}
+          error={shownProblem("key", "credentials")}
         >
           {(control) => (
-            <RadioGroup
+            <PasswordInput
               {...control}
-              label={t("auth")}
-              value={auth}
-              onValueChange={(value) => {
-                const found = AUTH_TYPES.find((type) => type === value);
-                if (found !== undefined) setAuth(found);
+              value={key}
+              maxLength={4000}
+              autoComplete="new-password"
+              onChange={(event) => {
+                setKey(event.target.value);
               }}
-              options={AUTH_TYPES.map((type) => ({ value: type, label: t(`authTypes.${type}`) }))}
             />
           )}
         </Field>
-        {auth === "header" ? (
-          <Field
-            label={t("header")}
-            required
-            help={t("headerHelp")}
-            example="X-Api-Key"
-            helpLabel={help("moreAbout", { field: t("header") })}
-            exampleLabel={help("example")}
-            error={shownProblem("header", "auth_header")}
+        {keptKey && key === "" ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            onClick={() => {
+              setRemoved(true);
+              setWay("bearer");
+            }}
           >
-            {(control) => (
-              <Input
-                {...control}
-                value={header}
-                maxLength={100}
-                autoComplete="off"
-                onChange={(event) => {
-                  setHeader(event.target.value);
-                }}
-              />
-            )}
-          </Field>
+            {t("keyRemove")}
+          </Button>
         ) : null}
-        {auth === "none" ? null : (
-          <Field
-            label={t("key")}
-            required={!keptKey}
-            hint={keptKey ? t("keyKept") : undefined}
-            help={t("keyHelp")}
-            helpLabel={help("moreAbout", { field: t("key") })}
-            error={shownProblem("key", "credentials")}
-          >
-            {(control) => (
-              <PasswordInput
-                {...control}
-                value={key}
-                maxLength={4000}
-                autoComplete="new-password"
-                onChange={(event) => {
-                  setKey(event.target.value);
-                }}
-              />
-            )}
-          </Field>
-        )}
+        <details open={server?.authType === "header" ? true : undefined}>
+          <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-muted">
+            {t("advanced")}
+          </summary>
+          <div className="flex flex-col gap-4 pt-2">
+            <Field
+              label={t("auth")}
+              help={t("authHelp")}
+              helpLabel={help("moreAbout", { field: t("auth") })}
+            >
+              {(control) => (
+                <RadioGroup
+                  {...control}
+                  label={t("auth")}
+                  value={way}
+                  onValueChange={(value) => {
+                    const found = WAYS.find((one) => one === value);
+                    if (found !== undefined) setWay(found);
+                  }}
+                  options={WAYS.map((one) => ({ value: one, label: t(`authTypes.${one}`) }))}
+                />
+              )}
+            </Field>
+            {way === "header" ? (
+              <Field
+                label={t("header")}
+                required
+                help={t("headerHelp")}
+                example="X-Api-Key"
+                helpLabel={help("moreAbout", { field: t("header") })}
+                exampleLabel={help("example")}
+                error={shownProblem("header", "auth_header")}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={header}
+                    maxLength={100}
+                    autoComplete="off"
+                    onChange={(event) => {
+                      setHeader(event.target.value);
+                    }}
+                  />
+                )}
+              </Field>
+            ) : null}
+          </div>
+        </details>
         {failure === null || failure.issues !== undefined ? null : (
           <InlineAlert tone="danger">
             {failure.kind === "refused" ? t("refused") : errors.text(failure)}

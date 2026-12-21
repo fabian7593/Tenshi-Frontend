@@ -108,7 +108,9 @@ export function InstallSteps({
           </InlineAlert>
         );
       })}
-      {added ? <InlineAlert tone="success">{t("added")}</InlineAlert> : null}
+      {added ? (
+        <InlineAlert tone="success">{t(install.on ? "added" : "addedOff")}</InlineAlert>
+      ) : null}
       {failed === null ? null : <InlineAlert tone="danger">{errors.text(failed)}</InlineAlert>}
       <ol className="m-0 flex list-none flex-col gap-5 p-0" data-testid="chat-steps">
         <Step number={1} done={install.on} title={t("turnOn.title")}>

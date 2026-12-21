@@ -92,7 +92,8 @@
       "saving": "Saving…",
       "nowhere": "On, but with no website and no page of its own: it opens nowhere.",
       "unsaved": "You have changes that are not saved yet.",
-      "check": "Something is missing: look at the field in red, above."
+      "check": "Something is missing: look at the field in red, above.",
+      "savedOff": "Saved. The chat is off: nobody sees it until you turn it on."
     },
     "install": {
       "title": "Put it on your website",
@@ -150,7 +151,8 @@
       "add": "Add {website}",
       "added": "Added. Open that website again: the chat shows there now.",
       "check": "Check now",
-      "insecure": "The line is on {website}, but that website is not secure (its address starts with http://). The chat only opens on websites whose address starts with https://. Ask who hosts your website to turn it on: it is usually free."
+      "insecure": "The line is on {website}, but that website is not secure (its address starts with http://). The chat only opens on websites whose address starts with https://. Ask who hosts your website to turn it on: it is usually free.",
+      "addedOff": "Added. The chat is off: turn it on (step 1) and it shows on that website."
     },
     "usage": {
       "title": "This month",
