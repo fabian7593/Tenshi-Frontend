@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { loadFrontendConfig } from "./src/lib/frontend-config/load";
+import { PROXY_BODY_LIMIT } from "./src/lib/body-limit";
 
 const withNextIntl = createNextIntlPlugin("./src/messages/request.ts");
 
@@ -28,6 +29,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // The build checks only the app (tsconfig.build.json): the image has no e2e, test or scripts folder
   typescript: { tsconfigPath: "tsconfig.build.json" },
+  // A file of up to 20 MB goes through the proxy whole (Next cuts a body over 10 MB by default)
+  experimental: { proxyClientMaxBodySize: PROXY_BODY_LIMIT },
 };
 
 export default withNextIntl(nextConfig);
