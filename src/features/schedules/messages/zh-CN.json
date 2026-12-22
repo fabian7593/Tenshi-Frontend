@@ -183,7 +183,7 @@
       },
       "timeZone": {
         "text": "以哪个城市的时钟为准。即使你出行，也按该城市的时间运行。",
-        "example": "上海"
+        "example": "Shanghai"
       },
       "credits": {
         "text": "每次最多可花费的 AI 积分。若需要更多，它会停止并通知你。",
