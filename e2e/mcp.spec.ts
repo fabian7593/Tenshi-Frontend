@@ -278,7 +278,10 @@ test.describe("AI tools, the super admin (step 8)", () => {
     await sheet.getByLabel("Address", { exact: true }).fill("https://tickets.example.com/mcp");
     await page.getByTestId("mcp-server-save").click();
     await expect(
-      page.getByText("Saved, but the system did not answer.", { exact: false }),
+      // The toast, not the words the screen reader is told (they start with «Notifications»)
+      page.getByText("Saved, but the system did not answer. Check its address and its key.", {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.getByTestId("mcp-server-tickets")).toContainText(
       "Its tools were not checked yet.",
