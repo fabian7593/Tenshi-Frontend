@@ -51,7 +51,7 @@ export function AuditTable({
       cell: (row) => (
         <button
           type="button"
-          className="flex w-full min-w-0 cursor-pointer flex-col items-start text-start"
+          className="flex min-h-6 w-full min-w-0 cursor-pointer flex-col items-start justify-center text-start"
           onClick={() => {
             setOpen(row);
           }}
