@@ -57,7 +57,7 @@ license. This file is written by `npm run licenses -- --notices`; do not edit it
 | eslint | 9.39.5 | MIT |
 | eslint-config-next | 16.4.6 | MIT |
 | eslint-plugin-jsx-a11y | 6.10.2 | MIT |
-| jsdom | 26.1.0 | MIT |
+| jsdom | 31.3.0 | MIT |
 | openapi-typescript | 7.13.0 | MIT |
 | pngjs | 5.0.0 | MIT |
 | prettier | 3.10.1 | MIT |
