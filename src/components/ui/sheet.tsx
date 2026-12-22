@@ -6,12 +6,14 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
+// "bottom" is a sheet on a phone; from 768 px it is a window in the middle, like Dialog (a strip the whole width of a
+// computer screen is hard to read and far from the pointer)
 const sides = {
   left: "inset-y-0 start-0 w-[min(20rem,88vw)] border-e animate-[tw-slide-in-left_var(--duration-slow)_var(--ease)]",
   right:
     "inset-y-0 end-0 w-[min(24rem,92vw)] border-s animate-[tw-slide-in-right_var(--duration-slow)_var(--ease)]",
   bottom:
-    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl border-t animate-[tw-slide-in-bottom_var(--duration-slow)_var(--ease)]",
+    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl border-t animate-[tw-slide-in-bottom_var(--duration-slow)_var(--ease)] md:inset-x-auto md:bottom-auto md:start-1/2 md:top-1/2 md:w-[calc(100%-2rem)] md:max-w-md md:max-h-[90dvh] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border md:p-6 md:rtl:translate-x-1/2 md:animate-[tw-pop-in_var(--duration-slow)_var(--ease)]",
 } as const;
 
 export interface SheetProps {
@@ -25,7 +27,7 @@ export interface SheetProps {
   children: ReactNode;
 }
 
-/** A panel that slides from an edge: the menu drawer, the "More" sheet, side panels. */
+/** A panel that slides from an edge: the menu drawer, the "More" sheet, side panels (`bottom`: centered on a computer). */
 export function Sheet({
   open,
   onOpenChange,
