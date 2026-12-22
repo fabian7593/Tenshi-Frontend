@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { Button, Textarea } from "@/components/ui";
 import { MESSAGE_MAX } from "../chat-rules";
 import { useOfferedQuestion } from "../offered-question";
@@ -26,6 +26,12 @@ export function Composer({
   const [text, setText] = useState("");
   const [seen, setSeen] = useState<number | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  // On a slow phone the box is drawn before the page wakes up, and the person may already write in it: those words are
+  // taken when it wakes, or they would show in the box and Send would not see them
+  useLayoutEffect(() => {
+    const written = box.current?.value ?? "";
+    if (written !== "") setText(written.slice(0, MESSAGE_MAX));
+  }, []);
   // A question written in Ctrl+K waits here to be sent. The window it comes from gives the focus back when it closes
   useOfferedQuestion((question) => {
     setText(question.slice(0, MESSAGE_MAX));
