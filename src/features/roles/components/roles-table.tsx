@@ -134,7 +134,6 @@ export function RolesTable({
         }}
         title={t("delete.title", { name: deleting?.name ?? "" })}
         description={t("delete.body")}
-        confirmText={deleting?.name ?? ""}
         confirmLabel={t("delete.action")}
         cancelLabel={t("cancel")}
         pending={pending}

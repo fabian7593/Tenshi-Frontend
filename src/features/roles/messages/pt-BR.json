@@ -25,7 +25,7 @@
     "delete": {
       "action": "Excluir",
       "title": "Excluir a função {name}?",
-      "body": "Ninguém pode mais ter essa função. Escreva o nome dela para confirmar."
+      "body": "Só se exclui uma função que ninguém tem. Isso não pode ser desfeito."
     },
     "cancel": "Cancelar",
     "deleted": "Função excluída.",

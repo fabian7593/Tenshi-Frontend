@@ -25,7 +25,7 @@
     "delete": {
       "action": "Borrar",
       "title": "¿Borrar el rol {name}?",
-      "body": "Nadie puede tenerlo todavía. Escribe su nombre para confirmar."
+      "body": "Solo se borra un rol que nadie tiene. Esto no se puede deshacer."
     },
     "cancel": "Cancelar",
     "deleted": "Rol borrado.",

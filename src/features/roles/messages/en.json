@@ -25,7 +25,7 @@
     "delete": {
       "action": "Delete",
       "title": "Delete the role {name}?",
-      "body": "Nobody may still have it. Write its name to confirm."
+      "body": "Only a role nobody has can be deleted. This cannot be undone."
     },
     "cancel": "Cancel",
     "deleted": "Role deleted.",
