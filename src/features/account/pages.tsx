@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { LoadError } from "@/components/ui";
 import { oauthErrorCode } from "@/lib/config/oauth";
@@ -11,6 +11,7 @@ import {
   loadPasswordPolicy,
   requireContext,
 } from "@/features/auth/server";
+import { legalLinksHere } from "@/features/legal/server";
 import { listConsents, listIdentities } from "./dal/privacy";
 import { loadNoticeTopics } from "./dal/notices";
 import { loadProfile } from "./dal/profile";
@@ -30,14 +31,16 @@ import { TwoFactorPanel } from "./components/two-factor-panel";
 /** `/account`: the profile. */
 export async function ProfilePage() {
   const { session, context } = await requireContext();
-  const [profile, locales] = await Promise.all([loadProfile(session), loadLocales()]);
+  const profile = await loadProfile(session);
   if (!profile.ok) return <LoadError />;
   const role = shownRole(context);
   return (
     <>
-      <ProfileForm profile={profile.value} locales={locales} />
-      {role === null ? null : <RoleCard role={role} />}
+      <ProfileForm profile={profile.value} />
       <EmailChangeForm profile={profile.value} />
+      {role === null ? null : (
+        <RoleCard role={role} everything={context.role.systemKey === "super_admin"} />
+      )}
     </>
   );
 }
@@ -88,6 +91,8 @@ export async function ConnectedPage({
   if (!identities.ok) return <LoadError />;
   const linked = new Set(identities.value.map((item) => item.provider));
   const available = offered.filter((provider) => !linked.has(provider));
+  // Nothing linked and nothing to link: the tab is hidden, and an old link goes back to the profile instead of a dead end
+  if (linked.size === 0 && offered.length === 0) redirect("/account");
   const notice =
     oauth !== undefined
       ? { error: oauthErrorCode(oauth) }
@@ -125,12 +130,15 @@ export async function PreferencesPage() {
 
 /** `/account/privacy`: export, consents and deleting the account. */
 export async function PrivacyPage() {
-  if (!(await loadFeatures()).PRIVACY_PAGE) notFound();
+  const features = await loadFeatures();
+  if (!features.PRIVACY_PAGE) notFound();
   const { session, context } = await requireContext();
   const [consents, status] = await Promise.all([listConsents(session), twoFactorStatus(session)]);
   if (!consents.ok) return <LoadError />;
   return (
     <PrivacyPanel
+      news={features.NEWS_PREFERENCES}
+      links={await legalLinksHere()}
       consents={consents.value}
       email={context.user.email}
       twoFactor={status.ok && status.value.enabled}

@@ -21,6 +21,7 @@ import { registerAction } from "../actions/register";
 import { OAuthButtons } from "./oauth-buttons";
 import { DEFAULT_PASSWORD_POLICY, type PasswordPolicy } from "@/lib/validation";
 import { registerSchemaFor, type AuthFormState } from "../schemas";
+import { useHelp } from "@/lib/i18n/use-help";
 import { AuthTitle } from "./auth-title";
 import { ResendConfirmation } from "./resend-confirmation";
 import { useClientValidation } from "./use-client-validation";
@@ -49,6 +50,7 @@ export function RegisterForm({
   oauthError?: OAuthErrorCode | "generic";
 }) {
   const t = useTranslations("auth");
+  const help = useHelp("auth.help");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(registerAction, {});
   const [password, setPassword] = useState("");
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
@@ -139,7 +141,11 @@ export function RegisterForm({
           )}
         </Field>
       </div>
-      <Field label={t("signIn.email")} error={fieldError("email")}>
+      <Field
+        label={t("signIn.email")}
+        {...help("email", t("signIn.email"))}
+        error={fieldError("email")}
+      >
         {(control) => (
           <Input
             {...control}
@@ -153,7 +159,11 @@ export function RegisterForm({
           />
         )}
       </Field>
-      <Field label={t("signIn.password")} error={fieldError("password")}>
+      <Field
+        label={t("signIn.password")}
+        {...help("password", t("signIn.password"))}
+        error={fieldError("password")}
+      >
         {(control) => (
           <PasswordInput
             {...control}

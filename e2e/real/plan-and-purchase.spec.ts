@@ -113,7 +113,7 @@ test("a visitor chooses the plan, signs up with the terms, confirms, and pays on
   // The sign-up needs the terms: nothing is sent without both boxes
   await page.getByLabel("First name").fill("Vera");
   await page.getByLabel("Last name").fill("Visitor");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("You need to accept this to continue.").first()).toBeVisible();

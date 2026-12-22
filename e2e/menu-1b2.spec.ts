@@ -171,11 +171,11 @@ test.describe("breadcrumb on a phone", () => {
 test.describe("clear sign-in messages", () => {
   test("a wrong password and an unknown account say the same thing", async ({ page }) => {
     await open(page, "/sign-in");
-    await page.getByLabel("Email").fill(USERS.client);
+    await page.getByLabel("Email", { exact: true }).fill(USERS.client);
     await page.getByLabel("Password", { exact: true }).fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(alerts(page)).toContainText("Email or password incorrect");
-    await page.getByLabel("Email").fill("nobody@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("nobody@example.com");
     await page.getByLabel("Password", { exact: true }).fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(alerts(page)).toContainText("Email or password incorrect");
@@ -186,7 +186,7 @@ test.describe("clear sign-in messages", () => {
     request,
   }) => {
     await open(page, "/sign-in");
-    await page.getByLabel("Email").fill("unconfirmed.client@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("unconfirmed.client@example.com");
     await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(alerts(page)).toContainText("Confirm your email to sign in");
@@ -197,11 +197,11 @@ test.describe("clear sign-in messages", () => {
 
   test("a locked account counts down and a suspended one says so", async ({ page }) => {
     await open(page, "/sign-in");
-    await page.getByLabel("Email").fill("locked.client@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("locked.client@example.com");
     await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(alerts(page)).toContainText(/Try again in 0:0\d/);
-    await page.getByLabel("Email").fill("suspended.client@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("suspended.client@example.com");
     await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(alerts(page)).toContainText("This account is suspended");
@@ -212,9 +212,9 @@ test.describe("clear sign-in messages", () => {
     request,
   }) => {
     await open(page, "/register");
-    await page.getByLabel("First name").fill("Nina");
-    await page.getByLabel("Last name").fill("Nuevo");
-    await page.getByLabel("Email").fill("nina@example.com");
+    await page.getByLabel("First name", { exact: true }).fill("Nina");
+    await page.getByLabel("Last name", { exact: true }).fill("Nuevo");
+    await page.getByLabel("Email", { exact: true }).fill("nina@example.com");
     await page.getByLabel("Password", { exact: true }).fill("Tr0ub4dor&3-horse");
     await page.getByRole("button", { name: "Create account" }).click();
     await page.getByRole("button", { name: "Resend the confirmation email" }).click();
@@ -230,13 +230,17 @@ test.describe("account 1b.2", () => {
   }) => {
     await signIn(page, USERS.client);
     await open(page, "/account");
-    await page.getByLabel("New email").fill("ana.new@example.com");
-    await page.getByLabel("Current password").last().fill("wrong-password");
+    // The change of email is a rare option: it opens with its button
+    await page.getByRole("button", { name: "Change the email" }).click();
+    await page.getByLabel("New email", { exact: true }).fill("ana.new@example.com");
+    await page.getByLabel("Current password", { exact: true }).last().fill("wrong-password");
     await page.getByRole("button", { name: "Send the link" }).click();
     await expect(page.getByText("The current password is not correct.")).toBeVisible();
-    await page.getByLabel("Current password").last().fill(TEST_PASSWORD);
+    await page.getByLabel("Current password", { exact: true }).last().fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Send the link" }).click();
-    await expect(page.getByText(/We sent a link to the new address/)).toBeVisible();
+    await expect(page.getByTestId("pending-email")).toContainText(
+      "We sent a link to ana.new@example.com.",
+    );
     await open(page, "/account");
     await expect(page.getByTestId("pending-email")).toContainText("ana.new@example.com");
     const token = (await emailTokens(request)).emailChange;
@@ -251,8 +255,10 @@ test.describe("account 1b.2", () => {
   test("an email in use is refused beside its field", async ({ page }) => {
     await signIn(page, USERS.client);
     await open(page, "/account");
-    await page.getByLabel("New email").fill(USERS.admin);
-    await page.getByLabel("Current password").last().fill(TEST_PASSWORD);
+    // The change of email is a rare option: it opens with its button
+    await page.getByRole("button", { name: "Change the email" }).click();
+    await page.getByLabel("New email", { exact: true }).fill(USERS.admin);
+    await page.getByLabel("Current password", { exact: true }).last().fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Send the link" }).click();
     await expect(page.getByText("That email is already in use.")).toBeVisible();
   });

@@ -25,3 +25,4 @@ export {
 export { handleSiteAccess } from "./site-landing";
 export { endSession } from "./end-session";
 export { readChallengePending } from "./challenge";
+export { companyGateCovers } from "./consent-gate-rules";

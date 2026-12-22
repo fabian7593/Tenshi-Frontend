@@ -50,6 +50,14 @@ export function SessionsList({
   const when = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
 
+  /** How they came in, in words: with the password, with Google... */
+  const how = (row: SessionRow) =>
+    row.provider !== null
+      ? t("with", { provider: row.provider.charAt(0).toUpperCase() + row.provider.slice(1) })
+      : t.has(`methods.${row.method}`)
+        ? t(`methods.${row.method}`)
+        : "";
+
   return (
     <SectionCard title={t("title")} description={t("description")}>
       {maxPerUser > 0 ? (
@@ -74,7 +82,7 @@ export function SessionsList({
                   {row.current ? <Badge tone="accent">{t("current")}</Badge> : null}
                 </div>
                 <span className="text-[13px] text-muted">
-                  {[row.ip, row.provider ?? row.method].filter((part) => part !== "").join(" · ")}
+                  {[how(row), row.ip].filter((part) => part !== "").join(" · ")}
                 </span>
                 <span className="text-[13px] text-muted">
                   {t("lastActivity", { when: when(row.lastActivityAt) })}
@@ -113,7 +121,7 @@ export function SessionsList({
         }}
         title={target?.kind === "others" ? t("closeOthersTitle") : t("closeTitle")}
         description={target?.kind === "others" ? t("closeOthersBody") : t("closeBody")}
-        confirmLabel={t("closeConfirm")}
+        confirmLabel={target?.kind === "others" ? t("closeOthersConfirm") : t("closeConfirm")}
         cancelLabel={t("cancel")}
         pending={pending}
         onConfirm={confirm}

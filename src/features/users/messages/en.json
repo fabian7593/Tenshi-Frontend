@@ -7,7 +7,7 @@
     "description": "Everyone who has an account on the platform.",
     "search": "Search by name or email",
     "new": "New user",
-    "newDescription": "Create an account and choose its role.",
+    "newDescription": "Only their name, email and role. They choose their own password.",
     "detailDescription": "Account {email}",
     "empty": {
       "title": "No users yet",
@@ -31,8 +31,8 @@
       "deactivate": "Deactivate",
       "delete": "Delete"
     },
-    "activated": "Activated.",
-    "deactivated": "Deactivated.",
+    "activated": "They can sign in again.",
+    "deactivated": "They cannot sign in any more. You can activate them again whenever you want.",
     "deleted": "Deleted.",
     "failed": "The change was refused.",
     "cancel": "Cancel",
@@ -45,21 +45,25 @@
       "lastName": "Last name",
       "email": "Email",
       "role": "Role",
-      "password": "Password",
+      "password": "A password for the first time (optional)",
       "status": "Status",
       "create": "Create user",
       "save": "Save changes",
-      "back": "Back to users"
+      "back": "Back to users",
+      "emailTells": "We send an email with a link to choose the password.",
+      "more": "More options",
+      "language": "Language"
     },
     "saved": "Saved.",
     "role": {
       "title": "Role",
-      "body": "Changing the role ends the sessions of the user.",
+      "body": "Changing the role closes their sessions: they sign in again with the new one.",
       "change": "Change the role",
       "confirmTitle": "Give the role {role}?",
-      "confirmBody": "The user gets every permission of the role. You can only give roles whose permissions you fully hold."
+      "confirmBody": "They receive everything this role can do, and lose what only the current one could.",
+      "has": "Their role is {role}."
     },
-    "roleChanged": "The role changed.",
+    "roleChanged": "Done: the role is now {role}. Their sessions were closed.",
     "errors": {
       "invalid": "Check what you typed and try again.",
       "forbidden": "You don't have permission to do this.",
@@ -80,7 +84,55 @@
       "body": "The user will need to sign in again.",
       "cancel": "Cancel",
       "closed": "Sessions closed.",
-      "failed": "The sessions were not closed."
+      "failed": "The sessions were not closed.",
+      "closeAllConfirm": "Close them all"
+    },
+    "created": "The account is ready. We sent an email to {email} with a link to choose the password; it lasts one day.",
+    "noRole": "No role",
+    "notManageable": "You cannot change these people: they are at your level or above.",
+    "noRoleToGive": "Your role cannot give any role, so you cannot create accounts. Ask someone above you.",
+    "cannotGiveDefault": "You cannot give the role {role}, the one of ordinary accounts: it has permissions that yours does not have.",
+    "yourself": "This is your own account. Your name, email and password are changed in Your account.",
+    "yourAccount": "Go to your account",
+    "above": "You can see this account but not change it: it is at your level or above.",
+    "stop": {
+      "title": "{count, plural, one {Deactivate {name}?} other {Deactivate # people?}}",
+      "body": "They stop being able to sign in and their open sessions close at once. Nothing is deleted."
+    },
+    "statusHint": {
+      "active": "Can sign in.",
+      "pending": "Has not confirmed the email yet.",
+      "suspended": "Cannot sign in, and their sessions close. Nothing is deleted.",
+      "closed": "The account was closed."
+    },
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "firstName": {
+        "text": "How we greet them in the app and in the emails.",
+        "example": "Elena"
+      },
+      "email": {
+        "text": "They sign in with it and receive the notices there. It must be theirs: the link to choose the password goes there.",
+        "example": "elena@example.com"
+      },
+      "emailEdit": {
+        "text": "They sign in with it. If you change it, we tell them at the address they had.",
+        "example": "elena@example.com"
+      },
+      "role": {
+        "text": "What they can see and do on the platform. You only see the roles you can give."
+      },
+      "password": {
+        "text": "Only if you want them to sign in before opening the email. Tell it to them yourself, and ask them to change it."
+      },
+      "status": {
+        "text": "Deactivate someone who should not sign in for now; you can activate them again."
+      },
+      "language": {
+        "text": "The language of the app and of the emails we send them, starting with the first one. They can change it later in their preferences.",
+        "example": "Español, for someone who reads Spanish"
+      }
     }
   }
 }

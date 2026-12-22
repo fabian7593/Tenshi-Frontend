@@ -1,7 +1,9 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getConfig } from "@/lib/config/server";
+import { clientIpFrom } from "@/lib/security/client-ip";
 import { createTenshiClient, type HttpApiError, type TenshiClient } from "./client";
+import type { Visitor } from "./visitor-ip";
 import { encodeNeed, needOf, NEED_COOKIE, NEED_MAX_AGE_SECONDS } from "../need";
 
 let cached: TenshiClient | undefined;
@@ -27,6 +29,19 @@ async function leaveNeed(error: HttpApiError): Promise<void> {
   }
 }
 
+/** The IP and the browser of the person whose request is being served; nothing outside of a request. */
+async function visitorOfRequest(): Promise<Visitor> {
+  try {
+    const sent = await headers();
+    return {
+      ip: clientIpFrom(sent, getConfig().trustedProxyHops),
+      userAgent: sent.get("user-agent") ?? undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 /** The client of this process, built from the validated configuration. Used by dal/ files only. */
 export function tenshi(): TenshiClient {
   if (cached === undefined) {
@@ -37,6 +52,7 @@ export function tenshi(): TenshiClient {
       timeoutMs: config.apiTimeoutMs,
       trustedProxyKey: config.trustedProxyKey ?? undefined,
       onHttpError: leaveNeed,
+      visitor: visitorOfRequest,
     });
   }
   return cached;

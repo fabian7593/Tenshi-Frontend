@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { Button, Field, InlineAlert, Input, OtpInput } from "@/components/ui";
 import { cancelTwoFactorAction, verifyCodeAction } from "../actions/two-factor";
+import { useHelp } from "@/lib/i18n/use-help";
 import type { AuthFormState } from "../schemas";
 
 /** The 2FA step: six digits from the authenticator app, or a recovery code. The code is never stored. */
@@ -11,6 +12,7 @@ export function TwoFactorForm() {
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthFormState, FormData>(verifyCodeAction, {});
   const [recovery, setRecovery] = useState(false);
+  const help = useHelp("auth.help");
   const error = state.error === undefined ? null : t(`errors.${state.error}`);
   return (
     <div className="mx-auto flex w-full max-w-[400px] flex-col gap-5">
@@ -21,7 +23,10 @@ export function TwoFactorForm() {
         </div>
         {error === null ? null : <InlineAlert tone="danger">{error}</InlineAlert>}
         {recovery ? (
-          <Field label={t("twoFactor.recoveryLabel")}>
+          <Field
+            label={t("twoFactor.recoveryLabel")}
+            {...help("recovery", t("twoFactor.recoveryLabel"))}
+          >
             {(control) => (
               <Input
                 {...control}

@@ -47,6 +47,7 @@ describe("saving several versions at once", () => {
     expect(await saveTemplateAction(fresh(version("en"), version("es")))).toEqual({
       saved: ["en", "es"],
       failure: null,
+      code: "luna_welcome",
     });
     expect(mocks.add.mock.calls.map(([, body]) => body as unknown)).toEqual([
       {
@@ -71,6 +72,27 @@ describe("saving several versions at once", () => {
     mocks.list.mockResolvedValue({ ok: false, error: { kind: "network" } });
     expect(await saveTemplateAction(fresh(version("en")))).toMatchObject({ saved: [] });
     expect(mocks.add).not.toHaveBeenCalled();
+  });
+
+  it("names it from its subject when nobody did, with the next number when that name is taken", async () => {
+    mocks.list
+      .mockResolvedValueOnce({ ok: true, value: [{ id: 1 }] })
+      .mockResolvedValueOnce(refused(404));
+    const subject = { subject: "¡Tu pedido está listo!" };
+    expect(
+      await saveTemplateAction({
+        ...fresh(version("es", null, subject), version("en")),
+        code: null,
+      }),
+    ).toEqual({ saved: ["es", "en"], failure: null, code: "tu_pedido_esta_listo_2" });
+    expect(mocks.list.mock.calls.map(([, code]) => code as string)).toEqual([
+      "tu_pedido_esta_listo",
+      "tu_pedido_esta_listo_2",
+    ]);
+    expect(mocks.add.mock.calls.map(([, body]) => (body as { code: string }).code)).toEqual([
+      "tu_pedido_esta_listo_2",
+      "tu_pedido_esta_listo_2",
+    ]);
   });
 
   it("checks every version before writing the first one", async () => {

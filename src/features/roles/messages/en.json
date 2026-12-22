@@ -4,10 +4,10 @@
       "title": "Roles"
     },
     "title": "Roles and permissions",
-    "description": "What each kind of user can do.",
-    "search": "Search by name or code",
+    "description": "What each kind of person can do. A role only manages the ones below it.",
+    "search": "Search by name",
     "new": "New role",
-    "newDescription": "Create a role and then choose its permissions.",
+    "newDescription": "Say what it is for; then you choose what it can do.",
     "open": "Open",
     "empty": {
       "title": "No roles",
@@ -15,20 +15,17 @@
     },
     "columns": {
       "name": "Role",
-      "level": "Level",
       "permissions": "Permissions",
-      "flags": "Kind"
+      "flags": "Notes"
     },
     "everything": "Everything",
-    "public": "Public",
-    "default": "Default",
+    "public": "Chosen when signing up",
+    "default": "New accounts",
     "system": "System",
-    "yes": "Yes",
-    "no": "No",
     "delete": {
       "action": "Delete",
       "title": "Delete the role {name}?",
-      "body": "Users with this role lose it. Type its code to confirm."
+      "body": "Only a role nobody has can be deleted. This cannot be undone."
     },
     "cancel": "Cancel",
     "deleted": "Role deleted.",
@@ -43,47 +40,111 @@
       "notFound": "That role does not exist."
     },
     "fields": {
-      "invalidCode": "Up to 100 letters, digits or _ . : -",
       "required": "This field is required.",
       "tooLong": "This is too long.",
       "invalidLevel": "A whole number from 1 to 99."
     },
     "form": {
-      "code": "Code",
-      "codeHint": "Letters, digits and _ . : - . It cannot change later.",
       "name": "Name",
       "description": "Description",
-      "level": "Level",
-      "levelHint": "A role can manage roles below its level (100 is the super admin).",
+      "level": "Place",
+      "levelHint": "It manages the roles and the people below it.",
       "options": "Options",
-      "isPublic": "Public",
-      "isPublicHint": "People can choose it when they register.",
-      "isDefault": "Default",
-      "isDefaultHint": "New accounts get this role.",
-      "isOrgAssignable": "Organizations can give it",
-      "isOrgAssignableHint": "Owners of organizations may give this role to their members.",
+      "isPublic": "People may choose it when they sign up",
+      "isPublicHint": "Leave it off for the roles of your team.",
+      "isDefault": "New accounts receive it",
+      "isDefaultHint": "Only one role can be this one: turning it on takes it from the other.",
+      "isOrgAssignable": "Companies may give it",
+      "isOrgAssignableHint": "The owner of a company sees it when inviting people or changing a member.",
       "create": "Create role",
       "save": "Save changes",
-      "back": "Back to roles"
+      "back": "Back to roles",
+      "placeTop": "At the top, above {below}",
+      "placeBottom": "At the bottom, below {above}",
+      "placeBetween": "Below {above}, above {below}",
+      "more": "More options"
     },
     "permissions": {
-      "title": "Permissions",
-      "body": "Grouped by module. Only the modules that are on appear. You can give only permissions you hold.",
-      "selectModule": "Select the module",
-      "scopeOf": "Scope of {key}",
+      "title": "What it can do",
+      "body": "Open a group and tick what this role can do. The parts of the app that are off do not appear.",
+      "selectModule": "All of this group",
+      "scopeOf": "Whose: {name}",
       "scope": {
-        "all": "All",
-        "own": "Own"
+        "all": "Everybody's",
+        "own": "Only their own"
       },
-      "save": "Save permissions",
-      "saved": "Permissions saved.",
-      "failed": "The permissions were not saved."
+      "save": "Save what it can do",
+      "saved": "Saved. It applies from now on to everybody with this role.",
+      "failed": "It was not saved.",
+      "bodyReadOnly": "Open a group to see what this role can do.",
+      "everything": "This role can do everything, always. Nothing can be taken from it.",
+      "area": {
+        "platform": "On the platform",
+        "organization": "Inside a company"
+      },
+      "areaHint": {
+        "platform": "It reaches the whole app and every company: for the people of your team.",
+        "organization": "It only works inside a company the person belongs to. Nobody on your team needs it to run the platform."
+      },
+      "count": "{on} of {total}",
+      "notYours": "You do not have it, so you cannot give it.",
+      "modules": {
+        "ai": "Artificial intelligence",
+        "audit": "Activity log",
+        "auth": "Sessions and sign-ins",
+        "billing": "Plans and subscriptions",
+        "cache": "Cache",
+        "config": "Parts of the app",
+        "credits": "Credits",
+        "customer_chat": "Chat for customers",
+        "document": "Documents",
+        "email": "Email",
+        "embeddings": "Search by meaning",
+        "logs": "Technical logs",
+        "mcp": "Connected AI assistants",
+        "notification": "Notifications",
+        "openapi": "API reference",
+        "organizations": "Companies",
+        "payments": "Payments",
+        "prompts": "Instructions of the AI",
+        "queue": "Background tasks",
+        "rag": "Sources of the AI",
+        "reports": "Dashboards",
+        "roles": "Roles",
+        "schedules": "Scheduled tasks",
+        "semantic": "Notes",
+        "udc": "Lists of options",
+        "uploads": "Files",
+        "users": "Users",
+        "webhooks": "Automatic messages to other systems"
+      }
     },
     "members": {
       "title": "{count, plural, one {# person has this role} other {# people have this role}}",
       "none": "Nobody has this role yet.",
       "list": "People with this role",
       "seeAll": "See all in Users"
+    },
+    "created": "The role is ready. Now choose what it can do, below.",
+    "companyRole": "This is a role of the people inside a company. It is given in the company (members and invitations), never here: on the platform it opens nothing.",
+    "ofCompanies": "For companies",
+    "technical": "Technical details",
+    "technicalCode": "Name of the role in the API:",
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "name": {
+        "text": "What people see: the job of whoever has it.",
+        "example": "Customer support"
+      },
+      "description": {
+        "text": "One sentence with what this person does, so the next one who gives roles does not have to guess.",
+        "example": "Answers customers and sees their payments, without changing anything"
+      },
+      "level": {
+        "text": "Who is above and who is below. Nobody can change a person or a role at their own place or above.",
+        "example": "Support goes below Operations: Operations manages Support, and not the other way round"
+      }
     }
   }
 }

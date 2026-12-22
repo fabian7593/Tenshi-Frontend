@@ -2,6 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderIntl } from "../../../../test/render";
+import { EmailChangeForm } from "./email-change-form";
 import { PasswordForm } from "./password-form";
 import { PrivacyPanel } from "./privacy-panel";
 import { ProfileForm } from "./profile-form";
@@ -16,6 +17,7 @@ const actions = vi.hoisted(() => ({
   deleteAccount: vi.fn(),
   consent: vi.fn(),
   disable: vi.fn(),
+  cancelEmail: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
@@ -24,6 +26,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("../actions/profile", () => ({
   saveProfileAction: actions.profile,
   changePasswordAction: actions.password,
+  changeEmailAction: vi.fn(),
+  cancelEmailChangeAction: actions.cancelEmail,
 }));
 vi.mock("../actions/sessions", () => ({
   closeSessionAction: actions.closeSession,
@@ -55,24 +59,43 @@ const profile = {
 };
 
 describe("ProfileForm and PasswordForm", () => {
-  it("edits the profile for any role, with email and user name shown but not editable", () => {
-    renderIntl(<ProfileForm profile={profile} locales={["en", "es"]} />);
+  it("edits the profile for any role; the user name is shown but not editable, and the email has its own card", () => {
+    renderIntl(<ProfileForm profile={profile} />);
     expect(screen.getByLabelText("First name")).toHaveValue("Ana");
     expect(screen.getByLabelText("First name")).not.toHaveAttribute("readonly");
-    expect(screen.getByLabelText("Email")).toHaveAttribute("readonly");
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
     expect(screen.getByLabelText("User name")).toHaveAttribute("readonly");
     expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
     expect(screen.queryByText(/cannot edit the profile/)).not.toBeInTheDocument();
   });
 
-  it("saves the five fields and shows the refusal of the backend", async () => {
+  it("hides the user name when the account has none", () => {
+    renderIntl(<ProfileForm profile={{ ...profile, userName: "" }} />);
+    expect(screen.queryByLabelText("User name")).not.toBeInTheDocument();
+  });
+
+  it("changes the email behind a button, and takes back a change that waits for its link", async () => {
+    const { user, rerender } = renderIntl(<EmailChangeForm profile={profile} />);
+    expect(screen.getByText(/You sign in with ana@example.com/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("New email")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Change the email" }));
+    expect(screen.getByLabelText("New email")).toBeInTheDocument();
+    rerender(<EmailChangeForm profile={{ ...profile, pendingEmail: "new@example.com" }} />);
+    expect(screen.getByText(/We sent a link to new@example.com/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("New email")).not.toBeInTheDocument();
+    actions.cancelEmail.mockResolvedValueOnce({ ok: true });
+    await user.click(screen.getByRole("button", { name: "Cancel the change" }));
+    expect(actions.cancelEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves the profile and shows the refusal of the backend", async () => {
     actions.profile.mockResolvedValue({ fields: { avatarUrl: "invalidUrl" } });
-    const { user } = renderIntl(<ProfileForm profile={profile} locales={["en", "es"]} />);
+    const { user } = renderIntl(<ProfileForm profile={profile} />);
     await user.type(screen.getByLabelText("Phone"), "88887777");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     const data = actions.profile.mock.calls[0]?.[1] as FormData;
     expect(data.get("phone")).toBe("+50688887777");
-    expect(data.get("language")).toBe("en");
+    expect(data.has("language")).toBe(false);
     expect(data.has("bio")).toBe(false);
     expect(await screen.findByText(/^Enter a link that starts with https/)).toBeInTheDocument();
   });
@@ -171,14 +194,46 @@ describe("SessionsList", () => {
     const { user } = renderIntl(<SessionsList rows={rows} />);
     await user.click(screen.getByRole("button", { name: "Close all the others" }));
     await user.click(
-      within(screen.getByRole("dialog")).getByRole("button", { name: "Close session" }),
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Close them all" }),
     );
     expect(actions.closeOthers).toHaveBeenCalled();
   });
 });
 
 describe("PrivacyPanel", () => {
-  it("exports with a link, lists the consents as switches and asks for the typed email before deleting", async () => {
+  const links = {
+    terms: { href: "/terms", external: false },
+    privacy: { href: "/privacy", external: false },
+  };
+
+  it("sends to Preferences for the news when their switch is there: one place for the same choice", () => {
+    renderIntl(
+      <PrivacyPanel consents={[]} links={links} news email="ana@example.com" twoFactor={false} />,
+    );
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to Preferences" })).toHaveAttribute(
+      "href",
+      "/account/preferences",
+    );
+  });
+
+  it("the link to read an accepted text is big enough for a finger on a phone", () => {
+    renderIntl(
+      <PrivacyPanel
+        consents={[{ type: "privacy", active: true, grantedAt: null }]}
+        links={links}
+        email="ana@example.com"
+        twoFactor={false}
+      />,
+    );
+    // 44 px high (min-h-11): a word alone is 20 px, too small to touch
+    expect(screen.getByRole("link", { name: "Read: Privacy policy" })).toHaveClass(
+      "inline-flex",
+      "min-h-11",
+    );
+  });
+
+  it("exports with a link, says what was accepted and when, and asks for the typed email before deleting", async () => {
     actions.consent.mockResolvedValue({ ok: true });
     actions.deleteAccount.mockResolvedValue({
       error: "backend",
@@ -186,12 +241,16 @@ describe("PrivacyPanel", () => {
     });
     const { user } = renderIntl(
       <PrivacyPanel
-        consents={[{ type: "marketing", active: true, grantedAt: null }]}
+        consents={[
+          { type: "marketing", active: true, grantedAt: null },
+          { type: "terms", active: true, grantedAt: "2026-03-04T10:00:00.000Z" },
+        ]}
+        links={links}
         email="ana@example.com"
         twoFactor
       />,
     );
-    expect(screen.getByRole("link", { name: "Download my data" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Download the file" })).toHaveAttribute(
       "href",
       // It says who the page was drawn for: another person in another tab does not get this file
       expect.stringMatching(/^\/account\/privacy\/export\?drawn_for=/),
@@ -200,12 +259,17 @@ describe("PrivacyPanel", () => {
       "aria-checked",
       "true",
     );
-    expect(screen.getByRole("switch", { name: "Terms of use" })).toHaveAttribute(
-      "aria-checked",
-      "false",
+    // A text that was accepted is not a switch: taking it back would only close the app
+    expect(screen.queryByRole("switch", { name: "Terms of use" })).not.toBeInTheDocument();
+    expect(screen.getByText("You accepted it on March 4, 2026")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read: Terms of use" })).toHaveAttribute(
+      "href",
+      "/terms",
     );
-    await user.click(screen.getByRole("switch", { name: "Terms of use" }));
-    expect(actions.consent).toHaveBeenCalledWith({ type: "terms", granted: true });
+    // The policy was never accepted here: nothing says it was
+    expect(screen.queryByText("Privacy policy")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "News and offers" }));
+    expect(actions.consent).toHaveBeenCalledWith({ type: "marketing", granted: false });
 
     await user.click(screen.getByRole("button", { name: "Delete my account" }));
     const dialog = screen.getByRole("dialog", { name: "Delete your account?" });

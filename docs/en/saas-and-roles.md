@@ -29,6 +29,12 @@ is only filled when the email of the account is proven; otherwise it is empty an
 the company (`POST /public/invitation`). The web never compares role codes: whether it may create a company, and why not
 (`create_organization_denied`: `organization_limit` or `creation_not_allowed`), comes from `/me/context`.
 
+An account with no company (a new account, or a person of the platform with the role of new accounts) reaches its whole
+Account: profile, security and two-step sign-in, sessions, preferences, privacy and deleting the account. On top of each
+account page a notice offers **Create your company** (or **See my invitations** when it may not create one), both going to
+`/welcome`. Every other page of the app sends it to `/welcome`; the menu shows only its account. The pages decide it
+(`requireContext`, like the gate of the terms), never the layout of the shell, which is not drawn again from page to page.
+
 ## Screens of phase 2a.2
 
 The company area is `/org`, with tabs **Members**, **Invitations**, **Roles** (2a.3, below) and **Settings**. Each tab
@@ -115,7 +121,9 @@ of its template); only an own role has a **place among the roles**, chosen in wo
 
 **Why a switch is off.** The permissions are the ones of the company (the `organization` scope), grouped by module,
 with the name and the description in your language (a permission without texts shows its key). The roles of the platform
-(`/platform/roles`) show the same names, with the key beside them, because whoever edits them also reads the code. Nobody gives a
+(`/platform/roles`) show the same names, in two parts: **On the platform** (it reaches the whole app, for your team) and
+**Inside a company** (it only works inside a company the person belongs to). Their code comes from the name and their place is
+chosen in words («Below Read only, above Customer»): nobody types a code or a number. Nobody gives a
 permission they do not hold. A permission you do not hold has its switch off, with the line "You do not have it, so you
 cannot give it". If the role already has it (someone above you gave it), the switch is on and you may turn it off, but
 not back on: the line says "You do not have it: you can take it away, but not give it back", and its reach cannot

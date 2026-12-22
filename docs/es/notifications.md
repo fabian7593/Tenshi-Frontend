@@ -73,10 +73,12 @@ La lista completa, con el ajuste de cada aviso, está en la guía «Notificacion
 
 ## Las notificaciones de tu plataforma
 
-Menú: **Notificaciones**, en la plataforma. Necesita `notification.get_all` para ver la lista, `notification.create` para crear,
+Menú: **Notificaciones**, en **Operaciones** de la plataforma. Necesita `notification.get_all` para ver la lista, `notification.create` para crear,
 `notification.update` para cambiar y `notification.delete` para eliminar. Quien solo puede ver abre una página para leer, sin
-campos. Una notificación es un mensaje con un **código** (por ejemplo `WELCOME`): tu app la envía por ese código y cada persona
-recibe la versión de su idioma.
+campos. La lista tiene **una fila por aviso**, en tu idioma: qué dice, sobre qué es, cómo llega (en la app, por correo) y si su
+texto es el original o el tuyo; fíltrala por **Sobre qué** y **Texto**. Cada aviso tiene un nombre en el código (por ejemplo
+`WELCOME`): tu app lo envía por ese nombre y cada persona recibe la versión de su idioma. La pantalla deja ese nombre doblado bajo
+**Nombre en el código**, y nadie lo escribe: un aviso nuevo lo toma de su asunto.
 
 ### Una versión por cada idioma
 
@@ -163,7 +165,8 @@ Un aviso cuyo texto escribe el código de tu proyecto lo dice y no tiene formula
 
 ## Dónde mirar en el código
 
-`src/features/notification` tiene las pantallas: la lista y el formulario se generan (ver el [generador](generator.md)) y el
+`src/features/notification` tiene las pantallas, escritas a mano: la lista (`components/notices-table.tsx`, una fila por aviso con
+`notice-list.ts`), el aviso nuevo (`components/template-creator.tsx`) y el
 editor de versiones está escrito a mano (`components/template-editor.tsx`, las reglas en `versions.ts`, sus Server Actions en
 `template-actions.ts`). Un aviso que la plataforma manda sola lo dibuja `components/notice-panel.tsx`, con sus reglas en
 `notice-rules.ts`. Los mocks son `e2e/mock-backend/notification-templates.ts` y `system-notices.ts`, y las pruebas de navegador

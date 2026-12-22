@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  Fold,
   InlineAlert,
   Input,
   Tabs,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui";
 import Link from "@/components/ui/link";
 import { AiPendingNote, useAiComplete, type AiOffer } from "@/features/ai-complete";
+import { codeFromName } from "@/lib/code-from-name";
 import { languageName } from "@/lib/i18n/languages";
 import {
   acceptedSettings,
@@ -44,7 +46,7 @@ const LIST = "/platform/notification";
 const CODE_MAX = 60;
 
 /**
- * A new notification in every language of the platform at once: its code, one tab per language, and what they share. The
+ * A new notification in every language of the platform at once: one tab per language, and what they share. The
  * default language is required and any other may wait (its people get the default one). "Create" saves them all; when one is
  * refused the ones before it are saved, and the same button goes on with the rest.
  */
@@ -66,6 +68,7 @@ export function TemplateCreator({
   const router = useRouter();
   const [main] = languages;
   const first: TemplateSettings = { type: types[0] ?? "", emailTemplate: null, sendEmail: false };
+  /** Empty: the name comes from the subject. Nobody has to write one; who programs the project may choose it. */
   const [code, setCode] = useState("");
   const [tab, setTab] = useState<string>(main);
   const [texts, setTexts] = useState<Readonly<Record<string, VersionTexts>>>({});
@@ -108,7 +111,7 @@ export function TemplateCreator({
       );
       const result = await saveTemplateAction({
         isNew: done.length === 0,
-        code: code.trim(),
+        code: code.trim() === "" ? null : code.trim(),
         sharedId: null,
         settings: done.length === 0 ? bodyOfSettings(settings) : null,
         versions: left.map((language) => ({
@@ -118,6 +121,7 @@ export function TemplateCreator({
         })),
       });
       setDone([...done, ...result.saved]);
+      if (result.code !== undefined) setCode(result.code);
       setFailure(result.failure);
       if (result.failure === null) {
         toast({ tone: "success", title: t("versions.created") });
@@ -172,28 +176,6 @@ export function TemplateCreator({
           ) : null}
           <TemplateAi ai={ai} />
           <p className="m-0 text-[13px] text-muted">{t("requiredNote")}</p>
-          <Field
-            label={t("fields.code")}
-            error={shared.errorOf("code")}
-            required
-            help={t("help.code")}
-            example={t("examples.code")}
-            helpLabel={t("helpMore", { field: t("fields.code") })}
-            exampleLabel={t("exampleWord")}
-            className="max-w-xl"
-          >
-            {(control) => (
-              <Input
-                {...control}
-                value={code}
-                maxLength={CODE_MAX}
-                disabled={done.length > 0}
-                onChange={(event) => {
-                  setCode(event.target.value);
-                }}
-              />
-            )}
-          </Field>
           {languages.length === 1 ? (
             versionOf(main)
           ) : (
@@ -242,6 +224,34 @@ export function TemplateCreator({
           </fieldset>
         </CardContent>
       </Card>
+      <Fold
+        key={shared.errorOf("code") ?? "code"}
+        title={t("technical.title")}
+        defaultOpen={shared.errorOf("code") !== undefined}
+      >
+        <Field
+          label={t("fields.code")}
+          error={shared.errorOf("code")}
+          help={t("help.code")}
+          example={t("examples.code")}
+          helpLabel={t("helpMore", { field: t("fields.code") })}
+          exampleLabel={t("exampleWord")}
+          className="max-w-xl"
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={code}
+              placeholder={codeFromName(textsOf(main).subject, "notification")}
+              maxLength={CODE_MAX}
+              disabled={done.length > 0}
+              onChange={(event) => {
+                setCode(event.target.value);
+              }}
+            />
+          )}
+        </Field>
+      </Fold>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2.5">
           <Button type="submit" variant="primary" loading={pending} disabled={held}>

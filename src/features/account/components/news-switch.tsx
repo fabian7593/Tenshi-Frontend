@@ -17,7 +17,7 @@ export function NewsSwitch({ status, enabled }: { status: string; enabled: boole
   const blocked = status === "bounced" || status === "complained";
   return (
     <SectionCard title={t("title")} description={t("description")}>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 rounded-md border border-border bg-surface-2 p-4">
         <span id="news-label" className="text-sm font-medium">
           {t("label")}
         </span>

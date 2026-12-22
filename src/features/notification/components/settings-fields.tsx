@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Field, InfoTip, Select, Switch } from "@/components/ui";
+import { Field, Fold, InfoTip, Select, Switch } from "@/components/ui";
 import { AiField, type AiCompletion } from "@/features/ai-complete";
 import type { TemplateSettings } from "../versions";
+import { useNoticeWords } from "./use-notice-words";
 
 /** The value of "the default design" in the select (an empty one is not allowed). */
 const DEFAULT_DESIGN = "__default";
@@ -34,6 +35,7 @@ export function SettingsFields({
   ai: AiCompletion;
 }) {
   const t = useTranslations("notification");
+  const { typeWords, designWords } = useNoticeWords();
   const select = (
     name: "type" | "email_template",
     value: string,
@@ -44,7 +46,7 @@ export function SettingsFields({
       label={t(`fields.${name}`)}
       error={errorOf(name)}
       help={t(`help.${name}`)}
-      example={t(`examples.${name}`)}
+      example={name === "type" ? t("examples.type") : undefined}
       helpLabel={t("helpMore", { field: t(`fields.${name}`) })}
       exampleLabel={t("exampleWord")}
     >
@@ -67,24 +69,13 @@ export function SettingsFields({
         {select(
           "type",
           typeof type === "string" ? type : draft.type,
-          withSaved(types, saved.type).map((value) => ({ value, label: value })),
+          withSaved(types, saved.type).map((value) => ({ value, label: typeWords(value) })),
           (value) => {
             ai.edited("type");
             onChange({ ...draft, type: value });
           },
         )}
       </AiField>
-      {select(
-        "email_template",
-        draft.emailTemplate ?? DEFAULT_DESIGN,
-        [
-          { value: DEFAULT_DESIGN, label: t("versions.defaultDesign") },
-          ...withSaved(designs, saved.emailTemplate).map((value) => ({ value, label: value })),
-        ],
-        (value) => {
-          onChange({ ...draft, emailTemplate: value === DEFAULT_DESIGN ? null : value });
-        },
-      )}
       <AiField ai={ai} name="required_send_email" label={sendEmail}>
         <div className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-sm font-semibold">
@@ -104,6 +95,22 @@ export function SettingsFields({
           />
         </div>
       </AiField>
+      <Fold title={t("versions.more")} defaultOpen={errorOf("email_template") !== undefined}>
+        {select(
+          "email_template",
+          draft.emailTemplate ?? DEFAULT_DESIGN,
+          [
+            { value: DEFAULT_DESIGN, label: t("versions.defaultDesign") },
+            ...withSaved(designs, saved.emailTemplate).map((value) => ({
+              value,
+              label: designWords(value),
+            })),
+          ],
+          (value) => {
+            onChange({ ...draft, emailTemplate: value === DEFAULT_DESIGN ? null : value });
+          },
+        )}
+      </Fold>
     </>
   );
 }

@@ -6,7 +6,10 @@ import { resetTenshiForTests, tenshi } from "./server";
 
 const cookieSet = vi.fn();
 let cookiesFail = false;
+let sent: Headers | null = null;
 vi.mock("next/headers", () => ({
+  headers: () =>
+    sent === null ? Promise.reject(new Error("outside a request")) : Promise.resolve(sent),
   cookies: () =>
     cookiesFail
       ? Promise.reject(new Error("outside a request"))
@@ -19,6 +22,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   cookiesFail = false;
+  sent = null;
 });
 
 const stubBackend = (status: number, data: unknown, headers: Record<string, string> = {}) => {
@@ -41,6 +45,27 @@ describe("tenshi()", () => {
     for (const [name, value] of Object.entries(productionEnv())) vi.stubEnv(name, value);
     const client = tenshi();
     expect(tenshi()).toBe(client);
+  });
+
+  it("a call of a person carries their IP and their browser, never the ones of this server", async () => {
+    stubBackend(200, {});
+    sent = new Headers({
+      "x-forwarded-for": "203.0.113.7",
+      "user-agent": "Mozilla/5.0 Firefox/140.0",
+    });
+    await tenshi().request({ path: "/me/sessions", accessToken: "token" });
+    const headersOf = (call: number) =>
+      (vi.mocked(fetch).mock.calls[call]?.[1] as { headers: Headers }).headers;
+    expect(headersOf(0).get("user-agent")).toBe("Mozilla/5.0 Firefox/140.0");
+    expect(headersOf(0).get("x-client-ip") ?? headersOf(0).get("x-forwarded-for")).toBe(
+      "203.0.113.7",
+    );
+    // A public page is drawn once for everybody: it reads nothing of whoever opened it first
+    await tenshi().request({ path: "/public" });
+    expect(headersOf(1).get("user-agent")).toBeNull();
+    // Outside of a request there is nobody, and the call goes on
+    sent = null;
+    expect((await tenshi().request({ path: "/me/sessions", accessToken: "token" })).ok).toBe(true);
   });
 
   it("leaves a note for the browser when a call comes back 402 (any screen, one place)", async () => {

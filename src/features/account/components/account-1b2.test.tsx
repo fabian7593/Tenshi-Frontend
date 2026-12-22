@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("../actions/profile", () => ({
   changeEmailAction: actions.email,
+  cancelEmailChangeAction: vi.fn(),
   setNewsEmailsAction: actions.news,
 }));
 vi.mock("../actions/sessions", () => ({
@@ -36,14 +37,18 @@ const profile = {
 describe("EmailChangeForm", () => {
   it("asks for the new email and the current password and says a link was sent", async () => {
     actions.email.mockResolvedValue({ ok: true });
-    const { user } = renderIntl(<EmailChangeForm profile={profile} />);
+    const { user, rerender } = renderIntl(<EmailChangeForm profile={profile} />);
+    await user.click(screen.getByRole("button", { name: "Change the email" }));
     await user.type(screen.getByLabelText("New email"), "new@example.com");
     await user.type(screen.getByLabelText("Current password", { selector: "input" }), "secret");
     await user.click(screen.getByRole("button", { name: "Send the link" }));
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "We sent a link to the new address",
-    );
     expect(actions.email).toHaveBeenCalled();
+    // The page comes back with the change that waits: the form gives its place to what to do now
+    rerender(<EmailChangeForm profile={{ ...profile, pendingEmail: "new@example.com" }} />);
+    expect(screen.getByTestId("pending-email")).toHaveTextContent(
+      "We sent a link to new@example.com",
+    );
+    expect(screen.queryByLabelText("New email")).not.toBeInTheDocument();
   });
 
   it("shows the pending email", () => {
@@ -54,6 +59,7 @@ describe("EmailChangeForm", () => {
   it("puts a refusal beside its field", async () => {
     actions.email.mockResolvedValue({ fields: { newEmail: "emailInUse" } });
     const { user } = renderIntl(<EmailChangeForm profile={profile} />);
+    await user.click(screen.getByRole("button", { name: "Change the email" }));
     await user.type(screen.getByLabelText("New email"), "taken@example.com");
     await user.type(screen.getByLabelText("Current password", { selector: "input" }), "secret");
     await user.click(screen.getByRole("button", { name: "Send the link" }));

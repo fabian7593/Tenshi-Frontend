@@ -91,13 +91,14 @@ describe("a new notification", () => {
     expect(screen.queryByTestId("ai-complete")).toBeNull();
     expect(tab(/English/)).toHaveTextContent("(required)");
     expect(tab(/Español/)).toHaveTextContent("(optional)");
-    await user.type(box("Code"), "luna_welcome");
+    // Nobody writes a code: it comes from the subject, and only who programs the project looks at it
+    expect(screen.getByLabelText("Name in the code")).not.toBeVisible();
     await user.type(box("Subject"), " Welcome ");
     await user.type(box("Email message"), "Hello");
     await user.click(press("Create"));
     expect(mocks.save).toHaveBeenCalledWith({
       isNew: true,
-      code: "luna_welcome",
+      code: null,
       sharedId: null,
       settings: { type: "GENERAL", email_template: null, required_send_email: false },
       versions: [
@@ -128,7 +129,6 @@ describe("a new notification", () => {
     expect(press("Create")).toBeDisabled();
 
     await user.click(press("Accept all"));
-    await user.type(box("Code"), "luna_welcome");
     await user.click(press("Create"));
     const sent = mocks.save.mock.calls[0]?.[0] as {
       settings: unknown;
@@ -144,17 +144,17 @@ describe("a new notification", () => {
   it("opens the language that was refused, and goes on with the rest", async () => {
     mocks.save.mockResolvedValueOnce({
       saved: ["en"],
+      code: "welcome_to_panaderia_luna",
       failure: { language: "es", state: { ok: false, fields: { email_message: "required" } } },
     });
     const { user } = show();
     await propose(user);
     await user.click(press("Accept all"));
-    await user.type(box("Code"), "luna_welcome");
     await user.click(press("Create"));
     expect(await screen.findByText(/Saved: English/)).toBeInTheDocument();
     expect(tab(/Español/)).toHaveAttribute("aria-selected", "true");
     expect(box("Email message")).toHaveAttribute("aria-invalid", "true");
-    expect(box("Code")).toBeDisabled();
+    expect(screen.getByLabelText("Name in the code")).toBeDisabled();
     await waitFor(() => {
       expect(press("Save the rest")).toBeEnabled();
     });
@@ -162,6 +162,8 @@ describe("a new notification", () => {
     expect(mocks.save).toHaveBeenLastCalledWith(
       expect.objectContaining({
         isNew: false,
+        // The same notification, not another one with the next name
+        code: "welcome_to_panaderia_luna",
         settings: null,
         versions: [expect.objectContaining({ language: "es" })],
       }),

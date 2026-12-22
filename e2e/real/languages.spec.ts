@@ -61,7 +61,7 @@ test.describe("an account in Portuguese", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
     await page.getByLabel("Nome", { exact: true }).fill("Paula");
     await page.getByLabel("Sobrenome").fill("Pessoa");
-    await page.getByLabel("E-mail").fill(email);
+    await page.getByLabel("E-mail", { exact: true }).fill(email);
     await page.getByLabel("Senha", { exact: true }).fill(TEST_PASSWORD);
     await page.getByLabel(/Aceito os termos de serviço/).check();
     await page.getByLabel(/Aceito a política de privacidade/).check();
@@ -73,7 +73,7 @@ test.describe("an account in Portuguese", () => {
     await expect(page.getByRole("heading", { name: "Sua conta está confirmada" })).toBeVisible();
 
     await open(page, "/sign-in");
-    await page.getByLabel("E-mail").fill(email);
+    await page.getByLabel("E-mail", { exact: true }).fill(email);
     await page.getByLabel("Senha", { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page).toHaveURL(/\/welcome$/);

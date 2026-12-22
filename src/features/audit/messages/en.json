@@ -4,24 +4,250 @@
       "title": "Audit log"
     },
     "title": "Audit log",
-    "description": "What happened on the platform, and who did it.",
-    "search": "Search the log",
+    "description": "What happened on the platform and who did it. Press a line to see it whole.",
+    "search": "Search by a person's name or email",
     "from": "From",
     "to": "To",
-    "security": "Security",
-    "yes": "Yes",
-    "no": "No",
     "empty": {
-      "title": "Nothing in the log",
-      "body": "Nothing matches these filters."
+      "title": "Nothing yet",
+      "body": "What people do on the platform will appear here."
     },
     "columns": {
       "when": "When",
-      "action": "Action",
-      "entity": "Entity",
       "actor": "Who",
-      "security": "Security",
-      "ip": "IP"
+      "what": "What happened"
+    },
+    "topic": "About",
+    "topics": {
+      "access": "Sign-ins and security",
+      "accounts": "Accounts and privacy",
+      "roles": "Roles and permissions",
+      "companies": "Companies",
+      "money": "Plans, payments and credits",
+      "ai": "Artificial intelligence",
+      "platform": "Settings of the platform",
+      "data": "Other changes"
+    },
+    "nobody": "Nobody signed in",
+    "gone": "An account that no longer exists",
+    "role": "role: {role}",
+    "details": "Details",
+    "ip": "From the internet address",
+    "close": "Close",
+    "technical": {
+      "title": "Technical details",
+      "action": "Event",
+      "on": "Record",
+      "request": "Request",
+      "changes": "What changed"
+    },
+    "reasons": {
+      "wrong_password": "Wrong password",
+      "unknown_account": "There is no account with that email",
+      "account_locked": "Account locked after many attempts",
+      "account_suspended": "Suspended account",
+      "account_not_confirmed": "Email not confirmed yet",
+      "wrong_two_factor_code": "Wrong second step code"
+    },
+    "actions": {
+      "user": {
+        "logged_in": "Signed in",
+        "login_failed": "Could not sign in",
+        "logged_out": "Signed out",
+        "two_factor_enabled": "Turned on the second step",
+        "two_factor_disabled": "Turned off the second step",
+        "password_changed": "Changed the password",
+        "registered": "Created their account",
+        "profile_updated": "Changed their profile",
+        "role_changed": "Changed the role",
+        "email_change_requested": "Asked to change the email",
+        "email_changed": "Changed the email",
+        "email_status_changed": "The state of an email address changed"
+      },
+      "session": {
+        "revoked": "Closed a session"
+      },
+      "oauth": {
+        "linked": "Connected another account to sign in",
+        "unlinked": "Disconnected another account"
+      },
+      "consent": {
+        "granted": "Accepted the terms or a permission",
+        "revoked": "Withdrew a permission"
+      },
+      "privacy": {
+        "data_exported": "Downloaded their data",
+        "account_deleted": "Deleted their account"
+      },
+      "role": {
+        "permissions_changed": "Changed what a role can do"
+      },
+      "module": {
+        "enabled": "Turned on a part of the app",
+        "disabled": "Turned off a part of the app"
+      },
+      "config": {
+        "changed": "Changed the settings of the platform"
+      },
+      "cache": {
+        "cleared": "Emptied the cache"
+      },
+      "email": {
+        "announcement_sent": "Sent an announcement"
+      },
+      "payment": {
+        "succeeded": "Paid",
+        "failed": "A payment failed",
+        "refunded": "Refunded a payment",
+        "manual_approved": "Approved a payment by hand",
+        "manual_rejected": "Rejected a payment by hand",
+        "refund_resolved": "Closed a pending refund"
+      },
+      "payment_method": {
+        "added": "Added a payment method",
+        "removed": "Removed a payment method",
+        "role_changed": "Changed which payment method is used",
+        "backup_charged": "Charged the backup payment method"
+      },
+      "receipt": {
+        "issued": "A receipt was issued"
+      },
+      "billing_details": {
+        "updated": "Changed the billing details"
+      },
+      "subscription": {
+        "activated": "Started a plan",
+        "renewed": "The plan was renewed",
+        "renewal_failed": "The plan could not be renewed",
+        "past_due": "The payment of the plan is late",
+        "canceled": "Canceled the plan",
+        "resumed": "Kept the plan",
+        "changed": "Changed plan",
+        "change_canceled": "Canceled a change of plan",
+        "expired": "The plan ended",
+        "provider_changed": "Moved the plan to another payment company"
+      },
+      "coupon": {
+        "redeemed": "Used a coupon"
+      },
+      "credits": {
+        "adjusted": "Adjusted credits"
+      },
+      "organization": {
+        "created": "Created a company",
+        "updated": "Changed the details of a company",
+        "closed": "The company was closed",
+        "closing_scheduled": "Asked to close a company",
+        "closing_canceled": "Canceled the closing of a company",
+        "member_added": "Joined a company",
+        "member_changed": "Changed a member",
+        "member_removed": "Removed a member",
+        "invitation_created": "Invited someone",
+        "invitation_accepted": "Accepted an invitation",
+        "invitation_revoked": "Canceled an invitation",
+        "invitation_resent": "Sent an invitation again",
+        "role_created": "Created a role in a company",
+        "role_updated": "Changed a role of a company",
+        "role_deleted": "Deleted a role of a company",
+        "role_reset": "Put a role of a company back as it was",
+        "switched": "Changed company",
+        "ownership_transferred": "Handed over a company",
+        "client_created": "Created a client of an agency",
+        "client_entered": "Entered a client of the agency",
+        "client_paused": "A client of the agency was paused",
+        "client_resumed": "A client of the agency is back",
+        "client_transferred": "Handed over a client of the agency",
+        "client_assignment_changed": "Changed who works with a client",
+        "agency_rule_changed": "Changed what the agency team does in its clients",
+        "agency_access_changed": "Changed the access of an agency",
+        "domain_verified": "The web address of a company is ready",
+        "domain_failed": "The web address of a company stopped working",
+        "suspended": "Suspended a company",
+        "reactivated": "Reactivated a company",
+        "support_started": "Entered a company to help",
+        "support_ended": "Finished helping a company",
+        "plan_fit_enforced": "What did not fit the plan was paused"
+      },
+      "tenant": {
+        "bypassed": "A task of the platform worked across companies"
+      },
+      "ai_prompt": {
+        "integrity_failed": "The instructions of the AI were changed from outside"
+      },
+      "ai": {
+        "guardrail_blocked": "The AI stopped a message"
+      },
+      "rag_document": {
+        "ingested": "Added a source for the AI",
+        "downloaded": "Downloaded a source of the AI",
+        "sharing_changed": "Changed who sees a source of the AI"
+      },
+      "mcp": {
+        "tool_called": "A connected assistant used a tool",
+        "tool_denied": "A connected assistant was refused a tool"
+      },
+      "customer_chat": {
+        "key_rotated": "Renewed the key of the customer chat"
+      }
+    },
+    "verbs": {
+      "created": "Created: {thing}",
+      "updated": "Changed: {thing}",
+      "company_updated": "Changed: {thing}",
+      "deleted": "Deleted: {thing}",
+      "archived": "Archived: {thing}",
+      "published": "Published: {thing}",
+      "activated": "Activated: {thing}",
+      "rolled_back": "Went back to an earlier version: {thing}",
+      "started": "Started: {thing}",
+      "continued": "Continued: {thing}",
+      "canceled": "Canceled: {thing}",
+      "closed": "Closed: {thing}",
+      "paused": "Paused: {thing}",
+      "resumed": "Resumed: {thing}",
+      "shared": "Shared: {thing}",
+      "synced": "Updated its tools: {thing}",
+      "experiment_started": "Started a test: {thing}",
+      "experiment_stopped": "Ended a test: {thing}",
+      "exam_started": "Started an exam: {thing}",
+      "reindex_started": "Prepared again: {thing}",
+      "conversation_deleted": "Deleted a conversation: {thing}"
+    },
+    "things": {
+      "user": "account",
+      "role": "role",
+      "organization": "company",
+      "notification": "text of a notice",
+      "user_notification": "notice",
+      "plan": "plan",
+      "plan_price": "price of a plan",
+      "coupon": "coupon",
+      "subscription": "subscription",
+      "credit_pack": "credit pack",
+      "credit_action_price": "price of an action in credits",
+      "ai_credit_rate": "credit rate of a model",
+      "ai_prompt": "instructions of the AI",
+      "ai_prompt_version": "version of the instructions of the AI",
+      "ai_instructions": "instructions of the chat",
+      "ai_rules": "rules of the AI",
+      "ai_knowledge": "what the AI knows",
+      "ai_memory": "memory of the AI",
+      "ai_model": "model of the AI",
+      "ai_run": "task of an agent",
+      "ai_task": "task of the AI",
+      "ai_conversation": "conversation",
+      "rag_document": "source of the AI",
+      "embeddings": "search by meaning",
+      "mcp_server": "server of tools",
+      "customer_chat": "chat for customers",
+      "report_dashboard": "dashboard",
+      "schedule": "scheduled task",
+      "upload": "file",
+      "document": "document",
+      "semantic_note": "note",
+      "webhook_endpoint": "automatic notice to another system",
+      "unit_dynamic_central": "list of options",
+      "consent": "permission"
     }
   }
 }

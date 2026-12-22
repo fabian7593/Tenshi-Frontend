@@ -4,24 +4,250 @@
       "title": "監査ログ"
     },
     "title": "監査ログ",
-    "description": "プラットフォームで何が起きたか、誰が行ったかの記録です。",
-    "search": "ログを検索",
+    "description": "プラットフォームで起きたことと、それを行った人の記録です。行を押すと詳細が表示されます。",
+    "search": "名前またはメールで人を検索",
     "from": "開始日",
     "to": "終了日",
-    "security": "セキュリティ",
-    "yes": "はい",
-    "no": "いいえ",
     "empty": {
-      "title": "ログはありません",
-      "body": "フィルターに一致するものがありません。"
+      "title": "まだ記録はありません",
+      "body": "プラットフォームでの操作がここに表示されます。"
     },
     "columns": {
       "when": "日時",
-      "action": "操作",
-      "entity": "対象",
       "actor": "実行者",
-      "security": "セキュリティ",
-      "ip": "IP"
+      "what": "内容"
+    },
+    "topic": "種類",
+    "topics": {
+      "access": "ログインとセキュリティ",
+      "accounts": "アカウントとプライバシー",
+      "roles": "ロールと権限",
+      "companies": "会社",
+      "money": "プラン・支払い・クレジット",
+      "ai": "AI",
+      "platform": "プラットフォームの設定",
+      "data": "その他の変更"
+    },
+    "nobody": "ログインなし",
+    "gone": "削除されたアカウント",
+    "role": "ロール: {role}",
+    "details": "詳細",
+    "ip": "接続元のインターネットアドレス",
+    "close": "閉じる",
+    "technical": {
+      "title": "技術的な詳細",
+      "action": "イベント",
+      "on": "レコード",
+      "request": "リクエスト",
+      "changes": "変更内容"
+    },
+    "reasons": {
+      "wrong_password": "パスワードが違います",
+      "unknown_account": "そのメールのアカウントはありません",
+      "account_locked": "試行回数超過でロック中",
+      "account_suspended": "停止中のアカウント",
+      "account_not_confirmed": "メール未確認",
+      "wrong_two_factor_code": "2段階認証コードが違います"
+    },
+    "actions": {
+      "user": {
+        "logged_in": "ログインしました",
+        "login_failed": "ログインできませんでした",
+        "logged_out": "ログアウトしました",
+        "two_factor_enabled": "2段階認証を有効にしました",
+        "two_factor_disabled": "2段階認証を無効にしました",
+        "password_changed": "パスワードを変更しました",
+        "registered": "アカウントを作成しました",
+        "profile_updated": "プロフィールを変更しました",
+        "role_changed": "ロールを変更しました",
+        "email_change_requested": "メールの変更を申請しました",
+        "email_changed": "メールを変更しました",
+        "email_status_changed": "メールの状態が変わりました"
+      },
+      "session": {
+        "revoked": "セッションを終了しました"
+      },
+      "oauth": {
+        "linked": "ログイン用の外部アカウントを接続しました",
+        "unlinked": "外部アカウントの接続を解除しました"
+      },
+      "consent": {
+        "granted": "規約または許可に同意しました",
+        "revoked": "許可を取り消しました"
+      },
+      "privacy": {
+        "data_exported": "自分のデータをダウンロードしました",
+        "account_deleted": "アカウントを削除しました"
+      },
+      "role": {
+        "permissions_changed": "ロールの権限を変更しました"
+      },
+      "module": {
+        "enabled": "機能をオンにしました",
+        "disabled": "機能をオフにしました"
+      },
+      "config": {
+        "changed": "プラットフォームの設定を変更しました"
+      },
+      "cache": {
+        "cleared": "キャッシュを消去しました"
+      },
+      "email": {
+        "announcement_sent": "お知らせを送信しました"
+      },
+      "payment": {
+        "succeeded": "支払いました",
+        "failed": "支払いに失敗しました",
+        "refunded": "支払いを返金しました",
+        "manual_approved": "支払いを手動で承認しました",
+        "manual_rejected": "支払いを手動で却下しました",
+        "refund_resolved": "保留中の返金を処理しました"
+      },
+      "payment_method": {
+        "added": "支払い方法を追加しました",
+        "removed": "支払い方法を削除しました",
+        "role_changed": "使用する支払い方法を変更しました",
+        "backup_charged": "予備の支払い方法に請求しました"
+      },
+      "receipt": {
+        "issued": "領収書を発行しました"
+      },
+      "billing_details": {
+        "updated": "請求先情報を変更しました"
+      },
+      "subscription": {
+        "activated": "プランを開始しました",
+        "renewed": "プランが更新されました",
+        "renewal_failed": "プランを更新できませんでした",
+        "past_due": "プランの支払いが遅れています",
+        "canceled": "プランを解約しました",
+        "resumed": "プランを再開しました",
+        "changed": "プランを変更しました",
+        "change_canceled": "プラン変更を取り消しました",
+        "expired": "プランが終了しました",
+        "provider_changed": "プランの決済会社を変更しました"
+      },
+      "coupon": {
+        "redeemed": "クーポンを使用しました"
+      },
+      "credits": {
+        "adjusted": "クレジットを調整しました"
+      },
+      "organization": {
+        "created": "会社を作成しました",
+        "updated": "会社の情報を変更しました",
+        "closed": "会社を閉鎖しました",
+        "closing_scheduled": "会社の閉鎖を予定しました",
+        "closing_canceled": "会社の閉鎖を取り消しました",
+        "member_added": "会社に参加しました",
+        "member_changed": "メンバーを変更しました",
+        "member_removed": "メンバーを外しました",
+        "invitation_created": "招待しました",
+        "invitation_accepted": "招待を承諾しました",
+        "invitation_revoked": "招待を取り消しました",
+        "invitation_resent": "招待を再送しました",
+        "role_created": "会社のロールを作成しました",
+        "role_updated": "会社のロールを変更しました",
+        "role_deleted": "会社のロールを削除しました",
+        "role_reset": "会社のロールを元に戻しました",
+        "switched": "会社を切り替えました",
+        "ownership_transferred": "会社のオーナーを引き継ぎました",
+        "client_created": "代理店の顧客を作成しました",
+        "client_entered": "代理店の顧客に入りました",
+        "client_paused": "代理店の顧客を一時停止しました",
+        "client_resumed": "代理店の顧客を再開しました",
+        "client_transferred": "代理店の顧客を引き渡しました",
+        "client_assignment_changed": "顧客の担当者を変更しました",
+        "agency_rule_changed": "代理店チームの権限を変更しました",
+        "agency_access_changed": "代理店のアクセスを変更しました",
+        "domain_verified": "会社のWebアドレスが使えるようになりました",
+        "domain_failed": "会社のWebアドレスが使えなくなりました",
+        "suspended": "会社を停止しました",
+        "reactivated": "会社を再開しました",
+        "support_started": "サポートのため会社に入りました",
+        "support_ended": "会社のサポートを終えました",
+        "plan_fit_enforced": "プランに収まらない分を一時停止しました"
+      },
+      "tenant": {
+        "bypassed": "プラットフォームの処理が複数の会社を対象にしました"
+      },
+      "ai_prompt": {
+        "integrity_failed": "AIの指示が外部から変更されました"
+      },
+      "ai": {
+        "guardrail_blocked": "AIがメッセージを止めました"
+      },
+      "rag_document": {
+        "ingested": "AIの情報源を追加しました",
+        "downloaded": "AIの情報源をダウンロードしました",
+        "sharing_changed": "AIの情報源の公開範囲を変更しました"
+      },
+      "mcp": {
+        "tool_called": "接続中のアシスタントがツールを使いました",
+        "tool_denied": "接続中のアシスタントのツール使用を拒否しました"
+      },
+      "customer_chat": {
+        "key_rotated": "顧客向けチャットのキーを更新しました"
+      }
+    },
+    "verbs": {
+      "created": "作成しました: {thing}",
+      "updated": "変更しました: {thing}",
+      "company_updated": "変更しました: {thing}",
+      "deleted": "削除しました: {thing}",
+      "archived": "アーカイブしました: {thing}",
+      "published": "公開しました: {thing}",
+      "activated": "有効にしました: {thing}",
+      "rolled_back": "以前の版に戻しました: {thing}",
+      "started": "開始しました: {thing}",
+      "continued": "続行しました: {thing}",
+      "canceled": "中止しました: {thing}",
+      "closed": "終了しました: {thing}",
+      "paused": "一時停止しました: {thing}",
+      "resumed": "再開しました: {thing}",
+      "shared": "共有しました: {thing}",
+      "synced": "ツールを更新しました: {thing}",
+      "experiment_started": "テストを開始しました: {thing}",
+      "experiment_stopped": "テストを終了しました: {thing}",
+      "exam_started": "評価を開始しました: {thing}",
+      "reindex_started": "再作成を開始しました: {thing}",
+      "conversation_deleted": "会話を削除しました: {thing}"
+    },
+    "things": {
+      "user": "アカウント",
+      "role": "ロール",
+      "organization": "会社",
+      "notification": "通知の文面",
+      "user_notification": "通知",
+      "plan": "プラン",
+      "plan_price": "プランの価格",
+      "coupon": "クーポン",
+      "subscription": "サブスクリプション",
+      "credit_pack": "クレジットパック",
+      "credit_action_price": "操作のクレジット価格",
+      "ai_credit_rate": "モデルのクレジット単価",
+      "ai_prompt": "AIの指示",
+      "ai_prompt_version": "AIの指示の版",
+      "ai_instructions": "チャットの指示",
+      "ai_rules": "AIのルール",
+      "ai_knowledge": "AIの知識",
+      "ai_memory": "AIの記憶",
+      "ai_model": "AIモデル",
+      "ai_run": "エージェントの作業",
+      "ai_task": "AIのタスク",
+      "ai_conversation": "会話",
+      "rag_document": "AIの情報源",
+      "embeddings": "意味検索",
+      "mcp_server": "ツールサーバー",
+      "customer_chat": "顧客向けチャット",
+      "report_dashboard": "ダッシュボード",
+      "schedule": "予定タスク",
+      "upload": "ファイル",
+      "document": "ドキュメント",
+      "semantic_note": "メモ",
+      "webhook_endpoint": "他システムへの自動通知",
+      "unit_dynamic_central": "選択肢リスト",
+      "consent": "許可"
     }
   }
 }

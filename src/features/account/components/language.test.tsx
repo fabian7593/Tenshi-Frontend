@@ -69,23 +69,9 @@ describe("the language in Preferences", () => {
 });
 
 describe("the language of the profile", () => {
-  it("keeps a language the web has no texts for", async () => {
-    const { user } = renderIntl(
-      <ProfileForm profile={{ ...profile, language: "fr" }} locales={["en", "es"]} />,
-    );
-    await user.click(screen.getByRole("combobox", { name: "Language" }));
-    expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
-      "English",
-      "Español",
-      "fr",
-    ]);
-  });
-
-  it("with one language is not shown, and saving keeps the one of the account", () => {
-    const { container } = renderIntl(
-      <ProfileForm profile={{ ...profile, language: "ja" }} locales={["en"]} />,
-    );
+  it("is not here a second time: Preferences changes it, and saving the profile does not send it", () => {
+    const { container } = renderIntl(<ProfileForm profile={{ ...profile, language: "ja" }} />);
     expect(screen.queryByRole("combobox", { name: "Language" })).toBeNull();
-    expect(container.querySelector('input[name="language"]')).toHaveValue("ja");
+    expect(container.querySelector('input[name="language"]')).toBeNull();
   });
 });

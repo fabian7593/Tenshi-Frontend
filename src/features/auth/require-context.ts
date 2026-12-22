@@ -3,7 +3,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { RETURN_TO_HEADER } from "@/lib/security/nonce";
 import { readSession, requireContext as requireContextWith } from "@/lib/session/server";
-import { gateAddress, gateCovers, pathOfRequest } from "./consent-gate-rules";
+import { needsCompany } from "@/lib/session/context";
+import {
+  WELCOME_PATH,
+  companyGateCovers,
+  gateAddress,
+  gateCovers,
+  pathOfRequest,
+} from "./consent-gate-rules";
 import { currentCompanySite } from "@/features/site/server";
 import { loadGuestContext, loadSessionContext } from "./dal/site-access";
 
@@ -14,12 +21,19 @@ import { loadGuestContext, loadSessionContext } from "./dal/site-access";
  * required consent is missing, a page of the app does not run (so its data is neither read nor sent) and the person goes
  * to `/accept-terms`. The path comes from the header the proxy writes (the browser cannot set it). Every page of the
  * shell calls it, directly or through `openPage` (a test checks it).
+ *
+ * The same way, an account that works in no company yet (multi mode) reaches its whole account, and the rest of the app
+ * waits behind `/welcome`, where it creates one or joins one.
  */
 export async function requireContext() {
   const found = await requireFrameContext();
-  if (found.context.consentsMissing.length === 0) return found;
+  const missingConsent = found.context.consentsMissing.length > 0;
+  const noCompany = needsCompany(found.context);
+  if (!missingConsent && !noCompany) return found;
   const requested = (await headers()).get(RETURN_TO_HEADER);
-  if (gateCovers(pathOfRequest(requested))) return redirect(gateAddress(requested));
+  const path = pathOfRequest(requested);
+  if (missingConsent && gateCovers(path)) return redirect(gateAddress(requested));
+  if (noCompany && companyGateCovers(path)) return redirect(WELCOME_PATH);
   return found;
 }
 

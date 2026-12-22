@@ -33,7 +33,7 @@ export async function submitSignIn(
   email: string,
   password = TEST_PASSWORD,
 ): Promise<void> {
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }

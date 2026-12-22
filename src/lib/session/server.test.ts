@@ -85,6 +85,26 @@ describe("requireContext", () => {
     await expect(requireContext(loader)).rejects.toThrow("REDIRECT /sign-in?returnTo=%2Fapp");
   });
 
+  it("tells the person why their session was closed, and keeps the page they asked for", async () => {
+    login(productionEnv());
+    const closed = (reason: string) => () =>
+      Promise.resolve({
+        ok: false as const,
+        error: { kind: "http", status: 401, body: { success: false, data: { reason } } },
+      });
+    await expect(requireContext(closed("session_closed_by_admin"))).rejects.toThrow(
+      "REDIRECT /sign-in?ended=session_closed_by_admin",
+    );
+    requestHeaders.set("x-tenshi-return-to", "/account");
+    await expect(requireContext(closed("password_changed"))).rejects.toThrow(
+      "REDIRECT /sign-in?returnTo=%2Faccount&ended=password_changed",
+    );
+    // A reason the web does not know says nothing
+    await expect(requireContext(closed("anything"))).rejects.toThrow(
+      /^REDIRECT \/sign-in\?returnTo=%2Faccount$/,
+    );
+  });
+
   it("tells the person why when the company or the client space ended under them", async () => {
     login(productionEnv());
     const refused = (status: number, reason: string) => () =>

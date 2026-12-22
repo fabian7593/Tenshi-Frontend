@@ -8,6 +8,7 @@ import { getConfig } from "@/lib/config/server";
 import { clientIpFrom } from "@/lib/security/client-ip";
 import { safeReturnTo } from "@/lib/security/return-to";
 import { planIntentFrom, type PlanIntent } from "@/lib/session/plan-intent";
+import { landingPath } from "@/lib/session";
 import { readPlanIntent } from "@/lib/session/write";
 import { loadPublicPlans } from "@/features/billing/server";
 import {
@@ -37,7 +38,8 @@ export async function AcceptTermsPage({
 }) {
   const { context } = await requireContext();
   const raw = (await searchParams).returnTo;
-  const returnTo = safeReturnTo(Array.isArray(raw) ? raw[0] : raw);
+  // Without a page asked for, everybody goes to their own start page
+  const returnTo = safeReturnTo(Array.isArray(raw) ? raw[0] : raw, landingPath(context));
   if (context.consentsMissing.length === 0) return redirect(returnTo);
   return (
     <ConsentGate

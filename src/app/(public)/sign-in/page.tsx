@@ -5,6 +5,7 @@ import { loadFeatures } from "@/features/auth/server";
 import { currentCompanySite } from "@/features/site/server";
 import { oauthErrorCode } from "@/lib/config/oauth";
 import { safeReturnTo } from "@/lib/security/return-to";
+import { isSessionEndNotice } from "@/lib/session/payload";
 import { planIntentFrom } from "@/lib/session/plan-intent";
 import { publicPage } from "@/lib/site";
 
@@ -28,6 +29,7 @@ export default async function SignInPage({
     left?: string;
     transferred?: string;
     support?: string;
+    ended?: string;
     access?: string;
     plan?: string;
     price?: string;
@@ -48,6 +50,7 @@ export default async function SignInPage({
         emailChanged: emailChanged !== undefined,
         left: left !== undefined,
         transferred: transferred !== undefined,
+        ended: isSessionEndNotice(query.ended) ? query.ended : undefined,
         support:
           support === "ended" ||
           support === "suspended" ||

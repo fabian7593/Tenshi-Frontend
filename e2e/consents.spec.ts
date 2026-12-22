@@ -33,9 +33,9 @@ const overflow = (page: Page) =>
 const boxes = (page: Page) => page.locator('input[name^="consent_"]');
 
 async function fillRegister(page: Page, email: string): Promise<void> {
-  await page.getByLabel("First name").fill("Ana");
-  await page.getByLabel("Last name").fill("Client");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("First name", { exact: true }).fill("Ana");
+  await page.getByLabel("Last name", { exact: true }).fill("Client");
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
 }
 

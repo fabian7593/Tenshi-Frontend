@@ -29,6 +29,13 @@ de invitación (`/accept-invitation/<token>`) es la puerta: guarda el token en u
 dice el nombre de la empresa (`POST /public/invitation`). La web nunca compara códigos de rol: si puede crear una empresa y por qué no
 (`create_organization_denied`: `organization_limit` o `creation_not_allowed`) viene de `/me/context`.
 
+Una cuenta sin empresa (una cuenta nueva, o una persona de la plataforma con el rol de las cuentas nuevas) llega a toda su
+cuenta: perfil, seguridad y verificación en dos pasos, sesiones, preferencias, privacidad y borrar la cuenta. Arriba de
+cada página de la cuenta un aviso ofrece **Crear tu empresa** (o **Ver mis invitaciones** cuando no puede crear una), y los
+dos van a `/welcome`. Cualquier otra página de la app la manda a `/welcome`; el menú solo muestra su cuenta. Lo deciden las
+páginas (`requireContext`, como la puerta de los términos), nunca el layout del shell, que no se vuelve a dibujar de una
+página a otra.
+
 ## Pantallas de la fase 2a.2
 
 El área de la empresa es `/org`, con las pestañas **Miembros**, **Invitaciones**, **Roles** (2a.3, más abajo) y
@@ -114,7 +121,9 @@ Soporte», «El más bajo», siempre por debajo del tuyo, con la línea de a qui
 
 **Por qué un interruptor sale apagado.** Los permisos son los de la empresa (el alcance `organization`), agrupados por
 módulo, con el nombre y la descripción en tu idioma (un permiso sin textos muestra su clave). Los roles de la plataforma
-(`/platform/roles`) muestran los mismos nombres, con la clave al lado, porque quien los edita también lee el código. Nadie da un permiso que no
+(`/platform/roles`) muestran los mismos nombres, en dos partes: **En la plataforma** (alcanza toda la app, para tu equipo) y
+**Dentro de una empresa** (solo sirve dentro de una empresa a la que la persona pertenece). Su código sale del nombre y su lugar
+se elige en palabras («Debajo de Solo lectura, sobre Cliente»): nadie escribe un código ni un número. Nadie da un permiso que no
 tiene. Un permiso que no tienes sale con el interruptor apagado y la línea "No lo tienes, así que no puedes darlo". Si el
 rol ya lo tiene (alguien por encima de ti se lo dio), el interruptor sale encendido y puedes apagarlo, pero no volver a
 encenderlo: la línea dice "No lo tienes: puedes quitarlo, pero no volver a darlo", y su alcance no cambia. Quitar un

@@ -4,92 +4,61 @@
       "title": "通知"
     },
     "title": "通知",
-    "description": "平台发送的通知和邮件的文字。",
-    "search": "搜索",
-    "yes": "是",
-    "no": "否",
+    "description": "平台通过铃铛和邮件告诉用户的内容。大多会自动发出，你可以在这里修改文字。",
+    "search": "按内容搜索",
     "empty": {
-      "title": "这里还没有内容",
-      "body": "这里存放平台在铃铛和邮件中发送的文字。新建一条，或更改筛选条件。"
+      "title": "没有匹配的通知",
+      "body": "换个词试试，或清除筛选条件。"
     },
     "columns": {
-      "code": "代码",
-      "type": "类型",
-      "subject": "主题",
-      "language": "语言"
+      "type": "关于",
+      "title": "内容",
+      "channel": "送达方式",
+      "origin": "文字"
     },
     "fields": {
       "action_text": "按钮文字",
       "action_url": "按钮链接",
-      "another_message": "其他内容",
-      "code": "代码",
-      "created_date": "创建日期",
+      "another_message": "用于你自己界面的文字",
+      "code": "代码中的名称",
       "email_message": "邮件内容",
-      "email_template": "邮件模板",
-      "id": "ID",
-      "is_deleted": "已删除",
-      "language": "语言",
+      "email_template": "邮件设计",
       "notification_message": "应用内的内容",
       "required_send_email": "同时发送邮件",
       "subject": "主题",
-      "text_from_email_message_json": "使用 emailMessages.json 中的文字",
-      "type": "类型",
-      "is_system": "系统",
-      "customized": "内容已由你修改",
-      "editable": "内容可以修改"
+      "text_from_email_message_json": "使用项目代码中的文字",
+      "type": "关于什么"
     },
     "helpMore": "关于“{field}”的更多信息",
     "exampleWord": "示例",
     "help": {
-      "code": "此通知的唯一名称。系统用它来查找通知，因此不能重复。",
-      "type": "此通知所属的分组。列表来自配置：默认为 GENERAL、SYSTEM、SECURITY 和 BILLING。",
-      "subject": "通知的标题和邮件的主题行。可以直接写文字，也可以写 emailMessages.json 中某条消息的名称。",
-      "email_message": "邮件的正文。可以直接写文字，也可以写 emailMessages.json 中某条消息的名称。",
-      "another_message": "供你自己的页面使用的额外文字。不会用于邮件。",
-      "notification_message": "在应用中显示的文字。不会用于邮件。",
+      "code": "仅供项目开发者使用：发送时使用的名称。留空则根据主题生成，之后不能更改。",
+      "type": "对通知进行分组，便于在列表中查找。",
+      "subject": "铃铛中的标题和邮件主题。要简短：这是最先被看到的。",
+      "email_message": "邮件主题之后的正文。",
+      "another_message": "仅当你的项目有界面显示它时使用。铃铛和邮件不会用到。",
+      "notification_message": "铃铛中标题下方的文字。一句短话就够。",
       "required_send_email": "开启后，此通知也会通过邮件发送。",
-      "text_from_email_message_json": "开启时，邮件的主题和内容不取自此记录，而是按照随通知发送的名称，以收件人的语言在 emailMessages.json 中查找。关闭时，直接使用此处填写的主题和内容。",
-      "email_template": "要使用的邮件模板，不带 .html 扩展名。留空则使用默认模板。",
+      "text_from_email_message_json": "开启后，这里填写的内容不会使用，文字取自项目文件。除非开发者要求，否则请保持关闭。",
+      "email_template": "邮件的外观。默认设计几乎适用于所有情况。",
       "action_url": "点击通知或邮件中的按钮后前往的地址。",
-      "action_text": "邮件中按钮的文字。如果邮件没有按钮，请留空。",
-      "language": "此版本的语言。每个人收到的是用其语言编写的版本。",
-      "is_system": "是 = 平台需要它：你可以编辑文字，并且始终至少保留一个版本。",
-      "customized": "是 = 人们收到的是你写的内容。否 = 收到的是原始内容。",
-      "editable": "否 = 其内容来自你项目的代码。"
+      "action_text": "邮件中按钮的文字。如果邮件没有按钮，请留空。"
     },
     "examples": {
       "code": "welcome_user",
-      "type": "GENERAL",
+      "type": "付款与套餐",
       "subject": "欢迎使用本平台",
       "email_message": "你好，你的账户已准备就绪。",
       "another_message": "欢迎！你的账户已准备就绪。",
       "notification_message": "你的账户已准备就绪。",
-      "email_template": "notificationEmail",
       "action_url": "https://example.com/start",
-      "action_text": "开始使用",
-      "language": "zh-CN"
+      "action_text": "开始使用"
     },
     "new": "新建通知",
     "newDescription": "填写各项内容并保存。请用平台的默认语言编写文字。",
     "requiredNote": "标有 * 的为必填项。",
-    "editTitle": "编辑记录",
-    "detailTitle": "记录",
-    "emptyValue": "空",
-    "protected": "系统",
-    "detailDescription": "此记录保存的所有内容。",
-    "actions": {
-      "open": "打开",
-      "edit": "编辑"
-    },
     "form": {
       "create": "创建",
-      "save": "保存更改",
-      "cancel": "取消"
-    },
-    "delete": {
-      "action": "删除",
-      "title": "要删除此记录吗？",
-      "body": "它将从列表中移除。无法在此处撤销。",
       "cancel": "取消"
     },
     "errors": {
@@ -126,8 +95,8 @@
       "cancel": "取消",
       "deleted": "已删除版本：{language}",
       "more": "更多选项",
-      "sharedTitle": "所有语言都相同",
-      "sharedBody": "此处的更改适用于所有版本。",
+      "sharedTitle": "发送方式",
+      "sharedBody": "所有语言都相同。",
       "sharedSave": "保存",
       "sharedSaved": "已保存到所有版本",
       "defaultDesign": "默认设计",
@@ -141,7 +110,8 @@
       "otherLanguage": "此语言留空时，使用该语言的人会收到{language}版本。",
       "created": "通知已创建",
       "partly": "已保存：{languages}。下一个未能保存：请在此修改后再次点击按钮。",
-      "createRest": "保存其余部分"
+      "createRest": "保存其余部分",
+      "oneDescription": "修改内容并保存。"
     },
     "notice": {
       "description": "平台会自动发送此通知。可以保留原文，也可以写你自己的内容。",
@@ -200,10 +170,24 @@
       "none": "—",
       "type": {
         "GENERAL": "常规",
-        "SYSTEM": "系统",
+        "SYSTEM": "账户与公司",
         "SECURITY": "安全",
-        "BILLING": "账单"
+        "BILLING": "付款与套餐"
+      },
+      "app": "应用内",
+      "both": "应用内和邮件",
+      "origin": {
+        "original": "原始",
+        "customized": "已由你修改",
+        "own": "由你撰写"
       }
+    },
+    "readOnly": "你可以查看它。修改需要你的角色所没有的权限。",
+    "technical": {
+      "title": "技术详情",
+      "body": "项目开发者使用此名称来发送它。",
+      "copy": "复制名称",
+      "copied": "已复制"
     }
   }
 }

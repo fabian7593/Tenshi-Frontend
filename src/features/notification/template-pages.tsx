@@ -1,26 +1,23 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Badge, LoadError, PageHeader } from "@/components/ui";
+import { LoadError, PageHeader } from "@/components/ui";
 import { capabilityList } from "@/lib/capabilities";
 import { can } from "@/lib/session";
-import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
+import { parseTableState, type SearchParams } from "@/lib/table";
 import { aiOfferOf } from "@/features/ai-complete/server";
 import { loadCapabilities } from "@/features/auth/server";
 import { NoAccess, openPage, pageCrumbs } from "@/features/home";
 import { TEMPLATE_FORM } from "./ai-template";
-import { NotificationTable } from "./components/notification-table.generated";
+import { NoticeReader } from "./components/notice-reader";
+import { NoticesTable } from "./components/notices-table";
+import { TechnicalName } from "./components/technical-name";
 import { TemplateCreator } from "./components/template-creator";
 import { TemplateEditor } from "./components/template-editor";
-import {
-  NotificationDetailPage as RecordPage,
-  NotificationEditPage as RecordEditPage,
-  NotificationNewPage as RecordNewPage,
-} from "./crud-pages.generated";
 import { getNotification } from "./dal/notification.generated";
-import { listNotices, listVersions } from "./dal/versions";
-import { sampleTitle, withSample } from "./notice-rules";
-import { NOTIFICATION_TABLE } from "./schemas.generated";
-import { toTemplate, type TemplateView } from "./versions";
+import { listAllVersions, listVersions } from "./dal/versions";
+import { groupNotices, NOTICE_TABLE, pageOfNotices, typesOf } from "./notice-list";
+import { titleOf } from "./notice-rules";
+import { openingLanguage, toTemplate, type TemplateView } from "./versions";
 
 const LIST = "/platform/notification";
 const ID = /^[\w-]{1,100}$/;
@@ -31,15 +28,22 @@ async function activeLanguages(): Promise<string[]> {
 }
 
 /**
- * `/platform/notification`: the generated list, where a notice of the system shows its subject as a person reads it ("Your
+ * `/platform/notification`: one row per notification, in the language of the person, with the subject as it is read ("Your
  * Pro plan is active"), not the data it is made of (`{title}`).
  */
 export async function NotificationPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const access = await openPage(LIST);
   if (access === null) return <NoAccess />;
-  const t = await getTranslations("notification");
-  const state = parseTableState(await searchParams, NOTIFICATION_TABLE);
-  const list = await listNotices(access.session, toBackendQuery(state));
+  const [t, locale, [main = "en"], params, versions] = await Promise.all([
+    getTranslations("notification"),
+    getLocale(),
+    activeLanguages(),
+    searchParams,
+    listAllVersions(access.session),
+  ]);
+  const state = parseTableState(params, NOTICE_TABLE);
+  const all = versions.ok ? groupNotices(versions.value, locale, main) : [];
+  const { rows, total } = pageOfNotices(all, state, locale);
   return (
     <>
       <PageHeader
@@ -47,31 +51,19 @@ export async function NotificationPage({ searchParams }: { searchParams: Promise
         description={t("description")}
         crumbs={await pageCrumbs(LIST)}
       />
-      <NotificationTable
-        rows={
-          list.ok
-            ? list.value.rows.map((row) => ({
-                ...row,
-                subject: withSample(row.subject ?? "", row.variables ?? []),
-              }))
-            : []
-        }
-        total={list.ok ? list.value.total : 0}
+      <NoticesTable
+        rows={rows}
+        types={typesOf(all)}
+        total={total}
         state={state}
-        error={!list.ok}
-        can={{
-          create: can(access.context, "notification.create"),
-          update: can(access.context, "notification.update"),
-        }}
+        error={!versions.ok}
+        canCreate={can(access.context, "notification.create")}
       />
     </>
   );
 }
 
-/**
- * `/platform/notification/new`: one form for every active language, and "Complete with AI" where the platform has it. With
- * one language and without the AI it is the generated form.
- */
+/** `/platform/notification/new`: one form for every active language, and "Complete with AI" where the platform has it. */
 export async function NotificationNewPage() {
   const access = await openPage(LIST);
   if (access === null || !can(access.context, "notification.create")) return <NoAccess />;
@@ -79,7 +71,7 @@ export async function NotificationNewPage() {
     activeLanguages(),
     aiOfferOf(access.session, access.context, TEMPLATE_FORM),
   ]);
-  if (main === undefined || (others.length === 0 && offer?.kind !== "on")) return <RecordNewPage />;
+  if (main === undefined) return <LoadError />;
   const [t, capabilities] = await Promise.all([
     getTranslations("notification"),
     loadCapabilities(),
@@ -119,9 +111,8 @@ async function readTemplate(
 
 /**
  * `/platform/notification/[id]/edit`: the editor with one tab per active language, open on the language of the person who
- * reads, or on the one of the translation in the address. With one active language, a notification somebody wrote keeps the generated form; a notice of the system
- * opens here all the same, because only three of its texts may change. "Complete with AI" needs the editor too: it writes
- * in every language, and it is for the notifications somebody wrote.
+ * reads, or on the one of the translation in the address. "Complete with AI" is for the notifications somebody wrote: of a
+ * notice of the system only three texts may change.
  */
 export async function NotificationEditPage({ id }: { id: string }) {
   const access = await openPage(LIST);
@@ -133,14 +124,12 @@ export async function NotificationEditPage({ id }: { id: string }) {
   const offer = template.isNotice
     ? null
     : await aiOfferOf(access.session, access.context, TEMPLATE_FORM);
-  if (languages.length < 2 && !template.isNotice && offer?.kind !== "on")
-    return <RecordEditPage id={id} />;
   const [t, capabilities, locale] = await Promise.all([
     getTranslations("notification"),
     loadCapabilities(),
     getLocale(),
   ]);
-  const title = sampleTitle(template, locale) ?? template.code;
+  const title = titleOf(template, locale);
   const fixed = template.versions.every((version) => version.notice?.editable === false);
   return (
     <>
@@ -151,18 +140,12 @@ export async function NotificationEditPage({ id }: { id: string }) {
             ? "notice.fixedDescription"
             : template.isNotice
               ? "notice.description"
-              : "versions.description",
+              : languages.length < 2
+                ? "versions.oneDescription"
+                : "versions.description",
         )}
         crumbs={await pageCrumbs(LIST, title)}
       />
-      {template.isSystem ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="accent">{t("protected")}</Badge>
-          {title === template.code ? null : (
-            <span className="font-mono text-[13px] text-muted">{template.code}</span>
-          )}
-        </div>
-      ) : null}
       <TemplateEditor
         id={id}
         template={template}
@@ -175,20 +158,48 @@ export async function NotificationEditPage({ id }: { id: string }) {
           delete: can(access.context, "notification.delete"),
         }}
       />
+      <TechnicalName code={template.code} />
     </>
   );
 }
 
 /**
- * `/platform/notification/[id]`: who can edit goes straight to the editor when there is more than one language (one screen,
- * not two); who only reads sees the record.
+ * `/platform/notification/[id]`: who can edit gets the editor (one screen, not two); who only reads, what the notification
+ * says in their language.
  */
 export async function NotificationDetailPage({ id }: { id: string }) {
   const access = await openPage(LIST);
-  const edits = access !== null && can(access.context, "notification.update");
-  return edits && (await activeLanguages()).length > 1 ? (
-    <NotificationEditPage id={id} />
-  ) : (
-    <RecordPage id={id} />
+  if (access === null) return <NoAccess />;
+  if (can(access.context, "notification.update")) return <NotificationEditPage id={id} />;
+  const [locale, languages] = await Promise.all([getLocale(), activeLanguages()]);
+  const template = await readTemplate(access.session, id, languages);
+  if (template === "missing") notFound();
+  if (template === "failed") return <LoadError />;
+  const { versions } = template;
+  const language = openingLanguage(versions, id, locale);
+  const title = titleOf(template, locale);
+  return (
+    <>
+      <PageHeader title={title} crumbs={await pageCrumbs(LIST, title)} />
+      <NoticeReader
+        template={template}
+        version={versions.find((version) => version.language === language) ?? versions[0]}
+      />
+      <TechnicalName code={template.code} />
+    </>
   );
+}
+
+/** Title of the tab of the browser: the notification as it is read, or "New notification". */
+export async function NotificationTabTitle(
+  mode: "new" | "detail" | "edit",
+  id = "",
+): Promise<string> {
+  const t = await getTranslations("notification");
+  if (mode === "new") return `${t("new")} · ${t("title")}`;
+  const access = await openPage(LIST);
+  const template = access === null ? "missing" : await readTemplate(access.session, id, []);
+  return typeof template === "string"
+    ? t("title")
+    : `${titleOf(template, await getLocale())} · ${t("title")}`;
 }

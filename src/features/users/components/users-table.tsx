@@ -47,8 +47,11 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
   const status = useTranslations("users.status");
   const [pending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState<Pending>(null);
-  // A role the backend does not list (it is at or above the level of who asks) shows its code, in monospace
-  const roleName = (code: string) => roles.find((role) => role.code === code)?.name ?? null;
+  const [stopping, setStopping] = useState<Pending>(null);
+  /** The ones the person may change: never their own account nor somebody at their level or above. */
+  const manageable = (ids: readonly string[]) =>
+    ids.filter((id) => rows.find((row) => row.id === id)?.canManage === true);
+  const nameOf = (row: UserRow) => (row.fullName === "" ? row.email : row.fullName);
 
   const run = (
     action: () => Promise<{ ok?: boolean; backend?: ErrorView; error?: string }>,
@@ -85,14 +88,9 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
       id: "role",
       header: t("columns.role"),
       sortKey: "role_code",
-      cell: (row) => {
-        const name = roleName(row.roleCode);
-        return (
-          <Badge tone="violet" className={name === null ? "font-mono" : undefined}>
-            {name ?? row.roleCode}
-          </Badge>
-        );
-      },
+      cell: (row) => (
+        <Badge tone="violet">{row.roleName === "" ? t("noRole") : row.roleName}</Badge>
+      ),
     },
     {
       id: "status",
@@ -112,11 +110,16 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
     },
   ];
   const filters: DataFilter[] = [
-    {
-      id: "role_code",
-      label: t("columns.role"),
-      options: roles.map((role) => ({ value: role.code, label: role.name })),
-    },
+    // Without the permission to see the roles there is no list to choose from
+    ...(roles.length === 0
+      ? []
+      : [
+          {
+            id: "role_code",
+            label: t("columns.role"),
+            options: roles.map((role) => ({ value: role.code, label: role.name })),
+          },
+        ]),
     {
       id: "account_status",
       label: t("columns.status"),
@@ -164,20 +167,17 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
             <DropdownMenuItem asChild>
               <Link href={`/platform/users/${row.id}`}>{t("actions.open")}</Link>
             </DropdownMenuItem>
-            {can.update ? (
+            {can.update && row.canManage ? (
               <DropdownMenuItem
                 onSelect={() => {
-                  const active = row.status === "active";
-                  run(
-                    () => setStatusAction([row.id], !active),
-                    active ? t("deactivated") : t("activated"),
-                  );
+                  if (row.status === "active") setStopping({ ids: [row.id], label: nameOf(row) });
+                  else run(() => setStatusAction([row.id], true), t("activated"));
                 }}
               >
                 {row.status === "active" ? t("actions.deactivate") : t("actions.activate")}
               </DropdownMenuItem>
             ) : null}
-            {can.delete ? (
+            {can.delete && row.canManage ? (
               <DropdownMenuItem
                 danger
                 onSelect={() => {
@@ -189,47 +189,75 @@ export function UsersTable({ rows, total, state, roles, can, error }: UsersTable
             ) : null}
           </>
         )}
-        bulkActions={(ids, clear) => (
-          <>
-            {can.update ? (
-              <>
+        bulkActions={(selected, clear) => {
+          const ids = manageable(selected);
+          if (ids.length === 0)
+            return <span className="text-sm text-muted">{t("notManageable")}</span>;
+          return (
+            <>
+              {can.update ? (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={pending}
+                    onClick={() => {
+                      run(() => setStatusAction(ids, true), t("activated"));
+                      clear();
+                    }}
+                  >
+                    {t("actions.activate")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={pending}
+                    onClick={() => {
+                      setStopping({
+                        ids,
+                        label: rows
+                          .filter((row) => ids.includes(row.id))
+                          .map(nameOf)
+                          .join(", "),
+                      });
+                      clear();
+                    }}
+                  >
+                    {t("actions.deactivate")}
+                  </Button>
+                </>
+              ) : null}
+              {can.delete ? (
                 <Button
-                  variant="secondary"
+                  variant="danger"
                   size="sm"
-                  disabled={pending}
                   onClick={() => {
-                    run(() => setStatusAction(ids, true), t("activated"));
-                    clear();
+                    setDeleting({ ids, label: String(ids.length) });
                   }}
                 >
-                  {t("actions.activate")}
+                  {t("actions.delete")}
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => {
-                    run(() => setStatusAction(ids, false), t("deactivated"));
-                    clear();
-                  }}
-                >
-                  {t("actions.deactivate")}
-                </Button>
-              </>
-            ) : null}
-            {can.delete ? (
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => {
-                  setDeleting({ ids, label: String(ids.length) });
-                }}
-              >
-                {t("actions.delete")}
-              </Button>
-            ) : null}
-          </>
-        )}
+              ) : null}
+            </>
+          );
+        }}
+      />
+      <ConfirmDialog
+        open={stopping !== null}
+        onOpenChange={(open) => {
+          if (!open) setStopping(null);
+        }}
+        title={t("stop.title", { count: stopping?.ids.length ?? 0, name: stopping?.label ?? "" })}
+        description={t("stop.body")}
+        confirmLabel={t("actions.deactivate")}
+        cancelLabel={t("cancel")}
+        pending={pending}
+        onConfirm={() => {
+          const target = stopping;
+          if (target === null) return;
+          setStopping(null);
+          run(() => setStatusAction(target.ids, false), t("deactivated"));
+        }}
       />
       <ConfirmDialog
         open={deleting !== null}

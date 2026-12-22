@@ -71,6 +71,16 @@ export function sampleTitle(
   return (title ?? withSample(version.texts.subject, variables)).trim() || null;
 }
 
+/** The name of a notification for a person: its title with sample data, else its subject. Its code only when it has none. */
+export function titleOf(
+  template: Parameters<typeof sampleTitle>[0] & { code: string },
+  locale: string,
+): string {
+  const version =
+    template.versions.find((item) => item.language === locale) ?? template.versions[0];
+  return sampleTitle(template, locale) ?? (version?.texts.subject.trim() || template.code);
+}
+
 /** Puts `token` where the person was writing (over the selected text), and says where the cursor goes after it. */
 export function insertToken(
   text: string,

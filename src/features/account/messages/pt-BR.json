@@ -35,21 +35,23 @@
       "userName": "Nome de usuário",
       "phone": "Telefone",
       "save": "Salvar alterações",
-      "email": "E-mail",
-      "emailHint": "Para mudar, fale com o suporte.",
-      "userNameHint": "Não pode ser mudado aqui.",
-      "language": "Idioma",
-      "avatarUrl": "Link da foto",
-      "avatarUrlHint": "Um link que começa com https:// ou um caminho que começa com /. Deixe vazio para remover a foto."
+      "userNameHint": "Não é possível alterar.",
+      "avatarUrl": "Endereço web da foto",
+      "avatarUrlHint": "A foto já precisa estar na internet. Deixe em branco para removê-la.",
+      "more": "Adicionar uma foto"
     },
     "email": {
-      "title": "Mudar seu e-mail",
-      "description": "Enviamos um link para o novo endereço. A mudança acontece quando você o abre.",
+      "title": "E-mail",
       "newEmail": "Novo e-mail",
       "currentPassword": "Senha atual",
       "submit": "Enviar o link",
-      "sent": "Enviamos um link para o novo endereço. Abra-o para concluir a mudança.",
-      "pending": "Falta você confirmar {email}. Abra o link que enviamos para lá."
+      "pending": "Enviamos um link para {email}. Abra-o para concluir a alteração. Até lá, você continua entrando com o e-mail atual.",
+      "now": "Você entra com {email}. Os avisos também chegam lá.",
+      "change": "Alterar o e-mail",
+      "cancel": "Cancelar",
+      "cancelChange": "Cancelar a alteração",
+      "canceled": "A alteração foi cancelada. O link não funciona mais.",
+      "cancelFailed": "Não foi possível cancelar a alteração. Tente novamente."
     },
     "news": {
       "title": "Novidades",
@@ -107,20 +109,26 @@
       "limitOne": "Esta plataforma permite só uma sessão: quando você entra em outro lugar, esta é encerrada.",
       "limitMany": "Esta plataforma permite até {count} sessões: quando você passa disso, a mais antiga é encerrada.",
       "title": "Suas sessões",
-      "description": "Onde sua conta está conectada. Encerre as que você não reconhece.",
+      "description": "Os dispositivos onde sua conta está aberta. Encerre os que não reconhecer.",
       "none": "Nenhuma sessão",
       "current": "Esta sessão",
       "unknownDevice": "Dispositivo desconhecido",
       "lastActivity": "Última atividade: {when}",
       "close": "Encerrar",
       "closeOthers": "Encerrar todas as outras",
-      "closed": "Sessão encerrada.",
+      "closed": "Pronto: essa sessão foi encerrada.",
       "closeTitle": "Encerrar esta sessão?",
       "closeBody": "O dispositivo vai precisar entrar de novo.",
       "closeOthersTitle": "Encerrar todas as outras sessões?",
       "closeOthersBody": "Todos os dispositivos, menos este, vão precisar entrar de novo.",
       "closeConfirm": "Encerrar sessão",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "methods": {
+        "password": "Com a senha",
+        "switch": "Ao mudar de empresa"
+      },
+      "with": "Com {provider}",
+      "closeOthersConfirm": "Encerrar todas"
     },
     "connected": {
       "title": "Contas conectadas",
@@ -142,25 +150,29 @@
     },
     "privacy": {
       "export": {
-        "title": "Exportar meus dados",
-        "body": "Baixe tudo o que o aplicativo guarda sobre você, em um arquivo JSON.",
-        "action": "Baixar meus dados"
+        "title": "Baixar meus dados",
+        "body": "Um arquivo com tudo o que o app guarda sobre você: seu perfil, suas sessões e o que você aceitou.",
+        "action": "Baixar o arquivo"
       },
       "consents": {
-        "title": "Consentimentos",
-        "body": "O que você aceitou. Você pode mudar de ideia quando quiser.",
+        "title": "O que você aceitou",
+        "body": "Os textos que você aceitou para usar o app, e se quer novidades.",
         "terms": {
-          "title": "Termos de uso",
-          "body": "Regras para usar o serviço."
+          "title": "Termos de uso"
         },
         "privacy": {
-          "title": "Política de privacidade",
-          "body": "Como seus dados são tratados."
+          "title": "Política de privacidade"
         },
         "marketing": {
           "title": "Novidades e ofertas",
           "body": "E-mails sobre novidades. Opcional."
-        }
+        },
+        "accepted": "Aceito",
+        "acceptedOn": "Você aceitou em {date}",
+        "read": "Ler",
+        "readText": "Ler: {text}",
+        "newsElsewhere": "Você escolhe em Preferências.",
+        "newsGo": "Ir para Preferências"
       },
       "delete": {
         "sectionTitle": "Excluir minha conta",
@@ -179,7 +191,8 @@
     },
     "role": {
       "title": "Sua função",
-      "description": "Dela depende o que você pode ver e fazer aqui."
+      "description": "Dela depende o que você pode ver e fazer aqui.",
+      "everything": "Você dirige a plataforma: aqui pode ver e fazer tudo. Sempre fica pelo menos uma pessoa com esta função."
     },
     "notices": {
       "title": "O que receber",
@@ -193,8 +206,8 @@
       "failed": "Não foi possível salvar. Tente novamente.",
       "why": {
         "label": "Por que {topic} sempre chega por {channel}",
-        "security": "Um novo acesso ou uma senha alterada podem significar que outra pessoa entrou na sua conta, por isso esses emails sempre chegam.",
-        "payments": "Um pagamento que falha ou precisa de você pode parar o seu serviço, por isso sempre aparece no app. Você escolhe se também chega por email.",
+        "security": "Um novo acesso ou uma senha alterada podem significar que outra pessoa entrou na sua conta, por isso esses e-mails sempre chegam.",
+        "payments": "Um pagamento que falha ou precisa de você pode parar o seu serviço, por isso sempre aparece no app. Você escolhe se também chega por e-mail.",
         "plan": "Um plano que termina ou muda altera o que você pode usar, por isso sempre aparece no app.",
         "credits": "Créditos que acabam ou vencem param o que os usa, por isso sempre aparece no app.",
         "companies": "Uma mudança no seu acesso a uma empresa muda o que você pode ver e fazer, por isso sempre aparece no app.",
@@ -202,6 +215,56 @@
         "platform_ai": "Quando um provedor de IA para de funcionar, alguém da plataforma precisa agir, por isso sempre aparece no app.",
         "other": "Este aviso é importante para a sua conta, por isso sempre chega assim."
       }
+    },
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "firstName": {
+        "text": "Seu nome como os outros o veem: sua equipe e os e-mails que enviamos."
+      },
+      "phone": {
+        "text": "Opcional. Escolha o país e escreva o número; só quem administra as contas o vê.",
+        "example": "+55 11 91234 5678"
+      },
+      "userName": {
+        "text": "O nome curto da sua conta. Para entrar você usa o e-mail, não este nome."
+      },
+      "avatarUrl": {
+        "text": "Abra a foto no navegador, copie o endereço de cima e cole aqui.",
+        "example": "https://example.com/ana.png"
+      },
+      "newEmail": {
+        "text": "O e-mail com que você quer entrar a partir de agora. Você precisa conseguir abrir a caixa dele.",
+        "example": "ana@example.com"
+      },
+      "currentPassword": {
+        "text": "A que você usa hoje para entrar. Pedimos para ter certeza de que é você."
+      },
+      "newPassword": {
+        "text": "Longa e diferente das que você usa em outros sites. A lista abaixo diz o que ela precisa."
+      },
+      "language": {
+        "text": "O idioma das telas e dos e-mails que enviamos."
+      },
+      "theme": {
+        "text": "Tela clara ou escura. Com a opção do dispositivo, segue seu telefone ou computador."
+      },
+      "deletePassword": {
+        "text": "A que você usa para entrar. Se só entra com outro serviço, use um código do seu app."
+      },
+      "deleteCode": {
+        "text": "Os 6 dígitos que seu app de verificação mostra agora."
+      },
+      "code": {
+        "text": "Abra o app onde você salvou esta conta: ele mostra 6 dígitos que mudam a cada 30 segundos.",
+        "example": "482 913"
+      }
+    },
+    "noCompany": {
+      "create": "Você ainda não trabalha em nenhuma empresa. Crie a sua ou entre em uma com um convite.",
+      "createAction": "Criar sua empresa",
+      "wait": "Você ainda não trabalha em nenhuma empresa. Quando alguém convidar você, entre pelo link do e-mail.",
+      "waitAction": "Ver meus convites"
     }
   }
 }

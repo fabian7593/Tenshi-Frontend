@@ -19,7 +19,7 @@ export async function refreshPrices(page: Page): Promise<void> {
 
 /** Fills the sign-in form (English interface) and submits it. */
 export async function submitSignIn(page: Page, email: string, password: string): Promise<void> {
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }

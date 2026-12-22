@@ -74,9 +74,11 @@ The complete list, with the setting of each notice, is in the guide «Notificati
 
 ## The notifications of your platform
 
-Menu: **Notification**, in the platform. It needs `notification.get_all` to see the list, `notification.create` to add,
-`notification.update` to change and `notification.delete` to delete. Who can only see opens a page to read, without fields. A notification is a message with a **code** (for example
-`WELCOME`): your app sends it by that code, and each person receives the version of their language.
+Menu: **Notifications**, under **Operations** in the platform. It needs `notification.get_all` to see the list, `notification.create` to add,
+`notification.update` to change and `notification.delete` to delete. Who can only see opens a page to read, without fields. The list has **one row per notice**, in your language: what it says, what it is about, how it arrives (in the app,
+by email) and whether its text is the original one or yours; filter it by **What it is about** and **Text**. Each notice has a name
+in the code (for example `WELCOME`): your app sends it by that name and each person receives the version of their language. The
+screen keeps that name folded under **Name in the code**, and nobody types it: a new notice takes it from its subject.
 
 ### One version for each language
 
@@ -163,8 +165,8 @@ A notice whose text is written by the code of your project says so and has no fo
 
 ## Where to look in the code
 
-`src/features/notification` has the screens: the list and the form are generated (see the [generator](generator.md)) and the
-editor of versions is written by hand (`components/template-editor.tsx`, rules in `versions.ts`, its Server Actions in
+`src/features/notification` has the screens, written by hand: the list (`components/notices-table.tsx`, one row per notice with
+`notice-list.ts`), the new notice (`components/template-creator.tsx`) and the editor of versions (`components/template-editor.tsx`, rules in `versions.ts`, its Server Actions in
 `template-actions.ts`). A notice the platform sends by itself is drawn by `components/notice-panel.tsx`, with its rules in
 `notice-rules.ts`. The mocks are `e2e/mock-backend/notification-templates.ts` and `system-notices.ts`, and the browser tests are
 `e2e/notification-templates.spec.ts`, `e2e/system-notices.spec.ts` and `e2e/notifications.spec.ts`.

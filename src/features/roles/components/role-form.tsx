@@ -3,35 +3,101 @@
 import { submitKeeping } from "@/components/ui";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/api-error/use-error-text";
+import { useHelp } from "@/lib/i18n/use-help";
 import Link from "@/components/ui/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   Button,
   Card,
   CardContent,
   Checkbox,
   Field,
+  Fold,
   InlineAlert,
   Input,
+  Select,
   Textarea,
 } from "@/components/ui";
 import { createRoleAction, updateRoleAction } from "../actions/roles";
 import type { Role } from "../dal/roles";
+import type { Position } from "../level-rules";
 import type { RolesState } from "../schemas";
 
-/** Create a role, or edit the details of one (its code never changes). */
-export function RoleForm({ role, canManage }: { role?: Role; canManage: boolean }) {
+/**
+ * Create a role, or edit the details of one. Nobody types its code (it comes from the name and never changes) nor its
+ * level: the person picks the role it goes under.
+ */
+export function RoleForm({
+  role,
+  canManage,
+  positions,
+  superAdmin,
+  companies,
+}: {
+  role?: Role;
+  canManage: boolean;
+  /** The places the role can have (`positionsOf`), the highest first. */
+  positions: readonly Position[];
+  /** Only the super admin says which roles the companies may give. */
+  superAdmin: boolean;
+  /** The app has companies (multi-tenant). */
+  companies: boolean;
+}) {
   const t = useTranslations("roles");
+  const help = useHelp("roles.help");
   const errors = useErrorText();
   const [state, action, pending] = useActionState<RolesState, FormData>(
     role === undefined ? createRoleAction : updateRoleAction,
     {},
+  );
+  const [level, setLevel] = useState(
+    String(role?.level ?? positions.at(-2)?.level ?? positions[0]?.level ?? 10),
   );
   const error = (name: string) => {
     const code = state.fields?.[name];
     return code === undefined ? undefined : t(`fields.${code}`);
   };
   const locked = role?.systemKey === "super_admin" || !canManage;
+  // The roles Tenshi ships keep their place: the rest of the app counts on it
+  const canMove =
+    !locked && (role === undefined || role.systemKey === null) && positions.length > 0;
+  const place = (position: Position) =>
+    position.above === null
+      ? t("form.placeTop", { below: position.below ?? "" })
+      : position.below === null
+        ? t("form.placeBottom", { above: position.above })
+        : t("form.placeBetween", { above: position.above, below: position.below });
+  const more = (
+    <fieldset className="m-0 flex flex-col border-0 px-4 pb-4">
+      <legend className="sr-only">{t("form.options")}</legend>
+      <Checkbox
+        name="isDefault"
+        label={t("form.isDefault")}
+        hint={t("form.isDefaultHint")}
+        disabled={locked}
+        defaultChecked={role?.isDefault}
+      />
+      <Checkbox
+        name="isPublic"
+        label={t("form.isPublic")}
+        hint={t("form.isPublicHint")}
+        disabled={locked}
+        defaultChecked={role?.isPublic}
+      />
+      {companies && superAdmin ? (
+        <>
+          <input type="hidden" name="marksCompanies" value="on" />
+          <Checkbox
+            name="isOrgAssignable"
+            label={t("form.isOrgAssignable")}
+            hint={t("form.isOrgAssignableHint")}
+            disabled={locked}
+            defaultChecked={role?.isOrgAssignable}
+          />
+        </>
+      ) : null}
+    </fieldset>
+  );
   return (
     <Card>
       <CardContent>
@@ -42,24 +108,22 @@ export function RoleForm({ role, canManage }: { role?: Role; canManage: boolean 
               {errors.orElse(state.backend, t(`errors.${state.error}`))}
             </InlineAlert>
           )}
-          <Field label={t("form.code")} hint={t("form.codeHint")} error={error("code")}>
-            {(control) =>
-              role === undefined ? (
-                <Input {...control} name="code" autoCapitalize="none" spellCheck={false} />
-              ) : (
-                <>
-                  <Input {...control} value={role.code} readOnly />
-                  <input type="hidden" name="code" value={role.code} />
-                </>
-              )
-            }
-          </Field>
-          <Field label={t("form.name")} error={error("name")}>
+          {role === undefined ? null : <input type="hidden" name="code" value={role.code} />}
+          <Field
+            label={t("form.name")}
+            {...help("name", t("form.name"))}
+            error={error("name")}
+            required
+          >
             {(control) => (
               <Input {...control} name="name" readOnly={locked} defaultValue={role?.name} />
             )}
           </Field>
-          <Field label={t("form.description")} error={error("description")}>
+          <Field
+            label={t("form.description")}
+            {...help("description", t("form.description"))}
+            error={error("description")}
+          >
             {(control) => (
               <Textarea
                 {...control}
@@ -70,43 +134,35 @@ export function RoleForm({ role, canManage }: { role?: Role; canManage: boolean 
               />
             )}
           </Field>
-          <Field label={t("form.level")} hint={t("form.levelHint")} error={error("level")}>
-            {(control) => (
-              <Input
-                {...control}
-                name="level"
-                type="number"
-                min={1}
-                max={99}
-                readOnly={locked}
-                defaultValue={role?.level ?? 10}
-              />
-            )}
-          </Field>
-          <fieldset className="m-0 flex flex-col border-0 p-0">
-            <legend className="sr-only">{t("form.options")}</legend>
-            <Checkbox
-              name="isPublic"
-              label={t("form.isPublic")}
-              hint={t("form.isPublicHint")}
-              disabled={locked}
-              defaultChecked={role?.isPublic}
-            />
-            <Checkbox
-              name="isDefault"
-              label={t("form.isDefault")}
-              hint={t("form.isDefaultHint")}
-              disabled={locked}
-              defaultChecked={role?.isDefault}
-            />
-            <Checkbox
-              name="isOrgAssignable"
-              label={t("form.isOrgAssignable")}
-              hint={t("form.isOrgAssignableHint")}
-              disabled={locked}
-              defaultChecked={role?.isOrgAssignable}
-            />
-          </fieldset>
+          <input type="hidden" name="level" value={level} />
+          {canMove ? (
+            <Field
+              label={t("form.level")}
+              {...help("level", t("form.level"))}
+              hint={t("form.levelHint")}
+              error={error("level")}
+            >
+              {(control) => (
+                <Select
+                  id={control.id}
+                  label={t("form.level")}
+                  value={level}
+                  onValueChange={setLevel}
+                  // A place is said with the names of two roles: on a phone it takes two lines, never cut
+                  className="h-auto min-h-[46px] py-2 [&>span:first-child]:whitespace-normal"
+                  options={positions.map((position) => ({
+                    value: String(position.level),
+                    label: place(position),
+                  }))}
+                />
+              )}
+            </Field>
+          ) : null}
+          {locked && role?.systemKey === "super_admin" ? null : (
+            <Fold title={t("form.more")} bodyClassName="p-0">
+              {more}
+            </Fold>
+          )}
           <div className="flex gap-2">
             {locked ? null : (
               <Button type="submit" variant="primary" loading={pending}>

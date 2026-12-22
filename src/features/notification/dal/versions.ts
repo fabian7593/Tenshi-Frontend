@@ -27,20 +27,26 @@ export async function listVersions(
   return result.ok ? ok(result.value.data) : result;
 }
 
-/** `GET /Notification/get_all` with what a notice of the system brings. */
-export async function listNotices(
+/** The most rows one call gives. */
+const PAGE = 100;
+
+/** `GET /Notification/get_all`: every version of every notification, page by page (a platform has a few dozen notices). */
+export async function listAllVersions(
   session: SessionData,
-  query: Record<string, string | number>,
-): Promise<Result<{ rows: VersionRow[]; total: number }, ApiError>> {
-  const result = await tenshi().request({
-    path: "/Notification/get_all",
-    accessToken: session.at,
-    query,
-    schema: listEnvelope(versionWire),
-  });
-  if (!result.ok) return result;
-  const { data, pagination } = result.value;
-  return ok({ rows: data, total: pagination?.total ?? data.length });
+): Promise<Result<VersionRow[], ApiError>> {
+  const rows: VersionRow[] = [];
+  for (let page = 1; ; page += 1) {
+    const result = await tenshi().request({
+      path: "/Notification/get_all",
+      accessToken: session.at,
+      query: { page, size: PAGE, sort: "id", order: "asc" },
+      schema: listEnvelope(versionWire),
+    });
+    if (!result.ok) return result;
+    const { data, pagination } = result.value;
+    rows.push(...data);
+    if (data.length === 0 || rows.length >= (pagination?.total ?? 0)) return ok(rows);
+  }
 }
 
 /**

@@ -33,6 +33,7 @@ export {
 export { EmptyState } from "./empty-state";
 export { ErrorState } from "./error-state";
 export { Field } from "./field";
+export { Fold } from "./fold";
 export type { FieldControlProps } from "./field";
 export { Folded } from "./folded";
 export { HScroll } from "./h-scroll";

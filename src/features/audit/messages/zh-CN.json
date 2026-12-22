@@ -4,24 +4,250 @@
       "title": "审计日志"
     },
     "title": "审计日志",
-    "description": "平台上发生了什么，以及是谁做的。",
-    "search": "搜索日志",
+    "description": "平台上发生了什么以及由谁完成。点击一行可查看详情。",
+    "search": "按人员姓名或邮箱搜索",
     "from": "从",
     "to": "到",
-    "security": "安全",
-    "yes": "是",
-    "no": "否",
     "empty": {
-      "title": "日志中没有内容",
-      "body": "没有与这些筛选条件匹配的内容。"
+      "title": "暂无记录",
+      "body": "平台上的操作会显示在这里。"
     },
     "columns": {
       "when": "时间",
-      "action": "操作",
-      "entity": "对象",
       "actor": "操作人",
-      "security": "安全",
-      "ip": "IP"
+      "what": "发生了什么"
+    },
+    "topic": "类别",
+    "topics": {
+      "access": "登录与安全",
+      "accounts": "账户与隐私",
+      "roles": "角色与权限",
+      "companies": "公司",
+      "money": "套餐、付款与积分",
+      "ai": "人工智能",
+      "platform": "平台设置",
+      "data": "其他更改"
+    },
+    "nobody": "未登录",
+    "gone": "已不存在的账户",
+    "role": "角色：{role}",
+    "details": "详情",
+    "ip": "来自网络地址",
+    "close": "关闭",
+    "technical": {
+      "title": "技术详情",
+      "action": "事件",
+      "on": "记录",
+      "request": "请求",
+      "changes": "更改内容"
+    },
+    "reasons": {
+      "wrong_password": "密码错误",
+      "unknown_account": "没有使用该邮箱的账户",
+      "account_locked": "多次尝试后账户被锁定",
+      "account_suspended": "账户已停用",
+      "account_not_confirmed": "邮箱尚未确认",
+      "wrong_two_factor_code": "两步验证码错误"
+    },
+    "actions": {
+      "user": {
+        "logged_in": "登录",
+        "login_failed": "登录失败",
+        "logged_out": "退出登录",
+        "two_factor_enabled": "启用了两步验证",
+        "two_factor_disabled": "停用了两步验证",
+        "password_changed": "更改了密码",
+        "registered": "注册了账户",
+        "profile_updated": "更改了个人资料",
+        "role_changed": "更改了角色",
+        "email_change_requested": "申请更改邮箱",
+        "email_changed": "更改了邮箱",
+        "email_status_changed": "邮箱状态已更改"
+      },
+      "session": {
+        "revoked": "关闭了一个会话"
+      },
+      "oauth": {
+        "linked": "绑定了其他登录账户",
+        "unlinked": "解除了其他账户绑定"
+      },
+      "consent": {
+        "granted": "同意了条款或许可",
+        "revoked": "撤回了许可"
+      },
+      "privacy": {
+        "data_exported": "下载了自己的数据",
+        "account_deleted": "删除了账户"
+      },
+      "role": {
+        "permissions_changed": "更改了角色权限"
+      },
+      "module": {
+        "enabled": "启用了应用功能",
+        "disabled": "停用了应用功能"
+      },
+      "config": {
+        "changed": "更改了平台设置"
+      },
+      "cache": {
+        "cleared": "清空了缓存"
+      },
+      "email": {
+        "announcement_sent": "发送了公告"
+      },
+      "payment": {
+        "succeeded": "已付款",
+        "failed": "付款失败",
+        "refunded": "退还了一笔付款",
+        "manual_approved": "手动批准了付款",
+        "manual_rejected": "手动拒绝了付款",
+        "refund_resolved": "处理了待退款项"
+      },
+      "payment_method": {
+        "added": "添加了付款方式",
+        "removed": "移除了付款方式",
+        "role_changed": "更改了使用的付款方式",
+        "backup_charged": "已使用备用付款方式扣款"
+      },
+      "receipt": {
+        "issued": "已开具收据"
+      },
+      "billing_details": {
+        "updated": "更改了账单信息"
+      },
+      "subscription": {
+        "activated": "开始使用套餐",
+        "renewed": "套餐已续订",
+        "renewal_failed": "套餐续订失败",
+        "past_due": "套餐付款逾期",
+        "canceled": "取消了套餐",
+        "resumed": "恢复了套餐",
+        "changed": "更改了套餐",
+        "change_canceled": "取消了套餐更改",
+        "expired": "套餐已到期",
+        "provider_changed": "将套餐转移到其他支付公司"
+      },
+      "coupon": {
+        "redeemed": "使用了优惠券"
+      },
+      "credits": {
+        "adjusted": "调整了积分"
+      },
+      "organization": {
+        "created": "创建了公司",
+        "updated": "更改了公司信息",
+        "closed": "公司已关闭",
+        "closing_scheduled": "计划关闭公司",
+        "closing_canceled": "取消了公司关闭",
+        "member_added": "加入了公司",
+        "member_changed": "更改了成员",
+        "member_removed": "移除了成员",
+        "invitation_created": "发出了邀请",
+        "invitation_accepted": "接受了邀请",
+        "invitation_revoked": "取消了邀请",
+        "invitation_resent": "重新发送了邀请",
+        "role_created": "在公司中创建了角色",
+        "role_updated": "更改了公司角色",
+        "role_deleted": "删除了公司角色",
+        "role_reset": "还原了公司角色",
+        "switched": "切换了公司",
+        "ownership_transferred": "转让了公司",
+        "client_created": "创建了代理的客户",
+        "client_entered": "进入了代理的客户",
+        "client_paused": "代理的客户已暂停",
+        "client_resumed": "代理的客户已恢复",
+        "client_transferred": "移交了代理的客户",
+        "client_assignment_changed": "更改了客户负责人",
+        "agency_rule_changed": "更改了代理团队在客户中的权限",
+        "agency_access_changed": "更改了代理的访问权限",
+        "domain_verified": "公司网址已就绪",
+        "domain_failed": "公司网址失效",
+        "suspended": "停用了公司",
+        "reactivated": "重新启用了公司",
+        "support_started": "进入公司提供支持",
+        "support_ended": "结束了公司支持",
+        "plan_fit_enforced": "超出套餐的部分已暂停"
+      },
+      "tenant": {
+        "bypassed": "平台任务跨公司执行"
+      },
+      "ai_prompt": {
+        "integrity_failed": "AI 指令被外部更改"
+      },
+      "ai": {
+        "guardrail_blocked": "AI 拦截了一条消息"
+      },
+      "rag_document": {
+        "ingested": "添加了 AI 资料来源",
+        "downloaded": "下载了 AI 资料来源",
+        "sharing_changed": "更改了 AI 资料来源的可见范围"
+      },
+      "mcp": {
+        "tool_called": "已连接的助手使用了工具",
+        "tool_denied": "已拒绝已连接助手使用工具"
+      },
+      "customer_chat": {
+        "key_rotated": "更换了客户聊天密钥"
+      }
+    },
+    "verbs": {
+      "created": "创建了：{thing}",
+      "updated": "更改了：{thing}",
+      "company_updated": "更改了：{thing}",
+      "deleted": "删除了：{thing}",
+      "archived": "归档了：{thing}",
+      "published": "发布了：{thing}",
+      "activated": "启用了：{thing}",
+      "rolled_back": "恢复到旧版本：{thing}",
+      "started": "开始了：{thing}",
+      "continued": "继续了：{thing}",
+      "canceled": "取消了：{thing}",
+      "closed": "关闭了：{thing}",
+      "paused": "暂停了：{thing}",
+      "resumed": "恢复了：{thing}",
+      "shared": "分享了：{thing}",
+      "synced": "更新了工具：{thing}",
+      "experiment_started": "开始了测试：{thing}",
+      "experiment_stopped": "结束了测试：{thing}",
+      "exam_started": "开始了评测：{thing}",
+      "reindex_started": "重新生成了：{thing}",
+      "conversation_deleted": "删除了对话：{thing}"
+    },
+    "things": {
+      "user": "账户",
+      "role": "角色",
+      "organization": "公司",
+      "notification": "通知文本",
+      "user_notification": "通知",
+      "plan": "套餐",
+      "plan_price": "套餐价格",
+      "coupon": "优惠券",
+      "subscription": "订阅",
+      "credit_pack": "积分包",
+      "credit_action_price": "操作的积分价格",
+      "ai_credit_rate": "模型积分费率",
+      "ai_prompt": "AI 指令",
+      "ai_prompt_version": "AI 指令版本",
+      "ai_instructions": "聊天指令",
+      "ai_rules": "AI 规则",
+      "ai_knowledge": "AI 知识",
+      "ai_memory": "AI 记忆",
+      "ai_model": "AI 模型",
+      "ai_run": "智能体任务",
+      "ai_task": "AI 任务",
+      "ai_conversation": "对话",
+      "rag_document": "AI 资料来源",
+      "embeddings": "语义搜索",
+      "mcp_server": "工具服务器",
+      "customer_chat": "客户聊天",
+      "report_dashboard": "仪表板",
+      "schedule": "计划任务",
+      "upload": "文件",
+      "document": "文档",
+      "semantic_note": "笔记",
+      "webhook_endpoint": "向其他系统的自动通知",
+      "unit_dynamic_central": "选项列表",
+      "consent": "许可"
     }
   }
 }

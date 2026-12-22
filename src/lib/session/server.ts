@@ -11,7 +11,7 @@ import { RETURN_TO_HEADER } from "../security/nonce";
 import { OTHER_SITE, SITE_ACCESS_PATH } from "../site/access";
 import type { SessionContext } from "./context";
 import { cookieName, SESSION_COOKIE } from "./cookies";
-import { endNoticeOf, openSession, type SessionData } from "./payload";
+import { endNoticeOf, isSessionEndNotice, openSession, type SessionData } from "./payload";
 
 /** The session of this request, or null. Read once per request. */
 export const readSession = cache(async (): Promise<SessionData | null> => {
@@ -65,7 +65,11 @@ export async function requireContext(
     if (endedReason(result.error) === "support_visit_ended")
       return redirect("/sign-in?support=ended&returnTo=%2Fplatform%2Forganizations");
     const headerStore = await headers();
-    return redirect(buildSignInPath(headerStore.get(RETURN_TO_HEADER)));
+    const signIn = buildSignInPath(headerStore.get(RETURN_TO_HEADER));
+    // Closed from another device, by an administrator, by a new password: the sign-in page says which
+    if (isSessionEndNotice(ended))
+      return redirect(`${signIn}${signIn.includes("?") ? "&" : "?"}ended=${ended}`);
+    return redirect(signIn);
   }
   // At the own domain of a company, a session that works in a company of another site: one route of the server puts it in
   // the right company or closes it (a page that is being drawn cannot write the cookie)

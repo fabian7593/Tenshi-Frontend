@@ -8,11 +8,10 @@ export const ROLES_TABLE: TableSpec = {
   defaultSort: { sort: "level", order: "desc" },
 };
 
-/** Same rule as the backend for the code of a role. */
+/** Same rule as the backend for the code of a role (it comes from the name: nobody types it). */
 export const ROLE_CODE = /^[A-Za-z0-9_.:-]{1,100}$/;
 
 export const roleSchema = z.object({
-  code: z.string().trim().regex(ROLE_CODE, "invalidCode"),
   name: z.string().trim().min(1, "required").max(150, "tooLong"),
   description: z
     .string()
@@ -22,7 +21,8 @@ export const roleSchema = z.object({
   level: z.coerce.number().int("invalidLevel").min(1, "invalidLevel").max(99, "invalidLevel"),
   isPublic: z.boolean(),
   isDefault: z.boolean(),
-  isOrgAssignable: z.boolean(),
+  /** Only the super admin says it; without the box it is not sent. */
+  isOrgAssignable: z.boolean().optional(),
 });
 
 export const permissionGrantsSchema = z

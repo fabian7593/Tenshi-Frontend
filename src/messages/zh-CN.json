@@ -130,6 +130,7 @@
       "email_undeliverable": "该地址无法接收邮件。",
       "wrong_two_factor_code": "验证码不正确或已过期。",
       "last_super_admin": "无法移除或更改最后一位超级管理员。",
+      "company_role": "此角色只在公司内有效：请在公司的成员页面分配。",
       "role_in_use": "仍有人员或邀请在使用该角色。请先更改他们的角色，再删除它。",
       "custom_roles_disabled": "此应用中公司的角色是固定的，无法更改。",
       "code_taken": "已有名称相近的角色。请换一个名称。",

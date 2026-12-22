@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { messageOf } from "./envelope";
 import { err, ok, type Result } from "../result";
-import { VISITOR_IP_HEADERS, visitorIpHeaders } from "./visitor-ip";
+import { VISITOR_IP_HEADERS, visitorHeaders, type Visitor } from "./visitor-ip";
 import type { ApiError, Output, RequestOptions } from "./types";
 import type { z } from "zod";
 
@@ -28,6 +28,11 @@ export interface TenshiClientOptions {
    * `x-client-ip` plus `x-proxy-key`; without it, as `x-forwarded-for`. Server only: it never reaches the browser.
    */
   trustedProxyKey?: string;
+  /**
+   * Who is asking: the IP and the browser of the person. Every call made for a person carries them, or the audit and the
+   * list of sessions would only show this server; a page drawn once for everybody has nobody to read.
+   */
+  visitor?: () => Promise<Visitor>;
   /** For tests. */
   fetch?: typeof fetch;
   /** For tests. */
@@ -163,9 +168,10 @@ export function createTenshiClient(options: TenshiClientOptions): TenshiClient {
       "x-request-id": requestId,
     });
     if (call.accessToken !== undefined) headers.set("authorization", `Bearer ${call.accessToken}`);
-    for (const [name, value] of Object.entries(
-      visitorIpHeaders(call.clientIp, options.trustedProxyKey),
-    ))
+    const { accessToken, clientIp } = call;
+    const known = accessToken !== undefined || clientIp !== undefined;
+    const from = { ...(known ? await options.visitor?.() : {}), ...(clientIp && { ip: clientIp }) };
+    for (const [name, value] of Object.entries(visitorHeaders(from, options.trustedProxyKey)))
       headers.set(name, value);
     if (call.idempotencyKey !== undefined && IDEMPOTENCY_KEY.test(call.idempotencyKey))
       headers.set("idempotency-key", call.idempotencyKey);

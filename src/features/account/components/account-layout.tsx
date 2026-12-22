@@ -1,20 +1,24 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { PageHeader, TabNav } from "@/components/ui";
-import { hasModule } from "@/lib/session";
+import { Button, InlineAlert, PageHeader, TabNav } from "@/components/ui";
+import Link from "@/components/ui/link";
+import { hasModule, needsCompany } from "@/lib/session";
 import { MY_USAGE_HREF, canSeeMyUsage } from "@/features/ai-usage";
 import { moreTabs } from "@/features/home";
 import { AccountCrumbs } from "./account-crumbs";
-import { loadFeatures, requireContext } from "@/features/auth/server";
+import { loadFeatures, loadOAuthProviders, requireContext } from "@/features/auth/server";
 
 /** Frame of every account page: the title and the tabs of its sections. */
 export async function AccountLayout({ children }: { children: ReactNode }) {
-  const [t, shell, { context }, features] = await Promise.all([
+  const [t, shell, { context }, features, offered] = await Promise.all([
     getTranslations("account"),
     getTranslations("shell"),
     requireContext(),
     loadFeatures(),
+    loadOAuthProviders(),
   ]);
+  // Without a provider to connect the page would be empty, and nothing on it could be done
+  const providers = hasModule(context, "oauth") ? offered : [];
   // The tabs this frame draws by hand; a feature adds its own in its nav.ts (parent "account.home")
   const drawn = [
     "/account",
@@ -32,9 +36,7 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
     { href: "/account", label: t("tabs.profile"), exact: true },
     { href: "/account/security", label: t("tabs.security") },
     ...(features.SESSIONS_PAGE ? [{ href: "/account/sessions", label: t("tabs.sessions") }] : []),
-    ...(hasModule(context, "oauth")
-      ? [{ href: "/account/connected", label: t("tabs.connected") }]
-      : []),
+    ...(providers.length > 0 ? [{ href: "/account/connected", label: t("tabs.connected") }] : []),
     ...(context.tenancy === "multi"
       ? [
           {
@@ -72,7 +74,28 @@ export async function AccountLayout({ children }: { children: ReactNode }) {
         }
       />
       <TabNav items={items} label={t("tabs.label")} />
-      <div className="flex max-w-3xl flex-col gap-5">{children}</div>
+      <div className="flex max-w-3xl flex-col gap-5">
+        {needsCompany(context) ? (
+          // The whole account is open without a company; creating or joining one is offered here, never instead of it
+          <InlineAlert tone="info">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                {t(context.canCreateOrganization ? "noCompany.create" : "noCompany.wait")}
+              </span>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/welcome">
+                  {t(
+                    context.canCreateOrganization
+                      ? "noCompany.createAction"
+                      : "noCompany.waitAction",
+                  )}
+                </Link>
+              </Button>
+            </div>
+          </InlineAlert>
+        ) : null}
+        {children}
+      </div>
     </>
   );
 }

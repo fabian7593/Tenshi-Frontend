@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { useMemo, useState, useTransition } from "react";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   Checkbox,
+  Fold,
   InlineAlert,
   Select,
 } from "@/components/ui";
@@ -18,14 +18,28 @@ import { savePermissionsAction } from "../actions/roles";
 import type { Grant, PermissionInfo } from "../dal/roles";
 
 type Chosen = ReadonlyMap<string, "all" | "own">;
+type Area = PermissionInfo["area"];
 
-/** Permissions of a role grouped by module. Only the modules that are on are listed. */
+/** A module as a person would read it when it has no text of its own: `invoice_lines` becomes "Invoice lines". */
+const humanize = (module: string): string => {
+  const words = module.replace(/[_.:-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/**
+ * Permissions of a role grouped by module, each group folded with its count. Only the modules that are on are listed.
+ * With companies, what reaches the whole platform and what works inside a company go apart: a role of the platform
+ * needs the first, the roles of the people of a company the second.
+ */
 export function PermissionsEditor({
   roleCode,
   catalog,
   initial,
   modules,
   editable,
+  held,
+  first = "platform",
+  companies = false,
 }: {
   roleCode: string;
   catalog: readonly PermissionInfo[];
@@ -33,6 +47,11 @@ export function PermissionsEditor({
   /** Modules that are on, lowercase. */
   modules: readonly string[];
   editable: boolean;
+  /** What the person has, by key: nobody gives a permission they do not have. `null`: the super admin, who has all. */
+  held?: Readonly<Record<string, "all" | "own">> | null;
+  /** Which part goes first and open. */
+  first?: Area;
+  companies?: boolean;
 }) {
   const t = useTranslations("roles.permissions");
   const errors = useErrorText();
@@ -45,21 +64,42 @@ export function PermissionsEditor({
   );
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const moduleName = (module: string) =>
+    t.has(`modules.${module}`) ? t(`modules.${module}`) : humanize(module);
 
   const groups = useMemo(() => {
     const on = new Set(modules);
-    const byModule = new Map<string, PermissionInfo[]>();
+    const byGroup = new Map<string, { area: Area; module: string; items: PermissionInfo[] }>();
     for (const item of catalog) {
       if (item.module !== "core" && !on.has(item.module)) continue;
-      byModule.set(item.module, [...(byModule.get(item.module) ?? []), item]);
+      const area = companies ? item.area : "platform";
+      const group = byGroup.get(`${area}:${item.module}`) ?? {
+        area,
+        module: item.module,
+        items: [],
+      };
+      byGroup.set(`${area}:${item.module}`, { ...group, items: [...group.items, item] });
     }
-    return [...byModule.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [catalog, modules]);
+    return [...byGroup.values()];
+  }, [catalog, modules, companies]);
+
+  /** Nobody gives what they do not have; what the role already has can always be taken away. */
+  const canGive = (key: string) => held === undefined || held === null || held[key] !== undefined;
+  const canGiveAll = (key: string) => held === undefined || held === null || held[key] === "all";
 
   const toggle = (key: string, on: boolean, scope: "all" | "own" = "all") => {
     const next = new Map(chosen);
-    if (on) next.set(key, scope);
+    if (on) next.set(key, scope === "all" && !canGiveAll(key) ? "own" : scope);
     else next.delete(key);
+    setChosen(next);
+  };
+  const toggleGroup = (items: readonly PermissionInfo[], on: boolean) => {
+    const next = new Map(chosen);
+    for (const item of items) {
+      if (!on) next.delete(item.key);
+      else if (canGive(item.key) && !next.has(item.key))
+        next.set(item.key, canGiveAll(item.key) ? "all" : "own");
+    }
     setChosen(next);
   };
   const save = () => {
@@ -76,85 +116,115 @@ export function PermissionsEditor({
     });
   };
 
+  const areas: Area[] =
+    first === "platform" ? ["platform", "organization"] : ["organization", "platform"];
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
-        <p className="text-sm text-muted">{t("body")}</p>
+        <p className="text-sm text-muted">{t(editable ? "body" : "bodyReadOnly")}</p>
       </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        {message === null ? null : <InlineAlert tone={message.tone}>{message.text}</InlineAlert>}
-        {groups.map(([module, items]) => {
-          const all = items.every((item) => chosen.has(item.key));
+      <CardContent className="flex flex-col gap-6">
+        {areas.map((area) => {
+          const inArea = groups
+            .filter((group) => group.area === area)
+            .sort((a, b) => moduleName(a.module).localeCompare(moduleName(b.module)));
+          if (inArea.length === 0) return null;
           return (
-            <section
-              key={module}
-              aria-label={module}
-              className="flex flex-col gap-1 rounded-md border border-border p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="m-0 text-sm font-semibold uppercase tracking-wide">{module}</h3>
-                {editable ? (
-                  <Checkbox
-                    label={t("selectModule")}
-                    checked={all}
-                    onChange={(event) => {
-                      const next = new Map(chosen);
-                      for (const item of items) {
-                        if (event.target.checked) next.set(item.key, next.get(item.key) ?? "all");
-                        else next.delete(item.key);
+            <div key={area} className="flex flex-col gap-3">
+              {companies ? (
+                <div className="flex flex-col gap-0.5">
+                  <h3 className="m-0 text-[15px] font-semibold">{t(`area.${area}`)}</h3>
+                  <p className="m-0 text-[13px] text-muted">{t(`areaHint.${area}`)}</p>
+                </div>
+              ) : null}
+              <div className="grid items-start gap-3 lg:grid-cols-2">
+                {inArea.map(({ module, items }) => {
+                  const on = items.filter((item) => chosen.has(item.key)).length;
+                  const name = moduleName(module);
+                  return (
+                    <Fold
+                      key={module}
+                      title={name}
+                      aside={
+                        <span className="text-[13px] font-normal text-muted">
+                          {t("count", { on, total: items.length })}
+                        </span>
                       }
-                      setChosen(next);
-                    }}
-                  />
-                ) : null}
+                    >
+                      <section aria-label={name} className="flex flex-col gap-1">
+                        {editable ? (
+                          <Checkbox
+                            label={t("selectModule")}
+                            checked={on === items.length}
+                            disabled={!items.some((item) => canGive(item.key))}
+                            onChange={(event) => {
+                              toggleGroup(items, event.target.checked);
+                            }}
+                          />
+                        ) : null}
+                        <ul className="m-0 flex list-none flex-col p-0">
+                          {items.map((item) => {
+                            const checked = chosen.has(item.key);
+                            const locked = editable && !checked && !canGive(item.key);
+                            const label = item.name ?? item.key;
+                            const hint = [
+                              item.description === label ? "" : item.description,
+                              locked ? t("notYours") : "",
+                            ]
+                              .filter((part) => part !== "")
+                              .join(" ");
+                            return (
+                              <li key={item.key} className="flex flex-col gap-1.5 pb-2">
+                                <Checkbox
+                                  label={label}
+                                  hint={hint === "" ? undefined : hint}
+                                  checked={checked}
+                                  disabled={!editable || locked}
+                                  onChange={(event) => {
+                                    toggle(item.key, event.target.checked);
+                                  }}
+                                />
+                                {item.scoped && checked ? (
+                                  <div className="ms-8 max-w-56">
+                                    <Select
+                                      label={t("scopeOf", { name: label })}
+                                      value={chosen.get(item.key) ?? "all"}
+                                      disabled={!editable}
+                                      onValueChange={(value) => {
+                                        toggle(item.key, true, value === "own" ? "own" : "all");
+                                      }}
+                                      options={(canGiveAll(item.key) ||
+                                      chosen.get(item.key) === "all"
+                                        ? (["all", "own"] as const)
+                                        : (["own"] as const)
+                                      ).map((value) => ({ value, label: t(`scope.${value}`) }))}
+                                    />
+                                  </div>
+                                ) : null}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    </Fold>
+                  );
+                })}
               </div>
-              <ul className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 lg:grid-cols-2">
-                {items.map((item) => (
-                  <li key={item.key} className="flex flex-wrap items-center gap-2">
-                    <Checkbox
-                      label={item.name ?? <span className="font-mono text-[13px]">{item.key}</span>}
-                      hint={
-                        <>
-                          {item.description === item.name ? null : item.description}
-                          {item.name === null ? null : (
-                            <span className="block font-mono text-xs">{item.key}</span>
-                          )}
-                        </>
-                      }
-                      checked={chosen.has(item.key)}
-                      disabled={!editable}
-                      onChange={(event) => {
-                        toggle(item.key, event.target.checked);
-                      }}
-                    />
-                    {item.isUi ? <Badge tone="violet">UI</Badge> : null}
-                    {item.scoped && chosen.has(item.key) ? (
-                      <div className="w-28">
-                        <Select
-                          label={t("scopeOf", { key: item.name ?? item.key })}
-                          value={chosen.get(item.key) ?? "all"}
-                          disabled={!editable}
-                          onValueChange={(value) => {
-                            toggle(item.key, true, value === "own" ? "own" : "all");
-                          }}
-                          options={[
-                            { value: "all", label: t("scope.all") },
-                            { value: "own", label: t("scope.own") },
-                          ]}
-                        />
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            </div>
           );
         })}
         {editable ? (
-          <Button variant="primary" className="self-start" loading={pending} onClick={save}>
-            {t("save")}
-          </Button>
+          <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-end gap-3 rounded-lg border border-border bg-surface p-3 shadow-card max-md:bottom-20">
+            {message === null ? null : (
+              <InlineAlert tone={message.tone} className="min-w-0 flex-1">
+                {message.text}
+              </InlineAlert>
+            )}
+            <Button variant="primary" loading={pending} onClick={save}>
+              {t("save")}
+            </Button>
+          </div>
         ) : null}
       </CardContent>
     </Card>

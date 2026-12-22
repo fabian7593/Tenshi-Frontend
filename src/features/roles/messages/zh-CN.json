@@ -4,10 +4,10 @@
       "title": "角色"
     },
     "title": "角色和权限",
-    "description": "每类用户可以执行的操作。",
-    "search": "按名称或代码搜索",
+    "description": "每类人员可以做什么。一个角色只能管理比它低的角色。",
+    "search": "按名称搜索",
     "new": "新建角色",
-    "newDescription": "创建角色，然后选择它的权限。",
+    "newDescription": "先说明用途，然后选择它可以做什么。",
     "open": "打开",
     "empty": {
       "title": "没有角色",
@@ -15,20 +15,17 @@
     },
     "columns": {
       "name": "角色",
-      "level": "级别",
       "permissions": "权限",
-      "flags": "类型"
+      "flags": "说明"
     },
     "everything": "全部",
-    "public": "公开",
-    "default": "默认",
+    "public": "注册时可选",
+    "default": "新账户",
     "system": "系统",
-    "yes": "是",
-    "no": "否",
     "delete": {
       "action": "删除",
       "title": "要删除角色“{name}”吗？",
-      "body": "拥有此角色的用户将失去它。请输入其代码以确认。"
+      "body": "只能删除没有人拥有的角色。此操作无法撤销。"
     },
     "cancel": "取消",
     "deleted": "角色已删除。",
@@ -43,47 +40,111 @@
       "notFound": "该角色不存在。"
     },
     "fields": {
-      "invalidCode": "最多 100 个字母、数字或 _ . : -",
       "required": "此项为必填项。",
       "tooLong": "内容太长。",
       "invalidLevel": "1 到 99 之间的整数。"
     },
     "form": {
-      "code": "代码",
-      "codeHint": "字母、数字和 _ . : - 。之后无法更改。",
       "name": "名称",
       "description": "描述",
-      "level": "级别",
-      "levelHint": "角色可以管理级别低于自己的角色（100 为超级管理员）。",
+      "level": "位置",
+      "levelHint": "它可以管理其下方的角色和人员。",
       "options": "选项",
-      "isPublic": "公开",
-      "isPublicHint": "人们注册时可以选择它。",
-      "isDefault": "默认",
-      "isDefaultHint": "新账户会获得此角色。",
-      "isOrgAssignable": "公司可以分配",
-      "isOrgAssignableHint": "公司的所有者可以把此角色分配给成员。",
+      "isPublic": "注册时可以选择",
+      "isPublicHint": "团队使用的角色请保持关闭。",
+      "isDefault": "新账户自动获得此角色",
+      "isDefaultHint": "只能有一个角色：打开后，另一个角色将不再是默认角色。",
+      "isOrgAssignable": "公司可以分配此角色",
+      "isOrgAssignableHint": "公司所有者在邀请人员或更改成员时可以看到它。",
       "create": "创建角色",
       "save": "保存更改",
-      "back": "返回角色列表"
+      "back": "返回角色列表",
+      "placeTop": "最上方，高于 {below}",
+      "placeBottom": "最下方，低于 {above}",
+      "placeBetween": "低于 {above}，高于 {below}",
+      "more": "更多选项"
     },
     "permissions": {
-      "title": "权限",
-      "body": "按模块分组。仅显示已启用的模块。你只能授予自己拥有的权限。",
-      "selectModule": "选择整个模块",
-      "scopeOf": "{key} 的范围",
+      "title": "可以做什么",
+      "body": "打开一个分组并勾选此角色可以做的事。未启用的功能不会显示。",
+      "selectModule": "整个分组",
+      "scopeOf": "范围：{name}",
       "scope": {
-        "all": "全部",
+        "all": "所有人的",
         "own": "仅自己的"
       },
       "save": "保存权限",
-      "saved": "权限已保存。",
-      "failed": "权限未能保存。"
+      "saved": "已保存。从现在起对所有拥有此角色的人生效。",
+      "failed": "未保存。",
+      "bodyReadOnly": "打开一个分组，查看此角色可以做什么。",
+      "everything": "此角色始终可以做所有事情，不能移除任何权限。",
+      "area": {
+        "platform": "在平台上",
+        "organization": "在公司内"
+      },
+      "areaHint": {
+        "platform": "作用于整个应用和所有公司：适合你团队的人员。",
+        "organization": "仅在该人员所属的公司内有效。你的团队管理平台时不需要它。"
+      },
+      "count": "{on}/{total}",
+      "notYours": "你没有此权限，因此不能授予他人。",
+      "modules": {
+        "ai": "人工智能",
+        "audit": "审计记录",
+        "auth": "会话与登录",
+        "billing": "套餐与订阅",
+        "cache": "缓存",
+        "config": "应用功能",
+        "credits": "积分",
+        "customer_chat": "客户聊天",
+        "document": "文档",
+        "email": "电子邮件",
+        "embeddings": "语义搜索",
+        "logs": "技术日志",
+        "mcp": "已连接的 AI 助手",
+        "notification": "通知",
+        "openapi": "API 参考",
+        "organizations": "公司",
+        "payments": "付款",
+        "prompts": "AI 指令",
+        "queue": "后台任务",
+        "rag": "AI 资料来源",
+        "reports": "仪表板",
+        "roles": "角色",
+        "schedules": "计划任务",
+        "semantic": "笔记",
+        "udc": "选项列表",
+        "uploads": "文件",
+        "users": "用户",
+        "webhooks": "向其他系统自动发送消息"
+      }
     },
     "members": {
       "title": "{count, number} 人拥有此角色",
       "none": "还没有人拥有此角色。",
       "list": "拥有此角色的人",
       "seeAll": "在“用户”中查看全部"
+    },
+    "created": "角色已创建。现在请在下方选择它可以做什么。",
+    "companyRole": "这是公司内部人员的角色。请在公司内（成员和邀请）分配，不能在这里分配：它在平台上不起作用。",
+    "ofCompanies": "公司角色",
+    "technical": "技术详情",
+    "technicalCode": "角色在 API 中的名称：",
+    "help": {
+      "label": "关于{field}",
+      "example": "示例",
+      "name": {
+        "text": "人们看到的名称：拥有此角色的人负责的工作。",
+        "example": "客户支持"
+      },
+      "description": {
+        "text": "用一句话说明此人的工作，方便以后分配角色的人理解。",
+        "example": "接待客户并查看其付款，但不能更改任何内容"
+      },
+      "level": {
+        "text": "决定谁在上、谁在下。任何人都不能更改与自己同级或更高位置的人员或角色。",
+        "example": "客服放在运营之下：运营可以管理客服，反之则不行"
+      }
     }
   }
 }

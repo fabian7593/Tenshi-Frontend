@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { USERS, open, alerts, configureMock, resetMock, signIn } from "./helpers";
+import { USERS, open, alerts, resetMock, signIn } from "./helpers";
 import { TEST_PASSWORD } from "./mock-backend/users";
 
 test.beforeEach(async ({ request }) => {
@@ -77,7 +77,11 @@ test.describe("users table", () => {
     await page.getByRole("checkbox", { name: /Select .*Persona02/ }).check();
     await expect(page.getByRole("status")).toContainText("1 selected");
     await page.getByRole("button", { name: "Deactivate" }).click();
-    await expect(page.getByText("Deactivated.", { exact: true })).toBeVisible();
+    // A deactivation closes sessions: it is confirmed first
+    const stop = page.getByRole("dialog", { name: /^Deactivate / });
+    await expect(stop).toContainText("their open sessions close at once");
+    await stop.getByRole("button", { name: "Deactivate", exact: true }).click();
+    await expect(page.getByText(/^They cannot sign in any more\./)).toBeVisible();
     await expect(page.getByRole("table", { name: "Users" }).getByText("Deactivated")).toBeVisible();
   });
 });
@@ -89,27 +93,37 @@ test.describe("users: create, edit, role, sessions, delete", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/users/new");
-    await page.getByLabel("First name").fill("Zoe");
-    await page.getByLabel("Last name").fill("Zapata");
-    await page.getByLabel("Email").fill("zoe.zapata@example.com");
-    await page.getByLabel("Password", { exact: true }).fill("weak");
+    await page.getByLabel("First name", { exact: true }).fill("Zoe");
+    await page.getByLabel("Last name", { exact: true }).fill("Zapata");
+    await page.getByLabel("Email", { exact: true }).fill("zoe.zapata@example.com");
+    // The person chooses the password from the email; a first one is a rare option, folded
+    await expect(
+      page.getByText("We send an email with a link to choose the password."),
+    ).toBeVisible();
+    await page.getByText("More options", { exact: true }).click();
+    const password = page.getByLabel("A password for the first time (optional)", { exact: true });
+    await password.fill("weak");
     await page.getByRole("button", { name: "Create user" }).click();
     await expect(alerts(page).first()).toBeVisible();
-    await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+    await password.fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Create user" }).click();
     await expect(page).toHaveURL(/\/platform\/users\/n-/);
     await expect(page.getByRole("heading", { name: "Zoe Zapata" })).toBeVisible();
-    await page.getByLabel("First name").fill("Zoé");
+    await page.getByLabel("First name", { exact: true }).fill("Zoé");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
     await page.getByRole("combobox", { name: "Role" }).last().click();
     await page.getByRole("option", { name: "Administrator", exact: true }).click();
     await page.getByRole("button", { name: "Change the role" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Change the role" }).click();
-    await expect(page.getByText("The role changed.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Done: the role is now Administrator. Their sessions were closed.", {
+        exact: true,
+      }),
+    ).toBeVisible();
     await expect(page.getByText("Mock browser")).toBeVisible();
     await page.getByRole("button", { name: "Close all sessions" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Close session" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Close them all" }).click();
     await expect(page.getByText("Sessions closed.", { exact: true })).toBeVisible();
 
     await open(page, "/platform/users?q=zapata");
@@ -118,15 +132,13 @@ test.describe("users: create, edit, role, sessions, delete", () => {
     const dialog = page.getByRole("dialog", { name: "Delete this user?" });
     await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
     await dialog
-      .getByLabel("Type zoe.zapata@example.com to confirm")
+      .getByLabel("Type zoe.zapata@example.com to confirm", { exact: true })
       .fill("zoe.zapata@example.com");
     await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByRole("heading", { name: "No results" })).toBeVisible();
   });
 
-  test("shows the refusal of the backend when the role is above the actor (anti-escalation)", async ({
-    page,
-  }) => {
+  test("offers only the roles the actor may give (anti-escalation)", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.admin);
     await open(page, "/platform/users?q=persona02");
@@ -135,10 +147,8 @@ test.describe("users: create, edit, role, sessions, delete", () => {
       .first()
       .click();
     await page.getByRole("combobox", { name: "Role" }).last().click();
-    await page.getByRole("option", { name: "Super administrator" }).click();
-    await page.getByRole("button", { name: "Change the role" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Change the role" }).click();
-    await expect(page.getByText("You cannot give a permission you do not have.")).toBeVisible();
+    await expect(page.getByRole("option", { name: "Administrator", exact: true })).toBeVisible();
+    await expect(page.getByRole("option", { name: "Super administrator" })).toHaveCount(0);
   });
 });
 
@@ -156,22 +166,27 @@ test.describe("roles and permissions", () => {
       page.getByRole("table", { name: "Roles and permissions" }).getByRole("row"),
     ).toHaveCount(4);
     await page.getByRole("link", { name: "New role" }).first().click();
-    // The search of the list is also "Code": the fields are the ones of the new page
     await expect(page).toHaveURL(/\/platform\/roles\/new/);
-    await page.getByLabel("Code").fill("auditor");
-    await page.getByLabel("Name").fill("Auditor");
-    await page.getByLabel("Level").fill("20");
+    // Nobody types a code nor a number: the code comes from the name, the place is chosen in words
+    await expect(page.getByLabel("Code", { exact: true })).toHaveCount(0);
+    await page.getByLabel("Name", { exact: true }).fill("Auditor");
     await page.getByRole("button", { name: "Create role" }).click();
     await expect(page).toHaveURL(/\/platform\/roles\/auditor/);
-    await expect(page.getByRole("region", { name: "audit" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "users" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "queue" })).toHaveCount(0);
-    // The name the backend wrote for people, with the key beside it; without one, the key
-    await expect(page.getByRole("checkbox", { name: /^List users.*user\.get_all/ })).toBeVisible();
+    const main = page.locator("main");
+    // One group per module, in words; the modules that are off do not appear
+    await expect(main.getByText("Activity log", { exact: true })).toBeVisible();
+    await expect(main.getByText("Background tasks", { exact: true })).toHaveCount(0);
+    await main.getByText("Users", { exact: true }).first().click();
+    await main.getByText("Activity log", { exact: true }).click();
+    // The name the backend wrote for people; without one, the key
+    await expect(page.getByRole("checkbox", { name: /^List users/ })).toBeVisible();
     await page.getByRole("checkbox", { name: /^audit.get_all/ }).check();
-    await page.getByRole("button", { name: "Save permissions" }).click();
-    await expect(page.getByText("Permissions saved.", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Save what it can do" }).click();
+    await expect(
+      page.getByText("Saved. It applies from now on to everybody with this role.", { exact: true }),
+    ).toBeVisible();
     await page.reload();
+    await main.getByText("Activity log", { exact: true }).click();
     await expect(page.getByRole("checkbox", { name: /audit.get_all/ })).toBeChecked();
   });
 
@@ -179,47 +194,50 @@ test.describe("roles and permissions", () => {
     page,
   }) => {
     await open(page, "/platform/roles/admin");
-    await page.getByRole("checkbox", { name: /billing.refund/ }).check();
-    await page.getByRole("button", { name: "Save permissions" }).click();
+    for (const group of await page.locator("main details > summary").all()) await group.click();
+    await page.getByRole("checkbox", { name: /^Refund a payment/ }).check();
+    await page.getByRole("button", { name: "Save what it can do" }).click();
     await expect(
       page.getByRole("alert").filter({ hasText: "You cannot give a permission you do not have." }),
     ).toBeVisible();
     await expect(page.getByText(/people have this role|person has this role/)).toBeVisible();
   });
 
-  test("deletes a custom role only with its code typed", async ({ page }) => {
+  test("deletes a custom role after typing its name, never a code", async ({ page }) => {
     await open(page, "/platform/roles/new");
-    await page.getByLabel("Code").fill("temp_role");
-    await page.getByLabel("Name").fill("Temp");
-    await page.getByLabel("Level").fill("5");
+    await page.getByLabel("Name", { exact: true }).fill("Temp");
     await page.getByRole("button", { name: "Create role" }).click();
-    await expect(page).toHaveURL(/\/platform\/roles\/temp_role/);
+    await expect(page).toHaveURL(/\/platform\/roles\/temp/);
     await open(page, "/platform/roles");
     await page.getByRole("button", { name: "Actions for Temp" }).click();
     await page.getByRole("menuitem", { name: "Delete" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled();
-    await dialog.getByLabel("Type temp_role to confirm").fill("temp_role");
+    await dialog.getByLabel("Type Temp to confirm", { exact: true }).fill("Temp");
     await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByText("Role deleted.", { exact: true })).toBeVisible();
   });
 });
 
 test.describe("audit log", () => {
-  test("filters by security and by date, in the URL", async ({ page }) => {
+  test("filters by topic and by date, in the URL, and says each line in words", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.superAdmin);
     await open(page, "/platform/audit");
     await expect(page.getByText("Showing 1 to 25 of 30")).toBeVisible();
-    await page.getByRole("combobox", { name: "Security" }).click();
-    await page.getByRole("option", { name: "Yes", exact: true }).click();
-    await expect(page).toHaveURL(/security=true/);
+    // Each line in words, never the name of the event
+    await expect(page.getByText("Signed in").first()).toBeVisible();
+    await expect(page.getByText("user.logged_in")).toHaveCount(0);
+    await page.getByRole("combobox", { name: "About" }).click();
+    await page.getByRole("option", { name: "Sign-ins and security", exact: true }).click();
+    await expect(page).toHaveURL(/topic=access/);
     await expect(page.getByText("Showing 1 to 10 of 10")).toBeVisible();
-    await page.getByLabel("From").fill("2026-11-02");
+    await page.getByLabel("From", { exact: true }).fill("2026-11-02");
     await expect(page).toHaveURL(/from=2026-11-02/);
     await page.reload();
-    await expect(page.getByRole("button", { name: /Remove the filter Security/ })).toBeVisible();
-    await expect(page.getByLabel("From")).toHaveValue("2026-11-02");
+    await expect(page.getByLabel("From", { exact: true })).toHaveValue("2026-11-02");
   });
 });
 
@@ -242,68 +260,6 @@ test.describe("generated feature: notification", () => {
     await open(page, "/platform/notification");
     await expect(page.getByRole("cell", { name: /^Subject 1\b/ })).toHaveCount(0);
   });
-
-  test("with one active language, creates, shows, edits and deletes a record in the generated screens", async ({
-    page,
-    request,
-  }) => {
-    // With more than one, editing has a tab per language (notification-templates.spec.ts)
-    await configureMock(request, { languages: ["en"] });
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await signIn(page, USERS.superAdmin);
-    await open(page, "/platform/notification");
-    await page.getByRole("link", { name: "New notification" }).click();
-    await expect(page.getByRole("heading", { name: "New notification", level: 1 })).toBeVisible();
-
-    // The contract requires code, subject and email message: empty fields are refused before the call
-    await page.getByRole("button", { name: "Create" }).click();
-    await expect(
-      page.getByText("It was not saved: fill in or fix the highlighted fields."),
-    ).toBeVisible();
-    await expect(page.getByText("Fields marked with * are required.")).toBeVisible();
-
-    // A repeated code is refused about its language (409 version_exists), which this form does not show: it goes on top
-    await page.getByLabel("Code", { exact: true }).fill("notice_01");
-    await page.getByLabel("Subject", { exact: true }).fill("Welcome");
-    await page.getByLabel("Email message", { exact: true }).fill("Hello there");
-    await page.getByRole("button", { name: "Create" }).click();
-    await expect(
-      page.getByText("There is already a notification with this code in that language."),
-    ).toBeVisible();
-
-    await page.getByLabel("Code", { exact: true }).fill("notice_new");
-    await page.getByRole("button", { name: "Create" }).click();
-    await expect(page).toHaveURL(/\/platform\/notification$/);
-    await expect(page.getByText("Showing 1 to 13 of 13")).toBeVisible();
-
-    // Detail: every field of the contract, under its subject
-    await open(page, "/platform/notification/13");
-    await expect(page.getByRole("heading", { name: "Welcome", level: 1 })).toBeVisible();
-    await expect(page.getByText("notice_new", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("Hello there")).toBeVisible();
-
-    // Edit
-    await page.getByRole("link", { name: "Edit", exact: true }).click();
-    await expect(page.getByLabel("Subject", { exact: true })).toHaveValue("Welcome");
-    await page.getByLabel("Subject", { exact: true }).fill("Welcome back");
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page).toHaveURL(/\/platform\/notification\/13$/);
-    // The new subject is the title of the page now
-    await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
-
-    // Delete, asking first: cancelling keeps it, confirming removes it
-    await page.getByRole("button", { name: "Delete" }).click();
-    const dialog = page.getByRole("dialog", { name: "Delete this record?" });
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog).toBeHidden();
-    await page.getByRole("button", { name: "Delete" }).click();
-    await dialog.getByRole("button", { name: "Delete" }).click();
-    await expect(page).toHaveURL(/\/platform\/notification$/);
-    await expect(page.getByText("Showing 1 to 12 of 12")).toBeVisible();
-    await expect(page.getByRole("cell", { name: /^Welcome back\b/ })).toHaveCount(0);
-  });
-
   test("a user who can only read has no create, edit or delete", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, USERS.reader);

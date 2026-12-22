@@ -27,6 +27,7 @@ export async function createUserAction(
     email: text(formData.get("email")),
     password: text(formData.get("password")),
     roleCode: text(formData.get("roleCode")),
+    language: text(formData.get("language")),
   });
   if (!parsed.success) return { fields: fieldErrorsOf(parsed.error) };
   const result = await createUser(access.session, parsed.data);
@@ -37,7 +38,7 @@ export async function createUserAction(
       : { fields: { password: "weakPassword" }, passwordRules: rules };
   }
   revalidatePath("/platform/users");
-  return redirect(`/platform/users/${result.value.id}`);
+  return redirect(`/platform/users/${result.value.id}?created=1`);
 }
 
 /** Edits name, email and status; a changed role goes through `changeRoleAction`. */

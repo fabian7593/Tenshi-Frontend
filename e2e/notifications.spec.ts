@@ -105,12 +105,15 @@ test.describe("notification screens of the 2.1 backend", () => {
     await expect(page.getByRole("button", { name: "Send me a test" })).toHaveCount(0);
   });
 
-  test("a system notification shows its badge and cannot be deleted", async ({ page }) => {
+  test("a system notification says its text is the original one and cannot be deleted", async ({
+    page,
+  }) => {
     await signIn(page, USERS.superAdmin);
+    // A notification of the system is said in words: its text is the original one
     await open(page, "/platform/notification");
-    await expect(page.getByText("System", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("row", { name: /^Subject 1 / })).toContainText("Original");
     await open(page, "/platform/notification/1");
-    await expect(page.getByText("System", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Subject 1", level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
     await open(page, "/platform/notification/2");
     await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
@@ -125,16 +128,32 @@ test.describe("notification screens of the 2.1 backend", () => {
     await open(page, "/platform/notification/2/edit");
     await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(page.getByLabel("Code", { exact: true })).toHaveCount(0);
+    // The name in the code is kept under the technical details, and cannot change
+    await expect(page.getByText("notice_02", { exact: true })).toBeHidden();
+    await page.locator("summary", { hasText: "Technical details" }).click();
     await expect(page.getByText("notice_02", { exact: true })).toBeVisible();
-    await page.getByRole("combobox", { name: "Type" }).click();
-    await expect(page.getByRole("option")).toHaveText(["GENERAL", "SYSTEM", "SECURITY", "BILLING"]);
-    await page.getByRole("option", { name: "SECURITY" }).click();
-    await page.getByRole("combobox", { name: "Email template" }).click();
-    await page.getByRole("option", { name: "confirmAccount" }).click();
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page).toHaveURL(/\/platform\/notification\/2$/);
-    await expect(page.getByText("SECURITY", { exact: true })).toBeVisible();
-    await expect(page.getByText("confirmAccount", { exact: true })).toBeVisible();
+    const shared = page.getByTestId("template-settings");
+    await shared.getByRole("combobox", { name: "What it is about" }).click();
+    await expect(page.getByRole("option")).toHaveText([
+      "General",
+      "Account and company",
+      "Security",
+      "Payments and plans",
+    ]);
+    await page.getByRole("option", { name: "Security" }).click();
+    await shared.locator("summary", { hasText: "More options" }).click();
+    await shared.getByRole("combobox", { name: "Design of the email" }).click();
+    await page.getByRole("option", { name: "Confirm account" }).click();
+    await shared.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Saved in all the versions", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(shared.getByRole("combobox", { name: "What it is about" })).toContainText(
+      "Security",
+    );
+    await shared.locator("summary", { hasText: "More options" }).click();
+    await expect(shared.getByRole("combobox", { name: "Design of the email" })).toContainText(
+      "Confirm account",
+    );
   });
 
   for (const theme of THEMES) {

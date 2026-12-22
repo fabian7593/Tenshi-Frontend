@@ -24,6 +24,30 @@ export function gateCovers(pathname: string): boolean {
   return !OPEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+/** Where an account that works in no company yet creates one or joins one (multi mode). */
+export const WELCOME_PATH = "/welcome";
+
+/**
+ * The pages that stay open for an account that works in no company yet: its whole account (profile, password, two-step
+ * sign-in, sessions, preferences, privacy, deleting it), the page to create or join a company, the gate of the terms,
+ * and what is not a page of the app (the routes of the server, the return of a social sign-in). Everything else of the
+ * app waits behind `/welcome`.
+ */
+const NO_COMPANY_OPEN_PREFIXES: readonly string[] = [
+  "/account",
+  WELCOME_PATH,
+  GATE_PATH,
+  "/api",
+  "/oauth",
+];
+
+/** Whether a page needs a company first (for an account that has none). */
+export function companyGateCovers(pathname: string): boolean {
+  return !NO_COMPANY_OPEN_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 /** The path of the request (what the proxy wrote: path and query) without its query. */
 export const pathOfRequest = (raw: string | null): string => (raw ?? "/").split(/[?#]/)[0] ?? "/";
 

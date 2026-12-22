@@ -7,7 +7,7 @@
     "description": "Todas as pessoas com conta na plataforma.",
     "search": "Buscar por nome ou e-mail",
     "new": "Novo usuário",
-    "newDescription": "Crie uma conta e escolha a função dela.",
+    "newDescription": "Só o nome, o e-mail e a função. A senha cada pessoa escolhe a sua.",
     "detailDescription": "Conta {email}",
     "empty": {
       "title": "Ainda não há usuários",
@@ -31,8 +31,8 @@
       "deactivate": "Desativar",
       "delete": "Excluir"
     },
-    "activated": "Ativado.",
-    "deactivated": "Desativado.",
+    "activated": "Já pode entrar de novo.",
+    "deactivated": "Não pode mais entrar. Você pode reativar quando quiser.",
     "deleted": "Excluído.",
     "failed": "A mudança foi recusada.",
     "cancel": "Cancelar",
@@ -45,21 +45,25 @@
       "lastName": "Sobrenome",
       "email": "E-mail",
       "role": "Função",
-      "password": "Senha",
+      "password": "Uma senha para a primeira vez (opcional)",
       "status": "Status",
       "create": "Criar usuário",
       "save": "Salvar alterações",
-      "back": "Voltar para usuários"
+      "back": "Voltar para usuários",
+      "emailTells": "Enviamos um e-mail com um link para escolher a senha.",
+      "more": "Mais opções",
+      "language": "Idioma"
     },
     "saved": "Salvo.",
     "role": {
       "title": "Função",
-      "body": "Mudar a função encerra as sessões do usuário.",
+      "body": "Ao mudar a função, as sessões são encerradas: a pessoa entra de novo com a nova.",
       "change": "Mudar a função",
       "confirmTitle": "Dar a função {role}?",
-      "confirmBody": "O usuário recebe todas as permissões da função. Você só pode dar funções cujas permissões você tem por completo."
+      "confirmBody": "Recebe tudo o que esta função pode fazer e perde o que só a atual permitia.",
+      "has": "A função é {role}."
     },
-    "roleChanged": "A função mudou.",
+    "roleChanged": "Pronto: a função agora é {role}. As sessões foram encerradas.",
     "errors": {
       "invalid": "Confira o que você digitou e tente de novo.",
       "forbidden": "Você não tem permissão para fazer isto.",
@@ -80,7 +84,55 @@
       "body": "O usuário vai precisar entrar de novo.",
       "cancel": "Cancelar",
       "closed": "Sessões encerradas.",
-      "failed": "As sessões não foram encerradas."
+      "failed": "As sessões não foram encerradas.",
+      "closeAllConfirm": "Encerrar todas"
+    },
+    "created": "A conta está pronta. Enviamos um e-mail para {email} com um link para escolher a senha; ele dura um dia.",
+    "noRole": "Sem função",
+    "notManageable": "Você não pode alterar estas pessoas: elas são do seu nível ou acima.",
+    "noRoleToGive": "Sua função não pode dar nenhuma função, então você não pode criar contas. Peça a alguém acima de você.",
+    "cannotGiveDefault": "Você não pode dar a função {role}, a das contas comuns: ela tem permissões que a sua não tem.",
+    "yourself": "Esta é a sua própria conta. Seu nome, e-mail e senha são alterados em Sua conta.",
+    "yourAccount": "Ir para a sua conta",
+    "above": "Você pode ver esta conta, mas não alterá-la: ela é do seu nível ou acima.",
+    "stop": {
+      "title": "{count, plural, one {Desativar {name}?} other {Desativar # pessoas?}}",
+      "body": "Deixa de poder entrar e as sessões abertas são encerradas na hora. Nada é apagado."
+    },
+    "statusHint": {
+      "active": "Pode entrar.",
+      "pending": "Ainda não confirmou o e-mail.",
+      "suspended": "Não pode entrar e as sessões são encerradas. Nada é apagado.",
+      "closed": "A conta foi encerrada."
+    },
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "firstName": {
+        "text": "Como a cumprimentamos no app e nos e-mails.",
+        "example": "Elena"
+      },
+      "email": {
+        "text": "É com ele que a pessoa entra e recebe os avisos. Precisa ser dela: o link para escolher a senha vai para lá.",
+        "example": "elena@example.com"
+      },
+      "emailEdit": {
+        "text": "É com ele que a pessoa entra. Se você mudar, avisamos no endereço que ela tinha.",
+        "example": "elena@example.com"
+      },
+      "role": {
+        "text": "O que poderá ver e fazer na plataforma. Só aparecem as funções que você pode dar."
+      },
+      "password": {
+        "text": "Só se você quiser que ela entre antes de abrir o e-mail. Informe você mesmo e peça que ela troque."
+      },
+      "status": {
+        "text": "Desative quem não deve entrar por enquanto; depois você pode reativar."
+      },
+      "language": {
+        "text": "O idioma do app e dos e-mails que enviamos, desde o primeiro. Depois a pessoa pode mudá-lo nas preferências.",
+        "example": "Español, para quem lê espanhol"
+      }
     }
   }
 }
