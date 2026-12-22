@@ -62,8 +62,9 @@ export function RadioGroup({
               id={itemId}
               value={option.value}
               disabled={option.disabled}
-              // 20 px drawn; the ::after ring makes the target 24 px for a finger (WCAG 2.5.8), as in InfoTip
-              className="relative mt-px flex size-5 shrink-0 cursor-pointer after:absolute after:-inset-0.5 after:rounded-full after:content-[''] items-center justify-center rounded-full border border-border bg-surface-2 transition-[border-color,box-shadow] duration-[var(--duration)] hover:border-accent hover:shadow-[0_0_0_4px_var(--accent-soft)] active:bg-accent-soft data-[state=checked]:border-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none"
+              // 20 px drawn; the ::after ring makes the target 24 px for a finger (WCAG 2.5.8): 3 px out of the
+              // 18 px inside the border
+              className="relative mt-px flex size-5 shrink-0 cursor-pointer after:absolute after:-inset-[3px] after:rounded-full after:content-[''] items-center justify-center rounded-full border border-border bg-surface-2 transition-[border-color,box-shadow] duration-[var(--duration)] hover:border-accent hover:shadow-[0_0_0_4px_var(--accent-soft)] active:bg-accent-soft data-[state=checked]:border-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none"
             >
               <RadioPrimitive.Indicator className="size-2.5 rounded-full bg-accent" />
             </RadioPrimitive.Item>

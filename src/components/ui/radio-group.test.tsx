@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RadioGroup } from "./radio-group";
 
 describe("RadioGroup", () => {
-  it("gives the finger a target of 24 px around each 20 px circle (WCAG 2.5.8)", () => {
+  it("gives the finger a target of 24 px around each 20 px circle (WCAG 2.5.8), counted inside its border", () => {
     render(
       <RadioGroup
         label="Sources"
@@ -22,7 +22,7 @@ describe("RadioGroup", () => {
         "size-5",
         "relative",
         "after:absolute",
-        "after:-inset-0.5",
+        "after:-inset-[3px]",
       );
     }
   });
