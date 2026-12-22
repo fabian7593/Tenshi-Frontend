@@ -141,6 +141,7 @@
       "ai/components/chat-screen.test.tsx",
       "ai/components/chat-sources.test.tsx",
       "ai/components/chat-tasks.test.tsx",
+      "ai/components/composer.test.tsx",
       "ai/components/context-meter.test.tsx",
       "ai/components/credits-left.test.tsx",
       "ai/components/instructions-editor.test.tsx",
@@ -813,6 +814,7 @@
       "reports/components/filter-value.test.tsx",
       "reports/components/period-fields.test.tsx",
       "reports/components/report-card.test.tsx",
+      "reports/names.test.ts",
       "reports/rules.test.ts",
       "reports/server-side.test.ts"
     ]
