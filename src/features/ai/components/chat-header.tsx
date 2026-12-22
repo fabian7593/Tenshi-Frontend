@@ -58,9 +58,11 @@ export function ChatHeader({
         <MessagesSquare aria-hidden />
         {t("listLabel")}
       </Button>
-      {/* On a phone the title keeps its room: what does not fit next to it goes to a second line */}
+      {/* The title keeps its room at every width (the list of conversations beside it leaves little on a tablet): what
+          does not fit next to it goes to a second line, and a title longer than the row shows whole on hover */}
       <h2
-        className="m-0 min-w-0 flex-1 truncate text-base font-semibold max-md:basis-40"
+        className="m-0 min-w-0 flex-1 basis-48 truncate text-base font-semibold"
+        title={title}
         data-testid="chat-title"
       >
         {title}
