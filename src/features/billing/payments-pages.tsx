@@ -1,16 +1,14 @@
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { InlineAlert, LoadError, PageHeader, TabNav } from "@/components/ui";
 import { fileAddress, markOf } from "@/lib/drawn-for";
 import { parseTableState, toBackendQuery, type SearchParams } from "@/lib/table";
 import { loadBilling } from "@/features/auth/server";
 import { pageCrumbs } from "@/features/home";
-import { reasonOfError } from "@/lib/api-error";
 import { frontendConfig } from "../../../tenshi-web.config";
 import { canManageBilling } from "./access";
 import { BillingDetailsForm } from "./components/billing-details-form";
-import { CoveredCard } from "./components/covered-card";
 import { CouponsCard } from "./components/coupons-card";
 import { PaymentDetail } from "./components/payment-detail";
 import { PaymentsTable } from "./components/payments-table";
@@ -41,7 +39,9 @@ async function openMoneyPage() {
   const { access } = await openBillingPage();
   if (access === null) return { denied: true as const };
   if (!canManageBilling(access.context)) return { denied: true as const };
-  const catalog = await loadPublicPlans();
+  const [catalog, mine] = await Promise.all([loadPublicPlans(), getMySubscription(access.session)]);
+  // A space its agency pays for pays nothing from inside (the backend refuses it): the plan says who pays
+  if (mine.ok && mine.value.covered) redirect("/billing");
   // Where nothing can be paid, there are no payments to show: the catalog failing is a load error, not a 404
   const payable =
     !catalog.ok || methodsOf(catalog.value.providers, { savesCard: false }).length > 0;
@@ -188,22 +188,12 @@ export async function BillingDetailsPage() {
   if (opened.denied) return notFound();
   const t = await getTranslations("billing.details");
   const details = await getBillingDetails(opened.access.session);
-  // A space its agency pays for has no billing details of its own: it says who pays, as the plan does
-  const covered = !details.ok && reasonOfError(details.error) === "covered_by_agency";
-  const mine = covered ? await getMySubscription(opened.access.session) : null;
   return (
     <MoneyFrame title={t("title")} description={t("description")} crumb={t("crumb")}>
       {details.ok ? (
         <BillingDetailsForm
           initial={details.value.values}
           canManage={canManageBilling(opened.access.context)}
-        />
-      ) : covered ? (
-        <CoveredCard
-          agencyName={
-            opened.access.context.agencyAccess?.agencyName ??
-            (mine?.ok === true ? (mine.value.coveredBy ?? null) : null)
-          }
         />
       ) : (
         <LoadError />
