@@ -92,8 +92,7 @@ export function CacheList({ cache, canClear }: { cache: CacheState; canClear: bo
                         setAsking(part.name);
                       }}
                     >
-                      {t("clear")}
-                      <span className="sr-only">{` ${nameOf(part.name)}`}</span>
+                      {t("clear")} <span className="sr-only">{nameOf(part.name)}</span>
                     </Button>
                   ) : null}
                 </li>

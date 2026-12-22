@@ -49,7 +49,11 @@ export function Tabs({ label, items, defaultValue, value, onValueChange, classNa
             >
               <span lang={item.lang}>{item.label}</span>
               {item.note === undefined ? null : (
-                <span className="ms-1.5 text-xs font-normal text-muted">{`(${item.note})`}</span>
+                // the space is a text node, so every reader names the tab "English (original text)"
+                <>
+                  {" "}
+                  <span className="ms-1.5 text-xs font-normal text-muted">{`(${item.note})`}</span>
+                </>
               )}
             </TabsPrimitive.Trigger>
           ))}
