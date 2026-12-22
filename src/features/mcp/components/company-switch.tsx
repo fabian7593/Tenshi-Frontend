@@ -83,7 +83,10 @@ export function CompanySwitch({
         </div>
         <p className="text-[13px] text-muted">{t("example")}</p>
         {ownKeys ? (
-          <Link href={CONNECT_AI_HREF} className="text-sm font-medium text-accent hover:underline">
+          <Link
+            href={CONNECT_AI_HREF}
+            className="inline-flex min-h-6 items-center self-start text-sm font-medium text-accent hover:underline"
+          >
             {t("own")}
           </Link>
         ) : null}
