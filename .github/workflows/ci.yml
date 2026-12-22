@@ -109,7 +109,9 @@ jobs:
   # each browser runs in 5 parts at once, each part on its own runner with its own build and mock backend.
   playwright:
     name: playwright (${{ matrix.browser }} ${{ matrix.shard }}/5)
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04, not ubuntu-latest: on 26.04 the system libraries of WebKit came so slowly from the mirror that the
+    # install ran past 25 minutes
+    runs-on: ubuntu-24.04
     # The tests take under 20 minutes; the rest is room for a slow download of the browser
     timeout-minutes: 45
     strategy:
@@ -125,7 +127,7 @@ jobs:
           cache: npm
       - run: npm ci
       # The browsers are downloaded on the runner of GitHub, never on a developer machine, and kept in the cache of
-      # the repository for the next runs (one download of WebKit once took 22 minutes)
+      # the repository for the next runs
       - name: Version of Playwright
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
