@@ -354,6 +354,24 @@ Las pantallas la siguen, y el backend la rechaza de todas formas.
 existe un rol de dueño). El backend los deja fuera de la lista y responde `404` por ellos. La pantalla de roles y su
 entrada en el menú existen solo para quien tiene `organization.role_manage`, por defecto solo el dueño.
 
+## Miembro o Cliente: un rol, dos nombres
+
+El rol que recibe toda persona nueva (código `client`, nivel 10) tiene el mismo código, los mismos permisos y el mismo nivel en todas partes. Solo cambia la palabra en pantalla, según la forma del SaaS:
+
+| Tu SaaS            | Ejemplo                               | Quién lo tiene                                                                   | En pantalla | Por qué                                                                            |
+| ------------------ | ------------------------------------- | -------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| Con empresas (B2B) | Un sistema de pedidos para panaderías | Una persona del equipo de una panadería que atiende pedidos y no administra nada | **Miembro** | Trabaja dentro de una empresa. El cliente del SaaS es la empresa, y paga su dueño. |
+| Sin empresas (B2C) | Una app de recetas                    | Quien se registra y usa la app                                                   | **Cliente** | Usa el SaaS y lo paga por su cuenta. No hay equipo.                                |
+
+**¿Por qué no «Cliente» dentro de una empresa?** Porque ahí «cliente» ya significa otra cosa:
+
+- en una agencia, un **cliente** es una empresa a la que la agencia atiende (una cafetería que cuida una agencia de marketing);
+- en el chat para tus clientes, un **cliente** es el cliente de tu cliente: alguien que escribe en el sitio de la panadería y no tiene cuenta.
+
+Si una persona del equipo de la agencia leyera «Cliente» junto a su nombre, nadie sabría si es del equipo o una empresa atendida. Por eso, dentro de una empresa, el rol es **Miembro**.
+
+**Lo que nunca cambia:** el código (`client`), sus permisos y su nivel; el código compara códigos, nunca nombres. El super admin, o una empresa con roles propios, puede renombrarlo («Cajero», «Vendedor»): desde ahí se lee como lo escribieron.
+
 ## Dónde ve una persona su rol
 
 Dos lugares discretos, para que el marco no crezca:
