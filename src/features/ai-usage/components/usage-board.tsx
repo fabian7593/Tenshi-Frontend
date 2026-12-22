@@ -15,17 +15,26 @@ export async function UsageBoard({
   data,
   credits,
   limit,
+  mine,
 }: {
   base: string;
   query: UsageQuery;
   data: UsageBoardData;
   credits: boolean;
   limit: number | null;
+  /** The page of one person about herself. */
+  mine: boolean;
 }) {
   const [t, names] = await Promise.all([getTranslations("aiUsage.charts"), usageNames()]);
   const { days, purposes, tiers, people, models, useful } = data;
   if (days.totals.requests === 0)
-    return <EmptyState icon={ChartColumn} title={t("emptyTitle")} description={t("emptyBody")} />;
+    return (
+      <EmptyState
+        icon={ChartColumn}
+        title={t("emptyTitle")}
+        description={t(mine ? "emptyMine" : "emptyBody")}
+      />
+    );
   const range = { from: query.from, to: query.to };
   const measures = [...(credits ? [t("credits")] : []), t("tokens"), t("requests")];
   const valuesOf = (totals: UsageTotals) => [

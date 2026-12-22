@@ -30,7 +30,7 @@ describe("the instructions of the chat", () => {
     save.mockReset();
   });
 
-  it("writes those of the company and says what they add to each message", async () => {
+  it("writes those of the company, and says it kept them in the text of the box", async () => {
     const saved = view({
       space: { ...view().space!, text: "We are a bakery.", tokens: 12 },
       tokensPerMessage: 12,
@@ -45,9 +45,26 @@ describe("the instructions of the chat", () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledWith({ scope: "space", text: "We are a bakery." });
     });
-    expect(await screen.findByText(/about 12 tokens to each message\./)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(company).toHaveValue("We are a bakery.");
+    });
+    // Words, not what only a machine counts
+    expect(document.body).not.toHaveTextContent(/token/);
     // A plain company has nothing to share
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("gives an agency an example of an agency, not of a bakery", () => {
+    renderIntl(
+      <InstructionsEditor
+        initial={view({ space: { ...view().space!, sharedWithClients: false } })}
+        kind="agency"
+      />,
+    );
+    expect(screen.getByLabelText("Of the agency")).toHaveAttribute(
+      "placeholder",
+      expect.stringContaining("marketing agency"),
+    );
   });
 
   it("refuses a text over the limit before sending it", () => {
@@ -105,5 +122,12 @@ describe("the instructions of the chat", () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledWith({ scope: "person", text: "Short answers." });
     });
+  });
+
+  it("without companies there is only mine, and no company is named", () => {
+    renderIntl(<InstructionsEditor initial={view({ space: null })} kind="company" single />);
+    expect(screen.queryByLabelText("Of the company")).toBeNull();
+    expect(screen.getByText("Only you get them: how you like the answers.")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/compan/i);
   });
 });

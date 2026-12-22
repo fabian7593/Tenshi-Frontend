@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Field, NumberField } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import type { ScheduleDraft } from "../rules";
 import { ZoneField } from "./when-fields";
 
@@ -25,6 +26,7 @@ export function MoreOptions({
   onChange: (change: Partial<ScheduleDraft>) => void;
 }) {
   const t = useTranslations("schedules.form");
+  const help = useHelp("schedules.help");
   const locale = useLocale();
   return (
     <details
@@ -53,6 +55,7 @@ export function MoreOptions({
                 : t("creditsHintNone", { max: credits.max })
             }
             error={wrong ? t("problem.credits", { max: credits.max }) : undefined}
+            {...help("credits", t("credits"))}
           >
             {(control) => (
               <NumberField

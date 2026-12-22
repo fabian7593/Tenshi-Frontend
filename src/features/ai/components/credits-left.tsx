@@ -8,9 +8,13 @@ import { cn } from "@/components/ui";
 const LOW = 0.1;
 
 /** The share of the credits that is left, from 0 to 1 (`null`: there is nothing to compare with). */
-function shareLeft(available: number, total: number | null): number | null {
+export function shareLeft(available: number, total: number | null): number | null {
   if (total === null || total <= 0) return null;
-  return Math.min(1, Math.max(0, available / total));
+  const share = Math.min(1, Math.max(0, available / total));
+  // Whole percents, never rounded up to "100 %" when some were spent, nor down to "0 %" while some are left
+  if (share === 0 || share === 1) return share;
+  // Integer math: 29 / 100 * 100 is 28.999… in floating point
+  return Math.min(99, Math.max(1, Math.floor((available * 100) / total))) / 100;
 }
 
 /**

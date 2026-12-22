@@ -57,7 +57,13 @@ export function TestDialog({
         }}
         data-testid="prompt-test"
       >
-        <Field label={t("version")}>
+        <Field
+          label={t("version")}
+          help={t("versionHelp")}
+          example={t("versionExample")}
+          helpLabel={t("helpLabel", { name: t("version") })}
+          exampleLabel={t("example")}
+        >
           {(control) => (
             <Select
               id={control.id}

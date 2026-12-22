@@ -6,6 +6,8 @@
     "help": "Write what you need in your own words and the AI proposes a value for each field. You decide which ones stay, and nothing is saved until you save the form.",
     "helpPaid": "Write what you need in your own words and the AI proposes a value for each field. You decide which ones stay, and nothing is saved until you save the form. Each proposal uses credits, like a question in the chat, and here you see how many.",
     "describe": "Describe what you need",
+    "describeHelp": "Say it as you would to a person: what it is for and who it is for. The AI fills in the form, and you review each thing before saving.",
+    "describeLabel": "More about {field}",
     "describeHint": "What is already written in the form stays, unless you ask to change it.",
     "propose": "Write a proposal",
     "cancel": "Cancel",

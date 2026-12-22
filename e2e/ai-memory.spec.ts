@@ -95,7 +95,7 @@ test.describe("the memory across conversations", () => {
     await open(page, "/account/memory");
     await expect(page.getByRole("heading", { name: "What the AI remembers" })).toBeVisible();
     await expect(page.getByText("The AI does not remember anything about you yet")).toBeVisible();
-    await expect(page.getByText("it is never shared with other people or companies")).toBeVisible();
+    await expect(page.getByText("it is never shared with anyone else")).toBeVisible();
     // Off until the person turns it on: nothing can be added yet
     const memorySwitch = page.getByRole("switch", { name: "Let the AI remember things about me" });
     await expect(memorySwitch).toHaveAttribute("aria-checked", "false");

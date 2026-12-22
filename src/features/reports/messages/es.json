@@ -1,6 +1,6 @@
 {
   "reports": {
-    "nav": "Tableros",
+    "nav": "Reportes",
     "currency": "Moneda",
     "count": "Cuántos hay",
     "rows": "La lista",
@@ -72,25 +72,52 @@
       "no_access": "No tienes permiso para ver estos datos.",
       "too_slow": "Esto tardó demasiado. Prueba con un periodo más corto.",
       "failed": "No se pudo leer este gráfico. Intenta de nuevo en un momento.",
-      "tooMany": "Ya hay {max} tableros. Borra uno para agregar otro."
+      "tooMany": "Ya hay {max} reportes. Borra uno para agregar otro."
     },
     "boards": {
-      "title": "Tableros",
-      "subtitle": "Tus números en gráficos, al día cada vez que los abres.",
-      "new": "Nuevo tablero",
+      "title": "Reportes",
+      "subtitle": "Tus números en gráficos. Cada vez que ejecutas un reporte, lee los datos de ese momento.",
+      "new": "Nuevo reporte",
+      "run": "Ejecutar ahora",
+      "runLabel": "Ejecutar ahora: {title}",
+      "addCharts": "Agregar gráficos",
+      "addChartsLabel": "Agregar gráficos: {title}",
+      "schedule": "Programar",
+      "scheduleLabel": "Programar: {title}",
       "group": {
         "mine": "Míos",
         "company": "De la empresa",
         "agency": "De la agencia",
         "app": "Listos para usar"
       },
+      "readyNote": "Ya vienen hechos. Ejecútalos tal como están, o haz una copia para cambiarlos.",
       "charts": "{count, plural, =0 {Sin gráficos todavía} one {# gráfico} other {# gráficos}}",
       "seenByAll": "Lo ve todo el equipo",
       "seenBy": "Lo ven: {roles}",
       "seenByClients": "Lo ven los clientes",
       "empty": {
-        "title": "Haz tu primer tablero",
-        "description": "Pide lo que quieres ver y se convierte en un gráfico."
+        "title": "Todavía no tienes reportes tuyos",
+        "description": "Ejecuta uno de los que ya vienen listos, aquí abajo, o haz el tuyo: di qué quieres ver y sale en un gráfico.",
+        "none": "Di qué quieres ver y sale en un gráfico."
+      },
+      "how": {
+        "title": "¿Cómo funciona?",
+        "pick": {
+          "title": "Elige uno o haz el tuyo",
+          "text": "Usa uno de los que ya vienen listos, o haz el tuyo con «Nuevo reporte»."
+        },
+        "run": {
+          "title": "Ejecútalo",
+          "text": "Con «Ejecutar ahora» los gráficos salen en la pantalla, con los datos de ese momento."
+        },
+        "find": {
+          "title": "Guarda el resultado",
+          "text": "Descárgalo en Excel, PDF o PowerPoint. El reporte siempre queda en esta página."
+        },
+        "alone": {
+          "title": "Guarda el resultado",
+          "text": "Descárgalo en Excel, PDF o PowerPoint. Con «Programar» se ejecuta solo, y cada resultado queda en <link>Programados</link>."
+        }
       },
       "noData": {
         "title": "Todavía no hay datos para ti aquí",
@@ -98,8 +125,8 @@
       }
     },
     "board": {
-      "newTitle": "Nuevo tablero",
-      "editTitle": "Datos del tablero",
+      "newTitle": "Nuevo reporte",
+      "editTitle": "Datos del reporte",
       "name": "Título",
       "nameMissing": "Escribe un título.",
       "namePlaceholder": "Por ejemplo: El mes",
@@ -117,28 +144,112 @@
       "save": "Guardar",
       "onlyMineNote": "Solo lo ves tú. Para compartirlo con el equipo, haz una copia y elige quién la ve."
     },
+    "help": {
+      "label": "Más sobre {field}",
+      "example": "Ejemplo",
+      "name": {
+        "text": "El nombre con el que lo encuentras en la lista de reportes.",
+        "example": "Ventas del mes"
+      },
+      "line": {
+        "text": "Una línea para recordar para qué sirve. Se ve debajo del título.",
+        "example": "Lo que reviso cada lunes"
+      },
+      "question": {
+        "text": "Escribe lo que quieres saber como se lo dirías a una persona. La IA lo busca en los datos de la app y hace el gráfico.",
+        "example": "Cuánta gente entró cada mes"
+      },
+      "chartTitle": {
+        "text": "Lo que se lee encima del gráfico.",
+        "example": "Personas nuevas por mes"
+      },
+      "period": {
+        "text": "De qué fechas son los números. Si dejas «El de cada gráfico», cada uno conserva las suyas.",
+        "example": "Este mes: desde el día 1 hasta hoy"
+      },
+      "time": {
+        "text": "De qué fechas son los números.",
+        "example": "Este mes: desde el día 1 hasta hoy"
+      },
+      "count": {
+        "text": "Cuántos días, semanas, meses o años hacia atrás. El actual también cuenta.",
+        "example": "3 meses: este y los dos anteriores"
+      },
+      "unit": {
+        "text": "Si el número de al lado es de días, semanas, meses o años.",
+        "example": "3 y Meses"
+      },
+      "from": {
+        "text": "El primer día que cuenta.",
+        "example": "1 de marzo"
+      },
+      "to": {
+        "text": "El último día que cuenta.",
+        "example": "31 de marzo"
+      },
+      "dataset": {
+        "text": "De qué parte de la app salen los números. Solo aparecen los que tu rol puede ver.",
+        "example": "Personas del equipo"
+      },
+      "show": {
+        "text": "«Números» cuenta y suma. «Una lista» muestra cada cosa en su fila.",
+        "example": "Números: 12 personas. Una lista: sus nombres"
+      },
+      "measures": {
+        "text": "Lo que se cuenta o se suma.",
+        "example": "Cuántos hay"
+      },
+      "groups": {
+        "text": "Divide el número en partes, para compararlas.",
+        "example": "Por mes, o por rol"
+      },
+      "columns": {
+        "text": "Lo que se ve de cada cosa de la lista, de izquierda a derecha.",
+        "example": "Nombre, rol y fecha"
+      },
+      "shape": {
+        "text": "Cómo se dibuja. Con «La que mejor quede», la app elige según los datos.",
+        "example": "Una línea, para ver cómo cambia mes a mes"
+      },
+      "order": {
+        "text": "Qué va primero.",
+        "example": "De mayor a menor: quien más gastó, arriba"
+      },
+      "limit": {
+        "text": "Cuántas filas o barras se ven. El resto no se borra.",
+        "example": "Los primeros 10"
+      },
+      "where": {
+        "text": "El reporte donde quedará este gráfico. Solo aparecen los que puedes cambiar.",
+        "example": "El mes"
+      }
+    },
     "screen": {
       "addChart": "Agregar gráfico",
       "more": "Más opciones",
+      "run": "Ejecutar ahora",
+      "ranAt": "Datos de las {time}",
+      "running": "Leyendo los datos…",
       "edit": "Cambiar los datos",
       "copy": "Hacer una copia",
       "copyOf": "{title} (copia)",
+      "copyTitle": "Una copia de «{title}»",
       "copied": "Copia hecha: este es tuyo",
       "saved": "Guardado",
       "added": "Gráfico agregado",
       "changed": "Gráfico guardado",
       "period": "Periodo",
       "delete": "Borrar",
-      "deleted": "Tablero borrado",
+      "deleted": "Reporte borrado",
       "deleteTitle": "¿Borrar «{title}»?",
       "deleteBody": "Se borra con sus gráficos. Los datos quedan como están.",
       "deleteBodyCompany": "Nadie en la empresa lo verá más. Los datos quedan como están.",
       "remove": "Quitar",
       "removeTitle": "¿Quitar «{title}»?",
-      "removeBody": "El gráfico sale de este tablero. Los datos quedan como están.",
+      "removeBody": "El gráfico sale de este reporte. Los datos quedan como están.",
       "cancel": "Cancelar",
       "empty": {
-        "title": "Este tablero todavía no tiene gráficos",
+        "title": "Este reporte todavía no tiene gráficos",
         "ask": "Empieza con una de estas preguntas:",
         "description": "Agrega el primero con el botón de arriba.",
         "other": "Quien lo hizo no ha agregado ninguno."
@@ -187,7 +298,7 @@
         "not_understood": "No se entendió la pregunta. Escríbela de otra forma o elígelo a mano."
       },
       "cancel": "Cancelar",
-      "add": "Agregar al tablero",
+      "add": "Agregar al reporte",
       "save": "Guardar",
       "saving": "Guardando…"
     },
@@ -220,6 +331,9 @@
       "filterField": "Campo",
       "filterHow": "Comparación",
       "filterValue": "Valor",
+      "noMatch": "Nada coincide.",
+      "search": "Buscar",
+      "pick": "Elige",
       "op": {
         "is": "es",
         "is_not": "no es",
@@ -258,19 +372,19 @@
     "card": {
       "label": "Gráfico",
       "again": "Reintentar",
-      "save": "Guardar en un tablero"
+      "save": "Guardar en un reporte"
     },
     "save": {
-      "title": "Guardar en un tablero",
+      "title": "Guardar en un reporte",
       "chartTitle": "Título del gráfico",
-      "where": "Tablero",
+      "where": "Reporte",
       "new": "Uno nuevo",
-      "newName": "Título del tablero nuevo",
+      "newName": "Título del reporte nuevo",
       "newPlaceholder": "Por ejemplo: El mes",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "saved": "Guardado en el tablero.",
-      "open": "Abrir el tablero",
+      "saved": "Guardado en el reporte.",
+      "open": "Abrir el reporte",
       "close": "Cerrar"
     }
   }

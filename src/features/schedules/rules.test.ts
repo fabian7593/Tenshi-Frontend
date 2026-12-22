@@ -14,6 +14,7 @@ import {
   titleFrom,
   whenOf,
   WRITE,
+  zoneName,
 } from "./rules";
 
 /** 6b: what runs by itself. The backend checks everything again; these rules say what is missing before sending. */
@@ -213,5 +214,14 @@ describe("what is shown", () => {
       "/a\\b",
     ])
       expect(pageLink(wrong)).toBeNull();
+  });
+});
+
+describe("the name of a time zone", () => {
+  it("is its city and its hour against GMT, never its identifier", () => {
+    expect(zoneName("America/Costa_Rica")).toBe("Costa Rica (GMT-6)");
+    expect(zoneName("Asia/Kolkata")).toBe("Kolkata (GMT+5:30)");
+    expect(zoneName("America/Argentina/Buenos_Aires")).toBe("Buenos Aires (GMT-3)");
+    expect(zoneName("UTC")).toBe("UTC");
   });
 });

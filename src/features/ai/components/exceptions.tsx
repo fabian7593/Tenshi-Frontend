@@ -12,6 +12,7 @@ import {
   Field,
   Input,
 } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import { exceptionCandidates, readCap, type CapChange, type CapsView } from "../rules";
 
 /** A member who may get an exception: `id` is the account (`user_id`), the subject of the cap. */
@@ -38,6 +39,7 @@ export function Exceptions({
   save: (change: CapChange, done?: () => void) => void;
 }) {
   const t = useTranslations("ai.caps.people");
+  const help = useHelp("ai.help");
   const format = useFormatter();
   const [who, setWho] = useState("");
   const [amount, setAmount] = useState("");
@@ -108,7 +110,11 @@ export function Exceptions({
               add();
             }}
           >
-            <Field className="min-w-0 sm:flex-1" label={t("who")}>
+            <Field
+              className="min-w-0 sm:flex-1"
+              label={t("who")}
+              {...help("exceptionWho", t("who"))}
+            >
               {(control) => (
                 <Combobox
                   {...control}
@@ -131,6 +137,7 @@ export function Exceptions({
             <Field
               className="sm:w-48"
               label={t("credits")}
+              {...help("exceptionCredits", t("credits"))}
               hint={t("creditsHint")}
               error={invalid ? t("invalid") : undefined}
             >

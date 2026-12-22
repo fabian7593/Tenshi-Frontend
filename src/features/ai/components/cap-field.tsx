@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Field, Input, toast } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { setCapAction } from "../actions/caps";
 import { readCap, type CapChange, type CapsView } from "../rules";
@@ -37,6 +38,7 @@ const asText = (value: number | null) => (value === null ? "" : String(value));
  * number is refused here, before the call.
  */
 export function CapField({
+  about,
   label,
   hint,
   value,
@@ -44,6 +46,8 @@ export function CapField({
   onSave,
   testId,
 }: {
+  /** Whose cap it is: its text beside the (i). */
+  about: "companyCap" | "roleCap";
   label: string;
   hint: string;
   value: number | null;
@@ -52,6 +56,7 @@ export function CapField({
   testId: string;
 }) {
   const t = useTranslations("ai.caps");
+  const help = useHelp("ai.help");
   const [text, setText] = useState(asText(value));
   const [invalid, setInvalid] = useState(false);
   const changed = text.trim() !== asText(value);
@@ -72,7 +77,12 @@ export function CapField({
         submit();
       }}
     >
-      <Field label={label} hint={hint} error={invalid ? t("invalid") : undefined}>
+      <Field
+        label={label}
+        {...help(about, label)}
+        hint={hint}
+        error={invalid ? t("invalid") : undefined}
+      >
         {(control) => (
           <div className="flex max-w-md gap-2">
             <Input

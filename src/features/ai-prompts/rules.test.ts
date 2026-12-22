@@ -7,6 +7,7 @@ import {
   daysBetween,
   firstLook,
   isStill,
+  keyFromName,
   KNOWN_PROMPTS,
   newBlanks,
   pageOfPrompts,
@@ -163,5 +164,17 @@ describe("the prompts of the AI", () => {
   it("counts the days of the calendar", () => {
     expect(daysBetween("2026-12-16", "2026-12-16")).toBe(0);
     expect(daysBetween("2026-11-30", "2026-12-01")).toBe(1);
+  });
+});
+
+describe("keyFromName", () => {
+  it("makes the identifier from what a person writes, so nobody has to know its rules", () => {
+    expect(keyFromName("Respuesta de atención al cliente")).toBe(
+      "respuesta_de_atencion_al_cliente",
+    );
+    expect(keyFromName("  3 ideas: ¡hoy! ")).toBe("ideas_hoy");
+    expect(PROMPT_KEY.test(keyFromName("Résumé des e-mails"))).toBe(true);
+    // Nothing that fits: it is written by hand
+    expect(keyFromName("サポートの返信")).toBe("");
   });
 });

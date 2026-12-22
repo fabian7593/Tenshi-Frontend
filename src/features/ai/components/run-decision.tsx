@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "@/components/ui/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button, Card, CardContent, Field, Textarea } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import { closeRunAction, continueRunAction, type RunState as ActionState } from "../actions/agents";
 import {
   ANSWER_MAX,
@@ -31,6 +32,7 @@ export function RunDecision({
   act: (work: () => Promise<ActionState>, done?: () => void) => void;
 }) {
   const t = useTranslations("ai.runs.live");
+  const help = useHelp("ai.help");
   const format = useFormatter();
   const [answer, setAnswer] = useState("");
   const call = pendingCallOf(run.pause);
@@ -61,7 +63,7 @@ export function RunDecision({
           >
             <h2 className="m-0 text-base font-semibold">{t("question.title")}</h2>
             <p className="m-0 text-sm [overflow-wrap:anywhere]">{question}</p>
-            <Field label={t("question.answer")} required>
+            <Field label={t("question.answer")} {...help("answer", t("question.answer"))} required>
               {(control) => (
                 <Textarea
                   {...control}

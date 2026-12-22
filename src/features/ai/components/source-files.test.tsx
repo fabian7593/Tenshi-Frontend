@@ -85,4 +85,20 @@ describe("the files of the sources (3.1.27)", () => {
     fireEvent.click(screen.getByTestId("ai-source-open"));
     expect(await screen.findByRole("alert")).not.toBeEmptyDOMElement();
   });
+
+  it("an agency sees what its switch does: a column says it is shared with its clients", () => {
+    renderIntl(
+      <SourceTable
+        rows={[row({ shared: true })]}
+        rights={{ add: false, remove: true, share: true, download: false }}
+        empty=""
+      />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Shared with clients" })).toBeVisible();
+    const toggle = screen.getByRole("switch", { name: "Share policy.pdf with my clients" });
+    expect(toggle).toBeChecked();
+    // Its knob is drawn: the switch does not look like a plain pill
+    expect(toggle.querySelector("span")).not.toHaveClass("sr-only");
+    expect(toggle).not.toHaveClass("[&>span:last-child]:sr-only");
+  });
 });

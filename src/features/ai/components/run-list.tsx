@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import Link from "@/components/ui/link";
+import { useMoment } from "@/lib/i18n/use-moment";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Badge, Button, Card, CardContent, toast } from "@/components/ui";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { retryRunAction } from "../actions/agents";
@@ -49,7 +50,7 @@ export function RunList({
   canRetry: boolean;
 }) {
   const t = useTranslations("ai.runs");
-  const format = useFormatter();
+  const moment = useMoment();
   const stateOf = useRunState();
   const runErrors = useRunErrorText();
   const errors = useErrorText();
@@ -102,10 +103,7 @@ export function RunList({
                 </span>
                 <span className="text-muted tabular-nums">
                   <span className="sr-only">{t("columns.started")}: </span>
-                  {format.dateTime(new Date(run.createdDate), {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                  {moment(run.createdDate, { dateStyle: "medium", timeStyle: "short" })}
                 </span>
                 {run.status === "failed" ? (
                   <span className="flex w-full flex-wrap items-center gap-2">

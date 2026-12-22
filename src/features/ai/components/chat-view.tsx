@@ -158,7 +158,7 @@ export function ChatView({
   }, [follow, thread.conversationId]);
 
   return (
-    <div className="flex min-h-[calc(100dvh-10rem)] gap-6" data-testid="chat">
+    <div className="flex min-h-[calc(100dvh-10rem)] gap-6 lg:min-h-0 lg:flex-1" data-testid="chat">
       <ChatSide
         open={panel}
         onOpenChange={setPanel}

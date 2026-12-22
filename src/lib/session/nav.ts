@@ -38,6 +38,11 @@ export interface NavEntry {
    * shows only that entry, lit on all its tabs; this entry still decides who may open its own page.
    */
   parent?: string;
+  /**
+   * With `parent`: when the person may not open that entry, this one takes its place in the menu (the first one that may
+   * be opened; it shows the others as tabs). Without it the page would open only by its address.
+   */
+  alone?: boolean;
 }
 
 export interface NavGroup {
@@ -63,12 +68,16 @@ const byOrder = (a: NavEntry, b: NavEntry): number => a.order - b.order || a.id.
 
 /**
  * The menu: the visible entries, grouped by area (in the order of NAV_AREAS) and sorted. Empty areas are dropped, and
- * so are the tabs (`parent`): their page is reached through the parent entry.
+ * so are the tabs (`parent`): their page is reached through the parent entry, or by themselves when the person may not
+ * open it (`alone`).
  */
 export function filterNav(entries: readonly NavEntry[], context: SessionContext): NavGroup[] {
-  const visible = entries.filter(
-    (entry) => entry.parent === undefined && isEntryVisible(entry, context),
-  );
+  const allowed = entries.filter((entry) => isEntryVisible(entry, context)).sort(byOrder);
+  const visible = allowed.filter((entry) => {
+    if (entry.parent === undefined) return true;
+    if (entry.alone !== true || allowed.some((other) => other.id === entry.parent)) return false;
+    return allowed.find((other) => other.alone === true && other.parent === entry.parent) === entry;
+  });
   return NAV_AREAS.map((area) => ({
     area,
     entries: visible.filter((entry) => entry.area === area).sort(byOrder),

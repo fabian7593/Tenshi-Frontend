@@ -6,6 +6,7 @@ import {
   isFull,
   refusalOf,
   saysSomething,
+  storedMemoryOf,
   textProblem,
   type MemoryView,
 } from "./memory-rules";
@@ -44,6 +45,10 @@ describe("the memory of an answer of the chat", () => {
       active: true,
       saved: [{ id: 4, text: "Prefers short answers" }],
       refused: null,
+      asked: null,
+      only: false,
+      known: false,
+      forgotten: null,
       pending: true,
       credits: 0,
     });
@@ -57,6 +62,38 @@ describe("the memory of an answer of the chat", () => {
     expect(saysSomething(answerMemoryOf({ pending: true }))).toBe(true);
     expect(saysSomething(answerMemoryOf({ refused: "rules" }))).toBe(true);
     expect(saysSomething(answerMemoryOf({ saved: [{ id: 1, text: "A" }] }))).toBe(true);
+  });
+
+  it("reads the card the answer keeps, also in a conversation opened again", () => {
+    const card = (data: Record<string, unknown>) => [
+      { kind: "report", data: { query: {} } },
+      { kind: "memory", data: { id: null, text: null, known: false, refused: null, ...data } },
+    ];
+    const kept = card({ id: 7, text: "Likes tea", only: true });
+    // Live: the answer says it, and the line does not repeat it
+    expect(answerMemoryOf({ saved: [{ id: 7, text: "Likes tea" }] }, kept)).toMatchObject({
+      only: true,
+      saved: [{ id: 7, text: "Likes tea" }],
+    });
+    // Opened again: still there, or forgotten since
+    expect(storedMemoryOf(kept, [{ id: 7, text: "Likes tea" }])).toMatchObject({
+      only: true,
+      forgotten: null,
+    });
+    expect(storedMemoryOf(kept, [])).toMatchObject({ saved: [], forgotten: "Likes tea" });
+    // It was already known: it points to another answer, and nobody forgot it
+    expect(storedMemoryOf(card({ id: 7, known: true, only: true }), [])?.forgotten).toBeNull();
+    // The memory was off: it can still be turned on from there; once kept, the line says so
+    const off = card({ text: "Likes tea", refused: "off", only: true });
+    expect(storedMemoryOf(off, [])).toMatchObject({ refused: "off", asked: "Likes tea" });
+    expect(storedMemoryOf(off, [{ id: 9, text: "Likes tea" }])).toMatchObject({
+      refused: null,
+      asked: null,
+      only: false,
+    });
+    // An answer without a card: only what it kept, or nothing
+    expect(storedMemoryOf([], [{ id: 9, text: "Likes tea" }])?.saved).toHaveLength(1);
+    expect(storedMemoryOf(null, [])).toBeNull();
   });
 
   it("turns the reasons of the backend into ours", () => {

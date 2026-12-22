@@ -55,6 +55,7 @@ export function CapsEditor({
           <CapField
             key={`wallet-${String(wallet.limit)}`}
             testId="ai-company-cap-field"
+            about="companyCap"
             label={t("company.field")}
             hint={t("company.hint")}
             value={wallet.limit}
@@ -84,6 +85,7 @@ export function CapsEditor({
                 <CapField
                   key={`${role.code}-${String(role.monthlyCredits)}`}
                   testId={`ai-role-cap-${role.code}`}
+                  about="roleCap"
                   label={role.name}
                   hint={t("roles.hint")}
                   value={role.monthlyCredits}

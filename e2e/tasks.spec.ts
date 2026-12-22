@@ -168,6 +168,9 @@ test.describe("the tasks in cards (5c)", () => {
     await expect(page.getByTestId("task-dialog")).toBeVisible();
     await page.getByTestId("task-field-recipient").focus();
     await page.keyboard.type("Luis");
+    // The (i) of the next field comes first, then the field
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /^More about What is it about/ })).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.type("the price");
     await page.keyboard.press("Escape");

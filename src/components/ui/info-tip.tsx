@@ -72,6 +72,7 @@ export function InfoTip({
         >
           <button
             type="button"
+            data-info-tip=""
             aria-label={label}
             aria-expanded={open}
             aria-controls={open ? popId : undefined}

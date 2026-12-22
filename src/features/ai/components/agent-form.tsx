@@ -15,6 +15,7 @@ import {
   Select,
   Textarea,
 } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { startAgentAction } from "../actions/agents";
@@ -57,6 +58,7 @@ export function AgentForm({
   const [capWrong, setCapWrong] = useState(false);
   const [failure, setFailure] = useState<{ view: ErrorView; message?: string } | null>(null);
   const [same, setSame] = useState<string | null>(null);
+  const help = useHelp("ai.help");
   const [pending, start] = useTransition();
   const [choice, setChoice] = useState(() =>
     knowledge === null ? null : startChoice(knowledge, agent),
@@ -115,6 +117,7 @@ export function AgentForm({
             <Field
               key={field.name}
               label={field.label}
+              {...help("agentField", field.label)}
               required={field.required}
               error={problemText(field)}
             >
@@ -188,6 +191,7 @@ export function AgentForm({
           ) : null}
           <Field
             label={t("start.cap")}
+            {...help("runCap", t("start.cap"))}
             hint={
               caps.default === null
                 ? t("start.capHintNone")

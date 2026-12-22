@@ -1,6 +1,6 @@
 {
   "reports": {
-    "nav": "Dashboards",
+    "nav": "Reports",
     "currency": "Currency",
     "count": "How many",
     "rows": "The list",
@@ -72,25 +72,52 @@
       "no_access": "You do not have permission to see this data.",
       "too_slow": "This took too long. Try a shorter period.",
       "failed": "This chart could not be read. Try again in a moment.",
-      "tooMany": "There are already {max} dashboards. Delete one to add another."
+      "tooMany": "There are already {max} reports. Delete one to add another."
     },
     "boards": {
-      "title": "Dashboards",
-      "subtitle": "Your numbers in charts, up to date each time you open them.",
-      "new": "New dashboard",
+      "title": "Reports",
+      "subtitle": "Your numbers in charts. Each time you run a report it reads the data of that moment.",
+      "new": "New report",
+      "run": "Run now",
+      "runLabel": "Run now: {title}",
+      "addCharts": "Add charts",
+      "addChartsLabel": "Add charts: {title}",
+      "schedule": "Schedule",
+      "scheduleLabel": "Schedule: {title}",
       "group": {
         "mine": "Mine",
         "company": "Of the company",
         "agency": "Of the agency",
         "app": "Ready to use"
       },
+      "readyNote": "They already come made. Run them as they are, or make a copy to change them.",
       "charts": "{count, plural, =0 {No charts yet} one {# chart} other {# charts}}",
       "seenByAll": "Everybody sees it",
       "seenBy": "Seen by: {roles}",
       "seenByClients": "The clients see it",
       "empty": {
-        "title": "Make your first dashboard",
-        "description": "Ask for what you want to see and it turns into a chart."
+        "title": "You have no reports of your own yet",
+        "description": "Run one of the ready ones below, or make yours: say what you want to see and it comes out in a chart.",
+        "none": "Say what you want to see and it comes out in a chart."
+      },
+      "how": {
+        "title": "How does it work?",
+        "pick": {
+          "title": "Choose or make one",
+          "text": "Take one of the ready ones, or make yours with “New report”."
+        },
+        "run": {
+          "title": "Run it",
+          "text": "With “Run now” the charts come out on the screen, with the data of that moment."
+        },
+        "find": {
+          "title": "Keep the result",
+          "text": "Download it as Excel, PDF or PowerPoint. The report always stays on this page."
+        },
+        "alone": {
+          "title": "Keep the result",
+          "text": "Download it as Excel, PDF or PowerPoint. With “Schedule” it runs by itself, and each result stays in <link>Scheduled</link>."
+        }
       },
       "noData": {
         "title": "There is no data for you here yet",
@@ -98,8 +125,8 @@
       }
     },
     "board": {
-      "newTitle": "New dashboard",
-      "editTitle": "Details of the dashboard",
+      "newTitle": "New report",
+      "editTitle": "Details of the report",
       "name": "Title",
       "nameMissing": "Write a title.",
       "namePlaceholder": "For example: The month",
@@ -117,28 +144,112 @@
       "save": "Save",
       "onlyMineNote": "Only you see it. To share it with the team, make a copy and choose who sees it."
     },
+    "help": {
+      "label": "More about {field}",
+      "example": "Example",
+      "name": {
+        "text": "The name you find it by in the list of reports.",
+        "example": "Sales of the month"
+      },
+      "line": {
+        "text": "One line to remember what it is for. It shows under the title.",
+        "example": "What I check every Monday"
+      },
+      "question": {
+        "text": "Write what you want to know as you would say it to a person. The AI looks for it in the data of the app and draws the chart.",
+        "example": "How many people joined each month"
+      },
+      "chartTitle": {
+        "text": "What is read above the chart.",
+        "example": "New people by month"
+      },
+      "period": {
+        "text": "Which dates the numbers are of. If you leave “As each chart says”, each one keeps its own.",
+        "example": "This month: from day 1 until today"
+      },
+      "time": {
+        "text": "Which dates the numbers are of.",
+        "example": "This month: from day 1 until today"
+      },
+      "count": {
+        "text": "How many days, weeks, months or years back. The current one counts too.",
+        "example": "3 months: this one and the two before"
+      },
+      "unit": {
+        "text": "Whether the number beside it is of days, weeks, months or years.",
+        "example": "3 and Months"
+      },
+      "from": {
+        "text": "The first day that counts.",
+        "example": "March 1"
+      },
+      "to": {
+        "text": "The last day that counts.",
+        "example": "March 31"
+      },
+      "dataset": {
+        "text": "Which part of the app the numbers come from. Only those your role may see are listed.",
+        "example": "People of the team"
+      },
+      "show": {
+        "text": "“Numbers” counts and adds up. “A list” shows each thing in its row.",
+        "example": "Numbers: 12 people. A list: their names"
+      },
+      "measures": {
+        "text": "What is counted or added up.",
+        "example": "How many there are"
+      },
+      "groups": {
+        "text": "Splits the number into parts, to compare them.",
+        "example": "By month, or by role"
+      },
+      "columns": {
+        "text": "What is shown of each thing in the list, from left to right.",
+        "example": "Name, role and date"
+      },
+      "shape": {
+        "text": "How it is drawn. With “The one that fits best” the app chooses by the data.",
+        "example": "A line, to see how it changes month by month"
+      },
+      "order": {
+        "text": "What goes first.",
+        "example": "From most to least: who spent the most, on top"
+      },
+      "limit": {
+        "text": "How many rows or bars are shown. The rest is not deleted.",
+        "example": "The first 10"
+      },
+      "where": {
+        "text": "The report this chart will be in. Only those you may change are listed.",
+        "example": "The month"
+      }
+    },
     "screen": {
       "addChart": "Add a chart",
       "more": "More options",
+      "run": "Run now",
+      "ranAt": "Data of {time}",
+      "running": "Reading the data…",
       "edit": "Change the details",
       "copy": "Make a copy",
       "copyOf": "{title} (copy)",
+      "copyTitle": "A copy of «{title}»",
       "copied": "Copy made: this one is yours",
       "saved": "Saved",
       "added": "Chart added",
       "changed": "Chart saved",
       "period": "Period",
       "delete": "Delete",
-      "deleted": "Dashboard deleted",
+      "deleted": "Report deleted",
       "deleteTitle": "Delete “{title}”?",
       "deleteBody": "Its charts are deleted with it. The data stays as it is.",
       "deleteBodyCompany": "Everybody in the company stops seeing it. The data stays as it is.",
       "remove": "Remove",
       "removeTitle": "Remove “{title}”?",
-      "removeBody": "The chart leaves this dashboard. The data stays as it is.",
+      "removeBody": "The chart leaves this report. The data stays as it is.",
       "cancel": "Cancel",
       "empty": {
-        "title": "This dashboard has no charts yet",
+        "title": "This report has no charts yet",
         "ask": "Begin with one of these questions:",
         "description": "Add the first one with the button above.",
         "other": "Whoever made it has not added any."
@@ -187,7 +298,7 @@
         "not_understood": "The question was not understood. Write it in another way or choose it by hand."
       },
       "cancel": "Cancel",
-      "add": "Add to the dashboard",
+      "add": "Add to the report",
       "save": "Save",
       "saving": "Saving…"
     },
@@ -220,6 +331,9 @@
       "filterField": "Field",
       "filterHow": "Comparison",
       "filterValue": "Value",
+      "noMatch": "Nothing matches.",
+      "search": "Search",
+      "pick": "Choose",
       "op": {
         "is": "is",
         "is_not": "is not",
@@ -258,19 +372,19 @@
     "card": {
       "label": "Chart",
       "again": "Try again",
-      "save": "Save in a dashboard"
+      "save": "Save in a report"
     },
     "save": {
-      "title": "Save in a dashboard",
+      "title": "Save in a report",
       "chartTitle": "Title of the chart",
-      "where": "Dashboard",
+      "where": "Report",
       "new": "A new one",
-      "newName": "Title of the new dashboard",
+      "newName": "Title of the new report",
       "newPlaceholder": "For example: The month",
       "cancel": "Cancel",
       "save": "Save",
-      "saved": "Saved in the dashboard.",
-      "open": "Open the dashboard",
+      "saved": "Saved in the report.",
+      "open": "Open the report",
       "close": "Close"
     }
   }

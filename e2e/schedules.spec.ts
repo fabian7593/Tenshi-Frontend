@@ -68,7 +68,7 @@ test.describe("what runs by itself (step 6b)", () => {
     await dialog.getByText("More options").click();
     await dialog.getByRole("combobox", { name: "On the clock of" }).click();
     await page.getByPlaceholder("Search a city").fill("costa");
-    await page.getByRole("option", { name: "America/Costa Rica" }).click();
+    await page.getByRole("option", { name: "Costa Rica (GMT-6)" }).click();
     await page.getByTestId("schedule-save").click();
     const card = page.getByTestId("schedule-1");
     await expect(card.getByTestId("schedule-when")).toHaveText(
@@ -126,8 +126,8 @@ test.describe("what runs by itself (step 6b)", () => {
   }) => {
     await signIn(page, USERS.owner);
     await open(page, "/reports/team?period=last_month");
-    await page.getByTestId("board-more").click();
-    await page.getByRole("menuitem", { name: "Schedule" }).click();
+    // Schedule is a button of the report itself, beside Run now
+    await page.getByTestId("board-schedule").click();
     const dialog = dialogOf(page);
     await expect(dialog.getByRole("combobox", { name: "Dates" })).toContainText("Last month");
     await dialog.getByRole("combobox", { name: "File in the email" }).click();
@@ -153,7 +153,7 @@ test.describe("what runs by itself (step 6b)", () => {
     await page.getByRole("button", { name: "Run now: The team" }).click();
     await expect(card.getByTestId("schedule-run-status")).toHaveText("In line");
     await expect(card.getByTestId("schedule-run-status")).toHaveText("Done", { timeout: 15_000 });
-    await expect(card.getByRole("link", { name: "Open the dashboard" })).toHaveAttribute(
+    await expect(card.getByRole("link", { name: "Open the report" })).toHaveAttribute(
       "href",
       "/reports/team",
     );

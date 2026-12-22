@@ -139,7 +139,7 @@
         "reading": "Lendo {name}…",
         "remove": "Remover {name}",
         "save": "Salvar nas fontes",
-        "saved": "{name} agora está nas fontes da empresa.",
+        "saved": "{name} agora está nas fontes.",
         "full": "Esta conversa já tem todos os arquivos que pode guardar. Remova um primeiro.",
         "costTitle": "Anexar {name}?",
         "costBody": "Prepará-lo para a IA custa {count, plural, one {# crédito} other {# créditos}}. Só esta conversa o lê.",
@@ -168,14 +168,14 @@
         "general": "Responder com o que sabe"
       },
       "noFiles": {
-        "title": "Esta empresa ainda não tem arquivos",
-        "body": "Enquanto não houver arquivos, a IA não pode responder com os dados da sua empresa.",
-        "askAdmin": "Peça a quem administra a empresa para adicionar os arquivos."
+        "title": "Ainda não há arquivos",
+        "body": "Enquanto não houver arquivos, a IA não pode responder com os seus próprios dados.",
+        "askAdmin": "Peça a quem administra as fontes para adicionar os arquivos."
       },
       "context": {
-        "label": "{short} {percent}: quanto desta conversa a IA tem em mente",
-        "title": "O contexto desta conversa",
-        "body": "A IA lê {used} dos {room} tokens que cabem nesta conversa.",
+        "label": "{short} {percent}: quanto desta conversa está cheio",
+        "title": "O espaço desta conversa",
+        "body": "A IA tem em mente a conversa inteira enquanto ela couber. Esta usa {percent} do espaço.",
         "tokens": "{count, plural, one {# token} other {# tokens}}",
         "parts": {
           "instructions": "Instruções",
@@ -200,7 +200,9 @@
         "dividerCost": "{count, plural, one {# crédito} other {# créditos}}",
         "show": "Ver o resumo",
         "hide": "Ocultar o resumo",
-        "short": "Memória"
+        "short": "Espaço usado",
+        "technical": "Detalhes técnicos",
+        "tokensRead": "Ela lê {used} dos {room} tokens que cabem."
       },
       "knowledge": {
         "uses": "Usa: {mix}",
@@ -290,7 +292,7 @@
       "subtitle": "O que a IA segue e lê antes de responder.",
       "instructions": {
         "title": "Instruções para a IA",
-        "body": "Elas vão com cada pergunta, então é melhor que sejam curtas. Hoje somam cerca de {tokens} tokens a cada mensagem.",
+        "body": "Vão com cada pergunta e fazem parte do que ela custa: melhor curtas.",
         "space": {
           "company": "Da empresa",
           "agency": "Da agência",
@@ -305,9 +307,10 @@
         "agency": "Da agência (somente leitura)",
         "mine": "As minhas",
         "mineHint": "Só você as recebe, em todas as suas empresas: como você gosta das respostas.",
-        "tokensAdded": "soma cerca de {tokens} tokens a cada mensagem",
+        "mineHintSingle": "Só você as recebe: como você gosta das respostas.",
         "count": "{chars} de {max} caracteres",
         "spacePlaceholder": "Por exemplo: somos uma padaria em Heredia; responda com um tom próximo e nunca prometa prazos de entrega.",
+        "agencyPlaceholder": "Por exemplo: somos uma agência de marketing; escreva com um tom profissional e nunca prometa os resultados de uma campanha.",
         "minePlaceholder": "Por exemplo: responda em tópicos curtos.",
         "shareWithClients": "Compartilhar com meus clientes",
         "save": "Salvar",
@@ -330,23 +333,26 @@
         "full": "Você chegou aos arquivos do seu plano. Remova um ou mude para um plano maior para adicionar mais.",
         "adding": "Adicionando…",
         "reading": "Lendo o arquivo…",
+        "failed": "«{name}» não foi adicionado. {why}",
         "empty": "Ainda não há arquivos. Adicione os que a IA deve conhecer: preços, políticas, manuais.",
+        "emptyRead": "Ainda não há arquivos. Quem administra as fontes adiciona os que a IA deve conhecer.",
         "fromAgency": "Compartilhados pela agência (somente leitura)"
       },
       "why": {
-        "unreadable": "Não foi possível ler o arquivo: está danificado ou tem senha.",
-        "noText": "Não foi possível ler o arquivo: parece uma foto ou um escaneamento, sem texto.",
+        "unreadable": "Não foi possível ler o arquivo: está danificado ou tem senha. Tire a senha ou salve de novo e envie outra vez.",
+        "noText": "Não foi possível ler o arquivo: parece uma foto ou um escaneamento, sem texto. Salve com o texto (por exemplo, pelo Word) e envie de novo.",
         "notPrepared": "Não foi possível prepará-lo para a IA. Remova e adicione de novo.",
         "type": "Somente arquivos PDF, Word, TXT ou Markdown.",
-        "tooLarge": "O arquivo é maior do que o seu plano permite.",
-        "empty": "O arquivo está vazio."
+        "tooLarge": "O arquivo é maior do que o seu plano permite. Escolha um menor.",
+        "empty": "O arquivo está vazio. Escolha outro.",
+        "notWhatItSays": "Não é de verdade um PDF nem um Word, mesmo que o nome diga isso. Abra no programa dele, salve como PDF e envie de novo."
       },
       "added": "{name} foi adicionado. A IA poderá usá-lo em instantes.",
       "removed": "{name} foi removido.",
       "confirm": {
         "title": "Adicionar «{name}»",
         "size": "Tamanho",
-        "sizeText": "{pages, plural, one {# página} other {# páginas}} · {size}",
+        "sizeText": "Cerca de {pages, plural, one {# página} other {# páginas}} de texto · {size}",
         "prepare": "Prepará-lo para a IA",
         "free": "Grátis",
         "credits": "{credits} créditos",
@@ -366,10 +372,11 @@
       "table": {
         "file": "Arquivo",
         "status": "Estado",
+        "shared": "Com seus clientes",
         "size": "Tamanho",
         "by": "Por",
         "actions": "Ações",
-        "pages": "{pages, plural, one {# pág.} other {# págs.}}",
+        "pages": "≈ {pages, plural, one {# pág.} other {# págs.}}",
         "agency": "A agência",
         "shareOne": "Compartilhar {name} com meus clientes",
         "remove": "Remover {name}"
@@ -496,7 +503,7 @@
       },
       "agency": "Regras da sua agência (também valem)",
       "platform": "Proibido em toda a plataforma (também vale)",
-      "tokens": "As regras somam cerca de {tokens} tokens a cada pergunta.",
+      "tokens": "As regras vão com cada pergunta e fazem parte do que ela custa: melhor curtas.",
       "checkOff": "A verificação do tema está desligada nesta plataforma: só as palavras e os concorrentes são verificados.",
       "save": "Salvar",
       "saving": "Salvando…",
@@ -741,9 +748,15 @@
         "off": "O exame do chat está desligado: qualquer modelo responde no chat."
       },
       "sameModel": "Os agentes usam os modelos do chat.",
-      "ownModel": "Os agentes usam um modelo próprio (perfil “{profile}”).",
-      "where": "O modelo e o mínimo são definidos no arquivo de configuração (AI.AGENTS).",
-      "provider": "{provider} · perfil: {profiles}",
+      "ownModel": "Os agentes usam um modelo próprio.",
+      "where": "O modelo e o mínimo são alterados por quem instala o app, na configuração dele.",
+      "provider": "De {provider}",
+      "settings": "Onde se configura",
+      "lastError": "Último erro",
+      "profiles": "Perfis que o usam",
+      "model": "Modelo",
+      "technical": "Detalhes técnicos",
+      "providerFree": "No seu servidor, com {provider}",
       "part": {
         "chat": "No chat",
         "app": "No app"
@@ -762,7 +775,6 @@
       "chatNotAllowed": "Não responde no chat: esse nível de IA fica em pausa até outro modelo passar.",
       "progress": "Prova em andamento: {done} de {total} respostas",
       "progressLabel": "Andamento da prova",
-      "error": "A última prova não pôde ser feita: {error}",
       "errorPlain": "A última prova não pôde ser feita. Tente de novo.",
       "result": "{passed} de {total} certas: {percent}%. Precisa de {min}%.",
       "resultLabel": "Resultado da prova",
@@ -997,6 +1009,86 @@
       },
       "of": "Conversa de {name}",
       "ofSomeone": "Conversa de outra pessoa"
+    },
+    "help": {
+      "label": "Mais sobre {field}",
+      "example": "Exemplo",
+      "agentField": {
+        "text": "O que o agente precisa para começar. Escreva como você diria a uma pessoa."
+      },
+      "runCap": {
+        "text": "O máximo de créditos que esta execução pode gastar. Ao chegar lá ela para e pergunta se deve continuar.",
+        "example": "50 para um texto curto, 200 para procurar em muitos arquivos."
+      },
+      "companyCap": {
+        "text": "O máximo de créditos de IA que a empresa toda pode gastar em um mês. Ao chegar lá, a IA espera o próximo mês ou que alguém aumente o limite.",
+        "example": "1.000, se você compra 2.000 por mês e quer guardar a metade."
+      },
+      "roleCap": {
+        "text": "O máximo de créditos que cada pessoa com esta função pode gastar em um mês. É para cada uma, não para todas juntas.",
+        "example": "200 para a equipe, e vazio para quem dirige a empresa."
+      },
+      "exceptionWho": {
+        "text": "A pessoa que terá um limite próprio, diferente do da função dela.",
+        "example": "quem escreve todas as propostas e precisa de mais que os outros."
+      },
+      "exceptionCredits": {
+        "text": "O máximo de créditos que esta pessoa pode gastar em um mês. Vale mais que o limite da função dela.",
+        "example": "500 para dar mais, 0 para deixá-la sem IA."
+      },
+      "sharePeople": {
+        "text": "Procure alguém da sua empresa pelo nome ou pelo e-mail. Só quem você escolher vê a conversa."
+      },
+      "business": {
+        "text": "O que a sua empresa faz, em uma frase. Com isso a IA sabe quais perguntas são do seu negócio.",
+        "example": "Uma padaria que vende pães e bolos, para famílias e restaurantes."
+      },
+      "competitors": {
+        "text": "As empresas que a IA não deve citar, comparar com você nem recomendar. Escreva cada nome e pressione Enter.",
+        "example": "as outras duas padarias do bairro."
+      },
+      "words": {
+        "text": "Uma pergunta ou uma resposta com uma dessas palavras é barrada, e a pessoa lê a sua mensagem.",
+        "example": "uma palavra que ofende, ou o nome de um projeto que ainda é segredo."
+      },
+      "message": {
+        "text": "O que a pessoa lê quando estas regras barram uma pergunta ou uma resposta. Diga o que ela pode fazer.",
+        "example": "Só posso ajudar com pedidos e produtos. Para o resto, escreva para nós."
+      },
+      "changes": {
+        "text": "O que você quer diferente. A IA propõe de novo com a sua mudança, e espera a sua aprovação antes de fazer.",
+        "example": "Envie para a Ana, não para o Luis."
+      },
+      "answer": {
+        "text": "O agente parou porque precisa disso para continuar. Responda com as suas palavras."
+      },
+      "taskName": {
+        "text": "O nome da tarefa na lista e no chat. Comece pelo que ela faz.",
+        "example": "Escrever para um cliente atrasado"
+      },
+      "taskLine": {
+        "text": "Uma frase abaixo do nome, para que os outros saibam o que vão receber.",
+        "example": "Um lembrete gentil de uma fatura, pronto para copiar."
+      },
+      "taskText": {
+        "text": "O que se pede à IA. O que muda a cada vez vai entre colchetes: a tarefa pergunta antes de começar.",
+        "example": "Escreva para [cliente] sobre a fatura de [mês], em um tom gentil."
+      },
+      "taskField": {
+        "text": "O que muda a cada vez que esta tarefa é usada. Vai no pedido à IA, do jeito que você escrever."
+      },
+      "spaceInstructions": {
+        "text": "O que a IA deve saber e seguir em todas as conversas daqui: o tom, quem são seus clientes, o que nunca prometer.",
+        "example": "Somos uma padaria. Responda com um tom próximo e nunca prometa prazos de entrega."
+      },
+      "myInstructions": {
+        "text": "Como você gosta das respostas. Mais ninguém as vê nem as recebe.",
+        "example": "Responda em tópicos curtos."
+      }
+    },
+    "notInPlan": {
+      "change": "Mudar de plano",
+      "ask": "Peça a quem administra o faturamento da sua empresa para mudar o plano."
     }
   }
 }

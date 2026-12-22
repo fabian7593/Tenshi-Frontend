@@ -144,6 +144,18 @@ afterEach(() => {
 });
 
 describe("what is scheduled", () => {
+  it("says when a past time ran on the clock of the person, not on the one of the city it was written for", () => {
+    board([schedule({ timeZone: "Pacific/Kiritimati", last: aRun() })]);
+    const mine = new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(new Date(aRun().at));
+    const theirs = new Intl.DateTimeFormat("en", {
+      timeStyle: "short",
+      timeZone: "Pacific/Kiritimati",
+    }).format(new Date(aRun().at));
+    const last = screen.getByTestId("schedule-last");
+    expect(last.textContent.replace(/\s/g, " ")).toContain(mine.replace(/\s/g, " "));
+    expect(last.textContent.replace(/\s/g, " ")).not.toContain(theirs.replace(/\s/g, " "));
+  });
+
   it("says what, when on its own clock, its values, its cap and how the last one went", () => {
     board([schedule({ last: aRun() })]);
     const card = screen.getByTestId("schedule-1");
@@ -151,7 +163,7 @@ describe("what is scheduled", () => {
       /Every Monday and Friday · 6:00\sPM/,
     );
     expect(within(card).getByTestId("schedule-next")).toHaveTextContent(
-      /Next: Dec 18, 2026, 6:00\sPM · America\/Costa Rica time/,
+      /Next: Dec 18, 2026, 6:00\sPM · Costa Rica \(GMT-6\) time/,
     );
     expect(card).toHaveTextContent("Ana");
     expect(card).toHaveTextContent("At most 40 credits each time");
@@ -368,7 +380,7 @@ describe("writing what you want, without a task made before", () => {
     });
     fireEvent.click(screen.getByTestId("schedule-new"));
     const form = within(screen.getByTestId("schedule-dialog"));
-    fireEvent.click(form.getByRole("radio", { name: "A task or a dashboard I already have" }));
+    fireEvent.click(form.getByRole("radio", { name: "A task or a report I already have" }));
     expect(form.queryByTestId("schedule-written")).toBeNull();
     fireEvent.click(form.getByRole("combobox", { name: "What" }));
     fireEvent.click(screen.getByRole("option", { name: "Task: The week" }));
@@ -381,7 +393,7 @@ describe("writing what you want, without a task made before", () => {
     expect(more).not.toHaveAttribute("open");
     const form = within(screen.getByTestId("schedule-dialog"));
     fireEvent.change(form.getByTestId("task-field-recipient"), { target: { value: "Ana" } });
-    const credits = form.getByLabelText(/At most, credits each time/);
+    const credits = form.getByLabelText(/^At most, credits each time/);
     fireEvent.change(credits, { target: { value: "2.5" } });
     fireEvent.blur(credits);
     fireEvent.click(form.getByTestId("schedule-save"));
@@ -394,7 +406,7 @@ describe("writing what you want, without a task made before", () => {
     const asked = { target: "task:write-email", period: null };
     const { unmount } = board([], { asked });
     const box = () =>
-      within(screen.getByTestId("schedule-dialog")).getByLabelText(/At most, credits each time/);
+      within(screen.getByTestId("schedule-dialog")).getByLabelText(/^At most, credits each time/);
     expect(box()).toHaveAttribute("placeholder", "50");
     expect(screen.getByText(/Up to 500\. Empty: 50 credits\.$/)).toBeInTheDocument();
     unmount();

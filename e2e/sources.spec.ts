@@ -38,21 +38,24 @@ test.describe("what the AI follows and reads (/ai/sources)", () => {
     await page.getByRole("link", { name: "Sources", exact: true }).first().click();
     await expect(page).toHaveURL(/\/ai\/sources$/);
     await expect(page.getByRole("heading", { name: "Sources of the company" })).toBeVisible();
-    await expect(page.getByText("Today they add about 0 tokens to each message.")).toBeVisible();
+    // What they add is said in words: nothing about tokens
+    await expect(page.locator("main")).not.toContainText("token");
 
-    await page.getByLabel("Of the company").fill("We are a bakery in Heredia. Prices in colones.");
+    await page
+      .getByLabel("Of the company", { exact: true })
+      .fill("We are a bakery in Heredia. Prices in colones.");
     await page.getByRole("button", { name: "Save" }).first().click();
     await expect(page.getByText("Instructions saved.").first()).toBeVisible();
-    await page.getByLabel("Mine").fill("Short bullet points.");
+    await page.getByLabel("Mine", { exact: true }).fill("Short bullet points.");
     await page.getByRole("button", { name: "Save" }).last().click();
-    await expect(page.getByText(/Today they add about [1-9]\d* tokens/)).toBeVisible();
+    await expect(page.getByText("Instructions saved.").last()).toBeVisible();
 
     // They are kept: a new visit shows them
     await page.reload();
-    await expect(page.getByLabel("Of the company")).toHaveValue(
+    await expect(page.getByLabel("Of the company", { exact: true })).toHaveValue(
       "We are a bakery in Heredia. Prices in colones.",
     );
-    await expect(page.getByLabel("Mine")).toHaveValue("Short bullet points.");
+    await expect(page.getByLabel("Mine", { exact: true })).toHaveValue("Short bullet points.");
   });
 
   test("a PDF is read, its cost is seen before adding it, and it is listed until it is removed", async ({
@@ -69,7 +72,7 @@ test.describe("what the AI follows and reads (/ai/sources)", () => {
     const dialog = page.getByRole("dialog", { name: "Add «Catalog 2027.pdf»" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText("Free")).toBeVisible();
-    await expect(dialog.getByText(/^2 pages · /)).toBeVisible();
+    await expect(dialog.getByText(/^About 2 pages of text · /)).toBeVisible();
     await dialog.getByRole("button", { name: "Add" }).click();
     await expect(
       page.getByText("Catalog 2027.pdf was added.", { exact: false }).first(),

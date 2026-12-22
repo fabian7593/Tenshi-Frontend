@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Field, Select, type SelectOption } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import {
   asCount,
   asList,
@@ -39,6 +40,7 @@ export function QueryForm({
   const t = useTranslations("reports.hand");
   const shape = useTranslations("reports.shape");
   const texts = useReportTexts();
+  const help = useHelp("reports.help");
   const list = query.columns.length > 0;
   const change = (part: Partial<ReportQuery>) => {
     onChange(changedQuery(query, part));
@@ -63,7 +65,7 @@ export function QueryForm({
   );
   return (
     <div className="grid gap-4 sm:grid-cols-2" data-testid="query-form">
-      <Field label={t("dataset")}>
+      <Field label={t("dataset")} {...help("dataset", t("dataset"))}>
         {(control) => (
           <Select
             id={control.id}
@@ -81,7 +83,7 @@ export function QueryForm({
           />
         )}
       </Field>
-      <Field label={t("show")}>
+      <Field label={t("show")} {...help("show", t("show"))}>
         {(control) => (
           <Select
             id={control.id}
@@ -101,6 +103,7 @@ export function QueryForm({
         <PickList
           testId="hand-columns"
           label={t("columns")}
+          about={help("columns", t("columns"))}
           addLabel={t("addColumn")}
           values={query.columns}
           options={dataset.fields.map((field) => ({ value: field.name, label: field.label }))}
@@ -115,6 +118,7 @@ export function QueryForm({
           <PickList
             testId="hand-measures"
             label={t("measures")}
+            about={help("measures", t("measures"))}
             addLabel={t("addMeasure")}
             values={query.measures}
             options={measuresOf(dataset).map((name) => ({
@@ -130,6 +134,7 @@ export function QueryForm({
           <PickList
             testId="hand-groups"
             label={t("groups")}
+            about={help("groups", t("groups"))}
             addLabel={t("addGroup")}
             values={query.groups}
             options={groupsOf(dataset).map((name) => ({
@@ -160,7 +165,7 @@ export function QueryForm({
         }}
       />
       {shapes.length > 1 ? (
-        <Field label={t("shape")}>
+        <Field label={t("shape")} {...help("shape", t("shape"))}>
           {(control) => (
             <Select
               id={control.id}
@@ -177,7 +182,7 @@ export function QueryForm({
       ) : null}
       {several ? (
         <>
-          <Field label={t("orderLabel")}>
+          <Field label={t("orderLabel")} {...help("order", t("orderLabel"))}>
             {(control) => (
               <Select
                 id={control.id}
@@ -193,7 +198,7 @@ export function QueryForm({
               />
             )}
           </Field>
-          <Field label={t("limit")}>
+          <Field label={t("limit")} {...help("limit", t("limit"))}>
             {(control) => (
               <Select
                 id={control.id}

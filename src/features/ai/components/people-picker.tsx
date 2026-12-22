@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Checkbox, Field, InlineAlert, Input } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { findPeopleAction } from "../actions/sharing";
@@ -28,6 +29,7 @@ export function PeoplePicker({
   onPick: (person: SharePerson, chosen: boolean) => void;
 }) {
   const t = useTranslations("ai.share.people");
+  const help = useHelp("ai.help");
   const errors = useErrorText();
   const [query, setQuery] = useState("");
   const [first, setFirst] = useState(chosen);
@@ -58,7 +60,7 @@ export function PeoplePicker({
   const full = chosen.length >= SHARE_MAX_PEOPLE;
   return (
     <div className="flex flex-col gap-2" data-testid="share-people">
-      <Field label={t("find")}>
+      <Field label={t("find")} {...help("sharePeople", t("find"))}>
         {(control) => (
           <Input
             {...control}

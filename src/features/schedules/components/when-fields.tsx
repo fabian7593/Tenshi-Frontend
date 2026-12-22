@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { cn, Combobox, Field, Input, Select } from "@/components/ui";
+import { cn, Combobox, Field, InfoTip, Input, Select } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import { FREQUENCIES, WEEK, zoneName, type DraftProblem, type ScheduleDraft } from "../rules";
 import { useScheduleText } from "../use-schedule-text";
 
@@ -25,12 +26,14 @@ export function WhenFields({
   onChange: (change: Partial<ScheduleDraft>) => void;
 }) {
   const t = useTranslations("schedules.form");
+  const help = useHelp("schedules.help");
   const text = useScheduleText();
+  const days = help("days", t("days"));
   const noDays = problems.includes("days");
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("frequency")}>
+        <Field label={t("frequency")} {...help("frequency", t("frequency"))}>
           {(control) => (
             <Select
               id={control.id}
@@ -51,6 +54,7 @@ export function WhenFields({
           label={t("time")}
           required
           error={problems.includes("time") ? t("problem.time") : undefined}
+          {...help("time", t("time"))}
         >
           {(control) => (
             <Input
@@ -71,7 +75,17 @@ export function WhenFields({
           className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
           aria-describedby={noDays ? "schedule-days-problem" : undefined}
         >
-          <legend className="mb-2 p-0 text-sm font-medium">{t("days")}</legend>
+          <legend className="mb-2 p-0 text-sm font-semibold">
+            <span className="flex items-center gap-1.5">
+              {t("days")}
+              <InfoTip
+                label={days.helpLabel}
+                help={days.help}
+                example={days.example}
+                exampleLabel={days.exampleLabel}
+              />
+            </span>
+          </legend>
           <div className="flex flex-wrap gap-2">
             {WEEK.map((day) => {
               const on = draft.weekDays.includes(day);
@@ -109,7 +123,11 @@ export function WhenFields({
         </fieldset>
       ) : null}
       {draft.frequency === "monthly" ? (
-        <Field label={t("monthDay")} hint={draft.monthDay > 28 ? t("monthEndHint") : undefined}>
+        <Field
+          label={t("monthDay")}
+          hint={draft.monthDay > 28 ? t("monthEndHint") : undefined}
+          {...help("monthDay", t("monthDay"))}
+        >
           {(control) => (
             <Select
               id={control.id}
@@ -136,12 +154,13 @@ export function ZoneField({
   onChange: (change: Partial<ScheduleDraft>) => void;
 }) {
   const t = useTranslations("schedules.form");
+  const help = useHelp("schedules.help");
   const zones = useMemo(
     () => zonesWith(draft.timeZone).map((zone) => ({ value: zone, label: zoneName(zone) })),
     [draft.timeZone],
   );
   return (
-    <Field label={t("timeZone")}>
+    <Field label={t("timeZone")} {...help("timeZone", t("timeZone"))}>
       {(control) => (
         <Combobox
           {...control}

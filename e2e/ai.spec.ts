@@ -45,7 +45,7 @@ test.describe("the AI of a company (/org/ai)", () => {
 
     // The whole company
     const company = page.getByTestId("ai-company-cap-field");
-    await company.getByLabel("Credits per month").fill("2000");
+    await company.getByLabel("Credits per month", { exact: true }).fill("2000");
     await company.getByRole("button", { name: "Save" }).click();
     await expect(page.getByTestId("ai-company-used")).toHaveText(
       "0 of 2,000 credits used this month",
@@ -55,16 +55,16 @@ test.describe("the AI of a company (/org/ai)", () => {
     const roles = page.getByTestId("ai-role-caps");
     await expect(roles.getByText("Manager", { exact: true })).toBeVisible();
     const support = page.getByTestId("ai-role-cap-support");
-    await support.getByLabel("Support").fill("0");
+    await support.getByLabel("Support", { exact: true }).fill("0");
     await support.getByRole("button", { name: "Save" }).click();
     await expect(roles.getByText("No AI", { exact: true })).toBeVisible();
     // Emptied, the cap is gone
-    await page.getByTestId("ai-role-cap-support").getByLabel("Support").fill("");
+    await page.getByTestId("ai-role-cap-support").getByLabel("Support", { exact: true }).fill("");
     await page.getByTestId("ai-role-cap-support").getByRole("button", { name: "Save" }).click();
     await expect(roles.getByText("No AI", { exact: true })).toHaveCount(0);
 
     // A wrong number is refused before any call
-    await page.getByTestId("ai-role-cap-member").getByLabel("Member").fill("1.5");
+    await page.getByTestId("ai-role-cap-member").getByLabel("Member", { exact: true }).fill("1.5");
     await page.getByTestId("ai-role-cap-member").getByRole("button", { name: "Save" }).click();
     await expect(
       page.getByText("Type a whole number, or leave it empty for no cap."),
@@ -75,7 +75,7 @@ test.describe("the AI of a company (/org/ai)", () => {
     await add.getByRole("combobox").click();
     await page.keyboard.type("Mia");
     await page.keyboard.press("Enter");
-    await add.getByLabel("Credits per month").fill("800");
+    await add.getByLabel("Credits per month", { exact: true }).fill("800");
     await add.getByRole("button", { name: "Add exception" }).click();
     const row = page.getByTestId(`ai-exception-${MEMBER}`);
     await expect(row).toContainText("0 of 800 used");

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  looksLikeItsName,
   extractionProblem,
   fileKindOf,
   isPending,
   pagesOf,
+  readsAgencyFiles,
   roomForOneMore,
   type ExtractionView,
   type SourceLimits,
@@ -63,5 +65,30 @@ describe("the rules of the sources", () => {
     expect(roomForOneMore(limits(12, 50))).toBe(true);
     expect(roomForOneMore(limits(50, 50))).toBe(false);
     expect(roomForOneMore(limits(900, null))).toBe(true);
+  });
+});
+
+describe("the files an agency shares", () => {
+  it("are listed in a client workspace, also to its own people, who see it as a company", () => {
+    expect(readsAgencyFiles("client")).toBe(true);
+    expect(readsAgencyFiles("company")).toBe(true);
+    expect(readsAgencyFiles("agency")).toBe(false);
+    expect(readsAgencyFiles("personal")).toBe(false);
+  });
+});
+
+describe("a file is what its name says", () => {
+  const bytes = (text: string) => Uint8Array.from(text, (letter) => letter.charCodeAt(0));
+  it("a PDF has %PDF- in its first kilobyte, a .docx is a zip", () => {
+    expect(looksLikeItsName("Guia.pdf", bytes("%PDF-1.7\n..."))).toBe(true);
+    expect(looksLikeItsName("Guia.PDF", bytes("\n\n%PDF-1.4"))).toBe(true);
+    expect(looksLikeItsName("Manual.docx", bytes("PK\u0003\u0004word/"))).toBe(true);
+  });
+  it("a renamed program or a text is not", () => {
+    expect(looksLikeItsName("programa.pdf", bytes("MZ\u0090\u0000"))).toBe(false);
+    expect(looksLikeItsName("notas.docx", bytes("hola"))).toBe(false);
+  });
+  it("a text file is read as it is", () => {
+    expect(looksLikeItsName("notas.txt", bytes("MZ"))).toBe(true);
   });
 });

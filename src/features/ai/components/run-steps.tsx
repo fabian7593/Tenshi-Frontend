@@ -48,17 +48,20 @@ export function RunSteps({
       {steps.map((step) => (
         <li key={step.index} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{stepText(step)}</span>
-          <Badge
-            tone={
-              step.status === "failed" || step.status === "rejected"
-                ? "danger"
-                : step.status === "ok"
-                  ? "success"
-                  : "warning"
-            }
-          >
-            {t.has(`stepState.${step.status}`) ? t(`stepState.${step.status}`) : step.status}
-          </Badge>
+          {/* A state this web does not know yet has no words: no badge rather than its code */}
+          {t.has(`stepState.${step.status}`) ? (
+            <Badge
+              tone={
+                step.status === "failed" || step.status === "rejected"
+                  ? "danger"
+                  : step.status === "ok"
+                    ? "success"
+                    : "warning"
+              }
+            >
+              {t(`stepState.${step.status}`)}
+            </Badge>
+          ) : null}
           <span className="text-muted tabular-nums">
             {t("step.credits", { credits: step.credits })}
           </span>

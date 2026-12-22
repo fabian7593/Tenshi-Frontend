@@ -27,12 +27,12 @@ test.describe("the context of a conversation (/ai/chat)", () => {
     await open(page, "/ai/chat");
     // From a new chat on: the instructions already take a little
     const meter = page.getByTestId("chat-context-meter");
-    await expect(meter).toHaveText(/^Memory \d%$/);
+    await expect(meter).toHaveText(/^Space used \d%$/);
     await ask(page, "Which returns apply?", 1);
-    await expect(meter).toHaveText("Memory 27%");
+    await expect(meter).toHaveText("Space used 27%");
     await ask(page, "And for bread?", 2);
     await ask(page, "And for cakes?", 3);
-    await expect(meter).toHaveText("Memory 77%");
+    await expect(meter).toHaveText("Space used 77%");
     await expect(page.getByTestId("chat-context-note")).toContainText(
       "This conversation is almost full.",
     );
@@ -47,7 +47,7 @@ test.describe("the context of a conversation (/ai/chat)", () => {
 
     const line = page.getByTestId("chat-summary");
     await expect(line).toContainText("The AI summarized the earlier part · 2 credits");
-    await expect(meter).toHaveText("Memory 55%");
+    await expect(meter).toHaveText("Space used 55%");
     await expect(page.getByTestId("chat-context-note")).toHaveCount(0);
     // Every message is still on the screen: the summary is only what the model reads
     await expect(page.getByTestId("chat-answer")).toHaveCount(3);

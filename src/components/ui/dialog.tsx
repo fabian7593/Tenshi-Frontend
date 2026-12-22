@@ -23,8 +23,15 @@ export interface DialogProps {
   mustChoose?: boolean;
 }
 
-const FIRST_FIELD =
-  "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [role=combobox]:not([disabled])";
+const FIRST_FIELD = [
+  "input:not([type=hidden])",
+  "textarea",
+  "select",
+  "[role=combobox]",
+  "[role=radio]",
+]
+  .map((selector) => `${selector}:not(:disabled)`)
+  .join(", ");
 
 /** A centered window over the page. Focus is trapped, Escape closes it and focus returns to the trigger. */
 export function Dialog({

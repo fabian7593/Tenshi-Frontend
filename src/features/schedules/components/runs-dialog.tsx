@@ -66,7 +66,7 @@ function Runs({
     >
       {answer.value.map((run) => (
         <li key={run.id} className="py-3">
-          <RunLine run={run} kind={schedule.kind} timeZone={schedule.timeZone} credits={credits} />
+          <RunLine run={run} kind={schedule.kind} credits={credits} />
         </li>
       ))}
     </ol>

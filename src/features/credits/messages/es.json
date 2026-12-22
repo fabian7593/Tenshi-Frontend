@@ -195,7 +195,7 @@
         "description": "Cuántos créditos cuesta cada acción de la app.",
         "where": "¿De dónde salen estas acciones?",
         "tipLabel": "Más sobre las acciones",
-        "tip": "El código de la app decide qué acciones existen: trabajo de la IA que se vende a un precio fijo, como «Escribir la descripción de un producto». Aquí solo cambias cuánto cuesta cada una, su nombre o si cobra. Descargar un reporte o abrir un tablero nunca cuesta créditos.",
+        "tip": "El código de la app decide qué acciones existen: trabajo de la IA que se vende a un precio fijo, como «Escribir la descripción de un producto». Aquí solo cambias cuánto cuesta cada una, su nombre o si cobra. Abrir o descargar un reporte nunca cuesta créditos.",
         "empty": "Ninguna acción de la app cuesta créditos.",
         "action": "Acción",
         "credits": "Créditos",

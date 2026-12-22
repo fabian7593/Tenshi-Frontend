@@ -77,7 +77,7 @@ test.describe("the sources in the chat (/ai/chat)", () => {
     await expect(chip.getByTestId("chat-attachment-save")).toBeVisible({ timeout: 15_000 });
     await chip.getByTestId("chat-attachment-save").click();
     await expect(
-      page.getByText("Supplier contract.md is now in the sources of the company.").first(),
+      page.getByText("Supplier contract.md is now in the sources.").first(),
     ).toBeVisible();
     await expect(page.getByTestId("chat-attachment")).toHaveCount(0);
   });
@@ -97,6 +97,24 @@ test.describe("the sources in the chat (/ai/chat)", () => {
     const chip = page.getByTestId("chat-attachment");
     await expect(chip).toContainText("Price list.pdf", { timeout: 15_000 });
     await chip.getByRole("button", { name: "Remove Price list.pdf" }).click();
+    await expect(page.getByTestId("chat-attachment")).toHaveCount(0);
+  });
+
+  test("a program renamed as a PDF is refused in words before it goes up", async ({
+    page,
+    request,
+  }) => {
+    await aiOn(request);
+    await signIn(page, USERS.owner);
+    await open(page, "/ai/chat");
+    await page.getByTestId("chat-attach-input").setInputFiles({
+      name: "programa.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("MZ\u0090\u0000 a program"),
+    });
+    await expect(
+      page.getByText("It is not really a PDF or a Word file, even if its name says so.").first(),
+    ).toBeVisible();
     await expect(page.getByTestId("chat-attachment")).toHaveCount(0);
   });
 });

@@ -62,7 +62,7 @@ describe("the rules of the AI, for the company (P13)", () => {
       "placeholder",
       "I can only help with matters of Bakery.",
     );
-    expect(screen.getByTestId("ai-rules-tokens")).toHaveTextContent("about 61 tokens");
+    expect(screen.getByTestId("ai-rules-tokens")).toHaveTextContent("go with every question");
     const button = screen.getByTestId("ai-rules-save");
     expect(button).toBeDisabled();
 

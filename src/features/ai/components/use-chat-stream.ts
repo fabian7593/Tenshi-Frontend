@@ -94,7 +94,7 @@ function answerOf(data: Record<string, unknown>): ChatAnswer {
     cards: cardsOf(data.cards),
     unconfirmed: data.unconfirmed === true,
     run: runFromAnswer(data.run),
-    memory: answerMemoryOf(data.memory),
+    memory: answerMemoryOf(data.memory, data.cards),
   };
 }
 

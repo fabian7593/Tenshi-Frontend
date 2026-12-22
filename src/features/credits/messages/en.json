@@ -195,7 +195,7 @@
         "description": "How many credits each action of the app costs.",
         "where": "Where do these actions come from?",
         "tipLabel": "More about the actions",
-        "tip": "The code of the app decides which actions exist: work of the AI sold at a fixed price, such as “Write a product description”. Here you only change what each one costs, its name, or whether it charges. Downloading a report or opening a dashboard never costs credits.",
+        "tip": "The code of the app decides which actions exist: work of the AI sold at a fixed price, such as “Write a product description”. Here you only change what each one costs, its name, or whether it charges. Opening or downloading a report never costs credits.",
         "empty": "No action of the app costs credits.",
         "action": "Action",
         "credits": "Credits",

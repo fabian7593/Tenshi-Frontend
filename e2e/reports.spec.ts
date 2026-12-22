@@ -50,9 +50,9 @@ test.describe("the dashboards (step 6)", () => {
   }) => {
     await signIn(page, USERS.owner);
     await open(page, "/reports");
-    await expect(page.getByText("Make your first dashboard")).toBeVisible();
+    await expect(page.getByText("You have no reports of your own yet")).toBeVisible();
     await expectNoViolations(page, "dashboards");
-    await page.getByRole("link", { name: "The team" }).click();
+    await page.getByRole("link", { name: "The team", exact: true }).click();
     await expect(page).toHaveURL(/\/reports\/team$/);
     await expect(page.getByTestId("widget-people")).toContainText("4");
     const roles = page.getByTestId("widget-roles").getByTestId("figure-bar");
@@ -166,6 +166,8 @@ test.describe("the dashboards (step 6)", () => {
     // Mine stays mine; the copy is the one of the company
     await page.getByTestId("board-more").click();
     await page.getByRole("menuitem", { name: "Make a copy" }).click();
+    // The window says it makes a copy, not a new dashboard
+    await expect(page.getByRole("dialog", { name: "A copy of «The credits»" })).toBeVisible();
     await page.getByRole("radio", { name: "Only some roles" }).click();
     await page.getByRole("checkbox", { name: "Support" }).check();
     await expectNoViolations(page, "who sees a dashboard");
@@ -241,7 +243,7 @@ test.describe("the dashboards (step 6)", () => {
     await signIn(page, USERS.owner);
     await open(page, "/reports/team");
     await expect(page.getByTestId("board-grid")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Dashboards" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0);
     const calls = await mockCalls(request);
     expect(calls.filter((call) => call.path.startsWith("/reports/"))).toEqual([]);
   });
@@ -264,7 +266,7 @@ test.describe("the dashboards (step 6)", () => {
     await card.getByTestId("report-card-save").click();
     await page.getByTestId("save-chart-name").fill("From the chat");
     await page.getByTestId("save-chart-save").click();
-    await page.getByRole("link", { name: "Open the dashboard" }).click();
+    await page.getByRole("link", { name: "Open the report" }).click();
     await expect(page).toHaveURL(/\/reports\/1$/);
     await expect(page.getByTestId("widget-w1")).toContainText("People who joined each month");
   });

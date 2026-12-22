@@ -100,7 +100,23 @@ export function isPending(row: Pick<SourceRow, "status">): boolean {
 }
 
 /** Why a file could not be added, in words: the key of `ai.sources.why` (never the text of the backend). */
-export type FailReason = "unreadable" | "noText" | "notPrepared" | "type" | "tooLarge" | "empty";
+export type FailReason =
+  "unreadable" | "noText" | "notPrepared" | "type" | "tooLarge" | "empty" | "notWhatItSays";
+
+/** How many bytes of a file are enough to tell a PDF or a Word file by its first bytes. */
+export const HEAD_BYTES = 1024;
+
+/**
+ * Whether the first bytes of a PDF or Word file are those of one: a renamed program ("programa.pdf") or a text saved
+ * as ".docx" is refused at once, in words, instead of failing a minute later in the queue. A PDF may have a little
+ * before "%PDF-" (it only has to be in its first kilobyte); a .docx is a zip, so it starts with "PK".
+ */
+export function looksLikeItsName(name: string, head: Uint8Array): boolean {
+  const text = String.fromCharCode(...head.subarray(0, HEAD_BYTES));
+  if (/\.pdf$/i.test(name)) return text.includes("%PDF-");
+  if (/\.docx$/i.test(name)) return text.startsWith("PK\u0003\u0004");
+  return true;
+}
 
 /** What went wrong with a finished extraction, or null when its text can be added. */
 export function extractionProblem(extraction: ExtractionView): FailReason | null {
@@ -112,4 +128,13 @@ export function extractionProblem(extraction: ExtractionView): FailReason | null
 /** Whether one more source fits the plan (a limit of null is no limit). */
 export function roomForOneMore(limits: SourceLimits): boolean {
   return limits.documents.limit === null || limits.documents.used < limits.documents.limit;
+}
+
+/**
+ * Whether the files an agency shares may reach this space, so they are listed (read only) beside its own: a client workspace,
+ * also as its own people see it (to them it is a company; the backend answers nothing for a company of no agency). The AI
+ * already reads and cites them there: a file it cites is never missing from the page.
+ */
+export function readsAgencyFiles(owner: "personal" | "company" | "agency" | "client"): boolean {
+  return owner === "client" || owner === "company";
 }

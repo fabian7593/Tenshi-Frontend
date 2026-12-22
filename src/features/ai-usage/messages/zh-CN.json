@@ -58,6 +58,7 @@
     "charts": {
       "emptyTitle": "这段时间没有使用 AI",
       "emptyBody": "有人使用 AI 后会显示在这里。选择其他时间范围可查看更早的日期。",
+      "emptyMine": "当你向 AI 提出请求时，会显示在这里。选择其他时间段可查看之前的日期。",
       "credits": "积分",
       "tokens": "Token",
       "requests": "使用次数",
@@ -151,6 +152,8 @@
         "hint": "按今日价格计算每个模型的利润。低于 {percent}% 的模型会停用，直到您调整其积分消耗。您最便宜的积分收入为 {price}。",
         "hintPlain": "每个模型在这段时间的成本。",
         "model": "模型",
+        "codeLabel": "关于{name}",
+        "code": "其提供商称它为 {code}。",
         "cost": "实际成本",
         "margin": "利润率",
         "local": "运行在您的服务器上，免费",

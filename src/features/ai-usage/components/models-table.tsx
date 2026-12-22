@@ -1,7 +1,8 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { Badge, Card, CardContent, CardHeader, CardTitle, InfoTip } from "@/components/ui";
 import Link from "@/components/ui/link";
 import { formatUsd } from "@/lib/i18n/currency";
+import { modelName } from "@/lib/model-name";
 import type { ModelMargin, PlatformMargins, UsageRow } from "../rules";
 import { CELL, HEAD, NUMBER } from "./table-classes";
 
@@ -18,7 +19,10 @@ function linesOf(used: readonly UsageRow[], margins: PlatformMargins | null): Li
   const others = [...costs]
     .filter(([key]) => key !== "" && !keys.has(key))
     .map(([key, cost]) => ({ key, model: key.split("/").slice(1).join("/"), cost, margin: null }));
-  return [...known, ...others].sort((a, b) => b.cost - a.cost || a.model.localeCompare(b.model));
+  // The model of the tests answers nobody: it is only a line here when something was paid for it
+  return [...known, ...others]
+    .filter((line) => line.cost > 0 || !line.key.startsWith("fake/"))
+    .sort((a, b) => b.cost - a.cost || a.model.localeCompare(b.model));
 }
 
 /** Each model: what it cost in the period, what it leaves with its price of today, and whether it is in use or stopped. */
@@ -79,7 +83,13 @@ export async function ModelsTable({
                   className={`${CELL} text-start font-medium [overflow-wrap:anywhere]`}
                 >
                   <span className="flex flex-wrap items-center gap-2">
-                    {model}
+                    <span className="flex items-center gap-1.5">
+                      {modelName(model)}
+                      <InfoTip
+                        label={t("codeLabel", { name: modelName(model) })}
+                        help={t("code", { code: model })}
+                      />
+                    </span>
                     {margin === null ? null : margin.blocked ? (
                       <Badge tone="danger">{t("blocked")}</Badge>
                     ) : margin.priceStale ? (

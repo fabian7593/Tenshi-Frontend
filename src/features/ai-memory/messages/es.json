@@ -14,7 +14,7 @@
       "switchExample": "Prefiero respuestas cortas en viñetas.",
       "explicit": "Solo guarda lo que le pides: escribe «Recuerda que…» en el chat o toca «Recordar esto» en un mensaje.",
       "automatic": "Guarda lo que le pides y, después de algunas respuestas, también un dato corto que notó. El chat te lo dice cada vez, con Deshacer. Cada revisión cuesta unos pocos créditos.",
-      "never": "Nunca guarda contraseñas, números de tarjeta o de identidad, correos, teléfonos ni datos de salud, y nunca comparte lo que guarda con otras personas ni con otras empresas.",
+      "never": "Nunca guarda contraseñas, números de tarjeta o de identidad, correos, teléfonos ni datos de salud, y nunca comparte lo que guarda con nadie más.",
       "companyOff": "Tu empresa apagó la memoria, así que la IA no lee ni guarda nada ahora. Lo que guardaste se queda aquí hasta que lo borres.",
       "listLabel": "Lo que recuerda",
       "count": "{count} de {max}",
@@ -30,14 +30,14 @@
     },
     "empty": {
       "title": "La IA todavía no recuerda nada de ti",
-      "body": "Por ejemplo: escribe «Recuerda que prefiero respuestas cortas» en el chat. Solo tú ves lo que guarda; nunca se comparte con otras personas ni con otras empresas."
+      "body": "Por ejemplo: escribe «Recuerda que prefiero respuestas cortas» en el chat. Solo tú ves lo que guarda; nunca se comparte con nadie más."
     },
     "form": {
       "addTitle": "Agregar un recuerdo",
       "editTitle": "Cambiar un recuerdo",
       "label": "Lo que la IA debe recordar",
       "helpLabel": "Más sobre lo que la IA debe recordar",
-      "help": "Un dato corto sobre ti o sobre cómo te gusta trabajar. La IA lo lee antes de cada respuesta, en todos los chats de esta empresa.",
+      "help": "Un dato corto sobre ti o sobre cómo te gusta trabajar. La IA lo lee antes de cada respuesta en tus chats.",
       "example": "Trabajo en ventas y prefiero respuestas en viñetas.",
       "exampleLabel": "Ejemplo",
       "counter": "{count} de {max} caracteres",
@@ -66,7 +66,11 @@
       "too_long": "Es demasiado largo: déjalo en {max} caracteres.",
       "required": "Escribe lo que la IA debe recordar.",
       "full": "La memoria está llena: borra algo primero.",
-      "off": "La memoria está apagada para ti o para este chat."
+      "off": "Tu memoria está apagada.",
+      "instructions": "Cambia las instrucciones de la IA; solo se guardan datos sobre ti y sobre cómo te gusta trabajar.",
+      "company_off": "Tu empresa apagó la memoria.",
+      "private": "Este es un chat privado, y aquí no se guarda nada de ti.",
+      "not_allowed": "Tu rol no puede usar la memoria. Pídeselo a quien administra tu empresa."
     },
     "chat": {
       "remember": "Recordar esto",
@@ -83,7 +87,8 @@
       "privateBadge": "Chat privado",
       "privateHelp": "En este chat la IA no lee ni guarda nada de ti.",
       "privateHelpLabel": "Más sobre un chat privado",
-      "privateFailed": "No se pudo hacer privado el chat"
+      "privateFailed": "No se pudo hacer privado el chat",
+      "turnOn": "Encender la memoria y recordarlo"
     },
     "company": {
       "title": "Memoria entre conversaciones",

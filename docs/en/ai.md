@@ -99,7 +99,7 @@ With the module `rag`, over the box of the question:
 | **Uses: …**                  | What the question uses: **Our files** (the sources of the company, cited), **General knowledge** (what the model knows) and **Web** (a search of the web, cited with its link). It opens three switches; see [What the AI uses](#what-the-ai-uses).                                                                                                                                                                            |
 | A citation opened            | A number (`[1]`) or a source of the list opens a window with the file and the passage the AI read there, so the answer can be checked. A file of the agency or an attached one says so; a file of the sources links to **Sources**.                                                                                                                                                                                            |
 | Nothing in the sources       | With **Only the files**, when the sources have nothing about the question the model is not called: nothing is charged nor stored. The chat says so and offers **Answer with what it knows** (the same question with the general knowledge; not when the company keeps it off) and **Add a file** (`/ai/sources`).                                                                                                              |
-| A company with no files      | 3.2.5: with **Our files** on and no file in the company (nor one its agency shares), the chat says **This company has no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                           |
+| A company with no files      | 3.2.5: with **Our files** on and no file in the company (nor one its agency shares), the chat says **There are no files yet** before a question, with **Add a file** for whoever may add them, or who to ask.                                                                                                                                                                                                           |
 | **Attach a file**            | A PDF, Word, TXT or Markdown file for this conversation only (it does not fill the sources nor count in the plan). The first file of a new chat starts the conversation, named after it. It shows **Waiting**, then **Reading**, then it is ready; the attached files are always read, whatever the chat uses. If preparing it costs credits, the chat asks first. A conversation keeps at most `AI.CHAT.MAX_ATTACHMENTS` (5). |
 | The name of an attached file | Opens what the AI reads of it, and **Download** takes the file. Only the owner of the conversation may: see [opening and downloading a file](#opening-and-downloading-a-file).                                                                                                                                                                                                                                                 |
 | **Save in the sources**      | On a ready attachment, for who may fill the sources (`rag.manage` in a company, with `rag.create`): it leaves the conversation and the whole company reads it, inside the limits of the plan.                                                                                                                                                                                                                                  |
@@ -215,7 +215,7 @@ team?", "invite someone@example.com". The AI uses the same tools as the agents, 
   model writes it again, and if it insists the answer carries a warning: **Nothing was changed in the app with this
   answer, even if it says so**.
 - **A question about numbers comes with its chart.** "How many credits did each person use this month?" answers in words and with the
-  chart under it, to download it or keep it in a dashboard: see [Reports and dashboards](reports.md#in-the-chat).
+  chart under it, to download it or keep it in a report: see [Reports](reports.md#in-the-chat).
 - **An empty answer is asked again.** A small model now and then ends without a word: the backend asks it once more, and if it
   is still empty the chat says so instead of showing a blank box.
 - **When the app is not offered.** The company turned it off, the plan does not have it, or the model did not pass its exam:
@@ -405,14 +405,20 @@ only those, so a question costs about the same with 2 files or 200.
 - **Add a file**: drag it or choose it. A TXT or Markdown file is read here; a PDF or Word file goes up through the web
   (the token never reaches the browser) and its text is read first. Before adding it, a window shows its size in pages,
   what **preparing it for the AI** costs (**Free** with the local model), what each question then costs and the space
-  left. Nothing is spent until **Add**.
+  left. Nothing is spent until **Add**. The largest file is the one of the plan (a megabyte is 1024 × 1024 bytes, as the
+  backend counts it).
+- A file that cannot be added says why beside the box, and the line stays until the next file: an empty file, or one that
+  is not really a PDF or a Word file (a renamed program), is refused before it goes up; a damaged one, one with a
+  password or a scan without text, once it was read.
 - Each file says its state in words: **Waiting**, **Reading**, **Ready**, **Failed** (with what to do). The list asks
   again by itself while a file is being read.
 - The name of a file opens it, and the arrow of its row downloads it: [below](#opening-and-downloading-a-file).
-- **Remove** asks first and cannot be undone. Adding, removing and sharing need `rag.manage` in a company (the owner
-  and the admin); the others see the list only.
-- An agency shares a file with its client workspaces (the switch of the row, or the box of the window); a client
-  workspace sees them apart, **Shared by the agency**, read only.
+- **Remove** asks first and cannot be undone: the file leaves the searches, its text is not kept, and the uploaded file
+  is deleted from the storage (unless another source still reads it). Adding, removing and
+  sharing need `rag.manage` in a company (the owner and the admin); the others see the list only.
+- An agency shares a file with its client workspaces (the switch of the column **Shared with clients**, or the box of the
+  window); a client workspace sees them apart, **Shared by the agency**, read only: the people of the agency and the
+  client's own people, since the AI cites them to both.
 
 ### Opening and downloading a file
 
@@ -552,7 +558,8 @@ with the template (`AI.AGENTS.SAMPLES`):
 | **Summarize a meeting**  | the notes or the transcript | the agreements, and the tasks with who and by when                 |
 
 **Agents** (`/ai/agents`) lists the ones you may start, each with about how many credits it uses and whether it asks
-for approval. One whose model did not pass its exam cannot be started, and says why.
+for approval. One whose model did not pass its exam cannot be started, and says why. When the plan has no agents,
+**Agents** and **Runs** both say **Agents are not in your plan**, with **Change plan** for whoever pays it.
 
 **Starting one, step by step.** The owner wants the minutes of a meeting.
 
@@ -740,12 +747,14 @@ nothing; a plan paid once cannot give AI credits every month, so it sells its AI
 - The check of the topic of the rules (`AI.RULES.CHECK.ENABLED=false`): only the words and the competitors are checked,
   and the card says so. The rules themselves stay.
 - The chat that uses the app: `AI.FEATURES.APP=false`, or `AI.KNOWLEDGE.DEFAULTS.APP` for what a new company starts with.
-- The charts of the chat and the questions in words of the dashboards: `AI.FEATURES.REPORTS=false`
-  ([Reports and dashboards](reports.md#what-the-template-lets-you-turn-off)).
+- The charts of the chat and the questions in words of the reports: `AI.FEATURES.REPORTS=false`
+  ([Reports](reports.md#what-the-template-lets-you-turn-off)).
 - The exams: `AI.AGENTS.EXAM.MODE` (the app) and `AI.AGENTS.EXAM.CHAT.MODE` (the chat), `warn` (it only tells you) or
   `off`. The page `/platform/ai` says which one.
-- The agents: `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
-  plan**); an empty `AI.AGENTS.SAMPLES` leaves no agent to start.
+- The agents: `AI.FEATURES.AGENTS=false` takes them and their runs away (the menu **Agents** then opens the tasks, or is a
+  404 without them); `agents` in `AI.PLAN_FEATURES` sells them by plan (a plan without them shows **Agents are not in your
+  plan**, with **Change plan** for who pays it and who to ask for the others); an empty `AI.AGENTS.SAMPLES` leaves no agent
+  to start.
 - The tasks: `AI.FEATURES.TASKS=false` takes away the cards and the tab; `tasks` in `AI.PLAN_FEATURES` sells them by plan; an
   empty `AI.TASKS.SAMPLES` leaves only the ones people write.
 

@@ -195,6 +195,8 @@ export function useChatThread({
         setMissed({ message, sources: searchedSources(answer, use), use, again: false });
         return true;
       }
+      // An answer of the code (what the person asks to remember) comes at once, without a beginning
+      if (isNew && answer.conversationId !== null) takeAddress(answer.conversationId);
       setMessages([...before, question, answerMessage(answer)]);
       charge(answer.credits);
       if (answer.conversationId !== null && answer.summarized) await reload(id);

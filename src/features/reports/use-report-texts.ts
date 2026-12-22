@@ -2,17 +2,21 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { currencyDecimals, formatMinorUnits } from "@/lib/i18n/currency";
-import { groupParts, measureParts } from "./query-rules";
+import { groupParts, measureParts, valuesOf } from "./query-rules";
 import {
   DAY,
   REPORT_GRAINS,
   REPORT_OPERATIONS,
   type CatalogDataset,
   type ReportColumn,
+  type ReportFilter,
   type ReportQuery,
   type ReportResult,
   type ReportValue,
 } from "./rules";
+
+/** The conditions written in the line of a query; more of them are only counted. */
+const MAX_WRITTEN = 2;
 
 const isOneOf = <T extends string>(list: readonly T[], value: string | null): value is T =>
   (list as readonly (string | null)[]).includes(value);
@@ -118,7 +122,25 @@ export function useReportTexts() {
     return by === "" ? what : t("by", { what, by });
   };
 
-  /** The query of an answer in one line: what it counts, by what, and how many filters it has. */
+  /** A condition as a person says it: "Status is Active", "Joined is after Dec 1, 2026". */
+  const filterText = (
+    dataset: CatalogDataset,
+    { field: name, op, value }: ReportFilter,
+  ): string => {
+    const field = dataset.fields.find((item) => item.name === name);
+    const words = valuesOf(value).map((one) => {
+      if (one === "true" || one === "false") return t(one === "true" ? "yes" : "no");
+      if (field?.type === "date") return dayText(one, true);
+      return field?.choices?.find((choice) => choice.value === one)?.label ?? one;
+    });
+    return [
+      field?.label ?? name,
+      t(field?.type === "date" ? `hand.opDate.${op}` : `hand.op.${op}`),
+      ...(words.length === 0 ? [] : [words.join(", ")]),
+    ].join(" ");
+  };
+
+  /** The query of an answer in one line: what it counts, by what, and its conditions (how many, when they are a lot). */
   const queryLine = (query: ReportQuery, dataset: CatalogDataset): string => {
     const what =
       query.columns.length > 0
@@ -128,7 +150,9 @@ export function useReportTexts() {
     return [
       dataset.label,
       by === "" ? what : t("by", { what, by }),
-      ...(query.filters.length > 0 ? [t("filterCount", { count: query.filters.length })] : []),
+      ...(query.filters.length > MAX_WRITTEN
+        ? [t("filterCount", { count: query.filters.length })]
+        : query.filters.map((filter) => filterText(dataset, filter))),
     ].join(" · ");
   };
 

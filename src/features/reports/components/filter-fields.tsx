@@ -2,9 +2,10 @@
 
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button, Checkbox, DatePicker, IconButton, Input, Select } from "@/components/ui";
-import { fieldOf, filtersOf, needsValue, valuesOf } from "../query-rules";
+import { Button, IconButton, Select } from "@/components/ui";
+import { fieldOf, filtersOf, needsValue } from "../query-rules";
 import { QUERY_MAX, type CatalogDataset, type CatalogField, type ReportFilter } from "../rules";
+import { FilterValueField } from "./filter-value";
 
 const isOneOf = (op: string) => op === "is" || op === "is_not";
 
@@ -113,77 +114,5 @@ export function FilterFields({
         </div>
       ) : null}
     </fieldset>
-  );
-}
-
-function FilterValueField({
-  field,
-  filter,
-  label,
-  onChange,
-}: {
-  field: CatalogField;
-  filter: ReportFilter;
-  label: string;
-  onChange: (value: ReportFilter["value"]) => void;
-}) {
-  const t = useTranslations("reports");
-  const values = valuesOf(filter.value);
-  const text = values.join(", ");
-  if (field.type === "choice")
-    return (
-      <div role="group" aria-label={label} className="flex flex-wrap gap-x-5">
-        {(field.choices ?? []).map((choice) => (
-          <Checkbox
-            key={choice.value}
-            label={choice.label}
-            checked={values.includes(choice.value)}
-            onChange={(event) => {
-              const others = values.filter((value) => value !== choice.value);
-              onChange(event.target.checked ? [...others, choice.value] : others);
-            }}
-          />
-        ))}
-      </div>
-    );
-  if (field.type === "boolean")
-    return (
-      <Select
-        label={label}
-        value={filter.value === false ? "no" : "yes"}
-        onValueChange={(value) => {
-          onChange(value === "yes");
-        }}
-        options={[
-          { value: "yes", label: t("yes") },
-          { value: "no", label: t("no") },
-        ]}
-      />
-    );
-  if (field.type === "date")
-    return (
-      <DatePicker
-        aria-label={label}
-        value={text.slice(0, 10)}
-        onValueChange={(day) => {
-          onChange(day === "" ? null : day);
-        }}
-      />
-    );
-  const numeric = field.type === "number" || field.type === "money";
-  return (
-    <Input
-      aria-label={label}
-      type={numeric ? "number" : "text"}
-      {...(numeric ? { step: "any" } : { maxLength: 200 })}
-      placeholder={t("hand.filterValue")}
-      value={text}
-      onChange={(event) => {
-        const typed = event.target.value;
-        if (typed === "") onChange(null);
-        else onChange(numeric ? Number(typed) : typed);
-      }}
-      data-testid="hand-filter-value"
-    />
   );
 }

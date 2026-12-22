@@ -1,8 +1,9 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, CardContent, cn } from "@/components/ui";
+import { useMoment } from "@/lib/i18n/use-moment";
 import type { PromptDetail } from "../rules";
 import { useVersionStory } from "../use-version-story";
 import { VersionBadge } from "./version-badge";
@@ -21,7 +22,7 @@ export function VersionList({
   onChoose: (version: number) => void;
 }) {
   const t = useTranslations("aiPrompts.versions");
-  const format = useFormatter();
+  const moment = useMoment();
   const story = useVersionStory();
   const [all, setAll] = useState(false);
   const hidden = prompt.versions.length - SHOWN;
@@ -46,7 +47,7 @@ export function VersionList({
                   }}
                   className={cn(
                     "flex min-h-11 w-full flex-col gap-0.5 rounded-md border px-3 py-2 text-left text-sm transition-colors duration-[var(--duration)] hover:bg-surface-hover",
-                    item.version === chosen ? "border-accent bg-surface-2" : "border-transparent",
+                    item.version === chosen ? "border-accent" : "border-transparent",
                   )}
                 >
                   <span className="flex flex-wrap items-center gap-2">
@@ -57,7 +58,7 @@ export function VersionList({
                     <span className="line-clamp-2 [overflow-wrap:anywhere]">{note}</span>
                   )}
                   <span className="text-[13px] text-muted [overflow-wrap:anywhere]">
-                    {story(item, format.dateTime(new Date(item.at), { dateStyle: "medium" }))}
+                    {story(item, moment(item.at, { dateStyle: "medium" }))}
                   </span>
                 </button>
               </li>

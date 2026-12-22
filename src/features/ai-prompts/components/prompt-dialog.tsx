@@ -3,17 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Button, Dialog, Field, InlineAlert, Input, Textarea } from "@/components/ui";
+import { Accordion, Button, Dialog, Field, InlineAlert, Input, Textarea } from "@/components/ui";
 import type { ErrorView } from "@/lib/api-error";
 import { createPromptAction, describePromptAction } from "../actions/prompts";
 import { promptHref } from "../nav";
-import { MAX_ABOUT, MAX_KEY, PROMPT_KEY, readableKey } from "../rules";
+import { keyFromName, MAX_ABOUT, MAX_KEY, PROMPT_KEY, readableKey } from "../rules";
 import { settled } from "../settled";
 import { usePromptError } from "../use-prompt-error";
 
 /**
- * A new prompt: the identifier the code asks for it by, and what it is for. With [prompt], only what it is for (the
- * identifier is in the code, so it never changes). Closing the window keeps what was written until it is saved.
+ * A new prompt: its name and what it is for. The identifier the code asks for it by comes from the name, and is folded for
+ * the developer. With [prompt], only what it is for (the identifier is in the code, so it never changes). Closing the window keeps what was written until it is saved.
  */
 export function PromptDialog({
   open,
@@ -27,7 +27,11 @@ export function PromptDialog({
   const t = useTranslations("aiPrompts.dialog");
   const errorText = usePromptError();
   const router = useRouter();
-  const [key, setKey] = useState(prompt?.key ?? "");
+  const [name, setName] = useState("");
+  // null: it follows the name
+  const [written, setWritten] = useState<string | null>(prompt?.key ?? null);
+  const [unfolded, setUnfolded] = useState("");
+  const key = written ?? keyFromName(name);
   const [about, setAbout] = useState(prompt?.about ?? "");
   const [wrongKey, setWrongKey] = useState(false);
   const [failure, setFailure] = useState<ErrorView | null>(null);
@@ -39,6 +43,8 @@ export function PromptDialog({
     const clean = key.trim();
     if (!PROMPT_KEY.test(clean) || clean.length > MAX_KEY) {
       setWrongKey(true);
+      // A name that gives no identifier (or one written by hand that is wrong): the box that solves it is opened
+      if (written !== null || name.trim() !== "") setUnfolded("developer");
       return;
     }
     start(async () => {
@@ -48,6 +54,7 @@ export function PromptDialog({
       );
       if (result.ok !== true) {
         setFailure(result.view);
+        if (result.view.reason === "prompt_conflict" && written !== null) setUnfolded("developer");
         return;
       }
       onOpenChange(false);
@@ -74,21 +81,16 @@ export function PromptDialog({
       >
         {prompt === undefined ? (
           <Field
-            label={t("key")}
+            label={t("name")}
             required
-            help={t("keyHelp")}
-            example="support.reply"
-            helpLabel={t("helpLabel", { name: t("key") })}
+            help={t("nameHelp")}
+            example={t("nameExample")}
+            helpLabel={t("helpLabel", { name: t("name") })}
             exampleLabel={t("example")}
-            hint={
-              PROMPT_KEY.test(key.trim())
-                ? t("keyShown", { name: readableKey(key.trim()) })
-                : t("keyHint")
-            }
             error={
-              wrongKey
-                ? t("keyWrong")
-                : taken
+              wrongKey && written === null && name.trim() === ""
+                ? t("nameWrong")
+                : taken && written === null
                   ? errorText({ kind: "refused", reason: "prompt_conflict" }, "create")
                   : undefined
             }
@@ -96,13 +98,11 @@ export function PromptDialog({
             {(control) => (
               <Input
                 {...control}
-                value={key}
+                value={name}
                 maxLength={MAX_KEY}
                 autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
                 onChange={(event) => {
-                  setKey(event.target.value.toLowerCase());
+                  setName(event.target.value);
                   setWrongKey(false);
                   setFailure(null);
                 }}
@@ -110,7 +110,14 @@ export function PromptDialog({
             )}
           </Field>
         ) : null}
-        <Field label={t("about")} hint={t("aboutHint")}>
+        <Field
+          label={t("about")}
+          help={t("aboutHelp")}
+          example={t("aboutExample")}
+          helpLabel={t("helpLabel", { name: t("about") })}
+          exampleLabel={t("example")}
+          hint={t("aboutHint")}
+        >
           {(control) => (
             <Textarea
               {...control}
@@ -123,6 +130,57 @@ export function PromptDialog({
             />
           )}
         </Field>
+        {prompt === undefined ? (
+          <Accordion
+            // Opened by a mistake in it: started again, open
+            key={unfolded}
+            headingLevel={3}
+            defaultOpen={unfolded === "" ? [] : [unfolded]}
+            items={[
+              {
+                value: "developer",
+                title: t("developer"),
+                content: (
+                  <Field
+                    label={t("key")}
+                    help={t("keyHelp")}
+                    example="support.reply"
+                    helpLabel={t("helpLabel", { name: t("key") })}
+                    exampleLabel={t("example")}
+                    hint={
+                      PROMPT_KEY.test(key.trim())
+                        ? t("keyShown", { name: readableKey(key.trim()) })
+                        : t("keyHint")
+                    }
+                    error={
+                      wrongKey && (written !== null || name.trim() !== "")
+                        ? t("keyWrong")
+                        : taken && written !== null
+                          ? errorText({ kind: "refused", reason: "prompt_conflict" }, "create")
+                          : undefined
+                    }
+                  >
+                    {(control) => (
+                      <Input
+                        {...control}
+                        value={key}
+                        maxLength={MAX_KEY}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        onChange={(event) => {
+                          setWritten(event.target.value.toLowerCase());
+                          setWrongKey(false);
+                          setFailure(null);
+                        }}
+                      />
+                    )}
+                  </Field>
+                ),
+              },
+            ]}
+          />
+        ) : null}
         {failure === null || taken ? null : (
           <InlineAlert tone="danger">{errorText(failure, "create")}</InlineAlert>
         )}

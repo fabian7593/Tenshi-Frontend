@@ -93,15 +93,31 @@ export const KNOWN_PROMPTS: readonly string[] = [
   "ai.agents.app_task",
   "ai.agents.meeting_summary",
   "ai.form.complete",
+  "ai.memory.extract",
   "ai.report.query",
   "ai.rules.check",
   "ai.sample.drafter",
   "ai.sample.refiner",
   "ai.task_extractor",
+  "customer_chat.answer",
   "evals.judge",
   "rag.answer",
 ];
 export const isKnown = (key: string): boolean => KNOWN_PROMPTS.includes(key);
+
+/**
+ * The identifier made from the name a person writes ("Respuesta de atención" is `respuesta_de_atencion`): nobody has to
+ * know its rules. "" when the name has no letter that fits (a name in Japanese): then it is written by hand.
+ */
+export function keyFromName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "_")
+    .replaceAll(/^[0-9_]+|_+$/g, "")
+    .slice(0, MAX_KEY);
+}
 
 /** "support.first_reply" → "Support first reply": how a prompt of the project is read. */
 export function readableKey(key: string): string {

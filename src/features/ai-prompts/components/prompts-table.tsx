@@ -1,9 +1,11 @@
 "use client";
 
 import { Plus, ScrollText } from "lucide-react";
-import { useFormatter, useTimeZone, useTranslations } from "next-intl";
+import { useTimeZone, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge, Button, DataTable, type DataColumn } from "@/components/ui";
+import { useBrowserZone } from "@/lib/i18n/browser-zone";
+import { useMoment } from "@/lib/i18n/use-moment";
 import Link from "@/components/ui/link";
 import { dayIn } from "@/lib/i18n/day";
 import type { TableState } from "@/lib/table";
@@ -29,15 +31,16 @@ export function PromptsTable({
   now: string;
 }) {
   const t = useTranslations("aiPrompts.list");
-  const format = useFormatter();
-  const zone = useTimeZone() ?? "UTC";
+  const moment = useMoment();
+  const appZone = useTimeZone() ?? "UTC";
+  const zone = useBrowserZone() ?? appZone;
   const [creating, setCreating] = useState(false);
 
   const changed = (at: string): string => {
     const days = daysBetween(dayIn(at, zone), dayIn(now, zone));
     if (days === 0) return t("today");
     if (days === 1) return t("yesterday");
-    return format.dateTime(new Date(at), { dateStyle: "medium" });
+    return moment(at, { dateStyle: "medium" });
   };
   const testText = ({ version, percent }: PromptTest): string =>
     percent === null ? t("testGroup", { version }) : t("testShare", { version, percent });

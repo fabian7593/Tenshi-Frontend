@@ -14,7 +14,7 @@
       "switchExample": "I prefer short answers in bullet points.",
       "explicit": "It keeps only what you ask: write “Remember that…” in the chat, or press “Remember this” on a message.",
       "automatic": "It keeps what you ask, and after some answers it also keeps a short fact it noticed. The chat tells you each time, with Undo. Each look costs a few credits.",
-      "never": "It never keeps passwords, card or identity numbers, emails, phones or health details, and it never shares what it keeps with other people or companies.",
+      "never": "It never keeps passwords, card or identity numbers, emails, phones or health details, and it never shares what it keeps with anyone else.",
       "companyOff": "Your company turned the memory off, so the AI neither reads nor keeps anything now. What you kept stays here until you delete it.",
       "listLabel": "What it remembers",
       "count": "{count} of {max}",
@@ -30,14 +30,14 @@
     },
     "empty": {
       "title": "The AI does not remember anything about you yet",
-      "body": "Example: write “Remember that I prefer short answers” in the chat. Only you see what it keeps; it is never shared with other people or companies."
+      "body": "Example: write “Remember that I prefer short answers” in the chat. Only you see what it keeps; it is never shared with anyone else."
     },
     "form": {
       "addTitle": "Add a memory",
       "editTitle": "Change a memory",
       "label": "What the AI should remember",
       "helpLabel": "More about what the AI should remember",
-      "help": "One short fact about you or how you like to work. The AI reads it before each answer, in every chat of this company.",
+      "help": "One short fact about you or how you like to work. The AI reads it before each answer in your chats.",
       "example": "I work in sales and prefer answers in bullet points.",
       "exampleLabel": "Example",
       "counter": "{count} of {max} characters",
@@ -66,7 +66,11 @@
       "too_long": "It is too long: keep it to {max} characters.",
       "required": "Write what the AI should remember.",
       "full": "The memory is full: delete something first.",
-      "off": "The memory is off for you or for this chat."
+      "off": "Your memory is off.",
+      "instructions": "It changes the instructions of the AI; only facts about you and how you like to work are kept.",
+      "company_off": "Your company turned the memory off.",
+      "private": "This is a private chat, and nothing about you is kept here.",
+      "not_allowed": "Your role cannot use the memory. Ask whoever manages your company."
     },
     "chat": {
       "remember": "Remember this",
@@ -83,7 +87,8 @@
       "privateBadge": "Private chat",
       "privateHelp": "In this chat the AI neither reads nor keeps anything about you.",
       "privateHelpLabel": "More about a private chat",
-      "privateFailed": "The chat could not be made private"
+      "privateFailed": "The chat could not be made private",
+      "turnOn": "Turn the memory on and remember it"
     },
     "company": {
       "title": "Memory across conversations",

@@ -2,11 +2,13 @@
 
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button, IconButton, Select, type SelectOption } from "@/components/ui";
+import { Button, IconButton, InfoTip, Select, type SelectOption } from "@/components/ui";
+import type { FieldHelp } from "@/lib/i18n/use-help";
 
 /** Several things of a closed list, one under the other: change one, take it away, add another (up to [max]). */
 export function PickList({
   label,
+  about,
   values,
   options,
   min = 0,
@@ -16,6 +18,8 @@ export function PickList({
   testId,
 }: {
   label: string;
+  /** What its (i) says. */
+  about: FieldHelp;
   values: readonly string[];
   options: readonly SelectOption[];
   min?: number;
@@ -31,7 +35,17 @@ export function PickList({
   const next = free[0];
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0" data-testid={testId}>
-      <legend className="p-0 pb-2 text-sm font-semibold">{label}</legend>
+      <legend className="p-0 pb-2 text-sm font-semibold">
+        <span className="flex items-center gap-1.5">
+          {label}
+          <InfoTip
+            label={about.helpLabel}
+            help={about.help}
+            example={about.example}
+            exampleLabel={about.exampleLabel}
+          />
+        </span>
+      </legend>
       {values.map((value, index) => (
         <div key={value} className="flex min-w-0 items-center gap-1">
           <Select

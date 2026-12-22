@@ -39,10 +39,7 @@ export async function PlatformAiPage() {
               </span>
               <span>{t(`mode.${exams.value.mode}`, { min: exams.value.minPercent })}</span>
               <span>
-                {exams.value.agentsProfile === null
-                  ? t("sameModel")
-                  : t("ownModel", { profile: exams.value.agentsProfile })}{" "}
-                {t("where")}
+                {exams.value.agentsProfile === null ? t("sameModel") : t("ownModel")} {t("where")}
               </span>
             </span>
           </InlineAlert>

@@ -16,6 +16,7 @@ import {
   RadioGroup,
   Textarea,
 } from "@/components/ui";
+import { useHelp } from "@/lib/i18n/use-help";
 import type { ErrorView } from "@/lib/api-error";
 import { useErrorText } from "@/lib/api-error/use-error-text";
 import { saveRulesAction } from "../actions/rules";
@@ -39,6 +40,7 @@ const isHarmful = (value: string): value is HarmfulLevel =>
  */
 export function RulesEditor({ initial }: { initial: RulesView }) {
   const t = useTranslations("ai.rules");
+  const help = useHelp("ai.help");
   const format = useFormatter();
   const errors = useErrorText();
   const [view, setView] = useState(initial);
@@ -87,6 +89,7 @@ export function RulesEditor({ initial }: { initial: RulesView }) {
 
         <Field
           label={t("business.label")}
+          {...help("business", t("business.label"))}
           hint={`${t("business.hint")} ${count(rules.business.trim().length, limits.businessChars)}`}
           error={problems.includes("business") ? t("tooLong") : undefined}
         >
@@ -118,6 +121,7 @@ export function RulesEditor({ initial }: { initial: RulesView }) {
 
         <Field
           label={t("competitors.label")}
+          {...help("competitors", t("competitors.label"))}
           hint={t("competitors.hint", { max: limits.competitors })}
           error={problems.includes("competitors") ? t("tooMany") : undefined}
         >
@@ -158,6 +162,7 @@ export function RulesEditor({ initial }: { initial: RulesView }) {
 
         <Field
           label={t("words.label")}
+          {...help("words", t("words.label"))}
           hint={t("words.hint", { max: limits.words })}
           error={problems.includes("blockedWords") ? t("tooMany") : undefined}
         >
@@ -206,6 +211,7 @@ export function RulesEditor({ initial }: { initial: RulesView }) {
 
         <Field
           label={t("message.label")}
+          {...help("message", t("message.label"))}
           hint={`${t("message.hint")} ${count(rules.message.trim().length, limits.messageChars)}`}
           error={problems.includes("message") ? t("tooLong") : undefined}
         >
@@ -251,7 +257,7 @@ export function RulesEditor({ initial }: { initial: RulesView }) {
         )}
 
         <p className="m-0 text-xs text-muted" data-testid="ai-rules-tokens">
-          {t("tokens", { tokens: format.number(Math.round(view.tokens)) })}
+          {t("tokens")}
           {view.checkEnabled ? "" : ` ${t("checkOff")}`}
         </p>
         {error === null ? null : <InlineAlert tone="danger">{errors.text(error)}</InlineAlert>}

@@ -247,7 +247,7 @@ describe("the sources in the chat", () => {
   it("3.2.5: a company without files says so before the question, with where to add them", () => {
     const { unmount } = draw({ sources: SOURCES, knowledge: { ...KNOWLEDGE, files: 0 } });
     const note = screen.getByTestId("chat-no-files");
-    expect(note).toHaveTextContent("This company has no files yet");
+    expect(note).toHaveTextContent("There are no files yet");
     expect(within(note).getByRole("link", { name: "Add a file" })).toHaveAttribute(
       "href",
       "/ai/sources",
@@ -256,7 +256,7 @@ describe("the sources in the chat", () => {
     // Whoever cannot add files is told who can
     draw({ sources: { ...SOURCES, href: null }, knowledge: { ...KNOWLEDGE, files: 0 } });
     expect(screen.getByTestId("chat-no-files")).toHaveTextContent(
-      "Ask whoever runs the company to add the files.",
+      "Ask whoever manages the sources to add the files.",
     );
   });
 

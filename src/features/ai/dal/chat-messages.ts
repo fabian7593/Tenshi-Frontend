@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { storedMemoryOf } from "@/features/ai-memory";
 import type { RunView } from "../agents-rules";
 import {
   cardsOf,
@@ -117,14 +118,6 @@ export function messagesOf(
   });
 }
 
-/** Phase 4: what the memory kept with an answer, drawn under it after a reload as it was live ("Remembered: …"). */
-function keptOf(wire: MessageWire): ChatMessage["memory"] {
-  const saved = (wire.remembered ?? []).map(({ id, text }) => ({ id, text }));
-  return saved.length === 0
-    ? null
-    : { active: true, saved, refused: null, pending: false, credits: 0 };
-}
-
 /** One question or answer (also a stopped one). */
 function messageOf(wire: MessageWire, reader: Reader): ChatMessage | null {
   if (wire.role !== "user" && wire.role !== "assistant") return null;
@@ -146,6 +139,7 @@ function messageOf(wire: MessageWire, reader: Reader): ChatMessage | null {
     unconfirmed: wire.unconfirmed === true,
     runId: wire.run_id ?? null,
     task: wire.task ?? null,
-    memory: keptOf(wire),
+    // Phase 4: what the memory kept with it or why not, drawn after a reload as it was live (only for its owner)
+    memory: reader.mine ? storedMemoryOf(wire.cards, wire.remembered ?? []) : null,
   };
 }
