@@ -28,7 +28,7 @@ test.describe("my tasks (everyone)", () => {
   }) => {
     await jobsMock(request, { on: true });
     await signIn(page, MEMBER);
-    await visible(page, "link", "My tasks").click();
+    await visible(page, "link", "My tasks", true).click();
     await expect(page).toHaveURL(/\/tasks$/);
     await expect(page.getByRole("heading", { level: 1, name: "My tasks" })).toBeVisible();
     const done = lineOf(page, "Import: customers.csv");
@@ -91,14 +91,16 @@ test.describe("background tasks (super admin)", () => {
   }) => {
     await jobsMock(request, { on: true });
     await signIn(page, USERS.superAdmin);
-    await visible(page, "link", "Background tasks").click();
+    await visible(page, "link", "Background tasks", true).click();
     await expect(page).toHaveURL(/\/platform\/jobs$/);
     await expect(page.getByText("Import: old-list.csv")).toBeVisible();
     await expect(page.getByText("Import: globex-team.csv")).toBeVisible();
     await expect(page.getByText("Started by mia member in Acme Inc.").first()).toBeVisible();
     // A job of the system: its type in words is its title, and the details stay folded
-    const webhook = lineOf(page, "Task: Webhook deliver");
+    const webhook = lineOf(page, "Task: Tell another tool (webhook)");
     await expect(webhook.getByText("Started by the platform")).toBeVisible();
+    // A task that failed says what to do
+    await expect(webhook).toContainText("Its owner sees why, and what to do, in Webhooks.");
     await expect(webhook.getByText("HTTP 500 from the receiver")).toBeHidden();
     await webhook.getByText("Technical details").click();
     await expect(webhook.getByText("HTTP 500 from the receiver")).toBeVisible();
@@ -106,15 +108,17 @@ test.describe("background tasks (super admin)", () => {
 
     await webhook.getByRole("button", { name: "Retry" }).click();
     await expect(page.getByText("The task will run again.").first()).toBeVisible();
-    await expect(lineOf(page, "Task: Webhook deliver").getByText("Waiting")).toBeVisible();
+    await expect(
+      lineOf(page, "Task: Tell another tool (webhook)").getByText("Waiting"),
+    ).toBeVisible();
 
-    const email = lineOf(page, "Task: Email send");
+    const email = lineOf(page, "Task: Send an email");
     await email.getByRole("button", { name: "Cancel" }).click();
     const confirm = page.getByRole("dialog", { name: "Cancel this task?" });
     await expect(confirm.getByText("Cancel this task?")).toBeVisible();
     await confirm.getByRole("button", { name: "Cancel task" }).click();
     await expect(page.getByText("The task was canceled.").first()).toBeVisible();
-    await expect(lineOf(page, "Task: Email send").getByText("Canceled")).toBeVisible();
+    await expect(lineOf(page, "Task: Send an email").getByText("Canceled")).toBeVisible();
   });
 
   test("a company admin never sees the tasks of the platform", async ({ page, request }) => {

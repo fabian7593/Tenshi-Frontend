@@ -151,7 +151,7 @@ test.describe("the files of the platform (super admin)", () => {
   }) => {
     await turnOn(request);
     await signIn(page, USERS.superAdmin);
-    await expect(visible(page, "link", "Files")).toBeVisible();
+    await expect(visible(page, "link", "Files", true)).toBeVisible();
     await open(page, "/platform/files");
     await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
     await expect(page.getByText("Space in use")).toBeVisible();

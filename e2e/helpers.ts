@@ -59,9 +59,16 @@ export async function signIn(page: Page, email: string, path = "/sign-in"): Prom
   }
 }
 
-/** The visible one of the controls that the shell draws once per layout (phone, tablet and computer). */
-export const visible = (page: Page, role: Parameters<Page["getByRole"]>[0], name: string) =>
-  page.getByRole(role, { name }).and(page.locator(":visible"));
+/**
+ * The visible one of the controls that the shell draws once per layout (phone, tablet and computer). `exact`: only that name,
+ * not a card of the start page that begins with it.
+ */
+export const visible = (
+  page: Page,
+  role: Parameters<Page["getByRole"]>[0],
+  name: string,
+  exact = false,
+) => page.getByRole(role, { name, exact }).and(page.locator(":visible"));
 
 export const THEMES = ["dark", "light"] as const;
 
