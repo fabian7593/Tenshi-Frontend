@@ -2,15 +2,15 @@
 
 [English](README.md) · **Español**
 
+**Sitio web:** todas las guías del front end y del backend, y el curso, en español y en inglés, con buscador: [fabian7593.github.io/Tenshi-Website](https://fabian7593.github.io/Tenshi-Website/es/)
+
 El front end de [Tenshi](https://github.com/fabian7593/Tenshi-Backend), el framework de backend en Node.js. Es un
 proyecto paralelo de Tenshi Backend y **se adapta a él**: le pregunta al backend qué ofrece (`GET /app/capabilities`,
 `GET /me/context`) y muestra solo eso. Next.js habla con el backend únicamente desde su propio servidor
 (backend-for-frontend), con cookies de sesión selladas y `httpOnly`, una Content-Security-Policy estricta y ningún
 secreto en el navegador.
 
-> **Estado: fase 1c.** Entrar con 2FA, registro, recuperar la contraseña, las páginas de cuenta, usuarios, roles y
-> permisos, el registro de auditoría, tres plantillas (`neon`, `halo`, `ink`), un archivo de configuración y un
-> instalador. Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
+> **Estado: las fases 1 a 4 están terminadas:** la base (cuenta, usuarios, roles, plantillas y el generador), SaaS (empresas, planes, pagos y créditos), IA (chat, agentes, documentos y prompts) y las operaciones de la plataforma (webhooks, tareas, archivos, notificaciones, interruptores, registros y correo). Sigue la fase 5: la página de inicio y el lanzamiento. Las especificaciones de [`specs/`](specs/README.md) son la fuente de verdad.
 
 ## Inicio rápido (3 pasos)
 
@@ -30,6 +30,8 @@ guion entre comillas: `npm run tf '--' init`.
 Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=halo --mobile-navigation=drawer`.
 
 ## Documentación
+
+Las mismas guías están en el [sitio web](https://fabian7593.github.io/Tenshi-Website/es/), con buscador.
 
 | Español                                                      | English                                               |
 | ------------------------------------------------------------ | ----------------------------------------------------- |
@@ -64,10 +66,11 @@ Probar otro aspecto sin tocar tus archivos: `npm run tf -- preview --template=ha
 
 ## Los repositorios de Tenshi
 
-| Repositorio                                                      | Qué es                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB o MySQL, los módulos, el generador y los skills |
-| [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas                    |
+| Repositorio                                                      | Qué es                                                                                                                                               |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Tenshi-Backend](https://github.com/fabian7593/Tenshi-Backend)   | La API: Express, TypeORM y MariaDB o MySQL, los módulos, el generador y los skills                                                                   |
+| [Tenshi-Frontend](https://github.com/fabian7593/Tenshi-Frontend) | Este repositorio: la app, todas las pantallas, en cinco idiomas                                                                                      |
+| [Tenshi-Website](https://github.com/fabian7593/Tenshi-Website)   | El sitio web: los docs de los dos repositorios y el curso, en [fabian7593.github.io/Tenshi-Website](https://fabian7593.github.io/Tenshi-Website/es/) |
 
 ## Seguridad y contribuciones
 

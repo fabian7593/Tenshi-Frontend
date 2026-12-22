@@ -47,8 +47,8 @@ documentation lives in `docs/`.
 | Phase                                 | State                                                                   |
 | ------------------------------------- | ----------------------------------------------------------------------- |
 | 0. Specification and visual direction | Done: direction A with the phone structure of C, approved on 2026-11-30 |
-| 1. Foundation and base                | 1a and 1b approved on 2026-11-30 and 2026-12-01; next: 1c (configuration and templates) |
-| 2. SaaS                               | Not started                                                             |
-| 3. AI                                 | Plan approved on 2026-12-12; step 2 (levels, plans and caps) in progress ([120](120-phase-3-ai.md)) |
-| 4. Platform operations                | Not started                                                             |
-| 5. Landing                            | Not started                                                             |
+| 1. Foundation and base | Done: 1a to 1d (account, users and roles, configuration and templates, the generator and the skills) |
+| 2. SaaS | Done, approved on 2026-12-12 ([100](100-phase-2-saas.md), [110](110-saas-shapes-and-roles.md)) |
+| 3. AI | Done, approved on 2026-12-18 ([120](120-phase-3-ai.md)) |
+| 4. Platform operations | Done, approved on 2026-12-22 ([130](130-phase-4-operations.md)) |
+| 5. Landing and launch | Next: the landing on GitHub Pages, screenshots and videos from the real app, the Claude Code plugin ([070](070-roadmap.md)) |
